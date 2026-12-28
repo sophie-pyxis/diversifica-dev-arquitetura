@@ -1,0 +1,840 @@
+linguagem = "sql"
+
+[nomes]
+"pessoa" = "person"
+"objeto" = "object_name"
+"le" = "reads"
+"ve_tudo" = "views_all"
+"vendas" = "sales"
+"Venda" = "Sale"
+"V1" = "S1"
+"V2" = "S2"
+"V3" = "S3"
+"dona" = "owner"
+"motivo" = "reason"
+"partilhas" = "shares"
+"acessos" = "access"
+"regra" = "rule"
+"hierarquia" = "hierarchy"
+"ver tudo" = "view all"
+"permissoes" = "permissions"
+"margem" = "margin"
+"campo" = "field"
+"leitura" = "read"
+"edição" = "edit"
+"precisa" = "needs"
+"chefe" = "manager"
+"valor" = "value"
+"nome" = "name"
+"pessoas" = "people"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE permissoes (pessoa TEXT, objeto TEXT, le BOOLEAN);
+INSERT INTO permissoes VALUES ('Rita', 'Venda', true), ('Igor', 'Venda', false), ('Igor', 'Conta', true), ('Eva', 'Venda', true);
+'''
+inicio = '''
+SELECT pessoa
+FROM permissoes
+WHERE le
+ORDER BY pessoa;
+'''
+solucao = '''
+SELECT pessoa
+FROM permissoes
+WHERE le AND objeto = 'Venda'
+ORDER BY pessoa;
+'''
+nomes = { "Conta" = "Account" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Eva',), ('Rita',)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE permissoes SET le = true;
+'''
+espera = { "linhas" = "[('Eva',), ('Igor',), ('Rita',)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM permissoes WHERE objeto = 'Venda';
+'''
+espera = { "linhas" = "[]" }
+[exercicios.pt]
+titulo = "Quem entra na sala?"
+pedido = "A primeira camada é o objeto. Liste as pessoas que podem ler o objeto `Venda`. Hoje Igor aparece, e a leitura dele é de `Conta`."
+dica = "Junte duas condições com `AND`: a leitura e o nome do objeto."
+explica = "A permissão de objeto vale para um tipo de registro. Ler contas não diz nada sobre ler vendas. Uma lista de \"quem tem leitura\" sem o nome do objeto ao lado não responde a nenhuma auditoria."
+[exercicios.en]
+titulo = "Who can enter the room?"
+pedido = "The first layer is the object. List the people who can read the object `Sale`. Today Igor appears, and his read permission is for `Account`."
+dica = "Combine two conditions with `AND`: the read permission and the object's name."
+explica = "An object permission applies to one type of record. Reading accounts says nothing about reading sales. A list of \"who can read\" without the object's name beside it answers no audit."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE vendas (id TEXT, dona TEXT);
+INSERT INTO vendas VALUES ('V1', 'Rita'), ('V2', 'Eva');
+CREATE TABLE partilhas (id TEXT, pessoa TEXT, motivo TEXT);
+INSERT INTO partilhas VALUES ('V2', 'Rita', 'regra');
+'''
+inicio = '''
+SELECT id, dona AS pessoa, 'dona' AS motivo
+FROM vendas
+ORDER BY id, pessoa;
+'''
+solucao = '''
+SELECT id, dona AS pessoa, 'dona' AS motivo
+FROM vendas
+UNION ALL
+SELECT id, pessoa, motivo
+FROM partilhas
+ORDER BY id, pessoa;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 'Rita', 'dona'), ('V2', 'Eva', 'dona'), ('V2', 'Rita', 'regra')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM partilhas;
+'''
+espera = { "linhas" = "[('V1', 'Rita', 'dona'), ('V2', 'Eva', 'dona')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO partilhas VALUES ('V1', 'Nara', 'manual');
+'''
+espera = { "linhas" = "[('V1', 'Nara', 'manual'), ('V1', 'Rita', 'dona'), ('V2', 'Eva', 'dona'), ('V2', 'Rita', 'regra')]" }
+[exercicios.pt]
+titulo = "Dois caminhos, uma lista"
+pedido = "A consulta mostra só as donas. Acrescente quem chegou por `partilhas`, com o motivo que está na tabela."
+dica = "`UNION ALL` empilha duas consultas com as mesmas colunas, na mesma ordem."
+explica = "O nome das colunas vem da primeira consulta; a segunda precisa combinar em quantidade e em tipo. O `ORDER BY` fica no fim e vale para a lista toda. Cada caminho novo vira mais um bloco, e a lista continua legível."
+[exercicios.en]
+titulo = "Two routes, one list"
+pedido = "The query shows only the owners. Add the people who arrived through `shares`, with the reason held in the table."
+dica = "`UNION ALL` stacks two queries with the same columns, in the same order."
+explica = "The column names come from the first query; the second has to match in number and in type. The `ORDER BY` goes at the end and applies to the whole list. Each new route becomes one more block, and the list stays readable."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE acessos (id TEXT, pessoa TEXT, motivo TEXT);
+INSERT INTO acessos VALUES ('V1', 'Rita', 'dona'), ('V1', 'Nara', 'ver tudo'), ('V2', 'Eva', 'dona'), ('V2', 'Nara', 'regra'), ('V2', 'Nara', 'ver tudo');
+'''
+inicio = '''
+SELECT id, count(*) AS quantas
+FROM acessos
+GROUP BY id
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, count(DISTINCT pessoa) AS quantas
+FROM acessos
+GROUP BY id
+ORDER BY id;
+'''
+nomes = { "quantas" = "how_many" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 2), ('V2', 2)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO acessos VALUES ('V2', 'Dora', 'hierarquia'), ('V2', 'Dora', 'manual');
+'''
+espera = { "linhas" = "[('V1', 2), ('V2', 3)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM acessos WHERE motivo = 'ver tudo'; DELETE FROM acessos WHERE motivo = 'regra';
+'''
+espera = { "linhas" = "[('V1', 1), ('V2', 1)]" }
+[exercicios.pt]
+titulo = "Pessoas ou motivos?"
+pedido = "O relatório diz que três pessoas veem V2. São duas: Nara chegou por dois caminhos. Conte **pessoas** em `quantas`."
+dica = "Conte os nomes diferentes."
+explica = "Guarde as duas contas. A de pessoas responde quem vê. A de motivos diz quanto trabalho dá retirar: tirar um dos dois caminhos de Nara não muda o que ela vê."
+[exercicios.en]
+titulo = "People or reasons?"
+pedido = "The report says that three people see S2. There are two: Nara arrived by two routes. Count **people** in `how_many`."
+dica = "Count the different names."
+explica = "Keep both counts. The count of people answers who can see. The count of reasons says how much work a removal takes: taking away one of Nara's two routes doesn't change what she sees."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE caminhos (id TEXT, pessoa TEXT, nivel INTEGER);
+INSERT INTO caminhos VALUES ('V1', 'Rita', 1), ('V1', 'Rita', 2), ('V1', 'Eva', 1), ('V2', 'Eva', 2);
+'''
+inicio = '''
+SELECT id, pessoa, 'leitura' AS pode
+FROM caminhos
+GROUP BY id, pessoa
+ORDER BY id, pessoa;
+'''
+solucao = '''
+SELECT id, pessoa, CASE WHEN max(nivel) = 2 THEN 'edição' ELSE 'leitura' END AS pode
+FROM caminhos
+GROUP BY id, pessoa
+ORDER BY id, pessoa;
+'''
+nomes = { "caminhos" = "routes", "nivel" = "level", "pode" = "can_do" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 'Eva', 'leitura'), ('V1', 'Rita', 'edição'), ('V2', 'Eva', 'edição')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE caminhos SET nivel = 1;
+'''
+espera = { "linhas" = "[('V1', 'Eva', 'leitura'), ('V1', 'Rita', 'leitura'), ('V2', 'Eva', 'leitura')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM caminhos WHERE pessoa = 'Eva';
+'''
+espera = { "linhas" = "[('V1', 'Rita', 'edição')]" }
+[exercicios.pt]
+titulo = "Vale o mais permissivo"
+pedido = "Em `caminhos`, o nível 1 é leitura e o 2 é edição. Mostre em `pode` o que cada pessoa consegue fazer em cada venda: se **algum** caminho dá edição, ela edita."
+dica = "Olhe o maior nível de cada grupo e transforme em palavra com `CASE`."
+explica = "Os caminhos de registro se somam e ganha o mais aberto. Por isso não existe partilha que diminua o acesso de alguém: para reduzir, você precisa retirar o caminho que abriu. A permissão de objeto continua valendo por cima: sem poder editar vendas, a pessoa não edita nenhuma."
+[exercicios.en]
+titulo = "The most permissive one counts"
+pedido = "In `routes`, level 1 is read and level 2 is edit. Show in `can_do` what each person can do on each sale: if **any** route gives edit, they can edit."
+dica = "Look at the highest level in each group and turn it into a word with `CASE`."
+explica = "Routes to a record add up, and the most open one wins. That's why no share can reduce someone's access: to reduce it, you have to remove the route that opened it. The object permission still applies on top: without permission to edit sales, the person edits none."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE alunos (id INTEGER, nome TEXT, bolsa TEXT);
+INSERT INTO alunos VALUES (1, 'Caio', 'BE-10'), (2, 'Bela', NULL), (3, 'Davi', 'BE-30');
+CREATE TABLE campo_bolsa (pessoa TEXT);
+INSERT INTO campo_bolsa VALUES ('Dora');
+CREATE TABLE sessao (pessoa TEXT);
+INSERT INTO sessao VALUES ('Igor');
+'''
+inicio = '''
+SELECT a.nome, a.bolsa
+FROM alunos AS a
+ORDER BY a.id;
+'''
+solucao = '''
+SELECT a.nome, CASE WHEN c.pessoa IS NULL THEN 'oculto' ELSE a.bolsa END AS bolsa
+FROM alunos AS a
+CROSS JOIN sessao AS s
+LEFT JOIN campo_bolsa AS c ON c.pessoa = s.pessoa
+ORDER BY a.id;
+'''
+nomes = { "alunos" = "pupils", "bolsa" = "bursary", "campo_bolsa" = "bursary_field", "sessao" = "session", "oculto" = "hidden", "BE-10" = "BU-10", "BE-30" = "BU-30" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Caio', 'oculto'), ('Bela', 'oculto'), ('Davi', 'oculto')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE sessao SET pessoa = 'Dora';
+'''
+espera = { "linhas" = "[('Caio', 'BE-10'), ('Bela', None), ('Davi', 'BE-30')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM alunos WHERE id > 1;
+'''
+espera = { "linhas" = "[('Caio', 'oculto')]" }
+[exercicios.pt]
+titulo = "A tarja na bolsa"
+pedido = "Em uma escola fictícia, `sessao` tem a pessoa que está usando o sistema, e `campo_bolsa` diz quem pode ler o código da bolsa de estudo. Mostre todos os alunos, com `oculto` no lugar do código quando a pessoa não tem a permissão do campo."
+dica = "Junte `sessao` a `campo_bolsa` com `LEFT JOIN` e use `CASE` para quem não casou."
+explica = "Repare em Bela: para Igor aparece `oculto`, e só Dora descobre que ela não tem bolsa. Mostrar um vazio para Igor já contaria algo sobre Bela e sobre os outros. Esconder o valor inclui esconder se ele existe."
+[exercicios.en]
+titulo = "The strip over the bursary"
+pedido = "In a fictional school, `session` holds the person who is using the system, and `bursary_field` says who may read the bursary code. Show every pupil, with `hidden` in place of the code when the person lacks the field permission."
+dica = "Join `session` to `bursary_field` with a `LEFT JOIN` and use `CASE` for people with no match."
+explica = "Look at Bela: Igor sees `hidden`, and only Dora finds out that she has no bursary. Showing Igor an empty value would already tell him something about Bela and about the others. Hiding a value includes hiding whether it exists."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE regras (id TEXT, grupo TEXT);
+INSERT INTO regras VALUES ('V1', 'norte'), ('V1', 'apoio'), ('V2', 'sul');
+CREATE TABLE membros (grupo TEXT, pessoa TEXT);
+INSERT INTO membros VALUES ('norte', 'Rita'), ('norte', 'Eva'), ('apoio', 'Eva'), ('sul', 'Igor');
+'''
+inicio = '''
+SELECT id, grupo AS pessoa
+FROM regras
+ORDER BY id, pessoa;
+'''
+solucao = '''
+SELECT DISTINCT r.id, m.pessoa
+FROM regras AS r
+JOIN membros AS m ON m.grupo = r.grupo
+ORDER BY r.id, m.pessoa;
+'''
+nomes = { "regras" = "rules", "grupo" = "team", "membros" = "members", "norte" = "north", "apoio" = "support", "sul" = "south" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 'Eva'), ('V1', 'Rita'), ('V2', 'Igor')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO membros VALUES ('norte', 'Nara'), ('apoio', 'Nara');
+'''
+espera = { "linhas" = "[('V1', 'Eva'), ('V1', 'Nara'), ('V1', 'Rita'), ('V2', 'Igor')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM membros WHERE grupo = 'norte'; DELETE FROM membros WHERE grupo = 'apoio';
+'''
+espera = { "linhas" = "[('V2', 'Igor')]" }
+[exercicios.pt]
+titulo = "O grupo tem gente dentro"
+pedido = "Uma regra partilha a venda com um grupo, e a lista mostra o nome do grupo. Troque pelo nome das **pessoas**, sem repetir quem está em dois grupos."
+dica = "Junte `regras` com `membros` pelo grupo e use `DISTINCT`."
+explica = "No terceiro teste, os grupos ficaram vazios e V1 sumiu da lista: a regra existe e não abre nada para ninguém. O contrário preocupa mais. Pôr uma pessoa em um grupo abre tudo o que as regras dão a ele, sem que nenhuma regra mude."
+[exercicios.en]
+titulo = "The team has people in it"
+pedido = "A rule shares the sale with a team, and the list shows the team's name. Replace it with the names of the **people**, without repeating anyone who is in two teams."
+dica = "Join `rules` to `members` by team and use `DISTINCT`."
+explica = "In the third test the teams became empty and S1 left the list: the rule exists and opens nothing for anyone. The opposite is more worrying. Putting a person in a team opens everything the rules give it, without any rule changing."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE padrao (objeto TEXT, valor TEXT);
+INSERT INTO padrao VALUES ('Livro', 'leitura'), ('Venda', 'privado');
+CREATE TABLE registros (id TEXT, objeto TEXT, dona TEXT);
+INSERT INTO registros VALUES ('L1', 'Livro', 'Rita'), ('V1', 'Venda', 'Rita');
+CREATE TABLE permissoes (pessoa TEXT, objeto TEXT);
+INSERT INTO permissoes VALUES ('Rita', 'Livro'), ('Eva', 'Livro'), ('Rita', 'Venda'), ('Eva', 'Venda');
+'''
+inicio = '''
+SELECT r.id, p.pessoa
+FROM registros AS r
+JOIN permissoes AS p ON p.objeto = r.objeto
+JOIN padrao AS d ON d.objeto = r.objeto
+WHERE p.pessoa = r.dona
+ORDER BY r.id, p.pessoa;
+'''
+solucao = '''
+SELECT r.id, p.pessoa
+FROM registros AS r
+JOIN permissoes AS p ON p.objeto = r.objeto
+JOIN padrao AS d ON d.objeto = r.objeto
+WHERE p.pessoa = r.dona OR d.valor = 'leitura'
+ORDER BY r.id, p.pessoa;
+'''
+nomes = { "padrao" = "defaults", "Livro" = "Book", "privado" = "private", "registros" = "records", "L1" = "B1" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('L1', 'Eva'), ('L1', 'Rita'), ('V1', 'Rita')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE padrao SET valor = 'privado';
+'''
+espera = { "linhas" = "[('L1', 'Rita'), ('V1', 'Rita')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE padrao SET valor = 'leitura';
+'''
+espera = { "linhas" = "[('L1', 'Eva'), ('L1', 'Rita'), ('V1', 'Eva'), ('V1', 'Rita')]" }
+[exercicios.pt]
+titulo = "O padrão da organização"
+pedido = "`permissoes` lista quem pode ler cada objeto. O padrão `privado` deixa o registro com a dona. O padrão `leitura` abre para todas as pessoas que leem o objeto. A consulta trata tudo como privado. Conserte para os dois padrões."
+dica = "Uma condição com `OR`: a pessoa é a dona **ou** o padrão do objeto é de leitura."
+explica = "O padrão é o ponto de partida mais fechado: as outras camadas só abrem. Por isso ele se decide pela pessoa que menos deve ver. Compare o segundo e o terceiro testes: uma palavra na configuração muda o acesso a todos os registros do objeto."
+[exercicios.en]
+titulo = "The organisation's default"
+pedido = "`permissions` lists who can read each object. The `private` default leaves the record with its owner. The `read` default opens it to everyone who can read the object. The query treats everything as private. Repair it for both defaults."
+dica = "One condition with `OR`: the person is the owner **or** the object's default is read."
+explica = "The default is the most closed starting point: the other layers only open. That's why you decide it by the person who should see the least. Compare the second and third tests: one word in the settings changes access to every record of the object."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE pessoas (nome TEXT);
+INSERT INTO pessoas VALUES ('Eva'), ('Igor'), ('Nara'), ('Rita');
+CREATE TABLE acessos (id TEXT, pessoa TEXT);
+INSERT INTO acessos VALUES ('V1', 'Rita'), ('V1', NULL), ('V2', 'Eva');
+'''
+inicio = '''
+SELECT nome
+FROM pessoas
+WHERE nome NOT IN (SELECT pessoa FROM acessos)
+ORDER BY nome;
+'''
+solucao = '''
+SELECT p.nome
+FROM pessoas AS p
+WHERE NOT EXISTS (SELECT 1 FROM acessos AS a WHERE a.pessoa = p.nome)
+ORDER BY p.nome;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[('Igor',), ('Nara',)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO acessos VALUES ('V2', 'Igor');
+'''
+espera = { "linhas" = "[('Nara',)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM acessos WHERE pessoa IS NOT NULL;
+'''
+espera = { "linhas" = "[('Eva',), ('Igor',), ('Nara',), ('Rita',)]" }
+[exercicios.pt]
+titulo = "Ninguém está sem acesso?"
+pedido = "A consulta deveria listar quem não tem acesso a nenhuma venda, e devolve zero linha. Há um acesso com a pessoa em branco. Conserte sem apagar dados."
+dica = "Use `NOT EXISTS`, ou tire os vazios da consulta de dentro."
+explica = "Comparar com vazio não dá verdadeiro nem falso, e o `NOT IN` com um vazio na lista nunca aceita ninguém. O perigo é o silêncio: zero linha parece uma boa notícia. E o acesso sem pessoa merece uma pergunta: que cadastro ficou pela metade?"
+[exercicios.en]
+titulo = "Is nobody without access?"
+pedido = "The query should list the people with no access to any sale, and it returns zero rows. One access row has no person. Repair it without deleting data."
+dica = "Use `NOT EXISTS`, or remove the empty values from the inner query."
+explica = "Comparing with an empty value is neither true nor false, and `NOT IN` with an empty value in the list never accepts anyone. The danger is the silence: zero rows looks like good news. And the access row with no person deserves a question: which set-up was left half done?"
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE partilhas (objeto TEXT, id TEXT, pessoa TEXT, motivo TEXT);
+INSERT INTO partilhas VALUES ('Venda', 'V1', 'Igor', 'manual'), ('Venda', 'V2', 'Rita', 'regra'), ('Venda', 'V2', 'Nara', 'equipe'), ('Livro', 'L1', 'Eva', 'regra');
+'''
+inicio = '''
+SELECT id, pessoa
+FROM partilhas
+WHERE objeto = 'Venda' AND motivo = 'manual' OR motivo = 'regra'
+ORDER BY id, pessoa;
+'''
+solucao = '''
+SELECT id, pessoa
+FROM partilhas
+WHERE objeto = 'Venda' AND (motivo = 'manual' OR motivo = 'regra')
+ORDER BY id, pessoa;
+'''
+nomes = { "equipe" = "team", "Livro" = "Book", "L1" = "B1" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 'Igor'), ('V2', 'Rita')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE partilhas SET motivo = 'equipe' WHERE id = 'V2';
+'''
+espera = { "linhas" = "[('V1', 'Igor')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM partilhas WHERE objeto = 'Venda';
+'''
+espera = { "linhas" = "[]" }
+[exercicios.pt]
+titulo = "Um livro no meio das vendas"
+pedido = "A revisão pede as partilhas de **vendas** feitas à mão ou por regra. L1 é um livro e entrou na lista. Conserte."
+dica = "O `AND` é avaliado antes do `OR`. Mostre com parênteses o que você quis dizer."
+explica = "Sem parênteses, o banco leu: vendas à mão, ou qualquer coisa por regra. Em uma consulta de permissão, esse engano abre a mais, e quase ninguém reclama de ver demais. `motivo IN ('manual', 'regra')` resolve do mesmo jeito e não dá margem a dúvida."
+[exercicios.en]
+titulo = "A book among the sales"
+pedido = "The review asks for the shares of **sales** made by hand or by a rule. B1 is a book and got into the list. Repair it."
+dica = "`AND` is evaluated before `OR`. Use brackets to show what you meant."
+explica = "Without brackets, the database read: sales by hand, or anything by a rule. In a permission query, this mistake opens too much, and almost nobody complains about seeing too much. `reason IN ('manual', 'rule')` solves it too and leaves no room for doubt."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE pessoas (nome TEXT);
+INSERT INTO pessoas VALUES ('Dora'), ('Nara'), ('Rita');
+CREATE TABLE campos (pessoa TEXT, campo TEXT);
+INSERT INTO campos VALUES ('Dora', 'margem'), ('Nara', 'margem'), ('Nara', 'custo'), ('Rita', 'custo');
+'''
+inicio = '''
+SELECT p.nome, c.campo IS NOT NULL AS ve_margem
+FROM pessoas AS p
+LEFT JOIN campos AS c ON c.pessoa = p.nome
+WHERE c.campo = 'margem'
+ORDER BY p.nome;
+'''
+solucao = '''
+SELECT p.nome, c.campo IS NOT NULL AS ve_margem
+FROM pessoas AS p
+LEFT JOIN campos AS c ON c.pessoa = p.nome AND c.campo = 'margem'
+ORDER BY p.nome;
+'''
+nomes = { "campos" = "fields", "custo" = "cost", "ve_margem" = "sees_margin" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Dora', True), ('Nara', True), ('Rita', False)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM campos;
+'''
+espera = { "linhas" = "[('Dora', False), ('Nara', False), ('Rita', False)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pessoas VALUES ('Igor');
+'''
+espera = { "linhas" = "[('Dora', True), ('Igor', False), ('Nara', True), ('Rita', False)]" }
+[exercicios.pt]
+titulo = "Rita sumiu do relatório"
+pedido = "A lista deveria ter **todas** as pessoas, com verdadeiro ou falso em `ve_margem`. Rita, que não lê a margem, desapareceu. Conserte a junção."
+dica = "A condição sobre o campo pertence ao `ON`, não ao `WHERE`."
+explica = "O `LEFT JOIN` guardou Rita com o campo de outra permissão, e o `WHERE` a tirou depois. No `ON`, a condição escolhe o que casa. No `WHERE`, ela escolhe quem fica. Um relatório de permissão precisa mostrar também o não."
+[exercicios.en]
+titulo = "Rita vanished from the report"
+pedido = "The list should have **every** person, with true or false in `sees_margin`. Rita, who can't read the margin, disappeared. Repair the join."
+dica = "The condition on the field belongs in the `ON`, not in the `WHERE`."
+explica = "The `LEFT JOIN` kept Rita with the field from another permission, and the `WHERE` removed her afterwards. In the `ON`, the condition chooses what matches. In the `WHERE`, it chooses who stays. A permission report also has to show the no."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE vendas (id TEXT, dona TEXT);
+INSERT INTO vendas VALUES ('V1', 'Rita'), ('V2', 'Eva');
+CREATE TABLE hierarquia (chefe TEXT, pessoa TEXT);
+INSERT INTO hierarquia VALUES ('Carla', 'Rita'), ('Dora', 'Carla'), ('Dora', 'Rita'), ('Dora', 'Eva');
+CREATE TABLE partilhas (id TEXT, pessoa TEXT);
+INSERT INTO partilhas VALUES ('V1', 'Igor');
+CREATE TABLE permissoes (pessoa TEXT, le BOOLEAN);
+INSERT INTO permissoes VALUES ('Rita', true), ('Eva', true), ('Carla', true), ('Dora', true), ('Igor', false);
+'''
+inicio = '''
+SELECT id, dona AS pessoa
+FROM vendas
+ORDER BY id, pessoa;
+'''
+solucao = '''
+WITH acessos AS (
+    SELECT id, dona AS pessoa FROM vendas
+    UNION
+    SELECT v.id, h.chefe FROM vendas AS v JOIN hierarquia AS h ON h.pessoa = v.dona
+    UNION
+    SELECT id, pessoa FROM partilhas
+)
+SELECT a.id, a.pessoa
+FROM acessos AS a
+JOIN permissoes AS p ON p.pessoa = a.pessoa AND p.le
+ORDER BY a.id, a.pessoa;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[('V1', 'Carla'), ('V1', 'Dora'), ('V1', 'Rita'), ('V2', 'Dora'), ('V2', 'Eva')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE permissoes SET le = true;
+'''
+espera = { "linhas" = "[('V1', 'Carla'), ('V1', 'Dora'), ('V1', 'Igor'), ('V1', 'Rita'), ('V2', 'Dora'), ('V2', 'Eva')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM hierarquia; INSERT INTO partilhas VALUES ('V1', 'Rita');
+'''
+espera = { "linhas" = "[('V1', 'Rita'), ('V2', 'Eva')]" }
+[exercicios.pt]
+titulo = "Três caminhos e uma porta"
+pedido = "Liste quem vê cada venda: a dona, quem está acima dela na `hierarquia` e quem recebeu partilha. Fica só quem pode ler vendas, segundo `permissoes`. Cada par aparece uma vez."
+dica = "Reúna os caminhos em um `WITH` e junte o resultado com `permissoes`. `UNION`, sem `ALL`, tira os pares repetidos."
+explica = "No segundo teste, Igor ganha a leitura do objeto, e a partilha antiga passa a funcionar no mesmo instante. Partilhas esquecidas esperam por uma mudança em outra camada. Aqui a hierarquia já vem com os níveis abertos, uma linha para cada pessoa acima; com uma tabela de chefe direto, você teria de subir degrau por degrau."
+[exercicios.en]
+titulo = "Three routes and one door"
+pedido = "List who sees each sale: the owner, whoever is above the owner in `hierarchy` and whoever received a share. Only people who can read sales, according to `permissions`, stay. Each pair appears once."
+dica = "Gather the routes in a `WITH` and join the result to `permissions`. `UNION`, without `ALL`, removes the repeated pairs."
+explica = "In the second test, Igor gets read permission on the object, and the old share starts to work at that same moment. Forgotten shares wait for a change in another layer. Here the hierarchy already comes with its levels opened out, one row for each person above; with a table of direct managers, you would have to climb step by step."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE tem (pessoa TEXT, id TEXT);
+INSERT INTO tem VALUES ('Rita', 'V1'), ('Rita', 'V2'), ('Nara', 'V1');
+CREATE TABLE precisa (pessoa TEXT, id TEXT);
+INSERT INTO precisa VALUES ('Rita', 'V1'), ('Eva', 'V2'), ('Nara', 'V1');
+'''
+inicio = '''
+SELECT t.pessoa, t.id, 'sobra' AS situacao
+FROM tem AS t
+LEFT JOIN precisa AS n ON n.pessoa = t.pessoa AND n.id = t.id
+WHERE n.id IS NULL
+ORDER BY t.pessoa, t.id;
+'''
+solucao = '''
+SELECT t.pessoa, t.id, 'sobra' AS situacao
+FROM tem AS t
+LEFT JOIN precisa AS n ON n.pessoa = t.pessoa AND n.id = t.id
+WHERE n.id IS NULL
+UNION ALL
+SELECT n.pessoa, n.id, 'falta'
+FROM precisa AS n
+LEFT JOIN tem AS t ON t.pessoa = n.pessoa AND t.id = n.id
+WHERE t.id IS NULL
+ORDER BY 1, 2;
+'''
+nomes = { "tem" = "has", "sobra" = "extra", "falta" = "missing", "situacao" = "status" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Eva', 'V2', 'falta'), ('Rita', 'V2', 'sobra')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM tem;
+'''
+espera = { "linhas" = "[('Eva', 'V2', 'falta'), ('Nara', 'V1', 'falta'), ('Rita', 'V1', 'falta')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM precisa; INSERT INTO precisa SELECT * FROM tem;
+'''
+espera = { "linhas" = "[]" }
+[exercicios.pt]
+titulo = "O que sobra e o que falta"
+pedido = "A revisão mostra só o acesso que sobra. Acrescente o que **falta**: quem precisa da venda e não tem acesso. Ordene por pessoa e venda."
+dica = "Repita a consulta com as tabelas trocadas de lado e empilhe com `UNION ALL`."
+explica = "Uma revisão que só tira acesso ensina as pessoas a pedir demais, por medo de ficar sem. Eva está parada esperando, e isso também é um erro de permissão. Zero linha, como no terceiro teste, só vale como boa notícia se a lista do que cada uma precisa estiver em dia."
+[exercicios.en]
+titulo = "What is extra and what is missing"
+pedido = "The review shows only the extra access. Add what is **missing**: who needs the sale and has no access. Order by person and sale."
+dica = "Repeat the query with the tables on opposite sides and stack it with `UNION ALL`."
+explica = "A review that only removes access teaches people to ask for too much, for fear of going without. Eva is stuck waiting, and that is a permission error too. Zero rows, as in the third test, is good news only if the list of what each person needs is up to date."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pessoas (nome TEXT);
+INSERT INTO pessoas VALUES ('Dora'), ('Eva'), ('Igor'), ('Rita');
+CREATE TABLE le_objeto (pessoa TEXT);
+INSERT INTO le_objeto VALUES ('Dora'), ('Eva'), ('Rita');
+CREATE TABLE ve_registro (pessoa TEXT);
+INSERT INTO ve_registro VALUES ('Dora'), ('Igor'), ('Rita');
+CREATE TABLE le_margem (pessoa TEXT);
+INSERT INTO le_margem VALUES ('Dora'), ('Igor');
+'''
+inicio = '''
+SELECT p.nome, CASE WHEN m.pessoa IS NULL THEN 'sem margem' ELSE 'tudo' END AS resultado
+FROM pessoas AS p
+LEFT JOIN le_margem AS m ON m.pessoa = p.nome
+ORDER BY p.nome;
+'''
+solucao = '''
+SELECT p.nome,
+       CASE WHEN o.pessoa IS NULL OR r.pessoa IS NULL THEN 'nada'
+            WHEN m.pessoa IS NULL THEN 'sem margem'
+            ELSE 'tudo' END AS resultado
+FROM pessoas AS p
+LEFT JOIN le_objeto AS o ON o.pessoa = p.nome
+LEFT JOIN ve_registro AS r ON r.pessoa = p.nome
+LEFT JOIN le_margem AS m ON m.pessoa = p.nome
+ORDER BY p.nome;
+'''
+nomes = { "le_objeto" = "reads_object", "ve_registro" = "sees_record", "le_margem" = "reads_margin", "sem margem" = "no margin", "tudo" = "everything", "nada" = "nothing", "resultado" = "result" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Dora', 'tudo'), ('Eva', 'nada'), ('Igor', 'nada'), ('Rita', 'sem margem')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO le_objeto VALUES ('Igor');
+'''
+espera = { "linhas" = "[('Dora', 'tudo'), ('Eva', 'nada'), ('Igor', 'tudo'), ('Rita', 'sem margem')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM le_objeto;
+'''
+espera = { "linhas" = "[('Dora', 'nada'), ('Eva', 'nada'), ('Igor', 'nada'), ('Rita', 'nada')]" }
+[exercicios.pt]
+titulo = "As três perguntas juntas"
+pedido = "Para uma venda, diga o que cada pessoa vê: `nada`, se faltar o objeto ou o registro; `sem margem`, se faltar só o campo; `tudo`, se passar nas três."
+dica = "Três `LEFT JOIN` e um `CASE`. A ordem dos `WHEN` importa: teste `nada` primeiro."
+explica = "Igor tem a permissão do campo e não vê nada, porque o objeto está fechado. Quem revisa uma tabela por vez diria que ele lê a margem. O `CASE` para no primeiro teste verdadeiro, e a ordem dele repete a ordem das portas."
+[exercicios.en]
+titulo = "The three questions together"
+pedido = "For one sale, say what each person sees: `nothing`, if the object or the record is missing; `no margin`, if only the field is missing; `everything`, if they pass all three."
+dica = "Three `LEFT JOIN`s and one `CASE`. The order of the `WHEN`s matters: test `nothing` first."
+explica = "Igor has the field permission and sees nothing, because the object is closed. Someone reviewing one table at a time would say he reads the margin. `CASE` stops at the first test that is true, and its order repeats the order of the doors."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE permissoes (pessoa TEXT, ve_tudo BOOLEAN);
+INSERT INTO permissoes VALUES ('Nara', true), ('Otto', true), ('Rita', false);
+CREATE TABLE autorizadas (pessoa TEXT);
+INSERT INTO autorizadas VALUES ('Otto');
+CREATE TABLE partilhas (id TEXT, pessoa TEXT, vence DATE);
+INSERT INTO partilhas VALUES ('V1', 'Igor', '2026-06-30'), ('V2', 'Rita', '2027-06-30'), ('V3', 'Eva', NULL);
+'''
+inicio = '''
+SELECT 'todas' AS id, pessoa FROM permissoes WHERE ve_tudo
+UNION ALL
+SELECT id, pessoa FROM partilhas
+ORDER BY pessoa;
+'''
+solucao = '''
+UPDATE permissoes SET ve_tudo = false
+WHERE pessoa NOT IN (SELECT pessoa FROM autorizadas);
+DELETE FROM partilhas WHERE vence < DATE '2027-01-01';
+SELECT 'todas' AS id, pessoa FROM permissoes WHERE ve_tudo
+UNION ALL
+SELECT id, pessoa FROM partilhas
+ORDER BY pessoa;
+'''
+nomes = { "autorizadas" = "authorised", "vence" = "ends", "todas" = "all" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('V3', 'Eva'), ('todas', 'Otto'), ('V2', 'Rita')]", "SELECT count(*) FROM permissoes" = "[(3,)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM autorizadas;
+'''
+espera = { "linhas" = "[('V3', 'Eva'), ('V2', 'Rita')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE partilhas SET vence = '2026-12-31' WHERE pessoa = 'Eva';
+'''
+espera = { "linhas" = "[('todas', 'Otto'), ('V2', 'Rita')]" }
+[exercicios.pt]
+titulo = "A faxina de acessos"
+pedido = "Escreva dois comandos **antes** da consulta: tire `ve_tudo` de quem não está em `autorizadas` e apague as partilhas vencidas antes de 1º de janeiro de 2027. A partilha sem data fica. Não apague nenhuma linha de `permissoes`."
+dica = "Um `UPDATE` com `NOT IN` e um `DELETE` com a data escrita como `DATE '2027-01-01'`."
+explica = "A comparação com uma data vazia não é verdadeira, e a partilha de Eva escapa do `DELETE` sem você pedir. Aqui era o combinado; em outra regra, seria um acesso eterno. Na vida real, guarde o antes: a lista do que saiu, quem pediu e quando, para desfazer se o trabalho de alguém parar."
+[exercicios.en]
+titulo = "The access clean-up"
+pedido = "Write two commands **before** the query: take `views_all` away from anyone who isn't in `authorised`, and delete the shares that ended before 1 January 2027. A share with no date stays. Don't delete any row from `permissions`."
+dica = "One `UPDATE` with `NOT IN` and one `DELETE` with the date written as `DATE '2027-01-01'`."
+explica = "A comparison with an empty date isn't true, so Eva's share escapes the `DELETE` without you asking. Here that was the agreement; under another rule, it would be access for ever. In real life, keep the before: the list of what was removed, who asked and when, so you can undo it if someone's work stops."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE vendas (id TEXT, dona TEXT);
+INSERT INTO vendas VALUES ('V1', 'Rita'), ('V2', 'Eva'), ('V3', 'Rita');
+CREATE TABLE partilhas (id TEXT, pessoa TEXT, motivo TEXT);
+INSERT INTO partilhas VALUES ('V2', 'Rita', 'regra'), ('V1', 'Igor', 'manual');
+CREATE TABLE permissoes (pessoa TEXT, le BOOLEAN, ve_tudo BOOLEAN);
+INSERT INTO permissoes VALUES ('Eva', true, false), ('Igor', false, false), ('Nara', true, true), ('Rita', true, false);
+'''
+inicio = '''
+SELECT dona AS pessoa, count(*) AS quantas, 'dona' AS motivos
+FROM vendas
+GROUP BY dona
+ORDER BY pessoa;
+'''
+solucao = '''
+WITH acessos AS (
+    SELECT id, dona AS pessoa, 'dona' AS motivo FROM vendas
+    UNION ALL
+    SELECT id, pessoa, motivo FROM partilhas
+    UNION ALL
+    SELECT v.id, p.pessoa, 'ver tudo' FROM vendas AS v JOIN permissoes AS p ON p.ve_tudo
+)
+SELECT a.pessoa, count(DISTINCT a.id) AS quantas, string_agg(DISTINCT a.motivo, ', ' ORDER BY a.motivo) AS motivos
+FROM acessos AS a
+JOIN permissoes AS p ON p.pessoa = a.pessoa AND p.le
+GROUP BY a.pessoa
+ORDER BY a.pessoa;
+'''
+nomes = { "quantas" = "how_many", "motivos" = "reasons" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('Eva', 1, 'dona'), ('Nara', 3, 'ver tudo'), ('Rita', 3, 'dona, regra')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE permissoes SET ve_tudo = true WHERE pessoa = 'Eva';
+'''
+espera = { "linhas" = "[('Eva', 3, 'dona, ver tudo'), ('Nara', 3, 'ver tudo'), ('Rita', 3, 'dona, regra')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE permissoes SET le = (pessoa = 'Igor' OR pessoa = 'Nara');
+'''
+espera = { "linhas" = "[('Igor', 1, 'manual'), ('Nara', 3, 'ver tudo')]" }
+[exercicios.pt]
+titulo = "Desafio: o relatório da auditoria"
+pedido = "Uma linha por pessoa que pode ler vendas: `quantas` vendas diferentes ela vê e os `motivos`, sem repetir, em ordem alfabética e separados por vírgula e espaço. Some a dona, as partilhas e quem vê tudo."
+dica = "Reúna os três caminhos em um `WITH`. Para os motivos, `string_agg(DISTINCT a.motivo, ', ' ORDER BY a.motivo)`."
+explica = "Nara e Rita veem as mesmas três vendas, por motivos bem diferentes. Rita perde o acesso quando a venda muda de dona. Nara verá também a venda que nascer amanhã. O número diz o tamanho; o motivo diz o que acontece depois."
+[exercicios.en]
+titulo = "Challenge: the audit report"
+pedido = "One row per person who can read sales: `how_many` different sales they see and the `reasons`, without repeats, in alphabetical order and separated by a comma and a space. Add up the owner, the shares and anyone who views all."
+dica = "Gather the three routes in a `WITH`. For the reasons, `string_agg(DISTINCT a.reason, ', ' ORDER BY a.reason)`."
+explica = "Nara and Rita see the same three sales, for very different reasons. Rita loses access when a sale changes owner. Nara will also see the sale created tomorrow. The number tells you the size; the reason tells you what happens next."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Parameterized SQL:  Section Access Control"
+url = "https://www.codewars.com/kata/6509e370597b85753f09b01f"
+nivel = 2
+pt = "Quais seções uma pessoa pode abrir, com a lista de acesso em texto."
+en = "Which sections a person may open, with the access list held as text."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Roles and Permissions"
+url = "https://www.codewars.com/kata/53640a429c51d5d89f000770"
+nivel = 3
+pt = "Papéis que herdam permissões de outros papéis, sem entrar em círculo. Em Ruby."
+en = "Roles that inherit permissions from other roles, without going round in circles. In Ruby."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Security Breach: Last Two Zone Accesses"
+url = "https://www.codewars.com/kata/692752ec3bfcc5bfac61abb9"
+nivel = 3
+pt = "A outra pergunta da auditoria: quem de fato entrou, e quando."
+en = "The audit's other question: who did go in, and when."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple UNION ALL"
+url = "https://www.codewars.com/kata/58112f8004adbbdb500004fe"
+nivel = 1
+pt = "Empilhar dois caminhos em uma lista, como no exercício 2."
+en = "Stack two routes in one list, as in exercise 2."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL: Aggregating up the hierarchy (Recursion)"
+url = "https://www.codewars.com/kata/580e684622e42d6a6c000148"
+nivel = 3
+pt = "Subir a hierarquia degrau por degrau, com uma consulta que chama a si mesma."
+en = "Climb the hierarchy step by step, with a query that calls itself."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "183. Customers Who Never Order"
+url = "https://leetcode.com/problems/customers-who-never-order/"
+nivel = 1
+pt = "Achar quem está de um lado e não tem par do outro."
+en = "Find who is on one side and has no match on the other."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 1
+pt = "O que falta em cada lado, como no exercício 12."
+en = "What is missing on each side, as in exercise 12."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "584. Find Customer Referee"
+url = "https://leetcode.com/problems/find-customer-referee/"
+nivel = 1
+pt = "O vazio que some de uma comparação, como no exercício 8."
+en = "The empty value that vanishes from a comparison, as in exercise 8."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "602. Friend Requests II: Who Has the Most Friends"
+url = "https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/"
+nivel = 2
+pt = "Somar os dois lados de uma relação antes de contar."
+en = "Add up both sides of a relation before counting."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1978. Employees Whose Manager Left the Company"
+url = "https://leetcode.com/problems/employees-whose-manager-left-the-company/"
+nivel = 1
+pt = "Uma hierarquia que aponta para quem já saiu."
+en = "A hierarchy that points to someone who has left."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3482. Analyze Organization Hierarchy"
+url = "https://leetcode.com/problems/analyze-organization-hierarchy/"
+nivel = 3
+pt = "Níveis e equipes inteiras abaixo de cada chefia."
+en = "Levels, and the whole team below each manager."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "New Companies"
+url = "https://www.hackerrank.com/challenges/the-company/problem"
+nivel = 2
+pt = "Contar pessoas diferentes em cada nível de uma hierarquia."
+en = "Count the different people at each level of a hierarchy."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Binary Tree Nodes"
+url = "https://www.hackerrank.com/challenges/binary-search-tree-1/problem"
+nivel = 2
+pt = "Dizer quem está no topo, no meio e na ponta, com `CASE`."
+en = "Say who is at the top, in the middle and at the end, with `CASE`."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Allergies"
+url = "https://exercism.org/tracks/sqlite/exercises/allergies"
+nivel = 2
+pt = "Várias respostas de sim ou não guardadas em um número só, como em muitas tabelas de permissão."
+en = "Several yes-or-no answers kept in a single number, as in many permission tables."

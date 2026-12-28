@@ -1,0 +1,220 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Uma venda é uma corrente de documentos, e cada um aponta para o anterior: pedido, remessa, fatura, pagamento. Para achar onde ela quebrou, comece pelo primeiro elo e procure o seguinte que falta."
+imagine = """
+Em um mutirão, cinco pessoas passam baldes de água do poço até a caixa. No fim da tarde, a caixa tem menos água do que deveria.
+
+Quem fica ao lado da caixa conta os baldes que chegaram e não sabe onde os outros caíram. Quem sai do poço e pergunta a cada pessoa "o balde passou por você?" encontra o lugar exato.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE pedidos (id VARCHAR, cliente VARCHAR, valor INTEGER);
+INSERT INTO pedidos VALUES
+  ('P1', 'Escola Maré', 36000), ('P2', 'Hotel Duna', 20000),
+  ('P3', 'Café Lume', 5000), ('P4', 'Creche Sol', 8000);
+CREATE TABLE remessas (id VARCHAR, pedido_id VARCHAR, valor INTEGER);
+INSERT INTO remessas VALUES ('R1', 'P1', 36000), ('R2', 'P2', 20000), ('R4', 'P4', 8000);
+CREATE TABLE faturas (id VARCHAR, remessa_id VARCHAR, valor INTEGER);
+INSERT INTO faturas VALUES ('F1', 'R1', 36000), ('F4', 'R4', 8000);
+CREATE TABLE pagamentos (id VARCHAR, fatura_id VARCHAR, valor INTEGER);
+INSERT INTO pagamentos VALUES ('G1', 'F1', 36000);
+CREATE TABLE compras (id VARCHAR, fornecedor VARCHAR, qtd INTEGER, preco INTEGER);
+INSERT INTO compras VALUES
+  ('C1', 'Madeiras Tupi', 100, 40), ('C2', 'Parafusos Rio', 500, 2),
+  ('C3', 'Tintas Ipê', 20, 50), ('C4', 'Colas Aura', 30, 10);
+CREATE TABLE entradas (compra_id VARCHAR, qtd INTEGER);
+INSERT INTO entradas VALUES ('C1', 100), ('C2', 400), ('C3', 20);
+CREATE TABLE cobrancas (compra_id VARCHAR, qtd INTEGER, preco INTEGER);
+INSERT INTO cobrancas VALUES ('C1', 100, 40), ('C2', 500, 2), ('C3', 20, 55);
+'''
+
+[preveja]
+intro = """
+A Casa Jatobá, fictícia, vende móveis. O caminho da venda até o dinheiro tem nome no mercado: **do pedido ao dinheiro**, ou *order to cash*. No ERP, cada documento guarda o número do anterior.
+
+As tabelas são uma miniatura inventada: neste começo, cada pedido tem no máximo uma remessa, e cada remessa, no máximo uma fatura. A fatura aqui é o documento que cobra. A nota fiscal que acompanha a carga no Brasil fica para outra aula.
+"""
+codigo = '''
+SELECT p.id, p.cliente, r.id AS remessa, f.id AS fatura, g.id AS pagamento
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+LEFT JOIN pagamentos AS g ON g.fatura_id = f.id
+ORDER BY p.id;
+'''
+pergunta = "O pedido P2 tem remessa e não tem fatura. Quantas linhas o resultado mostra: 1, 3 ou 4?"
+resposta = "Mostra 4, uma por pedido. O `LEFT JOIN` mantém o pedido mesmo quando o próximo documento não existe, e deixa `NULL` no lugar. O primeiro `NULL` de cada linha diz onde aquela venda parou."
+
+[rodar]
+intro = "Leia cada linha da esquerda para a direita e pare no primeiro `NULL`. P3 espera a entrega e P4 espera o pagamento: pode ser normal. P2 é diferente: os móveis saíram, e ninguém cobrou."
+
+[[linhas]]
+n = 1
+faz = "Mostra o pedido e o número de cada documento que veio depois dele."
+porque = "O número já prova que o passo aconteceu. Quem investiga usa esse número para abrir o documento no ERP."
+[[linhas]]
+n = 2
+faz = "Começa pelos pedidos."
+porque = "É o primeiro elo desta corrente. O que não estiver na tabela de partida nunca vai aparecer como falta."
+[[linhas]]
+n = 3
+faz = "Procura a remessa que aponta para o pedido."
+porque = "A pessoa do estoque cria a remessa quando a mercadoria sai. P3 fica com `NULL`: nada saiu."
+[[linhas]]
+n = 4
+faz = "Procura a fatura que aponta para a remessa."
+porque = "A cobrança se liga ao que foi entregue, e não ao que foi pedido. R2 não tem fatura: aqui a corrente do Hotel Duna quebrou."
+[[linhas]]
+n = 5
+faz = "Procura o pagamento que aponta para a fatura."
+porque = "A pessoa do financeiro liga o dinheiro à fatura que ele quita. F4 ainda não tem pagamento."
+[[linhas]]
+n = 6
+faz = "Ordena pelo número do pedido."
+porque = "Uma ordem fixa permite comparar o resultado de hoje com o de ontem."
+
+[arquitetura]
+decisao = "Toda noite, a Casa Jatobá roda esta conferência em uma cópia dos dados do ERP. Cada quebra vira uma tarefa para quem cuida do passo: remessa sem fatura vai para o faturamento, no dia seguinte. A restrição: o ERP fecha o dia até as 22h, e o fornecedor não apoia consultas pesadas nele antes disso. O preço é 15 mil para montar e até um dia de atraso no aviso. Valores inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Um dia de atraso passar a custar caro.** Se a carga for perecível ou muito valiosa, o aviso precisa sair na hora.
+
+**As tarefas ficarem sem resposta.** Uma lista que ninguém abre não conserta nada. Meça quantas quebras têm mais de três dias.
+
+**O faturamento ficar estável por um trimestre.** Aí a trava dentro do ERP volta a ser uma boa opção.
+"""
+[[arquitetura.opcoes]]
+nome = "Conferir toda noite em uma cópia"
+ganha = "Acha a quebra em qualquer elo, sem pesar no ERP."
+custa = "15 mil e até um dia de atraso."
+motivo = "Escolhida: avisa a tempo de cobrar no mesmo mês."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Travar a saída sem fatura, no próprio ERP"
+ganha = "Esta quebra deixa de acontecer."
+custa = "Se o faturamento falhar, o caminhão carregado espera no pátio."
+motivo = "Recusada por enquanto: o faturamento parou três vezes no último mês."
+[[arquitetura.opcoes]]
+nome = "Conferir em planilha no fim do mês"
+ganha = "Nenhum projeto."
+custa = "20 horas de uma pessoa por mês, e quebras com até 30 dias."
+motivo = "Recusada: a cobrança tardia chega a uma cliente que já fechou as próprias contas."
+
+[quebre]
+intro = "**Começar no meio da corrente.** Pediram ao financeiro \"o que falta receber\". A consulta parte das faturas, que são a tabela que o financeiro conhece."
+codigo = '''
+SELECT f.id AS fatura, f.valor
+FROM faturas AS f
+LEFT JOIN pagamentos AS g ON g.fatura_id = f.id
+WHERE g.id IS NULL
+ORDER BY f.id;
+'''
+ler = """
+O resultado mostra uma fatura de 8.000, da Creche Sol. A consulta está certa para a pergunta "que faturas não foram pagas?".
+
+O Hotel Duna recebeu 20.000 em móveis e não aparece. Não há fatura dele para ficar em aberto. Uma lista de faturas não consegue mostrar a fatura que nunca nasceu, e ninguém estranha um relatório que não dá erro.
+"""
+conserto = '''
+SELECT r.id AS remessa, p.cliente, r.valor
+FROM remessas AS r
+JOIN pedidos AS p ON p.id = r.pedido_id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+ORDER BY r.id;
+'''
+porque = "Para achar o que falta em um passo, parta do passo **anterior**. As remessas sabem que os móveis saíram. O `LEFT JOIN` procura a cobrança, e o `WHERE ... IS NULL` guarda só quem ficou sem. As duas consultas são úteis: uma acha quem não pagou, a outra acha quem não foi cobrado."
+
+[agora]
+pedido = """
+O outro lado tem nome parecido: **da compra ao pagamento**, ou *procure to pay*. A empresa pede (`compras`), a mercadoria chega (`entradas`) e o fornecedor cobra (`cobrancas`). Antes de pagar, compare os três. É a **conferência de três vias**.
+
+Mostre, para cada compra, `id`, `fornecedor`, a quantidade `pedida`, a que `entrou`, a `cobrada` e uma `decisao`: esperar quando não há cobrança; segurar quando cobraram mais do que entrou; segurar quando o preço é outro; pagar nos demais casos. Aqui há no máximo uma entrada e uma cobrança por compra.
+"""
+dica = "Parta de `compras`, com dois `LEFT JOIN`. No `CASE`, a primeira condição verdadeira vence: teste a falta de cobrança antes das comparações. Use `coalesce` para tratar entrada ausente como zero."
+solucao = '''
+SELECT c.id, c.fornecedor, c.qtd AS pedida,
+       coalesce(e.qtd, 0) AS entrou, b.qtd AS cobrada,
+       CASE
+         WHEN b.compra_id IS NULL THEN 'esperar a cobrança'
+         WHEN b.qtd > coalesce(e.qtd, 0) THEN 'segurar: quantidade'
+         WHEN b.preco <> c.preco THEN 'segurar: preço'
+         ELSE 'pagar'
+       END AS decisao
+FROM compras AS c
+LEFT JOIN entradas AS e ON e.compra_id = c.id
+LEFT JOIN cobrancas AS b ON b.compra_id = c.id
+ORDER BY c.id;
+'''
+explica = "Só C1 pode ser paga. C2 cobrou 500 parafusos e entregaram 400. C3 cobrou 55 por um verniz combinado a 50. Segurar não quer dizer acusar: pode ser uma entrega em duas partes ou um reajuste aceito por telefone. A consulta aponta, e uma pessoa resolve. Na vida real há tolerâncias, como aceitar poucos centavos de diferença, e várias entregas por compra: aí some cada lado antes de juntar. Compra de serviço costuma ser conferida em duas vias, porque não há mercadoria para receber."
+
+[lembrar]
+resumo = "Siga os documentos na ordem, parta sempre do elo anterior e trate cada falta como uma pergunta com dono."
+[[lembrar.perguntas]]
+p = "Por que uma junção interna, `JOIN`, esconderia a venda do Hotel Duna?"
+r = "Ela só guarda linhas que têm par dos dois lados. Sem fatura, a linha sai do resultado, e a falta some junto com ela."
+[[lembrar.perguntas]]
+p = "Toda falta é um erro?"
+r = "Não. Uma remessa de hoje pode ser faturada amanhã. Junte a data do documento e combine um prazo: remessa sem fatura há mais de dois dias, por exemplo."
+[[lembrar.perguntas]]
+p = "O que as três vias da compra comparam?"
+r = "O pedido, a entrada da mercadoria e a cobrança do fornecedor. Quantidade e preço precisam bater antes do pagamento."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você acharia receita que a empresa entregou e não cobrou?"
+r = "Partiria das remessas e procuraria as faturas que faltam, por valor e por idade. Confirmaria com o faturamento se há motivo, como amostra ou troca, que não se cobra. Depois transformaria a consulta em rotina, com dono e prazo, e mediria a causa mais comum."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "van der Aalst e Berti (2020), Discovering Object-centric Petri Nets"
+url = "https://doi.org/10.3233/fi-2020-1946"
+apoia = "O resumo mostra que, nos sistemas reais, um mesmo evento pode envolver pedidos, itens, pacotes e clientes ao mesmo tempo: a corrente se abre em ramos. DOI 10.3233/fi-2020-1946."
+[[fontes]]
+tipo = "tecnica"
+texto = "van Dongen (2019), BPI Challenge 2019, conjunto de dados de compras"
+url = "https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1"
+apoia = "A descrição dos dados de uma empresa real explica a conferência de três vias, a de duas vias e a cobrança bloqueada até a mercadoria chegar. DOI 10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: Tudo sobre o TOTVS Backoffice, Linha Protheus (página de quem vende o produto)"
+url = "https://produtos.totvs.com/ficha-tecnica/tudo-sobre-o-totvs-backoffice-linha-protheus/"
+apoia = "Um exemplo de ERP em que faturamento, compras, estoque e financeiro são módulos que trocam dados. Lida em 27 de dezembro de 2026. As tabelas da aula são inventadas e não são as do produto."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: FROM e JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "O `LEFT JOIN` guarda toda linha da esquerda e preenche com `NULL` quando não há par."
+
+[[visuais]]
+id = "baldes"
+secao = "imagine"
+titulo = "O lugar da queda está no meio, e não no fim"
+como = "Ilustração. A água vai do poço, à esquerda, para a caixa, à direita. Procure o balde no chão."
+alt = "Cinco pessoas em fila entre um poço e uma caixa d'água; dois baldes passam de mão em mão, e um está caído entre a terceira e a quarta pessoa"
+svg = '''
+<svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><path d="M0 190H400" stroke="#334155" stroke-width="4"/><rect x="6" y="140" width="38" height="50" rx="4" fill="#475569"/><ellipse cx="25" cy="140" rx="19" ry="7" fill="#6aaeff"/><rect x="352" y="120" width="42" height="70" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="355" y="166" width="36" height="21" fill="#6aaeff"/><path d="M55 190v-34c0-26 34-26 34 0v34z" fill="#6aaeff"/><circle cx="72" cy="116" r="14" fill="#8d5524"/><path d="M58 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#1f1511"/><path d="M111 190v-34c0-26 34-26 34 0v34z" fill="#facc15"/><circle cx="128" cy="116" r="14" fill="#f1c27d"/><path d="M114 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#5a3825"/><path d="M167 190v-34c0-26 34-26 34 0v34z" fill="#34d399"/><circle cx="184" cy="116" r="14" fill="#5c3a21"/><path d="M170 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#0d0d0d"/><path d="M255 190v-34c0-26 34-26 34 0v34z" fill="#c084fc"/><circle cx="272" cy="116" r="14" fill="#c68642"/><path d="M258 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#b5651d"/><path d="M311 190v-34c0-26 34-26 34 0v34z" fill="#f472b6"/><circle cx="328" cy="116" r="14" fill="#ffdbac"/><path d="M314 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#2b1b17"/><path d="M89 152h22l-4 22h-14z" fill="#94a3b8"/><ellipse cx="100" cy="152" rx="11" ry="4" fill="#6aaeff"/><path d="M89 152q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/><path d="M145 152h22l-4 22h-14z" fill="#94a3b8"/><ellipse cx="156" cy="152" rx="11" ry="4" fill="#6aaeff"/><path d="M145 152q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/><g transform="rotate(100 226 178)"><path d="M215 168h22l-4 22h-14z" fill="#94a3b8"/><path d="M215 168q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/></g><path d="M206 188q22-9 46 0z" fill="#6aaeff"/><text x="25" y="214" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="400">poço</text><text x="372" y="214" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="400">caixa</text><text x="228" y="214" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">caiu aqui</text><text x="200" y="30" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">quem olha a caixa vê a falta,</text><text x="200" y="52" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">e não o lugar da queda</text><path d="M228 60V150" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/></svg>
+'''
+[[visuais]]
+id = "corrente"
+secao = "rodar"
+titulo = "Uma quebra custa dinheiro; as outras podem ser só espera"
+como = "Cada linha é um pedido. Siga da esquerda para a direita. Visto verde: o documento existe. Interrogação: ainda pode chegar. Exclamação: a mercadoria já saiu."
+alt = "P1 completo; P2 com remessa e sem fatura, marcado com exclamação; P3 só com pedido; P4 com fatura e sem pagamento"
+svg = '''
+<svg viewBox="0 0 400 314" font-family="system-ui"><rect width="400" height="314" fill="#0f1419"/><text x="142" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">pedido</text><text x="213" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">remessa</text><text x="284" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">fatura</text><text x="355" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">pagam.</text><text x="10" y="59" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Escola Maré</text><text x="10" y="78" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P1</text><circle cx="142" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 62H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 62H268" stroke="#34d399" stroke-width="3"/><circle cx="284" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M278 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M300 62H339" stroke="#34d399" stroke-width="3"/><circle cx="355" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M349 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><text x="10" y="113" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Hotel Duna</text><text x="10" y="132" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P2</text><circle cx="142" cy="116" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 116l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 116H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="116" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 116l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 116H268" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="284" cy="116" r="15" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5"/><text x="284" y="122" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">!</text><path d="M300 116H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="116" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><text x="10" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Café Lume</text><text x="10" y="186" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P3</text><circle cx="142" cy="170" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 170l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 170H197" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="213" cy="170" r="15" fill="#3f2529" stroke="#facc15" stroke-width="2.5"/><text x="213" y="176" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">?</text><path d="M229 170H268" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="284" cy="170" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><path d="M300 170H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="170" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><text x="10" y="221" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Creche Sol</text><text x="10" y="240" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P4</text><circle cx="142" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 224H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 224H268" stroke="#34d399" stroke-width="3"/><circle cx="284" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M278 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M300 224H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="224" r="15" fill="#3f2529" stroke="#facc15" stroke-width="2.5"/><text x="355" y="230" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">?</text><text x="10" y="278" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="600">! saiu e ninguém cobrou</text><text x="10" y="300" font-size="15" fill="#facc15" text-anchor="start" font-weight="600">? o próximo passo ainda pode chegar</text></svg>
+'''
+[[visuais]]
+id = "ligacoes"
+secao = "linhas"
+titulo = "Cada documento guarda o número do anterior"
+como = "Sequência. Leia de cima para baixo. Cada seta é um documento passado à próxima equipe, com o número do que veio antes. Um pedido real pode sair em várias remessas."
+alt = "Vendas passa o pedido P1 ao estoque; o estoque passa ao faturamento a remessa R1, que cita P1; o faturamento passa ao financeiro a fatura F1, que cita R1"
+spec = '''{"type": "sequence", "title": "", "represents": "quem cria cada documento", "width": 640, "tipos": {"app": "Equipe"}, "participants": [{"id": "a0", "label": "Vendas", "kind": "app"}, {"id": "a1", "label": "Estoque", "kind": "app"}, {"id": "a2", "label": "Faturamento", "kind": "app"}, {"id": "a3", "label": "Financeiro", "kind": "app"}], "messages": [{"from": "a0", "to": "a1", "label": "pedido P1", "kind": "sync"}, {"from": "a1", "to": "a2", "label": "R1 cita P1", "kind": "sync"}, {"from": "a2", "to": "a3", "label": "F1 cita R1", "kind": "sync"}]}'''
+[[visuais]]
+id = "vias"
+secao = "agora"
+titulo = "Três documentos, de três pessoas, para um pagamento"
+como = "Leia de cima para baixo. Quem compra faz o pedido, quem recebe registra a entrada, e o fornecedor manda a cobrança."
+alt = "Pedido, entrada e cobrança levam à pergunta: os três batem? Se sim, pagar; se não, segurar"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><path d="M12 14h92l24 24v84h-116z" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 14v24h24" fill="none" stroke="#6aaeff" stroke-width="2.5"/><text x="59" y="46" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">pedido</text><text x="70" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">quanto</text><text x="70" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">combinei?</text><path d="M70 124V146L200 172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M70 124V146L200 172"/></circle><path d="M142 14h92l24 24v84h-116z" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><path d="M234 14v24h24" fill="none" stroke="#34d399" stroke-width="2.5"/><text x="189" y="46" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">entrada</text><text x="200" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">quanto</text><text x="200" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">chegou?</text><path d="M200 124V172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 124V172"/></circle><path d="M272 14h92l24 24v84h-116z" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><path d="M364 14v24h24" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="319" y="46" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700">cobrança</text><text x="330" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">quanto</text><text x="330" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">cobram?</text><path d="M330 124V146L200 172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M330 124V146L200 172"/></circle><rect x="110" y="174" width="180" height="44" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200" y="202" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">os três batem?</text><rect x="36" y="242" width="140" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="106" y="268" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">sim: pagar</text><rect x="208" y="242" width="172" height="42" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="294" y="268" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">não: segurar</text><path d="M160 218L112 241M240 218L290 241" stroke="#94a3b8" stroke-width="2.5"/></svg>
+'''

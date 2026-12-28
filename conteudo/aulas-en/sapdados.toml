@@ -1,0 +1,256 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "In the old SAP model, the order is in one table and its status in another. In the new one, the status moved inside the order, and accounting and costs came to share the same row. The question is the same; the query shrinks."
+imagine = """
+In an old laundry, each bag carries a slip with a name and a weight. Whether it is ready or not is written on a board on the wall. To find out what is left to wash, someone walks from the shelf to the board, matching number with number.
+
+The new laundry writes "ready" on the bag's own slip. Nobody walks to the board any more. The work disappeared because the information moved.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE ecc_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER);
+INSERT INTO ecc_vbak VALUES
+  ('300', '5001', 1200), ('300', '5002', 900), ('300', '5003', 400),
+  ('900', '5001', 1);
+CREATE TABLE ecc_vbuk (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO ecc_vbuk VALUES
+  ('300', '5001', 'C'), ('300', '5002', 'B'), ('300', '5003', 'A'),
+  ('900', '5001', 'A');
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES
+  ('300', '5001', 1200, 'C'), ('300', '5002', 900, 'B'), ('300', '5003', 400, 'A'),
+  ('900', '5001', 1, 'A');
+
+CREATE TABLE ecc_bseg (mandt VARCHAR, hkont VARCHAR, dmbtr INTEGER);
+INSERT INTO ecc_bseg VALUES ('300', '6100', 500), ('300', '6200', 80);
+CREATE TABLE ecc_coep (mandt VARCHAR, kstar VARCHAR, cost_centre VARCHAR, wkgbtr INTEGER);
+INSERT INTO ecc_coep VALUES
+  ('300', '6100', 'SHOP', 150), ('300', '6100', 'REPAIR', 300),
+  ('300', '6200', 'SHOP', 80);
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, racct VARCHAR, rcntr VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', '6100', 'SHOP', 200), ('300', '0L', '6100', 'REPAIR', 300),
+  ('300', '0L', '6200', 'SHOP', 80),
+  ('300', '2L', '6100', 'SHOP', 200), ('300', '2L', '6100', 'REPAIR', 300),
+  ('300', '2L', '6200', 'SHOP', 80);
+'''
+
+[preveja]
+intro = """
+The tables are invented and small, with the **shape** of the two models: `ecc_` for ECC, `s4_` for S/4HANA. After that prefix, the names are SAP's own, with many columns left out. `vbak` keeps the header of the sales order, with its number (`vbeln`) and value (`netwr`). `vbuk` keeps the status (`gbstk`). `mandt` is the client.
+
+In this data, status `A` means not started, `B` partly done and `C` complete. The two queries ask for the same thing: the orders in client 300 that are not complete yet.
+"""
+codigo = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.mandt = k.mandt AND s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+SELECT vbeln, netwr, gbstk
+FROM s4_vbak
+WHERE mandt = '300' AND gbstk <> 'C'
+ORDER BY vbeln;
+'''
+pergunta = "How many orders do the first and the second query show: 2 and 2, 3 and 2 or 3 and 3?"
+resposta = "2 and 2: orders 5002 and 5003, with the same values. The business answer hasn't changed. What changed is the path: the first needs two tables and a join on client and number. The second reads a single table."
+
+[rodar]
+intro = "Look at the two results, one below the other. The rows are the same. Then count how many lines of code each query spent to get there."
+
+[[linhas]]
+n = 1
+faz = "Asks for the order's number and value, and the status that comes from the other table."
+porque = "The letters `k` and `s` say where each column comes from. In the old model, the answer is split in two."
+[[linhas]]
+n = 2
+faz = "Starts from the order headers."
+porque = "`vbak` has one row per order in each client. The items are in another table, `vbap`."
+[[linhas]]
+n = 3
+faz = "Brings in the status table."
+porque = "`vbuk` kept the status of orders, deliveries and invoices. S/4HANA removed it."
+[[linhas]]
+n = 4
+faz = "Matches client with client and number with number."
+porque = "Number 5001 exists in both clients. It takes the two columns together to identify an order."
+[[linhas]]
+n = 5
+faz = "Keeps the real client and whatever is not complete."
+porque = "Client 900 is for training. Without this filter, a pretend order would get into the list."
+[[linhas]]
+n = 6
+faz = "Sorts by order number."
+porque = "That way the two answers can be compared row by row."
+[[linhas]]
+n = 7
+faz = "Asks for the same three columns, now without aliases."
+porque = "They all come from the same table. There is no source to mix up."
+[[linhas]]
+n = 8
+faz = "Reads only the order header."
+porque = "In the new model, `gbstk` lives in `vbak`. The status of items went to `vbap`, that of deliveries to `likp` and `lips`, and that of invoices to `vbrk`."
+[[linhas]]
+n = 9
+faz = "Uses the same two filters."
+porque = "The client still exists in the new model. The join has gone, and the need to watch the client hasn't."
+[[linhas]]
+n = 10
+faz = "Sorts in the same way."
+porque = "Comparing the two answers is the test you would run in a real migration."
+
+[arquitetura]
+decisao = "Caju Wholesale, a fictional company, has 120 reports written straight on ECC tables, and 45 of them use `vbuk`. In the move to S/4HANA, all of them start reading **published views**, such as `I_SalesDocument` and `I_JournalEntryItem`. SAP commits to keeping those views stable, and makes no such promise for the tables. The price is rewriting 120 reports, at 3 hours each: 360 hours."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The view lacks the column.** Ask for the view to be extended or record the exception, with an owner and a date. Don't go back to the table in silence.
+
+**The report reads millions of rows a day for another system.** That is extraction. It has its own rules of use, and the contract has to allow it.
+
+**SAP's list has changed.** It is public and is updated with each version. This lesson read it on 27 December 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Read the published views"
+ganha = "The next change to a table won't break the report."
+custa = "360 hours to rewrite 120 reports."
+motivo = "Chosen: 45 reports would already break in this migration, and for the same reason."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Change only the names and go on reading tables"
+ganha = "Touches 45 reports, 135 hours."
+custa = "All 120 stay tied to the product's internal shape."
+motivo = "Turned down: it saves 225 hours now and leaves the bill for the next change."
+[[arquitetura.opcoes]]
+nome = "Recreate `vbuk` with a nightly copy"
+ganha = "No report changes."
+custa = "A table SAP doesn't know about, always a day behind."
+motivo = "Turned down: the team would keep alive a structure the supplier removed, and the delay would look like an error."
+
+[quebre]
+intro = "Someone writes the old query straight on the database and matches on the order number alone. The client filter is there, on `vbak`, and it looks like enough."
+codigo = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+'''
+ler = """
+No error message, and three rows instead of two. Order 5001 appeared as `A`, not started, with its real value of 1200. It is complete.
+
+The status came from the training client. Someone in the warehouse would read "pick 5001" and send the goods a second time.
+"""
+conserto = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.mandt = k.mandt
+ AND s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+'''
+porque = "The key has two columns, and the join needs both. Inside SAP, ABAP SQL, the query language of its programs, filters the client by itself. If you query the database from outside, or read a copy in a data lake, you don't get that help."
+
+[agora]
+pedido = """
+Now the money. In the old model, accounting posts to `bseg` (account `hkont`, amount `dmbtr`), and controlling posts to `coep` (account `kstar`, amount `wkgbtr`, and a cost centre whose name was shortened for the lesson). Show, per account, the total of each one and the difference.
+
+Then write a single query on the new model: `acdoca`, with account `racct`, cost centre `rcntr` and amount `hsl`. Watch the `rldnr` column: each accounting **ledger** has its own rows, and in this data the main one is `0L`.
+"""
+dica = "Add up each old table in a query in brackets before you join. In `acdoca`, filter the client (`rclnt`) and one ledger."
+solucao = '''
+SELECT f.account, f.amount AS accounting, c.amount AS costs,
+       f.amount - c.amount AS difference
+FROM (
+    SELECT hkont AS account, sum(dmbtr) AS amount
+    FROM ecc_bseg WHERE mandt = '300' GROUP BY hkont
+) AS f
+JOIN (
+    SELECT kstar AS account, sum(wkgbtr) AS amount
+    FROM ecc_coep WHERE mandt = '300' GROUP BY kstar
+) AS c ON c.account = f.account
+ORDER BY f.account;
+SELECT racct AS account, rcntr AS cost_centre, sum(hsl) AS amount
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L'
+GROUP BY racct, rcntr
+ORDER BY racct, rcntr;
+'''
+explica = "On account 6100, accounting has 500 and costs have 450. There are 50 missing, and someone will spend month end looking for them. In `acdoca`, the account and the cost centre are on the same row: 200 and 300 add up to 500, and there is no second table to disagree with. The shop's amount in the new model is 200, not 150, because the account and the cost centre are recorded together. Without the ledger filter, everything would come out doubled."
+
+[lembrar]
+resumo = "The new model puts together what the old one kept apart. The join goes away, and the client and ledger filters stay."
+[[lembrar.perguntas]]
+p = "Where did the status kept in `vbuk` and `vbup` go?"
+r = "To the tables of the document itself: `vbak` and `vbap` for the order, `likp` and `lips` for the delivery and `vbrk` for the invoice."
+[[lembrar.perguntas]]
+p = "What is `acdoca`?"
+r = "It is the table of the universal journal. Accounting and controlling record their actual amounts on the same rows, so there is nothing to reconcile between the two."
+[[lembrar.perguntas]]
+p = "Why does the new query still need the client?"
+r = "Because training data and real data are still in the same table. ABAP SQL applies that filter without being asked. SQL straight on the database doesn't."
+[[lembrar.perguntas]]
+p = "In an interview: how would you prove that a report moved from ECC to S/4HANA is right?"
+r = "I run the old and the new one over the same period, compare count and sum by company code and by account, and investigate each difference. A difference may be a mistake in the new query, or an old gap that the new model has brought into view."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Plattner (2009), A common database approach for OLTP and OLAP using an in-memory column database"
+url = "https://doi.org/10.1145/1559845.1559846"
+apoia = "From the abstract: the proposal to use an in-memory database, organised by column, to record and analyse in the same place. The author is one of SAP's founders. DOI 10.1145/1559845.1559846."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Identifying Data Model Simplifications in SAP S/4HANA"
+url = "https://learning.sap.com/courses/functions-innovations-in-sap-s-4hana-sales/identifying-data-model-simplifications-in-sap-s-4hana_fd1c3867-7016-40f1-9e98-3d44a5e81f25"
+apoia = "The end of `VBUK` and `VBUP`, where the status went and why the query stopped needing a join. Page read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Discussing the Universal Journal"
+url = "https://learning.sap.com/courses/outlining-cost-management-and-profitability-analysis/discussing-the-concept-of-the-universal-journal_f62cf151-5562-44f5-8ff6-df16fb232e94"
+apoia = "The `ACDOCA` table with the actual amounts of accounting and controlling, with no reconciliation between the two."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP on GitHub: list of released interfaces for SAP Cloud ERP"
+url = "https://github.com/SAP/abap-atc-cr-cv-s4hc"
+apoia = "In the private edition file read on 27 December 2026, `VBAK`, `VBAP`, `BSEG` and `ACDOCA` are listed as objects that will not be released, with successor views named."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Samples: ABAP SQL, section ABAP SQL and Client Handling"
+url = "https://github.com/SAP-samples/abap-cheat-sheets/blob/main/03_ABAP_SQL.md"
+apoia = "ABAP SQL handles the client implicitly, and the database's native SQL doesn't."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "With the status on the slip, nobody walks to the board"
+como = "Illustration. On the left, the numbers have to be matched with the board. On the right, each bag already carries the answer."
+alt = "On the left, numbered bags joined by lines to a board that says ready or to do; on the right, two bags with the status written on their own slip"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="100" y="26" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">before</text><text x="304" y="26" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">after</text><path d="M208 14V236" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><path d="M16 74q30-24 60 0l6 48q-36 14-72 0z"/><path d="M16 174q30-24 60 0l6 48q-36 14-72 0z"/><path d="M252 74q52-30 104 0l8 48q-60 14-120 0z"/><path d="M252 174q52-30 104 0l8 48q-60 14-120 0z"/></g><g fill="#f3ead2"><rect x="28" y="82" width="36" height="26" rx="3"/><rect x="28" y="182" width="36" height="26" rx="3"/><rect x="262" y="80" width="84" height="32" rx="3"/><rect x="262" y="180" width="84" height="32" rx="3"/></g><rect x="128" y="62" width="72" height="152" rx="4" fill="#173a30" stroke="#c98a3d" stroke-width="4"/><g font-size="16" text-anchor="middle" font-weight="700"><g fill="#1d2630"><text x="46" y="101">17</text><text x="46" y="201">18</text><text x="304" y="102">17 ready</text><text x="304" y="202">18 to do</text></g><g fill="#e6edf3"><text x="164" y="90">board</text></g></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="164" y="130">17 ok</text><text x="164" y="176">18 to do</text></g><path d="M68 96L134 124M68 194L134 172" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 96L134 124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 194L134 172"/></circle></svg>
+'''
+[[visuais]]
+id = "modelos"
+secao = "linhas"
+titulo = "In the old model, the order needs the whole key to find its status"
+como = "Entity diagram of the old model. The two columns marked as key form the link. In the new model, `gbstk` sits inside `vbak`, and the box on the right doesn't exist."
+alt = "Entity vbak with mandt, vbeln and netwr linked one to one to vbuk with mandt, vbeln and gbstk"
+spec = '''{"type": "er", "title": "", "represents": "order and status in ECC", "entities": [{"id": "k", "label": "vbak", "fields": [{"name": "mandt", "type": "client", "pk": true}, {"name": "vbeln", "type": "order", "pk": true}, {"name": "netwr", "type": "value"}]}, {"id": "s", "label": "vbuk", "fields": [{"name": "mandt", "type": "client", "pk": true}, {"name": "vbeln", "type": "order", "pk": true}, {"name": "gbstk", "type": "status"}]}], "rels": [{"from": "k", "to": "s", "card": "1:1", "label": "has"}]}'''
+[[visuais]]
+id = "cruzou"
+secao = "quebre"
+titulo = "Without the client in the join, the training status gets into the real order"
+como = "Illustration. On the left, the real order 5001. On the right, two statuses with the same number. The red line is the one that should not exist."
+alt = "Order 5001 of client 300 linked in green to status C of client 300 and in red to status A of client 900"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="80" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vbak</text><text x="314" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vbuk</text><rect x="14" y="40" width="132" height="62" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="246" y="40" width="140" height="62" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="246" y="134" width="140" height="62" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="80" y="66" font-weight="700">300 | 5001</text><text x="80" y="90">1200</text><text x="316" y="66" font-weight="700">300 | 5001</text><text x="316" y="90">C, complete</text><text x="316" y="160" font-weight="700">900 | 5001</text><text x="316" y="184">A, training</text></g><path d="M146 70H234" stroke="#34d399" stroke-width="4"/><path d="M246 70l-13-8v16z" fill="#34d399"/><path d="M110 102V165H234" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 5"/><path d="M246 165l-13-8v16z" fill="#fb8b8b"/><text x="122" y="190" font-size="15" fill="#fb8b8b">number only</text><text x="152" y="58" font-size="15" fill="#34d399">whole key</text></svg>
+'''
+[[visuais]]
+id = "diferenca"
+secao = "agora"
+titulo = "In `acdoca`, the same row serves both questions"
+como = "Compare the columns. On the left, two tables that have to agree. On the right, one table read in two ways."
+alt = "Before: bseg answers accounting, coep answers costs, and someone reconciles the two. After: acdoca answers both, with filters on client and ledger"
+spec = '''{"type": "compare", "title": "", "represents": "where the posting lives", "columns": [{"title": "ECC", "items": ["bseg: accounting", "coep: costs", "Someone checks"], "kind": "app"}, {"title": "S/4HANA", "items": ["acdoca: both", "Filter the client", "Filter the ledger"], "kind": "gold"}]}'''

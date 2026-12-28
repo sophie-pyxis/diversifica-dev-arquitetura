@@ -17,7 +17,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
-O curso está completo: 1.246 aulas em 19 níveis, cada uma com uma primeira passada de 10 a 20 minutos. Algumas vão muito além, até a pesquisa atual, e estamos aprofundando as outras, nível por nível. Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe.
+O curso tem 1.278 aulas em 20 níveis, cada uma com uma primeira passada de 10 a 20 minutos. Algumas vão muito além, até a pesquisa atual, e estamos aprofundando as outras, nível por nível. Cada conjunto de níveis tem uma prova com casos, e as aulas com código estão ganhando 15 exercícios corrigidos na sua máquina e links para praticar em plataformas conhecidas. Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe.
 
 ## Como estudar
 

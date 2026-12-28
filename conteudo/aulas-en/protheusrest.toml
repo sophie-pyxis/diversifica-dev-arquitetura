@@ -1,0 +1,243 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Protheus's standard routine has marked places where it stops and asks whether the company has something to say. That place is the **entry point**. Your rule goes in there, the supplier's code stays untouched, and anyone outside talks through a REST contract."
+imagine = """
+A play tours twenty towns. The script arrives printed and nobody changes it. On page 12 there is a mark: "the town's guest enters here".
+
+The guest reads what she was handed, says her part and gives a sign: carry on or stop. If there is no guest, the play goes on without a pause. When the company sends a new script, the mark on page 12 is still there, and the guest doesn't have to learn the whole play.
+"""
+
+[preveja]
+intro = """
+This Python program **imitates** the mechanism. In Protheus, the standard routine asks whether a function with an agreed name has been compiled and, if so, calls it. The data travels in a list called `PARAMIXB`. The answer decides whether the routine carries on.
+
+Here, the "compiled function" is an entry in a dictionary. `ZZVALPED` is an invented name: in the real system, TOTVS defines the names and the positions in the list, and they are in each routine's documentation. The number is the HTTP status code: 201 means created, 422 means understood and refused.
+"""
+codigo = """
+hooks = {}
+
+def save_order(customer, amount):
+    if "ZZVALPED" in hooks and not hooks["ZZVALPED"]([customer, amount]):
+        return 422, "refused by the company rule"
+    return 201, "order 000123 saved"
+
+def company_limit(paramixb):
+    return paramixb[1] <= 5000
+
+print(save_order("000001", 9000))
+hooks["ZZVALPED"] = company_limit
+print(save_order("000001", 9000))
+print(save_order("000001", 800))
+"""
+pergunta = "`save_order` doesn't change between the first and the second `print`, and the order is the same. Does the second return 201, 422 or an error?"
+resposta = "422. The routine is the same, but now there is someone in the marked place. It asked, received `False` for 9000 and stopped. The order for 800 went through the same question and was saved."
+
+[rodar]
+intro = "Compare the first two lines. The order is identical and the answer changes, with no edit to the standard routine."
+
+[[linhas]]
+n = 1
+faz = "Creates the place where the company's rules are registered."
+porque = "It starts empty, as in a new installation. The routine must work like that."
+[[linhas]]
+n = 3
+faz = "Defines the standard routine, the supplier's."
+porque = "It comes ready-made and changes when the supplier upgrades it. The team doesn't touch it."
+[[linhas]]
+n = 4
+faz = "Asks whether there is a function at the entry point and, if so, passes the data and listens to the answer."
+porque = "This is the marked place. The routine chooses when it asks and what it hands over: the rule can't reach what didn't come in the list."
+[[linhas]]
+n = 5
+faz = "Refuses, with a reason that a person understands."
+porque = "Whoever is at the counter needs to know that it was a rule, not a system failure."
+[[linhas]]
+n = 6
+faz = "Saves and returns the order number."
+porque = "It is the usual path, with or without a company rule."
+[[linhas]]
+n = 8
+faz = "Defines the company's rule, which receives the list."
+porque = "It knows the agreed list and nothing of the routine's insides. That is why it survives an upgrade that keeps the agreement."
+[[linhas]]
+n = 9
+faz = "Looks at the second position and answers yes or no."
+porque = "The position is the contract: if the supplier changes the order, the rule reads something else. Python counts from 0; AdvPL and TLPP count from 1."
+[[linhas]]
+n = 11
+faz = "Saves an order for 9000 with no rule at all."
+porque = "It shows the factory behaviour, for comparison."
+[[linhas]]
+n = 12
+faz = "Puts the rule at the entry point."
+porque = "In Protheus, this is like compiling a function with the right name into the environment's repository."
+[[linhas]]
+n = 13
+faz = "Tries the same order again."
+porque = "It proves that the extension changed the result without changing the routine."
+[[linhas]]
+n = 14
+faz = "Tries an order below the limit."
+porque = "A rule that refuses everything would pass the previous test too."
+
+[quebre]
+intro = "Someone else writes the rule and returns a text, because it reads better in the log. The routine expects true or false."
+codigo = """
+def save_order(customer, amount, hook):
+    if not hook([customer, amount]):
+        return 422, "refused by the company rule"
+    return 201, "order 000123 saved"
+
+def company_limit(paramixb):
+    if paramixb[1] > 5000:
+        return "no"
+    return "yes"
+
+print(save_order("000001", 9000, company_limit))
+"""
+ler = """
+The order for 9000 was saved, with 201. The rule ran, answered "no", and nobody heard.
+
+In Python, a text that isn't empty counts as true. The Protheus language treats types in another way, but the risk is similar: TOTVS warns that the routine may silently ignore a return value of the wrong type. The defect appears weeks later, when someone asks why the limit doesn't work.
+"""
+conserto = """
+def save_order(customer, amount, hook):
+    if not hook([customer, amount]):
+        return 422, "refused by the company rule"
+    return 201, "order 000123 saved"
+
+def company_limit(paramixb):
+    return paramixb[1] <= 5000
+
+for amount in (5000, 5001):
+    assert type(company_limit(["000001", amount])) is bool
+    print(amount, save_order("000001", amount, company_limit)[0])
+"""
+porque = "The rule returns the agreed type, and the test demands the type and both sides of the limit. The standard routine still hasn't changed: it is the extension that honours the contract. This test also runs after each upgrade from the supplier."
+
+[agora]
+pedido = """
+The online shop will send orders. Write `handle(method, path, body)`, the **contract** seen from outside. It returns a code and a dictionary.
+
+`POST /orders` with `customer` and `amount` calls `save_order`. A missing field: 400, with its name. Another method: 405. Another path: 404. Show one case of each.
+"""
+dica = "Check in this order: path, method, fields. Only then call the routine, and pass on the code it returns."
+solucao = """
+def save_order(customer, amount):
+    if amount > 5000:
+        return 422, {"error": "above the limit without approval"}
+    return 201, {"number": "000123"}
+
+def handle(method, path, body):
+    if path != "/orders":
+        return 404, {"error": "unknown path"}
+    if method != "POST":
+        return 405, {"error": "use POST"}
+    for field in ("customer", "amount"):
+        if field not in body:
+            return 400, {"error": f"missing field {field}"}
+    return save_order(body["customer"], body["amount"])
+
+print(handle("POST", "/orders", {"customer": "000001", "amount": 800}))
+print(handle("POST", "/orders", {"customer": "000001", "amount": 9000}))
+print(handle("POST", "/orders", {"customer": "000001"}))
+print(handle("GET", "/orders", {}))
+print(handle("POST", "/customers", {}))
+"""
+explica = "The online shop sees `customer` and `amount`, not the internal names of the tables. So a change inside the ERP doesn't become a change in the shop. The 400 says \"fix what you sent\", and the 422 says \"what you sent is right, the rule refused it\": whoever is on the other side acts differently in each case. This still lacks what a real contract needs: authentication, a version and protection against the same order sent twice."
+
+[arquitetura]
+decisao = "Rede Aurora, a fictional chain, publishes `POST /orders` in TLPP. The address calls the standard order routine, and the amount limit sits in an entry point. The constraint: the system takes two upgrades a year, and only one person in the team programs in TLPP. The price is 14 days of work, plus one day of testing at each upgrade. The numbers are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**TOTVS offers a ready-made API that covers the case.** Look before you write: it publishes contracts for orders, customers and others. Confirm whether your version has the service installed.
+
+**The entry point disappears or moves in a new version.** The test in the fix exists to find this out in the acceptance environment.
+
+**The volume goes past a few orders per second.** Consider a queue between the shop and the ERP.
+"""
+[[arquitetura.opcoes]]
+nome = "REST in TLPP, standard routine and entry point"
+ganha = "The ERP's validations still apply, and an upgrade doesn't wipe out the rule."
+custa = "14 days and one test per upgrade."
+motivo = "Chosen: the extension uses only what the supplier agreed to."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Changing a copy of the standard routine"
+ganha = "Total freedom, ready in 3 days."
+custa = "Redoing the copy at each version: 5 days, twice a year."
+motivo = "Rejected: in two years that is 23 days, and the supplier's fixes arrive late."
+[[arquitetura.opcoes]]
+nome = "The shop writes straight to the tables"
+ganha = "Ready in 2 days, with no TLPP."
+custa = "None of the ERP's validations or triggers run."
+motivo = "Rejected: the order may come in without reserving stock, and the defect only shows when someone picks the goods."
+
+[lembrar]
+resumo = "The rule goes in the marked place and returns the agreed type; outsiders only know the contract."
+[[lembrar.perguntas]]
+p = "How does an entry point differ from a change to the standard code?"
+r = "The entry point is a place the supplier left for this purpose. The company's function sits apart, and the standard code can be upgraded without rewriting it."
+[[lembrar.perguntas]]
+p = "What is TLPP?"
+r = "It is TOTVS's newer language for Protheus, which evolved from AdvPL. It adds declared types, namespaces, error handling with `Try` and `Catch`, and annotations such as `@Post`, which link a function to an address."
+[[lembrar.perguntas]]
+p = "In an interview: an external system needs to create orders in Protheus. Why not write straight to the table?"
+r = "Because writing directly skips the validations and the dictionary's triggers. I look for a ready-made API first. If there isn't one, I publish a service that calls the standard routine, with authentication, a version and a key so that a resend doesn't create two orders."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: designing Protheus entry points"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/entry-point-designer/SKILL.md"
+apoia = "How the standard routine looks for the function, passes the PARAMIXB list and uses the return value, with no change to the original code. The troubleshooting page in the same folder covers a return value of the wrong type. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: REST annotations in TLPP, TOTVSTec documentation (in Portuguese)"
+url = "https://totvs.github.io/totvstec-doc/docs/tlpp/rest/configuracoes/annotations"
+apoia = "The verb annotations, such as Get and Post, and the address as the only required property. The page calls itself a beta version and points to TDN, the supplier's documentation site, as the official reference."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: TTALK, a repository of standard messages and APIs (in Portuguese)"
+url = "https://github.com/totvs/ttalk-standard-message"
+apoia = "The existence of contracts published in the OpenAPI format. The repository doesn't say which of them are installed in each environment."
+[[fontes]]
+tipo = "cientifica"
+texto = "Light (2001), The maintenance implications of the customization of ERP software"
+url = "https://doi.org/10.1002/smr.240"
+apoia = "Two ERP cases in which customisation brought benefits, with a warning to weigh its effect on future maintenance. DOI 10.1002/smr.240."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "The script already carries the guest's mark"
+como = "Illustration. On the left, the printed script, with a yellow mark. On the stage, the light waits for whoever will enter there."
+alt = "A script page with four grey lines and a yellow mark on page 12; beside it, a stage with curtains, an actress and an empty circle of light"
+svg = """
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="rotate(-4 78 128)"><rect x="18" y="36" width="118" height="176" fill="#f3ead2"/><text x="77" y="62" font-size="16" font-weight="700" fill="#1d2630" text-anchor="middle">page 12</text><path d="M32 82H120M32 98H112M32 176H120M32 192H104" stroke="#a38b5d" stroke-width="5"/><rect x="26" y="114" width="102" height="46" rx="5" fill="#facc15"/><text x="77" y="133" font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle">enter the</text><text x="77" y="152" font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle">guest here</text></g><rect x="160" y="20" width="230" height="176" fill="#17202c"/><path d="M160 196H390L400 232H150Z" fill="#7a4a2a"/><path d="M160 20H390V44Q361 60 332 44Q303 60 275 44Q246 60 218 44Q189 60 160 44Z" fill="#a3262c"/><path d="M160 40Q190 90 172 196H160ZM390 40Q360 90 378 196H390Z" fill="#a3262c"/><path d="M322 48L296 206H356Z" fill="#facc15" opacity="0.18"/><ellipse cx="326" cy="210" rx="34" ry="10" fill="#facc15" opacity="0.75"/><g><circle cx="232" cy="110" r="14" fill="#8d5524"/><path d="M217 108Q216 90 232 90Q248 90 247 108Q240 99 217 108Z" fill="#1f1511"/><path d="M214 206L222 130Q232 122 242 130L250 206Z" fill="#6aaeff"/><path d="M242 136L276 120" stroke="#8d5524" stroke-width="7" stroke-linecap="round"/></g><path class="move" d="M326 176v-28M318 156l8-10l8 10" stroke="#facc15" stroke-width="3" fill="none" transform="rotate(180 326 162)"/></svg>
+"""
+[[visuais]]
+id = "conversa"
+secao = "rodar"
+titulo = "The routine asks, the rule answers, the shop only sees the code"
+como = "A sequence from top to bottom. The shop talks only to the service. The rule talks only to the standard routine."
+alt = "The shop sends the order to the service, which calls the standard routine; it consults the rule, receives no, returns refused, and the shop gets 422"
+spec = """{"type": "sequence", "title": "", "represents": "a refused order", "width": 640, "tipos": {"app": "Outside", "platform": "Contract", "silver": "Supplier's", "gold": "Company's"}, "participants": [{"id": "l", "label": "Shop", "kind": "app"}, {"id": "s", "label": "REST service", "kind": "platform"}, {"id": "r", "label": "Standard routine", "kind": "silver"}, {"id": "p", "label": "Rule", "kind": "gold"}], "messages": [{"from": "l", "to": "s", "label": "POST /orders", "kind": "sync"}, {"from": "s", "to": "r", "label": "save", "kind": "sync"}, {"from": "r", "to": "p", "label": "may I go on?", "kind": "sync"}, {"from": "p", "to": "r", "label": "no", "kind": "return"}, {"from": "r", "to": "s", "label": "refused", "kind": "return"}, {"from": "s", "to": "l", "label": "422", "kind": "return"}]}"""
+[[visuais]]
+id = "tlpp"
+secao = "linhas"
+titulo = "The same idea written in TLPP, for reading"
+como = "A shortened excerpt, written for this lesson and not executed. At the top, the rule at the entry point. At the bottom, the function linked to an address."
+alt = "At the top, User Function ZZVALPED checks that PARAMIXB is a list and compares position 2 with 5000. At the bottom, the annotation Post orders links a function that reads the body, sets the code 201 and writes the response"
+svg = """
+<svg viewBox="0 0 400 330" font-family="ui-monospace, Menlo, monospace"><rect width="400" height="330" fill="#0f1419"/><rect x="6" y="6" width="388" height="156" rx="8" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><g font-size="15" fill="#e6edf3"><text x="16" y="32" fill="#facc15">User Function ZZVALPED() As Logical</text><text x="34" y="56">Local lOk := .T. As Logical</text><text x="34" y="80">If Type("PARAMIXB") == "A"</text><text x="52" y="104" fill="#34d399">lOk := PARAMIXB[2] &lt;= 5000</text><text x="34" y="128">EndIf</text><text x="16" y="152" fill="#facc15">Return lOk</text></g><rect x="6" y="170" width="388" height="154" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><g font-size="15" fill="#e6edf3"><text x="16" y="196" fill="#6aaeff">@Post("orders")</text><text x="16" y="220" fill="#6aaeff">User Function zzOrder()</text><text x="34" y="244">cBody := oRest:getBodyRequest()</text><text x="34" y="266" fill="#a9b7c6">// calls the standard routine</text><text x="34" y="288">oRest:setStatusCode(201)</text><text x="34" y="310">oRest:setResponse(cJson)</text></g></svg>
+"""
+[[visuais]]
+id = "caminhos"
+secao = "lembrar"
+titulo = "The short path charges you at the upgrade or in validation"
+como = "Heat map. More filled dots, worse. Read one line at a time: each path avoids one problem and accepts another."
+alt = "Entry point and REST: 14 days, one day per version, validates everything. Copy of the routine: 3 days, 5 days per version, validates. Writing to the table: 2 days, a risk at each version, no validation"
+quadro = """
+{"tipo": "calor", "colunas": ["to start", "each version", "validation"], "linhas": [{"nome": "Entry point and REST", "notas": [[3, "14 days"], [1, "1 day"], [0, "complete"]]}, {"nome": "Copy of the routine", "notas": [[1, "3 days"], [3, "5 days"], [1, "the copy's"]]}, {"nome": "Write to the table", "notas": [[0, "2 days"], [2, "check"], [3, "none"]]}]}
+"""

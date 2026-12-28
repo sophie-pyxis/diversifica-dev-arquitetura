@@ -1,0 +1,259 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "An IDoc has three parts: the **control** says what it is and who sent it, the **data** says what was ordered, and the **status** tells what has already happened to it. To avoid picking the same order twice, you need to recognise the repeated document and also the repeated order."
+imagine = """
+At a health centre, a blood tube carries three pieces of information. The label says whose it is and which number it has. The contents are what will be tested. The progress sheet tells the story: it arrived, it was queued, it is ready.
+
+If the same tube goes down the line twice, the label gives it away. But if someone printed a new label for the same blood, the laboratory does two tests.
+"""
+
+[preveja]
+intro = """
+**The case.** The Aroeira Co-operative is fictional and sells honey. A chain of shops sends orders as **IDocs**, the fixed-format document that SAP uses to exchange data without both sides being up together. A program at the co-operative reads the file and tells the warehouse how many jars to pick.
+
+The file is invented and cut down to a few fields. **It is an imitation**: there is no SAP here. A real IDoc has dozens of fields per segment, goes through format and permission checks, and its three parts are kept in system tables. In this XML, `EDI_DC40` is the control, `E1EDK01` is the order header and each `E1EDP01` is an item. The status stays with whoever receives it.
+
+That night the chain did not get the confirmation and sent the same file again.
+"""
+codigo = '''
+import xml.etree.ElementTree as ET
+file = """<ORDERS05><IDOC><EDI_DC40><DOCNUM>0001</DOCNUM><SNDPRN>CHAIN</SNDPRN></EDI_DC40>
+<E1EDK01><BELNR>ORD-77</BELNR></E1EDK01>
+<E1EDP01><POSEX>10</POSEX><MENGE>5.000</MENGE></E1EDP01>
+<E1EDP01><POSEX>20</POSEX><MENGE>2.000</MENGE></E1EDP01></IDOC></ORDERS05>"""
+statuses = {}
+to_pick = 0
+for text in [file, file]:
+    idoc = ET.fromstring(text).find("IDOC")
+    number = idoc.findtext("EDI_DC40/DOCNUM")
+    if number in statuses:
+        statuses[number].append("repeat, ignored")
+        continue
+    to_pick += sum(float(item.findtext("MENGE")) for item in idoc.findall("E1EDP01"))
+    statuses[number] = ["received", "posted"]
+print(to_pick, statuses)
+'''
+pergunta = "How many jars will the warehouse pick: 7, 14 or 7,000?"
+resposta = "Seven. The number `0001` was already in `statuses` when the file came back, and the program only noted the repeat. And `5.000` means five jars: in this field the point marks the decimal places, and three of them are always written."
+
+[rodar]
+intro = "Move forward step by step and watch the total at the bottom of the drawing. It changes on the first turn of the loop and stays still on the second."
+
+[[linhas]]
+n = 1
+faz = "Brings in the XML reader from the standard library."
+porque = "It will do for a file of your own. For XML from outside, limit the size and use a reader that refuses expansion tricks, because a small file can grow until it brings the program down."
+[[linhas]]
+n = 2
+faz = "Opens the document and writes the control: the number and who sent it."
+porque = "`ORDERS05` is the format, and the order is the subject. `DOCNUM` identifies the document, not the purchase. `SNDPRN` says which partner sent it."
+[[linhas]]
+n = 3
+faz = "The header carries the number the shop gave the order."
+porque = "`BELNR` is what the person at the shop can tell you on the phone. It will save the program further on."
+[[linhas]]
+n = 4
+faz = "Item 10 asks for 5 jars."
+porque = "The short names come from German: `MENGE` means quantity. Items usually go up in tens, to leave room for another one in between."
+[[linhas]]
+n = 5
+faz = "Item 20 asks for 2 jars, and the document closes."
+porque = "Each item is a segment that repeats. Whoever reads only the first one picks an incomplete order."
+[[linhas]]
+n = 6
+faz = "Creates the status notebook, one list per document."
+porque = "Here it lives in memory and is gone if the program stops. In real life it is kept in a table."
+[[linhas]]
+n = 7
+faz = "Starts with no jars to pick."
+porque = "This is the effect that must not happen twice."
+[[linhas]]
+n = 8
+faz = "Receives the file, and then receives the same file."
+porque = "A sender that hears no answer sends again. That is the right behaviour on its side, and the repeat becomes your problem."
+[[linhas]]
+n = 9
+faz = "Turns the text into a tree and goes into the document."
+porque = "One file may bring several `IDOC` elements. `find` takes only the first; with more than one, use `findall`."
+[[linhas]]
+n = 10
+faz = "Reads the number in the control part."
+porque = "The control comes before the data for a reason: you can decide what to do without opening the order."
+[[linhas]]
+n = 11
+faz = "Asks whether this number has been through here."
+porque = "The question has to come before the effect. After it, it is too late."
+[[linhas]]
+n = 12
+faz = "Notes the repeat in the document's history."
+porque = "Ignoring it in silence hides a partner that sends everything again, every night."
+[[linhas]]
+n = 13
+faz = "Skips to the next file."
+porque = "The order has already been dealt with. That is not an error, so the program does not stop."
+[[linhas]]
+n = 14
+faz = "Adds up the quantities of all the items."
+porque = "`float` reads the point as the decimal mark, and the field uses it that way. For money, prefer `Decimal`."
+[[linhas]]
+n = 15
+faz = "Stores the history: received and posted."
+porque = "If the program stops between line 14 and line 15, the effect exists and the note does not. In a database, write both in the same transaction."
+[[linhas]]
+n = 16
+faz = "Shows the total and the history."
+porque = "The history is what answers the shop: it arrived, it was posted and it arrived again."
+
+[arquitetura]
+decisao = "The receiving program stores, in the same transaction as the order, the document number and the purchase key: partner plus shop number. The notes are kept for 400 days. At 3,000 orders a night, that is 1.2 million rows. The price is one more table, 4 days of work and someone to look at the doubtful cases. The figures are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**The partner reuses numbers.** If the shop starts counting again every year, the purchase key has to include the year.
+
+**An order can change after it is sent.** Agree how a change arrives. Without that, a real change looks like a repeat and is refused.
+
+**The program runs as several copies at once.** Two of them may ask the question at the same moment. The key has to be unique in the database, not only checked in the code.
+"""
+[[arquitetura.opcoes]]
+nome = "Store document and purchase at the receiver"
+ganha = "Recognises the repeated file and the repeated order."
+custa = "A table with 1.2 million rows and a person for the doubtful cases."
+motivo = "Chosen: whoever causes the effect is the one that can guarantee it happens once."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trust the middleware's exactly-once delivery"
+ganha = "No new code in the warehouse."
+custa = "The guarantee depends on the sender repeating the same identifier."
+motivo = "Turned down: the documentation of SAP's adapter warns that, without the identifier, it creates another one, and a retry may duplicate."
+[[arquitetura.opcoes]]
+nome = "One person checks everything in the morning"
+ganha = "Starts tomorrow, with no project."
+custa = "3,000 orders at 10 seconds each take more than 8 hours."
+motivo = "Turned down: picking starts at 7:00."
+
+[quebre]
+intro = "**The new label.** The chain's program crashed and rebuilt the message from scratch. The order is the same, but the document was given another number. The code stores the numbers, as before."
+codigo = '''
+received = [("0001", "CHAIN", "ORD-77", 7), ("0002", "CHAIN", "ORD-77", 7)]
+seen, to_pick = set(), 0
+for number, partner, order, jars in received:
+    if number in seen:
+        continue
+    seen.add(number)
+    to_pick += jars
+print("Jars to pick:", to_pick)
+'''
+ler = """
+No error appears, and the warehouse picks 14 jars for a purchase of 7. The shop will find out at the door, with the lorry waiting.
+
+The document number answered its own question: "has this file been here?". Nobody asked "does this purchase already exist?".
+"""
+conserto = '''
+received = [("0001", "CHAIN", "ORD-77", 7), ("0002", "CHAIN", "ORD-77", 7)]
+seen, purchases, review, to_pick = set(), {}, [], 0
+for number, partner, order, jars in received:
+    if number in seen:
+        continue
+    seen.add(number)
+    if (partner, order) in purchases:
+        review.append((number, order, "same" if purchases[partner, order] == jars else "changed"))
+        continue
+    purchases[partner, order] = jars
+    to_pick += jars
+print("Jars to pick:", to_pick)
+print("Review:", review)
+'''
+porque = "The purchase key joins the partner and the shop's number, because two chains may both have an `ORD-77`. The program also says whether the contents changed: the same means a repeat, and different calls for a person. Throwing both cases away in the same way would lose a real correction."
+
+[agora]
+pedido = """
+Another partner sends the items in a **fixed-position** file: there are no tags, and each piece of information always lives in the same columns. The segment name takes the first 10, the item takes the next 6 and the quantity takes the last 15.
+
+Read the two lines. If a quantity is not a number, the whole document stops, with the reason written down, and no item is picked.
+"""
+dica = "Slice the text: `line[0:10]`, `line[10:16]` and `line[16:31]`. Try the conversion inside a `try`, and decide only after reading every line."
+solucao = '''
+lines = [
+    "E1EDP01   000010          5.000",
+    "E1EDP01   000020          2,000",
+]
+status, items = "posted", []
+for line in lines:
+    item, quantity = int(line[10:16]), line[16:31].strip()
+    try:
+        items.append((item, float(quantity)))
+    except ValueError:
+        status = f"stopped: item {item} with quantity {quantity!r}"
+if status != "posted":
+    items = []
+print("Items:", items)
+print("Status:", status)
+'''
+explica = "Item 20 came with a comma, and the whole document stopped. Accepting only item 10 would send half an order to the shop without anyone knowing. The written reason lets someone fix it at the source and process it again. For the night's other documents nothing changes: only this one is held."
+
+[lembrar]
+resumo = "Control says which document, data says which purchase, status says what has happened. Check the first two before causing an effect."
+[[lembrar.perguntas]]
+p = "What are the three parts of an IDoc?"
+r = "Control, data and status. The control has the same shape in every IDoc. The data changes with the subject. The status keeps the history of the processing."
+[[lembrar.perguntas]]
+p = "Why does the document number not protect you from repeats on its own?"
+r = "Because the sender may create another document for the same purchase. The purchase key, with partner and order number, catches that case."
+[[lembrar.perguntas]]
+p = "What does this program not show about a real SAP system?"
+r = "The full format, the partner's permission, storage in tables, the numeric status codes and the screen where someone reprocesses what stopped."
+[[lembrar.perguntas]]
+p = "In an interview: the middleware promises exactly-once delivery. Do you still store the key?"
+r = "Yes. The promise holds up to its own door and depends on the sender repeating the identifier. Whoever causes the effect has to recognise the purchase, and stores the key together with it."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Explaining the Integration Technology Based on BAPIs and IDocs, Basics"
+url = "https://learning.sap.com/courses/developing-integration-scenarios-using-idoc-rfc-adapter-of-sap-process-orchestration/explaining-the-integration-technology-based-on-bapis-and-idocs-basics_db458c59-a70f-480d-b139-65065be1b9e9"
+apoia = "The three parts of an IDoc, kept in three tables, the segments as a tree and the difference between message type and format. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP documentation on GitHub: Configure the IDoc Receiver Adapter"
+url = "https://github.com/SAP-docs/btp-integration-suite/blob/main/docs/ci/Development/configure-the-idoc-receiver-adapter-018aa88.md"
+apoia = "When the adapter guarantees exactly-once delivery, and the warning that creating another identifier on a retry may duplicate. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yongqiang Huang and Garcia-Molina (2001 conference; 2002 in Crossref), Exactly-once semantics in a replicated messaging system"
+url = "https://doi.org/10.1109/icde.2001.914808"
+apoia = "The abstract defines exactly-once delivery and describes what a repeated message causes: the person does the action again. The study is about mobile devices, not IDocs. Only the abstract was read. DOI 10.1109/icde.2001.914808."
+
+[[visuais]]
+id = "exame"
+secao = "imagine"
+titulo = "Label, contents and progress answer different questions"
+como = "Illustration. From left to right: which one it is, what it carries and what has already happened."
+alt = "A tube with the label 0001, a flask of blood and a sheet with three ticks: arrived, queued and ready"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="50" y="52" width="44" height="118" rx="20" fill="#1b2a3a" stroke="#94a3b8" stroke-width="3"/><path d="M54 112h36v38a18 18 0 0 1-36 0z" fill="#b4474f"/><rect x="46" y="40" width="52" height="18" rx="5" fill="#6aaeff"/><rect x="44" y="72" width="56" height="30" fill="#f3ead2"/><text x="72" y="93" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">0001</text><text x="72" y="196" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">label</text><text x="72" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">whose, which</text><text x="200" y="196" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">contents</text><text x="200" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">what to test</text><path d="M168 60h64l-10 22v50q0 26-22 26t-22-26V82z" fill="#1b2a3a" stroke="#94a3b8" stroke-width="3"/><path d="M181 104h38v30q0 21-19 21t-19-21z" fill="#b4474f"/><rect x="284" y="44" width="92" height="126" rx="6" fill="#f3ead2"/><rect x="312" y="36" width="36" height="14" rx="4" fill="#94a3b8"/><path d="M294 73l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="78" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">arrived</text><path d="M294 105l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="110" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">queued</text><path d="M294 137l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="142" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">ready</text><text x="330" y="196" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">progress</text><text x="330" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">what happened</text></svg>
+'''
+[[visuais]]
+id = "partes"
+secao = "rodar"
+titulo = "The second file changes the history, not the total"
+como = "The three parts of the document, from top to bottom. The large number follows the program's variable `to_pick`."
+alt = "Control with document 0001 from the chain; data with order ORD-77 and two items, of 5 and 2 jars; status received, posted, repeat; total of 7 jars"
+svg = '''
+<svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="10" y="10" width="380" height="72" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="24" y="34" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">control</text><text x="24" y="62" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">DOCNUM 0001   SNDPRN CHAIN</text><rect x="10" y="92" width="380" height="104" rx="10" fill="#2b1c27" stroke="#f472b6" stroke-width="2"/><text x="24" y="116" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">data</text><text x="24" y="142" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDK01  ORD-77</text><text x="24" y="164" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDP01  10  5.000</text><text x="24" y="186" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDP01  20  2.000</text><rect x="10" y="206" width="380" height="72" rx="10" fill="#14281f" stroke="#34d399" stroke-width="2"/><text x="24" y="230" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">status</text><text x="24" y="258" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">received, posted, repeat</text><text x="24" y="312" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="400">jars to pick</text><text x="376" y="316" font-size="28" fill="#facc15" text-anchor="end" font-weight="700" data-valor="to_pick" data-vazio="0">7.0</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "A document with an error stops, is corrected and comes back"
+como = "State diagram. Follow the arrows from Received. The names belong to this lesson; in SAP, each status has a numeric code."
+alt = "Received leads to Posted, to Repeat or to Stopped; from Stopped, once corrected, it goes back to Received"
+spec = '''{"type": "state", "title": "", "represents": "the life of a document", "states": [{"id": "r", "label": "Received", "col": 0, "row": 0, "initial": true}, {"id": "l", "label": "Posted", "col": 1, "row": 0, "final": true}, {"id": "p", "label": "Stopped", "col": 0, "row": 1}, {"id": "i", "label": "Repeat", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "r", "to": "l", "label": "all well"}, {"from": "r", "to": "p", "label": "has an error"}, {"from": "p", "to": "r", "label": "corrected"}, {"from": "r", "to": "i", "label": "seen before"}]}'''
+[[visuais]]
+id = "dois"
+secao = "quebre"
+titulo = "Two documents can carry a single purchase"
+como = "Compare the numbers at the top with the ones inside. The top ones changed; the inside one is the same."
+alt = "Documents 0001 and 0002, both with order ORD-77, point to the sentence: different numbers, the same shop order"
+svg = '''
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><rect x="10" y="12" width="184" height="122" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="102" y="38" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">document</text><text x="102" y="66" font-size="24" fill="#6aaeff" text-anchor="middle" font-weight="700">0001</text><rect x="32" y="80" width="140" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="102" y="106" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">ORD-77</text><rect x="206" y="12" width="184" height="122" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="298" y="38" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">document</text><text x="298" y="66" font-size="24" fill="#c084fc" text-anchor="middle" font-weight="700">0002</text><rect x="228" y="80" width="140" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="298" y="106" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">ORD-77</text><path d="M102 134V170H298V134M200 170V184" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 184h14l-7 9z" fill="#94a3b8"/><rect x="60" y="196" width="280" height="58" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200" y="220" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">different numbers,</text><text x="200" y="242" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">the same shop order</text></svg>
+'''

@@ -1,0 +1,842 @@
+linguagem = "sql"
+
+[nomes]
+"conta" = "account"
+"valor" = "amount"
+"empresa" = "company"
+"pedidos" = "orders"
+"situacao" = "status"
+"modelo" = "model"
+"tipo" = "kind"
+"antigo" = "old_value"
+"novo" = "new_value"
+"LOJA" = "SHOP"
+"OFICINA" = "REPAIR"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES
+  ('300', '7001', 250, 'C'), ('300', '7002', 100, 'A'), ('900', '7001', 9999, 'A');
+'''
+inicio = '''
+SELECT count(*) AS pedidos, coalesce(sum(netwr), 0) AS total
+FROM s4_vbak;
+'''
+solucao = '''
+SELECT count(*) AS pedidos, coalesce(sum(netwr), 0) AS total
+FROM s4_vbak
+WHERE mandt = '300';
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(2, 350)]', colunas = '["pedidos", "total"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_vbak VALUES ('300', '7003', 50, 'B'), ('900', '7003', 1, 'B');
+'''
+espera = { linhas = '[(3, 400)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_vbak WHERE mandt = '300';
+'''
+espera = { linhas = '[(0, 0)]' }
+[exercicios.pt]
+titulo = "Tirar o treino da conta"
+pedido = "O mandante 300 tem os dados de verdade, e o 900 é de treino. Mostre quantos pedidos existem e quanto somam, **só no mandante 300**."
+dica = "Falta um `WHERE` sobre `mandt`. O código do mandante é texto: use aspas."
+explica = "O mandante é texto porque pode começar com zero: `'030'` e `30` não são o mesmo código. No terceiro teste não sobra pedido, e o `coalesce` devolve zero. Sem ele, a soma de nenhuma linha seria `NULL`."
+[exercicios.en]
+titulo = "Take the training data out"
+pedido = "Client 300 holds the real data, and client 900 is for training. Show how many orders there are and what they add up to, **in client 300 only**."
+dica = "A `WHERE` on `mandt` is missing. The client code is text: use quotes."
+explica = "The client is text because it may start with a zero: `'030'` and `30` are not the same code. In the third test no order is left, and `coalesce` returns zero. Without it, the sum of no rows would be `NULL`."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE ecc_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER);
+INSERT INTO ecc_vbak VALUES ('300', '7001', 250), ('300', '7002', 100), ('300', '7003', 80);
+CREATE TABLE ecc_vbuk (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO ecc_vbuk VALUES ('300', '7001', 'C'), ('300', '7002', 'A'), ('300', '7003', 'B');
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES ('300', '7001', 250, 'C'), ('300', '7002', 100, 'A'), ('300', '7003', 80, 'B');
+'''
+inicio = '''
+SELECT k.vbeln, k.netwr
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s ON s.mandt = k.mandt AND s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk = 'A'
+ORDER BY k.vbeln;
+'''
+solucao = '''
+SELECT vbeln, netwr
+FROM s4_vbak
+WHERE mandt = '300' AND gbstk = 'A'
+ORDER BY vbeln;
+'''
+usa = ["s4_vbak"]
+evita = ["ecc_", "JOIN"]
+[[exercicios.casos]]
+espera = { linhas = "[('7002', 100)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE s4_vbak SET gbstk = 'A' WHERE vbeln = '7003';
+'''
+espera = { linhas = "[('7002', 100), ('7003', 80)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE s4_vbak SET gbstk = 'C';
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "A mesma pergunta no modelo novo"
+pedido = "A consulta lista os pedidos não iniciados (`gbstk` igual a `A`) no modelo antigo. Reescreva para ler **só `s4_vbak`**, sem `JOIN`."
+dica = "No modelo novo, `gbstk` é uma coluna do próprio pedido."
+explica = "A consulta ficou menor porque os dados mudaram de lugar, e não porque alguém escreveu melhor. Nos testes, só a tabela nova muda: quem continuasse lendo a antiga receberia uma resposta velha, sem nenhum erro."
+[exercicios.en]
+titulo = "The same question on the new model"
+pedido = "The query lists the orders not started yet (`gbstk` equal to `A`) on the old model. Rewrite it to read **only `s4_vbak`**, without a `JOIN`."
+dica = "In the new model, `gbstk` is a column of the order itself."
+explica = "The query got shorter because the data moved, and not because someone wrote it better. In the tests, only the new table changes: anyone still reading the old one would get a stale answer, with no error at all."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, racct VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', '6100', 200), ('300', '0L', '6100', 300), ('300', '0L', '6200', 80),
+  ('300', '2L', '6100', 200), ('300', '2L', '6100', 300), ('300', '2L', '6200', 95);
+'''
+inicio = '''
+SELECT racct AS conta, sum(hsl) AS valor
+FROM s4_acdoca
+WHERE rclnt = '300'
+GROUP BY racct
+ORDER BY racct;
+'''
+solucao = '''
+SELECT racct AS conta, sum(hsl) AS valor
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L'
+GROUP BY racct
+ORDER BY racct;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('6100', 500), ('6200', 80)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '2L', '6300', 40);
+'''
+espera = { linhas = "[('6100', 500), ('6200', 80)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '0L', '6200', -80);
+'''
+espera = { linhas = "[('6100', 500), ('6200', 0)]" }
+[exercicios.pt]
+titulo = "Um livro de cada vez"
+pedido = "A conta 6100 aparece com 1000, e o certo é 500. A tabela guarda dois **livros** contábeis, e a consulta soma os dois. Fique com o livro `0L`."
+dica = "O livro está em `rldnr`. Acrescente a condição ao `WHERE`."
+explica = "Cada livro segue um conjunto de regras contábeis, e por isso a conta 6200 tem 80 em um e 95 no outro. Dividir o total por dois não consertaria nada. No terceiro teste há um estorno: a conta continua na lista, com saldo zero."
+[exercicios.en]
+titulo = "One ledger at a time"
+pedido = "Account 6100 shows 1000, and the right figure is 500. The table keeps two accounting **ledgers**, and the query adds them both. Keep ledger `0L`."
+dica = "The ledger is in `rldnr`. Add the condition to the `WHERE`."
+explica = "Each ledger follows a set of accounting rules, which is why account 6200 has 80 in one and 95 in the other. Dividing the total by two would fix nothing. In the third test there is a reversal: the account stays in the list, with a balance of zero."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE ecc_vbap (mandt VARCHAR, vbeln VARCHAR, posnr VARCHAR, netwr INTEGER);
+INSERT INTO ecc_vbap VALUES
+  ('300', '7001', '10', 100), ('300', '7001', '20', 150), ('300', '7002', '10', 90);
+CREATE TABLE ecc_vbup (mandt VARCHAR, vbeln VARCHAR, posnr VARCHAR, gbsta VARCHAR);
+INSERT INTO ecc_vbup VALUES
+  ('300', '7001', '10', 'C'), ('300', '7001', '20', 'A'), ('300', '7002', '10', 'B'), ('900', '7002', '10', 'A');
+'''
+inicio = '''
+SELECT p.vbeln, p.posnr, p.netwr
+FROM ecc_vbap AS p
+JOIN ecc_vbup AS s ON s.vbeln = p.vbeln
+WHERE p.mandt = '300' AND s.gbsta <> 'C'
+ORDER BY p.vbeln, p.posnr;
+'''
+solucao = '''
+SELECT p.vbeln, p.posnr, p.netwr
+FROM ecc_vbap AS p
+JOIN ecc_vbup AS s
+  ON s.mandt = p.mandt AND s.vbeln = p.vbeln AND s.posnr = p.posnr
+WHERE p.mandt = '300' AND s.gbsta <> 'C'
+ORDER BY p.vbeln, p.posnr;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('7001', '20', 150), ('7002', '10', 90)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE ecc_vbup SET gbsta = 'C' WHERE mandt = '300';
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO ecc_vbap VALUES ('300', '7002', '20', 5);
+INSERT INTO ecc_vbup VALUES ('300', '7002', '20', 'C');
+'''
+espera = { linhas = "[('7001', '20', 150), ('7002', '10', 90)]" }
+[exercicios.pt]
+titulo = "O item também tem situação"
+pedido = "Agora a pergunta é por **item**: `vbap` guarda os itens, e `vbup`, no modelo antigo, a situação de cada um. Liste os itens não concluídos do mandante 300. A chave do item tem três colunas."
+dica = "Mandante, número do pedido e número do item (`posnr`) entram no `ON`."
+explica = "Quanto mais fundo o documento, maior a chave: duas colunas no pedido, três no item. Se faltar uma, a junção combina cada item com a situação dos vizinhos, e o item 10, já concluído, volta para a lista de trabalho."
+[exercicios.en]
+titulo = "The item has a status too"
+pedido = "Now the question is about each **item**: `vbap` keeps the items and `vbup`, in the old model, the status of each one. List the items in client 300 that are not complete. The key of an item has three columns."
+dica = "Client, order number and item number (`posnr`) all go into the `ON`."
+explica = "The deeper the document, the longer the key: two columns for the order, three for the item. If one is missing, the join pairs each item with its neighbours' status, and item 10, already complete, goes back on the work list."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE s4_vbap (mandt VARCHAR, vbeln VARCHAR, posnr VARCHAR, gbsta VARCHAR);
+INSERT INTO s4_vbap VALUES
+  ('300', '7001', '10', 'C'), ('300', '7001', '20', 'A'), ('300', '7001', '30', 'B'),
+  ('300', '7002', '10', 'C'), ('900', '7002', '10', 'A');
+'''
+inicio = '''
+SELECT vbeln, count(*) AS abertos
+FROM s4_vbap
+WHERE mandt = '300' AND gbsta <> 'C'
+GROUP BY vbeln
+ORDER BY vbeln;
+'''
+solucao = '''
+SELECT vbeln, count(CASE WHEN gbsta <> 'C' THEN 1 END) AS abertos
+FROM s4_vbap
+WHERE mandt = '300'
+GROUP BY vbeln
+ORDER BY vbeln;
+'''
+nomes = { "abertos" = "open_items" }
+[[exercicios.casos]]
+espera = { linhas = "[('7001', 2), ('7002', 0)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE s4_vbap SET gbsta = 'C';
+'''
+espera = { linhas = "[('7001', 0), ('7002', 0)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_vbap VALUES ('300', '7003', '10', 'A');
+'''
+espera = { linhas = "[('7001', 2), ('7002', 0), ('7003', 1)]" }
+[exercicios.pt]
+titulo = "Quantos itens faltam em cada pedido"
+pedido = "Mostre **todos** os pedidos do mandante 300 e quantos itens de cada um ainda não foram concluídos. O 7002 terminou e precisa aparecer com zero."
+dica = "Tire a situação do `WHERE` e conte com `count(CASE WHEN ... THEN 1 END)`."
+explica = "O `WHERE` joga a linha fora antes de agrupar, e o pedido inteiro some junto. O `CASE` sem `ELSE` devolve `NULL` para o item concluído, e `count` não conta `NULL`. O filtro do mandante continua no `WHERE`, porque pedido de treino não deve aparecer nem com zero."
+[exercicios.en]
+titulo = "How many items are left in each order"
+pedido = "Show **every** order in client 300 and how many of its items are not complete yet. Order 7002 is finished and has to appear with zero."
+dica = "Take the status out of the `WHERE` and count with `count(CASE WHEN ... THEN 1 END)`."
+explica = "The `WHERE` throws the row away before grouping, and the whole order goes with it. A `CASE` without `ELSE` returns `NULL` for a complete item, and `count` doesn't count `NULL`. The client filter stays in the `WHERE`, because a training order shouldn't appear even with zero."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, racct VARCHAR, rcntr VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', '6100', 'LOJA', 200), ('300', '0L', '6100', 'OFICINA', 300),
+  ('300', '0L', '6200', 'LOJA', 80), ('300', '2L', '6200', 'OFICINA', 70);
+'''
+inicio = '''
+SELECT racct AS conta, rcntr, sum(hsl) AS valor
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L'
+GROUP BY racct, rcntr
+ORDER BY racct, rcntr;
+'''
+solucao = '''
+SELECT racct AS conta,
+       sum(CASE WHEN rcntr = 'LOJA' THEN hsl ELSE 0 END) AS na_loja,
+       sum(CASE WHEN rcntr = 'OFICINA' THEN hsl ELSE 0 END) AS na_oficina,
+       sum(hsl) AS total
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L'
+GROUP BY racct
+ORDER BY racct;
+'''
+nomes = { "HORTA" = "GARDEN", "na_loja" = "in_shop", "na_oficina" = "in_repair" }
+[[exercicios.casos]]
+espera = { linhas = "[('6100', 200, 300, 500), ('6200', 80, 0, 80)]", colunas = '["conta", "na_loja", "na_oficina", "total"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '0L', '6200', 'HORTA', 15);
+'''
+espera = { linhas = "[('6100', 200, 300, 500), ('6200', 80, 0, 95)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_acdoca WHERE racct = '6100';
+'''
+espera = { linhas = "[('6200', 80, 0, 80)]" }
+[exercicios.pt]
+titulo = "Contabilidade e custos na mesma linha"
+pedido = "Mostre uma linha por conta, com as colunas `conta`, `na_loja`, `na_oficina` e `total`. O total vem de **todos** os centros de custo, mesmo os que não têm coluna."
+dica = "Uma soma com `CASE` para cada centro de custo e um `sum(hsl)` para o total."
+explica = "No segundo teste aparece o centro de custo HORTA, que não tem coluna. O total passa a ser maior que a soma das duas, e essa diferença avisa que o relatório ficou incompleto. Se o total fosse calculado somando as colunas, ninguém perceberia."
+[exercicios.en]
+titulo = "Accounting and costs on the same row"
+pedido = "Show one row per account, with the columns `account`, `in_shop`, `in_repair` and `total`. The total covers **every** cost centre, even those without a column."
+dica = "One sum with `CASE` for each cost centre and a `sum(hsl)` for the total."
+explica = "In the second test a cost centre called GARDEN appears, and it has no column. The total becomes larger than the two columns together, and that gap warns you that the report is incomplete. If the total were worked out by adding the columns, nobody would notice."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES
+  ('300', '7001', 250, 'C'), ('300', '7002', 100, 'A'), ('300', '7003', 80, 'B'),
+  ('300', '7004', 40, 'A'), ('900', '7004', 7, 'B');
+'''
+inicio = '''
+SELECT gbstk AS situacao, sum(netwr) AS valor
+FROM s4_vbak
+GROUP BY gbstk
+ORDER BY valor DESC;
+'''
+solucao = '''
+SELECT CASE gbstk
+         WHEN 'A' THEN 'parado'
+         WHEN 'B' THEN 'andando'
+         WHEN 'C' THEN 'pronto'
+         ELSE 'ver'
+       END AS situacao,
+       sum(netwr) AS valor
+FROM s4_vbak
+WHERE mandt = '300'
+GROUP BY gbstk
+ORDER BY valor DESC;
+'''
+nomes = { "parado" = "waiting", "andando" = "moving", "pronto" = "done", "ver" = "check" }
+[[exercicios.casos]]
+espera = { linhas = "[('pronto', 250), ('parado', 140), ('andando', 80)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_vbak VALUES ('300', '7005', 500, '');
+'''
+espera = { linhas = "[('ver', 500), ('pronto', 250), ('parado', 140), ('andando', 80)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_vbak WHERE gbstk = 'C';
+'''
+espera = { linhas = "[('parado', 140), ('andando', 80)]" }
+[exercicios.pt]
+titulo = "Letras que uma pessoa entende"
+pedido = "Some o valor dos pedidos do mandante 300 por situação e troque as letras: `A` vira `parado`, `B` vira `andando`, `C` vira `pronto`. Qualquer outra coisa vira `ver`. Do maior valor para o menor."
+dica = "Use `CASE gbstk WHEN 'A' THEN ...`, com um `ELSE` no fim."
+explica = "O `ELSE` com nome próprio é um alarme. No segundo teste há um pedido de 500 com a situação vazia. Sem o `ELSE`, ele apareceria como `NULL`; pior, com `ELSE 'pronto'`, sumiria entre os concluídos."
+[exercicios.en]
+titulo = "Letters a person can read"
+pedido = "Add up the value of the orders in client 300 by status and replace the letters: `A` becomes `waiting`, `B` becomes `moving`, `C` becomes `done`. Anything else becomes `check`. From the highest value to the lowest."
+dica = "Use `CASE gbstk WHEN 'A' THEN ...`, with an `ELSE` at the end."
+explica = "An `ELSE` with a name of its own is an alarm. In the second test there is an order worth 500 with an empty status. Without the `ELSE` it would appear as `NULL`; worse, with `ELSE 'done'` it would vanish among the complete ones."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE ecc_bseg (mandt VARCHAR, belnr VARCHAR, hkont VARCHAR, shkzg VARCHAR, dmbtr INTEGER);
+INSERT INTO ecc_bseg VALUES
+  ('300', '100', '6100', 'S', 500), ('300', '100', '2100', 'H', 500),
+  ('300', '101', '6100', 'H', 50), ('300', '101', '2100', 'S', 50);
+'''
+inicio = '''
+SELECT hkont AS conta, sum(dmbtr) AS valor
+FROM ecc_bseg
+WHERE mandt = '300'
+GROUP BY hkont
+ORDER BY hkont;
+'''
+solucao = '''
+SELECT hkont AS conta,
+       sum(CASE WHEN shkzg = 'H' THEN -dmbtr ELSE dmbtr END) AS valor
+FROM ecc_bseg
+WHERE mandt = '300'
+GROUP BY hkont
+ORDER BY hkont;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('2100', -450), ('6100', 450)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO ecc_bseg VALUES ('300', '102', '6100', 'H', 450), ('300', '102', '2100', 'S', 450);
+'''
+espera = { linhas = "[('2100', 0), ('6100', 0)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM ecc_bseg WHERE belnr = '101';
+'''
+espera = { linhas = "[('2100', -500), ('6100', 500)]" }
+[exercicios.pt]
+titulo = "O sinal mora em outra coluna"
+pedido = "Em `bseg`, o valor é sempre positivo, e `shkzg` diz o lado: `S` é débito, `H` é crédito. A consulta soma os dois como se fossem iguais, e a conta 6100 mostra 550. Faça o crédito **diminuir**."
+dica = "Dentro do `sum`, use `CASE` para trocar o sinal quando `shkzg` for `H`."
+explica = "As letras vêm do alemão: *Soll* é débito e *Haben* é crédito. Some as duas contas da resposta: dá zero, porque cada documento tem débito igual a crédito. Na `acdoca`, `hsl` já vem com sinal, e quem compara os dois modelos sem acertar isto acha diferenças que não existem."
+[exercicios.en]
+titulo = "The sign lives in another column"
+pedido = "In `bseg` the value is always positive, and `shkzg` says which side it is on: `S` is debit, `H` is credit. The query adds both as if they were the same, and account 6100 shows 550. Make a credit **reduce** the total."
+dica = "Inside the `sum`, use `CASE` to flip the sign when `shkzg` is `H`."
+explica = "The letters come from German: *Soll* is debit and *Haben* is credit. Add the two accounts in the answer: you get zero, because in every document debit equals credit. In `acdoca`, `hsl` already carries its sign, and anyone who compares the two models without handling this finds differences that aren't there."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, racct VARCHAR, rcntr VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', '6100', 'C10', 200), ('300', '0L', '6100', 'C20', 300), ('300', '0L', '1100', '', -500);
+CREATE TABLE centros (kostl VARCHAR, nome VARCHAR);
+INSERT INTO centros VALUES ('C10', 'LOJA'), ('C20', 'OFICINA');
+'''
+inicio = '''
+SELECT c.nome, sum(a.hsl) AS valor
+FROM s4_acdoca AS a
+JOIN centros AS c ON c.kostl = a.rcntr
+WHERE a.rclnt = '300' AND a.rldnr = '0L'
+GROUP BY c.nome
+ORDER BY valor DESC;
+'''
+solucao = '''
+SELECT coalesce(c.nome, 'SEM') AS nome, sum(a.hsl) AS valor
+FROM s4_acdoca AS a
+LEFT JOIN centros AS c ON c.kostl = a.rcntr
+WHERE a.rclnt = '300' AND a.rldnr = '0L'
+GROUP BY coalesce(c.nome, 'SEM')
+ORDER BY valor DESC;
+'''
+nomes = { "centros" = "centres", "nome" = "name", "SEM" = "NONE" }
+[[exercicios.casos]]
+espera = { linhas = "[('OFICINA', 300), ('LOJA', 200), ('SEM', -500)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '0L', '6200', 'C99', 40);
+'''
+espera = { linhas = "[('OFICINA', 300), ('LOJA', 200), ('SEM', -460)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_acdoca WHERE rcntr = '';
+'''
+espera = { linhas = "[('OFICINA', 300), ('LOJA', 200)]" }
+[exercicios.pt]
+titulo = "O lançamento sem centro de custo"
+pedido = "A conta 1100 é do banco: o dinheiro saiu, e a linha não tem centro de custo. A junção a jogou fora. Mostre também o que não achou par, com o nome `SEM`, e faça o total fechar em zero. Do maior valor para o menor."
+dica = "`LEFT JOIN` a partir da `acdoca`, e `coalesce` no nome."
+explica = "A `acdoca` guarda todos os lançamentos, e muitos não têm centro de custo por natureza. No segundo teste entra o C99, um centro que falta no cadastro: ele cai no mesmo `SEM`. Em um relatório de verdade, vale separar \"não se aplica\" de \"não achei\", porque só o segundo pede conserto."
+[exercicios.en]
+titulo = "The posting without a cost centre"
+pedido = "Account 1100 is the bank: money went out, and the row has no cost centre. The join threw it away. Show whatever found no match too, under the name `NONE`, and make the total come to zero. From the highest value to the lowest."
+dica = "`LEFT JOIN` starting from `acdoca`, and `coalesce` on the name."
+explica = "`acdoca` keeps every posting, and many have no cost centre by nature. In the second test C99 comes in, a centre missing from the register: it falls into the same `NONE`. In a real report it is worth separating \"doesn't apply\" from \"not found\", because only the second needs fixing."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, rbukrs VARCHAR, gjahr INTEGER, belnr VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', 'CJ10', 2026, '100', 50), ('300', '0L', 'CJ10', 2026, '100', -50),
+  ('300', '0L', 'CJ20', 2026, '100', 70), ('300', '0L', 'CJ20', 2026, '100', -70),
+  ('300', '0L', 'CJ10', 2027, '100', 20), ('300', '0L', 'CJ10', 2027, '100', -20);
+'''
+inicio = '''
+SELECT count(DISTINCT belnr) AS documentos
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L';
+'''
+solucao = '''
+SELECT count(*) AS documentos
+FROM (
+    SELECT DISTINCT rbukrs, gjahr, belnr
+    FROM s4_acdoca
+    WHERE rclnt = '300' AND rldnr = '0L'
+) AS d;
+'''
+nomes = { "documentos" = "documents" }
+[[exercicios.casos]]
+espera = { linhas = '[(3,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '0L', 'CJ10', 2027, '101', 5), ('300', '0L', 'CJ10', 2027, '101', -5);
+'''
+espera = { linhas = '[(4,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_acdoca;
+'''
+espera = { linhas = '[(0,)]' }
+[exercicios.pt]
+titulo = "Três documentos com o mesmo número"
+pedido = "O número do documento contábil (`belnr`) se repete em outra empresa (`rbukrs`) e em outro ano (`gjahr`). A consulta responde 1, e são 3. Conte os documentos pela **chave inteira**."
+dica = "Liste as três colunas sem repetição em uma consulta entre parênteses e conte as linhas dela."
+explica = "Um número só identifica alguma coisa junto do contexto em que foi criado. Na conversa, diga \"documento 100 da CJ10 em 2026\". A `acdoca` tem uma linha para cada parte do lançamento, e por isso contar linhas direto daria 6."
+[exercicios.en]
+titulo = "Three documents with the same number"
+pedido = "The number of an accounting document (`belnr`) repeats in another company (`rbukrs`) and in another year (`gjahr`). The query answers 1, and there are 3. Count the documents by their **whole key**."
+dica = "List the three columns without repetition in a query inside brackets and count its rows."
+explica = "A number only identifies something together with the context it was created in. In conversation, say \"document 100 of CJ10 in 2026\". `acdoca` has one row for each part of the posting, so counting rows directly would give 6."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE ecc_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER);
+INSERT INTO ecc_vbak VALUES ('300', '7001', 250), ('300', '7002', 100), ('900', '7001', 1);
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES ('300', '7001', 250, 'C'), ('300', '7002', 100, 'A'), ('900', '7001', 1, 'A');
+'''
+inicio = '''
+SELECT 'ECC' AS modelo, count(*) AS pedidos, sum(netwr) AS total
+FROM ecc_vbak
+WHERE mandt = '300';
+'''
+solucao = '''
+SELECT 'ECC' AS modelo, count(*) AS pedidos, coalesce(sum(netwr), 0) AS total
+FROM ecc_vbak
+WHERE mandt = '300'
+UNION ALL
+SELECT 'S4' AS modelo, count(*) AS pedidos, coalesce(sum(netwr), 0) AS total
+FROM s4_vbak
+WHERE mandt = '300'
+ORDER BY modelo;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('ECC', 2, 350), ('S4', 2, 350)]", colunas = '["modelo", "pedidos", "total"]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_vbak WHERE vbeln = '7002';
+'''
+espera = { linhas = "[('ECC', 2, 350), ('S4', 1, 250)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_vbak;
+'''
+espera = { linhas = "[('ECC', 2, 350), ('S4', 0, 0)]" }
+[exercicios.pt]
+titulo = "Os dois modelos lado a lado"
+pedido = "Comece a prova da migração: uma linha para cada modelo (`ECC` e `S4`), com a quantidade de pedidos e o total do mandante 300. Modelo sem pedido mostra zero."
+dica = "Duas consultas com as mesmas três colunas, unidas por `UNION ALL`."
+explica = "Contagem e soma são a primeira peneira: baratas, e pegam uma carga que parou no meio. Elas não bastam. Dois pedidos com os valores trocados entre si dariam a mesma contagem e a mesma soma. O próximo exercício compara pedido por pedido."
+[exercicios.en]
+titulo = "The two models side by side"
+pedido = "Start proving the migration: one row for each model (`ECC` and `S4`), with the number of orders and the total in client 300. A model with no orders shows zero."
+dica = "Two queries with the same three columns, joined by `UNION ALL`."
+explica = "Count and sum are the first sieve: they are cheap, and they catch a load that stopped halfway. They are not enough. Two orders with their values swapped would give the same count and the same sum. The next exercise compares order by order."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE ecc_vbuk (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO ecc_vbuk VALUES ('300', '7001', 'C'), ('300', '7002', 'A'), ('300', '7003', 'B'), ('900', '7001', 'A');
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES ('300', '7001', 'C'), ('300', '7002', 'B'), ('300', '7004', 'A'), ('900', '7001', 'C');
+'''
+inicio = '''
+SELECT e.vbeln, e.gbstk AS antigo, n.gbstk AS novo
+FROM ecc_vbuk AS e
+JOIN s4_vbak AS n ON n.vbeln = e.vbeln
+WHERE e.gbstk <> n.gbstk
+ORDER BY e.vbeln;
+'''
+solucao = '''
+SELECT coalesce(e.vbeln, n.vbeln) AS vbeln, e.gbstk AS antigo, n.gbstk AS novo
+FROM (SELECT vbeln, gbstk FROM ecc_vbuk WHERE mandt = '300') AS e
+FULL JOIN (SELECT vbeln, gbstk FROM s4_vbak WHERE mandt = '300') AS n
+  ON n.vbeln = e.vbeln
+WHERE e.gbstk IS DISTINCT FROM n.gbstk
+ORDER BY vbeln;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('7002', 'A', 'B'), ('7003', 'B', None), ('7004', None, 'A')]", colunas = '["vbeln", "antigo", "novo"]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM ecc_vbuk WHERE vbeln = '7003'; DELETE FROM s4_vbak WHERE vbeln = '7004';
+UPDATE s4_vbak SET gbstk = 'A' WHERE vbeln = '7002';
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_vbak WHERE mandt = '300';
+'''
+espera = { linhas = "[('7001', 'C', None), ('7002', 'A', None), ('7003', 'B', None)]" }
+[exercicios.pt]
+titulo = "O que não bate, pedido por pedido"
+pedido = "Mostre `vbeln`, `antigo` e `novo` só dos pedidos do mandante 300 em que a situação **mudou** ou que existem **em um modelo só** (com `NULL` do outro lado)."
+dica = "Filtre o mandante em cada lado antes de juntar. Depois use `FULL JOIN` e `IS DISTINCT FROM`."
+explica = "Lista vazia é a resposta que você quer ver no dia da virada, como no segundo teste. Se o `WHERE` de fora pedisse o mandante 300 dos dois lados, eliminaria as linhas sem par, porque um dos lados é `NULL`. O 7003 e o 7004 sumiriam, justamente os casos mais graves."
+[exercicios.en]
+titulo = "What doesn't match, order by order"
+pedido = "Show `vbeln`, `old_value` and `new_value` only for the orders in client 300 whose status **changed** or that exist **in one model only** (with `NULL` on the other side)."
+dica = "Filter the client on each side before joining. Then use `FULL JOIN` and `IS DISTINCT FROM`."
+explica = "An empty list is the answer you want to see on cutover day, as in the second test. If the outer `WHERE` asked for client 300 on both sides, it would remove the rows without a match, because one of the sides is `NULL`. Orders 7003 and 7004 would vanish, and they are the most serious cases."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE ecc_bseg (mandt VARCHAR, hkont VARCHAR, dmbtr INTEGER);
+INSERT INTO ecc_bseg VALUES ('300', '6100', 300), ('300', '6100', 200), ('300', '6200', 80), ('300', '6300', 25);
+CREATE TABLE ecc_coep (mandt VARCHAR, kstar VARCHAR, wkgbtr INTEGER);
+INSERT INTO ecc_coep VALUES ('300', '6100', 150), ('300', '6100', 300), ('300', '6200', 80);
+'''
+inicio = '''
+SELECT f.hkont AS conta, sum(f.dmbtr) - sum(c.wkgbtr) AS diferenca
+FROM ecc_bseg AS f
+JOIN ecc_coep AS c ON c.mandt = f.mandt AND c.kstar = f.hkont
+WHERE f.mandt = '300'
+GROUP BY f.hkont
+ORDER BY f.hkont;
+'''
+solucao = '''
+SELECT f.conta, f.valor - coalesce(c.valor, 0) AS diferenca
+FROM (
+    SELECT hkont AS conta, sum(dmbtr) AS valor
+    FROM ecc_bseg WHERE mandt = '300' GROUP BY hkont
+) AS f
+LEFT JOIN (
+    SELECT kstar AS conta, sum(wkgbtr) AS valor
+    FROM ecc_coep WHERE mandt = '300' GROUP BY kstar
+) AS c ON c.conta = f.conta
+WHERE f.valor <> coalesce(c.valor, 0)
+ORDER BY f.conta;
+'''
+nomes = { "diferenca" = "difference" }
+[[exercicios.casos]]
+espera = { linhas = "[('6100', 50), ('6300', 25)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO ecc_coep VALUES ('300', '6100', 50), ('300', '6300', 25);
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM ecc_coep;
+'''
+espera = { linhas = "[('6100', 500), ('6200', 80), ('6300', 25)]" }
+[exercicios.pt]
+titulo = "A conferência do fim do mês"
+pedido = "No modelo antigo, contabilidade e custos precisam concordar. Mostre `conta` e `diferenca` (contabilidade menos custos) só das contas que **não batem**. Uma conta que nem chegou aos custos também conta como diferença."
+dica = "Some cada tabela por conta antes de juntar. Use `LEFT JOIN` e trate a falta como zero."
+explica = "A consulta de partida multiplica: duas linhas de um lado vezes duas do outro. Este é o trabalho que a `acdoca` elimina, porque os dois lados passam a ser a mesma linha. Antes de migrar, rode a conferência: a diferença antiga não some sozinha, e alguém terá de explicá-la."
+[exercicios.en]
+titulo = "The month-end check"
+pedido = "In the old model, accounting and costs have to agree. Show `account` and `difference` (accounting minus costs) only for the accounts that **don't match**. An account that never reached costs is a difference too."
+dica = "Add up each table by account before joining. Use `LEFT JOIN` and treat a missing value as zero."
+explica = "The starting query multiplies: two rows on one side times two on the other. This is the work `acdoca` removes, because the two sides become the same row. Run the check before you migrate: an old difference doesn't vanish on its own, and someone will have to explain it."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES ('300', '7001', 'C'), ('300', '7002', 'A'), ('900', '7009', 'A');
+CREATE TABLE s4_likp (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO s4_likp VALUES ('300', '8001', 'B'), ('300', '8002', 'C');
+CREATE TABLE s4_vbrk (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO s4_vbrk VALUES ('300', '9001', 'A'), ('900', '9009', 'B');
+'''
+inicio = '''
+SELECT *
+FROM s4_vbak;
+'''
+solucao = '''
+SELECT 'pedido' AS tipo, vbeln, gbstk
+FROM s4_vbak WHERE mandt = '300' AND gbstk <> 'C'
+UNION ALL
+SELECT 'remessa', vbeln, gbstk
+FROM s4_likp WHERE mandt = '300' AND gbstk <> 'C'
+UNION ALL
+SELECT 'fatura', vbeln, gbstk
+FROM s4_vbrk WHERE mandt = '300' AND gbstk <> 'C'
+ORDER BY vbeln;
+'''
+nomes = { "pedido" = "order", "remessa" = "shipment", "fatura" = "invoice" }
+[[exercicios.casos]]
+espera = { linhas = "[('pedido', '7002', 'A'), ('remessa', '8001', 'B'), ('fatura', '9001', 'A')]", colunas = '["tipo", "vbeln", "gbstk"]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE s4_likp SET gbstk = 'C';
+'''
+espera = { linhas = "[('pedido', '7002', 'A'), ('fatura', '9001', 'A')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE s4_vbak SET gbstk = 'C'; UPDATE s4_likp SET gbstk = 'C'; UPDATE s4_vbrk SET gbstk = 'C';
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "Tudo o que está em aberto"
+pedido = "A antiga `vbuk` tinha a situação de pedidos, remessas e faturas em um lugar só. No modelo novo, cada uma está na sua tabela: `vbak`, `likp` e `vbrk`. Liste tudo o que não foi concluído no mandante 300, com `tipo` (`pedido`, `remessa` ou `fatura`), `vbeln` e `gbstk`, em ordem de `vbeln`."
+dica = "Três consultas com as mesmas colunas, unidas por `UNION ALL`. O texto do tipo é fixo em cada uma."
+explica = "Aqui o modelo novo dá mais trabalho: a pergunta que atravessa os três documentos lê três tabelas. Toda organização de dados favorece umas perguntas e encarece outras. O filtro do mandante precisa estar nas três partes: esquecer uma traz o treino de volta."
+[exercicios.en]
+titulo = "Everything still open"
+pedido = "The old `vbuk` had the status of orders, shipments and invoices in one place. In the new model each has its own table: `vbak`, `likp` and `vbrk`. List everything not complete in client 300, with `kind` (`order`, `shipment` or `invoice`), `vbeln` and `gbstk`, sorted by `vbeln`."
+dica = "Three queries with the same columns, joined by `UNION ALL`. The text for the kind is fixed in each one."
+explica = "Here the new model takes more work: a question that crosses the three documents reads three tables. Every way of organising data favours some questions and makes others dearer. The client filter has to be in all three parts: forget one and the training data comes back."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE ecc_bseg (mandt VARCHAR, bukrs VARCHAR, hkont VARCHAR, shkzg VARCHAR, dmbtr INTEGER);
+INSERT INTO ecc_bseg VALUES
+  ('300', 'CJ10', '6100', 'S', 500), ('300', 'CJ10', '6100', 'H', 50),
+  ('300', 'CJ20', '6100', 'S', 90), ('900', 'CJ20', '6100', 'S', 1);
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, rbukrs VARCHAR, racct VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', 'CJ10', '6100', 500), ('300', '0L', 'CJ10', '6100', -50),
+  ('300', '0L', 'CJ20', '6100', 60), ('300', '2L', 'CJ20', '6100', 90);
+'''
+inicio = '''
+SELECT *
+FROM ecc_bseg;
+'''
+solucao = '''
+SELECT coalesce(e.empresa, n.empresa) AS empresa,
+       coalesce(e.conta, n.conta) AS conta,
+       coalesce(e.valor, 0) AS antigo,
+       coalesce(n.valor, 0) AS novo,
+       CASE WHEN coalesce(e.valor, 0) = coalesce(n.valor, 0) THEN 'ok' ELSE 'ver' END AS resultado
+FROM (
+    SELECT bukrs AS empresa, hkont AS conta,
+           sum(CASE WHEN shkzg = 'H' THEN -dmbtr ELSE dmbtr END) AS valor
+    FROM ecc_bseg
+    WHERE mandt = '300'
+    GROUP BY bukrs, hkont
+) AS e
+FULL JOIN (
+    SELECT rbukrs AS empresa, racct AS conta, sum(hsl) AS valor
+    FROM s4_acdoca
+    WHERE rclnt = '300' AND rldnr = '0L'
+    GROUP BY rbukrs, racct
+) AS n ON n.empresa = e.empresa AND n.conta = e.conta
+ORDER BY 1, 2;
+'''
+nomes = { "resultado" = "result", "ver" = "check" }
+[[exercicios.casos]]
+espera = { linhas = "[('CJ10', '6100', 450, 450, 'ok'), ('CJ20', '6100', 90, 60, 'ver')]", colunas = '["empresa", "conta", "antigo", "novo", "resultado"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO s4_acdoca VALUES ('300', '0L', 'CJ20', '6100', 30), ('300', '0L', 'CJ20', '6200', 12);
+'''
+espera = { linhas = "[('CJ10', '6100', 450, 450, 'ok'), ('CJ20', '6100', 90, 90, 'ok'), ('CJ20', '6200', 0, 12, 'ver')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM s4_acdoca;
+'''
+espera = { linhas = "[('CJ10', '6100', 450, 0, 'ver'), ('CJ20', '6100', 90, 0, 'ver')]" }
+[exercicios.pt]
+titulo = "A prova da migração contábil"
+pedido = "Compare os saldos por empresa e conta no mandante 300. Colunas: `empresa`, `conta`, `antigo` (de `bseg`, com crédito negativo), `novo` (de `acdoca`, livro `0L`) e `resultado`: `ok` se forem iguais, `ver` se não forem. Saldo que falta vale zero. Ordene por empresa e conta."
+dica = "Resuma cada lado até uma linha por empresa e conta. Depois, `FULL JOIN` pelas duas colunas e `CASE` no fim."
+explica = "A consulta reúne os cuidados da página: mandante, livro, sinal, resumo antes da junção e falta dos dois lados. A empresa CJ20 tem 90 no livro `2L` e 60 no `0L`: sem filtrar o livro, o novo daria 150. Guarde esta consulta e rode-a em cada ensaio da virada."
+[exercicios.en]
+titulo = "Proving the accounting migration"
+pedido = "Compare the balances by company and account in client 300. Columns: `company`, `account`, `old_value` (from `bseg`, with credit as negative), `new_value` (from `acdoca`, ledger `0L`) and `result`: `ok` if they are equal, `check` if not. A missing balance counts as zero. Sort by company and account."
+dica = "Summarise each side down to one row per company and account. Then a `FULL JOIN` on both columns and a `CASE` at the end."
+explica = "The query brings together everything on this page: client, ledger, sign, a summary before the join and gaps on both sides. Company CJ20 has 90 in ledger `2L` and 60 in `0L`: without the ledger filter, the new value would be 150. Keep this query and run it at every cutover rehearsal."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "175. Combine Two Tables"
+url = "https://leetcode.com/problems/combine-two-tables/"
+nivel = 1
+pt = "Cadastro em uma tabela e endereço em outra, como `vbak` e `vbuk`. Quem não tem par também aparece."
+en = "The person in one table and the address in another, like `vbak` and `vbuk`. Whoever has no match still appears."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1068. Product Sales Analysis I"
+url = "https://leetcode.com/problems/product-sales-analysis-i/"
+nivel = 1
+pt = "A chave da venda tem duas colunas. Veja qual delas a junção com o produto usa."
+en = "The key of the sale has two columns. See which of them the join to the product uses."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1795. Rearrange Products Table"
+url = "https://leetcode.com/problems/rearrange-products-table/"
+nivel = 2
+pt = "Os mesmos dados em outra forma: colunas viram linhas."
+en = "The same data in another shape: columns become rows."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1179. Reformat Department Table"
+url = "https://leetcode.com/problems/reformat-department-table/"
+nivel = 2
+pt = "O caminho contrário: linhas viram colunas, como no exercício 6."
+en = "The other way round: rows become columns, as in exercise 6."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1393. Capital Gain/Loss"
+url = "https://leetcode.com/problems/capital-gainloss/"
+nivel = 2
+pt = "O sinal do valor está em outra coluna, como em `shkzg` no exercício 8."
+en = "The sign of the value is in another column, like `shkzg` in exercise 8."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 2
+pt = "Achar o que existe em uma tabela só, dos dois lados, como no exercício 12."
+en = "Find what exists in one table only, on either side, as in exercise 12."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple JOIN"
+url = "https://www.codewars.com/kata/5802e32dd8c944e562000020"
+nivel = 1
+pt = "A junção mais curta, para escrever sem olhar a aula."
+en = "The shortest join, to write without looking at the lesson."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple UNION ALL"
+url = "https://www.codewars.com/kata/58112f8004adbbdb500004fe"
+nivel = 1
+pt = "Duas tabelas com a mesma forma em uma resposta só, como nos exercícios 11 e 14."
+en = "Two tables with the same shape in one answer, as in exercises 11 and 14."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Flexible Sum Based on Operations"
+url = "https://www.codewars.com/kata/64ccbc785d808400292601e2"
+nivel = 2
+pt = "Outra coluna diz o que fazer com o valor antes de somar."
+en = "Another column says what to do with the value before adding."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Find Inventory Changes Between Two Dates"
+url = "https://www.codewars.com/kata/677af3cd6b3257de9c5de49e"
+nivel = 2
+pt = "Comparar duas fotos do mesmo estoque, como antes e depois de uma migração."
+en = "Compare two snapshots of the same stock, like before and after a migration."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Deduplicated Aggregation of Data from Multiple Tables in Banking Operations"
+url = "https://www.codewars.com/kata/65cde30b29ece3000fcf5429"
+nivel = 3
+pt = "Resumir várias tabelas até a mesma chave antes de juntar, como no exercício 15."
+en = "Summarise several tables to the same key before joining, as in exercise 15."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Population Census"
+url = "https://www.hackerrank.com/challenges/asian-population/problem"
+nivel = 1
+pt = "Somar um valor de uma tabela com o filtro que mora na outra."
+en = "Add up a value from one table with a filter that lives in the other."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Top Competitors"
+url = "https://www.hackerrank.com/challenges/full-score/problem"
+nivel = 3
+pt = "Quatro tabelas e várias chaves. Escreva o `ON` de cada junção antes do resto."
+en = "Four tables and several keys. Write the `ON` of each join before anything else."

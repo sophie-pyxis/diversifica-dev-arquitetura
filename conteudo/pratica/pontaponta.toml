@@ -1,0 +1,867 @@
+linguagem = "sql"
+
+[nomes]
+"p" = "o"
+"r" = "s"
+"f" = "i"
+"g" = "m"
+"c" = "p"
+"e" = "r"
+"pedidos" = "orders"
+"pedido" = "sales_order"
+"pedido_id" = "order_id"
+"cliente" = "customer"
+"valor" = "amount"
+"remessas" = "shipments"
+"remessa" = "shipment"
+"remessa_id" = "shipment_id"
+"faturas" = "invoices"
+"fatura" = "invoice"
+"fatura_id" = "invoice_id"
+"pagamentos" = "payments"
+"pagamento" = "payment"
+"compras" = "purchases"
+"compra_id" = "purchase_id"
+"fornecedor" = "supplier"
+"entradas" = "receipts"
+"cobrancas" = "bills"
+"qtd" = "qty"
+"preco" = "price"
+"dia" = "day_number"
+"situacao" = "status"
+"total" = "total"
+"quantos" = "how_many"
+"decisao" = "decision"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, cliente VARCHAR);
+INSERT INTO pedidos VALUES (1, 'Ana'), (2, 'Bento'), (3, 'Cida');
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER);
+INSERT INTO remessas VALUES (10, 1), (11, 3);
+'''
+inicio = '''
+SELECT p.id, p.cliente
+FROM pedidos AS p
+JOIN remessas AS r ON r.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id, p.cliente
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+WHERE r.id IS NULL
+ORDER BY p.id;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(2, "Bento")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pedidos VALUES (4, 'Davi');
+'''
+espera = { linhas = '[(2, "Bento"), (4, "Davi")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO remessas VALUES (12, 2);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O que ainda não saiu"
+pedido = "A floricultura quer os pedidos **sem remessa**. A consulta mostra os que já saíram. Inverta a pergunta e mantenha `id` e `cliente`."
+dica = "Guarde todos os pedidos com `LEFT JOIN` e filtre os que ficaram com `NULL` na remessa."
+explica = "Teste sempre o `NULL` em uma coluna que nunca fica vazia na tabela da direita, como o `id`. Se você testasse uma coluna que pode vir vazia, uma remessa de verdade com esse campo em branco pareceria uma falta."
+[exercicios.en]
+titulo = "What has not left yet"
+pedido = "The flower shop wants the orders **with no shipment**. The query shows the ones that have already left. Turn the question round and keep `id` and `customer`."
+dica = "Keep every order with `LEFT JOIN` and filter those left with `NULL` for the shipment."
+explica = "Always test for `NULL` on a column that is never empty in the table on the right, such as `id`. If you tested a column that may be blank, a real shipment with that field empty would look like a gap."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, cliente VARCHAR);
+INSERT INTO pedidos VALUES (1, 'Ana'), (2, 'Bento'), (3, 'Cida');
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER);
+INSERT INTO remessas VALUES (10, 1), (11, 2);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10);
+'''
+inicio = '''
+SELECT p.id AS pedido, r.id AS remessa
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id AS pedido, r.id AS remessa, f.id AS fatura
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+ORDER BY p.id;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(1, 10, 90), (2, 11, None), (3, None, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM remessas; DELETE FROM faturas;
+'''
+espera = { linhas = '[(1, None, None), (2, None, None), (3, None, None)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (91, 11);
+'''
+espera = { linhas = '[(1, 10, 90), (2, 11, 91), (3, None, None)]' }
+[exercicios.pt]
+titulo = "Mais um elo"
+pedido = "A corrente para na remessa. Acrescente a `fatura` como terceira coluna, sem perder nenhum pedido."
+dica = "A fatura aponta para a remessa, e não para o pedido. Use outro `LEFT JOIN`."
+explica = "Se o segundo `LEFT JOIN` virasse `JOIN`, os pedidos 2 e 3 sumiriam, mesmo com o primeiro ainda correto. Uma única junção interna no fim da corrente desfaz o cuidado de todas as anteriores."
+[exercicios.en]
+titulo = "One more link"
+pedido = "The chain stops at the shipment. Add the `invoice` as a third column, without losing any order."
+dica = "The invoice points to the shipment, not to the order. Use another `LEFT JOIN`."
+explica = "If the second `LEFT JOIN` became a `JOIN`, orders 2 and 3 would disappear, even with the first one still correct. A single inner join at the end of the chain undoes the care taken in all the ones before."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE remessas (id INTEGER, valor INTEGER);
+INSERT INTO remessas VALUES (10, 300), (11, 120), (12, 80);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10);
+'''
+inicio = '''
+SELECT count(*) AS quantos, sum(r.valor) AS total
+FROM remessas AS r
+LEFT JOIN faturas AS f ON f.remessa_id = r.id;
+'''
+solucao = '''
+SELECT count(*) AS quantos, coalesce(sum(r.valor), 0) AS total
+FROM remessas AS r
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(2, 200)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (91, 11), (92, 12);
+'''
+espera = { linhas = '[(0, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM faturas;
+'''
+espera = { linhas = '[(3, 500)]' }
+[exercicios.pt]
+titulo = "Quanto saiu sem cobrança"
+pedido = "Mostre em uma linha `quantos`, a quantidade de remessas sem fatura, e `total`, o valor delas. Se não houver nenhuma, o total é **zero**, e não vazio."
+dica = "Falta o filtro. Depois proteja a soma com `coalesce`."
+explica = "`count(*)` de nenhuma linha dá 0, e `sum` de nenhuma linha dá `NULL`. Em um aviso automático, um total vazio pode ser lido como falha da consulta. O zero explícito diz: procurei e não achei nada."
+[exercicios.en]
+titulo = "How much left without a charge"
+pedido = "Show in one row `how_many`, the number of shipments with no invoice, and `total`, their value. If there are none, the total is **zero**, not empty."
+dica = "The filter is missing. Then protect the sum with `coalesce`."
+explica = "`count(*)` of no rows gives 0, and `sum` of no rows gives `NULL`. In an automatic warning, an empty total may be read as a failed query. An explicit zero says: I looked and found nothing."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER);
+INSERT INTO pedidos VALUES (1), (2), (3), (4);
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER);
+INSERT INTO remessas VALUES (10, 1), (11, 2), (12, 3);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10), (91, 11);
+CREATE TABLE pagamentos (id INTEGER, fatura_id INTEGER);
+INSERT INTO pagamentos VALUES (70, 90);
+'''
+inicio = '''
+SELECT p.id,
+       CASE WHEN r.id IS NULL THEN 'falta remessa' ELSE 'completo' END AS situacao
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id,
+       CASE
+         WHEN r.id IS NULL THEN 'falta remessa'
+         WHEN f.id IS NULL THEN 'falta fatura'
+         WHEN g.id IS NULL THEN 'falta pagamento'
+         ELSE 'completo'
+       END AS situacao
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+LEFT JOIN pagamentos AS g ON g.fatura_id = f.id
+ORDER BY p.id;
+'''
+nomes = { "falta remessa" = "no shipment", "falta fatura" = "no invoice", "falta pagamento" = "no payment", "completo" = "complete" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "completo"), (2, "falta pagamento"), (3, "falta fatura"), (4, "falta remessa")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pagamentos; DELETE FROM faturas WHERE id = 91;
+'''
+espera = { linhas = '[(1, "falta pagamento"), (2, "falta fatura"), (3, "falta fatura"), (4, "falta remessa")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedidos WHERE id > 1;
+'''
+espera = { linhas = '[(1, "completo")]' }
+[exercicios.pt]
+titulo = "Onde cada pedido parou"
+pedido = "Diga em `situacao` o **primeiro** documento que falta a cada pedido: `'falta remessa'`, `'falta fatura'`, `'falta pagamento'` ou `'completo'`."
+dica = "Junte a corrente inteira e teste os elos na ordem em que eles acontecem."
+explica = "O `CASE` para na primeira condição verdadeira. Quem não tem remessa também não tem fatura nem pagamento, então a ordem dos testes é a própria ordem do processo. Um rótulo por pedido permite mandar cada caso para a equipe certa."
+[exercicios.en]
+titulo = "Where each order stopped"
+pedido = "Use `status` to say the **first** document each order is missing: `'no shipment'`, `'no invoice'`, `'no payment'` or `'complete'`."
+dica = "Join the whole chain and test the links in the order in which they happen."
+explica = "`CASE` stops at the first true condition. An order with no shipment has no invoice or payment either, so the order of the tests is the order of the process itself. One label per order lets you send each case to the right team."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, cliente VARCHAR);
+INSERT INTO pedidos VALUES (1, 'Ana'), (2, 'Ana'), (3, 'Bento'), (4, 'Cida');
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER, valor INTEGER);
+INSERT INTO remessas VALUES (10, 1, 40), (11, 2, 60), (12, 3, 90), (13, 4, 70);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 13);
+'''
+inicio = '''
+SELECT p.cliente, r.valor AS total
+FROM remessas AS r
+JOIN pedidos AS p ON p.id = r.pedido_id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+ORDER BY total DESC;
+'''
+solucao = '''
+SELECT p.cliente, sum(r.valor) AS total
+FROM remessas AS r
+JOIN pedidos AS p ON p.id = r.pedido_id
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+GROUP BY p.cliente
+ORDER BY total DESC;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[("Ana", 100), ("Bento", 90)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (91, 10);
+'''
+espera = { linhas = '[("Bento", 90), ("Ana", 60)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (91, 10), (92, 11), (93, 12);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Para quem ligar primeiro"
+pedido = "O faturamento quer uma linha por **cliente** com o `total` entregue e não cobrado, do maior para o menor. Hoje Ana aparece duas vezes."
+dica = "Agrupe por cliente e some."
+explica = "Sem agrupar, Bento lidera com 90, e as duas entregas de Ana parecem menores. Juntas elas somam 100. O filtro de falta vem antes do agrupamento: só depois de saber quais remessas ficaram sem fatura faz sentido somar."
+[exercicios.en]
+titulo = "Who to ring first"
+pedido = "The invoicing team wants one row per **customer** with the `total` delivered and not charged, from largest to smallest. Today Ana appears twice."
+dica = "Group by customer and add up."
+explica = "Without grouping, Bento leads with 90, and Ana's two deliveries look smaller. Together they come to 100. The filter for the gap comes before the grouping: only once you know which shipments have no invoice does it make sense to add up."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE remessas (id INTEGER);
+INSERT INTO remessas VALUES (10), (11);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER, valor INTEGER);
+INSERT INTO faturas VALUES (90, 10, 50), (91, 99, 70), (92, NULL, 30);
+'''
+inicio = '''
+SELECT r.id
+FROM remessas AS r
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+ORDER BY r.id;
+'''
+solucao = '''
+SELECT f.id, f.valor
+FROM faturas AS f
+LEFT JOIN remessas AS r ON r.id = f.remessa_id
+WHERE r.id IS NULL
+ORDER BY f.id;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(91, 70), (92, 30)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO remessas VALUES (99);
+'''
+espera = { linhas = '[(92, 30)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM faturas WHERE id > 90;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Cobrança sem entrega"
+pedido = "Agora o caminho contrário: mostre `id` e `valor` das **faturas** que não têm remessa correspondente. Alguém pode estar cobrando pelo que não saiu."
+dica = "Quem deve aparecer inteiro fica à esquerda do `LEFT JOIN`."
+explica = "A corrente tem dois sentidos de quebra. Para a frente, falta o próximo documento. Para trás, o documento existe sem origem. A fatura 91 aponta para uma remessa que não está na tabela, e a 92 não aponta para nenhuma. Serviços podem ser cobrados sem remessa: confirme o motivo antes de cancelar."
+[exercicios.en]
+titulo = "A charge with no delivery"
+pedido = "Now the other way round: show `id` and `amount` for the **invoices** with no matching shipment. Someone may be charging for what never left."
+dica = "Whatever must appear in full goes on the left of the `LEFT JOIN`."
+explica = "The chain can break in two directions. Forwards, the next document is missing. Backwards, a document exists with no origin. Invoice 91 points to a shipment that is not in the table, and 92 points to none. Services may be charged with no shipment: confirm the reason before you cancel."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE compras (id INTEGER, fornecedor VARCHAR, valor INTEGER);
+INSERT INTO compras VALUES (1, 'Limpeza Sol', 500), (2, 'Pintura Mar', 900), (3, 'Jardim Lua', 200);
+CREATE TABLE cobrancas (compra_id INTEGER, valor INTEGER);
+INSERT INTO cobrancas VALUES (1, 500), (2, 980);
+'''
+inicio = '''
+SELECT c.id, c.fornecedor, 'pagar' AS decisao
+FROM compras AS c
+JOIN cobrancas AS b ON b.compra_id = c.id
+ORDER BY c.id;
+'''
+solucao = '''
+SELECT c.id, c.fornecedor,
+       CASE WHEN b.valor <= c.valor THEN 'pagar' ELSE 'segurar' END AS decisao
+FROM compras AS c
+JOIN cobrancas AS b ON b.compra_id = c.id
+ORDER BY c.id;
+'''
+nomes = { "Limpeza Sol" = "Sol Cleaning", "Pintura Mar" = "Mar Painting", "Jardim Lua" = "Lua Gardens", "pagar" = "pay", "segurar" = "hold" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "Limpeza Sol", "pagar"), (2, "Pintura Mar", "segurar")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cobrancas VALUES (3, 150);
+'''
+espera = { linhas = '[(1, "Limpeza Sol", "pagar"), (2, "Pintura Mar", "segurar"), (3, "Jardim Lua", "pagar")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM cobrancas;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Serviço se confere em duas vias"
+pedido = "Serviço não passa pelo estoque: compare só o combinado com o cobrado. Decida `'pagar'` quando a cobrança é **igual ou menor** que a compra, e `'segurar'` quando é maior. Compra sem cobrança fica de fora."
+dica = "Troque o texto fixo por um `CASE` que compara os dois valores."
+explica = "Sem a entrada de mercadoria, falta a prova de que o serviço aconteceu. Por isso muitas empresas pedem que alguém da área confirme antes de pagar. A consulta garante o valor, e a confirmação garante o fato."
+[exercicios.en]
+titulo = "A service is matched two ways"
+pedido = "A service does not go through the warehouse: compare only what was agreed with what was charged. Decide `'pay'` when the bill is **equal to or less than** the purchase, and `'hold'` when it is more. A purchase with no bill is left out."
+dica = "Replace the fixed text with a `CASE` that compares the two amounts."
+explica = "With no receipt of goods, there is no proof that the service took place. That is why many companies ask someone from the department to confirm before paying. The query vouches for the amount, and the confirmation vouches for the fact."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE remessas (id INTEGER, valor INTEGER);
+INSERT INTO remessas VALUES (10, 40), (11, 60), (12, 90);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER, situacao VARCHAR);
+INSERT INTO faturas VALUES (90, 10, 'valida'), (91, 11, 'cancelada');
+'''
+inicio = '''
+SELECT r.id, r.valor
+FROM remessas AS r
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.situacao <> 'cancelada'
+  AND f.id IS NULL
+ORDER BY r.id;
+'''
+solucao = '''
+SELECT r.id, r.valor
+FROM remessas AS r
+LEFT JOIN faturas AS f
+  ON f.remessa_id = r.id AND f.situacao <> 'cancelada'
+WHERE f.id IS NULL
+ORDER BY r.id;
+'''
+nomes = { "valida" = "valid", "cancelada" = "cancelled" }
+[[exercicios.casos]]
+espera = { linhas = '[(11, 60), (12, 90)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (92, 11, 'valida');
+'''
+espera = { linhas = '[(12, 90)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE faturas SET situacao = 'cancelada';
+'''
+espera = { linhas = '[(10, 40), (11, 60), (12, 90)]' }
+[exercicios.pt]
+titulo = "A fatura cancelada não cobra ninguém"
+pedido = "Uma remessa com fatura **cancelada** e nenhuma outra continua sem cobrança. A consulta deveria mostrar 11 e 12, e não mostra nada. Conserte."
+dica = "O filtro do cancelamento pertence à junção: ele decide o que conta como par."
+explica = "No `WHERE`, a comparação com `NULL` não é verdadeira, e toda remessa sem par é descartada. No `ON`, a fatura cancelada deixa de servir como par, e a remessa volta a aparecer com `NULL`. Regra prática: condição sobre a tabela da direita vai no `ON`, e a pergunta \"faltou?\" vai no `WHERE`."
+[exercicios.en]
+titulo = "A cancelled invoice charges nobody"
+pedido = "A shipment with a **cancelled** invoice and no other is still not charged. The query should show 11 and 12, and shows nothing. Repair it."
+dica = "The cancellation filter belongs in the join: it decides what counts as a match."
+explica = "In `WHERE`, a comparison with `NULL` is not true, and every shipment with no match is discarded. In `ON`, the cancelled invoice no longer serves as a match, and the shipment appears again with `NULL`. A rule of thumb: a condition on the right-hand table goes in `ON`, and the question \"is it missing?\" goes in `WHERE`."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE remessas (id INTEGER);
+INSERT INTO remessas VALUES (10), (11), (12);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10), (91, NULL);
+'''
+inicio = '''
+SELECT r.id
+FROM remessas AS r
+WHERE r.id NOT IN (SELECT remessa_id FROM faturas)
+ORDER BY r.id;
+'''
+solucao = '''
+SELECT r.id
+FROM remessas AS r
+WHERE NOT EXISTS (
+    SELECT 1 FROM faturas AS f WHERE f.remessa_id = r.id
+)
+ORDER BY r.id;
+'''
+[[exercicios.casos]]
+espera = { linhas = '[(11,), (12,)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM faturas WHERE id = 91;
+'''
+espera = { linhas = '[(11,), (12,)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (92, 11), (93, 12);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Uma linha vazia esconde todas as faltas"
+pedido = "A fatura 91 é de um serviço e não aponta para remessa. Por causa dela, a lista de remessas sem fatura sai **vazia**. Conserte sem apagar a fatura."
+dica = "`NOT EXISTS`, ou `LEFT JOIN` com `IS NULL`, não tropeça no vazio."
+explica = "Com um `NULL` na lista, `NOT IN` nunca consegue afirmar que o número está fora dela: a resposta é desconhecida, e a linha cai. O segundo teste mostra por que isso engana: sem a fatura 91, a consulta antiga funcionava. Ela quebrou no dia em que alguém faturou o primeiro serviço."
+[exercicios.en]
+titulo = "One empty value hides every gap"
+pedido = "Invoice 91 is for a service and points to no shipment. Because of it, the list of shipments with no invoice comes out **empty**. Repair it without deleting the invoice."
+dica = "`NOT EXISTS`, or `LEFT JOIN` with `IS NULL`, does not trip over the empty value."
+explica = "With a `NULL` in the list, `NOT IN` can never state that the number is outside it: the answer is unknown, and the row is dropped. The second test shows why this misleads: without invoice 91, the old query worked. It broke on the day someone invoiced the first service."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE compras (id INTEGER, qtd INTEGER);
+INSERT INTO compras VALUES (1, 10), (2, 10), (3, 10);
+CREATE TABLE entradas (compra_id INTEGER, qtd INTEGER);
+INSERT INTO entradas VALUES (1, 10), (2, 6);
+CREATE TABLE cobrancas (compra_id INTEGER, qtd INTEGER);
+INSERT INTO cobrancas VALUES (1, 10), (2, 10), (3, 10);
+'''
+inicio = '''
+SELECT c.id,
+       CASE WHEN b.qtd > e.qtd THEN 'segurar' ELSE 'pagar' END AS decisao
+FROM compras AS c
+JOIN cobrancas AS b ON b.compra_id = c.id
+LEFT JOIN entradas AS e ON e.compra_id = c.id
+ORDER BY c.id;
+'''
+solucao = '''
+SELECT c.id,
+       CASE WHEN b.qtd > coalesce(e.qtd, 0) THEN 'segurar' ELSE 'pagar' END AS decisao
+FROM compras AS c
+JOIN cobrancas AS b ON b.compra_id = c.id
+LEFT JOIN entradas AS e ON e.compra_id = c.id
+ORDER BY c.id;
+'''
+nomes = { "pagar" = "pay", "segurar" = "hold" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, "pagar"), (2, "segurar"), (3, "segurar")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO entradas VALUES (3, 10);
+'''
+espera = { linhas = '[(1, "pagar"), (2, "segurar"), (3, "pagar")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM entradas;
+'''
+espera = { linhas = '[(1, "segurar"), (2, "segurar"), (3, "segurar")]' }
+[exercicios.pt]
+titulo = "Pagar pelo que nunca chegou"
+pedido = "A compra 3 foi cobrada, e nada chegou. A consulta manda **pagar**. Conserte para que falta de entrada conte como zero recebido."
+dica = "O que `10 > NULL` responde? Use `coalesce` na quantidade que entrou."
+explica = "A comparação com `NULL` não é verdadeira, e o `ELSE` recebe tudo o que não foi previsto. Aqui o caminho do imprevisto era pagar. Em regra que libera dinheiro, faça o contrário: teste a condição para pagar e deixe o `ELSE` segurar."
+[exercicios.en]
+titulo = "Paying for what never arrived"
+pedido = "Purchase 3 was billed, and nothing arrived. The query says **pay**. Repair it so that a missing receipt counts as zero received."
+dica = "What does `10 > NULL` answer? Use `coalesce` on the quantity that arrived."
+explica = "A comparison with `NULL` is not true, and `ELSE` takes everything nobody foresaw. Here the path for the unforeseen was to pay. In a rule that releases money, do the opposite: test the condition for paying and let `ELSE` hold."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, qtd INTEGER);
+INSERT INTO pedidos VALUES (1, 80), (2, 50), (3, 20);
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER, qtd INTEGER);
+INSERT INTO remessas VALUES (10, 1, 60), (11, 1, 15), (12, 2, 50);
+'''
+inicio = '''
+SELECT p.id, p.qtd AS pedida, r.qtd AS enviada, p.qtd - r.qtd AS falta
+FROM pedidos AS p
+LEFT JOIN remessas AS r ON r.pedido_id = p.id
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id, p.qtd AS pedida,
+       coalesce(r.enviada, 0) AS enviada,
+       p.qtd - coalesce(r.enviada, 0) AS falta
+FROM pedidos AS p
+LEFT JOIN (
+    SELECT pedido_id, sum(qtd) AS enviada
+    FROM remessas
+    GROUP BY pedido_id
+) AS r ON r.pedido_id = p.id
+WHERE p.qtd > coalesce(r.enviada, 0)
+ORDER BY p.id;
+'''
+nomes = { "pedida" = "ordered", "enviada" = "shipped", "falta" = "missing" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 80, 75, 5), (3, 20, 0, 20)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO remessas VALUES (13, 1, 5), (14, 3, 8);
+'''
+espera = { linhas = '[(3, 20, 8, 12)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM remessas;
+'''
+espera = { linhas = '[(1, 80, 0, 80), (2, 50, 0, 50), (3, 20, 0, 20)]' }
+[exercicios.pt]
+titulo = "O pedido que saiu em duas viagens"
+pedido = "Um pedido pode ter várias remessas. Mostre uma linha por pedido **incompleto**, com `pedida`, `enviada` e `falta`. Quem não teve remessa tem zero enviado, e quem está completo não aparece."
+dica = "Some as remessas por pedido entre parênteses, junte e só então compare."
+explica = "Ter uma remessa não quer dizer estar entregue. A pergunta \"existe o próximo documento?\" acha a corrente rompida, e a comparação de quantidades acha a corrente fina demais. Uma conferência boa faz as duas."
+[exercicios.en]
+titulo = "The order that left in two trips"
+pedido = "An order may have several shipments. Show one row per **incomplete** order, with `ordered`, `shipped` and `missing`. An order with no shipment has zero shipped, and a complete one does not appear."
+dica = "Add up the shipments per order inside brackets, join, and only then compare."
+explica = "Having a shipment does not mean being delivered. The question \"does the next document exist?\" finds the broken chain, and comparing quantities finds the chain that is too thin. A good check does both."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE compras (id INTEGER, qtd INTEGER);
+INSERT INTO compras VALUES (1, 100), (2, 40), (3, 10);
+CREATE TABLE entradas (compra_id INTEGER, qtd INTEGER);
+INSERT INTO entradas VALUES (1, 60), (1, 40), (2, 15), (2, 15);
+CREATE TABLE cobrancas (compra_id INTEGER, qtd INTEGER);
+INSERT INTO cobrancas VALUES (1, 50), (1, 50), (2, 40);
+'''
+inicio = '''
+SELECT c.id, sum(e.qtd) AS entrou, sum(b.qtd) AS cobrada, 'pagar' AS decisao
+FROM compras AS c
+JOIN entradas AS e ON e.compra_id = c.id
+JOIN cobrancas AS b ON b.compra_id = c.id
+GROUP BY c.id
+ORDER BY c.id;
+'''
+solucao = '''
+SELECT c.id,
+       coalesce(e.entrou, 0) AS entrou,
+       coalesce(b.cobrada, 0) AS cobrada,
+       CASE
+         WHEN b.cobrada IS NULL THEN 'esperar'
+         WHEN b.cobrada > coalesce(e.entrou, 0) THEN 'segurar'
+         ELSE 'pagar'
+       END AS decisao
+FROM compras AS c
+LEFT JOIN (
+    SELECT compra_id, sum(qtd) AS entrou FROM entradas GROUP BY compra_id
+) AS e ON e.compra_id = c.id
+LEFT JOIN (
+    SELECT compra_id, sum(qtd) AS cobrada FROM cobrancas GROUP BY compra_id
+) AS b ON b.compra_id = c.id
+ORDER BY c.id;
+'''
+nomes = { "entrou" = "arrived", "cobrada" = "billed", "pagar" = "pay", "segurar" = "hold", "esperar" = "wait" }
+[[exercicios.casos]]
+espera = { linhas = '[(1, 100, 100, "pagar"), (2, 30, 40, "segurar"), (3, 0, 0, "esperar")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO entradas VALUES (2, 10); INSERT INTO cobrancas VALUES (3, 10);
+'''
+espera = { linhas = '[(1, 100, 100, "pagar"), (2, 40, 40, "pagar"), (3, 0, 10, "segurar")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM cobrancas;
+'''
+espera = { linhas = '[(1, 100, 0, "esperar"), (2, 30, 0, "esperar"), (3, 0, 0, "esperar")]' }
+[exercicios.pt]
+titulo = "Várias entregas, várias cobranças"
+pedido = "A compra 1 chegou em duas partes e foi cobrada em duas partes. A consulta diz que entraram 200. Mostre **todas** as compras com `entrou`, `cobrada` e `decisao`: `'esperar'` sem cobrança, `'segurar'` se cobraram mais do que entrou, `'pagar'` nos demais casos."
+dica = "Resuma entradas e cobranças em separado, uma linha por compra em cada uma."
+explica = "Entradas e cobranças não formam pares entre si: só pertencem à mesma compra. Duas vezes duas dá quatro linhas, e as duas somas dobram juntas. O pior é que 200 contra 200 parece bater, e a decisão sai certa pelo motivo errado."
+[exercicios.en]
+titulo = "Several deliveries, several bills"
+pedido = "Purchase 1 arrived in two parts and was billed in two parts. The query says 200 arrived. Show **all** the purchases with `arrived`, `billed` and `decision`: `'wait'` with no bill, `'hold'` if they billed more than arrived, `'pay'` in every other case."
+dica = "Summarise receipts and bills separately, one row per purchase in each."
+explica = "Receipts and bills do not pair up with each other: they only belong to the same purchase. Two times two makes four rows, and both sums double together. The worst part is that 200 against 200 seems to match, and the decision comes out right for the wrong reason."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE remessas (id INTEGER, dia INTEGER, valor INTEGER);
+INSERT INTO remessas VALUES (10, 5, 40), (11, 27, 60), (12, 20, 90), (13, 30, 10);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10);
+CREATE TABLE hoje (dia INTEGER);
+INSERT INTO hoje VALUES (30);
+'''
+inicio = '''
+SELECT r.id, r.valor
+FROM remessas AS r
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+ORDER BY r.id;
+'''
+solucao = '''
+SELECT r.id, r.valor, h.dia - r.dia AS espera
+FROM remessas AS r
+CROSS JOIN hoje AS h
+LEFT JOIN faturas AS f ON f.remessa_id = r.id
+WHERE f.id IS NULL
+  AND h.dia - r.dia > 2
+ORDER BY espera DESC, r.id;
+'''
+nomes = { "hoje" = "today", "h" = "t", "espera" = "waiting" }
+[[exercicios.casos]]
+espera = { linhas = '[(12, 90, 10), (11, 60, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE hoje SET dia = 29;
+'''
+espera = { linhas = '[(12, 90, 9)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO faturas VALUES (91, 11), (92, 12);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Falta de hoje não é atraso"
+pedido = "O combinado é faturar em até **2 dias**. Mostre `id`, `valor` e `espera`, em dias, das remessas sem fatura que passaram do prazo, da mais antiga para a mais nova. A tabela `hoje` tem uma linha com o dia atual."
+dica = "`CROSS JOIN hoje` dá a cada remessa o dia atual. Depois subtraia e filtre."
+explica = "A data de hoje entra como dado, e não como relógio da máquina. Assim a mesma consulta pode ser testada com qualquer dia, e o resultado de ontem pode ser refeito. No segundo teste, a remessa 11 tem exatos 2 dias e ainda está no prazo."
+[exercicios.en]
+titulo = "Missing today is not late"
+pedido = "The agreement is to invoice within **2 days**. Show `id`, `amount` and `waiting`, in days, for the shipments with no invoice that have gone past the limit, from oldest to newest. The table `today` has one row with the current day."
+dica = "`CROSS JOIN today` gives each shipment the current day. Then subtract and filter."
+explica = "Today's date comes in as data, not from the machine's clock. That way the same query can be tested with any day, and yesterday's result can be reproduced. In the second test, shipment 11 is exactly 2 days old and still within the limit."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE etapas (ordem INTEGER, nome VARCHAR);
+INSERT INTO etapas VALUES (1, 'remessa'), (2, 'fatura'), (3, 'pagamento');
+CREATE TABLE pedidos (id INTEGER, valor INTEGER);
+INSERT INTO pedidos VALUES (1, 100), (2, 50), (3, 70), (4, 30);
+CREATE TABLE remessas (id INTEGER, pedido_id INTEGER);
+INSERT INTO remessas VALUES (10, 1), (11, 2), (12, 3);
+CREATE TABLE faturas (id INTEGER, remessa_id INTEGER);
+INSERT INTO faturas VALUES (90, 10);
+CREATE TABLE pagamentos (id INTEGER, fatura_id INTEGER);
+INSERT INTO pagamentos VALUES (70, 90);
+'''
+inicio = '''
+SELECT e.nome, 0 AS quantos, 0 AS total
+FROM etapas AS e
+ORDER BY e.ordem;
+'''
+solucao = '''
+WITH parados AS (
+    SELECT p.valor,
+           CASE
+             WHEN r.id IS NULL THEN 1
+             WHEN f.id IS NULL THEN 2
+             WHEN g.id IS NULL THEN 3
+           END AS ordem
+    FROM pedidos AS p
+    LEFT JOIN remessas AS r ON r.pedido_id = p.id
+    LEFT JOIN faturas AS f ON f.remessa_id = r.id
+    LEFT JOIN pagamentos AS g ON g.fatura_id = f.id
+)
+SELECT e.nome, count(x.valor) AS quantos, coalesce(sum(x.valor), 0) AS total
+FROM etapas AS e
+LEFT JOIN parados AS x ON x.ordem = e.ordem
+GROUP BY e.ordem, e.nome
+ORDER BY e.ordem;
+'''
+nomes = { "e" = "t", "etapas" = "steps", "ordem" = "step_number", "nome" = "name", "parados" = "stopped" }
+[[exercicios.casos]]
+espera = { linhas = '[("remessa", 1, 30), ("fatura", 2, 120), ("pagamento", 0, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pagamentos;
+'''
+espera = { linhas = '[("remessa", 1, 30), ("fatura", 2, 120), ("pagamento", 1, 100)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedidos;
+'''
+espera = { linhas = '[("remessa", 0, 0), ("fatura", 0, 0), ("pagamento", 0, 0)]' }
+[exercicios.pt]
+titulo = "O painel da corrente"
+pedido = "Monte o painel da diretoria: uma linha por etapa, na ordem, com `nome`, `quantos` pedidos esperam por ela e o `total` em valor. Um pedido conta só na **primeira** etapa que falta. Etapa sem ninguém esperando aparece com zeros, e pedido completo não conta."
+dica = "Primeiro dê a cada pedido o número da etapa em que ele parou. Depois parta de `etapas` com `LEFT JOIN`."
+explica = "Partir de `etapas` garante as três linhas todos os dias. Um painel em que linhas somem obriga a pessoa a lembrar o que deveria estar ali. `count(x.valor)` conta só quem existe; `count(*)` contaria 1 na etapa vazia."
+[exercicios.en]
+titulo = "The chain dashboard"
+pedido = "Build the directors' dashboard: one row per step, in order, with `name`, `how_many` orders are waiting for it and the `total` in value. An order counts only at the **first** step it is missing. A step with nobody waiting appears with zeros, and a complete order does not count."
+dica = "First give each order the number of the step where it stopped. Then start from `steps` with `LEFT JOIN`."
+explica = "Starting from `steps` guarantees the three rows every day. A dashboard where rows disappear makes people remember what should have been there. `count(x.amount)` counts only what exists; `count(*)` would count 1 for the empty step."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE compras (id INTEGER, valor INTEGER);
+INSERT INTO compras VALUES (1, 100), (2, 50), (3, 70);
+CREATE TABLE cobrancas (compra_id INTEGER, valor INTEGER);
+INSERT INTO cobrancas VALUES (1, 100), (2, 65), (9, 40);
+'''
+inicio = '''
+SELECT c.id, 'valor diferente' AS problema
+FROM compras AS c
+JOIN cobrancas AS b ON b.compra_id = c.id
+ORDER BY c.id;
+'''
+solucao = '''
+SELECT coalesce(c.id, b.compra_id) AS id,
+       CASE
+         WHEN c.id IS NULL THEN 'sem compra'
+         WHEN b.compra_id IS NULL THEN 'sem cobrança'
+         ELSE 'valor diferente'
+       END AS problema
+FROM compras AS c
+FULL JOIN cobrancas AS b ON b.compra_id = c.id
+WHERE c.id IS NULL OR b.compra_id IS NULL OR c.valor <> b.valor
+ORDER BY 1;
+'''
+nomes = { "valor diferente" = "different amount", "sem compra" = "no purchase", "sem cobrança" = "no bill", "problema" = "problem" }
+[[exercicios.casos]]
+espera = { linhas = '[(2, "valor diferente"), (3, "sem cobrança"), (9, "sem compra")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cobrancas VALUES (3, 70); UPDATE cobrancas SET valor = 50 WHERE compra_id = 2;
+'''
+espera = { linhas = '[(9, "sem compra")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM compras;
+'''
+espera = { linhas = '[(1, "sem compra"), (2, "sem compra"), (9, "sem compra")]' }
+[exercicios.pt]
+titulo = "Só o que não bate, dos dois lados"
+pedido = "Compare compras e cobranças, com no máximo uma de cada por número. Mostre `id` e `problema`: `'sem compra'`, `'sem cobrança'` ou `'valor diferente'`. O que bate não aparece. Ordene pelo número."
+dica = "`FULL JOIN` guarda quem ficou sem par nos dois lados. `coalesce` escolhe o número que existe."
+explica = "A cobrança 9 é a mais delicada: alguém quer receber por algo que ninguém pediu. Partindo só das compras, ela nunca apareceria. Uma lista só de exceções é lida todo dia. Uma lista com tudo é lida na primeira semana."
+[exercicios.en]
+titulo = "Only what does not match, on both sides"
+pedido = "Compare purchases and bills, with at most one of each per number. Show `id` and `problem`: `'no purchase'`, `'no bill'` or `'different amount'`. What matches does not appear. Sort by number."
+dica = "`FULL JOIN` keeps whatever has no match on either side. `coalesce` picks the number that exists."
+explica = "Bill 9 is the most delicate: someone wants to be paid for something nobody ordered. Starting only from the purchases, it would never appear. A list of exceptions alone is read every day. A list of everything is read in the first week."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1581. Customer Who Visited but Did Not Make Any Transactions"
+url = "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/"
+nivel = 1
+pt = "A visita existe, e a compra não. É o exercício 1 com contagem por cliente."
+en = "The visit exists and the purchase does not. Exercise 1 with a count per customer."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "183. Customers Who Never Order"
+url = "https://leetcode.com/problems/customers-who-never-order/"
+nivel = 1
+pt = "O elo que falta, na forma mais curta. Tente com `LEFT JOIN` e com `NOT EXISTS`."
+en = "The missing link in its shortest form. Try it with `LEFT JOIN` and with `NOT EXISTS`."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "577. Employee Bonus"
+url = "https://leetcode.com/problems/employee-bonus/"
+nivel = 1
+pt = "Quem não tem par também entra na resposta, como no exercício 10."
+en = "Whoever has no match belongs in the answer too, as in exercise 10."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 2
+pt = "Falta dos dois lados, como no exercício 15."
+en = "Gaps on both sides, as in exercise 15."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "607. Sales Person"
+url = "https://leetcode.com/problems/sales-person/"
+nivel = 2
+pt = "Seguir vendedor, pedido e empresa, e achar quem não tem a ligação."
+en = "Follow salesperson, order and company, and find who lacks the link."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1158. Market Analysis I"
+url = "https://leetcode.com/problems/market-analysis-i/"
+nivel = 2
+pt = "O filtro de data vai no `ON`, pelo mesmo motivo do exercício 8."
+en = "The date filter goes in `ON`, for the same reason as in exercise 8."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Customers with All Orders Undelivered"
+url = "https://www.codewars.com/kata/64c4d0011141cb003eca9e18"
+nivel = 2
+pt = "Clientes com todos os pedidos parados antes da entrega."
+en = "Customers with every order stopped before delivery."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Hotel Guest Transaction Analysis: Booking and Service Payments"
+url = "https://www.codewars.com/kata/65705f19f926c71f4c19fcaa"
+nivel = 2
+pt = "Ligar o primeiro pagamento ao segundo, que pode não existir."
+en = "Link the first payment to the second, which may not exist."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Matching Orders with Dynamic Pricing"
+url = "https://www.codewars.com/kata/65a16ae06b146a1134225b33"
+nivel = 3
+pt = "Achar o preço que valia no dia do pedido, base da conferência de preço."
+en = "Find the price in force on the day of the order, the basis of a price check."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Type of Triangle"
+url = "https://www.hackerrank.com/challenges/what-type-of-triangle/problem"
+nivel = 1
+pt = "Um `CASE` em que a ordem dos testes muda a resposta, como em segurar ou pagar."
+en = "A `CASE` where the order of the tests changes the answer, as in hold or pay."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Placements"
+url = "https://www.hackerrank.com/challenges/placements/problem"
+nivel = 2
+pt = "Seguir uma corrente de três tabelas e comparar os valores das pontas."
+en = "Follow a chain of three tables and compare the values at each end."

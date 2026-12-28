@@ -1,0 +1,232 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "The same customer lives in the ERP and in the CRM. First establish that the two records belong to one company, using an identifier and not the name. Then decide, field by field, which system is in charge."
+imagine = """
+A wedding has two guest lists. The caterer's knows who can't eat prawns. The planner's knows which table each person sits at. Beth is on both, but on one of them she appears as Elizabeth.
+
+Nobody throws a list away. The agreement is to ask the caterer about food and the planner about tables. Before that, someone has to notice that Beth and Elizabeth are one person, or she gets two meals.
+"""
+
+[preveja]
+intro = """
+**The case.** Serra Clara Roastery, which is fictional, sells coffee to bakeries. Rita, in sales, uses the **CRM**, the system for the customer relationship. Edmilson, in finance, uses the **ERP**, the system that records orders, invoices and money. He is the one who approves the credit limit, the amount a bakery is allowed to owe.
+
+The two records below belong to the same bakery. Rita changed hers yesterday. The ERP one hasn't changed for six months. The **CNPJ** is the number that identifies a company in Brazil, and the ones in this lesson are invented. The `owner` dictionary holds the agreed rule: who is in charge of each field.
+"""
+codigo = '''
+owner = {"name": "erp", "limit": "erp", "phone": "crm"}
+erp = {"cnpj": "EXAMPLE1000147", "name": "Sun Bakery Ltd", "limit": 5000, "phone": "1111"}
+crm = {"cnpj": "ex.amp.le1/0001-47", "name": "The Sun Bakery", "limit": 9000, "phone": "2222"}
+
+def clean(cnpj):
+    return "".join(c for c in cnpj if c.isalnum()).upper()
+
+if clean(erp["cnpj"]) == clean(crm["cnpj"]):
+    systems = {"erp": erp, "crm": crm}
+    for field, who in owner.items():
+        print(f"{field}: {systems[who][field]} (owner: {who})")
+else:
+    print("These are two different customers")
+'''
+pergunta = "The CRM record is the more recent one. Which limit appears: 5000, 9000, or the message that these are two customers?"
+resposta = "5000 appears. Without dots, slash and hyphen, and in capitals, the two CNPJs are the same. The limit has an owner, the ERP, and the date of the last change plays no part. The phone comes from the CRM, 2222, because Rita is the one who talks to the bakery."
+
+[rodar]
+intro = "Watch `field` and `who` on each pass. There is only one customer, and the answer moves between systems depending on the field."
+
+[[linhas]]
+n = 1
+faz = "Says which system is in charge of each field."
+porque = "This is the decision of the lesson, written in one place. The departments define it, not the technical team: the limit belongs to finance."
+[[linhas]]
+n = 2
+faz = "Holds the record kept in the ERP."
+porque = "The name is the one printed on the invoice, so it usually follows the company's official registration."
+[[linhas]]
+n = 3
+faz = "Holds the record kept in the CRM."
+porque = "It is the same bakery, with the CNPJ typed with dots and small letters, and the name Rita uses on the phone."
+[[linhas]]
+n = 5
+faz = "Creates the function that standardises a CNPJ."
+porque = "Comparing what each person typed compares typing habits, not companies."
+[[linhas]]
+n = 6
+faz = "Keeps only letters and digits, in capitals."
+porque = "Since July 2026, new registrations can contain letters. A filter that kept only digits would lose part of the identity."
+[[linhas]]
+n = 8
+faz = "Compares the two standardised CNPJs."
+porque = "Matching comes before merging. Merging the fields of two different companies is worse than having two records."
+[[linhas]]
+n = 9
+faz = "Links the name of each system to its record."
+porque = "That lets the rule in `owner` pick the record by name."
+[[linhas]]
+n = 10
+faz = "Goes through the fields with the owner of each one."
+porque = "The decision is made per field. A single owner for the whole record would take away from someone the data they answer for."
+[[linhas]]
+n = 11
+faz = "Shows the value that counts and where it came from."
+porque = "With the origin in view, whoever spots a mistake knows which system to correct."
+[[linhas]]
+n = 12
+faz = "Handles the case where the CNPJs don't match."
+porque = "Not every similar record belongs to the same company."
+[[linhas]]
+n = 13
+faz = "Says that it won't merge."
+porque = "Stopping is the safe answer when proof is missing."
+
+[arquitetura]
+decisao = "Serra Clara sets one owner per field. A link table keeps the pair: the customer's code in the ERP and the code in the CRM. The system that isn't the owner shows the field but doesn't let anyone edit it. The constraint is people: only Neide reviews doubtful cases, two hours a day. At 3 minutes a case, that is 40 a day, and the 1,200 cases at the start take 30 working days. The price is those 30 days of review, plus 60 thousand to build the link. The figures are invented."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A third system starts creating customers.** An online shop, for instance. Links between pairs of systems multiply, and a central customer register starts to be worth its cost.
+
+**Some customers have no CNPJ.** Private individuals, companies from other countries and contacts who haven't bought yet need another key and another rule for creating records.
+
+**The real owner has changed.** If finance starts assessing credit in another tool, the owner table has to change with it.
+"""
+[[arquitetura.opcoes]]
+nome = "An owner per field, with a link table"
+ganha = "Each department corrects what it knows, and the origin of each value is clear."
+custa = "60 thousand and 30 days of review. Someone maintains the list of owners."
+motivo = "Chosen: there are two systems, few fields in dispute and one person to review."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The most recent change wins"
+ganha = "Ready for 15 thousand, with no meeting between departments."
+custa = "A field edited by someone who doesn't answer for it becomes the truth."
+motivo = "Turned down: yesterday the limit would have gone from 5000 to 9000 without finance knowing."
+[[arquitetura.opcoes]]
+nome = "One central customer register for everybody"
+ganha = "A single place to create, match and correct."
+custa = "300 thousand a year and one more system in the path of every new customer."
+motivo = "Turned down for now: with two systems, it costs five times the link, every year."
+
+[quebre]
+intro = "**Matching by name.** It is tempting, because the name is always filled in. The two bakeries below are separate businesses in different towns. The program looks in the ERP for the name that came from the CRM."
+codigo = '''
+erp = [("EXAMPLE1000147", "Sun Bakery"), ("EXAMPLE2000191", "Sun Bakery")]
+crm = [("EXAMPLE1000147", "Sun Bakery"), ("EXAMPLE2000191", "Sun Bakery Centre")]
+by_name = {name: cnpj for cnpj, name in erp}
+for cnpj, name in crm:
+    found = by_name.get(name)
+    if found is None:
+        print(f"{name}: not found, created a new customer")
+    else:
+        print(f"{name}: linked {cnpj} to {found}")
+'''
+ler = """
+There is no error message, and both lines are wrong. In the first one, compare the numbers: customer 1 was linked to the record of customer 2. One bakery's order will land on the other's account.
+
+In the second, customer 2 already existed. The name had one extra word, and a duplicate record was born, with a credit limit of its own. The same bakery can now owe twice as much.
+"""
+conserto = '''
+erp = [("EXAMPLE1000147", "Sun Bakery"), ("EXAMPLE2000191", "Sun Bakery")]
+crm = [("EXAMPLE1000147", "Sun Bakery"), ("EXAMPLE2000191", "Sun Bakery Centre")]
+by_cnpj = {cnpj: name for cnpj, name in erp}
+for cnpj, name in crm:
+    if cnpj not in by_cnpj:
+        print(f"{name}: not found, created a new customer")
+    else:
+        print(f"{name}: linked {cnpj} to {by_cnpj[cnpj]}")
+'''
+porque = "The name describes, and the CNPJ identifies. The name still helps as a suspicion: similar names with different CNPJs go to a person to look at, and the program doesn't merge them on its own. Take care with head offices and branches: each site has its own CNPJ, and merging them is a decision for the company."
+
+[agora]
+pedido = """
+The ERP already has an old problem: the CNPJ `EXAMPLE2000191` was registered twice. Three customers arrive from the CRM: `EXAMPLE1000147`, `EXAMPLE2000191` and `EXAMPLE3000136`.
+
+Write a program that decides what to do with each one: create, update, or stop and call a person. Say how many records it found as well.
+"""
+dica = "Count how many ERP records have that CNPJ. There are three possible answers: none, one, or more than one."
+solucao = '''
+erp = ["EXAMPLE1000147", "EXAMPLE2000191", "EXAMPLE2000191"]
+for cnpj in ["EXAMPLE1000147", "EXAMPLE2000191", "EXAMPLE3000136"]:
+    found = erp.count(cnpj)
+    if found == 0:
+        action = "create"
+    elif found == 1:
+        action = "update"
+    else:
+        action = "stop and call a person"
+    print(f"{cnpj}: {found} in the ERP, {action}")
+'''
+explica = "The hard case is the middle one. Updating the first record found seems helpful, but it leaves the other one out of date and hides the problem. Notice that running the program again after creating the third customer would give \"update\", not a second record. It is the safe repetition you already know, as long as the ERP refuses two records with the same CNPJ."
+
+[lembrar]
+resumo = "Match on the standardised identifier, decide the owner field by field, and stop when you find more than one record."
+[[lembrar.perguntas]]
+p = "Why should the CNPJ be stored as text?"
+r = "Because it can start with a zero and, since July 2026, new registrations can have letters in the first 12 positions. A numeric field loses both."
+[[lembrar.perguntas]]
+p = "What does the link table keep?"
+r = "The pair of codes: the customer's code in the ERP and the same customer's code in the CRM. After the first link, the systems use that pair, and a change of name undoes nothing."
+[[lembrar.perguntas]]
+p = "In an interview: which system owns the customer?"
+r = "I turn the question into one per field. The limit belongs to whoever answers for credit; the phone, to whoever talks to the customer. I also ask who may create the record, what happens when there are two, and who reviews them. If the answer is \"both are in charge\", there is no owner yet."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Silvola, Jaaskelainen, Kropsu-Vehkapera and Haapasalo (2011), Managing one master data – challenges and preconditions"
+url = "https://doi.org/10.1108/02635571111099776"
+apoia = "Interviews in 11 companies: poorly defined data ownership is among the challenges, and a clear definition of ownership is among the conditions for a single register. Abstract read. DOI 10.1108/02635571111099776."
+[[fontes]]
+tipo = "cientifica"
+texto = "Elmagarmid, Ipeirotis and Verykios (2007), Duplicate Record Detection: A Survey"
+url = "https://doi.org/10.1109/TKDE.2007.250581"
+apoia = "Duplicate records often share no common key or contain typing and format errors, which is why matching them is hard. Abstract read. DOI 10.1109/TKDE.2007.250581."
+[[fontes]]
+tipo = "oficial"
+texto = "Receita Federal (Brazilian tax authority): questions and answers on the alphanumeric CNPJ (in Portuguese)"
+url = "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf"
+apoia = "The CNPJ keeps 14 positions and starts to accept letters, from July 2026 as planned. The old numbers remain valid."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Working with Business Partners in SAP S/4HANA"
+url = "https://learning.sap.com/courses/sap-s-4hana-sourcing-procurement-innovations/working-with-business-partners-in-sap-s-4hana_fbf39423-74f9-4851-bf8b-6a79ebd8cb73"
+apoia = "In S/4HANA, one business partner record can have several roles, such as customer and supplier, and a component keeps the older records up to date. In SAP ERP, the two records had no such link."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: CustomerVendor contract, repository of standard messages (in Portuguese)"
+url = "https://github.com/totvs/ttalk-standard-message/blob/master/jsonschema/schemas/CustomerVendor_2_008.json"
+apoia = "A single contract describes customer and supplier and has the credit limit among its fields. Confirm with TOTVS which version your product accepts."
+
+[[visuais]]
+id = "listas"
+secao = "imagine"
+titulo = "Two lists, one person, one question for each list"
+como = "Illustration. On the left, the caterer's list; on the right, the planner's. The dotted line joins the same person, written in two ways."
+alt = "Caterer's list with Beth, no prawns, and planner's list with Elizabeth at table 7, joined by a dotted line"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="24" width="172" height="206" rx="8" fill="#f3ead2"/><rect x="12" y="24" width="172" height="38" rx="8" fill="#f472b6"/><rect x="74" y="12" width="48" height="20" rx="5" fill="#94a3b8"/><text x="98" y="51" font-size="16" fill="#0b1220" text-anchor="middle" font-weight="700">Caterer</text><text x="26" y="90" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Caio</text><text x="26" y="108" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">eats anything</text><rect x="18" y="118" width="160" height="44" rx="6" fill="#facc15"/><text x="26" y="138" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Beth</text><text x="26" y="156" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">no prawns</text><text x="26" y="186" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Davi</text><text x="26" y="204" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">no milk</text><rect x="216" y="24" width="172" height="206" rx="8" fill="#f3ead2"/><rect x="216" y="24" width="172" height="38" rx="8" fill="#6aaeff"/><rect x="278" y="12" width="48" height="20" rx="5" fill="#94a3b8"/><text x="302" y="51" font-size="16" fill="#0b1220" text-anchor="middle" font-weight="700">Planner</text><text x="230" y="90" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Caio</text><text x="230" y="108" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">table 2</text><rect x="222" y="118" width="160" height="44" rx="6" fill="#facc15"/><text x="230" y="138" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Elizabeth</text><text x="230" y="156" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">table 7</text><text x="230" y="186" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Davi</text><text x="230" y="204" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">table 7</text><path d="M178 140H222" stroke="#fb8b8b" stroke-width="5" stroke-dasharray="6 5"/></svg>
+'''
+[[visuais]]
+id = "campos"
+secao = "rodar"
+titulo = "Each field comes from the system of whoever answers for it"
+como = "Flow. The records at the top belong to the same bakery. The ✓ mark shows a field that system is in charge of. The dots carry only the owned fields to the agreed record below. The box at the end shows the field the program is reading."
+alt = "The ERP record is in charge of name and limit; the CRM record is in charge of the phone; the agreed record has Sun Bakery Ltd, 5000 and 2222"
+svg = '''
+<svg viewBox="0 0 400 400" font-family="system-ui"><rect width="400" height="400" fill="#0f1419"/><rect x="10" y="10" width="180" height="134" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="24" y="34" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">ERP</text><text x="24" y="64" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">Sun Bakery Ltd</text><text x="178" y="64" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">✓</text><text x="24" y="94" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">limit 5000</text><text x="178" y="94" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">✓</text><text x="24" y="124" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">tel. 1111</text><rect x="210" y="10" width="180" height="134" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="224" y="34" font-size="16" fill="#f472b6" text-anchor="start" font-weight="700">CRM</text><text x="224" y="64" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">The Sun Bakery</text><text x="224" y="94" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">limit 9000</text><text x="224" y="124" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">tel. 2222</text><text x="378" y="124" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">✓</text><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M100 144V176H160V200"/><path d="M300 144V176H240V200"/></g><path d="M153 194h14l-7 12zM233 194h14l-7 12z" fill="#a9bdd3"/><rect x="70" y="208" width="260" height="122" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="200" y="232" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Agreed record</text><text x="86" y="258" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">name</text><text x="314" y="258" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">Sun Bakery Ltd</text><text x="86" y="284" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">limit</text><text x="314" y="284" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">5000</text><text x="86" y="310" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">phone</text><text x="314" y="310" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">2222</text><rect x="70" y="346" width="260" height="42" rx="10" fill="#17202c" stroke="#facc15"/><text x="86" y="373" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">current field</text><text x="314" y="373" font-size="18" fill="#facc15" text-anchor="end" font-weight="700" data-valor="field" data-vazio="?">?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 144V176H160V200"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M300 144V176H240V200"/></circle></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "quebre"
+titulo = "The same name misled sales and finance"
+como = "People, in the order they speak. Notice that each one saw only the system they use."
+alt = "Rita says the order went to another bakery; Edmilson says the Centre one appears twice; Neide asks for the CNPJs"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Rita", "papel": "sales", "cor": "rosa", "cabelo": "longo", "fala": "Sun Bakery rang. Their order went out in someone else's name."}, {"nome": "Edmilson", "papel": "finance", "cor": "azul", "cabelo": "curto", "fala": "And the Centre one is here twice. Added up, it can owe double what I approved."}, {"nome": "Neide", "papel": "records", "cor": "ouro", "cabelo": "longo", "fala": "Names, I have three. Give me the CNPJs and I'll tell you how many bakeries there are."}]}
+'''
+[[visuais]]
+id = "achados"
+secao = "agora"
+titulo = "How many records I find decides what I do"
+como = "Tree. Start at the top, count the records and follow the branch. The one on the right is the only one that needs a person."
+alt = "No record leads to create, one leads to update, two or more lead to stop and review"
+spec = '''{"type":"tree","title":"","represents":"what to do with each customer that arrives","tipos":{"platform":"Question","gold":"One record","app":"No records","risk":"Two or more"},"nodes":[{"id":"r","label":"How many in ERP?","kind":"platform"},{"id":"a","label":"Create","parent":"r","kind":"app"},{"id":"b","label":"Update","parent":"r","kind":"gold"},{"id":"c","label":"Stop and review","parent":"r","kind":"risk"}]}'''

@@ -1,0 +1,264 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Uma lista por **OData** vem em páginas, e cada página traz o endereço da próxima. Um **evento** avisa que algo mudou, muitas vezes só com o número. Junte os dois: carregue seguindo as páginas e, a cada aviso, busque como aquele item está agora."
+imagine = """
+As músicas do coral ficam em três envelopes. No fim de cada um está escrito em qual envelope a coleção continua. O último não indica nenhum, e é assim que você sabe que acabou.
+
+No meio do ensaio chega um bilhete: "a 8 mudou". Ele não traz a música. Você volta à pasta e pega a versão que está lá.
+"""
+
+[preveja]
+intro = """
+**O caso.** Na Cooperativa Aroeira, fictícia, Cássia cuida da separação de potes de mel. Um painel mostra as entregas que estão no SAP. Ele copia a lista por **OData**, o padrão que lê e grava dados por HTTP, e depois recebe um **evento** para cada entrega que muda.
+
+**É uma imitação.** `servidor` é um dicionário com respostas inventadas: não há rede, senha, permissão, demora nem limite de chamadas. Os endereços, os campos e o tipo do evento também são nossos. Os nomes reais de cada API e de cada evento estão no catálogo da SAP, o Business Accelerator Hub. O que segue o padrão é a forma: `value` com os itens e `@odata.nextLink` com a próxima página.
+
+A entrega 88 mudou depois que a lista foi lida, e chegou o aviso `a1`.
+"""
+codigo = '''
+servidor = {
+    "/Entregas": {"value": [{"id": "88", "potes": 5}, {"id": "89", "potes": 2}], "@odata.nextLink": "/Entregas?$skiptoken=89"},
+    "/Entregas?$skiptoken=89": {"value": [{"id": "90", "potes": 4}]},
+    "/Entregas('88')": {"id": "88", "potes": 6},
+}
+aviso = {"type": "entrega.mudou", "source": "sap-inventado", "id": "a1", "data": {"id": "88"}}
+copia, endereco = {}, "/Entregas"
+while endereco:
+    pagina = servidor[endereco]
+    for entrega in pagina["value"]:
+        copia[entrega["id"]] = entrega["potes"]
+    endereco = pagina.get("@odata.nextLink")
+numero = aviso["data"]["id"]
+copia[numero] = servidor[f"/Entregas('{numero}')"]["potes"]
+print(sum(copia.values()), copia)
+'''
+pergunta = "Quantos potes o painel soma no fim: 7, 11 ou 12?"
+resposta = "Doze. A primeira página soma 7, e a segunda leva a 11. O aviso não diz quantos potes são: ele só aponta a entrega 88. A busca do detalhe devolve 6 no lugar de 5, e o total vai a 12."
+
+[rodar]
+intro = "Avance passo a passo e olhe a cópia no fim do desenho. Repare que a entrega 88 é escrita duas vezes: uma pela lista e outra depois do aviso."
+
+[[linhas]]
+n = 1
+faz = "Abre o dicionário que faz o papel do SAP."
+porque = "A chave é o endereço pedido, e o valor é a resposta. Assim a aula roda sem conta e sem rede."
+[[linhas]]
+n = 2
+faz = "A primeira página traz duas entregas e o endereço da próxima."
+porque = "Quem decide o tamanho da página é o servidor. Parte das APIs da SAP usa a versão 2 do OData, em que a lista fica em `d` e `results` e a próxima página em `__next`. Leia a versão antes de escrever o leitor."
+[[linhas]]
+n = 3
+faz = "A segunda página traz uma entrega e nenhum endereço."
+porque = "Pelo padrão, a última página não pode trazer próxima. A falta do campo é o sinal de fim."
+[[linhas]]
+n = 4
+faz = "Pedida sozinha, a entrega 88 tem 6 potes."
+porque = "A lista foi lida antes da mudança, e o detalhe, depois. Os dois estavam certos na hora em que saíram."
+[[linhas]]
+n = 6
+faz = "Chega o aviso: tipo, origem, número do aviso e o número da entrega."
+porque = "`type`, `source` e `id` seguem o CloudEvents, um padrão aberto para descrever eventos. No exemplo que a SAP publica, os dados também trazem só o código do que mudou."
+[[linhas]]
+n = 7
+faz = "Começa com a cópia vazia e o primeiro endereço."
+porque = "A chave da cópia é o número da entrega. Por isso, ler duas vezes não duplica."
+[[linhas]]
+n = 8
+faz = "Repete enquanto houver um endereço."
+porque = "O programa não sabe quantas páginas existem, e não precisa saber."
+[[linhas]]
+n = 9
+faz = "Pede a página."
+porque = "Em uma API de verdade, aqui moram a espera, a senha e o erro. Limite o tempo e o número de tentativas."
+[[linhas]]
+n = 10
+faz = "Percorre as entregas da página."
+porque = "Uma página pode vir com poucos itens e ainda ter próxima. Não use o tamanho dela para decidir se acabou."
+[[linhas]]
+n = 11
+faz = "Guarda os potes pelo número da entrega."
+porque = "Escrever pela chave troca o valor antigo pelo novo."
+[[linhas]]
+n = 12
+faz = "Pega o endereço da próxima página, ou `None`."
+porque = "Use o endereço como veio. O padrão proíbe acrescentar opções a ele e reserva o `$skiptoken` para o servidor."
+[[linhas]]
+n = 13
+faz = "Tira do aviso o número da entrega."
+porque = "`aviso[\"id\"]` é o número do aviso, e `aviso[\"data\"][\"id\"]` é o da entrega. Trocar um pelo outro busca a entrega errada."
+[[linhas]]
+n = 14
+faz = "Busca a entrega e troca o valor na cópia."
+porque = "A busca traz o estado de agora. Se o mesmo aviso chegar de novo, o resultado não muda."
+[[linhas]]
+n = 15
+faz = "Mostra o total e a cópia."
+porque = "É o que Cássia vê na tela: 12 potes, com a 88 já corrigida."
+
+[arquitetura]
+decisao = "O painel escuta os eventos e busca cada entrega por OData. São 10 avisos por minuto, em 10 horas de trabalho: 6.000 buscas por dia. De madrugada, uma conferência lê a lista do dia em 12 páginas de 500. O time do SAP deu a este programa um teto de 10.000 chamadas por dia, e o plano usa 6.012. O preço é 1.200 reais por mês pela fila de eventos e 5 dias de trabalho. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O volume crescer.** Com 17 avisos por minuto seriam 10.200 buscas por dia, acima do teto. Antes disso, junte os avisos da mesma entrega e faça uma busca só.
+
+**O SAP for o ECC.** Confirme quais eventos existem ali e o que precisa ser instalado. O aviso pronto do S/4HANA pode não existir.
+
+**Alguém quiser copiar anos de entregas pelo mesmo caminho.** O uso muda, e a permissão também precisa ser vista de novo.
+"""
+[[arquitetura.opcoes]]
+nome = "Aviso pequeno, depois busca"
+ganha = "O painel muda em segundos e mostra o estado atual, mesmo com aviso repetido."
+custa = "1.200 reais por mês, 5 dias de trabalho e uma busca por aviso."
+motivo = "Escolhida: cabe no teto de 10.000 chamadas e atende quem separa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Perguntar a lista a cada 5 segundos"
+ganha = "Nenhuma fila para pagar ou vigiar."
+custa = "17.280 consultas por dia, mesmo quando nada muda."
+motivo = "Recusada: passa do teto. A cada minuto seriam 1.440 consultas, mas a separação esperaria até 60 segundos."
+[[arquitetura.opcoes]]
+nome = "Evento próprio com a entrega inteira dentro"
+ganha = "Nenhuma busca depois do aviso."
+custa = "12 dias de trabalho e um evento da casa para manter a cada atualização do SAP."
+motivo = "Recusada: dois avisos fora de ordem deixariam o valor velho na tela, e as buscas de hoje cabem no teto."
+
+[quebre]
+intro = "**A mudança que ninguém ouviu.** O time carregou a lista primeiro e ligou a escuta dos eventos depois. Parece a ordem natural. A entrega 88 mudou entre a página 1 e a página 2."
+codigo = '''
+sap = {"88": 5, "89": 2, "90": 4}
+copia, avisos, escutando = {}, [], False
+for pagina in [["88", "89"], ["90"]]:
+    for numero in pagina:
+        copia[numero] = sap[numero]
+    if "88" in pagina:
+        sap["88"] = 6
+        if escutando:
+            avisos.append("88")
+escutando = True
+for numero in avisos:
+    copia[numero] = sap[numero]
+print("SAP:  ", sap)
+print("Cópia:", copia)
+'''
+ler = """
+O SAP tem 6 potes na entrega 88, e a cópia ficou com 5. Nenhum erro apareceu.
+
+A página 1 já tinha passado, e a escuta ainda não existia. Se a 88 não mudar de novo, o painel fica errado por tempo indefinido.
+"""
+conserto = '''
+sap = {"88": 5, "89": 2, "90": 4}
+copia, avisos, escutando = {}, [], True
+for pagina in [["88", "89"], ["90"]]:
+    for numero in pagina:
+        copia[numero] = sap[numero]
+    if "88" in pagina:
+        sap["88"] = 6
+        if escutando:
+            avisos.append("88")
+for numero in avisos:
+    copia[numero] = sap[numero]
+print("SAP:  ", sap)
+print("Cópia:", copia)
+'''
+porque = "Ligue a escuta, guarde os avisos, carregue a lista e só então trate o que foi guardado. Alguns avisos vão falar de mudanças que a lista já trazia. Não faz mal, porque a busca devolve o estado atual. Um aviso ainda pode se perder no caminho, e é por isso que existe a conferência da madrugada."
+
+[agora]
+pedido = """
+Chegaram quatro avisos, cada um com o número dele e o da entrega. O `a1` veio repetido. A busca responde com um código: 200 traz os potes, 404 diz que a entrega não existe mais e 503 diz que o SAP está ocupado.
+
+Atualize a cópia. Aviso já tratado não gera outra busca. Aviso que encontrou o SAP ocupado vai para `depois` e **não** conta como tratado.
+"""
+dica = "Só guarde o número em `vistos` no fim da volta, depois do efeito. No caso do 503, use `continue` antes de chegar lá."
+solucao = '''
+avisos = [("a1", "88"), ("a1", "88"), ("a2", "90"), ("a3", "89")]
+respostas = {"88": (200, 6), "90": (404, None), "89": (503, None)}
+copia, vistos, depois, buscas = {"88": 5, "89": 2, "90": 4}, set(), [], 0
+for aviso, numero in avisos:
+    if aviso in vistos:
+        continue
+    codigo, potes = respostas[numero]
+    buscas += 1
+    if codigo == 200:
+        copia[numero] = potes
+    elif codigo == 404:
+        copia.pop(numero, None)
+    else:
+        depois.append((aviso, numero))
+        continue
+    vistos.add(aviso)
+print("Cópia:", copia)
+print("Buscas:", buscas, "| tratados:", sorted(vistos), "| depois:", depois)
+'''
+explica = "Foram 3 buscas para 4 avisos. A 90 saiu da cópia, e a 89 ficou com o valor antigo até a próxima tentativa. Marcar o `a3` como tratado perderia a mudança. Cuidado com o 404: um endereço montado errado também responde assim, e apagaria a cópia inteira aos poucos. Se muitos chegarem juntos, pare e avise alguém."
+
+[lembrar]
+resumo = "Ligue a escuta, siga as páginas até não haver próxima e, a cada aviso, busque o estado de agora."
+[[lembrar.perguntas]]
+p = "Como você sabe que a lista por OData acabou?"
+r = "A página vem sem o endereço da próxima. O tamanho da página não serve de sinal, porque é o servidor que decide quantos itens mandar."
+[[lembrar.perguntas]]
+p = "Por que buscar o detalhe, em vez de confiar no aviso?"
+r = "Porque muitos avisos trazem só o número. E porque a busca devolve o estado atual, mesmo que os avisos cheguem repetidos ou fora de ordem."
+[[lembrar.perguntas]]
+p = "O que esta imitação não mostra de um SAP real?"
+r = "Senha, permissão, demora, limite de chamadas, a fila que entrega os eventos e os nomes verdadeiros dos campos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você garante que a cópia não perdeu nenhuma mudança?"
+r = "Ligo a escuta antes da carga e trato os avisos depois dela. Só marco um aviso como tratado depois do efeito. E comparo a cópia com a origem todo dia, porque um aviso perdido não deixa sinal."
+
+[[fontes]]
+tipo = "norma"
+texto = "OASIS, OData Version 4.01. Part 1: Protocol"
+url = "https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html"
+apoia = "Seção 11.2.6.7: resultado parcial traz o endereço da próxima página, a última não traz, e quem pede usa o endereço como veio. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Developer Center: Exploring Events and More in the SAP Business Accelerator Hub"
+url = "https://developers.sap.com/tutorials/codejam-events-process-1-bah.html"
+apoia = "O exemplo de um evento do S/4HANA Cloud que traz só o código do parceiro, e a indicação de chamar a API para obter o resto. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "norma"
+texto = "CNCF, CloudEvents, versão 1.0.2"
+url = "https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md"
+apoia = "Os campos obrigatórios de um evento e a regra de que origem e número, juntos, identificam o aviso e permitem reconhecer o repetido. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis e Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "O resumo descreve o mesmo problema em bancos de dados: juntar a leitura do estado completo com as mudanças que chegam durante ela. Artigo sem revisão por pares; só o resumo foi lido. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "Cada envelope diz onde a coleção continua"
+como = "Ilustração. Em cima, siga os envelopes de 1 a 3. Embaixo, o bilhete avisa, mas não traz a música."
+alt = "Três envelopes com partituras: o primeiro diz segue no 2, o segundo diz segue no 3 e o terceiro diz fim. Embaixo, um bilhete diz que a 8 mudou"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="12" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M12 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="70" cy="80" r="15" fill="#0f1419"/><text x="70" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">1</text><path d="M28 36V18h84v18" fill="#f3ead2"/><path d="M36 24h68M36 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="52" cy="30" r="4" fill="#1d2630"/><path d="M56 30V20" stroke="#1d2630" stroke-width="2"/><text x="70" y="142" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">segue no 2</text><rect x="142" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M142 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="200" cy="80" r="15" fill="#0f1419"/><text x="200" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">2</text><path d="M158 36V18h84v18" fill="#f3ead2"/><path d="M166 24h68M166 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="182" cy="30" r="4" fill="#1d2630"/><path d="M186 30V20" stroke="#1d2630" stroke-width="2"/><text x="200" y="142" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">segue no 3</text><rect x="272" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M272 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="330" cy="80" r="15" fill="#0f1419"/><text x="330" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">3</text><path d="M288 36V18h84v18" fill="#f3ead2"/><path d="M296 24h68M296 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="312" cy="30" r="4" fill="#1d2630"/><path d="M316 30V20" stroke="#1d2630" stroke-width="2"/><text x="330" y="142" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">fim</text><path d="M12 160H388" stroke="#334155" stroke-width="2"/><g transform="rotate(-4 92 208)"><rect x="24" y="178" width="136" height="62" rx="3" fill="#facc15"/><circle cx="92" cy="182" r="5" fill="#b4474f"/><text x="92" y="216" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">a 8 mudou</text></g><path d="M172 210H218" stroke="#94a3b8" stroke-width="2.5"/><path d="M217 203v14l9-7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M172 210H226"/></circle><text x="236" y="204" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">o bilhete avisa,</text><text x="236" y="226" font-size="15" fill="#facc15" text-anchor="start" font-weight="400">a pasta tem a música</text></svg>
+'''
+[[visuais]]
+id = "paginas"
+secao = "rodar"
+titulo = "A lista enche a cópia, e o aviso corrige um item"
+como = "Em cima, as páginas ligadas pelo endereço da próxima. No meio, o aviso e a busca. O último quadro acompanha a variável `copia` do programa."
+alt = "Página 1 com as entregas 88 e 89 leva à página 2 com a 90. O aviso a1 leva à busca da 88, que devolve 6 potes. A cópia termina com 88 em 6, 89 em 2 e 90 em 4"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="10" y="10" width="182" height="86" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="24" y="33" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">página 1</text><text x="24" y="57" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">88: 5 potes</text><text x="24" y="80" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">89: 2 potes</text><rect x="208" y="10" width="182" height="86" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="222" y="33" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">página 2</text><text x="222" y="57" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">90: 4 potes</text><text x="222" y="80" font-size="15" fill="#34d399" text-anchor="start" font-weight="400">sem próxima</text><path d="M150 70H200" stroke="#94a3b8" stroke-width="2.5"/><path d="M199 63v14l9-7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M150 70H208"/></circle><path d="M10 112H390" stroke="#334155" stroke-width="2"/><rect x="10" y="128" width="150" height="64" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="85" y="153" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">aviso a1</text><text x="85" y="177" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">a 88 mudou</text><rect x="232" y="128" width="158" height="64" rx="10" fill="#241d33" stroke="#c084fc" stroke-width="2"/><text x="311" y="153" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">/Entregas('88')</text><text x="311" y="177" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">6 potes</text><path d="M160 160H224" stroke="#94a3b8" stroke-width="2.5"/><path d="M223 153v14l9-7z" fill="#94a3b8"/><text x="196" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">busca</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M160 160H232"/></circle><rect x="10" y="212" width="380" height="106" rx="10" fill="#14281f" stroke="#34d399" stroke-width="2"/><text x="24" y="238" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">copia</text><text x="24" y="268" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" data-valor="copia" data-vazio="{}">{'88': 6, '89': 2, '90': 4}</text><text x="24" y="302" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">a 88 entrou com 5 e terminou com 6</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "O aviso vai em um sentido, e a pergunta volta no outro"
+como = "Diagrama de sequência. O tempo desce. Conte quantas vezes os potes aparecem: só na última seta."
+alt = "O SAP avisa a fila que a 88 mudou; a fila avisa o painel; o painel pergunta ao SAP como está a 88; o SAP responde 6 potes"
+spec = '''{"type": "sequence", "title": "", "represents": "um aviso e a busca que ele gera", "width": 640, "tipos": {"app": "Onde a entrega mora", "platform": "Guarda avisos", "gold": "Tela da Cássia"}, "participants": [{"id": "s", "label": "SAP", "kind": "app"}, {"id": "f", "label": "Fila", "kind": "platform"}, {"id": "p", "label": "Painel", "kind": "gold"}], "messages": [{"from": "s", "to": "f", "label": "88 mudou", "kind": "async"}, {"from": "f", "to": "p", "label": "88 mudou", "kind": "async"}, {"from": "p", "to": "s", "label": "como está a 88?", "kind": "sync"}, {"from": "s", "to": "p", "label": "6 potes", "kind": "return"}]}'''
+[[visuais]]
+id = "lacuna"
+secao = "quebre"
+titulo = "Quem liga a escuta depois perde o que mudou no meio"
+como = "O tempo vai da esquerda para a direita. Veja se a faixa da escuta já existe quando a linha amarela passa."
+alt = "Duas linhas do tempo com as páginas 1 e 2 e uma mudança entre elas. Na primeira, a escuta começa depois da mudança e a cópia fica com 5. Na segunda, começa antes e a cópia vai a 6"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><text x="172" y="22" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">a 88 muda na linha amarela</text><text x="12" y="54" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">escuta depois</text><rect x="20" y="68" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="82" y="87" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">página 1</text><rect x="200" y="68" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="262" y="87" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">página 2</text><rect x="296" y="106" width="86" height="24" rx="5" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="339" y="123" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">escutando</text><path d="M172 62V136" stroke="#facc15" stroke-width="4"/><text x="12" y="158" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="400">ninguém ouviu: a cópia fica com 5</text><path d="M10 174H390" stroke="#334155" stroke-width="2"/><text x="12" y="200" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">escuta antes</text><rect x="20" y="214" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="82" y="233" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">página 1</text><rect x="200" y="214" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="262" y="233" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">página 2</text><rect x="20" y="252" width="362" height="24" rx="5" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="262" y="269" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">escutando</text><path d="M172 208V282" stroke="#facc15" stroke-width="4"/><text x="12" y="304" font-size="15" fill="#34d399" text-anchor="start" font-weight="400">o aviso esperou: a cópia vai a 6</text></svg>
+'''

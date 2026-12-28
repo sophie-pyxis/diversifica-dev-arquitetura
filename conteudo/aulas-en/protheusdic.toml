@@ -1,0 +1,223 @@
+minutos = 18
+conferido = "2026-12-27"
+ideia = "In Protheus, a set of tables describes all the others: the physical name, the fields that exist, the indexes that help. It is called the **data dictionary**. Ask it before you write the query."
+imagine = """
+A haberdashery has 300 small drawers of buttons. On the front of each there is only a code: SA1, SF2, ZZ1. Anyone who opens them one by one loses the afternoon.
+
+On the counter there is a notebook. It says what each code holds, how the buttons are sorted and the quickest way to look. Some lines in the notebook describe buttons that are put together on the spot, with no drawer at all.
+"""
+linguagem = "sql"
+preparo = """
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOMEENG VARCHAR);
+INSERT INTO SX2 VALUES
+  ('SA1', 'SA1990', 'Customers'),
+  ('SF2', 'SF2990', 'Outgoing invoices'),
+  ('ZZ1', 'ZZ1990', 'Delivery routes');
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_FILIAL',  'C', 'R', 'S'), ('SA1', '02', 'A1_COD',     'C', 'R', 'S'),
+  ('SA1', '03', 'A1_LOJA',    'C', 'R', 'S'), ('SA1', '04', 'A1_NOME',    'C', 'R', 'S'),
+  ('SA1', '05', 'A1_ZZROTA',  'C', 'R', 'U'),
+  ('SF2', '01', 'F2_FILIAL',  'C', 'R', 'S'), ('SF2', '02', 'F2_DOC',     'C', 'R', 'S'),
+  ('SF2', '03', 'F2_CLIENTE', 'C', 'R', 'S'), ('SF2', '04', 'F2_LOJA',    'C', 'R', 'S'),
+  ('SF2', '05', 'F2_ZZNOME',  'C', 'V', 'U'), ('SF2', '06', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_FILIAL', 'C', 'R', 'U'), ('ZZ1', '02', 'ZZ1_ROTA',   'C', 'R', 'U');
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_LOJA VARCHAR,
+                     A1_NOME VARCHAR, A1_ZZROTA VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', '01', 'Aurora Bakery', 'R1'),
+                          ('  ', '000002', '01', 'Ipê Market', 'R2');
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR,
+                     F2_LOJA VARCHAR, F2_VALBRUT INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', '01', 100),
+                          ('01', '000011', '000002', '01', 50);
+"""
+
+[preveja]
+intro = """
+**Protheus** is one of the ERP lines from the Brazilian company TOTVS. Its names are in Portuguese, and we keep them. `SF2` is the alias of the table that holds outgoing invoice headers, the ones the company issues when it sells. In the database the table has a physical name, with an ending that changes with the company.
+
+Three dictionary tables are enough today: `SX2` lists the tables, `SX3` the fields and `SIX` the indexes. In `X3_CONTEXT`, `R` is a **real** field, stored in the database, and `V` is a **virtual** field, worked out for the screen. This is a small, invented copy in DuckDB: the real dictionary has many more tables and columns.
+"""
+codigo = """
+SELECT t.X2_ARQUIVO AS table_name,
+       c.X3_CAMPO AS field,
+       c.X3_TIPO AS type,
+       c.X3_CONTEXT AS context
+FROM SX2 AS t
+JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+WHERE t.X2_NOMEENG LIKE '%invoices'
+ORDER BY c.X3_ORDEM;
+"""
+pergunta = "The result has six fields. How many columns does the physical table SF2990 really have: six, five or none, because this is only the dictionary?"
+resposta = "Five. `F2_ZZNOME` appears with context `V`: the person in billing sees the customer's name on the screen, but it isn't stored in `SF2990`."
+
+[rodar]
+intro = "Read the context column before the field column. It separates what exists in the database from what exists only on the screen."
+
+[[linhas]]
+n = 1
+faz = "Asks for the table's physical name."
+porque = "`SF2` is an alias. To query the database you need the name that is there: here, `SF2990`, with a fictional company ending."
+[[linhas]]
+n = 2
+faz = "Asks for the name of each field."
+porque = "The start of the name tells you where it came from: `F2_` belongs to `SF2`."
+[[linhas]]
+n = 3
+faz = "Asks for the type: `C` for text and `N` for number."
+porque = "A code such as `000001` is text. Treating it as a number wipes out the leading zeros and breaks the search."
+[[linhas]]
+n = 4
+faz = "Asks whether the field is real or virtual."
+porque = "This column stops you querying something that doesn't exist. In Protheus, a blank here also means real."
+[[linhas]]
+n = 5
+faz = "Starts from the list of tables."
+porque = "`SX2` answers \"where is it kept\", starting from a name that a person understands."
+[[linhas]]
+n = 6
+faz = "Links each table to its fields, by the alias."
+porque = "The whole dictionary talks in aliases, not in physical names."
+[[linhas]]
+n = 7
+faz = "Searches by the description, not by the code."
+porque = "Someone new to the company knows the word \"invoice\". The code is what they want to find out."
+[[linhas]]
+n = 8
+faz = "Follows the order in which the fields appear on the screen."
+porque = "You can then check the list beside someone who uses that screen every day."
+
+[quebre]
+intro = "Ana, from billing, shows the screen with the customer's name. Someone copies the field name and goes straight to the table, without asking the dictionary."
+codigo = """
+SELECT F2_DOC, F2_ZZNOME, F2_VALBRUT
+FROM SF2990
+ORDER BY F2_DOC;
+"""
+ler = """
+The database answers that it didn't find the column `F2_ZZNOME` and lists the ones that exist. The screen didn't lie: it works the name out when it opens.
+
+The error looks like a typing mistake and sends people hunting for a swapped letter. One row of `SX3` with context `V` settles the doubt. The dangerous case is a different one: a real field with a similar name and old content. That one runs without complaint.
+"""
+conserto = """
+SELECT n.F2_DOC, c.A1_NOME, n.F2_VALBRUT
+FROM SF2990 AS n
+JOIN SA1990 AS c ON c.A1_COD = n.F2_CLIENTE AND c.A1_LOJA = n.F2_LOJA
+ORDER BY n.F2_DOC;
+"""
+porque = "The name lives in the customer table, `SA1`. The search uses the code **and** the shop (`LOJA`), because one customer may have several shops under the same code. A real database still needs two more filters, one for deleted records and one for the branch: they are the subject of the next lesson."
+
+[agora]
+pedido = """
+A website will look up invoices by **customer**. Use the dictionary to find which indexes contain `F2_CLIENTE`.
+
+Show the physical table, the index order, the whole key and the **position** of the field inside it, counting from 1.
+"""
+dica = "`string_split(CHAVE, '+')` turns the key into a list. `list_position(list, value)` returns the position, or `NULL` if the value isn't there."
+solucao = """
+SELECT t.X2_ARQUIVO AS table_name,
+       i.ORDEM AS index_order,
+       i.CHAVE AS index_key,
+       list_position(string_split(i.CHAVE, '+'), 'F2_CLIENTE') AS position
+FROM SIX AS i
+JOIN SX2 AS t ON t.X2_CHAVE = i.INDICE
+WHERE list_position(string_split(i.CHAVE, '+'), 'F2_CLIENTE') IS NOT NULL
+ORDER BY table_name, index_order;
+"""
+explica = "There is one index, order 2, and the customer is its **second** field. The first is the branch. So the website's query should filter by branch and customer: filtering by customer alone leaves out the start of the index, and the database may have to read far more. Notice that comparing the list is safer than `LIKE '%F2_CLIENTE%'`: in `LIKE`, `_` stands for any letter."
+
+[arquitetura]
+decisao = "The data team at Distribuidora Ipê, a fictional company, copies the dictionary once a day and compares it with yesterday's. Each published query declares the fields it uses, and a field that disappears or changes type blocks the release. The constraint: the company created 85 fields of its own and upgrades the system twice a year. The price is maintaining the comparison, about 2 days of work a month. The numbers are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**The supplier offers a published contract for this data.** A versioned API announces a change better than a comparison made from outside.
+
+**Nobody can read the database.** In an environment hosted in the supplier's cloud, confirm in writing whether direct reading is allowed.
+
+**The alerts go past ten per upgrade.** Group them by table and leave out whatever no query uses.
+"""
+[[arquitetura.opcoes]]
+nome = "A daily copy of the dictionary, with a comparison"
+ganha = "The change shows up before the report breaks."
+custa = "A routine job and 2 days a month."
+motivo = "Chosen: it uses the description that the system itself maintains."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A hand-made spreadsheet of fields"
+ganha = "Clearer text for people outside the area."
+custa = "It is out of date at the first upgrade."
+motivo = "Rejected as a source. It works as an explanation beside the dictionary."
+[[arquitetura.opcoes]]
+nome = "Reading SX2 and SX3 inside the ERP's own code"
+ganha = "No copy to maintain."
+custa = "It depends on the dictionary's internal shape."
+motivo = "Rejected: the guidance TOTVS publishes asks for its own functions, not direct access to these tables."
+
+[lembrar]
+resumo = "Ask the dictionary where it is kept, what really exists and which way is quick to search; only then query."
+[[lembrar.perguntas]]
+p = "What do `SX2`, `SX3` and `SIX` describe?"
+r = "`SX2` describes the tables, with alias, physical name and description. `SX3` describes the fields. `SIX` describes the indexes."
+[[lembrar.perguntas]]
+p = "A field appears on the screen and doesn't exist in the table. How do you confirm why?"
+r = "Look at `X3_CONTEXT` in `SX3`. With `V`, the field is virtual: the screen works out the value, and it isn't stored."
+[[lembrar.perguntas]]
+p = "In an interview: why not write `SF2010` directly in a Protheus customisation?"
+r = "Because the ending of the name changes with the company, and the same code may run in more than one. Inside the ERP's code, the `RetSQLName` function returns the right name. From outside, I read the name in `X2_ARQUIVO`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: column reference for the Protheus data dictionary"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "What SX2, SX3 and SIX hold, the values R and V for context, U on a field created by the company, and the format of the index key. A public TOTVS repository, read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: building queries for Protheus"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "The physical name with the company code, the RetSQLName function and the guidance not to open SIX, SX2 and SX3 directly in the ERP's code."
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy and others (2016), Goods: Organizing Google's Datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "A metadata catalogue that gathers owner, schema and relationships so that people can find the company's data. It is the same idea at another scale; the article isn't about Protheus. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "armarinho"
+secao = "imagine"
+titulo = "The notebook explains what the drawer's code doesn't say"
+como = "Illustration. The drawers only have a code. The open notebook on the counter links each code to what is inside."
+alt = "Six drawers with the codes SA1, SF2, ZZ1, SB1, SE1 and SD2; below, an open notebook that says SA1 customers, SF2 invoices and ZZ1 routes"
+svg = """
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="26" y="10" width="348" height="112" rx="6" fill="#5a3b1e"/><g fill="#c98a3d" stroke="#3b2714" stroke-width="3"><rect x="36" y="18" width="106" height="44" rx="4"/><rect x="147" y="18" width="106" height="44" rx="4"/><rect x="258" y="18" width="106" height="44" rx="4"/><rect x="36" y="68" width="106" height="44" rx="4"/><rect x="147" y="68" width="106" height="44" rx="4"/><rect x="258" y="68" width="106" height="44" rx="4"/></g><g fill="#1d2630" font-size="17" font-weight="700" text-anchor="middle"><text x="89" y="39">SA1</text><text x="200" y="39">SF2</text><text x="311" y="39">ZZ1</text><text x="89" y="89">SB1</text><text x="200" y="89">SE1</text><text x="311" y="89">SD2</text></g><g fill="#f3ead2"><circle cx="89" cy="51" r="4"/><circle cx="200" cy="51" r="4"/><circle cx="311" cy="51" r="4"/><circle cx="89" cy="101" r="4"/><circle cx="200" cy="101" r="4"/><circle cx="311" cy="101" r="4"/></g><rect x="0" y="250" width="400" height="20" fill="#5a3b1e"/><path d="M200 146C160 132 90 132 54 142V246C90 236 160 236 200 250C240 236 310 236 346 246V142C310 132 240 132 200 146Z" fill="#f3ead2"/><path d="M200 146V250" stroke="#a38b5d" stroke-width="3"/><g fill="#1d2630" font-size="16"><text x="70" y="172" font-weight="700">SA1</text><text x="108" y="172">customers</text><text x="70" y="198" font-weight="700">SF2</text><text x="108" y="198">invoices</text><text x="70" y="224" font-weight="700">ZZ1</text><text x="108" y="224">routes</text><text x="214" y="172">search by</text><text x="214" y="198" font-weight="700">branch + code</text></g></svg>
+"""
+[[visuais]]
+id = "nomefisico"
+secao = "preveja"
+titulo = "The alias stays; the ending changes with the company"
+como = "Read from left to right. The ending 990 is fictional, for this lesson. The right name for each environment is in X2_ARQUIVO."
+alt = "SF2 plus 990 forms SF2990, the physical table; F2 underscore VALBRUT shows that a field starts with the table's code"
+svg = """
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="20" y="18" width="130" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="85" y="55" font-size="26" font-weight="700" fill="#6aaeff" text-anchor="middle">SF2</text><text x="85" y="98" font-size="16" fill="#e6edf3" text-anchor="middle">alias</text><text x="172" y="55" font-size="26" fill="#a9b7c6" text-anchor="middle">+</text><rect x="194" y="18" width="130" height="56" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 4"/><text x="259" y="55" font-size="26" font-weight="700" fill="#facc15" text-anchor="middle">990</text><text x="259" y="98" font-size="16" fill="#e6edf3" text-anchor="middle">company ending</text><path d="M20 118H380" stroke="#475569" stroke-width="2"/><text x="20" y="152" font-size="16" fill="#a9b7c6">a field in the table</text><rect x="20" y="166" width="72" height="48" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="56" y="197" font-size="21" font-weight="700" fill="#6aaeff" text-anchor="middle">F2_</text><rect x="98" y="166" width="150" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="173" y="197" font-size="21" font-weight="700" fill="#34d399" text-anchor="middle">VALBRUT</text><text x="262" y="196" font-size="16" fill="#e6edf3">gross amount</text></svg>
+"""
+[[visuais]]
+id = "modelo"
+secao = "linhas"
+titulo = "Two paths leave each table: its fields and its indexes"
+como = "A tree. Start at SX2, which gives the physical name. Go down to SX3 if your doubt is the field, or to SIX if your doubt is speed."
+alt = "SX2, table SF2990, links to SX3, with a real field and a virtual one, and to SIX, with the index by branch and customer"
+spec = """{"type": "tree", "title": "", "represents": "three dictionary tables", "tipos": {"platform": "Table", "app": "Fields", "gold": "Indexes", "silver": "Stored", "risk": "Screen only", "env": "Search order"}, "nodes": [{"id": "t", "label": "SX2: SF2990", "kind": "platform"}, {"id": "c", "label": "SX3", "parent": "t", "kind": "app"}, {"id": "i", "label": "SIX", "parent": "t", "kind": "gold"}, {"id": "r", "label": "F2_VALBRUT", "parent": "c", "kind": "silver"}, {"id": "v", "label": "F2_ZZNOME", "parent": "c", "kind": "risk"}, {"id": "o", "label": "branch + customer", "parent": "i", "kind": "env"}]}"""
+[[visuais]]
+id = "virtual"
+secao = "quebre"
+titulo = "The screen shows six fields; the table stores five"
+como = "The screen is at the top, the table at the bottom. Follow the lines down: the dashed one, for the name, comes from another table."
+alt = "The fields branch, invoice, customer, shop and amount go down to SF2990; the name field goes down, dashed, to SA1990"
+svg = """
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="380" height="96" rx="10" fill="#17202c" stroke="#475569" stroke-width="2"/><text x="24" y="33" font-size="16" fill="#a9b7c6">billing screen</text><g font-size="15" text-anchor="middle" fill="#e6edf3"><rect x="20" y="50" width="56" height="40" rx="6" fill="#1b2f4a"/><text x="48" y="75">branch</text><rect x="80" y="50" width="52" height="40" rx="6" fill="#1b2f4a"/><text x="106" y="75">inv.</text><rect x="136" y="50" width="62" height="40" rx="6" fill="#1b2f4a"/><text x="167" y="75">cust.</text><rect x="202" y="50" width="48" height="40" rx="6" fill="#1b2f4a"/><text x="226" y="75">shop</text><rect x="254" y="50" width="54" height="40" rx="6" fill="#1b2f4a"/><text x="281" y="75">total</text><rect x="314" y="50" width="66" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><text x="347" y="75">name</text></g><path d="M48 92V174M106 92V174M167 92V174M226 92V174M281 92V174" stroke="#6aaeff" stroke-width="2.5"/><path d="M347 92V174" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M347 174V92"/></circle><rect x="20" y="176" width="288" height="66" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="164" y="204" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">SF2990</text><text x="164" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">5 stored fields</text><rect x="314" y="176" width="78" height="66" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="353" y="204" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle">SA1990</text><text x="353" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">the name</text></svg>
+"""

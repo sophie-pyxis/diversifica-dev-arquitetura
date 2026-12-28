@@ -1,0 +1,243 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A rotina padrão do Protheus tem lugares marcados onde ela para e pergunta se a empresa quer dizer algo. Esse lugar é o **ponto de entrada**. A sua regra entra ali, o código do fornecedor fica intacto, e quem está de fora conversa por um contrato REST."
+imagine = """
+Uma peça de teatro viaja por vinte cidades. O texto chega impresso e ninguém o altera. Na página 12 há uma marca: "aqui entra a convidada da cidade".
+
+A convidada lê o que recebeu, diz a sua parte e faz um sinal: segue ou para. Se não há convidada, a peça continua sem pausa. Quando a companhia manda um texto novo, a marca da página 12 ainda está lá, e a convidada não precisa decorar a peça inteira.
+"""
+
+[preveja]
+intro = """
+Este programa em Python **imita** o mecanismo. No Protheus, a rotina padrão pergunta se existe uma função compilada com um nome combinado e, se houver, a chama. Os dados vão em uma lista chamada `PARAMIXB`. A resposta decide se a rotina segue.
+
+Aqui, a "função compilada" é uma entrada em um dicionário. `ZZVALPED` é um nome inventado: no sistema de verdade, os nomes e as posições da lista são definidos pela TOTVS e estão na documentação de cada rotina. O número é o código de resposta HTTP: 201 quer dizer criado, 422 quer dizer entendido e recusado.
+"""
+codigo = '''
+pontos = {}
+
+def gravar_pedido(cliente, valor):
+    if "ZZVALPED" in pontos and not pontos["ZZVALPED"]([cliente, valor]):
+        return 422, "recusado pela regra da empresa"
+    return 201, "pedido 000123 gravado"
+
+def limite_da_empresa(paramixb):
+    return paramixb[1] <= 5000
+
+print(gravar_pedido("000001", 9000))
+pontos["ZZVALPED"] = limite_da_empresa
+print(gravar_pedido("000001", 9000))
+print(gravar_pedido("000001", 800))
+'''
+pergunta = "`gravar_pedido` não muda entre o primeiro e o segundo `print`, e o pedido é o mesmo. O segundo devolve 201, 422 ou um erro?"
+resposta = "422. A rotina é a mesma, mas agora existe alguém no lugar marcado. Ela perguntou, recebeu `False` para 9000 e parou. O pedido de 800 passou pela mesma pergunta e foi gravado."
+
+[rodar]
+intro = "Compare as duas primeiras linhas. O pedido é idêntico e a resposta muda, sem nenhuma edição na rotina padrão."
+
+[[linhas]]
+n = 1
+faz = "Cria o lugar onde as regras da empresa são registradas."
+porque = "Começa vazio, como em uma instalação nova. A rotina precisa funcionar assim."
+[[linhas]]
+n = 3
+faz = "Define a rotina padrão, a do fornecedor."
+porque = "Ela vem pronta e muda quando o fornecedor atualiza. A equipe não mexe nela."
+[[linhas]]
+n = 4
+faz = "Pergunta se há uma função no ponto e, se houver, passa os dados e escuta a resposta."
+porque = "É o lugar marcado. A rotina escolhe quando pergunta e o que entrega: a regra não alcança o que não veio na lista."
+[[linhas]]
+n = 5
+faz = "Recusa, com um motivo que uma pessoa entende."
+porque = "Quem está no balcão precisa saber que foi uma regra, e não uma falha do sistema."
+[[linhas]]
+n = 6
+faz = "Grava e devolve o número do pedido."
+porque = "É o caminho de sempre, com ou sem regra da empresa."
+[[linhas]]
+n = 8
+faz = "Define a regra da empresa, que recebe a lista."
+porque = "Ela conhece a lista combinada, e nada do interior da rotina. Por isso sobrevive a uma atualização que mantenha o combinado."
+[[linhas]]
+n = 9
+faz = "Olha a segunda posição e responde sim ou não."
+porque = "A posição é o contrato: se o fornecedor mudar a ordem, a regra lê outra coisa. Em Python a contagem começa em 0; em AdvPL e TLPP, em 1."
+[[linhas]]
+n = 11
+faz = "Grava um pedido de 9000 sem regra nenhuma."
+porque = "Mostra o comportamento de fábrica, para comparar."
+[[linhas]]
+n = 12
+faz = "Coloca a regra no ponto."
+porque = "No Protheus, isto equivale a compilar uma função com o nome certo no repositório do ambiente."
+[[linhas]]
+n = 13
+faz = "Tenta o mesmo pedido outra vez."
+porque = "É a prova de que a extensão mudou o resultado sem mudar a rotina."
+[[linhas]]
+n = 14
+faz = "Tenta um pedido abaixo do limite."
+porque = "Uma regra que recusa tudo também passaria no teste anterior."
+
+[quebre]
+intro = "Outra pessoa escreve a regra e devolve um texto, porque é mais fácil de ler no log. A rotina espera verdadeiro ou falso."
+codigo = '''
+def gravar_pedido(cliente, valor, ponto):
+    if not ponto([cliente, valor]):
+        return 422, "recusado pela regra da empresa"
+    return 201, "pedido 000123 gravado"
+
+def limite_da_empresa(paramixb):
+    if paramixb[1] > 5000:
+        return "não"
+    return "sim"
+
+print(gravar_pedido("000001", 9000, limite_da_empresa))
+'''
+ler = """
+O pedido de 9000 foi gravado, com 201. A regra rodou, respondeu "não", e ninguém ouviu.
+
+Em Python, um texto que não está vazio vale como verdadeiro. A linguagem do Protheus trata tipos de outro jeito, mas o risco é parecido: a TOTVS avisa que a rotina pode ignorar em silêncio um retorno de tipo errado. O defeito aparece semanas depois, quando alguém pergunta por que o limite não funciona.
+"""
+conserto = '''
+def gravar_pedido(cliente, valor, ponto):
+    if not ponto([cliente, valor]):
+        return 422, "recusado pela regra da empresa"
+    return 201, "pedido 000123 gravado"
+
+def limite_da_empresa(paramixb):
+    return paramixb[1] <= 5000
+
+for valor in (5000, 5001):
+    assert type(limite_da_empresa(["000001", valor])) is bool
+    print(valor, gravar_pedido("000001", valor, limite_da_empresa)[0])
+'''
+porque = "A regra devolve o tipo combinado, e o teste cobra o tipo e os dois lados do limite. A rotina padrão continua sem alteração: quem cumpre o contrato é a extensão. Esse teste também roda depois de cada atualização do fornecedor."
+
+[agora]
+pedido = """
+A loja on-line vai mandar pedidos. Escreva `atender(metodo, caminho, corpo)`, o **contrato** visto de fora. Ela devolve um código e um dicionário.
+
+`POST /pedidos` com `cliente` e `valor` chama `gravar_pedido`. Falta um campo: 400, com o nome dele. Outro método: 405. Outro caminho: 404. Mostre um caso de cada.
+"""
+dica = "Confira nesta ordem: caminho, método, campos. Só depois chame a rotina, e passe adiante o código que ela devolver."
+solucao = '''
+def gravar_pedido(cliente, valor):
+    if valor > 5000:
+        return 422, {"erro": "acima do limite sem aprovação"}
+    return 201, {"numero": "000123"}
+
+def atender(metodo, caminho, corpo):
+    if caminho != "/pedidos":
+        return 404, {"erro": "caminho desconhecido"}
+    if metodo != "POST":
+        return 405, {"erro": "use POST"}
+    for campo in ("cliente", "valor"):
+        if campo not in corpo:
+            return 400, {"erro": f"falta o campo {campo}"}
+    return gravar_pedido(corpo["cliente"], corpo["valor"])
+
+print(atender("POST", "/pedidos", {"cliente": "000001", "valor": 800}))
+print(atender("POST", "/pedidos", {"cliente": "000001", "valor": 9000}))
+print(atender("POST", "/pedidos", {"cliente": "000001"}))
+print(atender("GET", "/pedidos", {}))
+print(atender("POST", "/clientes", {}))
+'''
+explica = "A loja on-line vê `cliente` e `valor`, e não os nomes internos das tabelas. Assim, uma mudança dentro do ERP não vira uma mudança na loja. O 400 diz \"conserte o envio\", e o 422 diz \"o envio está certo, a regra recusou\": quem está do outro lado age de formas diferentes. Falta aqui o que um contrato real precisa ter: autenticação, versão e proteção contra o mesmo pedido enviado duas vezes."
+
+[arquitetura]
+decisao = "A Rede Aurora, fictícia, publica `POST /pedidos` em TLPP. O endereço chama a rotina padrão de pedidos, e o limite de valor fica em um ponto de entrada. A restrição: o sistema recebe duas atualizações por ano, e só uma pessoa da equipe programa em TLPP. O preço é de 14 dias de trabalho, mais um dia de teste a cada atualização. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A TOTVS oferecer uma API pronta que cubra o caso.** Procure antes de escrever: ela publica contratos de pedido, cliente e outros. Confirme se a sua versão tem o serviço instalado.
+
+**O ponto de entrada sair ou mudar de posição em uma versão nova.** O teste do conserto existe para descobrir isso no ambiente de homologação.
+
+**O volume passar de alguns pedidos por segundo.** Considere uma fila entre a loja e o ERP.
+"""
+[[arquitetura.opcoes]]
+nome = "REST em TLPP, rotina padrão e ponto de entrada"
+ganha = "As validações do ERP continuam valendo, e a atualização não apaga a regra."
+custa = "14 dias e um teste por atualização."
+motivo = "Escolhida: a extensão usa só o que o fornecedor combinou."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Alterar uma cópia da rotina padrão"
+ganha = "Liberdade total, pronta em 3 dias."
+custa = "Refazer a cópia a cada versão: 5 dias, duas vezes por ano."
+motivo = "Recusada: em dois anos são 23 dias, e as correções do fornecedor chegam atrasadas."
+[[arquitetura.opcoes]]
+nome = "A loja grava direto nas tabelas"
+ganha = "Pronta em 2 dias, sem TLPP."
+custa = "Nenhuma validação nem gatilho do ERP é executado."
+motivo = "Recusada: o pedido pode entrar sem reservar estoque, e o defeito só aparece na separação."
+
+[lembrar]
+resumo = "A regra entra no lugar marcado e devolve o tipo combinado; quem é de fora só conhece o contrato."
+[[lembrar.perguntas]]
+p = "O que diferencia um ponto de entrada de uma alteração no código padrão?"
+r = "O ponto é um lugar que o fornecedor deixou para isso. A função da empresa fica à parte, e o código padrão pode ser atualizado sem que ela seja refeita."
+[[lembrar.perguntas]]
+p = "O que é TLPP?"
+r = "É a linguagem mais nova da TOTVS para o Protheus, que evoluiu do AdvPL. Ela acrescenta tipos declarados, espaços de nomes, tratamento de erro com `Try` e `Catch` e anotações como `@Post`, que ligam uma função a um endereço."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: um sistema externo precisa criar pedidos no Protheus. Por que não gravar direto na tabela?"
+r = "Porque a gravação direta pula as validações e os gatilhos do dicionário. Eu procuro primeiro uma API pronta. Se não houver, publico um serviço que chama a rotina padrão, com autenticação, versão e uma chave para o reenvio não criar dois pedidos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: desenho de pontos de entrada do Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/entry-point-designer/SKILL.md"
+apoia = "Como a rotina padrão procura a função, passa a lista PARAMIXB e usa o retorno, sem alteração do código original. A página de problemas da mesma pasta fala do retorno de tipo errado. Lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: anotações do REST em TLPP, documentação TOTVSTec"
+url = "https://totvs.github.io/totvstec-doc/docs/tlpp/rest/configuracoes/annotations"
+apoia = "As anotações de verbo, como Get e Post, e o endereço como única propriedade obrigatória. A página se declara versão beta e aponta o TDN como referência oficial."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: TTALK, repositório de mensagens e APIs padronizadas"
+url = "https://github.com/totvs/ttalk-standard-message"
+apoia = "A existência de contratos publicados no formato OpenAPI. O repositório não diz quais deles estão instalados em cada ambiente."
+[[fontes]]
+tipo = "cientifica"
+texto = "Light (2001), The maintenance implications of the customization of ERP software"
+url = "https://doi.org/10.1002/smr.240"
+apoia = "Dois casos de ERP em que a customização trouxe benefício, com o alerta de pesar o efeito na manutenção futura. DOI 10.1002/smr.240."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "O texto da peça já traz a marca da convidada"
+como = "Ilustração. À esquerda, o texto impresso, com uma marca amarela. No palco, a luz espera por quem vai entrar ali."
+alt = "Folha de roteiro com quatro linhas cinza e uma marca amarela na página 12; ao lado, palco com cortinas, uma atriz e um círculo de luz vazio"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g transform="rotate(-4 78 128)"><rect x="18" y="36" width="118" height="176" fill="#f3ead2"/><text x="77" y="62" font-size="16" font-weight="700" fill="#1d2630" text-anchor="middle">página 12</text><path d="M32 82H120M32 98H112M32 176H120M32 192H104" stroke="#a38b5d" stroke-width="5"/><rect x="26" y="114" width="102" height="46" rx="5" fill="#facc15"/><text x="77" y="133" font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle">aqui entra</text><text x="77" y="152" font-size="15" font-weight="700" fill="#1d2630" text-anchor="middle">a convidada</text></g><rect x="160" y="20" width="230" height="176" fill="#17202c"/><path d="M160 196H390L400 232H150Z" fill="#7a4a2a"/><path d="M160 20H390V44Q361 60 332 44Q303 60 275 44Q246 60 218 44Q189 60 160 44Z" fill="#a3262c"/><path d="M160 40Q190 90 172 196H160ZM390 40Q360 90 378 196H390Z" fill="#a3262c"/><path d="M322 48L296 206H356Z" fill="#facc15" opacity="0.18"/><ellipse cx="326" cy="210" rx="34" ry="10" fill="#facc15" opacity="0.75"/><g><circle cx="232" cy="110" r="14" fill="#8d5524"/><path d="M217 108Q216 90 232 90Q248 90 247 108Q240 99 217 108Z" fill="#1f1511"/><path d="M214 206L222 130Q232 122 242 130L250 206Z" fill="#6aaeff"/><path d="M242 136L276 120" stroke="#8d5524" stroke-width="7" stroke-linecap="round"/></g><path class="move" d="M326 176v-28M318 156l8-10l8 10" stroke="#facc15" stroke-width="3" fill="none" transform="rotate(180 326 162)"/></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "rodar"
+titulo = "A rotina pergunta, a regra responde, a loja só vê o código"
+como = "Sequência de cima para baixo. A loja fala apenas com o serviço. A regra fala apenas com a rotina padrão."
+alt = "A loja envia o pedido ao serviço, que chama a rotina padrão; ela consulta a regra, recebe não, devolve recusado, e a loja recebe 422"
+spec = '''{"type": "sequence", "title": "", "represents": "um pedido recusado", "width": 640, "tipos": {"app": "De fora", "platform": "Contrato", "silver": "Do fornecedor", "gold": "Da empresa"}, "participants": [{"id": "l", "label": "Loja", "kind": "app"}, {"id": "s", "label": "Serviço REST", "kind": "platform"}, {"id": "r", "label": "Rotina padrão", "kind": "silver"}, {"id": "p", "label": "Regra", "kind": "gold"}], "messages": [{"from": "l", "to": "s", "label": "POST /pedidos", "kind": "sync"}, {"from": "s", "to": "r", "label": "gravar", "kind": "sync"}, {"from": "r", "to": "p", "label": "posso seguir?", "kind": "sync"}, {"from": "p", "to": "r", "label": "não", "kind": "return"}, {"from": "r", "to": "s", "label": "recusado", "kind": "return"}, {"from": "s", "to": "l", "label": "422", "kind": "return"}]}'''
+[[visuais]]
+id = "tlpp"
+secao = "linhas"
+titulo = "A mesma ideia escrita em TLPP, para leitura"
+como = "Trecho reduzido, escrito para esta aula e não executado. Em cima, a regra no ponto de entrada. Embaixo, a função ligada a um endereço."
+alt = "Em cima, User Function ZZVALPED confere se PARAMIXB é uma lista e compara a posição 2 com 5000. Embaixo, a anotação Post pedidos liga uma função que lê o corpo, define o código 201 e escreve a resposta"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="ui-monospace, Menlo, monospace"><rect width="400" height="330" fill="#0f1419"/><rect x="6" y="6" width="388" height="156" rx="8" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><g font-size="15" fill="#e6edf3"><text x="16" y="32" fill="#facc15">User Function ZZVALPED() As Logical</text><text x="34" y="56">Local lOk := .T. As Logical</text><text x="34" y="80">If Type("PARAMIXB") == "A"</text><text x="52" y="104" fill="#34d399">lOk := PARAMIXB[2] &lt;= 5000</text><text x="34" y="128">EndIf</text><text x="16" y="152" fill="#facc15">Return lOk</text></g><rect x="6" y="170" width="388" height="154" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><g font-size="15" fill="#e6edf3"><text x="16" y="196" fill="#6aaeff">@Post("pedidos")</text><text x="16" y="220" fill="#6aaeff">User Function zzPedido()</text><text x="34" y="244">cCorpo := oRest:getBodyRequest()</text><text x="34" y="266" fill="#a9b7c6">// chama a rotina padrão</text><text x="34" y="288">oRest:setStatusCode(201)</text><text x="34" y="310">oRest:setResponse(cJson)</text></g></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "lembrar"
+titulo = "O caminho curto cobra na atualização ou na validação"
+como = "Mapa de calor. Mais bolinhas cheias, pior. Leia uma linha por vez: cada caminho evita um problema e aceita outro."
+alt = "Ponto e REST: 14 dias, um dia por versão, valida tudo. Cópia da rotina: 3 dias, 5 dias por versão, valida. Gravar na tabela: 2 dias, risco na versão, não valida"
+quadro = '''
+{"tipo": "calor", "colunas": ["começar", "cada versão", "validação"], "linhas": [{"nome": "Ponto e REST", "notas": [[3, "14 dias"], [1, "1 dia"], [0, "completa"]]}, {"nome": "Cópia da rotina", "notas": [[1, "3 dias"], [3, "5 dias"], [1, "da cópia"]]}, {"nome": "Gravar na tabela", "notas": [[0, "2 dias"], [2, "conferir"], [3, "nenhuma"]]}]}
+'''

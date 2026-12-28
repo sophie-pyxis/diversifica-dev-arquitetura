@@ -1,0 +1,782 @@
+linguagem = "sql"
+
+[nomes]
+"Clientes" = "Customers"
+"Produtos" = "Products"
+"Notas de saída" = "Invoices issued"
+"Rotas" = "Routes"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+'''
+inicio = '''
+SELECT X2_CHAVE
+FROM SX2
+WHERE X2_NOME = 'Clientes';
+'''
+solucao = '''
+SELECT X2_ARQUIVO
+FROM SX2
+WHERE X2_NOME = 'Clientes';
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('SA1990',)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SX2 SET X2_ARQUIVO = 'SA1980' WHERE X2_CHAVE = 'SA1';
+'''
+espera = { linhas = "[('SA1980',)]" }
+[exercicios.pt]
+titulo = "Onde ficam os clientes?"
+pedido = "Você vai conectar uma ferramenta de relatório ao banco. A consulta devolve o **apelido** da tabela de clientes. Faça com que devolva o **nome físico**."
+dica = "Troque a coluna pedida: o nome que existe no banco está em `X2_ARQUIVO`."
+explica = "No segundo teste, o ambiente é de outra empresa, e o final do nome muda. Quem lê o nome no dicionário não precisa alterar a consulta. Quem o escreveu à mão leria a empresa errada, sem nenhum aviso."
+[exercicios.en]
+titulo = "Where are the customers kept?"
+pedido = "You are connecting a reporting tool to the database. The query returns the **alias** of the customer table. Make it return the **physical name**."
+dica = "Change the column you ask for: the name that exists in the database is in `X2_ARQUIVO`."
+explica = "In the second test the environment belongs to another company, and the ending of the name changes. If you read the name in the dictionary, the query stays the same. If you had typed it by hand, you would read the wrong company, with no warning."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+'''
+inicio = '''
+SELECT X3_CAMPO
+FROM SX3
+WHERE X3_ARQUIVO = 'SF2'
+ORDER BY X3_ORDEM;
+'''
+solucao = '''
+SELECT X3_CAMPO
+FROM SX3
+WHERE X3_ARQUIVO = 'SF2' AND X3_CONTEXT <> 'V'
+ORDER BY X3_ORDEM;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('F2_DOC',), ('F2_EMISSAO',), ('F2_VALBRUT',)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX3 VALUES ('SF2', '05', 'F2_SERIE', 'C', ' ', 'S'), ('SF2', '06', 'F2_ZZSALDO', 'N', 'V', 'U');
+'''
+espera = { linhas = "[('F2_DOC',), ('F2_EMISSAO',), ('F2_VALBRUT',), ('F2_SERIE',)]" }
+[exercicios.pt]
+titulo = "Só o que está gravado"
+pedido = "Liste os campos da `SF2` que existem **de verdade** no banco, na ordem da tela. Contexto `V` é virtual. Contexto `R` ou em branco é real."
+dica = "Tire os virtuais em vez de escolher os `R`."
+explica = "Filtrar por `= 'R'` perderia a data de emissão, que tem o contexto em branco. Quando a regra diz que há um valor para \"não\" e dois para \"sim\", escreva o filtro pelo \"não\"."
+[exercicios.en]
+titulo = "Only what is stored"
+pedido = "List the `SF2` fields that **really** exist in the database, in screen order. Context `V` is virtual. Context `R` or blank is real."
+dica = "Take the virtual ones out instead of choosing the `R` ones."
+explica = "Filtering by `= 'R'` would lose the issue date, whose context is blank. When a rule has one value for \"no\" and two for \"yes\", write the filter around the \"no\"."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+'''
+inicio = '''
+SELECT X3_ARQUIVO, count(*) AS campos
+FROM SX3
+GROUP BY X3_ARQUIVO
+ORDER BY X3_ARQUIVO;
+'''
+solucao = '''
+SELECT X3_ARQUIVO, count(*) AS campos
+FROM SX3
+WHERE X3_PROPRI = 'U'
+GROUP BY X3_ARQUIVO
+ORDER BY X3_ARQUIVO;
+'''
+nomes = { "campos" = "fields" }
+[[exercicios.casos]]
+espera = { linhas = "[('SA1', 1), ('SF2', 1), ('ZZ1', 1)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX3 VALUES ('SA1', '04', 'A1_ZZNOTA', 'N', 'R', 'U'), ('SB1', '01', 'B1_COD', 'C', 'R', 'S');
+'''
+espera = { linhas = "[('SA1', 2), ('SF2', 1), ('ZZ1', 1)]" }
+[exercicios.pt]
+titulo = "O que a empresa criou"
+pedido = "Antes de uma atualização, Ivo quer saber quantos campos **criados pela empresa** há em cada tabela. Eles têm `X3_PROPRI` igual a `U`. Tabela sem nenhum pode ficar de fora."
+dica = "Filtre antes de agrupar."
+explica = "Esse número é uma lista de conferência: cada campo próprio tem tela, relatório ou integração que alguém precisa testar depois da atualização. O dicionário diz quantos são, mas não quem usa."
+[exercicios.en]
+titulo = "What the company created"
+pedido = "Before an upgrade, Ivo wants to know how many fields **created by the company** each table has. They have `X3_PROPRI` equal to `U`. A table with none can be left out."
+dica = "Filter before you group."
+explica = "This number is a checklist: each field of your own has a screen, a report or an integration that somebody must test after the upgrade. The dictionary says how many there are, but not who uses them."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+'''
+inicio = '''
+SELECT X2_CHAVE, X2_NOME
+FROM SX2
+WHERE X2_NOME LIKE '%nota%'
+ORDER BY X2_CHAVE;
+'''
+solucao = '''
+SELECT X2_CHAVE, X2_NOME
+FROM SX2
+WHERE lower(X2_NOME) LIKE '%nota%'
+ORDER BY X2_CHAVE;
+'''
+nomes = { "nota" = "invoice", "Notas de saída" = "Invoices issued", "NOTAS DE ENTRADA" = "INVOICES RECEIVED", "Texto da nota" = "Text of the invoice" }
+[[exercicios.casos]]
+espera = { linhas = "[('SF2', 'Notas de saída')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX2 VALUES ('SF1', 'SF1990', 'NOTAS DE ENTRADA'), ('ZZ2', 'ZZ2990', 'Texto da nota');
+'''
+espera = { linhas = "[('SF1', 'NOTAS DE ENTRADA'), ('SF2', 'Notas de saída'), ('ZZ2', 'Texto da nota')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SX2 WHERE X2_CHAVE = 'SF2';
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "Procurar pela palavra"
+pedido = "Raquel sabe a palavra \"nota\", e não o código. A busca volta vazia porque a descrição começa com maiúscula. Faça a busca aceitar maiúsculas e minúsculas."
+dica = "Compare tudo em minúsculas com `lower`."
+explica = "Descrições foram escritas por pessoas, em anos diferentes. Procure por um pedaço curto da palavra, sem acento nem plural, e leia a lista. Resultado vazio em uma busca por texto quer dizer \"não achei assim\", e não \"não existe\"."
+[exercicios.en]
+titulo = "Search by the word"
+pedido = "Raquel knows the word \"invoice\", not the code. The search comes back empty because the description starts with a capital letter. Make the search accept upper and lower case."
+dica = "Compare everything in lower case with `lower`."
+explica = "Descriptions were written by people, in different years. Search for a short piece of the word and read the list. An empty result from a text search means \"I didn't find it written like this\", not \"it doesn't exist\"."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+'''
+inicio = '''
+SELECT INDICE, ORDEM, CHAVE AS segundo
+FROM SIX
+ORDER BY INDICE, ORDEM;
+'''
+solucao = '''
+SELECT INDICE, ORDEM, string_split(CHAVE, '+')[2] AS segundo
+FROM SIX
+ORDER BY INDICE, ORDEM;
+'''
+nomes = { "segundo" = "second_field" }
+[[exercicios.casos]]
+espera = { linhas = "[('SA1', '1', 'A1_COD'), ('SA1', '2', 'A1_NOME'), ('SF2', '1', 'F2_DOC'), ('SF2', '2', 'F2_CLIENTE')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SIX VALUES ('ZZ1', '1', 'ZZ1_FILIAL');
+'''
+espera = { linhas = "[('SA1', '1', 'A1_COD'), ('SA1', '2', 'A1_NOME'), ('SF2', '1', 'F2_DOC'), ('SF2', '2', 'F2_CLIENTE'), ('ZZ1', '1', None)]" }
+[exercicios.pt]
+titulo = "Depois da filial, o quê?"
+pedido = "Quase todo índice começa pela filial. O campo que diz para que ele serve é o **segundo**. Mostre `INDICE`, `ORDEM` e só o segundo campo da chave."
+dica = "`string_split` devolve uma lista, e em DuckDB a primeira posição é 1."
+explica = "A chave é um texto com `+` no meio, e não uma soma. No último teste, o índice só tem a filial: a posição 2 não existe e o resultado é `NULL`, em vez de erro. Em Python, a mesma leitura pararia o programa."
+[exercicios.en]
+titulo = "After the branch, what?"
+pedido = "Almost every index starts with the branch. The field that tells you what it is for is the **second** one. Show `INDICE`, `ORDEM` and only the second field of the key."
+dica = "`string_split` returns a list, and in DuckDB the first position is 1."
+explica = "The key is a text with `+` in the middle, not a sum. In the last test the index has only the branch: position 2 doesn't exist and the result is `NULL` instead of an error. In Python, the same reading would stop the program."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+'''
+inicio = '''
+SELECT X3_CAMPO, X3_TIPO AS tipo
+FROM SX3
+WHERE X3_ARQUIVO = 'SF2'
+ORDER BY X3_ORDEM;
+'''
+solucao = '''
+SELECT X3_CAMPO,
+       CASE X3_TIPO WHEN 'C' THEN 'texto'
+                    WHEN 'N' THEN 'número'
+                    WHEN 'D' THEN 'data'
+                    ELSE 'conferir' END AS tipo
+FROM SX3
+WHERE X3_ARQUIVO = 'SF2'
+ORDER BY X3_ORDEM;
+'''
+nomes = { "tipo" = "type", "texto" = "text", "número" = "number", "data" = "date", "conferir" = "check" }
+[[exercicios.casos]]
+espera = { linhas = "[('F2_DOC', 'texto'), ('F2_ZZNOME', 'texto'), ('F2_EMISSAO', 'data'), ('F2_VALBRUT', 'número')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX3 VALUES ('SF2', '05', 'F2_ZZOBS', 'M', 'R', 'U');
+'''
+espera = { linhas = "[('F2_DOC', 'texto'), ('F2_ZZNOME', 'texto'), ('F2_EMISSAO', 'data'), ('F2_VALBRUT', 'número'), ('F2_ZZOBS', 'conferir')]" }
+[exercicios.pt]
+titulo = "Traduzir os tipos"
+pedido = "Joana vai documentar a tabela para quem não conhece o Protheus. Troque `C` por `texto`, `N` por `número` e `D` por `data`. Qualquer outro tipo vira `conferir`."
+dica = "Use `CASE`, com um `ELSE` no fim."
+explica = "O `ELSE` faz o tipo desconhecido aparecer. Sem ele, o valor viraria `NULL`, e a documentação sairia com um buraco silencioso. O `M`, do segundo teste, é um texto longo, que muitas ferramentas leem de outro jeito: merece mesmo uma conferência."
+[exercicios.en]
+titulo = "Translate the types"
+pedido = "Joana is documenting the table for people who don't know Protheus. Replace `C` with `text`, `N` with `number` and `D` with `date`. Any other type becomes `check`."
+dica = "Use `CASE`, with an `ELSE` at the end."
+explica = "The `ELSE` makes the unknown type visible. Without it, the value would become `NULL`, and the documentation would have a silent gap. The `M` in the second test is a long text, which many tools read differently: it does deserve a check."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+'''
+inicio = '''
+SELECT t.X2_CHAVE
+FROM SX2 AS t
+JOIN SIX AS i ON i.INDICE = t.X2_CHAVE
+ORDER BY t.X2_CHAVE;
+'''
+solucao = '''
+SELECT t.X2_CHAVE
+FROM SX2 AS t
+LEFT JOIN SIX AS i ON i.INDICE = t.X2_CHAVE
+WHERE i.INDICE IS NULL
+ORDER BY t.X2_CHAVE;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('SB1',), ('ZZ1',)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SIX VALUES ('ZZ1', '1', 'ZZ1_FILIAL+ZZ1_ROTA');
+'''
+espera = { linhas = "[('SB1',)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SIX;
+'''
+espera = { linhas = "[('SA1',), ('SB1',), ('SF2',), ('ZZ1',)]" }
+[exercicios.pt]
+titulo = "Tabelas sem índice"
+pedido = "Mostre o apelido das tabelas que não têm **nenhum** índice cadastrado, em ordem."
+dica = "Guarde todas as tabelas com `LEFT JOIN` e fique com as que não acharam par."
+explica = "Tabela sem índice cadastrado costuma ser uma criada às pressas. Uma busca nela lê todas as linhas, o que ninguém nota com cem registros e todos notam com um milhão. O dicionário mostra o problema antes da lentidão."
+[exercicios.en]
+titulo = "Tables with no index"
+pedido = "Show the alias of the tables that have **no** index registered, in order."
+dica = "Keep all the tables with `LEFT JOIN` and stay with those that found no match."
+explica = "A table with no registered index is often one created in a hurry. A search on it reads every row, which nobody notices with a hundred records and everybody notices with a million. The dictionary shows the problem before the slowness does."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+'''
+inicio = '''
+SELECT t.X2_NOME, c.X3_CAMPO
+FROM SX2 AS t
+JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_ARQUIVO
+WHERE t.X2_CHAVE = 'SA1'
+ORDER BY c.X3_ORDEM;
+'''
+solucao = '''
+SELECT t.X2_NOME, c.X3_CAMPO
+FROM SX2 AS t
+JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+WHERE t.X2_CHAVE = 'SA1'
+ORDER BY c.X3_ORDEM;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('Clientes', 'A1_COD'), ('Clientes', 'A1_NOME'), ('Clientes', 'A1_ZZROTA')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SX3 WHERE X3_PROPRI = 'U';
+'''
+espera = { linhas = "[('Clientes', 'A1_COD'), ('Clientes', 'A1_NOME')]" }
+[exercicios.pt]
+titulo = "Nomes iguais, conteúdos diferentes"
+pedido = "A consulta não dá erro e volta vazia. As duas colunas se chamam `ARQUIVO`, mas guardam coisas diferentes. Conserte a junção."
+dica = "Veja o conteúdo: `X2_ARQUIVO` tem `SA1990`; `X3_ARQUIVO` tem `SA1`."
+explica = "Nome parecido de coluna não é prova de que as duas se ligam. Olhar uma linha de cada lado leva segundos e evita uma hora de procura. O texto do dicionário cita apelido em um lugar e nome físico em outro, e os dois são textos curtos."
+[exercicios.en]
+titulo = "Same names, different content"
+pedido = "The query gives no error and comes back empty. Both columns are called `ARQUIVO`, but they hold different things. Fix the join."
+dica = "Look at the content: `X2_ARQUIVO` has `SA1990`; `X3_ARQUIVO` has `SA1`."
+explica = "A similar column name isn't proof that the two belong together. Looking at one row from each side takes seconds and saves an hour of searching. The dictionary uses the alias in one place and the physical name in another, and both are short texts."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+'''
+inicio = '''
+SELECT t.X2_CHAVE, count(c.X3_CAMPO) AS campos, count(i.ORDEM) AS indices
+FROM SX2 AS t
+LEFT JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+LEFT JOIN SIX AS i ON i.INDICE = t.X2_CHAVE
+GROUP BY t.X2_CHAVE
+ORDER BY t.X2_CHAVE;
+'''
+solucao = '''
+SELECT t.X2_CHAVE,
+       count(DISTINCT c.X3_CAMPO) AS campos,
+       count(DISTINCT i.ORDEM) AS indices
+FROM SX2 AS t
+LEFT JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+LEFT JOIN SIX AS i ON i.INDICE = t.X2_CHAVE
+GROUP BY t.X2_CHAVE
+ORDER BY t.X2_CHAVE;
+'''
+nomes = { "campos" = "fields", "indices" = "indexes" }
+[[exercicios.casos]]
+espera = { linhas = "[('SA1', 3, 2), ('SB1', 0, 0), ('SF2', 4, 2), ('ZZ1', 1, 0)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SIX VALUES ('SF2', '3', 'F2_FILIAL+F2_EMISSAO');
+'''
+espera = { linhas = "[('SA1', 3, 2), ('SB1', 0, 0), ('SF2', 4, 3), ('ZZ1', 1, 0)]" }
+[exercicios.pt]
+titulo = "Seis campos onde há três"
+pedido = "O resumo diz que `SA1` tem 6 campos e 6 índices. Ela tem 3 campos e 2 índices. Conserte as contagens sem tirar nenhuma tabela da lista."
+dica = "Campos e índices não têm relação entre si: a junção forma todos os pares."
+explica = "Dentro de uma tabela, o nome do campo e a ordem do índice não se repetem. É essa garantia que torna o `DISTINCT` seguro aqui. É o mesmo erro da junção que duplica dinheiro, agora no dicionário."
+[exercicios.en]
+titulo = "Six fields where there are three"
+pedido = "The summary says `SA1` has 6 fields and 6 indexes. It has 3 fields and 2 indexes. Fix the counts without removing any table from the list."
+dica = "Fields and indexes have no relation to each other: the join forms every pair."
+explica = "Within one table, the field name and the index order don't repeat. That guarantee is what makes `DISTINCT` safe here. It is the same mistake as the join that duplicates money, now in the dictionary."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES ('SF2', 'A', 'F2_FILIAL+F2_ZZROTA'), ('SF2', '1', 'F2_FILIAL+F2_DOC'),
+  ('SF2', '9', 'F2_FILIAL+F2_ZZLOTE'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE');
+'''
+inicio = '''
+SELECT CAST(ORDEM AS INTEGER) AS ordem, CHAVE
+FROM SIX
+WHERE INDICE = 'SF2'
+ORDER BY ordem;
+'''
+solucao = '''
+SELECT ORDEM AS ordem, CHAVE
+FROM SIX
+WHERE INDICE = 'SF2'
+ORDER BY ordem;
+'''
+nomes = { "ordem" = "position" }
+[[exercicios.casos]]
+espera = { linhas = "[('1', 'F2_FILIAL+F2_DOC'), ('2', 'F2_FILIAL+F2_CLIENTE'), ('9', 'F2_FILIAL+F2_ZZLOTE'), ('A', 'F2_FILIAL+F2_ZZROTA')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SIX VALUES ('SF2', 'B', 'F2_FILIAL+F2_ZZPESO');
+'''
+espera = { linhas = "[('1', 'F2_FILIAL+F2_DOC'), ('2', 'F2_FILIAL+F2_CLIENTE'), ('9', 'F2_FILIAL+F2_ZZLOTE'), ('A', 'F2_FILIAL+F2_ZZROTA'), ('B', 'F2_FILIAL+F2_ZZPESO')]" }
+[exercicios.pt]
+titulo = "Depois do 9 vem o A"
+pedido = "A ordem do índice vai de `1` a `9` e continua em `A`, `B`... A consulta para com erro de conversão. Conserte-a e mantenha a ordem certa."
+dica = "A coluna é texto. Os algarismos vêm antes das letras na ordenação do DuckDB."
+explica = "Um código que parece número só é número até alguém precisar do décimo valor. Leia o tipo no dicionário antes de converter. A ordem entre algarismos e letras depende da configuração do banco: em outro produto, confira."
+[exercicios.en]
+titulo = "After 9 comes A"
+pedido = "The index order goes from `1` to `9` and carries on with `A`, `B`... The query stops with a conversion error. Fix it and keep the right order."
+dica = "The column is text. Digits come before letters when DuckDB sorts."
+explica = "A code that looks like a number is only a number until somebody needs the tenth value. Read the type in the dictionary before you convert. The order between digits and letters depends on the database settings: check it in another product."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+
+CREATE TABLE usos (relatorio VARCHAR, campo VARCHAR);
+INSERT INTO usos VALUES ('vendas', 'F2_DOC'), ('vendas', 'F2_ZZNOME'), ('rotas', 'A1_ZZROTA'), ('rotas', 'A1_BAIRRO');
+'''
+inicio = '''
+SELECT u.relatorio, u.campo
+FROM usos AS u
+JOIN SX3 AS c ON c.X3_CAMPO = u.campo
+ORDER BY u.relatorio, u.campo;
+'''
+solucao = '''
+SELECT u.relatorio, u.campo,
+       CASE WHEN c.X3_CAMPO IS NULL THEN 'não existe' ELSE 'virtual' END AS problema
+FROM usos AS u
+LEFT JOIN SX3 AS c ON c.X3_CAMPO = u.campo
+WHERE c.X3_CAMPO IS NULL OR c.X3_CONTEXT = 'V'
+ORDER BY u.relatorio, u.campo;
+'''
+nomes = { "usos" = "uses", "relatorio" = "report", "campo" = "field", "vendas" = "sales", "rotas" = "routes", "problema" = "problem", "não existe" = "missing" }
+[[exercicios.casos]]
+espera = { linhas = "[('rotas', 'A1_BAIRRO', 'não existe'), ('vendas', 'F2_ZZNOME', 'virtual')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SX3 WHERE X3_CAMPO = 'F2_DOC';
+'''
+espera = { linhas = "[('rotas', 'A1_BAIRRO', 'não existe'), ('vendas', 'F2_DOC', 'não existe'), ('vendas', 'F2_ZZNOME', 'virtual')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM usos WHERE campo IN ('F2_ZZNOME', 'A1_BAIRRO');
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "Relatórios que vão quebrar"
+pedido = "`usos` diz que campo cada relatório lê. Mostre só os casos com problema: `não existe`, quando o campo não está no dicionário, ou `virtual`, quando ele não fica gravado."
+dica = "`LEFT JOIN` a partir de `usos`. O campo sem par é o que não existe."
+explica = "Esta consulta é um teste que roda antes da publicação. Zero linha quer dizer que pode seguir. No segundo teste, uma atualização tirou um campo que a equipe usava, e o aviso chegou antes da reclamação."
+[exercicios.en]
+titulo = "Reports that will break"
+pedido = "`uses` says which field each report reads. Show only the cases with a problem: `missing`, when the field isn't in the dictionary, or `virtual`, when it isn't stored."
+dica = "`LEFT JOIN` starting from `uses`. The field with no match is the one that doesn't exist."
+explica = "This query is a test that runs before release. Zero rows means you can go ahead. In the second test, an upgrade removed a field that the team was using, and the warning arrived before the complaint."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE ontem (campo VARCHAR, tipo VARCHAR);
+INSERT INTO ontem VALUES ('F2_DOC', 'C'), ('F2_VALBRUT', 'N'), ('F2_ZZLOTE', 'N'), ('F2_ZZOBS', 'C');
+CREATE TABLE hoje (campo VARCHAR, tipo VARCHAR);
+INSERT INTO hoje VALUES ('F2_DOC', 'C'), ('F2_VALBRUT', 'N'), ('F2_ZZLOTE', 'C'), ('F2_ZZROTA', 'C');
+'''
+inicio = '''
+SELECT h.campo, 'novo' AS mudanca
+FROM hoje AS h
+LEFT JOIN ontem AS o ON o.campo = h.campo
+WHERE o.campo IS NULL
+ORDER BY h.campo;
+'''
+solucao = '''
+SELECT coalesce(h.campo, o.campo) AS campo,
+       CASE WHEN o.campo IS NULL THEN 'novo'
+            WHEN h.campo IS NULL THEN 'sumiu'
+            ELSE 'mudou de tipo' END AS mudanca
+FROM ontem AS o
+FULL JOIN hoje AS h ON h.campo = o.campo
+WHERE o.campo IS NULL OR h.campo IS NULL OR h.tipo <> o.tipo
+ORDER BY 1;
+'''
+nomes = { "ontem" = "yesterday", "hoje" = "today", "h" = "t", "o" = "y", "campo" = "field", "tipo" = "type", "mudanca" = "change", "novo" = "new", "sumiu" = "gone", "mudou de tipo" = "changed type" }
+[[exercicios.casos]]
+espera = { linhas = "[('F2_ZZLOTE', 'mudou de tipo'), ('F2_ZZOBS', 'sumiu'), ('F2_ZZROTA', 'novo')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM hoje; INSERT INTO hoje SELECT * FROM ontem;
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM hoje WHERE campo = 'F2_DOC';
+'''
+espera = { linhas = "[('F2_DOC', 'sumiu'), ('F2_ZZLOTE', 'mudou de tipo'), ('F2_ZZOBS', 'sumiu'), ('F2_ZZROTA', 'novo')]" }
+[exercicios.pt]
+titulo = "O dicionário de ontem e o de hoje"
+pedido = "A consulta só acha campo novo. Mostre também o que `sumiu` e o que `mudou de tipo`. Campo igual nos dois dias não aparece."
+dica = "`FULL JOIN` guarda os dois lados. `coalesce` pega o nome do lado que existir."
+explica = "As três mudanças pedem reações diferentes. Campo novo pode esperar. Campo que sumiu quebra na hora. Tipo trocado é o pior: a consulta continua rodando, e o número vira texto na soma ou na comparação."
+[exercicios.en]
+titulo = "Yesterday's dictionary and today's"
+pedido = "The query only finds a new field. Also show what is `gone` and what `changed type`. A field that is equal on both days doesn't appear."
+dica = "`FULL JOIN` keeps both sides. `coalesce` takes the name from whichever side exists."
+explica = "The three changes call for different reactions. A new field can wait. A field that has gone breaks at once. A changed type is the worst: the query keeps running, and the number becomes text in the sum or the comparison."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+'''
+inicio = '''
+SELECT INDICE, ORDEM
+FROM SIX
+WHERE CHAVE LIKE '%F2_LOJA%'
+ORDER BY INDICE, ORDEM;
+'''
+solucao = '''
+SELECT INDICE, ORDEM
+FROM SIX
+WHERE string_split(CHAVE, '+')[1:2] = ['F2_FILIAL', 'F2_CLIENTE']
+ORDER BY INDICE, ORDEM;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('SF2', '2')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SIX VALUES ('SF2', '3', 'F2_FILIAL+F2_LOJA+F2_CLIENTE'), ('SF2', '4', 'F2_FILIAL+F2_CLIENTE+F2_EMISSAO');
+'''
+espera = { linhas = "[('SF2', '2'), ('SF2', '4')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SIX WHERE ORDEM = '2';
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "O índice que serve à busca"
+pedido = "A tela filtra por `F2_FILIAL` e `F2_CLIENTE`. Ache os índices que **começam** por esses dois campos, nessa ordem."
+dica = "`lista[1:2]` devolve as duas primeiras posições. Compare com outra lista."
+explica = "Conter o campo não chega. No segundo teste, o índice 3 tem o cliente, mas depois da loja, e a tela não informa a loja. O banco até poderia usar a parte da filial, e ainda leria todas as notas dela."
+[exercicios.en]
+titulo = "The index that suits the search"
+pedido = "The screen filters by `F2_FILIAL` and `F2_CLIENTE`. Find the indexes that **start** with these two fields, in this order."
+dica = "`list[1:2]` returns the first two positions. Compare it with another list."
+explica = "Containing the field isn't enough. In the second test, index 3 has the customer, but after the shop, and the screen doesn't give the shop. The database could still use the branch part, and would then read all of its invoices."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'SA1990', 'Clientes'), ('SB1', 'SB1990', 'Produtos'),
+  ('SF2', 'SF2990', 'Notas de saída'), ('ZZ1', 'ZZ1990', 'Rotas');
+
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_COD', 'C', 'R', 'S'), ('SA1', '02', 'A1_NOME', 'C', 'R', 'S'),
+  ('SA1', '03', 'A1_ZZROTA', 'C', 'R', 'U'),
+  ('SF2', '01', 'F2_DOC', 'C', 'R', 'S'), ('SF2', '02', 'F2_ZZNOME', 'C', 'V', 'U'),
+  ('SF2', '03', 'F2_EMISSAO', 'D', ' ', 'S'), ('SF2', '04', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_ROTA', 'C', 'R', 'U');
+'''
+inicio = '''
+SELECT X2_CHAVE, X2_ARQUIVO
+FROM SX2
+ORDER BY X2_CHAVE;
+'''
+solucao = '''
+SELECT t.X2_CHAVE, t.X2_ARQUIVO,
+       count(c.X3_CAMPO) FILTER (WHERE c.X3_CONTEXT <> 'V') AS gravados,
+       count(c.X3_CAMPO) FILTER (WHERE c.X3_CONTEXT = 'V') AS virtuais,
+       count(c.X3_CAMPO) FILTER (WHERE c.X3_PROPRI = 'U') AS proprios
+FROM SX2 AS t
+LEFT JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+GROUP BY t.X2_CHAVE, t.X2_ARQUIVO
+ORDER BY t.X2_CHAVE;
+'''
+nomes = { "gravados" = "stored", "virtuais" = "virtual_fields", "proprios" = "own_fields" }
+[[exercicios.casos]]
+espera = { linhas = "[('SA1', 'SA1990', 3, 0, 1), ('SB1', 'SB1990', 0, 0, 0), ('SF2', 'SF2990', 3, 1, 1), ('ZZ1', 'ZZ1990', 1, 0, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX3 VALUES ('SB1', '01', 'B1_COD', 'C', ' ', 'S');
+'''
+espera = { linhas = "[('SA1', 'SA1990', 3, 0, 1), ('SB1', 'SB1990', 1, 0, 0), ('SF2', 'SF2990', 3, 1, 1), ('ZZ1', 'ZZ1990', 1, 0, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SX3;
+'''
+espera = { linhas = "[('SA1', 'SA1990', 0, 0, 0), ('SB1', 'SB1990', 0, 0, 0), ('SF2', 'SF2990', 0, 0, 0), ('ZZ1', 'ZZ1990', 0, 0, 0)]" }
+[exercicios.pt]
+titulo = "A ficha de cada tabela"
+pedido = "Monte uma ficha com cinco colunas: apelido, nome físico, `gravados`, `virtuais` e `proprios` (criados pela empresa). **Toda** tabela aparece, com zero onde não há campo."
+dica = "`count(coluna) FILTER (WHERE ...)` faz várias contagens em uma leitura só."
+explica = "Uma tabela com zero campos no dicionário é um sinal: a cópia veio incompleta, ou alguém registrou a tabela pela metade. A junção interna teria escondido justamente essa linha."
+[exercicios.en]
+titulo = "A card for each table"
+pedido = "Build a card with five columns: alias, physical name, `stored`, `virtual_fields` and `own_fields` (created by the company). **Every** table appears, with zero where there is no field."
+dica = "`count(column) FILTER (WHERE ...)` makes several counts in a single reading."
+explica = "A table with zero fields in the dictionary is a signal: the copy came incomplete, or somebody registered only half of the table. The inner join would have hidden exactly that row."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_CAMPO VARCHAR, X3_CONTEXT VARCHAR);
+INSERT INTO SX3 VALUES ('SA1', 'A1_COD', 'R'), ('SA1', 'A1_NOME', 'R'), ('SA1', 'A1_ZZIDADE', 'V'), ('SA1', 'A1_ZZROTA', 'R');
+CREATE TABLE SA1990 (A1_COD VARCHAR, A1_NOME VARCHAR, A1_ZZOLD VARCHAR);
+'''
+inicio = '''
+SELECT column_name
+FROM information_schema.columns
+WHERE table_name = 'SA1990'
+ORDER BY column_name;
+'''
+solucao = '''
+SELECT coalesce(d.X3_CAMPO, b.column_name) AS campo,
+       CASE WHEN b.column_name IS NULL THEN 'falta no banco'
+            ELSE 'falta no dicionário' END AS situacao
+FROM (SELECT X3_CAMPO FROM SX3 WHERE X3_ARQUIVO = 'SA1' AND X3_CONTEXT <> 'V') AS d
+FULL JOIN (SELECT column_name FROM information_schema.columns WHERE table_name = 'SA1990') AS b
+       ON b.column_name = d.X3_CAMPO
+WHERE d.X3_CAMPO IS NULL OR b.column_name IS NULL
+ORDER BY campo;
+'''
+nomes = { "campo" = "field", "situacao" = "status", "falta no banco" = "missing in the database", "falta no dicionário" = "missing in the dictionary" }
+[[exercicios.casos]]
+espera = { linhas = "[('A1_ZZOLD', 'falta no dicionário'), ('A1_ZZROTA', 'falta no banco')]" }
+[[exercicios.casos]]
+preparo = '''
+ALTER TABLE SA1990 ADD COLUMN A1_ZZROTA VARCHAR; ALTER TABLE SA1990 DROP COLUMN A1_ZZOLD;
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SX3 VALUES ('SF2', 'F2_DOC', 'R');
+'''
+espera = { linhas = "[('A1_ZZOLD', 'falta no dicionário'), ('A1_ZZROTA', 'falta no banco')]" }
+[exercicios.pt]
+titulo = "O dicionário e o banco concordam?"
+pedido = "O DuckDB também tem um dicionário: `information_schema.columns`. Compare-o com os campos **reais** da `SA1` e mostre `campo` e `situacao`: `falta no banco` ou `falta no dicionário`."
+dica = "Filtre cada lado **antes** do `FULL JOIN`, em subconsultas."
+explica = "Com o filtro depois da junção, os campos da `SF2` entrariam como faltantes. Em uma base real, espere ver também colunas de controle do próprio Protheus, como a marca de exclusão: trate-as como exceções conhecidas. O resto merece uma conversa com quem administra o sistema."
+[exercicios.en]
+titulo = "Do the dictionary and the database agree?"
+pedido = "DuckDB has a dictionary too: `information_schema.columns`. Compare it with the **real** fields of `SA1` and show `field` and `status`: `missing in the database` or `missing in the dictionary`."
+dica = "Filter each side **before** the `FULL JOIN`, in subqueries."
+explica = "With the filter after the join, the `SF2` fields would come in as missing. In a real database, expect to see Protheus's own control columns too, such as the deletion mark: treat them as known exceptions. Anything else deserves a conversation with whoever runs the system."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "175. Combine Two Tables"
+url = "https://leetcode.com/problems/combine-two-tables/"
+nivel = 1
+pt = "Guardar a linha mesmo quando o outro lado não tem par, como no exercício 7."
+en = "Keep the row even when the other side has no match, as in exercise 7."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "183. Customers Who Never Order"
+url = "https://leetcode.com/problems/customers-who-never-order/"
+nivel = 1
+pt = "Quem não tem nenhum registro do outro lado: a tabela sem índice, com pessoas."
+en = "Who has no record on the other side: the table with no index, with people."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 2
+pt = "Falta em um lado ou no outro, como nos exercícios 12 e 15."
+en = "Missing on one side or the other, as in exercises 12 and 15."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1527. Patients With a Condition"
+url = "https://leetcode.com/problems/patients-with-a-condition/"
+nivel = 2
+pt = "Achar um código dentro de um texto com vários códigos, sem confundir com um parecido."
+en = "Find a code inside a text with several codes, without confusing it with a similar one."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1795. Rearrange Products Table"
+url = "https://leetcode.com/problems/rearrange-products-table/"
+nivel = 2
+pt = "Transformar colunas em linhas: é a forma em que o dicionário descreve uma tabela."
+en = "Turn columns into rows: that is the form in which the dictionary describes a table."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1378. Replace Employee ID With The Unique Identifier"
+url = "https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/"
+nivel = 1
+pt = "Trocar um código por outro pela tabela que liga os dois."
+en = "Swap one code for another through the table that links them."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Extracting and Ranking Unique Tags"
+url = "https://www.codewars.com/kata/64ce83357d57e3005885204c"
+nivel = 2
+pt = "Abrir uma lista guardada em um texto, como a chave do índice."
+en = "Open a list stored in a text, like the index key."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "First Normal Form"
+url = "https://www.codewars.com/kata/62b0da0e58e471000f28ce99"
+nivel = 1
+pt = "Um valor por célula: o que falta à coluna `CHAVE`."
+en = "One value per cell: what the `CHAVE` column lacks."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Find Inventory Changes Between Two Dates"
+url = "https://www.codewars.com/kata/677af3cd6b3257de9c5de49e"
+nivel = 2
+pt = "Duas fotos e a diferença entre elas, como no exercício 12."
+en = "Two snapshots and the difference between them, as in exercise 12."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Binary Tree Nodes"
+url = "https://www.hackerrank.com/challenges/binary-search-tree-1/problem"
+nivel = 3
+pt = "Classificar cada linha com `CASE`, olhando para outras linhas."
+en = "Classify each row with `CASE`, looking at other rows."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Weather Observation Station 4"
+url = "https://www.hackerrank.com/challenges/weather-observation-station-4/problem"
+nivel = 1
+pt = "Contar tudo e contar os diferentes, como no exercício 9."
+en = "Count everything and count the different ones, as in exercise 9."

@@ -1,0 +1,287 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Na Salesforce, um programa divide a máquina com outras empresas. Por isso cada **transação**, tudo o que acontece em um salvamento, tem um teto de consultas, gravações, memória e tempo. Quem consulta uma vez por registro bate no teto quando chega um arquivo. Quem consulta uma vez por lote, não."
+imagine = """
+Um arquivo histórico guarda as caixas em um subsolo fechado. Você preenche um papel no balcão e alguém desce para buscar. Como o balcão é de todos, cada visita dá direito a um número limitado de descidas.
+
+Quem precisa de uma caixa nem percebe a regra. Quem precisa de cento e cinquenta e entrega um papel por caixa para no meio do trabalho. A pessoa ao lado escreve os cento e cinquenta números em um papel só. A descida é uma.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Viveiro Umbuzeiro, fictício, vende mudas e registra pedidos na Salesforce. Um **gatilho** em **Apex**, a linguagem da plataforma, roda sozinho a cada salvamento: ele procura a região do cliente para escolher o caminhão.
+
+Este programa em Python **imita** a contagem de consultas. O teto de 100 é o de uma transação síncrona, aquela em que alguém espera a resposta. O número está no guia da versão 68.0, lido em 27/12/2026.
+"""
+codigo = '''
+LIMITE = 100
+regioes = {"C1": "Norte", "C2": "Sul"}
+
+def gatilho(clientes):
+    consultas = 0
+    gravados = []
+    for cliente in clientes:
+        consultas += 1
+        if consultas > LIMITE:
+            return consultas, []
+        gravados.append((cliente, regioes[cliente]))
+    return consultas, gravados
+
+for quantidade in (1, 100, 101):
+    consultas, gravados = gatilho(["C1"] * quantidade)
+    print(quantidade, "pedidos:", consultas, "consultas,", len(gravados), "gravados")
+'''
+pergunta = "Chegam 101 pedidos juntos. Quantos ficam gravados: 101, 100 ou nenhum?"
+resposta = "Nenhum. A consulta 101 passa do teto, e a transação inteira é desfeita, inclusive os 100 que já tinham dado certo. Com 1 e com 100 pedidos, o mesmo programa parecia perfeito."
+
+[rodar]
+intro = "Compare a segunda linha com a terceira. Um pedido a mais não custa um pedido: custa todos."
+
+[[linhas]]
+n = 1
+faz = "Guarda o teto de consultas por transação."
+porque = "O teto protege as outras empresas que usam a mesma infraestrutura. Ele muda entre versões: leia no guia, com a data."
+[[linhas]]
+n = 2
+faz = "Imita a tabela de clientes, com a região de cada um."
+porque = "Na Salesforce, a leitura é feita em **SOQL**, uma linguagem de consulta parecida com SQL."
+[[linhas]]
+n = 4
+faz = "Define o gatilho, que recebe uma lista."
+porque = "É assim de verdade: o gatilho recebe um grupo de até 200 registros. Um pedido salvo na tela é um grupo de um."
+[[linhas]]
+n = 5
+faz = "Começa a contagem da transação em zero."
+porque = "Na plataforma, quem conta é ela, somando o gasto de todos os programas do mesmo salvamento."
+[[linhas]]
+n = 6
+faz = "Prepara a lista do que será gravado."
+porque = "Nada está garantido até o fim da transação."
+[[linhas]]
+n = 7
+faz = "Passa por cada pedido do grupo."
+porque = "A linha é inocente. O que importa é o que se põe dentro dela."
+[[linhas]]
+n = 8
+faz = "Conta uma consulta para cada pedido."
+porque = "Aqui está o defeito. O gasto cresce junto com o arquivo, e o teto não cresce."
+[[linhas]]
+n = 9
+faz = "Verifica se passou do teto."
+porque = "São permitidas 100. A que derruba é a de número 101."
+[[linhas]]
+n = 10
+faz = "Devolve uma lista vazia."
+porque = "Imita a transação desfeita. Em Apex, o que acontece é uma exceção que o programa não consegue segurar."
+[[linhas]]
+n = 11
+faz = "Junta o cliente e a região."
+porque = "É o trabalho útil. Ele estava certo desde o começo."
+[[linhas]]
+n = 12
+faz = "Devolve o gasto e os pedidos gravados."
+porque = "Mostrar o gasto ao lado do resultado é o que torna o problema visível antes do arquivo grande."
+[[linhas]]
+n = 14
+faz = "Testa com 1, com 100 e com 101."
+porque = "Um teste com um registro só nunca acharia o defeito. Teste sempre com o grupo cheio."
+[[linhas]]
+n = 15
+faz = "Monta um grupo com esse tamanho e chama o gatilho."
+porque = "O cliente é sempre o mesmo, e mesmo assim cada pedido paga uma consulta."
+[[linhas]]
+n = 16
+faz = "Mostra pedidos, consultas e gravados."
+porque = "Os três números juntos contam a história: 100, 100 e 100; depois 101, 101 e 0."
+
+[quebre]
+intro = "O arquivo tem 150 pedidos. Quem escreveu pensou em um erro só, o do cliente sem cadastro, e protegeu a consulta com `try` e `except`. A classe `LimiteEstourado` imita a exceção que a plataforma lança."
+codigo = '''
+class LimiteEstourado(RuntimeError):
+    pass
+
+class Transacao:
+    def __init__(self):
+        self.consultas = 0
+
+    def consultar(self, tabela, codigos):
+        self.consultas += 1
+        if self.consultas > 100:
+            raise LimiteEstourado(f"consulta {self.consultas} de 100")
+        return {codigo: tabela[codigo] for codigo in codigos}
+
+def carregar(regioes, transacao):
+    for cliente in regioes:
+        try:
+            transacao.consultar(regioes, [cliente])
+        except KeyError:
+            print("sem cadastro:", cliente)
+
+carregar(dict.fromkeys(range(1, 151), "Norte"), Transacao())
+'''
+ler = """
+A última linha diz `LimiteEstourado: consulta 101 de 100`, e nenhum "sem cadastro" apareceu. A proteção era para outro erro.
+
+Trocar por um `except` mais largo seguraria esta imitação, e **não** seguraria o sistema de verdade: em Apex, a exceção de limite não pode ser tratada. Faz sentido, porque um programa que pudesse ignorar o teto não teria teto.
+"""
+conserto = '''
+class LimiteEstourado(RuntimeError):
+    pass
+
+class Transacao:
+    def __init__(self):
+        self.consultas = 0
+
+    def consultar(self, tabela, codigos):
+        self.consultas += 1
+        if self.consultas > 100:
+            raise LimiteEstourado(f"consulta {self.consultas} de 100")
+        return {codigo: tabela[codigo] for codigo in codigos}
+
+def carregar(regioes, transacao):
+    clientes = set(regioes)
+    achadas = transacao.consultar(regioes, clientes)
+    return [(cliente, achadas[cliente]) for cliente in sorted(clientes)]
+
+transacao = Transacao()
+gravados = carregar(dict.fromkeys(range(1, 151), "Norte"), transacao)
+print(transacao.consultas, "consulta,", len(gravados), "gravados")
+print("o último:", gravados[-1])
+'''
+porque = "São três passos: juntar os códigos em um conjunto, consultar uma vez, procurar a resposta na memória. O conjunto também tira os repetidos. O gasto passa a ser 1 para 150 pedidos e continua 1 para 200. Os outros tetos continuam valendo: esta consulta ainda soma linhas lidas, memória e tempo de processador. A imitação só conta consultas."
+
+[agora]
+pedido = """
+Um programa salva 450 pedidos em um comando só. A plataforma chama o gatilho em grupos de até 200, e **os três grupos dividem o mesmo contador**, porque a transação é uma. Para cada pedido, o gatilho precisa criar uma ficha de separação.
+
+Escreva `gatilho(grupo)` com 1 consulta e 1 gravação por grupo. Conte consultas, gravações e linhas gravadas, a começar pelo comando que salvou os 450. Os tetos são 100 consultas, 150 gravações e 10.000 linhas.
+"""
+dica = "Gravar uma lista inteira conta como 1 gravação e como tantas linhas quantos forem os registros. O comando inicial já gastou 1 gravação e 450 linhas."
+solucao = '''
+gasto = {"consultas": 0, "gravacoes": 0, "linhas": 0}
+
+def gravar(registros):
+    gasto["gravacoes"] += 1
+    gasto["linhas"] += len(registros)
+
+def gatilho(grupo):
+    gasto["consultas"] += 1
+    fichas = [{"pedido": pedido, "situacao": "a separar"} for pedido in grupo]
+    gravar(fichas)
+
+pedidos = list(range(1, 451))
+gravar(pedidos)
+for inicio in range(0, len(pedidos), 200):
+    grupo = pedidos[inicio:inicio + 200]
+    gatilho(grupo)
+    print(len(grupo), "pedidos ->", gasto)
+print("com uma gravação por pedido:", 1 + len(pedidos), "de 150")
+'''
+explica = "O gasto subiu de 1 em 1 por grupo, e não por pedido: 3 consultas, 4 gravações e 900 linhas. Com uma gravação por pedido seriam 451, e nada ficaria gravado. Na carga pela **Bulk API**, a interface para arquivos grandes, o guia diz que os tetos recomeçam a cada grupo de 200. Isso alivia o contador, mas uma consulta por pedido ainda estouraria dentro do primeiro grupo."
+
+[arquitetura]
+decisao = """
+Na época do plantio, o Umbuzeiro recebe 30.000 pedidos em arquivo, em uma noite. O gatilho de hoje faz uma consulta por pedido, e a carga falha.
+
+A escolha foi **reescrever o gatilho para trabalhar por lote**, com um teste que salva 200 pedidos juntos. O preço: 5 dias de Apex, 4.000 reais, e adiar a tela nova do balcão por uma semana. A restrição: faltam 20 dias para o plantio. Os números são inventados.
+"""
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O trabalho por grupo ficar pesado demais.** Se a consulta única trouxer muitas linhas, o teto passa a ser o de 50.000 linhas lidas, o de memória ou o de processador. Aí cabe dividir o trabalho em etapas assíncronas.
+
+**Outra equipe instalar automações no mesmo objeto.** O contador é da transação, e não do programa. O que sobra hoje pode não sobrar amanhã.
+
+**A versão mudar os tetos.** A memória síncrona passou de 6 para 10 MB no lançamento Winter '27. Material antigo traz o número antigo.
+"""
+[[arquitetura.opcoes]]
+nome = "Reescrever o gatilho por lote"
+ganha = "1 consulta por grupo de 200. A tela do balcão e o arquivo usam o mesmo programa."
+custa = "4.000 reais e uma semana de atraso na tela nova."
+motivo = "Escolhida: tira a causa, e cabe nos 20 dias com folga para ensaio."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mandar grupos menores, de 50 pedidos"
+ganha = "Pronta hoje: 50 consultas cabem no teto de 100."
+custa = "600 chamadas no lugar de 150, e o teto volta quando alguém somar uma segunda consulta por pedido."
+motivo = "Recusada como solução. Serve de ponte, por uma noite, enquanto a reescrita não chega."
+[[arquitetura.opcoes]]
+nome = "Passar o mesmo programa para execução assíncrona"
+ganha = "O teto de consultas sobe de 100 para 200."
+custa = "Um grupo de 200 gasta as 200, sem nenhuma folga, e o pedido fica um tempo sem região."
+motivo = "Recusada: dobra o teto e mantém o defeito."
+
+[lembrar]
+resumo = "Junte os identificadores, consulte uma vez, grave uma vez, e teste com 200."
+[[lembrar.perguntas]]
+p = "Por que a Salesforce limita cada transação?"
+r = "Porque muitas organizações dividem os mesmos recursos. Sem teto, o programa de uma deixaria as outras esperando."
+[[lembrar.perguntas]]
+p = "Dá para tratar a exceção de limite e seguir em frente?"
+r = "Não. Ela não pode ser capturada, e a transação é desfeita. O que dá para fazer é medir antes, com os métodos da classe `Limits`, que mostram quanto já foi gasto."
+[[lembrar.perguntas]]
+p = "Uma consulta por lote resolve tudo?"
+r = "Resolve o teto de consultas. Continuam valendo os de linhas lidas, gravações, linhas gravadas, memória e processador. E a consulta única precisa de um filtro que o banco consiga usar bem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o gatilho funciona na tela e falha na carga. O que você procura primeiro?"
+r = "Consulta ou gravação dentro de um laço, em qualquer automação daquele objeto. Depois o código que olha só o primeiro registro do grupo: esse não falha, grava errado. Conserto com coleções e escrevo um teste com 200 registros."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen e outros (2014), Detecting performance anti-patterns for applications developed using object-relational mapping"
+url = "https://doi.org/10.1145/2568225.2568259"
+apoia = "O resumo conta que programas de acesso a banco escritos sem pensar no custo causam lentidão e transações que expiram em sistemas grandes, e que corrigir os padrões ruins melhorou o tempo de resposta em até 98% nos casos estudados. O estudo não trata da Salesforce. DOI 10.1145/2568225.2568259."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Apex Developer Guide, versão 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf"
+apoia = "Os tetos por transação, a exceção que não pode ser tratada, os grupos de 200, o recomeço dos tetos na Bulk API e o erro de consultar dentro do laço. Lido em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Winter '27 para arquitetos, blog oficial"
+url = "https://www.salesforce.com/blog/winter-27-release-architect-highlights/"
+apoia = "A mudança do teto de memória do Apex: de 6 para 10 MB no modo síncrono e de 12 para 25 MB no assíncrono. Lido em 27/12/2026."
+
+[[visuais]]
+id = "subsolo"
+secao = "imagine"
+titulo = "Um papel por caixa, ou um papel com a lista"
+como = "Ilustração. À esquerda, cada caixa pede uma descida. À direita, a lista inteira desce de uma vez."
+alt = "À esquerda, três papéis e três setas que descem até três caixas; à direita, um papel comprido com vários números e uma seta só até uma pilha de caixas"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="100" y="24" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">um por caixa</text><text x="300" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">uma lista</text><rect x="8" y="96" width="384" height="12" fill="#8a5a35"/><rect x="8" y="108" width="384" height="124" fill="#1b2430"/><path d="M200 36V232" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><rect x="30" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M36 74H52" stroke="#475569" stroke-width="2.5"/><path d="M36 83H52" stroke="#475569" stroke-width="2.5"/><rect x="27" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="37.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M44 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M44 112V184"/></circle><rect x="84" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M90 74H106" stroke="#475569" stroke-width="2.5"/><path d="M90 83H106" stroke="#475569" stroke-width="2.5"/><rect x="81" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="91.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M98 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M98 112V184"/></circle><rect x="138" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M144 74H160" stroke="#475569" stroke-width="2.5"/><path d="M144 83H160" stroke="#475569" stroke-width="2.5"/><rect x="135" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="145.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M152 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M152 112V184"/></circle><rect x="280" y="38" width="40" height="56" rx="3" fill="#e6edf3"/><path d="M286 48H314" stroke="#475569" stroke-width="2.5"/><path d="M286 57H314" stroke="#475569" stroke-width="2.5"/><path d="M286 66H314" stroke="#475569" stroke-width="2.5"/><path d="M286 75H314" stroke="#475569" stroke-width="2.5"/><path d="M286 84H314" stroke="#475569" stroke-width="2.5"/><path d="M300 112V156" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M294 148l6 8l6-8" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 112V156"/></circle><rect x="228" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="238.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="266" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="276.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="304" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="314.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="342" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="352.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="247" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="257.0" y="168" width="14" height="7" fill="#f0dcb4"/><rect x="285" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="295.0" y="168" width="14" height="7" fill="#f0dcb4"/><rect x="323" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="333.0" y="168" width="14" height="7" fill="#f0dcb4"/><text x="212" y="130" font-size="14" fill="#a9b7c6" text-anchor="start" font-weight="400">subsolo</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "Uma linha sobe com o arquivo; a outra não sai do lugar"
+como = "Gráfico de linhas. O eixo de baixo é o tamanho do grupo. Procure onde a linha \"por pedido\" cruza a do teto."
+alt = "Consultas por pedido: 1, 50, 100, 150 e 200; por lote: sempre 1; teto: sempre 100"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "consultas por transação", "width": 640, "x": ["1", "50", "100", "150", "200"], "series": [{"name": "Por pedido", "values": [1, 50, 100, 150, 200]}, {"name": "Teto", "values": [100, 100, 100, 100, 100]}, {"name": "Por lote", "values": [1, 1, 1, 1, 1]}]}'''
+[[visuais]]
+id = "apex"
+secao = "quebre"
+titulo = "Em Apex, a consulta sai de dentro do laço"
+como = "Trecho para leitura, escrito para esta aula e não executado. Procure os colchetes, que marcam a consulta: em cima ela está dentro do `for`; embaixo, fora."
+alt = "Em cima, um for com uma consulta SELECT dentro; embaixo, um for que só junta identificadores e, depois dele, uma consulta única com IN"
+svg = '''
+<svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="6" y="30" width="388" height="116" rx="8" fill="#1d1517" stroke="#fb8b8b" stroke-width="2"/><text x="12" y="21" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">uma consulta por pedido</text><text x="16" y="54" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">for (Pedido__c p : Trigger.new) {</text><text x="16" y="75" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  Account c = [SELECT Regiao__c</text><text x="16" y="96" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    FROM Account</text><text x="16" y="117" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    WHERE Id = :p.Conta__c];</text><text x="16" y="138" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">}</text><text x="12" y="176" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">uma consulta por lote</text><rect x="6" y="185" width="388" height="160" rx="8" fill="#101c18" stroke="#34d399" stroke-width="2"/><text x="16" y="209" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">Set&lt;Id&gt; ids = new Set&lt;Id&gt;();</text><text x="16" y="230" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">for (Pedido__c p : Trigger.new)</text><text x="16" y="251" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  ids.add(p.Conta__c);</text><text x="16" y="272" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">Map&lt;Id, Account&gt; contas =</text><text x="16" y="293" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  new Map&lt;Id, Account&gt;([SELECT Regiao__c</text><text x="16" y="314" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    FROM Account</text><text x="16" y="335" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    WHERE Id IN :ids]);</text></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "agora"
+titulo = "Três grupos, um contador"
+como = "Leia de cima para baixo. O comando salva 450; os grupos passam pelo gatilho um depois do outro, e todos somam na mesma caixa."
+alt = "Um comando com 450 pedidos se divide em grupos de 200, 200 e 50; os três levam ao mesmo contador, com teto de 100 consultas e 150 gravações"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="60" y="8" width="280" height="40" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><text x="200" y="34" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">1 comando: 450 pedidos</text><path d="M120 48L68 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="68" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">grupo 1</text><text x="68" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">200</text><path d="M68 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 137V163"/></circle><path d="M200 48L200 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="140" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="200" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">grupo 2</text><text x="200" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">200</text><path d="M200 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 137V163"/></circle><path d="M280 48L332 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="272" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="332" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">grupo 3</text><text x="332" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">50</text><path d="M332 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M332 137V163"/></circle><rect x="8" y="166" width="384" height="84" rx="8" fill="#33244d" stroke="#c084fc" stroke-width="2"/><text x="200" y="190" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">o mesmo contador</text><text x="24" y="216" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">consultas</text><text x="376" y="216" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">teto 100</text><text x="24" y="238" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">gravações</text><text x="376" y="238" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">teto 150</text></svg>
+'''
+[[visuais]]
+id = "tetos"
+secao = "lembrar"
+titulo = "Os tetos da versão 68.0, lidos em 27/12/2026"
+como = "Placar. O número grande é o teto quando alguém espera a resposta. A nota diz o teto da execução assíncrona."
+alt = "Consultas 100 e 200; linhas lidas 50 mil nos dois; gravações 150 nos dois; linhas gravadas 10 mil nos dois; processador 10 e 60 segundos; memória 10 e 25 MB"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "Consultas", "valor": "100", "nota": "assíncrono: 200"}, {"rotulo": "Linhas lidas", "valor": "50.000", "nota": "assíncrono: igual"}, {"rotulo": "Gravações", "valor": "150", "nota": "assíncrono: igual"}, {"rotulo": "Linhas gravadas", "valor": "10.000", "nota": "assíncrono: igual"}, {"rotulo": "Processador", "valor": "10 s", "nota": "assíncrono: 60 s"}, {"rotulo": "Memória", "valor": "10 MB", "nota": "assíncrono: 25 MB"}]}
+'''

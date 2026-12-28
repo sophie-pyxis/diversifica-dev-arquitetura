@@ -1,0 +1,211 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Na Salesforce, cada cliente é uma **organização**, e muitas delas dividem as mesmas tabelas. O que separa os dados é a identificação da organização em cada linha. O que dá forma a eles é uma descrição guardada como dado: os **metadados**."
+imagine = """
+Um teatro de bairro tem uma arara só, com ganchos numerados. Dois grupos ensaiam ali. Na parede, cada grupo tem a sua lista: para um, o gancho 1 é o chapéu; para o outro, o gancho 1 é o escudo.
+
+Quando um grupo inventa um acessório, ninguém chama o marceneiro. Alguém escreve mais uma linha na lista: "gancho 3, lenço". E toda peça leva a etiqueta do grupo, porque a arara é de todos.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE mt_objects (orgid VARCHAR, objid VARCHAR, objname VARCHAR);
+INSERT INTO mt_objects VALUES ('org_mel', 'o1', 'Apiario__c'), ('org_pedal', 'o2', 'Bicicleta__c');
+CREATE TABLE mt_fields (orgid VARCHAR, objid VARCHAR, fieldname VARCHAR, tipo VARCHAR, fieldnum INTEGER);
+INSERT INTO mt_fields VALUES
+  ('org_mel', 'o1', 'Florada__c', 'texto', 0), ('org_mel', 'o1', 'Caixas__c', 'número', 1),
+  ('org_pedal', 'o2', 'Aro__c', 'número', 0), ('org_pedal', 'o2', 'Cor__c', 'texto', 1);
+CREATE TABLE mt_data (orgid VARCHAR, objid VARCHAR, name VARCHAR, value0 VARCHAR, value1 VARCHAR, value2 VARCHAR);
+INSERT INTO mt_data VALUES
+  ('org_mel', 'o1', 'Norte', 'laranjeira', '40', NULL), ('org_mel', 'o1', 'Sul', 'eucalipto', '9', NULL),
+  ('org_pedal', 'o2', 'Bike 7', '26', 'azul', NULL), ('org_pedal', 'o2', 'Bike 12', '29', 'verde', NULL);
+'''
+
+[preveja]
+intro = """
+**O caso.** A cooperativa Flor de Cacto vende mel. A locadora Pedal aluga bicicletas. As duas são fictícias e usam a mesma plataforma de **CRM**, o sistema onde vendas guarda clientes e negócios.
+
+Quatro palavras da Salesforce ajudam a ler o código. **Organização**, ou *org*, é o espaço de um cliente. **Objeto** é o que você chamaria de tabela. **Campo** é a coluna. **Registro** é a linha. Alguns objetos já vêm prontos, como `Account`, a empresa ou pessoa com quem se faz negócio. Os que a empresa cria terminam em `__c`.
+
+As três tabelas são uma miniatura feita para esta aula. Iara, da cooperativa, quer anotar quem cuida de cada um dos 2 apiários.
+"""
+codigo = '''
+INSERT INTO mt_fields VALUES ('org_mel', 'o1', 'Dono__c', 'texto', 2);
+SELECT d.name, f.fieldname, f.fieldnum,
+       CASE f.fieldnum WHEN 0 THEN d.value0 WHEN 1 THEN d.value1 ELSE d.value2 END AS valor
+FROM mt_data AS d
+JOIN mt_fields AS f ON f.orgid = d.orgid AND f.objid = d.objid
+WHERE d.orgid = 'org_mel'
+ORDER BY d.name, f.fieldnum;
+'''
+pergunta = "Antes havia 2 apiários com 2 campos cada. Depois do `INSERT`, quantas linhas a consulta mostra: 4, 5 ou 6?"
+resposta = "São 6. O campo novo passou a existir para os dois apiários, ainda vazio. Nenhuma tabela mudou de forma, e nenhuma linha de `mt_data` foi tocada. Criar um campo foi acrescentar uma linha em uma lista."
+
+[rodar]
+intro = "Olhe a coluna `fieldnum`: ela diz em qual gaveta de `mt_data` está o valor. Depois abra \"ver os dados\" e procure as bicicletas. Elas moram na mesma tabela e não aparecem no resultado."
+
+[[linhas]]
+n = 1
+faz = "Declara o campo `Dono__c` da cooperativa, na gaveta 2."
+porque = "É metadado: um dado que descreve outro. Em um banco comum, o caminho seria `ALTER TABLE`, que muda a tabela de todo mundo."
+[[linhas]]
+n = 2
+faz = "Pede o nome do apiário, o nome do campo e a posição dele."
+porque = "`value0` sozinho não quer dizer nada. O nome do campo vem da descrição, e não da tabela de dados."
+[[linhas]]
+n = 3
+faz = "Vai buscar o valor na gaveta que a descrição indicou."
+porque = "É a tradução que a plataforma faz a cada consulta. Quem usa a Salesforce escreve `Florada__c` e nunca vê a gaveta."
+[[linhas]]
+n = 4
+faz = "Lê a tabela que guarda os registros de todas as organizações."
+porque = "Uma tabela só é o que permite dividir o custo entre muitos clientes."
+[[linhas]]
+n = 5
+faz = "Junta cada registro com os campos do seu objeto, na sua organização."
+porque = "A organização entra na junção. Sem ela, a descrição de um cliente poderia explicar o dado de outro."
+[[linhas]]
+n = 6
+faz = "Fica só com a cooperativa."
+porque = "É a parede entre os clientes. Na plataforma, quem a aplica é o núcleo do sistema, e não quem escreve a consulta."
+[[linhas]]
+n = 7
+faz = "Ordena por apiário e por gaveta."
+porque = "Deixa os campos de cada registro juntos, como em uma ficha."
+
+[arquitetura]
+decisao = """
+A Flor de Cacto comprou uma fábrica de sabonetes, a Chapada, que também usa a plataforma. São 60 pessoas com licença, e 300 dos 1.000 clientes compram das duas. A diretoria quer ver a relação inteira com esses clientes em 90 dias.
+
+A escolha foi **juntar tudo em uma organização**, com o acesso separado por equipe. O preço: seis semanas para unir dois conjuntos de campos, e duas equipes que passam a dividir os mesmos limites e o mesmo dia de publicação. Todos os números são inventados.
+"""
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A lei ou um contrato pedir separação.** Dados que precisam ficar em outro país, ou longe da outra empresa, pedem outra organização. Quem responde por isso na empresa é o jurídico.
+
+**A fábrica for vendida.** Tirar uma empresa de dentro de uma organização custa mais do que manter duas desde o começo.
+
+**Os processos deixarem de se parecer.** Se quase todo campo novo serve a uma equipe só, a organização comum virou aluguel de espaço.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma organização, acesso por equipe"
+ganha = "Um cadastro de cliente. São 60 licenças a 200 reais: 12 mil por mês."
+custa = "Seis semanas de união. Limites e calendário de publicação passam a ser comuns."
+motivo = "Escolhida: 300 clientes em comum são a razão da compra, e o prazo é de 90 dias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Duas organizações ligadas por integração"
+ganha = "Cada empresa muda no seu ritmo, e a separação é a mais forte da plataforma."
+custa = "45 mil de integração e 8 licenças a mais para quem trabalha nas duas: 13,6 mil por mês."
+motivo = "Recusada: o cliente comum continuaria com duas fichas, e alguém teria de casá-las para sempre."
+[[arquitetura.opcoes]]
+nome = "Um banco próprio, com uma tabela por cliente"
+ganha = "Liberdade total de estrutura e desempenho sob controle da casa."
+custa = "Construir telas, permissões, relatórios e cópias de segurança que hoje vêm prontos."
+motivo = "Recusada: a cooperativa vende mel e não tem equipe para manter um sistema."
+
+[quebre]
+intro = "Alguém fez um relatório direto na tabela comum e esqueceu a organização. Iara só queria as floradas dos apiários dela."
+codigo = '''
+SELECT name, value0 AS florada
+FROM mt_data
+ORDER BY name;
+'''
+ler = """
+Não há erro. O relatório mostra quatro "floradas", e duas delas são `26` e `29`: o aro das bicicletas da Pedal.
+
+São dois estragos juntos. Um cliente viu dados de outro. E o dado chegou com o nome errado, porque `value0` só é florada para a cooperativa.
+"""
+conserto = '''
+CREATE TABLE sessao (orgid VARCHAR);
+INSERT INTO sessao VALUES ('org_mel');
+CREATE VIEW dados_da_org AS
+SELECT d.* FROM mt_data AS d JOIN sessao AS s ON s.orgid = d.orgid;
+SELECT name, value0 AS florada
+FROM dados_da_org
+ORDER BY name;
+'''
+porque = "O relatório é quase o mesmo. O filtro saiu da memória de quem escreve e foi para um lugar por onde toda leitura passa. É a ideia da plataforma: a organização vem de quem entrou no sistema. Esta miniatura não reproduz as permissões, o reparto físico das tabelas por organização, os índices nem a velocidade. E separar clientes não resolve quem vê o quê **dentro** de uma organização, assunto de outra aula deste bloco."
+
+[agora]
+pedido = """
+A Pedal quer guardar a diária de cada bicicleta, em reais: 35 para a Bike 7 e 9 para a Bike 12, que está velha.
+
+Crie o campo `Diaria__c`, grave os dois valores e liste as bicicletas **da mais cara para a mais barata**. Não use `ALTER TABLE`.
+"""
+dica = "A gaveta 2 está livre para a Pedal. As gavetas guardam texto: converta com `CAST(... AS INTEGER)` antes de ordenar."
+solucao = '''
+INSERT INTO mt_fields VALUES ('org_pedal', 'o2', 'Diaria__c', 'número', 2);
+UPDATE mt_data SET value2 = '35' WHERE orgid = 'org_pedal' AND name = 'Bike 7';
+UPDATE mt_data SET value2 = '9' WHERE orgid = 'org_pedal' AND name = 'Bike 12';
+SELECT name, CAST(value2 AS INTEGER) AS diaria
+FROM mt_data
+WHERE orgid = 'org_pedal'
+ORDER BY diaria DESC;
+'''
+explica = "A gaveta 2 pode servir às duas organizações com sentidos diferentes: dono de apiário para uma, preço para a outra. Sem a conversão, a Bike 12 apareceria como a mais cara: na ordem de texto, `9` é maior que `35`. Por isso a descrição guarda também o tipo do campo."
+
+[lembrar]
+resumo = "A linha diz de quem é o dado; o metadado diz o que ele significa."
+[[lembrar.perguntas]]
+p = "O que é uma organização na Salesforce?"
+r = "É o espaço de um cliente, com seus dados, usuários, objetos e regras. Por baixo, muitas organizações dividem a mesma infraestrutura."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre objeto padrão e personalizado?"
+r = "O padrão já vem com a plataforma, como `Account` e `Opportunity`, a venda em andamento. O personalizado é criado pela empresa, e o nome dele na API termina em `__c`."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não criar uma tabela de verdade para cada objeto de cada cliente?"
+r = "Mudar uma tabela costuma exigir bloqueio, e milhares de clientes mudam a toda hora. Guardar a estrutura como dado deixa cada um mudar sem parar os outros. O preço é traduzir a cada consulta e depender de índices próprios da plataforma."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Weissman e Bobrowski (2009), The design of the force.com multitenant internet application development platform"
+url = "https://doi.org/10.1145/1559845.1559942"
+apoia = "A plataforma atende muitas organizações com uma arquitetura guiada por metadados. O resumo cita mais de 55 mil delas na época. Os autores descrevem o próprio produto. DOI 10.1145/1559845.1559942."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Object Reference for the Salesforce Platform, versão 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/object_reference.pdf"
+apoia = "Registro comparado a uma linha de tabela, objetos padrão e personalizados, o final `__c`, e o que são Account e Opportunity. Lido em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Apex Developer Guide, versão 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf"
+apoia = "O código da empresa é guardado como metadado e roda em recursos divididos com as outras organizações. Lido em 27/12/2026. Os nomes das tabelas da miniatura seguem a descrição da arquitetura multitenant no site Salesforce Architects, lida no mesmo dia."
+
+[[visuais]]
+id = "arara"
+secao = "imagine"
+titulo = "O gancho é o mesmo; a lista diz o que ele guarda"
+como = "Ilustração. Leia a lista de cada grupo e siga o número até a arara. O gancho 1 tem um chapéu em cima e um escudo embaixo."
+alt = "Duas listas na parede e uma arara com ganchos 1, 2 e 3; no gancho 1 há um chapéu azul e um escudo amarelo; o gancho 3 está livre nos dois grupos"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><rect x="8" y="12" width="150" height="106" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="83" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700" >Grupo Azul</text><text x="20" y="60" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" >1  chapéu</text><text x="20" y="84" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" >2  capa</text><text x="20" y="108" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="400" >3  (livre)</text><rect x="8" y="130" width="150" height="106" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><text x="83" y="152" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700" >Grupo Sol</text><text x="20" y="178" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" >1  escudo</text><text x="20" y="202" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" >2  bota</text><text x="20" y="226" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="400" >3  (livre)</text><path d="M176 40H392" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M176 158H392" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M208 40v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="208" cy="40" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="208" y="45" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >1</text><path d="M208 158v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="208" cy="158" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="208" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >1</text><path d="M284 40v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="284" cy="40" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="284" y="45" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >2</text><path d="M284 158v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="284" cy="158" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="284" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >2</text><path d="M360 40v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="360" cy="40" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="360" y="45" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >3</text><path d="M360 158v14" fill="none" stroke="#c3cedb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="360" cy="158" r="12" fill="#0f1419" stroke="#c3cedb" stroke-width="2"/><text x="360" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="700" >3</text><path d="M190 82q0-26 18-26t18 26z" fill="#6aaeff"/><path d="M180 84H236" fill="none" stroke="#6aaeff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M272 56h24l16 52h-56z" fill="#6aaeff"/><path d="M284 58v48" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M188 176h40v24q0 20-20 32q-20-12-20-32z" fill="#facc15"/><path d="M208 180v44" fill="none" stroke="#7a5b00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M272 172h22v28q14 4 18 8q4 4 4 14h-44z" fill="#facc15"/><path d="M272 218h44" fill="none" stroke="#7a5b00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M350 72h20M350 190h20" fill="none" stroke="#33404f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/></svg>
+'''
+[[visuais]]
+id = "gavetas"
+secao = "rodar"
+titulo = "Dois clientes dividem a tabela, e cada um lê do seu jeito"
+como = "Tabela `mt_data` antes do campo novo. Amarelo é a cooperativa; azul é a Pedal. Repare na coluna contornada."
+alt = "Quatro linhas de uma tabela: as duas do mel têm laranjeira e eucalipto em value0; as duas da Pedal têm 26 e 29 na mesma coluna; value2 está vazia"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="45" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700" >org</text><text x="124" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700" >name</text><text x="213" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700" >value0</text><text x="298" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700" >value1</text><text x="365" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700" >value2</text><text x="213" y="22" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700" >mesma coluna, dois sentidos</text><path d="M213 28v14" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><rect x="8" y="72" width="70" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="43" y="94" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >mel</text><rect x="84" y="72" width="76" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="122" y="94" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >Norte</text><rect x="166" y="72" width="90" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="211" y="94" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >laranjeira</text><rect x="262" y="72" width="68" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="296" y="94" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >40</text><rect x="336" y="72" width="54" height="34" rx="5" fill="#17202c" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="363" y="94" font-size="14" fill="#a9b7c6" text-anchor="middle" font-weight="400" >NULL</text><rect x="8" y="112" width="70" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="43" y="134" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >mel</text><rect x="84" y="112" width="76" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="122" y="134" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >Sul</text><rect x="166" y="112" width="90" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="211" y="134" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >eucalipto</text><rect x="262" y="112" width="68" height="34" rx="5" fill="#3d3410" stroke="#facc15" stroke-width="1.5"/><text x="296" y="134" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >9</text><rect x="336" y="112" width="54" height="34" rx="5" fill="#17202c" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="363" y="134" font-size="14" fill="#a9b7c6" text-anchor="middle" font-weight="400" >NULL</text><rect x="8" y="160" width="70" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="43" y="182" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >pedal</text><rect x="84" y="160" width="76" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="122" y="182" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >Bike 7</text><rect x="166" y="160" width="90" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="211" y="182" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >26</text><rect x="262" y="160" width="68" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="296" y="182" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >azul</text><rect x="336" y="160" width="54" height="34" rx="5" fill="#17202c" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="363" y="182" font-size="14" fill="#a9b7c6" text-anchor="middle" font-weight="400" >NULL</text><rect x="8" y="200" width="70" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="43" y="222" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >pedal</text><rect x="84" y="200" width="76" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="122" y="222" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >Bike 12</text><rect x="166" y="200" width="90" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="211" y="222" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >29</text><rect x="262" y="200" width="68" height="34" rx="5" fill="#16304f" stroke="#6aaeff" stroke-width="1.5"/><text x="296" y="222" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400" >verde</text><rect x="336" y="200" width="54" height="34" rx="5" fill="#17202c" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="363" y="222" font-size="14" fill="#a9b7c6" text-anchor="middle" font-weight="400" >NULL</text><rect x="163" y="68" width="96" height="168" rx="8" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="12" y="262" font-size="15" fill="#facc15" text-anchor="start" font-weight="400" >value0 = florada</text><text x="388" y="262" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="400" >value0 = aro</text></svg>
+'''
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "Duas tabelas descrevem; uma guarda"
+como = "Leia de cima para baixo. As duas de cima dizem o que existe. A de baixo tem os valores. `orgid`, de quem é a linha, está nas três."
+alt = "mt_objects leva a mt_fields e a mt_data; o campo Florada__c, de número 0, aponta para value0, onde está laranjeira; as três tabelas têm orgid"
+svg = '''
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect width="400" height="264" fill="#0f1419"/><path d="M170 50H226" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M218 44l9 6l-9 6" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M86 102V150" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M80 142l6 9l6-9" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M316 124V150" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M310 142l6 9l6-9" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><rect x="8" y="10" width="160" height="78" rx="8" fill="#33244d" stroke="#c084fc" stroke-width="2"/><text x="88" y="33" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700" >mt_objects</text><text x="20" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >orgid</text><text x="158" y="56" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >de quem</text><text x="20" y="78" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >objid</text><text x="158" y="78" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >qual</text><rect x="228" y="10" width="164" height="100" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="310" y="33" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700" >mt_fields</text><text x="240" y="56" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >orgid</text><text x="382" y="56" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >de quem</text><text x="240" y="78" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >fieldname</text><text x="382" y="78" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >Florada__c</text><text x="240" y="100" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >fieldnum</text><text x="382" y="100" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >0</text><text x="96" y="130" font-size="14" fill="#a9b7c6" text-anchor="start" font-weight="400" >tem registros</text><text x="306" y="143" font-size="14" fill="#f472b6" text-anchor="end" font-weight="400" >aponta a gaveta</text><rect x="8" y="154" width="384" height="100" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="177" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700" >mt_data</text><text x="20" y="200" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >orgid</text><text x="382" y="200" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >de quem</text><text x="20" y="222" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >name</text><text x="382" y="222" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >Norte</text><text x="20" y="244" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400" >value0</text><text x="382" y="244" font-size="14" fill="#a9b7c6" text-anchor="end" font-weight="400" >laranjeira</text><circle class="pulso" r="5" fill="#f472b6"><animateMotion dur="2.4s" repeatCount="indefinite" path="M316 124V154"/></circle><circle class="pulso" r="5" fill="#c084fc"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 50H226"/></circle></svg>
+'''
+[[visuais]]
+id = "vazou"
+secao = "quebre"
+titulo = "O relatório sem dono chega à mesa de quem não devia"
+como = "Pessoas na ligação, na ordem em que falam. Veja quem percebe o problema e por qual pista."
+alt = "Iara estranha uma florada chamada 26; Beto reconhece o aro da bicicleta da Pedal; Noa diz que faltou a organização na consulta"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Iara", "papel": "cooperativa", "cor": "ouro", "cabelo": "longo", "fala": "Tenho dois apiários e o relatório traz quatro. Que flor é essa, 26?"}, {"nome": "Beto", "papel": "locadora", "cor": "azul", "cabelo": "curto", "fala": "26 é o aro da minha Bike 7. Por que ela está com você?"}, {"nome": "Noa", "papel": "quem fez", "cor": "vermelho", "cabelo": "curto", "fala": "Li a tabela de todos e esqueci de dizer de quem."}]}
+'''

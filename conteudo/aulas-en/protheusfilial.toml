@@ -1,0 +1,232 @@
+minutos = 19
+conferido = "2026-12-27"
+ideia = "In Protheus, deleting a record usually means marking a column, and different branches share the same table. Every query written from outside must say two things for **each** table: only what is active, and which branch."
+imagine = """
+A housing estate keeps a message book at the front desk. Every block writes in the same book. A cancelled message isn't torn out: someone puts an asterisk in the margin.
+
+Read the book aloud without looking at the margin and you announce a cancelled party. Ignore the block number and you deliver block 2's message to block 1. And there is the page of useful phone numbers, which has no block: it is for everyone.
+"""
+linguagem = "sql"
+preparo = """
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_LOJA VARCHAR,
+                     A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SA1990 VALUES
+  ('  ', '000001', '01', 'Aurora Bakery', ' ', 1),
+  ('  ', '000001', '01', 'Aurora Bakery (old)', '*', 2),
+  ('  ', '000001', '02', 'Aurora Bakery, shop 2', ' ', 3);
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR,
+                     F2_LOJA VARCHAR, F2_VALBRUT INTEGER,
+                     D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES
+  ('01', '000010', '000001', '01', 100, ' ', 1),
+  ('01', '000011', '000001', '02',  50, ' ', 2),
+  ('02', '000010', '000001', '01',  70, ' ', 3),
+  ('01', '000012', '000001', '01', 999, '*', 4);
+"""
+
+[preveja]
+intro = """
+`SF2990` holds the sales invoices and `SA1990` the customers. They are invented tables in the shape Protheus uses, with few columns. A **branch** (`FILIAL`) is each unit of the company: the city-centre shop, the warehouse.
+
+`D_E_L_E_T_` is the deletion mark: a space means active, `*` means deleted. This is called **logical deletion**: the row is still there. Invoices are separated by branch. Customers are **shared**: their branch is blank, because the record is valid for all of them.
+"""
+codigo = """
+SELECT n.F2_FILIAL AS branch,
+       count(*) AS invoices,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_FILIAL = '  '
+ AND c.A1_COD = n.F2_CLIENTE
+ AND c.A1_LOJA = n.F2_LOJA
+ AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+GROUP BY n.F2_FILIAL
+ORDER BY n.F2_FILIAL;
+"""
+pergunta = "Branch 01 has three stored invoices: 100, 50 and one of 999 that was deleted. Does its total appear as 150, 1149 or 300?"
+resposta = "It appears as 150, with 2 invoices. The filter on `SF2990` removes the deleted invoice. The filter on `SA1990` removes the bakery's old record; without it, the invoices for shop 01 would appear twice."
+
+[rodar]
+intro = "Check both branches. Invoice `000010` exists in both, with different amounts: the invoice number alone doesn't identify the row."
+
+[[linhas]]
+n = 1
+faz = "Shows the invoice's branch."
+porque = "The sales total only has an owner when the branch appears. It is the question each shop manager asks."
+[[linhas]]
+n = 2
+faz = "Counts the invoices that are left."
+porque = "It is the cheap check: the person in the shop knows how many invoices they issued."
+[[linhas]]
+n = 3
+faz = "Adds up the gross amount."
+porque = "This is only safe because the join returns one row per invoice."
+[[linhas]]
+n = 4
+faz = "Starts from the invoices."
+porque = "Each row is an invoice from one branch, including the deleted ones."
+[[linhas]]
+n = 5
+faz = "Joins the customer records."
+porque = "A second table comes in, and with it the duty to filter everything again."
+[[linhas]]
+n = 6
+faz = "Takes the customers with a blank branch."
+porque = "In this copy, the customer table is shared and has a blank branch. Comparing it with the invoice's branch would find nobody."
+[[linhas]]
+n = 7
+faz = "Matches the customer code."
+porque = "It is half of the key. Two of the bakery's shops have the same code."
+[[linhas]]
+n = 8
+faz = "Matches the customer's shop as well."
+porque = "It completes the key. Here, `LOJA` is one of the customer's addresses, not the branch that sells."
+[[linhas]]
+n = 9
+faz = "Accepts only active customer records."
+porque = "The deleted record has the same code and the same shop. It would duplicate the invoice."
+[[linhas]]
+n = 10
+faz = "Accepts only active invoices."
+porque = "The invoice of 999 was deleted on the screen, and billing has forgotten it. In the database, it is still there."
+[[linhas]]
+n = 11
+faz = "Gathers the rows by branch."
+porque = "Without this, the sales of the two units become a single number."
+[[linhas]]
+n = 12
+faz = "Sorts by branch."
+porque = "The report comes out the same every day, and you can compare it."
+
+[quebre]
+intro = "Someone arriving from another system writes the join they have always written: code to code. No filter, no error on the screen."
+codigo = """
+SELECT count(*) AS invoices,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c ON c.A1_COD = n.F2_CLIENTE;
+"""
+ler = """
+Out came 12 invoices and a total of 3657. The company has 3 active invoices, which add up to 220.
+
+The sum shows both mistakes. The 4 invoice rows include the deleted one and add up to 1219. Each one matched the 3 records with the code `000001`, and 1219 × 3 = 3657. The number is so high that someone notices. In a database with few deletions, the error would be 2% and would sit in the report for months.
+"""
+conserto = """
+SELECT count(*) AS invoices,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_FILIAL = '  ' AND c.A1_COD = n.F2_CLIENTE
+ AND c.A1_LOJA = n.F2_LOJA AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' ' AND n.F2_FILIAL IN ('01', '02');
+"""
+porque = "Each table gained its pair of filters, and the join uses the whole key. The list of branches is written out, even when it is all of them: readers know it was a choice, and a new branch doesn't enter the report without someone deciding."
+
+[agora]
+pedido = """
+A colleague compared `A1_FILIAL` with `F2_FILIAL`, and the report came out **empty**. Show her the difference in a single row.
+
+Using active invoices and customers and the complete key, count how many pairs appear when you compare branch with branch (`wrong`) and how many appear with the blank branch (`right_way`).
+"""
+dica = "`count(*) FILTER (WHERE ...)` counts only the rows that meet a condition. Join by code and shop, and leave the branch for the two filters."
+solucao = """
+SELECT count(*) FILTER (WHERE c.A1_FILIAL = n.F2_FILIAL) AS wrong,
+       count(*) FILTER (WHERE c.A1_FILIAL = '  ') AS right_way
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_COD = n.F2_CLIENTE AND c.A1_LOJA = n.F2_LOJA
+WHERE n.D_E_L_E_T_ = ' ' AND c.D_E_L_E_T_ = ' ';
+"""
+explica = "Zero against three. The rule isn't \"blank branch\" but \"ask the dictionary\": in `SX2`, `X2_MODO` equal to `C` means shared (*compartilhada*), and `E` means exclusive to each branch. Another company may keep exclusive customers, and there your colleague's comparison would be right. There are also modes for company and business unit: confirm them with whoever runs the environment. Inside the ERP, the `FWxFilial` function returns the right branch for each table."
+
+[arquitetura]
+decisao = "Rede Aurora, a fictional chain, publishes one view per table, already limited to active records and with the customer key resolved, and removes the analysts' access to the raw tables. The constraint: 12 analysts write queries, and only 2 know the Protheus rules. The price is maintaining 30 views, about 3 days of work a month. The numbers are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**A table's mode changes in the dictionary.** A shared table that becomes exclusive breaks the view without warning.
+
+**Someone needs to study deletions.** An audit wants to see exactly what the view hides. Create another one, with restricted access.
+
+**The views go past 60.** Consider moving the data to an analytics environment.
+"""
+[[arquitetura.opcoes]]
+nome = "One view per table, with the rules inside"
+ganha = "The rule is written once."
+custa = "30 views to maintain."
+motivo = "Chosen: 10 of the 12 people don't have to learn the mark to avoid the mistake."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each person writes the filters"
+ganha = "Nothing to build."
+custa = "One slip per report, with no error message."
+motivo = "Rejected: it depends on memory, and the failure doesn't show on the screen."
+[[arquitetura.opcoes]]
+nome = "Really deleting the marked rows"
+ganha = "The naive query goes wrong less often."
+custa = "It loses the trail and changes the database from outside the ERP."
+motivo = "Rejected: cleaning the database is a job for the supplier's routine and the administrator, not for whoever writes reports."
+
+[lembrar]
+resumo = "For each table in the query: active, the right branch and the complete key."
+[[lembrar.perguntas]]
+p = "Why must the deletion filter be on every table in the join?"
+r = "Because each table has its own deleted rows. A deleted record and an active one with the same key duplicate the invoice, even when the invoice is active."
+[[lembrar.perguntas]]
+p = "The query came back empty after you added the branch filter. What do you look at first?"
+r = "The table's sharing mode, in `X2_MODO`. In a shared table the branch is blank and doesn't match the invoice's branch. Then I check how many spaces the field has."
+[[lembrar.perguntas]]
+p = "In an interview: does logical deletion satisfy a request to erase personal data?"
+r = "Not on its own. The mark hides the row from the screen, and the data stays in the database and in the copies. I would take the case to whoever is responsible for privacy and for tax retention periods, which may demand different things for each field."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: building queries for Protheus"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "The deletion mark, the filter on every table in a join, the branch filter and the SA1 and SF2 tables. A public TOTVS repository, read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: column reference for the Protheus data dictionary"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "The modes C, shared, and E, exclusive, in the X2_MODO column, and the existence of modes for company and unit."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sarkar and others (2020), Lethe: A Tunable Delete-Aware LSM Engine"
+url = "https://doi.org/10.1145/3318464.3389757"
+apoia = "Shows that marking as deleted and actually deleting are different moments, and what that costs in space and privacy. It is about another type of database, not Protheus. DOI 10.1145/3318464.3389757."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "The asterisk cancels, and the line stays in the book"
+como = "Illustration. Read the margin before the message. The last line has no block: it is for everyone."
+alt = "An open book with four lines: block 1 moving, asterisk block 1 party, block 2 leak, and useful phone numbers for all"
+svg = """
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="232" width="400" height="28" fill="#5a3b1e"/><rect x="24" y="18" width="352" height="220" rx="8" fill="#7a4a2a"/><rect x="34" y="26" width="332" height="204" fill="#f3ead2"/><path d="M78 26V230" stroke="#fb8b8b" stroke-width="2"/><path d="M34 76H366M34 126H366M34 176H366" stroke="#b9a77c" stroke-width="1.5"/><g fill="#1d2630" font-size="17"><text x="92" y="58" font-weight="700">block 1</text><text x="176" y="58">moving at 9am</text><text x="56" y="116" font-size="32" font-weight="700" text-anchor="middle" fill="#a3262c">*</text><text x="92" y="108" font-weight="700">block 1</text><text x="176" y="108">party on Saturday</text><text x="92" y="158" font-weight="700">block 2</text><text x="176" y="158">water leak</text><text x="92" y="208" font-weight="700">all</text><text x="176" y="208">useful numbers</text></g><rect x="334" y="196" width="60" height="12" rx="3" fill="#facc15" transform="rotate(-38 364 202)"/></svg>
+"""
+[[visuais]]
+id = "modos"
+secao = "preveja"
+titulo = "Invoices have a branch; customer records serve them all"
+como = "At the top, the shared table, with a blank branch. At the bottom, the exclusive one, divided. The arrows show who reads the customer records."
+alt = "SA1990 is shared, with a blank branch, and is read by the invoices of branch 01 and branch 02 in SF2990"
+svg = """
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="90" y="14" width="220" height="70" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="42" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">customers, SA1990</text><text x="200" y="68" font-size="16" fill="#34d399" text-anchor="middle">C: blank branch</text><path d="M150 84V130H105V150M250 84V130H295V150" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M105 158l-6-10h12zM295 158l-6-10h12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 84V130H105V150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 84V130H295V150"/></circle><rect x="14" y="160" width="372" height="68" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M200 160V228" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 4"/><text x="105" y="188" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">branch 01</text><text x="295" y="188" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">branch 02</text><text x="105" y="214" font-size="16" fill="#6aaeff" text-anchor="middle">E: invoices, SF2990</text><text x="295" y="214" font-size="16" fill="#6aaeff" text-anchor="middle">E: invoices, SF2990</text></svg>
+"""
+[[visuais]]
+id = "cascata"
+secao = "quebre"
+titulo = "Two slips take 220 to 3657"
+como = "A waterfall. Start at the right total, add the deleted invoice and then the copies created by the three customer records."
+alt = "Right 220, plus 999 from the deleted invoice, plus 2438 from the copies, wrong total 3657"
+spec = """{"type": "waterfall", "title": "", "represents": "where the wrong total comes from", "steps": [{"label": "Right", "value": 220, "total": true}, {"label": "Deleted", "value": 999}, {"label": "Copies", "value": 2438}, {"label": "Wrong", "value": 3657, "total": true}]}"""
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "The table's mode tells you what to compare the branch with"
+como = "Read one line at a time, from the table to the filter. The first filter always applies; the second depends on the mode."
+alt = "Every table needs D_E_L_E_T_ equal to a space; mode C needs a blank branch; mode E needs the chosen branch"
+svg = """
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g font-size="16" fill="#e6edf3"><rect x="12" y="14" width="126" height="56" rx="10" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="75" y="48" text-anchor="middle" font-weight="700">every table</text><rect x="12" y="86" width="126" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="75" y="120" text-anchor="middle" font-weight="700">mode C</text><rect x="12" y="158" width="126" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75" y="192" text-anchor="middle" font-weight="700">mode E</text></g><path d="M140 42H172M140 114H172M140 186H172" stroke="#94a3b8" stroke-width="2.5"/><path d="M182 42l-11-6v12zM182 114l-11-6v12zM182 186l-11-6v12z" fill="#94a3b8"/><g font-size="16" fill="#e6edf3"><text x="192" y="38" font-weight="700">D_E_L_E_T_ = ' '</text><text x="192" y="60" fill="#a9b7c6">active records only</text><text x="192" y="110" font-weight="700">branch = '  '</text><text x="192" y="132" fill="#a9b7c6">serves them all</text><text x="192" y="182" font-weight="700">branch = '01'</text><text x="192" y="204" fill="#a9b7c6">the one you chose</text></g></svg>
+"""

@@ -1,0 +1,287 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "In Salesforce, your program shares the machine with other companies. So each **transaction**, everything that happens in one save, has a ceiling on queries, writes, memory and time. A program that queries once per record hits the ceiling when a file arrives. One that queries once per batch does not."
+imagine = """
+A historical archive keeps its boxes in a closed basement. You fill in a slip at the counter and someone goes down to fetch. Because the counter belongs to everyone, each visit gives you a limited number of trips.
+
+If you need one box, you never notice the rule. If you need a hundred and fifty and hand in one slip per box, you stop halfway through the work. The person beside you writes all hundred and fifty numbers on a single slip. That is one trip.
+"""
+
+[preveja]
+intro = """
+**The case.** Umbuzeiro, a fictional plant nursery, sells seedlings and records orders in Salesforce. A **trigger** in **Apex**, the platform's language, runs by itself on every save: it looks up the customer's region to choose the lorry.
+
+This Python program **imitates** the counting of queries. The ceiling of 100 is the one for a synchronous transaction, where someone is waiting for the answer. The number comes from the guide for version 68.0, read on 27 December 2026.
+"""
+codigo = '''
+LIMIT = 100
+regions = {"C1": "North", "C2": "South"}
+
+def trigger(customers):
+    queries = 0
+    saved = []
+    for customer in customers:
+        queries += 1
+        if queries > LIMIT:
+            return queries, []
+        saved.append((customer, regions[customer]))
+    return queries, saved
+
+for quantity in (1, 100, 101):
+    queries, saved = trigger(["C1"] * quantity)
+    print(quantity, "orders:", queries, "queries,", len(saved), "saved")
+'''
+pergunta = "101 orders arrive together. How many end up saved: 101, 100 or none?"
+resposta = "None. Query 101 goes over the ceiling, and the whole transaction is undone, including the 100 that had already gone well. With 1 and with 100 orders, the same program looked perfect."
+
+[rodar]
+intro = "Compare the second line with the third. One more order does not cost one order: it costs all of them."
+
+[[linhas]]
+n = 1
+faz = "Stores the ceiling on queries per transaction."
+porque = "The ceiling protects the other companies on the same infrastructure. It changes between versions: read it in the guide, with the date."
+[[linhas]]
+n = 2
+faz = "Imitates the customer table, with each one's region."
+porque = "In Salesforce, reading is done in **SOQL**, a query language similar to SQL."
+[[linhas]]
+n = 4
+faz = "Defines the trigger, which takes a list."
+porque = "That is how it really works: the trigger receives a group of up to 200 records. An order saved on the screen is a group of one."
+[[linhas]]
+n = 5
+faz = "Starts the transaction's count at zero."
+porque = "On the platform, the platform does the counting, adding up what every program in the same save spends."
+[[linhas]]
+n = 6
+faz = "Prepares the list of what will be saved."
+porque = "Nothing is guaranteed until the transaction ends."
+[[linhas]]
+n = 7
+faz = "Goes through each order in the group."
+porque = "The line is innocent. What matters is what you put inside it."
+[[linhas]]
+n = 8
+faz = "Counts one query for each order."
+porque = "This is the defect. The spending grows with the file, and the ceiling does not."
+[[linhas]]
+n = 9
+faz = "Checks whether it went over the ceiling."
+porque = "100 are allowed. The one that brings it down is number 101."
+[[linhas]]
+n = 10
+faz = "Returns an empty list."
+porque = "It imitates the undone transaction. In Apex, what happens is an exception that the program cannot catch."
+[[linhas]]
+n = 11
+faz = "Puts the customer and the region together."
+porque = "This is the useful work. It was right from the start."
+[[linhas]]
+n = 12
+faz = "Returns the spending and the saved orders."
+porque = "Showing the spending beside the result is what makes the problem visible before the large file."
+[[linhas]]
+n = 14
+faz = "Tests with 1, with 100 and with 101."
+porque = "A test with a single record would never find the defect. Always test with the full group."
+[[linhas]]
+n = 15
+faz = "Builds a group of that size and calls the trigger."
+porque = "The customer is always the same, and even so each order pays for a query."
+[[linhas]]
+n = 16
+faz = "Shows orders, queries and saved."
+porque = "The three numbers together tell the story: 100, 100 and 100; then 101, 101 and 0."
+
+[quebre]
+intro = "The file has 150 orders. The author thought of one error only, the customer who is not on file, and protected the query with `try` and `except`. The class `LimitExceeded` imitates the exception the platform raises."
+codigo = '''
+class LimitExceeded(RuntimeError):
+    pass
+
+class Transaction:
+    def __init__(self):
+        self.queries = 0
+
+    def query(self, table, codes):
+        self.queries += 1
+        if self.queries > 100:
+            raise LimitExceeded(f"query {self.queries} of 100")
+        return {code: table[code] for code in codes}
+
+def load(regions, transaction):
+    for customer in regions:
+        try:
+            transaction.query(regions, [customer])
+        except KeyError:
+            print("not on file:", customer)
+
+load(dict.fromkeys(range(1, 151), "North"), Transaction())
+'''
+ler = """
+The last line says `LimitExceeded: query 101 of 100`, and no "not on file" appeared. The protection was for a different error.
+
+A wider `except` would catch this imitation, and would **not** catch the real thing: in Apex, the limit exception cannot be handled. That makes sense, because a program that could ignore the ceiling would have no ceiling.
+"""
+conserto = '''
+class LimitExceeded(RuntimeError):
+    pass
+
+class Transaction:
+    def __init__(self):
+        self.queries = 0
+
+    def query(self, table, codes):
+        self.queries += 1
+        if self.queries > 100:
+            raise LimitExceeded(f"query {self.queries} of 100")
+        return {code: table[code] for code in codes}
+
+def load(regions, transaction):
+    customers = set(regions)
+    found = transaction.query(regions, customers)
+    return [(customer, found[customer]) for customer in sorted(customers)]
+
+transaction = Transaction()
+saved = load(dict.fromkeys(range(1, 151), "North"), transaction)
+print(transaction.queries, "query,", len(saved), "saved")
+print("the last one:", saved[-1])
+'''
+porque = "There are three steps: gather the codes in a set, query once, look up the answer in memory. The set also removes repeats. The spending becomes 1 for 150 orders and stays at 1 for 200. The other ceilings still hold: this query still adds up rows read, memory and processor time. The imitation counts queries only."
+
+[agora]
+pedido = """
+A program saves 450 orders in a single command. The platform calls the trigger in groups of up to 200, and **the three groups share the same counter**, because there is one transaction. For each order, the trigger has to create a picking slip.
+
+Write `trigger(group)` with 1 query and 1 write per group. Count queries, writes and rows written, starting with the command that saved the 450. The ceilings are 100 queries, 150 writes and 10,000 rows.
+"""
+dica = "Writing a whole list counts as 1 write and as many rows as there are records. The first command has already spent 1 write and 450 rows."
+solucao = '''
+spent = {"queries": 0, "writes": 0, "rows": 0}
+
+def write(records):
+    spent["writes"] += 1
+    spent["rows"] += len(records)
+
+def trigger(group):
+    spent["queries"] += 1
+    slips = [{"order": order, "status": "to pick"} for order in group]
+    write(slips)
+
+orders = list(range(1, 451))
+write(orders)
+for start in range(0, len(orders), 200):
+    group = orders[start:start + 200]
+    trigger(group)
+    print(len(group), "orders ->", spent)
+print("with one write per order:", 1 + len(orders), "of 150")
+'''
+explica = "The spending went up by 1 per group, not per order: 3 queries, 4 writes and 900 rows. With one write per order it would be 451, and nothing would be saved. In a load through the **Bulk API**, the interface for large files, the guide says the ceilings restart with each group of 200. That relieves the counter, but one query per order would still overflow inside the first group."
+
+[arquitetura]
+decisao = """
+In planting season, Umbuzeiro receives 30,000 orders in a file, in one night. Today's trigger makes one query per order, and the load fails.
+
+The choice was to **rewrite the trigger to work by batch**, with a test that saves 200 orders together. The price: 5 days of Apex, £4,000, and putting off the new counter screen by a week. The constraint: planting starts in 20 days. The numbers are invented.
+"""
+validade = """
+Review the decision if one of these conditions appears:
+
+**The work per group becomes too heavy.** If the single query brings many rows, the ceiling that matters becomes the 50,000 rows read, the memory or the processor. Then it makes sense to split the work into asynchronous stages.
+
+**Another team installs automations on the same object.** The counter belongs to the transaction, not to the program. What is spare today may not be spare tomorrow.
+
+**A version changes the ceilings.** Synchronous memory went from 6 to 10 MB in the Winter '27 release. Older material carries the older number.
+"""
+[[arquitetura.opcoes]]
+nome = "Rewrite the trigger by batch"
+ganha = "1 query per group of 200. The counter screen and the file use the same program."
+custa = "£4,000 and a week's delay on the new screen."
+motivo = "Chosen: it removes the cause, and fits in the 20 days with room for a rehearsal."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Send smaller groups, of 50 orders"
+ganha = "Ready today: 50 queries fit under the ceiling of 100."
+custa = "600 calls instead of 150, and the ceiling returns when someone adds a second query per order."
+motivo = "Turned down as a solution. It works as a bridge, for one night, until the rewrite arrives."
+[[arquitetura.opcoes]]
+nome = "Move the same program to asynchronous execution"
+ganha = "The ceiling on queries goes up from 100 to 200."
+custa = "A group of 200 spends all 200, with no slack, and the order goes some time without a region."
+motivo = "Turned down: it doubles the ceiling and keeps the defect."
+
+[lembrar]
+resumo = "Gather the identifiers, query once, write once, and test with 200."
+[[lembrar.perguntas]]
+p = "Why does Salesforce limit each transaction?"
+r = "Because many organisations share the same resources. Without a ceiling, one organisation's program would leave the others waiting."
+[[lembrar.perguntas]]
+p = "Can you handle the limit exception and carry on?"
+r = "No. It cannot be caught, and the transaction is undone. What you can do is measure beforehand, with the methods of the `Limits` class, which show how much has been spent so far."
+[[lembrar.perguntas]]
+p = "Does one query per batch solve everything?"
+r = "It solves the ceiling on queries. The ones on rows read, writes, rows written, memory and processor still hold. And the single query needs a filter that the database can use well."
+[[lembrar.perguntas]]
+p = "In an interview: the trigger works on the screen and fails in the load. What do you look for first?"
+r = "A query or a write inside a loop, in any automation on that object. Then code that looks only at the first record of the group: that one does not fail, it saves the wrong thing. I fix it with collections and write a test with 200 records."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2014), Detecting performance anti-patterns for applications developed using object-relational mapping"
+url = "https://doi.org/10.1145/2568225.2568259"
+apoia = "The abstract says that database access code written without thinking about its cost causes slowness and transactions that time out in large systems, and that fixing the bad patterns improved response time by up to 98% in the cases studied. The study is not about Salesforce. DOI 10.1145/2568225.2568259."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Apex Developer Guide, version 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf"
+apoia = "The ceilings per transaction, the exception that cannot be handled, the groups of 200, the restart of the ceilings in the Bulk API and the mistake of querying inside a loop. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Winter '27 for architects, official blog"
+url = "https://www.salesforce.com/blog/winter-27-release-architect-highlights/"
+apoia = "The change in Apex's memory ceiling: from 6 to 10 MB in synchronous mode and from 12 to 25 MB in asynchronous mode. Read on 27 December 2026."
+
+[[visuais]]
+id = "subsolo"
+secao = "imagine"
+titulo = "One slip per box, or one slip with the list"
+como = "Illustration. On the left, each box asks for a trip. On the right, the whole list goes down at once."
+alt = "On the left, three slips and three arrows going down to three boxes; on the right, one long slip with several numbers and a single arrow to a stack of boxes"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="100" y="24" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">one per box</text><text x="300" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">one list</text><rect x="8" y="96" width="384" height="12" fill="#8a5a35"/><rect x="8" y="108" width="384" height="124" fill="#1b2430"/><path d="M200 36V232" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><rect x="30" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M36 74H52" stroke="#475569" stroke-width="2.5"/><path d="M36 83H52" stroke="#475569" stroke-width="2.5"/><rect x="27" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="37.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M44 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M44 112V184"/></circle><rect x="84" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M90 74H106" stroke="#475569" stroke-width="2.5"/><path d="M90 83H106" stroke="#475569" stroke-width="2.5"/><rect x="81" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="91.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M98 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M98 112V184"/></circle><rect x="138" y="64" width="28" height="30" rx="3" fill="#e6edf3"/><path d="M144 74H160" stroke="#475569" stroke-width="2.5"/><path d="M144 83H160" stroke="#475569" stroke-width="2.5"/><rect x="135" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="145.0" y="198" width="14" height="7" fill="#f0dcb4"/><path d="M152 112V184" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 176l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M152 112V184"/></circle><rect x="280" y="38" width="40" height="56" rx="3" fill="#e6edf3"/><path d="M286 48H314" stroke="#475569" stroke-width="2.5"/><path d="M286 57H314" stroke="#475569" stroke-width="2.5"/><path d="M286 66H314" stroke="#475569" stroke-width="2.5"/><path d="M286 75H314" stroke="#475569" stroke-width="2.5"/><path d="M286 84H314" stroke="#475569" stroke-width="2.5"/><path d="M300 112V156" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M294 148l6 8l6-8" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 112V156"/></circle><rect x="228" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="238.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="266" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="276.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="304" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="314.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="342" y="190" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="352.0" y="198" width="14" height="7" fill="#f0dcb4"/><rect x="247" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="257.0" y="168" width="14" height="7" fill="#f0dcb4"/><rect x="285" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="295.0" y="168" width="14" height="7" fill="#f0dcb4"/><rect x="323" y="160" width="34" height="28" rx="3" fill="#b98350" stroke="#7a5330" stroke-width="2"/><rect x="333.0" y="168" width="14" height="7" fill="#f0dcb4"/><text x="212" y="130" font-size="14" fill="#a9b7c6" text-anchor="start" font-weight="400">basement</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "One line rises with the file; the other stays where it is"
+como = "Line chart. The bottom axis is the size of the group. Look for where the \"Per order\" line crosses the ceiling."
+alt = "Queries per order: 1, 50, 100, 150 and 200; per batch: always 1; ceiling: always 100"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "queries per transaction", "width": 640, "x": ["1", "50", "100", "150", "200"], "series": [{"name": "Per order", "values": [1, 50, 100, 150, 200]}, {"name": "Ceiling", "values": [100, 100, 100, 100, 100]}, {"name": "Per batch", "values": [1, 1, 1, 1, 1]}]}'''
+[[visuais]]
+id = "apex"
+secao = "quebre"
+titulo = "In Apex, the query moves out of the loop"
+como = "An extract to read, written for this lesson and not executed. Look for the square brackets, which mark the query: at the top it is inside the `for`; at the bottom, outside."
+alt = "At the top, a for with a SELECT query inside; at the bottom, a for that only gathers identifiers and, after it, a single query with IN"
+svg = '''
+<svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="6" y="30" width="388" height="116" rx="8" fill="#1d1517" stroke="#fb8b8b" stroke-width="2"/><text x="12" y="21" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">one query per order</text><text x="16" y="54" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">for (Plant_Order__c p : Trigger.new) {</text><text x="16" y="75" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  Account c = [SELECT Region__c</text><text x="16" y="96" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    FROM Account</text><text x="16" y="117" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    WHERE Id = :p.Account__c];</text><text x="16" y="138" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">}</text><text x="12" y="176" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">one query per batch</text><rect x="6" y="185" width="388" height="160" rx="8" fill="#101c18" stroke="#34d399" stroke-width="2"/><text x="16" y="209" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">Set&lt;Id&gt; ids = new Set&lt;Id&gt;();</text><text x="16" y="230" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">for (Plant_Order__c p : Trigger.new)</text><text x="16" y="251" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  ids.add(p.Account__c);</text><text x="16" y="272" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">Map&lt;Id, Account&gt; accounts =</text><text x="16" y="293" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">  new Map&lt;Id, Account&gt;([SELECT Region__c</text><text x="16" y="314" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    FROM Account</text><text x="16" y="335" font-size="14" fill="#facc15" text-anchor="start" font-weight="400" font-family="ui-monospace, Menlo, monospace" xml:space="preserve">    WHERE Id IN :ids]);</text></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "agora"
+titulo = "Three groups, one counter"
+como = "Read from top to bottom. The command saves 450; the groups go through the trigger one after another, and all of them add to the same box."
+alt = "A command with 450 orders splits into groups of 200, 200 and 50; all three lead to the same counter, with a ceiling of 100 queries and 150 writes"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="60" y="8" width="280" height="40" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><text x="200" y="34" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">1 command: 450 orders</text><path d="M120 48L68 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="68" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">group 1</text><text x="68" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">200</text><path d="M68 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 137V163"/></circle><path d="M200 48L200 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="140" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="200" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">group 2</text><text x="200" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">200</text><path d="M200 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 137V163"/></circle><path d="M280 48L332 70" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="272" y="72" width="120" height="64" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="332" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">group 3</text><text x="332" y="122" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">50</text><path d="M332 137V163" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 155l6 8l6-8" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M332 137V163"/></circle><rect x="8" y="166" width="384" height="84" rx="8" fill="#33244d" stroke="#c084fc" stroke-width="2"/><text x="200" y="190" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">the same counter</text><text x="24" y="216" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">queries</text><text x="376" y="216" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">limit 100</text><text x="24" y="238" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">writes</text><text x="376" y="238" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">limit 150</text></svg>
+'''
+[[visuais]]
+id = "tetos"
+secao = "lembrar"
+titulo = "The ceilings in version 68.0, read on 27 December 2026"
+como = "Scoreboard. The large number is the ceiling when someone is waiting for the answer. The note gives the ceiling for asynchronous execution."
+alt = "Queries 100 and 200; rows read 50,000 in both; writes 150 in both; rows written 10,000 in both; processor 10 and 60 seconds; memory 10 and 25 MB"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "Queries", "valor": "100", "nota": "asynchronous: 200"}, {"rotulo": "Rows read", "valor": "50,000", "nota": "asynchronous: same"}, {"rotulo": "Writes", "valor": "150", "nota": "asynchronous: same"}, {"rotulo": "Rows written", "valor": "10,000", "nota": "asynchronous: same"}, {"rotulo": "Processor", "valor": "10 s", "nota": "asynchronous: 60 s"}, {"rotulo": "Memory", "valor": "10 MB", "nota": "asynchronous: 25 MB"}]}
+'''

@@ -1,0 +1,269 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "With SPED, a Brazilian ERP tells the tax authority what happened in the month in a text file that checks itself. The count proves that nothing was lost inside the file, not that everything got into it."
+imagine = """
+A family moves to another town. Each box has a letter on the outside: kitchen, books, clothes. The last thing to go on the lorry is a sheet that says how many boxes there are of each letter.
+
+On arrival, the sheet shows whether a box fell off on the road. It knows nothing about the guitar left behind the door of the old house. To find the guitar, somebody has to go back and look in the rooms.
+"""
+
+[preveja]
+intro = """
+**The case.** Serra Miúda Cooperative, a fictional Brazilian company, sells cheese and yoghurt. Every month Dora, who looks after tax, delivers a file with the invoices issued and received.
+
+**SPED** (*Sistema Público de Escrituração Digital*) is Brazil's public digital bookkeeping system: the family of files that replaced the paper ledgers. Here we use one of them, the **EFD ICMS/IPI**, the tax ledger for two taxes on goods: ICMS, charged by the states, and IPI, charged by the federal government.
+
+Each line is a **record** and starts with a code: `C100` is an invoice, `C190` is the summary of its tax. The first letter or digit of the code names the **block**. The code ending in `990` closes the block and says how many lines it has.
+
+The file is invented and heavily reduced: a real `0000` record has 15 fields. The decimal comma is part of the official format.
+"""
+codigo = '''
+file = [
+    "|0000|FICTIONAL COOPERATIVE|",
+    "|0001|0|",
+    "|C001|0|",
+    "|C100|10|500,00|",
+    "|C190|500,00|",
+    "|C100|11|80,00|",
+    "|C190|80,00|",
+]
+lines = {}
+for record in file:
+    block = record[1]
+    lines[block] = lines.get(block, 0) + 1
+for block, amount in lines.items():
+    print(f"|{block}990|{amount + 1}|")
+'''
+pergunta = "Block C has five lines in the list. Which number appears in its closing record: 5 or 6?"
+resposta = "It shows 6. The line that closes the block is also in the block and enters its own count. Block 0 works in a similar way: the two lines in the list and the closing line add up to 3."
+
+[rodar]
+intro = "Look at the `+ 1` in the last line of the program and at the final number of each closing record. Without it, the file would be refused over a difference of one line."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of records in the file."
+porque = "The order matters: the guide asks for the blocks in sequence, and for the records in order inside each one."
+[[linhas]]
+n = 2
+faz = "Opens the file and says whose it is."
+porque = "In the real file this record also carries the period, the state, the CNPJ (the company number) and the layout version. The version decides which rules apply to the rest."
+[[linhas]]
+n = 3
+faz = "Opens block 0, the one for master data."
+porque = "The `0` after the code means that the block has data. An empty block appears too, with `1`: absence is declared."
+[[linhas]]
+n = 4
+faz = "Opens block C, the one for goods invoices."
+porque = "Whoever reads the file knows where one part ends and the next begins without understanding the contents."
+[[linhas]]
+n = 5
+faz = "Records invoice 10, for 500 reais."
+porque = "The amount uses a comma before the cents and no thousands separator. A `500.00`, common in programs, would be refused."
+[[linhas]]
+n = 6
+faz = "Summarises the tax on invoice 10."
+porque = "It is a **child** record: it carries no invoice number and belongs to the `C100` right above it. Swapping two lines changes the meaning."
+[[linhas]]
+n = 7
+faz = "Records invoice 11, for 80 reais."
+porque = "A new parent record ends the previous family."
+[[linhas]]
+n = 8
+faz = "Summarises the tax on invoice 11."
+porque = "A child without a parent is a structural error."
+[[linhas]]
+n = 10
+faz = "Creates the counter for each block."
+porque = "Counting what was written is safer than calculating how much there should be."
+[[linhas]]
+n = 11
+faz = "Goes through the lines of the file."
+porque = "The count starts from the finished file, not from the ERP tables. That way it describes what will be delivered."
+[[linhas]]
+n = 12
+faz = "Takes the first character of the code."
+porque = "Position 0 is the vertical bar, which separates the fields. The block is at position 1."
+[[linhas]]
+n = 13
+faz = "Adds one to the block of that line."
+porque = "Because `0000` starts with `0`, it enters the count of block 0. The guide asks for exactly that, even though it says the record does not belong to the block."
+[[linhas]]
+n = 14
+faz = "Goes through the blocks counted."
+porque = "The closing record is born after the contents. If an invoice arrives later, everything that counts has to be done again."
+[[linhas]]
+n = 15
+faz = "Writes the closing record, with one extra line."
+porque = "The closing record counts itself. This is the rule that most often catches people writing their first generator."
+
+[arquitetura]
+decisao = """
+Serra Miúda has three branches and one person in tax. The ERP already generates the file. The official validation program, the **PVA**, checks the structure, and even so the cooperative corrected six files last year, because invoices were missing.
+
+The constraint comes from the regulation, read on 27 December 2026: there is no such thing as a supplementary file. To add one invoice, you deliver another whole file. A correction without asking for permission is possible until the last day of the third month after the month reported, and a tax inspection may remove its effect.
+
+The decision: keep the ERP's generator and put an independent checker before delivery. It compares the authorised invoices with the invoices in the file, one by one, and their amounts too. The price, in invented numbers: 18,000 reais to build and 500 a month, or 24,000 in the first year. Six corrections of 40 hours, at 120 reais an hour, cost 28,800 reais.
+"""
+validade = """
+Review the decision if one of these conditions appears:
+
+**The layout changed.** The practical guide we read is version 3.2.5, dated 9 October 2026. Check the version and the delivery deadline every month; the state may change the deadline.
+
+**The tax is a different one.** This guide warns that the EFD ICMS/IPI is not meant for working out **CBS**, **IBS** and **IS**, the taxes created by Brazil's consumption tax reform. Hanging that calculation here means designing it in the wrong place.
+
+**The volume is small.** With 30 invoices a month, one person compares the two lists in an afternoon.
+"""
+[[arquitetura.opcoes]]
+nome = "The ERP generates and an independent checker compares"
+ganha = "Finds the missing invoice before delivery. The one who generates and the one who checks do not share the same filter."
+custa = "One more part to maintain: 24,000 reais in the first year in this case."
+motivo = "Chosen: correcting costs more, and it means replacing the whole file."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trust the official validation program"
+ganha = "It costs nothing beyond what already exists, and it is mandatory anyway."
+custa = "It reads the file, not your ERP. An invoice that never got in is invisible."
+motivo = "Turned down as the only defence: that is how the six corrections were born."
+[[arquitetura.opcoes]]
+nome = "Write your own generator from the tables"
+ganha = "Full control over what goes in and when."
+custa = "The team now has to follow every version of the guide, which has 367 pages in 3.2.5."
+motivo = "Turned down: it swaps a checking problem for a permanent obligation."
+
+[quebre]
+intro = """
+**The file that adds up and is wrong.** The ERP has three valid invoices. One of them went out in contingency, the exception mode you saw in the NF-e lesson, and its status was stored with a different text. The program builds block C and checks the count.
+"""
+codigo = '''
+erp = {10: "authorised", 11: "authorised", 12: "authorised in contingency"}
+file = ["|C001|0|"]
+for number, status in erp.items():
+    if status == "authorised":
+        file.append(f"|C100|{number}|")
+file.append(f"|C990|{len(file) + 1}|")
+
+declared = int(file[-1].split("|")[2])
+print("the count matches:", declared == len(file))
+print("invoices in the ERP:", len(erp), "| invoices in the file:", len(file) - 2)
+'''
+ler = """
+The count matches, and an invoice is missing. The closing record says 4, and there are 4 lines: the opening one, two invoices and the closing record itself. Invoice 12 was stopped by the `if` before it became a line.
+
+The file passes the structural check because the count was made after the filter. Nothing inside the file knows that a third invoice existed.
+"""
+conserto = '''
+erp = {10: "authorised", 11: "authorised", 12: "authorised in contingency"}
+file = ["|C001|0|"]
+for number, status in erp.items():
+    if status.startswith("authorised"):
+        file.append(f"|C100|{number}|")
+file.append(f"|C990|{len(file) + 1}|")
+
+in_file = {int(r.split("|")[2]) for r in file if r.startswith("|C100|")}
+print("missing from the file:", sorted(set(erp) - in_file))
+print("extra in the file:", sorted(in_file - set(erp)))
+'''
+porque = "The filter was fixed, and the check now asks a different question: instead of counting lines, it compares the invoice numbers on both sides. Both directions matter. A missing invoice is an omission; an extra one may be cancelled or repeated."
+
+[agora]
+pedido = """
+Write `close(records)`, which adds block 9, the one for the overall check. The rule in the guide:
+
+`9001` opens the block. Then comes one `9900` line for **each type** of record in the file, with its quantity, including `9001`, `9900`, `9990` and `9999`. The `9990` carries the number of lines in block 9, and its count includes the `9999`. The `9999` carries the total number of lines in the whole file.
+
+Use the list from the prediction, now with the closing records `0990` and `C990`. At the end, check whether the total in `9999` is the length of the list.
+"""
+dica = "Count the types that already exist. The number of `9900` lines is that number of types plus three: the `9900` itself, the `9990` and the `9999`."
+solucao = '''
+def close(records):
+    lines = records + ["|9001|0|"]
+    types = {}
+    for record in lines:
+        kind = record.split("|")[1]
+        types[kind] = types.get(kind, 0) + 1
+    types["9900"] = len(types) + 3
+    types["9990"] = 1
+    types["9999"] = 1
+    lines += [f"|9900|{kind}|{amount}|" for kind, amount in types.items()]
+    lines.append(f"|9990|{types['9900'] + 3}|")
+    lines.append(f"|9999|{len(lines) + 1}|")
+    return lines
+
+records = ["|0000|FICTIONAL COOPERATIVE|", "|0001|0|", "|0990|3|", "|C001|0|", "|C100|10|500,00|",
+           "|C190|500,00|", "|C100|11|80,00|", "|C190|80,00|", "|C990|6|"]
+ready = close(records)
+print("\n".join(ready[9:]))
+print("total matches:", int(ready[-1].split("|")[2]) == len(ready))
+'''
+explica = """
+There are nine lines of content and fourteen for block 9: the opening one, eleven totals, the closing of the block and the closing of the file. The `9990` says 14 and the `9999` says 23.
+
+Notice that the number of `9900` lines was worked out **before** they existed. A total that includes itself only adds up when the structure is known. If somebody edits the file by hand and adds an invoice, four numbers have to change: the `C990`, the `9900` for `C100`, the one for `C190` and the `9999`. That is why the file is generated again, not patched.
+"""
+
+[lembrar]
+resumo = "The count protects the file; the comparison with the source protects the truth."
+[[lembrar.perguntas]]
+p = "Why does the closing record of a block with five lines say 6?"
+r = "Because the closing line also belongs to the block and counts itself. Block 0 also includes the `0000` record, and block 9 includes the `9999`."
+[[lembrar.perguntas]]
+p = "The official validator approved the file. What can still be wrong?"
+r = "What it has no way of seeing: an invoice left out, a status misread in the ERP, an amount copied wrongly on both sides. The comparison with the source covers part of that."
+[[lembrar.perguntas]]
+p = "In an interview: where would you put the calculation of CBS and IBS in an ERP that already generates the EFD ICMS/IPI?"
+r = "Outside it. Guide 3.2.5 says this file is not meant for working out the new taxes. I would design a separate path, fed by the same invoices, and confirm the layout in force with the person responsible for tax."
+[[lembrar.perguntas]]
+p = "An invoice is missing from a file already delivered. Can you send that invoice alone?"
+r = "No. The regulation, Ajuste SINIEF 2/09, does not allow a supplementary file: a correction replaces the whole file, with a deadline and conditions."
+
+[[fontes]]
+tipo = "norma"
+texto = "CONFAZ (Brazil's council of state finance departments), Ajuste SINIEF 2/09, on the digital tax ledger, with its published amendments"
+url = "https://www.confaz.fazenda.gov.br/legislacao/ajustes/2009/AJ_002_09"
+apoia = "Regulation, in Portuguese. Blocks and records (clause 8), validation with the PVA (10), a deadline the state may change (12), correction by whole file and no supplement (13). Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SPED portal, Guia Prático da EFD ICMS/IPI, version 3.2.5, 9 October 2026"
+url = "https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-5.pdf"
+apoia = "Official guidance, in Portuguese. Parent and child, decimal comma, the count in 0990 and in records 9900, 9990 and 9999, and the warning that the file does not work out CBS, IBS and IS. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ximenes (2025), A Escrituração Contábil Digital como Ferramenta de Fiscalização Tributária"
+url = "https://doi.org/10.23925/cafi.71808"
+apoia = "We read the abstract. A qualitative study, based on a review of texts and documents, about another SPED file, the accounting one: it discusses standards, automation and effects on organisations. It does not measure errors. DOI 10.23925/cafi.71808."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "The sheet counts the boxes on the lorry, not what stayed in the house"
+como = "Illustration. Compare the white sheet with the boxes. It can reveal a box lost on the road, and it says nothing about the house."
+alt = "A removal lorry with four boxes marked with the letters A, B, B and C. Inside it, a white sheet reads: check, A one box, B two, C one. Under the lorry, the sentence: the guitar stayed in the house, and the sheet doesn't know"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="12" y="34" width="262" height="156" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M274 84h54l44 48v58h-98z" fill="#1d4468" stroke="#6aaeff" stroke-width="3"/><path d="M292 98h30l28 32h-58z" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><rect x="20" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#facc15" stroke-width="3"/><path d="M20 138h78" stroke="#facc15" stroke-width="2"/><text x="59" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#facc15">A</text><text x="59" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">kitchen</text><rect x="104" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#34d399" stroke-width="3"/><path d="M104 138h78" stroke="#34d399" stroke-width="2"/><text x="143" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#34d399">B</text><text x="143" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">books</text><rect x="188" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#c084fc" stroke-width="3"/><path d="M188 138h78" stroke="#c084fc" stroke-width="2"/><text x="227" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#c084fc">C</text><text x="227" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">clothes</text><rect x="62" y="56" width="78" height="58" rx="4" fill="#2a2118" stroke="#f472b6" stroke-width="3"/><path d="M62 72h78" stroke="#f472b6" stroke-width="2"/><text x="101" y="69" text-anchor="middle" font-size="15" font-weight="700" fill="#f472b6">B</text><text x="101" y="98" text-anchor="middle" font-size="15" fill="#e6edf3">books</text><circle cx="66" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="66" cy="196" r="6" fill="#a9b7c6"/><circle cx="206" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="206" cy="196" r="6" fill="#a9b7c6"/><circle cx="330" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="330" cy="196" r="6" fill="#a9b7c6"/><path d="M0 217h400" stroke="#475569" stroke-width="3"/><rect x="152" y="46" width="112" height="68" rx="4" fill="#e6edf3"/><g font-size="15" fill="#0f1419"><text x="160" y="66" font-weight="700">check</text><text x="160" y="86">A: 1  B: 2</text><text x="160" y="106">C: 1</text></g><text x="200" y="246" text-anchor="middle" font-size="16" fill="#e6edf3">The guitar stayed in the house,</text><text x="200" y="270" text-anchor="middle" font-size="16" fill="#a9b7c6">and the sheet doesn't know.</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 74H142"/></circle></svg>
+'''
+[[visuais]]
+id = "blocos"
+secao = "rodar"
+titulo = "Each closing record counts the whole block, and itself"
+como = "Each bracket on the right embraces the lines that enter one count. The lines with a thick border are the closing records. Count from the top down to the thick border, including it."
+alt = "Nine lines of a file in two blocks. Block 0 has three lines, and the last one says 0990 with the number 3. Block C has six lines, and the last one says C990 with the number 6"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="16" y="24" font-size="15" fill="#a9b7c6">the file, line by line</text><rect x="16" y="36" width="196" height="26" rx="4" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><text x="26" y="54" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|0000|…|</text><rect x="16" y="65" width="196" height="26" rx="4" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><text x="26" y="83" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|0001|0|</text><rect x="16" y="94" width="196" height="26" rx="4" fill="#3d3515" stroke="#facc15" stroke-width="3"/><text x="26" y="112" font-size="15" font-family="ui-monospace,monospace" font-weight="700" fill="#e6edf3">|0990|3|</text><rect x="16" y="135" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="153" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C001|0|</text><rect x="16" y="164" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="182" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C100|10|500,00|</text><rect x="16" y="193" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="211" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C190|500,00|</text><rect x="16" y="222" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="240" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C100|11|80,00|</text><rect x="16" y="251" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="269" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C190|80,00|</text><rect x="16" y="280" width="196" height="26" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="26" y="298" font-size="15" font-family="ui-monospace,monospace" font-weight="700" fill="#e6edf3">|C990|6|</text><path d="M220 38h12v82h-12M220 136h12v168h-12" fill="none" stroke="#e6edf3" stroke-width="2.5"/><g font-size="16" fill="#e6edf3"><text x="244" y="70" font-weight="700" fill="#facc15">block 0</text><text x="244" y="92">3 lines</text><text x="244" y="112" font-size="15" fill="#a9b7c6">closing included</text><text x="244" y="206" font-weight="700" fill="#34d399">block C</text><text x="244" y="228">6 lines</text><text x="244" y="248" font-size="15" fill="#a9b7c6">closing included</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M232 140V300"/></circle></svg>
+'''
+[[visuais]]
+id = "familia"
+secao = "linhas"
+titulo = "The tax summary makes sense only under its own invoice"
+como = "Tree. Read from top to bottom: the file contains blocks, the block contains invoices, and each invoice has its own summary."
+alt = "The file splits into block 0 and block C. Block C has invoices 10 and 11, each one a C100 record. Under each invoice is its C190, for 500 and for 80 reais"
+spec = '''{"type":"tree","title":"","represents":"parent and child in the example file","tipos":{"platform":"Everything","source":"Block","app":"Parent","gold":"Child"},"nodes":[{"id":"r","label":"File","kind":"platform"},{"id":"z","label":"0: master data","parent":"r","kind":"source"},{"id":"c","label":"C: invoices","parent":"r","kind":"source"},{"id":"a","label":"C100 no. 10","parent":"c","kind":"app"},{"id":"b","label":"C100 no. 11","parent":"c","kind":"app"},{"id":"x","label":"C190 for 500,00","parent":"a","kind":"gold"},{"id":"y","label":"C190 for 80,00","parent":"b","kind":"gold"}]}'''
+[[visuais]]
+id = "falta"
+secao = "quebre"
+titulo = "The count matches, and invoice 12 never arrived"
+como = "Compare the two columns, row by row. The strip at the bottom shows what the old check was saying at the same time."
+alt = "On the left, three invoices in the ERP: 10 and 11 authorised and 12 in contingency. On the right, the file has 10 and 11, and the place of 12 is empty, with a cross on the way. At the bottom, the strip: count 4 equals 4, matches"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="85" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#6aaeff">in the ERP</text><text x="315" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">in the file</text><rect x="14" y="40" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="59" font-size="15" font-weight="700" fill="#e6edf3">invoice 10</text><text x="24" y="78" font-size="15" fill="#a9b7c6">authorised</text><path d="M158 63h78" stroke="#34d399" stroke-width="3"/><path d="M234 57l12 6-12 6z" fill="#34d399"/><rect x="250" y="40" width="136" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="69" text-anchor="middle" font-size="16" fill="#e6edf3">✓ invoice 10</text><rect x="14" y="96" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="115" font-size="15" font-weight="700" fill="#e6edf3">invoice 11</text><text x="24" y="134" font-size="15" fill="#a9b7c6">authorised</text><path d="M158 119h78" stroke="#34d399" stroke-width="3"/><path d="M234 113l12 6-12 6z" fill="#34d399"/><rect x="250" y="96" width="136" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="125" text-anchor="middle" font-size="16" fill="#e6edf3">✓ invoice 11</text><rect x="14" y="152" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="171" font-size="15" font-weight="700" fill="#e6edf3">invoice 12</text><text x="24" y="190" font-size="15" fill="#a9b7c6">contingency</text><path d="M158 175h66" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M222 167l16 16M238 167l-16 16" stroke="#fb8b8b" stroke-width="4"/><rect x="250" y="152" width="136" height="46" rx="6" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="318" y="181" text-anchor="middle" font-size="16" fill="#fb8b8b">empty</text><rect x="14" y="212" width="372" height="38" rx="6" fill="#3d3515" stroke="#facc15" stroke-width="2"/><text x="200" y="237" text-anchor="middle" font-size="16" fill="#e6edf3">count: 4 = 4, matches ✓</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 63H240"/></circle></svg>
+'''

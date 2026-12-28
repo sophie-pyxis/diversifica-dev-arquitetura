@@ -1,0 +1,287 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "An outside system talks to Salesforce through calls, and the company has a daily allowance of them. Three habits fit inside that allowance: follow the pages to the end, write by an **external key** that accepts repetition, and choose the API by volume."
+imagine = """
+A serial novel comes out in instalments. At the foot of the last page it says "continued in number 2". Some instalments are thick, others are thin, and the thickness tells you nothing. The end is the instalment without that sentence.
+
+Each subscriber has a number. If the newsagent sends the same details twice, the publisher looks up the number and updates the file. Without the number, it would open a second file for the same person.
+"""
+
+[preveja]
+intro = """
+**The case.** Museu do Boto, a fictional museum, keeps 4,500 members in Salesforce, its **CRM**, where the team looks after relationships. Another system sends the monthly newsletter and has to read all of them.
+
+The reading uses the **REST API**, the door through which outside programs ask for data over the web. The function `server` **imitates** the pages of the answer. It does not reproduce authentication, permissions or network time. The ending `FICTIONAL` stands where the platform puts its own code.
+"""
+codigo = '''
+TOTAL = 4500
+
+def server(address):
+    start = int(address.split("-")[-1]) if "-" in address else 0
+    end = min(start + 2000, TOTAL)
+    answer = {"totalSize": TOTAL, "done": end == TOTAL, "records": range(start, end)}
+    if not answer["done"]:
+        answer["nextRecordsUrl"] = f"/query/FICTIONAL-{end}"
+    return answer
+
+address, read, calls = "/query?q=SELECT Id FROM Contact", 0, 0
+while address:
+    page = server(address)
+    read += len(page["records"])
+    calls += 1
+    print("call", calls, "| read", read, "| finished:", page["done"])
+    address = page.get("nextRecordsUrl")
+'''
+pergunta = "If the program stopped after the first answer, how many members would miss the newsletter: none, 500 or 2,500?"
+resposta = "2,500 would miss it. The first answer brings 2,000 records and arrives as a success, with no error message. The warning is inside it: `done` is false, and there is an address to carry on from. Followed to the end, it takes 3 calls."
+
+[rodar]
+intro = "Follow `address`. It changes twice and, on the third answer, becomes `None`. That is what ends the reading."
+
+[[linhas]]
+n = 1
+faz = "Sets how many members there are."
+porque = "It is more than 2,000, the largest page you can ask for. A test with 50 records would never show the second page."
+[[linhas]]
+n = 3
+faz = "Creates the imitation of the server."
+porque = "It takes an address, like the real one. The caller does not choose a page number."
+[[linhas]]
+n = 4
+faz = "Works out where to carry on from the end of the address."
+porque = "That is the server's business. Your program treats the address as a sealed note: it keeps it and hands it back, without building or interpreting it."
+[[linhas]]
+n = 5
+faz = "Works out where the page ends, with up to 2,000 records."
+porque = "2,000 is the default and the maximum; the minimum you can ask for is 200. The guide warns that the size you ask for is not guaranteed."
+[[linhas]]
+n = 6
+faz = "Builds the answer with the total, the end signal and the records."
+porque = "`totalSize` is the total for the query, not for the page. Keep it to check at the end."
+[[linhas]]
+n = 7
+faz = "Asks whether anything is still missing."
+porque = "Only an incomplete answer carries the next address."
+[[linhas]]
+n = 8
+faz = "Puts the address of the next page in the answer."
+porque = "It is the \"continued in number 2\" of the serial."
+[[linhas]]
+n = 9
+faz = "Returns the answer."
+porque = "For whoever is on the other side, that cost 1 call from the allowance."
+[[linhas]]
+n = 11
+faz = "Prepares the query and sets the counters to zero."
+porque = "`SELECT Id FROM Contact` is **SOQL**, Salesforce's query language. `Contact` is the object that holds people."
+[[linhas]]
+n = 12
+faz = "Repeats while there is an address."
+porque = "The condition is the address, not a sum of pages done by you."
+[[linhas]]
+n = 13
+faz = "Makes one call."
+porque = "In production, the maximum waiting time and the retry would go here."
+[[linhas]]
+n = 14
+faz = "Adds the records that came."
+porque = "Adding what arrived, instead of assuming 2,000, is what lets you check against the total."
+[[linhas]]
+n = 15
+faz = "Adds one call."
+porque = "The allowance belongs to the whole organisation. Every system linked to the CRM spends from the same one."
+[[linhas]]
+n = 16
+faz = "Shows the progress."
+porque = "There are three lines: 2,000, 4,000 and 4,500."
+[[linhas]]
+n = 17
+faz = "Takes the next address, or `None`."
+porque = "`get` returns `None` when the key does not exist. With square brackets, the last page would end in an error."
+
+[quebre]
+intro = "Someone found a shortcut: \"a page with fewer than 2,000 is the last one\". It worked for months. One day, the server sent a smaller page in the middle."
+codigo = '''
+pages = [2000, 1200, 1300]
+
+def server(number):
+    answer = {"totalSize": sum(pages), "records": range(pages[number])}
+    if number + 1 < len(pages):
+        answer["nextRecordsUrl"] = number + 1
+    return answer
+
+number, read = 0, 0
+while True:
+    page = server(number)
+    read += len(page["records"])
+    if len(page["records"]) < 2000:
+        break
+    number += 1
+print("read:", read, "of", page["totalSize"])
+'''
+ler = """
+The program ends well and shows `read: 3200 of 4500`. 1,300 people are missing, and no line complains.
+
+The size of the page is the server's decision. The documentation says it may adjust the number for better performance. The shortcut mistook a habit for a promise.
+"""
+conserto = '''
+pages = [2000, 1200, 1300]
+
+def server(number):
+    answer = {"totalSize": sum(pages), "records": range(pages[number])}
+    if number + 1 < len(pages):
+        answer["nextRecordsUrl"] = number + 1
+    return answer
+
+number, read = 0, 0
+while number is not None:
+    page = server(number)
+    read += len(page["records"])
+    number = page.get("nextRecordsUrl")
+print("read:", read, "of", page["totalSize"])
+assert read == page["totalSize"], "incomplete reading"
+'''
+porque = "Now the server decides the end, through the address it sends or stops sending. The last line compares what arrived with the promised total. If one day the reading comes up short, the newsletter does not go out to only part of the list: the program stops and says so."
+
+[agora]
+pedido = """
+The museum's website sends 450 sign-ups to the CRM. The API accepts up to 200 records per call when writing in groups. Each member has a website code, which in the CRM lives in a field marked as an **external key** (Salesforce calls it an external ID): the identifier from another system.
+
+On the second call, the CRM stores the data, but the answer gets lost. The program does not know whether it worked and sends it again. Make the load end with 450 members, and show how many there would be if every send created new records.
+"""
+dica = "Imitate the CRM with a dictionary whose key is the website code. Writing the same code twice updates the same file."
+solucao = '''
+crm = {}
+score = {"calls": 0, "no_key": 0}
+
+def write_by_key(batch):
+    score["calls"] += 1
+    score["no_key"] += len(batch)
+    for record in batch:
+        crm.setdefault(record["code"], {}).update(record)
+    return score["calls"] != 2
+
+def sign_ups(quantity):
+    return [{"code": f"SITE-{n}", "plan": "family"} for n in range(quantity)]
+
+members = sign_ups(450)
+for start in range(0, len(members), 200):
+    batch = members[start:start + 200]
+    while not write_by_key(batch):
+        print("no answer: send the same batch again")
+print(score["calls"], "calls,", len(crm), "members")
+print("always creating, there would be", score["no_key"])
+'''
+explica = "That is 4 calls and 450 members. Without the key, the 200 in the repeated batch would go in twice: 650. This kind of write is called an **upsert**: it updates if the key exists and creates if it does not. It only protects you if the code is unique. If two CRM records have the same code, the API answers 300 and stores neither. And this loop insists for ever: the real one needs a maximum number of attempts."
+
+[arquitetura]
+decisao = """
+Every night, the ticket office sends **40,000 updates** about visits to the CRM. The organisation has the Enterprise edition with 20 licences: 100,000 + 20 × 1,000 = 120,000 calls in 24 hours. The other systems already spend 90,000. The result has to be ready by 7 am.
+
+The choice was **Bulk API 2.0**, made for files: the program sends a file, Salesforce processes it in the background and returns what worked and what failed. The price: 6 days of work, £4,800, and accepting that there is no guaranteed deadline. The load starts at 10 pm to leave some slack. Volumes and amounts are invented; the allowance rule is the one in the limits guide of 18 December 2026.
+"""
+validade = """
+Review the decision if one of these conditions appears:
+
+**The volume falls below 2,000 a night.** Below that, the guide itself suggests writing in groups through the REST API.
+
+**The ticket office needs the answer straight away.** A background job is no use to someone standing in the ticket queue.
+
+**Authentication changes.** Since 4 November 2026, in production, the refresh token expires after 30 days without use, which can stop a monthly integration. Support for *connected apps*, the older way to register an outside system, ends by Summer '27.
+"""
+[[arquitetura.opcoes]]
+nome = "Bulk API 2.0, one file a night"
+ganha = "About 16 calls: 3 to create, send and close, 10 to ask whether it has finished and 3 to fetch the results."
+custa = "£4,800, no guaranteed deadline, and someone has to read the file of failures."
+motivo = "Chosen: the volume is twenty times the point where the guide starts to suggest this API."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "REST API in groups of 200"
+ganha = "200 calls, with the answer for each record straight away. It takes 3 days of work, £2,400."
+custa = "The program has to manage 200 answers, partial failures and retries."
+motivo = "Turned down for the night load, by a small margin. It is the choice for corrections during the day."
+[[arquitetura.opcoes]]
+nome = "REST API, one record per call"
+ganha = "The shortest program, ready in 1 day."
+custa = "40,000 calls. With the others' 90,000, that is 130,000 out of 120,000."
+motivo = "Turned down: the ticket office's load would also stop the website and the newsletter, which share the allowance."
+
+[lembrar]
+resumo = "Follow the address until it runs out, write by external key, and count the calls before you choose the API."
+[[lembrar.perguntas]]
+p = "What happens when the day's allowance runs out?"
+r = "The API answers 403 with the code `REQUEST_LIMIT_EXCEEDED`. The guide says paid organisations can go over by a little, to cover a peak, up to a hard cap. Do not plan on it. The `Sforce-Limit-Info` header shows the usage in each answer."
+[[lembrar.perguntas]]
+p = "Is the allowance per user or per system?"
+r = "Neither. It belongs to the organisation, adding up every system, in a 24-hour window that moves with the clock."
+[[lembrar.perguntas]]
+p = "Why does `vNN.0` appear in the address of each call?"
+r = "It is the version of the API. Each one is kept for at least three years. Versions 31 to 40 lose support in Summer '27. Write down the version your integration uses and the date to change it."
+[[lembrar.perguntas]]
+p = "In an interview: how do you choose between REST and Bulk?"
+r = "I ask about the volume, whether someone is waiting for the answer, and how much of the allowance is already in use. A screen and few records: REST. Up to about 2,000: REST in groups. Above that, with nobody waiting: Bulk, with an external key, a read of the failures file and a comparison of totals."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF RFC 5789 (2010), PATCH Method for HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc5789"
+apoia = "The PATCH method, used to write by external key, is not idempotent by definition, but it can be used in a way that is. Here, the external key and the final values give that guarantee."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: REST API Developer Guide, version 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf"
+apoia = "`nextRecordsUrl`, page size from 200 to 2,000 with no guarantee, writing by external key and the 300 answer, groups of up to 200, the usage header and the end of life of versions. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Developer Limits and Allocations Quick Reference, updated on 18 December 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_app_limits_cheatsheet.pdf"
+apoia = "The 24-hour allowance by edition and licence, what happens when you go over it, and the suggestion of Bulk API 2.0 above 2,000 records. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Winter '27 for architects, official blog"
+url = "https://www.salesforce.com/blog/winter-27-release-architect-highlights/"
+apoia = "The refresh token expiring after 30 days without use, since 4 November 2026, and the end of support for connected apps. Read on 27 December 2026."
+
+[[visuais]]
+id = "folhetim"
+secao = "imagine"
+titulo = "The end is the instalment that does not say \"to be continued\""
+como = "Illustration. Compare the thickness of the three and read the foot of each cover."
+alt = "Three instalments: the first thick, marked to be continued; the second thin, marked to be continued; the third medium, marked the end"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="33.2" y="51.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="30.8" y="49.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="28.4" y="48.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="26.0" y="47.0" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="23.6" y="45.6" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="21.2" y="44.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="18.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="16.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="14.0" y="40.0" width="96" height="132" rx="4" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="62.0" y="92" font-size="40" fill="#6aaeff" text-anchor="middle" font-weight="700">1</text><path d="M30 112H94M30 124H80" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="62.0" y="158" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">to be cont.</text><rect x="152.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="150.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="148.0" y="40.0" width="96" height="132" rx="4" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="196.0" y="92" font-size="40" fill="#facc15" text-anchor="middle" font-weight="700">2</text><path d="M164 112H228M164 124H214" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="196.0" y="158" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">to be cont.</text><rect x="280.0" y="47.0" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="277.6" y="45.6" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="275.2" y="44.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="272.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="270.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="268.0" y="40.0" width="96" height="132" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="316.0" y="92" font-size="40" fill="#34d399" text-anchor="middle" font-weight="700">3</text><path d="M284 112H348M284 124H334" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="316.0" y="158" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">the end</text><text x="66" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">thick</text><text x="196" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">thin</text><text x="318" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">medium</text><path d="M66 200Q130 236 196 200" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M187 200l9 0l-3 9" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 200Q258 236 316 200" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M307 200l9 0l-3 9" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M66 200Q130 236 196 200"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 200Q258 236 316 200"/></circle></svg>
+'''
+[[visuais]]
+id = "paginas"
+secao = "rodar"
+titulo = "The server says where to go; the program follows"
+como = "Read from top to bottom. Each arrow to the right is one call from the allowance."
+alt = "The newsletter sends the query and gets 2,000 and an address; asks for the address and gets 2,000 more and another; asks again and gets 500 and the end"
+spec = '''{"type": "sequence", "title": "", "represents": "reading 4,500 members", "width": 640, "tipos": {"app": "Who reads", "platform": "Who answers"}, "participants": [{"id": "a", "label": "Newsletter", "kind": "app"}, {"id": "b", "label": "CRM", "kind": "platform"}], "messages": [{"from": "a", "to": "b", "label": "query", "kind": "sync"}, {"from": "b", "to": "a", "label": "2,000 + address", "kind": "return"}, {"from": "a", "to": "b", "label": "that address", "kind": "sync"}, {"from": "b", "to": "a", "label": "2,000 + address", "kind": "return"}, {"from": "a", "to": "b", "label": "that address", "kind": "sync"}, {"from": "b", "to": "a", "label": "500 and the end", "kind": "return"}]}'''
+[[visuais]]
+id = "atalho"
+secao = "quebre"
+titulo = "The short page was in the middle"
+como = "Each bar is a page, as long as what it brings. The red line is where the shortcut stopped."
+alt = "Bars of 2,000, 1,200 and 1,300; the red line comes after the second, and the third is dashed, with 1,300 people not read"
+svg = '''
+<svg viewBox="0 0 400 294" font-family="system-ui"><rect width="400" height="294" fill="#0f1419"/><text x="12" y="30" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">page 1</text><rect x="12" y="38" width="330.0" height="38" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="177.0" y="63" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">2,000</text><text x="12" y="108" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">page 2</text><rect x="12" y="116" width="198.0" height="38" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="111.0" y="141" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">1,200</text><path d="M12 172H388" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="388" y="156" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">stopped here</text><text x="12" y="200" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">page 3</text><rect x="12" y="208" width="214.5" height="38" rx="8" fill="#141c26" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="119.25" y="233" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">1,300</text><text x="238.5" y="233" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">not read</text><path d="M342 30V76" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="388" y="34" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">full</text><text x="200" y="280" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">3,200 of 4,500</text></svg>
+'''
+[[visuais]]
+id = "chave"
+secao = "agora"
+titulo = "The same send, twice, in two sets of records"
+como = "The repeated send reaches both sides. Look at how many records exist at the end of each."
+alt = "Two sends of SITE-7; on the left, with no key, they become two records; on the right, with an external key, both reach the same record"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="100" y="24" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">no key</text><text x="300" y="24" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">external key</text><path d="M200 10V226" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><rect x="10" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="53" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">1st send</text><text x="53" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="104" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="147" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">2nd send</text><text x="147" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="210" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="253" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">1st send</text><text x="253" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="304" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="347" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">2nd send</text><text x="347" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><path d="M53 88V138" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 130l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M53 88V138"/></circle><rect x="10" y="142" width="86" height="50" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="53" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">record 1</text><text x="53" y="182" font-size="14" fill="#fb8b8b" text-anchor="middle" font-weight="700">SITE-7</text><path d="M147 88V138" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 130l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M147 88V138"/></circle><rect x="104" y="142" width="86" height="50" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="147" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">record 2</text><text x="147" y="182" font-size="14" fill="#fb8b8b" text-anchor="middle" font-weight="700">SITE-7</text><path d="M253 88V112H292V132" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M347 88V112H308V132" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 126l6 8l6-8M302 126l6 8l6-8" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M253 88V112H292V134"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M347 88V112H308V134"/></circle><rect x="230" y="142" width="140" height="50" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">record 1</text><text x="300" y="182" font-size="14" fill="#34d399" text-anchor="middle" font-weight="700">SITE-7</text><text x="100" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">2 people</text><text x="300" y="218" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 person</text></svg>
+'''
+[[visuais]]
+id = "cota"
+secao = "lembrar"
+titulo = "The same work spends 40,000, 200 or 16 calls"
+como = "Scoreboard for the case: 40,000 updates in one night. Compare the first three numbers with what is left of the allowance."
+alt = "One per call: 40,000, does not fit; in groups of 200: 200 calls; in a file: about 16; left in the allowance: 30,000"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "One per call", "valor": "40,000", "nota": "does not fit", "bom": "nao"}, {"rotulo": "Groups of 200", "valor": "200", "nota": "fits", "bom": "sim"}, {"rotulo": "A file, Bulk", "valor": "16", "nota": "fits, no deadline", "bom": "sim"}, {"rotulo": "Allowance left", "valor": "30,000", "nota": "120,000 − 90,000"}]}
+'''

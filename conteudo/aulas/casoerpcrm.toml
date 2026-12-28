@@ -1,0 +1,273 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Avisos se repetem e se perdem. Para a venda fechada virar **um** pedido, o ERP recusa a segunda criação da mesma venda, e uma conferência compara as duas pontas para achar a que faltou."
+imagine = """
+Um ateliê de uniformes atende no andar de cima e costura no de baixo. Cada encomenda vira um bilhete numerado, que desce em uma cestinha. Dalva, no balcão, às vezes manda o bilhete de novo, porque não sabe se o primeiro chegou. E às vezes um bilhete voa para trás do armário.
+
+Embaixo, Ramiro pendura cada número em um prego. Se o número já está na parede, ele não corta outra roupa. No fim do dia, Dalva lê o caderno em voz alta e ele olha os pregos. O número sem prego é o que se perdeu.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Viveiro Ipê Branco, fictício, vende mudas para prefeituras e paisagistas. Cecília, de vendas, fecha a **oportunidade** no **CRM**. Nilton separa as mudas a partir do **pedido**, que fica no **ERP**. No meio há um programa, a **ligação**: ela recebe um aviso de cada venda fechada e pede ao ERP que crie o pedido.
+
+O código imita os três com dicionários. Ele não reproduz rede, senha, permissão nem o formato de um produto real. O ERP guarda, em cada pedido, o código da venda que o originou. O CRM tem três vendas fechadas. O aviso de V1 chegou duas vezes, e o de V3 se perdeu. Vendas e valores são inventados.
+"""
+codigo = '''
+crm = {"V1": 900, "V2": 400, "V3": 700}
+avisos = ["V1", "V2", "V1"]
+erp = {}
+
+def criar_pedido(venda):
+    if venda in erp:
+        return "já existia"
+    erp[venda] = crm[venda]
+    return "criado"
+
+for venda in avisos:
+    print(f"aviso de {venda}: {criar_pedido(venda)}")
+faltam = [venda for venda in crm if venda not in erp]
+for venda in faltam:
+    print(f"faltava {venda}: {criar_pedido(venda)}")
+print(len(erp), "pedidos,", sum(erp.values()), "reais")
+'''
+pergunta = "Quantos pedidos o ERP tem no fim: 2, 3 ou 4?"
+resposta = "Três, somando 2000 reais, igual ao CRM. O segundo aviso de V1 encontrou o pedido e não criou outro. V3 nunca teve aviso, e a conferência a achou comparando as vendas do CRM com os pedidos do ERP."
+
+[rodar]
+intro = "Acompanhe `erp`. Ele não cresce no terceiro aviso, e cresce depois que os avisos acabam."
+
+[[linhas]]
+n = 1
+faz = "Imita o CRM, com o código e o valor de cada venda fechada."
+porque = "É a lista do que deveria existir do outro lado. Sem ela, ninguém sabe o que faltou."
+[[linhas]]
+n = 2
+faz = "Lista os avisos que chegaram: V1 repetido, V3 ausente."
+porque = "O aviso traz só o código. A ligação busca o resto no CRM e trabalha com o valor de agora, e não com uma cópia velha."
+[[linhas]]
+n = 3
+faz = "Começa com o ERP sem pedidos."
+porque = "A chave deste dicionário é o código da venda. No ERP de verdade, é um campo do pedido, com regra de não repetir."
+[[linhas]]
+n = 5
+faz = "Define a única porta por onde um pedido nasce."
+porque = "O aviso e a conferência usam a mesma porta. Se cada um tivesse a sua, a proteção valeria só para um deles."
+[[linhas]]
+n = 6
+faz = "Pergunta se esta venda já tem pedido."
+porque = "A pergunta é sobre a venda, e não sobre o aviso. Dois avisos diferentes da mesma venda dão a mesma resposta."
+[[linhas]]
+n = 7
+faz = "Responde que já existia, sem criar nada."
+porque = "Isto é um sucesso. Se a resposta fosse um erro, a ligação tentaria para sempre."
+[[linhas]]
+n = 8
+faz = "Cria o pedido com o valor que está no CRM."
+porque = "É o efeito que não pode acontecer duas vezes: Nilton separa mudas a partir dele. No banco, a pergunta e a gravação precisam ser uma operação só."
+[[linhas]]
+n = 9
+faz = "Responde que criou."
+porque = "Separar \"criado\" de \"já existia\" permite contar as repetições sem tratar nenhuma como falha."
+[[linhas]]
+n = 11
+faz = "Passa pelos avisos, na ordem de chegada."
+porque = "É o caminho rápido. Quase toda venda vira pedido por aqui, em segundos."
+[[linhas]]
+n = 12
+faz = "Tenta criar e mostra a resposta."
+porque = "A ligação não decide se é repetição. Ela pergunta a quem guarda os pedidos."
+[[linhas]]
+n = 13
+faz = "Compara as duas pontas e guarda as vendas sem pedido."
+porque = "Esta linha não usa `avisos`. Por isso acha o que nenhum aviso contou."
+[[linhas]]
+n = 14
+faz = "Passa pelas vendas que faltam."
+porque = "Em produção, espere alguns minutos antes de chamar de falta: uma venda recém-fechada ainda pode estar a caminho."
+[[linhas]]
+n = 15
+faz = "Cria o que faltava, pela mesma porta."
+porque = "Se o aviso atrasado de V3 chegar agora, vai ouvir \"já existia\"."
+[[linhas]]
+n = 16
+faz = "Mostra quantos pedidos há e quanto somam."
+porque = "O total ajuda quem olha de longe. A prova é a comparação venda por venda, porque dois erros podem se anular na soma."
+
+[arquitetura]
+decisao = "O viveiro usa o aviso para ser rápido e a conferência para não perder nada. O ERP guarda o código da venda em um campo que não aceita repetição. De hora em hora, a ligação compara as vendas dos últimos 7 dias. São 400 vendas por dia, em 10 horas. A restrição: o ERP para uma hora por dia, e a venda fechada até as 15h precisa sair no caminhão da tarde. O preço é de 70 mil para construir, 2 mil por mês e uma pessoa que olhe a lista de casos parados. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A venda puder mudar depois de fechada.** Este contrato só cria. Uma alteração precisa de mensagem própria, com versão, para que a mudança velha não apague a nova.
+
+**Outro sistema passar a criar pedidos.** Uma loja virtual pode ter a sua própria V1. A referência passa a incluir a origem.
+
+**O ERP não puder garantir a referência única.** Duas cópias da ligação podem perguntar ao mesmo tempo e ouvir "não existe". Aí a garantia precisa morar em um banco da ligação, e a conferência procura também pedidos dobrados.
+"""
+[[arquitetura.opcoes]]
+nome = "Aviso, referência única e conferência"
+ganha = "Pedido em segundos. O que escapar aparece em até uma hora."
+custa = "70 mil, mais 2 mil por mês."
+motivo = "Escolhida: aguenta a parada do ERP e ainda pega o caminhão da tarde."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "O CRM chama o ERP ao fechar a venda"
+ganha = "Cecília vê o número do pedido na hora. Custa 40 mil."
+custa = "Na hora em que o ERP para, cerca de 40 vendas ficam presas."
+motivo = "Recusada: a venda passaria a depender de dois sistemas no ar ao mesmo tempo."
+[[arquitetura.opcoes]]
+nome = "Um arquivo por noite"
+ganha = "Um programa só, 25 mil, e nada para vigiar durante o dia."
+custa = "Toda venda espera até o dia seguinte."
+motivo = "Recusada: a venda das 15h perderia o caminhão."
+[[arquitetura.opcoes]]
+nome = "Digitar os pedidos no ERP"
+ganha = "Começa amanhã, sem projeto."
+custa = "400 vendas a 4 minutos são quase 27 horas de digitação por dia."
+motivo = "Recusada: seriam mais de três pessoas só para copiar, e quem copia também repete e esquece."
+
+[quebre]
+intro = "**A ligação confere a si mesma.** Ela tem um diário do que enviou, e alguém usa esse diário na conferência, porque está à mão. Hoje o ERP estava fora do ar quando V2 chegou."
+codigo = '''
+crm = {"V1": 900, "V2": 400}
+fora_do_ar = {"V2"}
+erp, diario = {}, []
+for venda, valor in crm.items():
+    diario.append(venda)
+    if venda in fora_do_ar:
+        continue
+    erp[venda] = valor
+faltam = [venda for venda in crm if venda not in diario]
+print("Faltam:", faltam)
+'''
+ler = """
+A conferência diz que não falta nada: `[]`. Só que V2 não está no ERP. Cecília vê a venda fechada, o painel está verde, e Nilton nunca recebeu o pedido.
+
+O diário conta o que a ligação **tentou**. Ele foi escrito antes da resposta e não sabe o que aconteceu do outro lado. Comparar o CRM com ele prova só que a ligação leu os avisos.
+"""
+conserto = '''
+crm = {"V1": 900, "V2": 400}
+fora_do_ar = {"V2"}
+erp = {}
+for venda, valor in crm.items():
+    if venda in fora_do_ar:
+        continue
+    erp[venda] = valor
+faltam = [venda for venda in crm if venda not in erp]
+print("Faltam:", faltam)
+fora_do_ar.clear()
+for venda in faltam:
+    erp[venda] = crm[venda]
+print("Pedidos:", sorted(erp))
+'''
+porque = "A lista de faltas agora sai das duas pontas: o que o CRM fechou e o que o ERP gravou. Quando o ERP volta, ela vira a lista de trabalho. O diário continua útil para investigar o que houve, e não serve como prova. Se a consulta ao ERP falhar, a conferência precisa dizer \"não consegui conferir\", que é diferente de \"não falta nada\"."
+
+[agora]
+pedido = """
+É a conferência da manhã. Cada venda do CRM traz o cliente e o valor. A tabela `pares` liga o código do cliente no CRM ao código no ERP. O ERP mostra a venda de origem e o valor de cada pedido.
+
+Escreva um programa que passa por todos os códigos dos dois lados, em ordem, e dá uma destas respostas: `certo`, `criar pedido`, `cliente sem par`, `valor diferente` ou `pedido sem venda`.
+
+Use estes dados: vendas `V1` (C1, 900), `V2` (C2, 400), `V3` (C9, 700) e `V4` (C1, 250); pares C1 com 000001 e C2 com 000002; pedidos `V1` 900, `V2` 450 e `V8` 120.
+"""
+dica = "`sorted(set(vendas) | set(erp))` junta os códigos dos dois lados. Trate primeiro o que só existe no ERP, porque ali não há cliente para consultar."
+solucao = '''
+vendas = {"V1": ("C1", 900), "V2": ("C2", 400), "V3": ("C9", 700), "V4": ("C1", 250)}
+pares = {"C1": "000001", "C2": "000002"}
+erp = {"V1": 900, "V2": 450, "V8": 120}
+for venda in sorted(set(vendas) | set(erp)):
+    cliente, valor = vendas.get(venda, (None, None))
+    if cliente is None:
+        resposta = "pedido sem venda"
+    elif venda in erp:
+        resposta = "certo" if erp[venda] == valor else "valor diferente"
+    elif cliente not in pares:
+        resposta = "cliente sem par"
+    else:
+        resposta = "criar pedido"
+    print(f"{venda}: {resposta}")
+'''
+explica = "Só uma das cinco respostas o programa resolve sozinho: `criar pedido`, para V4. As outras três diferenças vão para uma pessoa. V3 espera Odete, do cadastro, ligar o cliente C9; criar um cliente às pressas faria uma ficha dobrada. Em V2, o pedido pode ter ganhado uma muda a mais com autorização, e sobrescrever apagaria isso. V8 pode ser uma venda reaberta ou um pedido digitado à mão."
+
+[lembrar]
+resumo = "A venda dá o nome ao pedido, o ERP recusa o nome repetido, e a conferência olha as duas pontas."
+[[lembrar.perguntas]]
+p = "Se a chave impede a repetição, por que ainda conferir?"
+r = "Porque ela só age quando alguém bate à porta. O aviso perdido não bate. A chave cuida do que veio demais, e a conferência, do que não veio."
+[[lembrar.perguntas]]
+p = "O que muda se o ERP for da SAP ou da TOTVS?"
+r = "Muda a porta, e a ideia fica. Na SAP, o pedido pode entrar por IDoc ou por API. No Protheus, por um serviço REST que chama a rotina padrão. Nos dois, pergunte em que campo a referência da venda fica, se o sistema recusa repetição e se é permitido consultar os pedidos para conferir."
+[[lembrar.perguntas]]
+p = "O CRM diz 400 e o ERP diz 450. Qual eu corrijo?"
+r = "Nenhum, antes de saber quem manda no campo. Depois que o pedido nasce, o valor costuma ser do ERP, porque é ele que fatura. A conferência mostra a diferença, e o dono do campo decide."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você garante que cada venda vira um pedido, e um só?\""
+r = "Aceito que o aviso pode se repetir ou sumir. Uso o código da venda como referência única no ERP, e tentar de novo fica seguro. Quando o ERP está fora, a venda espera e tenta outra vez com a mesma referência. E comparo as duas pontas de hora em hora, com uma pessoa responsável pelo que o programa não deve resolver. Mostro o número de faltas, e não só o de envios."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ramalingam e Vaswani (2013), Fault tolerance via idempotence"
+url = "https://doi.org/10.1145/2429069.2429100"
+apoia = "Em sistemas distribuídos, o caminho natural diante de uma falha é tentar de novo, e isso só dá certo se repetir for seguro. O artigo estuda juntas a queda do processo e a mensagem repetida. Lido o resumo. DOI 10.1145/2429069.2429100."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Integration Patterns and Practices, versão 68.0 (Winter '27), atualizado em 22 de julho de 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/integration_patterns_and_practices.pdf"
+apoia = "É quase impossível garantir uma chamada só; quem recebe procura o repetido antes de criar, com um identificador único vindo da Salesforce. Lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP, documentação no GitHub: Configure the IDoc Receiver Adapter"
+url = "https://github.com/SAP-docs/btp-integration-suite/blob/main/docs/ci/Development/configure-the-idoc-receiver-adapter-018aa88.md"
+apoia = "Para o ERP processar uma vez só, o identificador da mensagem precisa ser o mesmo em cada nova tentativa. Se ninguém o define, o adaptador cria outro, e pode haver repetição. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: contrato Order, versão 4.009, repositório de mensagens padronizadas"
+url = "https://github.com/totvs/ttalk-standard-message/blob/master/jsonschema/schemas/Order_4_009.json"
+apoia = "Um contrato publicado de pedido de venda, com cliente, itens e o número do pedido do cliente entre os campos. Confirme com a TOTVS a versão que o seu produto aceita e onde guardar a referência do CRM. Lido em 27 de dezembro de 2026."
+
+[[visuais]]
+id = "atelie"
+secao = "imagine"
+titulo = "A parede sabe o que chegou, e o caderno sabe o que falta"
+como = "Ilustração. Em cima, o caderno do balcão. Embaixo, os pregos da costura. Compare os números dos dois."
+alt = "Caderno com as encomendas 1, 2 e 3; uma cestinha desce com o bilhete 1 outra vez; na parede há os bilhetes 1 e 2, e o prego do 3 está vazio"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="0" y="136" width="400" height="10" fill="#475569"/><rect x="272" y="136" width="76" height="10" fill="#0f1419"/><text x="16" y="28" font-size="17" fill="#a9b7c6">balcão</text><text x="16" y="172" font-size="17" fill="#a9b7c6">costura</text><rect x="24" y="112" width="200" height="24" rx="3" fill="#7c4a21"/><path d="M60 46q32-10 62 4q30-14 62-4V110q-32-8-62 4q-30-12-62-4z" fill="#f3ead2"/><path d="M122 50V114" stroke="#a9835a" stroke-width="2"/><g font-size="19" fill="#17202c" font-weight="700"><text x="72" y="72">1</text><text x="72" y="98">2</text><text x="134" y="72">3</text></g><path d="M88 66H112M88 92H112M150 66H174" stroke="#64748b" stroke-width="3"/><circle cx="310" cy="26" r="13" fill="none" stroke="#94a3b8" stroke-width="5"/><g class="move"><path d="M310 38V160" stroke="#c9d6e4" stroke-width="3"/><path d="M282 160H338L330 192H290z" fill="#c98a3d"/><path d="M286 172H334M288 182H332" stroke="#7c4a21" stroke-width="2"/><rect x="296" y="134" width="28" height="30" rx="2" fill="#facc15"/><text x="310" y="156" font-size="18" fill="#17202c" text-anchor="middle" font-weight="700">1</text><animateTransform attributeName="transform" type="translate" values="0 -26;0 0;0 -26" dur="4s" repeatCount="indefinite"/></g><path d="M24 202H252" stroke="#7c4a21" stroke-width="8" stroke-linecap="round"/><g fill="#94a3b8"><circle cx="58" cy="202" r="5"/><circle cx="138" cy="202" r="5"/><circle cx="218" cy="202" r="5"/></g><g><rect x="34" y="210" width="48" height="50" rx="3" fill="#facc15"/><rect x="114" y="210" width="48" height="50" rx="3" fill="#facc15"/><rect x="194" y="210" width="48" height="50" rx="3" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/></g><g font-size="24" text-anchor="middle" font-weight="700"><text x="58" y="244" fill="#17202c">1</text><text x="138" y="244" fill="#17202c">2</text><text x="218" y="244" fill="#fb8b8b">?</text></g><text x="262" y="226" font-size="16" fill="#facc15">o 1, de novo</text><text x="262" y="250" font-size="16" fill="#fb8b8b">o 3 não veio</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "Dois caminhos levam ao ERP, e os dois usam a mesma porta"
+como = "Fluxo. A linha cheia é o caminho do aviso. A tracejada é a conferência, que lê as duas pontas e devolve à ligação o que faltou. Embaixo, a venda que o programa está tratando."
+alt = "O CRM avisa a ligação, que cria o pedido no ERP; a conferência lê as vendas do CRM e os pedidos do ERP e manda as faltas para a ligação"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><g fill="none" stroke-width="2.5"><path d="M68 110V48H128" stroke="#6aaeff"/><path d="M272 48H332V98" stroke="#34d399"/><path d="M68 182V246H112" stroke="#facc15" stroke-dasharray="7 5"/><path d="M332 182V246H288" stroke="#facc15" stroke-dasharray="7 5"/><path d="M200 214V92" stroke="#facc15" stroke-dasharray="7 5"/></g><path d="M126 41l12 7-12 7z" fill="#6aaeff"/><path d="M325 98h14l-7 12z" fill="#34d399"/><g fill="#facc15"><path d="M112 239l12 7-12 7z"/><path d="M288 239l-12 7 12 7z"/><path d="M193 94h14l-7-12z"/></g><g stroke-width="2"><rect x="138" y="16" width="134" height="64" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="12" y="110" width="116" height="72" rx="10" fill="#1b2f4a" stroke="#6aaeff"/><rect x="272" y="110" width="116" height="72" rx="10" fill="#173a30" stroke="#34d399"/><rect x="124" y="214" width="152" height="64" rx="10" fill="#3a3214" stroke="#facc15"/></g><g fill="#e6edf3" text-anchor="middle"><g font-size="18" font-weight="700"><text x="205" y="43">Ligação</text><text x="70" y="140">CRM</text><text x="330" y="140">ERP</text><text x="200" y="241">Conferência</text></g><g font-size="15"><text x="205" y="65">cria pedido</text><text x="70" y="164">3 vendas</text><text x="330" y="164">1 por venda</text><text x="200" y="264">de hora em hora</text></g></g><g font-size="15"><text x="60" y="36" fill="#6aaeff" text-anchor="middle">aviso</text><text x="340" y="36" fill="#34d399" text-anchor="middle">pedido</text><text x="210" y="152" fill="#facc15">faltas</text></g><rect x="84" y="296" width="232" height="42" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="100" y="323" font-size="17" fill="#e6edf3">venda na vez</text><text x="300" y="324" font-size="21" fill="#facc15" font-weight="700" text-anchor="end" data-valor="venda" data-vazio="-">V3</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 110V48H128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M272 48H332V98"/></circle></svg>
+'''
+[[visuais]]
+id = "contrato"
+secao = "linhas"
+titulo = "O contrato diz o que fazer com cada resposta"
+como = "Tabela. Em cima, o que a ligação envia. Embaixo, o que o ERP pode responder e o próximo passo. Os códigos são desta aula; no seu produto, confira a documentação."
+alt = "A ligação envia referência V1, cliente 000001 e valor 900. Respostas: 201 criado, segue; 200 já existia, segue; 422 cliente sem par, chama uma pessoa; 503 fora do ar, tenta de novo com a mesma referência"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="10" y="10" width="380" height="118" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="24" y="36" font-size="16" fill="#c084fc" font-weight="700">A ligação envia</text><g font-size="16" fill="#e6edf3"><text x="24" y="64">referência</text><text x="24" y="90">cliente</text><text x="24" y="116">valor</text></g><g font-size="16" fill="#facc15" font-weight="700"><text x="122" y="64">V1</text><text x="122" y="90">000001</text><text x="122" y="116">900</text></g><g font-size="15" fill="#a9b7c6"><text x="200" y="64">não se repete no ERP</text><text x="200" y="90">código do ERP</text><text x="200" y="116">o de agora, no CRM</text></g><text x="16" y="158" font-size="16" fill="#34d399" font-weight="700">O ERP responde</text><g stroke-width="2"><rect x="10" y="170" width="380" height="38" rx="8" fill="#173a30" stroke="#34d399"/><rect x="10" y="214" width="380" height="38" rx="8" fill="#173a30" stroke="#34d399"/><rect x="10" y="258" width="380" height="38" rx="8" fill="#3f2529" stroke="#fb8b8b"/><rect x="10" y="302" width="380" height="38" rx="8" fill="#3a3214" stroke="#facc15"/></g><g font-size="17" font-weight="700"><text x="22" y="195" fill="#34d399">201</text><text x="22" y="239" fill="#34d399">200</text><text x="22" y="283" fill="#fb8b8b">422</text><text x="22" y="327" fill="#facc15">503</text></g><g font-size="16" fill="#e6edf3"><text x="66" y="195">criado</text><text x="66" y="239">já existia</text><text x="66" y="283">cliente sem par</text><text x="66" y="327">fora do ar</text></g><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="380" y="195">✓ segue</text><text x="380" y="239">✓ segue</text><text x="380" y="283">! chama uma pessoa</text><text x="380" y="327">↻ repete a referência</text></g></svg>
+'''
+[[visuais]]
+id = "painel"
+secao = "quebre"
+titulo = "O painel verde não separa muda nenhuma"
+como = "Pessoas, na ordem em que falam. Repare em qual sistema cada uma está olhando."
+alt = "Cecília vê a venda fechada; Tadeu vê o envio no diário; Nilton não tem o pedido no ERP; Tadeu percebe que conferia o próprio diário"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Cecília", "papel": "vendas", "cor": "rosa", "cabelo": "longo", "fala": "Fechei a V2 de manhã. O cliente quer saber que horas o caminhão chega."}, {"nome": "Tadeu", "papel": "ligação", "cor": "azul", "cabelo": "curto", "fala": "Aqui está tudo verde. O diário diz que enviei."}, {"nome": "Nilton", "papel": "estoque", "cor": "verde", "cabelo": "curto", "fala": "No ERP não tem V2. Eu separo o que está no ERP."}, {"nome": "Tadeu", "papel": "ligação", "cor": "azul", "cabelo": "curto", "fala": "Então eu estava conferindo o meu diário, e não o pedido."}]}
+'''
+[[visuais]]
+id = "defesas"
+secao = "lembrar"
+titulo = "Nenhuma defesa cobre as quatro falhas sozinha"
+como = "Mapa de calor. Mais bolinhas cheias, melhor. Leia uma linha por vez e procure quem cuida daquela falha."
+alt = "Aviso repetido: a chave recusa. Aviso perdido: só a conferência acha. ERP fora do ar: o reenvio resolve e a conferência acha. Cliente sem par: só a conferência mostra, para uma pessoa"
+quadro = '''
+{"tipo": "calor", "alto_bom": [0, 1, 2], "colunas": ["chave", "reenvio", "conferência"], "linhas": [{"nome": "Repetido", "notas": [[3, "recusa"], [0, "não ajuda"], [1, "só confirma"]]}, {"nome": "Perdido", "notas": [[0, "não vê"], [0, "não vê"], [3, "acha"]]}, {"nome": "ERP parado", "notas": [[1, "protege"], [3, "resolve"], [2, "acha"]]}, {"nome": "Sem par", "notas": [[0, "não vê"], [0, "não ajuda"], [3, "mostra"]]}]}
+'''

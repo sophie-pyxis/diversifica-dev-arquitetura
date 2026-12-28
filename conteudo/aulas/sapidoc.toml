@@ -1,0 +1,259 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Um IDoc tem três partes: o **controle** diz o que é e de quem veio, os **dados** dizem o que foi pedido, e a **situação** conta o que já aconteceu com ele. Para não separar o mesmo pedido duas vezes, você precisa reconhecer o documento repetido e também o pedido repetido."
+imagine = """
+No posto de saúde, um tubo de sangue leva três informações. A etiqueta diz de quem é e qual é o número. O conteúdo é o que vai ser examinado. A ficha de andamento conta: chegou, entrou na fila, ficou pronto.
+
+Se o mesmo tubo passa duas vezes pela esteira, a etiqueta denuncia. Mas, se alguém imprimiu uma etiqueta nova para o mesmo sangue, o laboratório faz dois exames.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Cooperativa Aroeira, fictícia, vende mel. Uma rede de lojas manda pedidos em **IDoc**, o documento em formato fixo que a SAP usa para trocar dados sem que os dois lados estejam no ar juntos. Um programa da cooperativa lê o arquivo e diz ao galpão quantos potes separar.
+
+O arquivo é inventado e está reduzido a poucos campos. **É uma imitação**: não há SAP aqui. Um IDoc de verdade tem dezenas de campos por segmento, passa por conferência de formato e de permissão, e as três partes ficam em tabelas do sistema. Neste XML, `EDI_DC40` é o controle, `E1EDK01` é o cabeçalho do pedido e cada `E1EDP01` é um item. A situação fica do lado de quem recebe.
+
+Naquela noite a rede não recebeu a confirmação e mandou o mesmo arquivo outra vez.
+"""
+codigo = '''
+import xml.etree.ElementTree as ET
+arquivo = """<ORDERS05><IDOC><EDI_DC40><DOCNUM>0001</DOCNUM><SNDPRN>REDE</SNDPRN></EDI_DC40>
+<E1EDK01><BELNR>PED-77</BELNR></E1EDK01>
+<E1EDP01><POSEX>10</POSEX><MENGE>5.000</MENGE></E1EDP01>
+<E1EDP01><POSEX>20</POSEX><MENGE>2.000</MENGE></E1EDP01></IDOC></ORDERS05>"""
+situacoes = {}
+separar = 0
+for texto in [arquivo, arquivo]:
+    idoc = ET.fromstring(texto).find("IDOC")
+    numero = idoc.findtext("EDI_DC40/DOCNUM")
+    if numero in situacoes:
+        situacoes[numero].append("repetido, ignorado")
+        continue
+    separar += sum(float(item.findtext("MENGE")) for item in idoc.findall("E1EDP01"))
+    situacoes[numero] = ["recebido", "lançado"]
+print(separar, situacoes)
+'''
+pergunta = "Quantos potes o galpão vai separar: 7, 14 ou 7.000?"
+resposta = "Sete. O número `0001` já estava em `situacoes` quando o arquivo voltou, e o programa só anotou a repetição. E `5.000` são cinco potes: neste campo, o ponto separa as casas decimais, e não os milhares."
+
+[rodar]
+intro = "Avance passo a passo e olhe o total no fim do desenho. Ele muda na primeira volta do laço e fica parado na segunda."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de XML da biblioteca padrão."
+porque = "Ele serve para um arquivo seu. Para XML vindo de fora, limite o tamanho e use um leitor que recuse truques de expansão, porque um arquivo pequeno pode crescer até derrubar o programa."
+[[linhas]]
+n = 2
+faz = "Abre o documento e escreve o controle: o número e quem enviou."
+porque = "`ORDERS05` é o formato, e o pedido é o assunto. `DOCNUM` identifica o documento, e não a compra. `SNDPRN` diz qual parceiro mandou."
+[[linhas]]
+n = 3
+faz = "O cabeçalho traz o número que a loja deu ao pedido."
+porque = "`BELNR` é o que a pessoa da loja sabe dizer ao telefone. Ele vai salvar o programa mais adiante."
+[[linhas]]
+n = 4
+faz = "O item 10 pede 5 potes."
+porque = "Os nomes curtos vêm do alemão: `MENGE` é quantidade. Os itens costumam pular de 10 em 10, para caber outro no meio."
+[[linhas]]
+n = 5
+faz = "O item 20 pede 2 potes, e o documento fecha."
+porque = "Cada item é um segmento que se repete. Quem lê só o primeiro separa um pedido incompleto."
+[[linhas]]
+n = 6
+faz = "Cria a caderneta de situações, uma lista por documento."
+porque = "Aqui ela vive na memória e some se o programa cair. Na vida real, fica em uma tabela."
+[[linhas]]
+n = 7
+faz = "Começa sem nenhum pote para separar."
+porque = "É o efeito que não pode acontecer duas vezes."
+[[linhas]]
+n = 8
+faz = "Recebe o arquivo, e depois recebe o mesmo arquivo."
+porque = "Quem envia e não ouve resposta envia de novo. É o comportamento certo dela, e a repetição passa a ser problema seu."
+[[linhas]]
+n = 9
+faz = "Transforma o texto em uma árvore e entra no documento."
+porque = "Um arquivo pode trazer vários `IDOC`. `find` pega só o primeiro; com mais de um, use `findall`."
+[[linhas]]
+n = 10
+faz = "Lê o número na parte de controle."
+porque = "O controle vem antes dos dados por um motivo: dá para decidir o que fazer sem abrir o pedido."
+[[linhas]]
+n = 11
+faz = "Pergunta se esse número já passou por aqui."
+porque = "A pergunta precisa vir antes do efeito. Depois dele, já é tarde."
+[[linhas]]
+n = 12
+faz = "Anota a repetição na história do documento."
+porque = "Ignorar em silêncio esconde um parceiro que reenvia tudo, toda noite."
+[[linhas]]
+n = 13
+faz = "Pula para o próximo arquivo."
+porque = "O pedido já foi atendido. Isso não é um erro, e por isso o programa não para."
+[[linhas]]
+n = 14
+faz = "Soma as quantidades de todos os itens."
+porque = "`float` entende o ponto como separador decimal, e o campo usa o ponto assim. Para dinheiro, prefira `Decimal`."
+[[linhas]]
+n = 15
+faz = "Guarda a história: recebido e lançado."
+porque = "Se o programa cair entre a linha 14 e a 15, o efeito existe e a anotação não. Em um banco de dados, grave as duas coisas na mesma transação."
+[[linhas]]
+n = 16
+faz = "Mostra o total e a história."
+porque = "É a história que responde à loja: chegou, foi lançado e chegou de novo."
+
+[arquitetura]
+decisao = "O programa que recebe guarda, na mesma transação do pedido, o número do documento e a chave da compra: parceiro mais número da loja. As anotações ficam 400 dias. A 3.000 pedidos por noite, são 1,2 milhão de linhas. O preço é uma tabela a mais, 4 dias de trabalho e alguém que olhe os casos duvidosos. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O parceiro reusar números.** Se a loja recomeça a contagem todo ano, a chave da compra precisa incluir o ano.
+
+**O pedido puder mudar depois de enviado.** Combine como uma alteração chega. Sem isso, a mudança verdadeira parece repetição e é recusada.
+
+**O programa ganhar cópias rodando juntas.** Duas podem fazer a pergunta ao mesmo tempo. A chave precisa ser única no banco, e não só conferida no código.
+"""
+[[arquitetura.opcoes]]
+nome = "Guardar documento e compra em quem recebe"
+ganha = "Reconhece o arquivo repetido e o pedido repetido."
+custa = "Uma tabela com 1,2 milhão de linhas e uma pessoa para os casos duvidosos."
+motivo = "Escolhida: quem causa o efeito é quem pode garantir que ele aconteça uma vez."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Confiar na entrega única do integrador"
+ganha = "Nenhum código novo no galpão."
+custa = "A garantia depende de quem envia repetir o mesmo identificador."
+motivo = "Recusada: a documentação do adaptador da SAP avisa que, sem o identificador, ele cria outro, e um reenvio pode duplicar."
+[[arquitetura.opcoes]]
+nome = "Uma pessoa confere tudo de manhã"
+ganha = "Começa amanhã, sem projeto."
+custa = "3.000 pedidos a 10 segundos cada são mais de 8 horas."
+motivo = "Recusada: a separação começa às 7h."
+
+[quebre]
+intro = "**A etiqueta nova.** O programa da rede caiu e refez o envio do zero. O pedido é o mesmo, mas o documento ganhou outro número. O código guarda os números, como antes."
+codigo = '''
+recebidos = [("0001", "REDE", "PED-77", 7), ("0002", "REDE", "PED-77", 7)]
+vistos, separar = set(), 0
+for numero, parceiro, pedido, potes in recebidos:
+    if numero in vistos:
+        continue
+    vistos.add(numero)
+    separar += potes
+print("Potes para separar:", separar)
+'''
+ler = """
+Nenhum erro aparece, e o galpão separa 14 potes para uma compra de 7. A loja vai descobrir na porta, com o caminhão parado.
+
+O número do documento respondeu à pergunta dele: "este arquivo já veio?". Ninguém perguntou "esta compra já existe?".
+"""
+conserto = '''
+recebidos = [("0001", "REDE", "PED-77", 7), ("0002", "REDE", "PED-77", 7)]
+vistos, compras, revisar, separar = set(), {}, [], 0
+for numero, parceiro, pedido, potes in recebidos:
+    if numero in vistos:
+        continue
+    vistos.add(numero)
+    if (parceiro, pedido) in compras:
+        revisar.append((numero, pedido, "igual" if compras[parceiro, pedido] == potes else "mudou"))
+        continue
+    compras[parceiro, pedido] = potes
+    separar += potes
+print("Potes para separar:", separar)
+print("Revisar:", revisar)
+'''
+porque = "A chave da compra junta o parceiro e o número da loja, porque duas redes podem ter um `PED-77`. O programa também diz se o conteúdo mudou: igual é repetição, e diferente pede uma pessoa. Descartar os dois casos do mesmo jeito perderia uma correção verdadeira."
+
+[agora]
+pedido = """
+Outro parceiro manda os itens em um arquivo de **posição fixa**: não há etiquetas, e cada informação mora sempre nas mesmas colunas. O nome do segmento ocupa as 10 primeiras, o item ocupa as 6 seguintes e a quantidade, as 15 últimas.
+
+Leia as duas linhas. Se uma quantidade não for um número, o documento inteiro para, com o motivo escrito, e nenhum item é separado.
+"""
+dica = "Fatie o texto: `linha[0:10]`, `linha[10:16]` e `linha[16:31]`. Tente converter dentro de um `try`, e só decida depois de ler todas as linhas."
+solucao = '''
+linhas = [
+    "E1EDP01   000010          5.000",
+    "E1EDP01   000020          2,000",
+]
+situacao, itens = "lançado", []
+for linha in linhas:
+    item, quantidade = int(linha[10:16]), linha[16:31].strip()
+    try:
+        itens.append((item, float(quantidade)))
+    except ValueError:
+        situacao = f"parado: item {item} com quantidade {quantidade!r}"
+if situacao != "lançado":
+    itens = []
+print("Itens:", itens)
+print("Situação:", situacao)
+'''
+explica = "O item 20 veio com vírgula, e o documento parou inteiro. Aceitar só o item 10 mandaria meio pedido para a loja, sem ninguém saber. O motivo escrito permite corrigir na origem e processar de novo. Para os outros documentos da noite, nada muda: só este fica parado."
+
+[lembrar]
+resumo = "Controle diz qual documento, dados dizem qual compra, situação diz o que já houve. Confira os dois primeiros antes de causar efeito."
+[[lembrar.perguntas]]
+p = "Quais são as três partes de um IDoc?"
+r = "Controle, dados e situação. O controle tem a mesma forma em todo IDoc. Os dados mudam conforme o assunto. A situação guarda a história do processamento."
+[[lembrar.perguntas]]
+p = "Por que o número do documento não protege sozinho contra repetição?"
+r = "Porque quem envia pode gerar outro documento para a mesma compra. A chave da compra, com parceiro e número do pedido, pega esse caso."
+[[lembrar.perguntas]]
+p = "O que este programa não mostra de um SAP real?"
+r = "O formato completo, a permissão do parceiro, a gravação em tabelas, os códigos numéricos de situação e a tela em que alguém reprocessa o que parou."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o integrador promete entrega única. Você ainda guarda a chave?"
+r = "Sim. A promessa vale até a porta dele e depende de o remetente repetir o identificador. Quem causa o efeito precisa reconhecer a compra, e grava a chave junto com ela."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Explaining the Integration Technology Based on BAPIs and IDocs, Basics"
+url = "https://learning.sap.com/courses/developing-integration-scenarios-using-idoc-rfc-adapter-of-sap-process-orchestration/explaining-the-integration-technology-based-on-bapis-and-idocs-basics_db458c59-a70f-480d-b139-65065be1b9e9"
+apoia = "As três partes do IDoc, guardadas em três tabelas, os segmentos em árvore e a diferença entre o tipo da mensagem e o formato. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP, documentação no GitHub: Configure the IDoc Receiver Adapter"
+url = "https://github.com/SAP-docs/btp-integration-suite/blob/main/docs/ci/Development/configure-the-idoc-receiver-adapter-018aa88.md"
+apoia = "Quando o adaptador garante entrega única, e o aviso de que criar outro identificador em um reenvio pode duplicar. Lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yongqiang Huang e Garcia-Molina (conferência de 2001; no Crossref, 2002), Exactly-once semantics in a replicated messaging system"
+url = "https://doi.org/10.1109/icde.2001.914808"
+apoia = "O resumo define entrega exatamente uma vez e descreve o que uma mensagem repetida causa: a pessoa refaz a ação. O estudo trata de aparelhos móveis, e não de IDoc. Só o resumo foi lido. DOI 10.1109/icde.2001.914808."
+
+[[visuais]]
+id = "exame"
+secao = "imagine"
+titulo = "Etiqueta, conteúdo e andamento respondem a perguntas diferentes"
+como = "Ilustração. Da esquerda para a direita: qual é, o que traz e o que já aconteceu."
+alt = "Um tubo com a etiqueta 0001, um frasco com sangue e uma ficha com três marcas: chegou, na fila e pronto"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="50" y="52" width="44" height="118" rx="20" fill="#1b2a3a" stroke="#94a3b8" stroke-width="3"/><path d="M54 112h36v38a18 18 0 0 1-36 0z" fill="#b4474f"/><rect x="46" y="40" width="52" height="18" rx="5" fill="#6aaeff"/><rect x="44" y="72" width="56" height="30" fill="#f3ead2"/><text x="72" y="93" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">0001</text><text x="72" y="196" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">etiqueta</text><text x="72" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">de quem, qual</text><text x="200" y="196" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">conteúdo</text><text x="200" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">o que examinar</text><path d="M168 60h64l-10 22v50q0 26-22 26t-22-26V82z" fill="#1b2a3a" stroke="#94a3b8" stroke-width="3"/><path d="M181 104h38v30q0 21-19 21t-19-21z" fill="#b4474f"/><rect x="284" y="44" width="92" height="126" rx="6" fill="#f3ead2"/><rect x="312" y="36" width="36" height="14" rx="4" fill="#94a3b8"/><path d="M294 73l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="78" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">chegou</text><path d="M294 105l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="110" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">na fila</text><path d="M294 137l5 6l9-12" fill="none" stroke="#1f7a4d" stroke-width="3"/><text x="314" y="142" font-size="15" fill="#1d2630" text-anchor="start" font-weight="400">pronto</text><text x="330" y="196" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">andamento</text><text x="330" y="216" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">o que já houve</text></svg>
+'''
+[[visuais]]
+id = "partes"
+secao = "rodar"
+titulo = "O segundo arquivo muda a história, e não o total"
+como = "As três partes do documento, de cima para baixo. O número grande acompanha a variável `separar` do programa."
+alt = "Controle com o documento 0001 da rede; dados com o pedido PED-77 e dois itens, de 5 e 2 potes; situação recebido, lançado, repetido; total de 7 potes"
+svg = '''
+<svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="10" y="10" width="380" height="72" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="24" y="34" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">controle</text><text x="24" y="62" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">DOCNUM 0001   SNDPRN REDE</text><rect x="10" y="92" width="380" height="104" rx="10" fill="#2b1c27" stroke="#f472b6" stroke-width="2"/><text x="24" y="116" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">dados</text><text x="24" y="142" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDK01  PED-77</text><text x="24" y="164" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDP01  10  5.000</text><text x="24" y="186" font-size="15" fill="#e6edf3" font-family="ui-monospace,Menlo,monospace" font-weight="400" xml:space="preserve">E1EDP01  20  2.000</text><rect x="10" y="206" width="380" height="72" rx="10" fill="#14281f" stroke="#34d399" stroke-width="2"/><text x="24" y="230" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">situação</text><text x="24" y="258" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">recebido, lançado, repetido</text><text x="24" y="312" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="400">potes para separar</text><text x="376" y="316" font-size="28" fill="#facc15" text-anchor="end" font-weight="700" data-valor="separar" data-vazio="0">7.0</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "Um documento com erro para, é corrigido e volta"
+como = "Diagrama de estados. Siga as setas a partir de Recebido. Os nomes são desta aula; no SAP, cada situação tem um código numérico."
+alt = "Recebido leva a Lançado, a Repetido ou a Parado; de Parado, depois de corrigido, volta a Recebido"
+spec = '''{"type": "state", "title": "", "represents": "a vida de um documento", "states": [{"id": "r", "label": "Recebido", "col": 0, "row": 0, "initial": true}, {"id": "l", "label": "Lançado", "col": 1, "row": 0, "final": true}, {"id": "p", "label": "Parado", "col": 0, "row": 1}, {"id": "i", "label": "Repetido", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "r", "to": "l", "label": "tudo certo"}, {"from": "r", "to": "p", "label": "tem erro"}, {"from": "p", "to": "r", "label": "corrigido"}, {"from": "r", "to": "i", "label": "já visto"}]}'''
+[[visuais]]
+id = "dois"
+secao = "quebre"
+titulo = "Dois documentos podem carregar uma compra só"
+como = "Compare os números de cima com os de dentro. Os de cima mudaram; o de dentro é o mesmo."
+alt = "Documentos 0001 e 0002, os dois com o pedido PED-77, apontam para a frase: números diferentes, o mesmo pedido da loja"
+svg = '''
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><rect x="10" y="12" width="184" height="122" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="102" y="38" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">documento</text><text x="102" y="66" font-size="24" fill="#6aaeff" text-anchor="middle" font-weight="700">0001</text><rect x="32" y="80" width="140" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="102" y="106" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">PED-77</text><rect x="206" y="12" width="184" height="122" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="298" y="38" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">documento</text><text x="298" y="66" font-size="24" fill="#c084fc" text-anchor="middle" font-weight="700">0002</text><rect x="228" y="80" width="140" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="298" y="106" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">PED-77</text><path d="M102 134V170H298V134M200 170V184" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M193 184h14l-7 9z" fill="#94a3b8"/><rect x="60" y="196" width="280" height="58" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200" y="220" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">números diferentes,</text><text x="200" y="242" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">o mesmo pedido da loja</text></svg>
+'''

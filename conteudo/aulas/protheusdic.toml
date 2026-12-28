@@ -1,0 +1,223 @@
+minutos = 18
+conferido = "2026-12-27"
+ideia = "No Protheus, um conjunto de tabelas descreve todas as outras: qual é o nome físico, quais campos existem, quais índices ajudam. Ele se chama **dicionário de dados**. Pergunte a ele antes de escrever a consulta."
+imagine = """
+Um armarinho tem 300 gavetinhas de botões. Na frente de cada uma, só um código: SA1, SF2, ZZ1. Quem abre gaveta por gaveta perde a tarde.
+
+No balcão há um caderno. Ele diz o que cada código guarda, como os botões estão separados e por onde é mais rápido procurar. Algumas linhas do caderno descrevem botões que são montados na hora, sem gaveta nenhuma.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_ARQUIVO VARCHAR, X2_NOME VARCHAR);
+INSERT INTO SX2 VALUES
+  ('SA1', 'SA1990', 'Clientes'),
+  ('SF2', 'SF2990', 'Notas de saída'),
+  ('ZZ1', 'ZZ1990', 'Rotas de entrega');
+CREATE TABLE SX3 (X3_ARQUIVO VARCHAR, X3_ORDEM VARCHAR, X3_CAMPO VARCHAR,
+                  X3_TIPO VARCHAR, X3_CONTEXT VARCHAR, X3_PROPRI VARCHAR);
+INSERT INTO SX3 VALUES
+  ('SA1', '01', 'A1_FILIAL',  'C', 'R', 'S'), ('SA1', '02', 'A1_COD',     'C', 'R', 'S'),
+  ('SA1', '03', 'A1_LOJA',    'C', 'R', 'S'), ('SA1', '04', 'A1_NOME',    'C', 'R', 'S'),
+  ('SA1', '05', 'A1_ZZROTA',  'C', 'R', 'U'),
+  ('SF2', '01', 'F2_FILIAL',  'C', 'R', 'S'), ('SF2', '02', 'F2_DOC',     'C', 'R', 'S'),
+  ('SF2', '03', 'F2_CLIENTE', 'C', 'R', 'S'), ('SF2', '04', 'F2_LOJA',    'C', 'R', 'S'),
+  ('SF2', '05', 'F2_ZZNOME',  'C', 'V', 'U'), ('SF2', '06', 'F2_VALBRUT', 'N', 'R', 'S'),
+  ('ZZ1', '01', 'ZZ1_FILIAL', 'C', 'R', 'U'), ('ZZ1', '02', 'ZZ1_ROTA',   'C', 'R', 'U');
+CREATE TABLE SIX (INDICE VARCHAR, ORDEM VARCHAR, CHAVE VARCHAR);
+INSERT INTO SIX VALUES
+  ('SA1', '1', 'A1_FILIAL+A1_COD+A1_LOJA'), ('SA1', '2', 'A1_FILIAL+A1_NOME'),
+  ('SF2', '1', 'F2_FILIAL+F2_DOC'), ('SF2', '2', 'F2_FILIAL+F2_CLIENTE+F2_LOJA');
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_LOJA VARCHAR,
+                     A1_NOME VARCHAR, A1_ZZROTA VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', '01', 'Padaria Aurora', 'R1'),
+                          ('  ', '000002', '01', 'Mercado Ipê', 'R2');
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR,
+                     F2_LOJA VARCHAR, F2_VALBRUT INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', '01', 100),
+                          ('01', '000011', '000002', '01', 50);
+'''
+
+[preveja]
+intro = """
+O **Protheus** é uma das linhas de ERP da TOTVS. `SF2` é o apelido da tabela que guarda o cabeçalho das notas de saída, as que a empresa emite quando vende. No banco, a tabela tem um nome físico, com um final que muda conforme a empresa.
+
+Três tabelas do dicionário são suficientes hoje: `SX2` lista as tabelas, `SX3` os campos e `SIX` os índices. Em `X3_CONTEXT`, `R` é campo **real**, gravado no banco, e `V` é campo **virtual**, calculado para a tela. Esta é uma cópia pequena e inventada, em DuckDB: o dicionário de verdade tem muito mais tabelas e colunas.
+"""
+codigo = '''
+SELECT t.X2_ARQUIVO AS tabela,
+       c.X3_CAMPO AS campo,
+       c.X3_TIPO AS tipo,
+       c.X3_CONTEXT AS contexto
+FROM SX2 AS t
+JOIN SX3 AS c ON c.X3_ARQUIVO = t.X2_CHAVE
+WHERE t.X2_NOME LIKE 'Notas%'
+ORDER BY c.X3_ORDEM;
+'''
+pergunta = "O resultado traz seis campos. Quantas colunas a tabela física SF2990 tem de verdade: seis, cinco ou nenhuma, porque isto é só o dicionário?"
+resposta = "Cinco. `F2_ZZNOME` aparece com contexto `V`: a pessoa do faturamento vê o nome do cliente na tela, mas ele não está gravado em `SF2990`."
+
+[rodar]
+intro = "Leia a coluna do contexto antes da coluna do campo. Ela separa o que existe no banco do que só existe na tela."
+
+[[linhas]]
+n = 1
+faz = "Pede o nome físico da tabela."
+porque = "`SF2` é apelido. Quem consulta o banco precisa do nome que está lá: aqui, `SF2990`, com um final fictício de empresa."
+[[linhas]]
+n = 2
+faz = "Pede o nome de cada campo."
+porque = "O começo do nome diz de onde ele veio: `F2_` pertence à `SF2`."
+[[linhas]]
+n = 3
+faz = "Pede o tipo: `C` para texto e `N` para número."
+porque = "Um código como `000001` é texto. Tratá-lo como número apaga os zeros da frente e quebra a busca."
+[[linhas]]
+n = 4
+faz = "Pede se o campo é real ou virtual."
+porque = "É a coluna que evita consultar algo que não existe. No Protheus, ela em branco também quer dizer real."
+[[linhas]]
+n = 5
+faz = "Começa pela lista de tabelas."
+porque = "`SX2` responde \"onde fica\", a partir de um nome que uma pessoa entende."
+[[linhas]]
+n = 6
+faz = "Liga cada tabela aos seus campos, pelo apelido."
+porque = "O dicionário inteiro se conversa por apelido, e não pelo nome físico."
+[[linhas]]
+n = 7
+faz = "Procura pela descrição, e não pelo código."
+porque = "Quem chega à empresa sabe a palavra \"nota\". O código é o que ele quer descobrir."
+[[linhas]]
+n = 8
+faz = "Segue a ordem em que os campos aparecem na tela."
+porque = "Fica possível conferir a lista ao lado de quem usa a tela todos os dias."
+
+[quebre]
+intro = "Ana, do faturamento, mostra a tela com o nome do cliente. Alguém copia o nome do campo e vai direto à tabela, sem passar pelo dicionário."
+codigo = '''
+SELECT F2_DOC, F2_ZZNOME, F2_VALBRUT
+FROM SF2990
+ORDER BY F2_DOC;
+'''
+ler = """
+O banco responde que não achou a coluna `F2_ZZNOME` e lista as que existem. A tela não mentiu: ela calcula o nome na hora em que abre.
+
+O erro parece de digitação e faz a pessoa procurar letra trocada. Uma linha de `SX3` com contexto `V` resolve a dúvida. O caso perigoso é outro: um campo real com nome parecido e conteúdo antigo. Esse roda sem reclamar.
+"""
+conserto = '''
+SELECT n.F2_DOC, c.A1_NOME, n.F2_VALBRUT
+FROM SF2990 AS n
+JOIN SA1990 AS c ON c.A1_COD = n.F2_CLIENTE AND c.A1_LOJA = n.F2_LOJA
+ORDER BY n.F2_DOC;
+'''
+porque = "O nome mora no cadastro de clientes, `SA1`. A busca usa código **e** loja, porque o mesmo cliente pode ter várias lojas com o mesmo código. Em uma base de verdade ainda faltam dois filtros, o de registro apagado e o de filial: são o assunto da próxima aula."
+
+[agora]
+pedido = """
+Um site vai buscar as notas pelo **cliente**. Descubra, no dicionário, quais índices contêm `F2_CLIENTE`.
+
+Mostre a tabela física, a ordem do índice, a chave inteira e a **posição** do campo dentro dela, contando a partir de 1.
+"""
+dica = "`string_split(CHAVE, '+')` transforma a chave em lista. `list_position(lista, valor)` devolve a posição, ou `NULL` se o valor não estiver lá."
+solucao = '''
+SELECT t.X2_ARQUIVO AS tabela,
+       i.ORDEM AS ordem,
+       i.CHAVE AS chave,
+       list_position(string_split(i.CHAVE, '+'), 'F2_CLIENTE') AS posicao
+FROM SIX AS i
+JOIN SX2 AS t ON t.X2_CHAVE = i.INDICE
+WHERE list_position(string_split(i.CHAVE, '+'), 'F2_CLIENTE') IS NOT NULL
+ORDER BY tabela, ordem;
+'''
+explica = "Existe um índice, o de ordem 2, e o cliente é o **segundo** campo dele. O primeiro é a filial. Por isso a consulta do site deve filtrar filial e cliente: filtrar só o cliente deixa de fora o começo do índice, e o banco pode ter de ler muito mais. Repare que comparar a lista é mais seguro que `LIKE '%F2_CLIENTE%'`: no `LIKE`, `_` vale por qualquer letra."
+
+[arquitetura]
+decisao = "A equipe de dados da Distribuidora Ipê, fictícia, copia o dicionário uma vez por dia e compara com o de ontem. Cada consulta publicada declara os campos que usa, e um campo que some ou muda de tipo barra a publicação. A restrição: a empresa criou 85 campos próprios e atualiza o sistema duas vezes por ano. O preço é manter a comparação, cerca de 2 dias de trabalho por mês. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O fornecedor oferecer um contrato publicado para estes dados.** Uma API com versão avisa a mudança melhor que uma comparação feita por fora.
+
+**Ninguém puder ler o banco.** Em um ambiente na nuvem do fornecedor, confirme por escrito se a leitura direta é permitida.
+
+**Os alertas passarem de dez por atualização.** Agrupe por tabela e deixe de fora o que nenhuma consulta usa.
+"""
+[[arquitetura.opcoes]]
+nome = "Cópia diária do dicionário, com comparação"
+ganha = "A mudança aparece antes de quebrar o relatório."
+custa = "Uma rotina e 2 dias por mês."
+motivo = "Escolhida: usa a descrição que o próprio sistema mantém."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Planilha de campos feita à mão"
+ganha = "Texto mais claro para quem não é da área."
+custa = "Envelhece na primeira atualização."
+motivo = "Recusada como fonte. Serve como explicação ao lado do dicionário."
+[[arquitetura.opcoes]]
+nome = "Ler SX2 e SX3 dentro do código do ERP"
+ganha = "Nenhuma cópia para manter."
+custa = "Depende da forma interna do dicionário."
+motivo = "Recusada: a orientação publicada pela TOTVS pede funções próprias, e não acesso direto a essas tabelas."
+
+[lembrar]
+resumo = "Pergunte ao dicionário onde fica, o que existe de verdade e por onde é rápido procurar; só depois consulte."
+[[lembrar.perguntas]]
+p = "O que `SX2`, `SX3` e `SIX` descrevem?"
+r = "`SX2` descreve as tabelas, com apelido, nome físico e descrição. `SX3` descreve os campos. `SIX` descreve os índices."
+[[lembrar.perguntas]]
+p = "Um campo aparece na tela e não existe na tabela. Como confirmar o motivo?"
+r = "Veja `X3_CONTEXT` em `SX3`. Com `V`, o campo é virtual: a tela calcula o valor, e ele não fica gravado."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não fixar `SF2010` no código de uma customização do Protheus?"
+r = "Porque o final do nome muda conforme a empresa, e o mesmo código pode rodar em mais de uma. No código do ERP, a função `RetSQLName` devolve o nome certo. Por fora, leio o nome em `X2_ARQUIVO`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: referência das colunas do dicionário de dados do Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "O que guardam SX2, SX3 e SIX, os valores R e V do contexto, U em campo criado pela empresa e o formato da chave do índice. Repositório público da TOTVS, lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: construção de consultas para o Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "O nome físico com o código da empresa, a função RetSQLName e a orientação de não abrir SIX, SX2 e SX3 diretamente no código do ERP."
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy e outros (2016), Goods: Organizing Google's Datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "Um catálogo de metadados que reúne dono, esquema e relações para que as pessoas achem os dados da empresa. É a mesma ideia em outra escala; o artigo não trata do Protheus. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "armarinho"
+secao = "imagine"
+titulo = "O caderno explica o que o código da gaveta não diz"
+como = "Ilustração. As gavetas só têm código. O caderno aberto no balcão liga cada código ao que está dentro."
+alt = "Seis gavetas com os códigos SA1, SF2, ZZ1, SB1, SE1 e SD2; abaixo, um caderno aberto que diz SA1 clientes, SF2 notas e ZZ1 rotas"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="26" y="10" width="348" height="112" rx="6" fill="#5a3b1e"/><g fill="#c98a3d" stroke="#3b2714" stroke-width="3"><rect x="36" y="18" width="106" height="44" rx="4"/><rect x="147" y="18" width="106" height="44" rx="4"/><rect x="258" y="18" width="106" height="44" rx="4"/><rect x="36" y="68" width="106" height="44" rx="4"/><rect x="147" y="68" width="106" height="44" rx="4"/><rect x="258" y="68" width="106" height="44" rx="4"/></g><g fill="#1d2630" font-size="17" font-weight="700" text-anchor="middle"><text x="89" y="39">SA1</text><text x="200" y="39">SF2</text><text x="311" y="39">ZZ1</text><text x="89" y="89">SB1</text><text x="200" y="89">SE1</text><text x="311" y="89">SD2</text></g><g fill="#f3ead2"><circle cx="89" cy="51" r="4"/><circle cx="200" cy="51" r="4"/><circle cx="311" cy="51" r="4"/><circle cx="89" cy="101" r="4"/><circle cx="200" cy="101" r="4"/><circle cx="311" cy="101" r="4"/></g><rect x="0" y="250" width="400" height="20" fill="#5a3b1e"/><path d="M200 146C160 132 90 132 54 142V246C90 236 160 236 200 250C240 236 310 236 346 246V142C310 132 240 132 200 146Z" fill="#f3ead2"/><path d="M200 146V250" stroke="#a38b5d" stroke-width="3"/><g fill="#1d2630" font-size="16"><text x="70" y="172" font-weight="700">SA1</text><text x="108" y="172">clientes</text><text x="70" y="198" font-weight="700">SF2</text><text x="108" y="198">notas</text><text x="70" y="224" font-weight="700">ZZ1</text><text x="108" y="224">rotas</text><text x="214" y="172">busque por</text><text x="214" y="198" font-weight="700">filial + código</text></g></svg>
+'''
+[[visuais]]
+id = "nomefisico"
+secao = "preveja"
+titulo = "O apelido fica; o final muda conforme a empresa"
+como = "Leia da esquerda para a direita. O final 990 é fictício, para esta aula. O nome certo de cada ambiente está em X2_ARQUIVO."
+alt = "SF2 mais 990 forma SF2990, a tabela física; F2 sublinhado VALBRUT mostra que o campo começa com o código da tabela"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="20" y="18" width="130" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="85" y="55" font-size="26" font-weight="700" fill="#6aaeff" text-anchor="middle">SF2</text><text x="85" y="98" font-size="16" fill="#e6edf3" text-anchor="middle">apelido</text><text x="172" y="55" font-size="26" fill="#a9b7c6" text-anchor="middle">+</text><rect x="194" y="18" width="130" height="56" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="7 4"/><text x="259" y="55" font-size="26" font-weight="700" fill="#facc15" text-anchor="middle">990</text><text x="259" y="98" font-size="16" fill="#e6edf3" text-anchor="middle">final da empresa</text><path d="M20 118H380" stroke="#475569" stroke-width="2"/><text x="20" y="152" font-size="16" fill="#a9b7c6">campo da tabela</text><rect x="20" y="166" width="72" height="48" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="56" y="197" font-size="21" font-weight="700" fill="#6aaeff" text-anchor="middle">F2_</text><rect x="98" y="166" width="150" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="173" y="197" font-size="21" font-weight="700" fill="#34d399" text-anchor="middle">VALBRUT</text><text x="262" y="196" font-size="16" fill="#e6edf3">valor bruto</text></svg>
+'''
+[[visuais]]
+id = "modelo"
+secao = "linhas"
+titulo = "De uma tabela saem dois caminhos: os campos e os índices"
+como = "Árvore. Comece em SX2, que dá o nome físico. Desça para SX3 se a dúvida é o campo, ou para SIX se a dúvida é a velocidade."
+alt = "SX2, tabela SF2990, liga a SX3, com campo real e campo virtual, e a SIX, com o índice por filial e cliente"
+spec = '''{"type": "tree", "title": "", "represents": "três tabelas do dicionário", "tipos": {"platform": "Tabela", "app": "Campos", "gold": "Índices", "silver": "Gravado", "risk": "Só na tela", "env": "Ordem de busca"}, "nodes": [{"id": "t", "label": "SX2: SF2990", "kind": "platform"}, {"id": "c", "label": "SX3", "parent": "t", "kind": "app"}, {"id": "i", "label": "SIX", "parent": "t", "kind": "gold"}, {"id": "r", "label": "F2_VALBRUT", "parent": "c", "kind": "silver"}, {"id": "v", "label": "F2_ZZNOME", "parent": "c", "kind": "risk"}, {"id": "o", "label": "filial + cliente", "parent": "i", "kind": "env"}]}'''
+[[visuais]]
+id = "virtual"
+secao = "quebre"
+titulo = "A tela mostra seis campos; a tabela guarda cinco"
+como = "Em cima, a tela. Embaixo, a tabela. Siga as linhas para baixo: a do nome, tracejada, vem de outra tabela."
+alt = "Campos filial, nota, cliente, loja e valor descem para SF2990; o campo nome desce tracejado para SA1990"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="380" height="96" rx="10" fill="#17202c" stroke="#475569" stroke-width="2"/><text x="24" y="33" font-size="16" fill="#a9b7c6">tela do faturamento</text><g font-size="15" text-anchor="middle" fill="#e6edf3"><rect x="20" y="50" width="56" height="40" rx="6" fill="#1b2f4a"/><text x="48" y="75">filial</text><rect x="80" y="50" width="52" height="40" rx="6" fill="#1b2f4a"/><text x="106" y="75">nota</text><rect x="136" y="50" width="62" height="40" rx="6" fill="#1b2f4a"/><text x="167" y="75">cliente</text><rect x="202" y="50" width="48" height="40" rx="6" fill="#1b2f4a"/><text x="226" y="75">loja</text><rect x="254" y="50" width="54" height="40" rx="6" fill="#1b2f4a"/><text x="281" y="75">valor</text><rect x="314" y="50" width="66" height="40" rx="6" fill="#3a3214" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><text x="347" y="75">nome</text></g><path d="M48 92V174M106 92V174M167 92V174M226 92V174M281 92V174" stroke="#6aaeff" stroke-width="2.5"/><path d="M347 92V174" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M347 174V92"/></circle><rect x="20" y="176" width="288" height="66" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="164" y="204" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">SF2990</text><text x="164" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">5 campos gravados</text><rect x="314" y="176" width="78" height="66" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="353" y="204" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle">SA1990</text><text x="353" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">o nome</text></svg>
+'''

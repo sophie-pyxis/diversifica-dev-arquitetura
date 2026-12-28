@@ -1,0 +1,262 @@
+minutos = 20
+conferido = "2026-12-27"
+linguagem = "sql"
+ideia = "Na Salesforce, três perguntas decidem o que uma pessoa vê: ela pode ler este tipo de coisa, este registro e este campo? Um acesso indevido quase sempre entra por um caminho que ninguém somou aos outros."
+imagine = """
+Um museu guarda cartas antigas. O crachá abre a sala do arquivo. A chave abre uma gaveta. Dentro da gaveta, uma tarja de papel cobre o endereço de quem escreveu.
+
+Ter a chave da gaveta não ajuda quem não entra na sala. E quem abre a gaveta ainda encontra a tarja. Para saber quem leu uma carta, você precisa olhar os três. Se houver uma chave-mestra esquecida na portaria, precisa olhar a portaria também.
+"""
+preparo = '''
+CREATE TABLE vendas (id TEXT, dona TEXT, margem INTEGER);
+INSERT INTO vendas VALUES ('V1', 'Rita', 12), ('V2', 'Eva', 30);
+CREATE TABLE hierarquia (chefe TEXT, pessoa TEXT);
+INSERT INTO hierarquia VALUES ('Carla', 'Rita'), ('Dora', 'Carla'), ('Dora', 'Rita'), ('Dora', 'Eva');
+CREATE TABLE partilhas (id TEXT, pessoa TEXT, motivo TEXT);
+INSERT INTO partilhas VALUES ('V1', 'Igor', 'manual'), ('V2', 'Rita', 'regra');
+CREATE TABLE objeto (pessoa TEXT, le BOOLEAN, ve_tudo BOOLEAN);
+INSERT INTO objeto VALUES ('Rita', true, false), ('Eva', true, false), ('Carla', true, false),
+  ('Dora', true, false), ('Igor', false, false), ('Nara', true, true);
+CREATE TABLE campo_margem (pessoa TEXT);
+INSERT INTO campo_margem VALUES ('Dora'), ('Nara');
+'''
+
+[preveja]
+intro = """
+**O caso.** A editora Página Viva é fictícia e vende livros para escolas. Rita é dona da venda V1. Carla chefia Rita, e Dora chefia todas as equipes. Nara, das finanças, recebeu a permissão de **ver tudo** em março, para um relatório. Rita compartilhou V1 com Igor, estagiário, que ainda não tem permissão de ler vendas.
+
+O campo `margem` diz quanto sobra em cada venda, em porcentagem. Só Dora e Nara têm permissão para ele.
+
+As tabelas são inventadas. A Salesforce faz essa conta por dentro e não abre estas tabelas para você. Ficam de fora os territórios, as equipes de venda, as regras que restringem e o acesso automático entre uma conta e as vendas dela.
+"""
+codigo = '''
+WITH acessos AS (
+  SELECT id, dona AS pessoa, 'dona' AS motivo FROM vendas
+  UNION ALL
+  SELECT v.id, h.chefe, 'hierarquia' FROM vendas AS v JOIN hierarquia AS h ON h.pessoa = v.dona
+  UNION ALL
+  SELECT id, pessoa, motivo FROM partilhas
+  UNION ALL
+  SELECT v.id, o.pessoa, 'ver tudo' FROM vendas AS v JOIN objeto AS o ON o.ve_tudo
+)
+SELECT a.pessoa, a.motivo, CASE WHEN c.pessoa IS NULL THEN 'oculta' ELSE v.margem::TEXT END AS margem
+FROM acessos AS a
+JOIN objeto AS o ON o.pessoa = a.pessoa AND o.le
+JOIN vendas AS v ON v.id = a.id
+LEFT JOIN campo_margem AS c ON c.pessoa = a.pessoa
+WHERE a.id = 'V1'
+ORDER BY a.pessoa;
+'''
+pergunta = "Rita compartilhou V1 com Igor. O que ele vê: a venda com a margem, a venda sem a margem ou nada?"
+resposta = "Nada. A partilha abriu a gaveta, mas Igor não entra na sala: ele não pode ler vendas, e a junção com `objeto` tira a linha dele. Repare também em Rita: ela é dona da venda e, mesmo assim, a margem está oculta."
+
+[rodar]
+intro = "Leia uma pessoa por vez. A coluna `motivo` diz por qual caminho ela chegou ao registro, e a última coluna diz se o campo abriu."
+
+[[linhas]]
+n = 1
+faz = "Abre uma lista chamada `acessos`."
+porque = "Ela vai reunir todos os caminhos até um registro."
+[[linhas]]
+n = 2
+faz = "Põe a dona de cada venda."
+porque = "Na Salesforce, a dona do registro recebe acesso completo a ele."
+[[linhas]]
+n = 3
+faz = "Junta o próximo caminho sem descartar nada."
+porque = "Uma pessoa pode ter dois motivos, e a revisão precisa ver os dois."
+[[linhas]]
+n = 4
+faz = "Põe quem está acima da dona na hierarquia de papéis."
+porque = "Quem está acima recebe o mesmo acesso de quem está abaixo. Em objetos criados pela empresa, isso pode ser desligado."
+[[linhas]]
+n = 5
+faz = "Junta o caminho seguinte."
+porque = "Os caminhos se somam. Nenhum deles tira o que o outro deu."
+[[linhas]]
+n = 6
+faz = "Põe as partilhas, feitas à mão ou por regra."
+porque = "Uma regra de compartilhamento vale para um grupo. Uma partilha manual vale para um registro."
+[[linhas]]
+n = 7
+faz = "Junta o último caminho."
+porque = "É o que as revisões mais esquecem."
+[[linhas]]
+n = 8
+faz = "Põe quem tem a permissão de ver tudo, em todas as vendas."
+porque = "Ela ignora a dona, a hierarquia e as partilhas daquele objeto."
+[[linhas]]
+n = 10
+faz = "Mostra a pessoa, o motivo e a margem, ou a palavra \"oculta\"."
+porque = "O campo tem uma permissão própria. Quem vê o registro pode não ver uma parte dele."
+[[linhas]]
+n = 11
+faz = "Parte da lista de caminhos."
+porque = "Até aqui, só a camada do registro foi respondida."
+[[linhas]]
+n = 12
+faz = "Mantém só quem pode ler o objeto."
+porque = "É a sala do arquivo. Sem ela, nenhum caminho até a gaveta serve."
+[[linhas]]
+n = 13
+faz = "Busca os dados da venda."
+porque = "A margem está nela."
+[[linhas]]
+n = 14
+faz = "Procura a permissão do campo, sem descartar quem não tem."
+porque = "Com um `JOIN` comum, Rita sumiria da lista, e ela vê a venda."
+[[linhas]]
+n = 15
+faz = "Olha uma venda só."
+porque = "A pergunta de uma auditoria costuma ser esta: quem vê este registro?"
+[[linhas]]
+n = 16
+faz = "Ordena por nome."
+porque = "Duas revisões podem ser comparadas linha a linha."
+
+[arquitetura]
+decisao = "A Página Viva começa fechada: o padrão da organização para vendas é privado. A hierarquia abre para a chefia, uma regra abre para um grupo quando duas equipes dividem escolas, e conjuntos de permissão dão objeto e campo. Uma vez por mês, alguém soma todos os caminhos e compara com quem precisa. A restrição vem dos contratos: as escolas exigem que as condições sejam vistas só por quem as atende. São 60 pessoas em vendas e duas na administração. O preço é 12 horas por mês de revisão e até um dia de espera por um acesso novo. Os números do caso são inventados."
+validade = """
+**Quase tudo virou exceção.** Se a maioria das vendas precisa ser compartilhada à mão, o padrão privado está errado para esta empresa.
+
+**As equipes mudam toda semana.** Trocar a hierarquia obriga a Salesforce a recalcular acessos. Com muitos registros, planeje essa troca como uma mudança de sistema.
+
+**Um programa passou a ler no lugar das pessoas.** A regra vale para o usuário da integração. Se ele vê tudo, o relatório que ele alimenta também mostra tudo.
+"""
+[[arquitetura.opcoes]]
+nome = "Privado, com exceções por grupo e revisão mensal"
+ganha = "Cada acesso tem um motivo com nome, e o excesso aparece na revisão."
+custa = "12 horas por mês e até um dia de espera por um acesso novo."
+motivo = "Escolhida: cumpre o contrato com as escolas e cabe em uma equipe de duas pessoas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Leitura aberta para toda a equipe de vendas"
+ganha = "Ninguém espera, e uma pessoa cobre a outra sem pedir."
+custa = "As 60 pessoas veem todas as condições."
+motivo = "Recusada: quebra o contrato. Serviria para um catálogo de livros, que não tem segredo."
+[[arquitetura.opcoes]]
+nome = "Ver tudo para quem faz relatório"
+ganha = "O relatório sai no mesmo dia."
+custa = "Uma permissão que ignora as outras e que ninguém lembra de tirar."
+motivo = "Recusada como regra. Aceita por prazo curto, com data para sair e alguém responsável. A de Nara não tinha data."
+
+[quebre]
+intro = "**A auditoria que olhou uma tabela só.** Uma escola pergunta quem viu a venda V2. A equipe consulta a dona e as partilhas e responde com dois nomes."
+codigo = '''
+SELECT dona AS pessoa, 'dona' AS motivo FROM vendas WHERE id = 'V2'
+UNION ALL
+SELECT pessoa, motivo FROM partilhas WHERE id = 'V2'
+ORDER BY pessoa;
+'''
+ler = """
+A consulta funciona e devolve Eva e Rita. A resposta está incompleta: Dora vê pela hierarquia, e Nara, pela permissão de ver tudo.
+
+O engano acontece com quem conhece a plataforma. O guia da Salesforce avisa que a tabela de partilhas não registra o acesso que vem da hierarquia, do padrão da organização e das permissões de ver ou alterar tudo. Uma consulta só a ela parece uma resposta e é um pedaço.
+"""
+conserto = '''
+SELECT dona AS pessoa, 'dona' AS motivo FROM vendas WHERE id = 'V2'
+UNION ALL
+SELECT pessoa, motivo FROM partilhas WHERE id = 'V2'
+UNION ALL
+SELECT h.chefe, 'hierarquia' FROM vendas AS v JOIN hierarquia AS h ON h.pessoa = v.dona WHERE v.id = 'V2'
+UNION ALL
+SELECT pessoa, 'ver tudo' FROM objeto WHERE ve_tudo
+ORDER BY pessoa;
+'''
+porque = "Agora são quatro nomes, cada um com o motivo. Isto mostra quem **podia** ver. Para saber quem de fato abriu a venda, você precisa de um registro de acessos, que é outro dado e pode depender da edição contratada. Diga à escola qual das duas perguntas você respondeu."
+
+[agora]
+pedido = """
+Dora escreveu quem precisa de cada venda: Rita, Carla e Dora precisam de V1; Eva e Dora precisam de V2.
+
+Crie essa lista em uma tabela `precisa` e escreva a consulta que mostra quem **tem acesso e não precisa**, com a venda e o motivo. Lembre que quem não lê o objeto não conta. Depois diga o que você mudaria em cada caso.
+"""
+dica = "Reúna os quatro caminhos em `acessos`. Depois, `LEFT JOIN` com `precisa` pelas duas colunas e fique com as linhas em que nada casou."
+solucao = '''
+CREATE TABLE precisa (pessoa TEXT, id TEXT);
+INSERT INTO precisa VALUES ('Rita', 'V1'), ('Carla', 'V1'), ('Dora', 'V1'), ('Eva', 'V2'), ('Dora', 'V2');
+WITH acessos AS (
+  SELECT id, dona AS pessoa, 'dona' AS motivo FROM vendas
+  UNION ALL
+  SELECT v.id, h.chefe, 'hierarquia' FROM vendas AS v JOIN hierarquia AS h ON h.pessoa = v.dona
+  UNION ALL
+  SELECT id, pessoa, motivo FROM partilhas
+  UNION ALL
+  SELECT v.id, o.pessoa, 'ver tudo' FROM vendas AS v JOIN objeto AS o ON o.ve_tudo
+)
+SELECT a.id, a.pessoa, a.motivo
+FROM acessos AS a
+JOIN objeto AS o ON o.pessoa = a.pessoa AND o.le
+LEFT JOIN precisa AS p ON p.pessoa = a.pessoa AND p.id = a.id
+WHERE p.id IS NULL
+ORDER BY a.id, a.pessoa;
+'''
+explica = "Sobram três linhas: Nara em V1 e em V2, e Rita em V2. O motivo diz onde mexer. Para Nara, retire a permissão de ver tudo: nenhuma mudança de partilha a alcança. Para Rita, reveja a regra, porque ela vale para um grupo e pode abrir outras vendas. Antes de tirar, pergunte a quem usa. E limpe a partilha de Igor: hoje ela não abre nada, mas passa a abrir no dia em que ele receber a leitura de vendas."
+
+[lembrar]
+resumo = "Objeto, registro e campo: os três precisam abrir, e dentro do registro os caminhos se somam."
+[[lembrar.perguntas]]
+p = "Uma pessoa tem leitura por uma regra e edição por partilha manual. Qual vale?"
+r = "A mais permissiva: edição. Só que ela ainda precisa da permissão de editar aquele tipo de objeto."
+[[lembrar.perguntas]]
+p = "Hierarquia de papéis é o organograma?"
+r = "Não precisa ser. Ela descreve quem precisa ver os dados de quem. Copiar o organograma costuma abrir acesso demais para quem só tem um cargo alto."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"escrevi `with sharing` na classe Apex. Está seguro?\""
+r = "Só a camada do registro. A palavra não aplica as permissões de objeto e de campo. A partir da versão 67.0 da API, o Apex roda por padrão no modo do usuário, que aplica as três. Em classe compilada até a 66.0, eu confiro uma por uma."
+[[lembrar.perguntas]]
+p = "Como você acha um acesso que não deveria existir?"
+r = "Eu somo todos os caminhos, guardo o motivo de cada um e comparo com quem precisa. Depois conserto no lugar que o motivo aponta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Record-Level Access: Under the Hood, Winter '27, atualizado em 11 de setembro de 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_record_access_under_the_hood.pdf"
+apoia = "As camadas de objeto, campo e registro, a permissão de ver tudo, os caminhos até um registro e a regra do acesso mais permissivo. Lido em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Apex Developer Guide, versão 68.0 (Winter '27), atualizado em 23 de outubro de 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf"
+apoia = "O que a tabela de partilhas não registra, o alcance de `with sharing` e a mudança de padrão na versão 67.0. Lido em 27/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bauer, Garriss e Reiter (2011), Detecting and resolving policy misconfigurations in access-control systems"
+url = "https://doi.org/10.1145/1952982.1952984"
+apoia = "O outro lado do erro: regra que nega um acesso legítimo também custa tempo. O estudo usa o histórico de acessos para prever correções e pede o consentimento de quem administra. DOI 10.1145/1952982.1952984."
+
+[[visuais]]
+id = "arquivo"
+secao = "imagine"
+titulo = "Sala, gaveta e tarja: três perguntas diferentes"
+como = "Ilustração. Da esquerda para a direita, o que cada camada abre. Embaixo, o nome dela na Salesforce."
+alt = "Uma porta com crachá representa o objeto, um arquivo com uma gaveta aberta representa o registro e uma carta com uma linha coberta por tarja representa o campo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="28" y="26" width="84" height="142" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><rect x="40" y="40" width="60" height="46" rx="3" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><circle cx="100" cy="112" r="5" fill="#facc15"/><g class="move"><rect x="46" y="104" width="34" height="46" rx="4" fill="#e6edf3"/><circle cx="63" cy="118" r="7" fill="#8d5a3b"/><path d="M52 136h22M52 143h16" stroke="#475569" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="152" y="26" width="96" height="142" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><path d="M152 72H248M152 120H248" stroke="#94a3b8" stroke-width="2"/><rect x="142" y="76" width="116" height="42" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M186 49h28M186 97h28M186 144h28" stroke="#e6edf3" stroke-width="5" stroke-linecap="round"/><rect x="290" y="26" width="90" height="142" rx="4" fill="#e6edf3"/><path d="M302 48h64M302 66h64M302 84h50M302 128h64M302 146h40" stroke="#64748b" stroke-width="4"/><rect x="298" y="96" width="74" height="20" rx="2" fill="#be185d"/><g text-anchor="middle"><g font-size="17" font-weight="700"><text x="70" y="198" fill="#6aaeff">objeto</text><text x="200" y="198" fill="#34d399">registro</text><text x="335" y="198" fill="#f472b6">campo</text></g><g font-size="15" fill="#a9b7c6"><text x="70" y="222">entro na sala?</text><text x="200" y="222">abro a gaveta?</text><text x="335" y="222">leio a linha?</text></g></g></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "rodar"
+titulo = "Igor para na primeira porta; Rita, na terceira"
+como = "Tabela da venda V1. Leia cada pessoa da esquerda para a direita. O traço quer dizer que a pergunta nem chega a ser feita."
+alt = "Carla e Rita passam em objeto e registro e param no campo. Dora e Nara passam nos três. Igor não passa no objeto, então a partilha que recebeu não abre nada"
+svg = '''
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="126" y="26">objeto</text><text x="238" y="26">registro</text><text x="348" y="26">margem</text></g><g stroke="#334155" stroke-width="1.5"><path d="M10 38H390M10 90H390M10 142H390M10 194H390M10 246H390M10 298H390"/></g><g font-size="16" font-weight="700" fill="#e6edf3"><text x="14" y="70">Carla</text><text x="14" y="122">Dora</text><text x="14" y="174">Igor</text><text x="14" y="226">Nara</text><text x="14" y="278">Rita</text></g><g stroke-width="2"><g fill="#173a30" stroke="#34d399"><rect x="88" y="47" width="76" height="34" rx="8"/><rect x="88" y="99" width="76" height="34" rx="8"/><rect x="88" y="203" width="76" height="34" rx="8"/><rect x="88" y="255" width="76" height="34" rx="8"/><rect x="180" y="47" width="116" height="34" rx="8"/><rect x="180" y="99" width="116" height="34" rx="8"/><rect x="180" y="255" width="116" height="34" rx="8"/><rect x="312" y="99" width="74" height="34" rx="8"/><rect x="312" y="203" width="74" height="34" rx="8"/></g><rect x="180" y="203" width="116" height="34" rx="8" fill="#3a3214" stroke="#facc15"/><g fill="#3f2529" stroke="#fb8b8b" stroke-dasharray="6 4"><rect x="88" y="151" width="76" height="34" rx="8"/><rect x="312" y="47" width="74" height="34" rx="8"/><rect x="312" y="255" width="74" height="34" rx="8"/></g></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="126" y="69">lê</text><text x="126" y="121">lê</text><text x="126" y="173">não lê</text><text x="126" y="225">lê</text><text x="126" y="277">lê</text><text x="238" y="69">hierarquia</text><text x="238" y="121">hierarquia</text><text x="238" y="173" fill="#94a3b8">–</text><text x="238" y="225">ver tudo</text><text x="238" y="277">dona</text><text x="349" y="69">oculta</text><text x="349" y="121">12</text><text x="349" y="173" fill="#94a3b8">–</text><text x="349" y="225">12</text><text x="349" y="277">oculta</text></g></svg>
+'''
+[[visuais]]
+id = "metade"
+secao = "quebre"
+titulo = "Metade dos nomes estava abaixo da linha d'água"
+como = "Iceberg. Acima da linha, o que a consulta da equipe mostrou sobre V2. Abaixo, o que ela não olhou."
+alt = "Iceberg com Eva, dona, e Rita, por regra, acima da água; Dora, pela hierarquia, e Nara, por ver tudo, ficam embaixo"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect y="112" width="400" height="156" fill="#10263a"/><path d="M200 14L262 58L290 112H110L142 54z" fill="#e6edf3"/><path d="M96 112H304L338 166L292 236L206 256L112 232L62 168z" fill="#2b5378"/><g font-size="16" text-anchor="middle" fill="#17202c"><text x="202" y="68" font-weight="700">Eva: dona</text><text x="202" y="96" font-weight="700">Rita: regra</text></g><g font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700"><text x="200" y="160">Dora: hierarquia</text><text x="200" y="202">Nara: ver tudo</text></g><g class="move"><path d="M0 112q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0" fill="none" stroke="#6aaeff" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="3s" repeatCount="indefinite"/></g><g font-size="15" fill="#a9b7c6"><text x="10" y="98">consultado</text><text x="10" y="252">esquecido</text></g></svg>
+'''
+[[visuais]]
+id = "conserto"
+secao = "lembrar"
+titulo = "O motivo aponta o lugar do conserto"
+como = "Da esquerda para a direita: o motivo que apareceu na consulta e onde você mexe. A última linha mostra o que não adianta."
+alt = "Regra: rever o grupo e o critério. Manual: apagar a partilha. Hierarquia: rever o papel. Ver tudo: tirar do conjunto de permissão, porque apagar partilhas não muda nada"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke="#a9bdd3" stroke-width="2.5"><path d="M126 37H150M126 91H150M126 145H150M126 199H150"/></g><g fill="#facc15"><circle class="pulso" r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M126 199H150"/></circle></g><g stroke-width="2"><g fill="#17202c" stroke="#94a3b8"><rect x="10" y="14" width="116" height="44" rx="9"/><rect x="10" y="68" width="116" height="44" rx="9"/><rect x="10" y="122" width="116" height="44" rx="9"/></g><rect x="10" y="176" width="116" height="44" rx="9" fill="#3a3214" stroke="#facc15"/><g fill="#173a30" stroke="#34d399"><rect x="150" y="14" width="240" height="44" rx="9"/><rect x="150" y="68" width="240" height="44" rx="9"/><rect x="150" y="122" width="240" height="44" rx="9"/><rect x="150" y="176" width="240" height="44" rx="9"/></g></g><g font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700"><text x="68" y="42">manual</text><text x="68" y="96">regra</text><text x="68" y="150">hierarquia</text><text x="68" y="204">ver tudo</text></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="270" y="41">apague a partilha</text><text x="270" y="95">reveja o grupo e o critério</text><text x="270" y="149">reveja o papel da pessoa</text><text x="270" y="203">tire do conjunto de permissão</text></g><text x="200" y="250" font-size="15" fill="#facc15" text-anchor="middle">Apagar partilhas não alcança o ver tudo</text></svg>
+'''

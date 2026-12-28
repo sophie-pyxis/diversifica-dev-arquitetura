@@ -1,0 +1,271 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A Brazilian electronic invoice is valid only after the tax authority authorises it, and the answer can be yes, no or nothing at all. Silence is the answer that needs the most design, because the invoice may have been authorised without you knowing."
+imagine = """
+A ferry leaves only when the harbour office clears it by radio. Sometimes the radio says "you may go". Sometimes it says "a name is missing from the list", and the crew puts it right.
+
+And sometimes the radio is silent. Nobody on the quay knows whether the request arrived. That is why there is an agreed plan for a silent radio: another post to call, a numbered form, and the duty to report everything once the radio is back.
+"""
+
+[preveja]
+intro = """
+**The case.** Ipê-Roxo Distribution, a fictional Brazilian company, delivers food to supermarkets. At five in the morning Jandira, in dispatch, has 40 lorries waiting for their invoices.
+
+**NF-e** (*nota fiscal eletrônica*) is Brazil's electronic invoice for goods: a signed file that records the sale. **SEFAZ** is the state tax office. It checks the file and returns the **authorisation of use**. If a technical problem stops the answer from arriving, the rules allow the company to issue in **contingency**, an exception mode with rules of its own.
+
+The program is our own simulation. It decides what to do with three invoices. `None` means that time ran out and nothing came back.
+"""
+codigo = '''
+answers = {101: "authorised", 102: "rejected", 103: None}
+following = 104
+queue = []
+for number, answer in answers.items():
+    if answer == "authorised":
+        queue.append((number, "goods may leave"))
+    elif answer == "rejected":
+        queue.append((number, "fix the cause"))
+    else:
+        queue.append((number, "look it up later"))
+        queue.append((following, "issue in contingency"))
+        following += 1
+for number, action in queue:
+    print(number, action)
+'''
+pergunta = "Invoice 103 got no answer, and the lorry has to leave. Which number does the contingency invoice carry: 103 or 104?"
+resposta = "It carries 104. Number 103 was already sent in normal mode and may be authorised on the other side. The regulation forbids using that number again in contingency. Number 103 stays in the queue with a task: find out what happened to it."
+
+[rodar]
+intro = "Count the lines that come out: three invoices went in and four tasks came out. Silence was the only answer that created two."
+
+[[linhas]]
+n = 1
+faz = "Keeps the SEFAZ answer for each invoice number."
+porque = "There are three outcomes, not two. A system that knows only \"yes\" and \"no\" treats silence as \"no\" and gets it wrong."
+[[linhas]]
+n = 2
+faz = "Keeps the next free number."
+porque = "The numbers follow a sequence. A number left behind needs an explanation."
+[[linhas]]
+n = 3
+faz = "Creates the list of tasks."
+porque = "The decision becomes a record someone can check, instead of a memory held by whoever was on shift."
+[[linhas]]
+n = 4
+faz = "Goes through each invoice with its answer."
+porque = "Each invoice has a status of its own. One that is stuck must not hold up the other 39."
+[[linhas]]
+n = 5
+faz = "Asks whether the invoice was authorised."
+porque = "The signature and the authorisation together make the document valid."
+[[linhas]]
+n = 6
+faz = "Releases the goods."
+porque = "From here on the invoice cannot be altered. A mistake calls for a cancellation, a correction letter or another invoice, depending on the case."
+[[linhas]]
+n = 7
+faz = "Asks whether the invoice was rejected."
+porque = "A rejection is a complete answer: it says no, and it says why."
+[[linhas]]
+n = 8
+faz = "Asks for the cause to be fixed."
+porque = "Sending the same file again brings the same rejection. Trying again helps only when the failure is temporary."
+[[linhas]]
+n = 9
+faz = "Deals with what is left: no answer."
+porque = "The request may have been lost on the way there. It may also have been authorised, with the answer lost on the way back."
+[[linhas]]
+n = 10
+faz = "Marks number 103 to be looked up."
+porque = "When the service returns, the company looks the invoice up. If it was authorised and the sale left with another one, the company asks to cancel it. If not, it asks for the number to be voided."
+[[linhas]]
+n = 11
+faz = "Issues the sale under a new number, in contingency."
+porque = "The lorry leaves with a document the rules provide for, and 103 does not end up with two meanings."
+[[linhas]]
+n = 12
+faz = "Moves the numbering on."
+porque = "The next invoice must not repeat 104."
+[[linhas]]
+n = 13
+faz = "Goes through the tasks."
+porque = "This is the list Jandira sees on her screen."
+[[linhas]]
+n = 14
+faz = "Shows the number and what to do with it."
+porque = "A screen that says \"error\" helps nobody at five in the morning. One that names the next action does."
+
+[arquitetura]
+decisao = """
+Ipê-Roxo takes issuing out of the order screen. The order joins a queue, an issuing service keeps the status of each invoice and, after three minutes without an answer, follows the contingency plan. The constraint is real: the lorries leave between five and six in the morning, and the food spoils.
+
+The plan has two parts. If the problem is at SEFAZ and it has activated the **SVC**, a stand-in authorisation service, the invoice is authorised there before departure. If the company's own internet is down, the SVC is out of reach too. What remains is to print the **DANFE**, the paper document that travels with the goods, on security paper, and send the invoice afterwards, within 168 hours.
+
+The price, in invented numbers: 96,000 reais a year for the service, a stock of security paper and one drill a month. An hour with the fleet standing still costs 7,200 reais, plus the wasted food. It takes about 13 stopped hours a year to break even.
+"""
+validade = """
+Review the decision if one of these conditions appears:
+
+**The state's rule changed.** Since 1 October 2026, for example, the **EPEC**, an advance notice sent to the national service, has not been available to issuers in the states of Paraíba and Paraná. The person responsible for tax confirms the options in each state.
+
+**The sale is over the counter.** The consumer invoice is a different model, with a different contingency.
+
+**The volume is small.** With ten invoices a day and delivery the following week, waiting costs less than running a service.
+"""
+[[arquitetura.opcoes]]
+nome = "A queue, a status per invoice and a rehearsed contingency"
+ganha = "One silent invoice does not stop the others, and every number has a recorded fate."
+custa = "One more service, paper in stock and a monthly drill. 96,000 reais a year in this case."
+motivo = "Chosen: the departure window is one hour, and a stopped fleet costs more."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The order screen calls SEFAZ and waits"
+ganha = "Fewer parts. The salesperson sees the answer straight away."
+custa = "When SEFAZ is slow, the screen freezes. The person clicks again, and a second invoice is born for the same sale."
+motivo = "Turned down: it ties the company's availability to a service it does not control."
+[[arquitetura.opcoes]]
+nome = "Always issue in contingency and send at night"
+ganha = "No lorry ever waits."
+custa = "The rejection arrives after the goods were delivered, and the fix cannot change the tax, the customer or the date."
+motivo = "Turned down: the regulation provides contingency for technical problems, not as a routine."
+
+[quebre]
+intro = """
+**The number that loses its letters.** The **CNPJ** is the number that identifies each company in Brazil. Since July 2026, new registrations may have letters in the first 12 positions. Existing numbers stay as they are.
+
+The routine below has been in use for years. It deletes everything that is not a digit and pads with zeros on the left. Both CNPJs are invented and have correct check digits.
+"""
+codigo = '''
+import re
+
+def key(cnpj):
+    only_digits = re.sub(r"\D", "", cnpj)
+    return only_digits.zfill(14)
+
+customers = [("EX.AMP.LEA/0001-70", "Aurora Bakery"), ("EX.AMP.LEL/0001-70", "Lagoon Market")]
+register = {}
+for cnpj, name in customers:
+    register[key(cnpj)] = name
+print(len(customers), "customers,", len(register), "in the register")
+print(register)
+'''
+ler = """
+Two customers went in and one is left. The letters vanished, `0001` and `70` remained, and both companies got the same key. Aurora Bakery was wiped out with no warning.
+
+The bakery's next invoice may go out with the market's details. A numeric database column has a similar problem: it refuses the letters, and it was already losing the zeros on the left.
+"""
+conserto = '''
+import re
+
+def key(cnpj):
+    return re.sub(r"[./-]", "", cnpj).upper()
+
+customers = [("EX.AMP.LEA/0001-70", "Aurora Bakery"), ("EX.AMP.LEL/0001-70", "Lagoon Market")]
+register = {}
+for cnpj, name in customers:
+    register[key(cnpj)] = name
+print(len(customers), "customers,", len(register), "in the register")
+print(register)
+'''
+porque = "The new routine removes only the punctuation and keeps the CNPJ as text with 14 positions. Look for the same habit everywhere the number goes: database column, screen, spreadsheet, barcode reader and **access key**, the 44-position code of each invoice, which carries the CNPJ inside it."
+
+[agora]
+pedido = """
+Write `valid(cnpj)`, which receives 14 positions without punctuation and checks the last two digits with the official calculation.
+
+Each character is worth its ASCII code minus 48: `0` is worth 0 and `A` is worth 17. From right to left, multiply by 2, 3, 4 up to 9, then start again at 2. Add everything up and take the remainder of the division by 11. A remainder of 0 or 1 gives the digit 0; otherwise the digit is 11 minus the remainder. Do it with 12 positions, append the first digit and repeat to find the second.
+
+Test it with the example from the federal tax authority, `12ABC34501DE35`, with one digit changed, and with `126BC34501DE35`.
+"""
+dica = "`ord(c) - 48` gives the value. `enumerate(reversed(base))` counts from the right, and `2 + i % 8` produces the weights."
+solucao = '''
+import re
+
+def digit(base):
+    total = sum((ord(c) - 48) * (2 + i % 8) for i, c in enumerate(reversed(base)))
+    return "0" if total % 11 < 2 else str(11 - total % 11)
+
+def valid(cnpj):
+    if not re.fullmatch(r"[A-Z0-9]{12}[0-9]{2}", cnpj) or cnpj == "0" * 14:
+        return False
+    base = cnpj[:12]
+    base += digit(base)
+    base += digit(base)
+    return base == cnpj
+
+for cnpj in ["12ABC34501DE35", "12ABC34501DE36", "EXAMPLEA000170", "126BC34501DE35"]:
+    print(cnpj, valid(cnpj))
+'''
+explica = """
+The official example passes, and the changed digit is caught. The surprise is the last line: someone swapped the `A` for a `6`, and the number is **still valid**. `A` is worth 17, `6` is worth 6, and the difference is 11. In a sum that keeps the remainder by 11, the two are the same.
+
+Check digits catch many typing mistakes, but not all of them. They say the number is well formed. Only a look-up in the official register says that the company exists and is the right one.
+"""
+
+[lembrar]
+resumo = "Authorised releases, rejected gets fixed, silence gets investigated; and the CNPJ is text."
+[[lembrar.perguntas]]
+p = "Why not send the unanswered invoice again in contingency with the same number?"
+r = "Because it may already be authorised. The regulation, Ajuste SINIEF 7/05, forbids using in contingency a number already sent in normal mode. The sale leaves under another number, and the old one is looked up, then cancelled or voided."
+[[lembrar.perguntas]]
+p = "What changes in the fix when a contingency invoice is the one rejected?"
+r = "The number and the series stay, and whatever determines the tax, the buyer and the dates cannot change. A mistake in the price or the customer goes to the person responsible for tax."
+[[lembrar.perguntas]]
+p = "In an interview: how do you separate the ERP from the availability of SEFAZ?"
+r = "With a queue, a status kept per invoice, a time limit, a look-up before issuing again and a rehearsed contingency. The order is accepted even when SEFAZ is down. The goods leave only with a valid document."
+[[lembrar.perguntas]]
+p = "Does a CNPJ with correct check digits prove that the company exists?"
+r = "No. It proves that the sum works. Swapping `A` for `6` keeps the sum and changes the company."
+
+[[fontes]]
+tipo = "norma"
+texto = "CONFAZ (Brazil's council of state finance departments), Ajuste SINIEF 7/05, which created the NF-e, with its published amendments"
+url = "https://www.confaz.fazenda.gov.br/legislacao/ajustes/2005/AJ007_05"
+apoia = "Regulation, in Portuguese. Authorisation before the taxable event (clause 1), rejection (7), contingency, 168 hours and the number that is not reused (11 and 11-A), the Paraíba and Paraná exception. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Receita Federal (Brazil's federal tax authority), CNPJ alfanumérico: perguntas e respostas"
+url = "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf"
+apoia = "Official guidance, in Portuguese. The format, the calculation with the ASCII code minus 48, the example with letters and the rule that only new registrations change. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "NF-e portal of the Rio Grande do Sul stand-in SEFAZ: technical documents"
+url = "https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos"
+apoia = "Where to find the schemas in force, in Portuguese. The technical notes are on the national NF-e portal. There we read the joint note 2025.001 (CNPJ and key with letters, remainder 0 or 1) and note 2014.001 v1.41 (the SVC has to be activated by the home SEFAZ)."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Niemenmaa, Vinck and Gligoroski (2014), On the Error Detection Capability of One Check Digit"
+url = "https://doi.org/10.1109/tit.2013.2287698"
+apoia = "We read the abstract. A check digit system is judged by the kinds of error it detects, and there are systems that catch every change of a single character. The article is not about the CNPJ. DOI 10.1109/tit.2013.2287698."
+
+[[visuais]]
+id = "balsa"
+secao = "imagine"
+titulo = "The radio has three answers, and the third is silence"
+como = "Illustration. Each panel beside the radio is an answer. Follow the dashed line from the silent panel: it leads to the plan agreed beforehand."
+alt = "A ferry carrying a lorry waits at the quay. A radio shows three answers: you may go, name missing, and silence. A line runs from the silent panel to a clipboard with the plan: other post, numbered form, report later"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="22" width="80" height="92" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><path d="M78 22V4" stroke="#a9b7c6" stroke-width="3"/><circle cx="54" cy="52" r="17" fill="none" stroke="#6aaeff" stroke-width="3"/><circle cx="54" cy="52" r="7" fill="#6aaeff"/><path d="M30 84h48M30 96h48" stroke="#a9b7c6" stroke-width="3"/><g font-size="16" fill="#e6edf3"><rect x="112" y="14" width="118" height="32" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="171" y="36" text-anchor="middle">✓ you may go</text><rect x="112" y="54" width="118" height="32" rx="8" fill="#3d3515" stroke="#facc15" stroke-width="2"/><text x="171" y="76" text-anchor="middle">! name missing</text><rect x="112" y="94" width="118" height="32" rx="8" fill="#2a3139" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="171" y="116" text-anchor="middle">… silence</text></g><path d="M230 110H258" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M256 104l12 6-12 6z" fill="#fb8b8b"/><rect x="270" y="20" width="118" height="120" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="308" y="12" width="42" height="14" rx="4" fill="#c084fc"/><g font-size="15" fill="#e6edf3"><text x="280" y="50">1 other post</text><text x="280" y="72">2 numbered</text><text x="294" y="90">form</text><text x="280" y="114">3 report</text><text x="294" y="132">later</text></g><path d="M0 262q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0z" fill="#1d4468"/><path d="M52 222H318L296 262H76z" fill="#6aaeff"/><rect x="96" y="176" width="86" height="46" rx="4" fill="#34d399"/><path d="M182 190h26l12 16v16h-38z" fill="#facc15"/><circle cx="116" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><circle cx="162" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><circle cx="204" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><rect x="246" y="184" width="44" height="38" rx="4" fill="#e6edf3"/><rect x="254" y="192" width="28" height="13" fill="#17202c"/><rect x="352" y="206" width="48" height="94" fill="#5b4636"/><path d="M318 226L352 214" stroke="#e6edf3" stroke-width="3"/><text x="139" y="205" text-anchor="middle" font-size="16" font-weight="700" fill="#0f1419">cargo</text><text x="180" y="290" text-anchor="middle" font-size="16" fill="#e6edf3">the ferry waits for the answer</text><circle class="pulso" r="4" fill="#fb8b8b"><animateMotion dur="2.4s" repeatCount="indefinite" path="M230 110H266"/></circle></svg>
+'''
+[[visuais]]
+id = "situacoes"
+secao = "rodar"
+titulo = "No answer is a status of the invoice, with its own way out"
+como = "States. Start at Sent. Each arrow says what happened. The only way out of No answer is a look-up."
+alt = "States of an invoice. Sent goes to Authorised, Rejected or No answer. No answer, after the look-up, goes to Cancelled, if it had been accepted, or to Voided, if it had not"
+spec = '''{"type":"state","title":"","represents":"the life of number 103, later covered by a contingency invoice","states":[{"id":"e","label":"Sent","col":0,"row":1,"initial":true},{"id":"a","label":"Authorised","col":1,"row":0,"final":true},{"id":"r","label":"Rejected","col":1,"row":2},{"id":"s","label":"No answer","col":1,"row":1},{"id":"c","label":"Cancelled","col":2,"row":0,"final":true},{"id":"i","label":"Voided","col":2,"row":2,"final":true}],"transitions":[{"from":"e","to":"a","label":"yes"},{"from":"e","to":"r","label":"no"},{"from":"e","to":"s","label":"silence"},{"from":"s","to":"c","label":"accepted"},{"from":"s","to":"i","label":"not accepted"}]}'''
+[[visuais]]
+id = "silencio"
+secao = "rodar"
+titulo = "The answer can get lost on the way back"
+como = "Sequence, from top to bottom. Notice that SEFAZ authorised 103 and the ERP never heard. This is the case where the SVC is active."
+alt = "The ERP sends invoice 103, SEFAZ authorises it, and the answer is lost. The ERP sends invoice 104 to the SVC, which authorises it. Later the ERP looks up 103, finds it was authorised and asks to cancel it"
+spec = '''{"type":"sequence","title":"","represents":"a sale whose answer got lost","width":640,"tipos":{"app":"Company","platform":"State tax office","control":"Stand-in"},"participants":[{"id":"e","label":"ERP","kind":"app"},{"id":"s","label":"SEFAZ","kind":"platform"},{"id":"v","label":"SVC","kind":"control"}],"messages":[{"from":"e","to":"s","label":"sends 103","kind":"sync"},{"from":"s","to":"e","label":"authorised (lost)","kind":"return"},{"from":"e","to":"v","label":"sends 104","kind":"sync"},{"from":"v","to":"e","label":"authorised","kind":"return"},{"from":"e","to":"s","label":"looks up 103","kind":"sync"},{"from":"s","to":"e","label":"it was authorised","kind":"return"},{"from":"e","to":"s","label":"cancels 103","kind":"sync"}]}'''
+[[visuais]]
+id = "letras"
+secao = "quebre"
+titulo = "Deleting the letters gives two companies the same key"
+como = "Compare the two upper rows with the lower one. The boxes with a dashed border are what the old routine throws away. The green border marks the two check digits, which are always numbers."
+alt = "Two CNPJs in 14 boxes, EXAMPLEA000170 and EXAMPLEL000170. The eight letters of each are deleted, and both become 00000000000170"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="11" y="24">Aurora Bakery</text><text x="11" y="98">Lagoon Market</text><text x="11" y="196">after the old routine, both</text></g><g fill="#2a3139" stroke="#fb8b8b" stroke-dasharray="4 3"><path d="M11 32h216v32H11zM11 106h216v32H11z"/></g><g fill="#17202c" stroke="#6aaeff" stroke-width="2"><path d="M227 32h108v32H227zM227 106h108v32H227zM11 204h324v32H11z"/></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><path d="M335 32h54v32h-54zM335 106h54v32h-54zM335 204h54v32h-54z"/></g><g font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace,monospace"><g fill="#fb8b8b"><text x="24" y="54">E</text><text x="51" y="54">X</text><text x="78" y="54">A</text><text x="105" y="54">M</text><text x="132" y="54">P</text><text x="159" y="54">L</text><text x="186" y="54">E</text><text x="213" y="54" fill="#facc15">A</text><text x="24" y="128">E</text><text x="51" y="128">X</text><text x="78" y="128">A</text><text x="105" y="128">M</text><text x="132" y="128">P</text><text x="159" y="128">L</text><text x="186" y="128">E</text><text x="213" y="128" fill="#facc15">L</text></g><text x="240" y="54">0</text><text x="267" y="54">0</text><text x="294" y="54">0</text><text x="321" y="54">1</text><text x="348" y="54">7</text><text x="375" y="54">0</text><text x="240" y="128">0</text><text x="267" y="128">0</text><text x="294" y="128">0</text><text x="321" y="128">1</text><text x="348" y="128">7</text><text x="375" y="128">0</text><text x="24" y="226">0</text><text x="51" y="226">0</text><text x="78" y="226">0</text><text x="105" y="226">0</text><text x="132" y="226">0</text><text x="159" y="226">0</text><text x="186" y="226">0</text><text x="213" y="226">0</text><text x="240" y="226">0</text><text x="267" y="226">0</text><text x="294" y="226">0</text><text x="321" y="226">1</text><text x="348" y="226">7</text><text x="375" y="226">0</text></g><path d="M200 146v28" stroke="#facc15" stroke-width="3"/><path d="M193 170h14l-7 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 142V176"/></circle></svg>
+'''

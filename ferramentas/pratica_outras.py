@@ -241,6 +241,47 @@ def regras(css: str, dentro: str = "") -> list[tuple[str, str, dict]]:
     return saida
 
 
+HERDADAS = {"color", "font", "font-family", "font-size", "font-style", "font-weight",
+            "letter-spacing", "line-height", "list-style", "text-align", "visibility"}  # fmt: skip
+
+
+def peso(seletor: str) -> tuple[int, int, int]:
+    """Quantos ids, quantas classes e atributos, quantas etiquetas."""
+    return (
+        len(re.findall(r"#[\w-]+", seletor)),
+        len(re.findall(r"\.[\w-]+|\[[^\]]*\]", seletor)),
+        len(re.findall(r"(?:^|[\s>])[a-zA-Z][\w-]*", seletor)),
+    )
+
+
+def vence(css: list, raiz: No, no: No, propriedade: str, media: str) -> str | None:
+    """A cascata: `!important`, estilo no elemento, peso do seletor e, no empate, a última regra."""
+    candidatas, na_media = [], False
+    for ordem, (onde, s, valores) in enumerate(css):
+        if onde not in ("", media) or propriedade not in valores or ":" in s:
+            continue
+        try:
+            if no not in ache(raiz, s):
+                continue
+        except Parou:  # seletor que este conferidor não entende
+            continue
+        na_media = na_media or onde == media
+        valor = valores[propriedade]
+        candidatas.append(("!important" in valor, False, peso(s), ordem, valor))
+    for p in (no.atributos.get("style") or "").split(";"):
+        nome, dois, valor = p.partition(":")
+        if dois and nome.strip().lower() == propriedade:
+            valor = " ".join(valor.split())
+            candidatas.append(("!important" in valor, True, (0, 0, 0), len(css), valor))
+    if candidatas:
+        return (
+            max(candidatas)[-1].replace("!important", "").strip() if na_media or not media else None
+        )
+    if propriedade in HERDADAS and no.pai and no.pai.nome:
+        return vence(css, raiz, no.pai, propriedade, media)
+    return None
+
+
 def html(codigo: str, caso: dict, _: str) -> list[tuple]:
     leitor = Leitor()
     leitor.feed(codigo)
@@ -254,15 +295,22 @@ def html(codigo: str, caso: dict, _: str) -> list[tuple]:
     def atributo(seletor: str, nome: str) -> list[str | None]:
         return [no.atributos.get(nome) for no in ache(raiz, seletor)]
 
-    def estilo(seletor: str, propriedade: str, media: str = "") -> str | None:
+    def regra(seletor: str, propriedade: str, media: str = "") -> str | None:
+        """O valor escrito na última regra com este seletor, mesmo que ela perca para outra."""
         valor = None
         for onde, s, valores in css:
             if onde == media and s == " ".join(seletor.replace(">", " > ").split()):
                 valor = valores.get(propriedade, valor)
         return valor
 
+    def estilo(seletor: str, propriedade: str, media: str = "") -> str | None:
+        """O valor que chega à tela, seja qual for o seletor que a pessoa usou para chegar nele."""
+        nos = ache(raiz, seletor) if ":" not in seletor else []
+        achados = {vence(css, raiz, no, propriedade, media) for no in nos}
+        return achados.pop() if len(achados) == 1 else regra(seletor, propriedade, media)
+
     casa = {"conta": lambda s: len(ache(raiz, s)), "texto": texto, "atributo": atributo,
-            "estilo": estilo, "medias": lambda: sorted({m for m, _, _ in css if m}),
+            "estilo": estilo, "regra": regra, "medias": lambda: sorted({m for m, _, _ in css if m}),
             "ordem": lambda s: [no.nome for no in ache(raiz, s)]}  # fmt: skip
     return [
         (x, eval(x, {"__builtins__": {"len": len, "sorted": sorted, "set": set}}, casa), ast.literal_eval(q))

@@ -1,0 +1,270 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Uma regra fiscal tem duas datas: desde quando ela vale e desde quando você sabia dela. Quem guarda as duas atravessa uma mudança de última hora sem apagar o que calculou antes."
+imagine = """
+Na parada de ônibus há dois cartazes de horário. Um diz que vale até o fim do mês, e o outro, do mês seguinte em diante. Quem chega olha a data de hoje e sabe qual ler.
+
+Um dia a empresa adia a troca e cola um aviso, com a data em que foi colado. Ninguém arranca o cartaz antigo. Se alguém perdeu o ônibus na véspera, dá para saber o que estava escrito na parede naquele dia.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Casa do Prumo, fictícia, vende material de construção. O ERP dela precisa calcular os tributos de hoje e se preparar para os novos.
+
+A reforma dos tributos sobre o consumo cria a **CBS**, contribuição federal, e o **IBS**, imposto de estados e municípios. A CBS toma o lugar de **PIS** e **Cofins**, duas contribuições federais. O IBS substitui aos poucos o ICMS, estadual, e o ISS, municipal.
+
+O programa traz a situação lida em **27/12/2026**. Ela vem de uma decisão que o plenário do Supremo Tribunal Federal, o STF, ainda vai examinar, e pode mudar. `destacar` é mostrar o valor na nota, como teste. `cobrar` é dever o tributo.
+
+A tabela é reduzida: faltam o IBS, outros tributos, os regimes especiais e as exceções.
+"""
+codigo = '''
+regras = [
+    ("PIS/Cofins", "2026-01-01", "2027-02-28", "cobrar"),
+    ("CBS a 0,9%", "2026-01-01", "2026-12-31", "destacar"),
+    ("CBS a 10,4%", "2027-01-01", "2027-02-28", "destacar"),
+    ("CBS a 10,4%", "2027-03-01", "2027-12-31", "cobrar"),
+]
+for dia in ["2026-12-30", "2027-02-10", "2027-03-05"]:
+    print(dia)
+    for nome, inicio, fim, modo in regras:
+        if inicio <= dia <= fim:
+            print("  ", modo, nome)
+'''
+pergunta = "Em uma venda de 10 de fevereiro de 2027, o que o ERP calcula: só o sistema antigo, só o novo ou os dois?"
+resposta = "Os dois. PIS e Cofins continuam devidos, e a CBS de 10,4% aparece na nota como teste, sem cobrança. Pela regra conhecida em 27/12/2026, o antigo só sai de cena em 1º de março."
+
+[rodar]
+intro = """
+Olhe o segundo dia: ele tem duas linhas, uma de cada sistema. Nenhum `if` do programa fala de março. A data está na tabela.
+
+Antes de mexer na tabela, separe o que chegou à sua mesa. **Lei e decisão judicial** mudam o que é devido e quando. **Nota técnica** muda o formato do arquivo: a [NT 2025.002](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=), da NF-e, teve três versões só em dezembro de 2026. **Notícia** avisa que é hora de abrir a fonte. Ela não entra na tabela.
+
+Conviver com dois sistemas também não é coisa de dois meses. Pela [Constituição](https://www2.camara.leg.br/legin/fed/conadc/1988/constituicao.adct-1988-5-outubro-1988-322234-normaatualizada-pl.html), o ICMS e o ISS encolhem de 2029 a 2032 e acabam em 2033.
+"""
+
+[[linhas]]
+n = 1
+faz = "Começa a tabela de regras."
+porque = "A regra é dado. Mudar uma data não pede versão nova do programa."
+[[linhas]]
+n = 2
+faz = "Diz que PIS e Cofins são devidos até 28 de fevereiro de 2027."
+porque = "O início é o da nossa tabela, e não o da lei, que é bem mais antiga. A alíquota ficou fora porque depende do regime da empresa."
+[[linhas]]
+n = 3
+faz = "Guarda a CBS de 2026, de 0,9%."
+porque = "O percentual está no artigo 346 da Lei Complementar 214. A linha fica na tabela mesmo depois de vencer: uma nota de 2026 pode ser consultada anos depois."
+[[linhas]]
+n = 4
+faz = "Guarda a CBS de janeiro e fevereiro de 2027, só para mostrar na nota."
+porque = "O 10,4% sai de duas fontes: o Senado fixou 10,5% como referência para 2027, e a lei manda reduzir 0,1 ponto em 2027 e 2028."
+[[linhas]]
+n = 5
+faz = "Guarda a CBS cobrada a partir de 1º de março de 2027."
+porque = "O percentual é igual ao da linha de cima, e o efeito é outro. Por isso o modo é uma coluna. O fim é dezembro porque a resolução do Senado só fala de 2027."
+[[linhas]]
+n = 7
+faz = "Percorre três datas de venda."
+porque = "A data que escolhe a regra é a do **fato gerador**, o momento em que o tributo nasce. Em geral é o fornecimento, e a lei traz exceções."
+[[linhas]]
+n = 8
+faz = "Mostra a data."
+porque = "Um resultado sem a data usada não pode ser conferido."
+[[linhas]]
+n = 9
+faz = "Percorre todas as regras."
+porque = "O laço não para na primeira que serve, porque mais de um tributo vale no mesmo dia."
+[[linhas]]
+n = 10
+faz = "Pergunta se a data está dentro da vigência, com as duas pontas incluídas."
+porque = "Textos no formato ano, mês e dia se comparam na ordem certa. Com `10/02/2027`, essa comparação daria errado."
+[[linhas]]
+n = 11
+faz = "Mostra o que fazer e com qual tributo."
+porque = "Quem soma o total a pagar usa só o que está em `cobrar`. Misturar os dois modos cobraria um teste do cliente."
+
+[arquitetura]
+decisao = """
+A Casa do Prumo tem 14 lojas e congela mudanças de programa de 20 de dezembro a 5 de janeiro. Em 2026, foi nesse intervalo que a regra mudou: o acordo que levou a cobrança de 1º de janeiro para 1º de março foi homologado em 21 de dezembro, e os órgãos publicaram a orientação no dia 24.
+
+A decisão: as regras saem do código e vão para uma tabela com vigência, data de registro, fonte e responsável. Nair, do fiscal, propõe uma linha; outra pessoa aprova; os cálculos de exemplo rodam antes de valer. Cada venda guarda a versão da regra que usou. O sistema antigo e o novo leem a mesma venda e gravam resultados separados.
+
+O preço, com números inventados: 140 mil reais para construir e 3 mil por mês, ou 176 mil no primeiro ano. Seis publicações de emergência por ano, a 22 mil cada, custam 132 mil. A tabela custa mais no primeiro ano. Em dois anos, são 212 mil contra 264 mil.
+"""
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O STF decidiu.** Em 27/12/2026, a decisão do relator está valendo. O caso foi levado ao plenário presencial, sem data marcada, segundo a [Agência Brasil](https://agenciabrasil.ebc.com.br/justica/noticia/2026-12/dino-pede-destaque-e-stf-levara-reforma-tributaria-ao-plenario-fisico). O sistema precisa aceitar qualquer resultado com uma linha nova.
+
+**A regra deixou de caber em uma linha.** Redução por produto, regime da empresa e local da entrega pedem mais colunas ou um motor de regras. Datas mudam na tabela; uma forma nova de calcular muda o programa.
+
+**O fornecedor do ERP entrega isso.** Se o pacote já guarda vigência e histórico, compare o preço antes de construir.
+"""
+[[arquitetura.opcoes]]
+nome = "Tabela com vigência, histórico e aprovação"
+ganha = "A data muda sem publicar programa, e qualquer cálculo antigo pode ser explicado."
+custa = "176 mil no primeiro ano, no caso, e disciplina para aprovar e testar cada linha."
+motivo = "Escolhida: a regra muda no período em que o programa não pode mudar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Percentual e data dentro do código"
+ganha = "Começa mais barato, e a história fica no controle de versão."
+custa = "Cada mudança é uma publicação. Em dezembro, seria uma publicação durante o congelamento."
+motivo = "Recusada: o fiscal decide, e a equipe de programas vira a fila."
+[[arquitetura.opcoes]]
+nome = "Esperar o STF e só então mexer"
+ganha = "Nenhum trabalho perdido se a data mudar de novo."
+custa = "O destaque na nota já tem cronograma, e a cobrança em março pode ser mantida."
+motivo = "Recusada: troca uma dúvida de data por um atraso certo."
+
+[quebre]
+intro = """
+**A proposta que ninguém consegue explicar.** Em 15 de dezembro, a loja fez uma proposta para uma entrega de 20 de janeiro. Pela regra conhecida naquele dia, a CBS já seria cobrada. No dia 21 a data mudou, e alguém atualizou a regra por cima.
+"""
+codigo = '''
+regra = {"cobra_desde": "2027-01-01", "taxa": 10.4}
+
+def cbs(valor, entrega):
+    if entrega < regra["cobra_desde"]:
+        return 0
+    return round(valor * regra["taxa"] / 100, 2)
+
+print("proposta de 15/12:", cbs(1000, "2027-01-20"))
+regra["cobra_desde"] = "2027-03-01"
+print("a mesma, refeita em 27/12:", cbs(1000, "2027-01-20"))
+print("o que o sistema sabe:", regra)
+'''
+ler = """
+A mesma proposta deu 104 reais e depois 0. Nenhum dos dois é erro de conta: a regra mudou no meio.
+
+O defeito está na última linha. O sistema só conhece a regra de hoje. Quando a cliente perguntar de onde saíram os 104, não há como mostrar, e o cálculo antigo parece engano.
+"""
+conserto = '''
+versoes = [
+    {"sabido_em": "2026-12-10", "cobra_desde": "2027-01-01", "taxa": 10.4, "fonte": "LC 214 e Resolução 61"},
+    {"sabido_em": "2026-12-21", "cobra_desde": "2027-03-01", "taxa": 10.4, "fonte": "acordo homologado no STF"},
+]
+
+def cbs(valor, entrega, sabendo_ate):
+    regra = [v for v in versoes if v["sabido_em"] <= sabendo_ate][-1]
+    devido = round(valor * regra["taxa"] / 100, 2) if entrega >= regra["cobra_desde"] else 0
+    return devido, regra["fonte"]
+
+print("proposta de 15/12:", cbs(1000, "2027-01-20", "2026-12-15"))
+print("a mesma, refeita em 27/12:", cbs(1000, "2027-01-20", "2026-12-27"))
+'''
+porque = "Agora há duas perguntas com duas datas: quando é a entrega e o que se sabia ao calcular. A regra nova entra como linha, e a antiga fica. As duas respostas continuam disponíveis, cada uma com a fonte. Em produção, guarde dinheiro em centavos ou `Decimal`."
+
+[agora]
+pedido = """
+Quem muda uma data costuma esquecer a outra ponta. Escreva `conferir(vigencias)`, que recebe pares de início e fim de **um** tributo e devolve a lista de problemas: um período sem regra ou um período com duas regras.
+
+Teste com três tabelas da CBS: a certa, uma em que o teste termina em 31 de janeiro e a cobrança começa em 1º de março, e uma em que o teste foi esticado até 28 de fevereiro e a cobrança continuou em 1º de janeiro.
+"""
+dica = "Ordene os pares. O início de cada um deveria ser o dia seguinte ao fim do anterior: `date.fromisoformat(fim) + timedelta(days=1)`."
+solucao = '''
+from datetime import date, timedelta
+
+def conferir(vigencias):
+    problemas = []
+    pares = sorted(vigencias)
+    for (_, fim), (inicio, _) in zip(pares, pares[1:]):
+        esperado = date.fromisoformat(fim) + timedelta(days=1)
+        comeca = date.fromisoformat(inicio)
+        if comeca > esperado:
+            problemas.append(f"sem regra de {esperado} a {comeca - timedelta(days=1)}")
+        elif comeca < esperado:
+            problemas.append(f"duas regras a partir de {comeca}")
+    return problemas
+
+tabelas = {
+    "certa": [("2027-01-01", "2027-02-28"), ("2027-03-01", "2027-12-31")],
+    "buraco": [("2027-01-01", "2027-01-31"), ("2027-03-01", "2027-12-31")],
+    "sobra": [("2027-01-01", "2027-02-28"), ("2027-01-01", "2027-12-31")],
+}
+for nome, vigencias in tabelas.items():
+    print(nome, conferir(vigencias))
+'''
+explica = """
+A tabela certa devolve uma lista vazia. No buraco, fevereiro inteiro ficou sem regra, e o ERP emitiria nota sem CBS e sem reclamar. Na sobra, uma venda de janeiro teria a CBS mostrada e cobrada ao mesmo tempo.
+
+Rode esta conferência antes de aprovar qualquer linha nova. A função olha só pares vizinhos: uma vigência longa que cobre várias outras pede uma comparação com o maior fim já visto.
+"""
+
+[lembrar]
+resumo = "Guarde a data em que a regra vale, a data em que você soube dela e a fonte; nunca escreva por cima."
+[[lembrar.perguntas]]
+p = "Por que o percentual e o modo são colunas diferentes?"
+r = "Porque o mesmo 10,4% primeiro aparece na nota como teste e depois é cobrado. Se o modo estivesse escondido no percentual, o sistema cobraria o teste ou deixaria de mostrar o tributo."
+[[lembrar.perguntas]]
+p = "Você leu em um portal de notícias que a data mudou. O que muda no sistema agora?"
+r = "Nada, até abrir a fonte: a lei, a decisão ou o ato do órgão. Quem responde pelo fiscal confirma, e então entra uma linha com a data em que se soube e a fonte."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você prepara um ERP para uma data de início que ainda pode mudar?"
+r = "Com a regra em tabela com vigência e histórico, os dois sistemas de tributos lendo a mesma venda, um teste para cada desfecho possível e um plano de virada que não depende de publicar programa. Eu não prometeria a data; mostraria quanto tempo leva para trocá-la."
+[[lembrar.perguntas]]
+p = "O STF muda a decisão. O que acontece com os cálculos já guardados?"
+r = "Continuam como estavam, com a versão da regra usada. Uma versão nova entra na tabela, e o que precisar ser refeito gera outro resultado, ao lado do anterior. O que é devido em cada caso é pergunta para quem responde pelo fiscal."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei Complementar nº 214, de 16 de janeiro de 2025, texto atualizado pela Câmara dos Deputados"
+url = "https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.html"
+apoia = "Lei. Momento do fato gerador (art. 10), CBS de 0,9% em 2026 (art. 346) e redução de 0,1 ponto em 2027 e 2028 (art. 347). O adiamento não está neste texto: veio de decisão judicial. Lida em 27/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Resolução do Senado Federal nº 61, de 10 de dezembro de 2026"
+url = "https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html"
+apoia = "Norma. Fixa em 10,5% a alíquota de referência da CBS para 2027. Com a redução da lei, chega-se aos 10,4% usados na aula. Lida em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Receita Federal e Comitê Gestor do IBS, comunicado conjunto de 24 de dezembro de 2026"
+url = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs"
+apoia = "Orientação oficial. Cobrança a partir de 1º/3/2027, PIS e Cofins até 28/2/2027, destaque de 10,4% e 0,1% como teste, e o aviso de que a decisão ainda passa pelo plenário do STF. Lida em 27/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Merigoux, Chataing e Protzenko (2021), Catala: a programming language for the law"
+url = "https://doi.org/10.1145/3473582"
+apoia = "Lemos o resumo. Parte das leis descreve um cálculo, e o texto corrido deixa dúvidas nos casos de borda; os autores propõem uma linguagem para juristas e programadores lerem juntos. Não trata do Brasil. DOI 10.1145/3473582."
+
+[[visuais]]
+id = "parada"
+secao = "imagine"
+titulo = "O aviso novo não arranca o cartaz antigo"
+como = "Ilustração. Os dois cartazes dizem quando cada horário vale. O papel branco diz quando o aviso foi colado. São duas datas diferentes."
+alt = "Uma parada de ônibus com dois cartazes, horário A, até o fim do mês, e horário B, a partir do dia 1º, e um aviso branco colado no dia 21. Uma pessoa pergunta qual vale hoje"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M14 40h372l-16-22H30z" fill="#1d4468" stroke="#6aaeff" stroke-width="2"/><path d="M26 40v214M374 40v214" stroke="#a9b7c6" stroke-width="6"/><path d="M0 256h400" stroke="#475569" stroke-width="4"/><rect x="44" y="58" width="112" height="112" rx="4" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="100" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">Horário A</text><text x="100" y="104" text-anchor="middle" font-size="15" fill="#e6edf3">vale até o</text><text x="100" y="123" text-anchor="middle" font-size="15" fill="#e6edf3">fim do mês</text><path d="M62 140h76M62 154h76" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="14 7"/><rect x="166" y="58" width="112" height="112" rx="4" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="222" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">Horário B</text><text x="222" y="104" text-anchor="middle" font-size="15" fill="#e6edf3">vale a partir</text><text x="222" y="123" text-anchor="middle" font-size="15" fill="#e6edf3">do dia 1º</text><path d="M184 140h76M184 154h76" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="14 7"/><rect x="288" y="66" width="76" height="92" rx="3" fill="#e6edf3" transform="rotate(3 326 112)"/><g font-size="15" fill="#0f1419" text-anchor="middle"><text x="326" y="92" font-weight="700">AVISO</text><text x="326" y="116">colado no</text><text x="326" y="136">dia 21</text></g><g transform="translate(96 206)"><path d="M-22 50C-22 22 22 22 22 50Z" fill="#c084fc"/><rect x="-6" y="10" width="12" height="22" fill="#8d5524"/><circle r="15" fill="#8d5524"/><path d="M-15-2C-15-21 15-21 15-2C7-9-7-9-15-2Z" fill="#1f1511"/><circle cx="-5" cy="1" r="1.7" fill="#0f1419"/><circle cx="5" cy="1" r="1.7" fill="#0f1419"/></g><rect x="136" y="190" width="224" height="44" rx="10" fill="#2a3139" stroke="#c084fc" stroke-width="2"/><path d="M137 206l-14 6 14 6z" fill="#c084fc"/><text x="248" y="218" text-anchor="middle" font-size="16" fill="#e6edf3">Qual vale hoje?</text><text x="200" y="279" text-anchor="middle" font-size="15" fill="#a9b7c6">duas datas: quando vale e quando avisaram</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M100 182V176H222V172"/></circle></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "Em fevereiro, os dois sistemas valem no mesmo dia"
+como = "Suba de cada seta amarela até as faixas e veja o que ela encontra. Borda contínua é tributo cobrado. Borda tracejada na CBS é valor mostrado como teste. A largura das faixas não segue a escala do tempo."
+alt = "Duas faixas ao longo do tempo. PIS e Cofins são cobrados em 2026 e até fevereiro de 2027. A CBS é destacada a 0,9% em 2026 e a 10,4% em janeiro e fevereiro, e cobrada a 10,4% a partir de março. Setas marcam 30 de dezembro, 10 de fevereiro e 5 de março"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="62" y="24">2026</text><text x="190" y="24">jan e fev de 2027</text><text x="328" y="24">de março em diante</text></g><path d="M112 32v164M268 32v164" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/><text x="14" y="52" font-size="16" font-weight="700" fill="#6aaeff">PIS/Cofins</text><rect x="14" y="60" width="252" height="40" rx="6" fill="#1d4468" stroke="#6aaeff" stroke-width="2.5"/><text x="140" y="86" text-anchor="middle" font-size="16" fill="#e6edf3">cobrar</text><rect x="270" y="60" width="116" height="40" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/><text x="328" y="86" text-anchor="middle" font-size="15" fill="#a9b7c6">fim</text><text x="14" y="126" font-size="16" font-weight="700" fill="#34d399">CBS</text><rect x="14" y="134" width="96" height="54" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 4"/><text x="62" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">destacar</text><text x="62" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">0,9%</text><rect x="114" y="134" width="152" height="54" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 4"/><text x="190" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">destacar</text><text x="190" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">10,4%</text><rect x="270" y="134" width="116" height="54" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="328" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">cobrar</text><text x="328" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">10,4%</text><path d="M96 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M90 204l6-12 6 12z" fill="#facc15"/><text x="96" y="244" text-anchor="middle" font-size="15" fill="#facc15">30/12</text><path d="M196 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M190 204l6-12 6 12z" fill="#facc15"/><text x="196" y="244" text-anchor="middle" font-size="15" fill="#facc15">10/02</text><path d="M292 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M286 204l6-12 6 12z" fill="#facc15"/><text x="292" y="244" text-anchor="middle" font-size="15" fill="#facc15">05/03</text><text x="200" y="272" text-anchor="middle" font-size="15" fill="#e6edf3">situação lida em 27/12/2026,</text><text x="200" y="291" text-anchor="middle" font-size="15" fill="#a9b7c6">ainda sujeita ao plenário do STF</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M20 192H380"/></circle></svg>
+'''
+[[visuais]]
+id = "papeis"
+secao = "rodar"
+titulo = "Cada papel muda uma parte diferente do sistema"
+como = "Leia da esquerda para a direita. A notícia tem borda tracejada no destino porque não altera o sistema: ela manda abrir a fonte."
+alt = "Quatro papéis e o efeito de cada um. Lei: muda o que é devido. Decisão judicial: neste caso, muda a data de início. Nota técnica: muda o formato do arquivo. Notícia: não muda nada, abre a busca pela fonte"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><rect x="12" y="10" width="132" height="60" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="78" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#6aaeff">Lei</text><text x="78" y="57" text-anchor="middle" font-size="15" fill="#a9b7c6">aprovada</text><path d="M148 40h36" stroke="#6aaeff" stroke-width="3"/><path d="M182 34l12 6-12 6z" fill="#6aaeff"/><rect x="198" y="10" width="190" height="60" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><text x="293" y="36" text-anchor="middle" font-size="15" fill="#e6edf3">muda o que</text><text x="293" y="57" text-anchor="middle" font-size="15" fill="#e6edf3">é devido</text><rect x="12" y="81" width="132" height="60" rx="6" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="78" y="107" text-anchor="middle" font-size="16" font-weight="700" fill="#c084fc">Decisão</text><text x="78" y="128" text-anchor="middle" font-size="15" fill="#a9b7c6">do tribunal</text><path d="M148 111h36" stroke="#c084fc" stroke-width="3"/><path d="M182 105l12 6-12 6z" fill="#c084fc"/><rect x="198" y="81" width="190" height="60" rx="6" fill="#0f1419" stroke="#c084fc" stroke-width="2"/><text x="293" y="107" text-anchor="middle" font-size="15" fill="#e6edf3">muda, neste caso,</text><text x="293" y="128" text-anchor="middle" font-size="15" fill="#e6edf3">a data de início</text><rect x="12" y="152" width="132" height="60" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="78" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">Nota técnica</text><text x="78" y="199" text-anchor="middle" font-size="15" fill="#a9b7c6">versionada</text><path d="M148 182h36" stroke="#34d399" stroke-width="3"/><path d="M182 176l12 6-12 6z" fill="#34d399"/><rect x="198" y="152" width="190" height="60" rx="6" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="293" y="178" text-anchor="middle" font-size="15" fill="#e6edf3">muda o formato</text><text x="293" y="199" text-anchor="middle" font-size="15" fill="#e6edf3">do arquivo</text><rect x="12" y="223" width="132" height="60" rx="6" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="78" y="249" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">Notícia</text><text x="78" y="270" text-anchor="middle" font-size="15" fill="#a9b7c6">de jornal</text><path d="M148 253h36" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><path d="M182 247l12 6-12 6z" fill="#facc15"/><rect x="198" y="223" width="190" height="60" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="2" stroke-dasharray="6 4"/><text x="293" y="249" text-anchor="middle" font-size="15" fill="#e6edf3">não muda nada:</text><text x="293" y="270" text-anchor="middle" font-size="15" fill="#e6edf3">abra a fonte</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M146 40H190"/></circle></svg>
+'''
+[[visuais]]
+id = "transicao"
+secao = "linhas"
+titulo = "O ICMS e o ISS saem aos poucos, e o ERP carrega os dois sistemas"
+como = "Barras. Cada uma mostra quantos décimos da alíquota de ICMS e ISS continuam valendo no ano. Em 2028 a redução ainda não começou. Texto da Constituição lido em 27/12/2026."
+alt = "Barras com os décimos que restam das alíquotas de ICMS e ISS: 10 em 2028, 9 em 2029, 8 em 2030, 7 em 2031, 6 em 2032 e zero em 2033"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"décimos que restam de ICMS e ISS","x":["2028","2029","2030","2031","2032","2033"],"series":[{"name":"Décimos","values":[10,9,8,7,6,0]}]}'''
+[[visuais]]
+id = "fotos"
+secao = "quebre"
+titulo = "Duas fotos da mesma regra, e as duas estavam certas no dia"
+como = "Compare as colunas. A entrega é a mesma. O que mudou foi o que se sabia no dia do cálculo."
+alt = "Duas colunas. Vista de 15 de dezembro de 2026: cobra desde 1º de janeiro, entrega de 20 de janeiro, CBS de 104. Vista de 27 de dezembro: cobra desde 1º de março, a mesma entrega, CBS de zero"
+spec = '''{"type":"compare","title":"","represents":"a proposta de mil reais, vista em dois dias","columns":[{"title":"Vista em 15/12/2026","items":["Cobra desde 01/01","Entrega em 20/01","CBS: 104 reais","Fonte: LC e Senado"],"kind":"app"},{"title":"Vista em 27/12/2026","items":["Cobra desde 01/03","Entrega em 20/01","CBS: 0","Fonte: acordo no STF"],"kind":"gold"}]}'''

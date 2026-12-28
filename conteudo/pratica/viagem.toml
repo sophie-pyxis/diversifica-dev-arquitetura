@@ -1,0 +1,1014 @@
+linguagem = "python"
+
+[nomes]
+"gravacoes" = "writes"
+"pasta" = "folder"
+"caminho" = "path"
+"livros" = "books"
+"valor" = "amount"
+"valores" = "values"
+"antiga" = "old"
+"tabela" = "table"
+"Tabela" = "Table"
+"antes" = "before"
+"depois" = "after"
+"soma" = "total"
+"operacoes" = "operations"
+"boa" = "good"
+"versao" = "version"
+"ler" = "read"
+"ultima" = "last"
+"entraram" = "added"
+"sairam" = "removed"
+"tamanhos" = "sizes"
+"tamanho" = "size"
+"alvo" = "target"
+"grupos" = "groups"
+"grupo" = "group"
+"versoes" = "versions"
+"apagados" = "deleted"
+"abrem" = "readable"
+"arquivos" = "files"
+"arquivo" = "file"
+"dia" = "day"
+"a_apagar" = "to_delete"
+"compactacoes" = "compactions"
+"versao_em" = "version_on"
+"achadas" = "found"
+"quando" = "moment"
+"idade" = "age"
+"hoje" = "today"
+"com_erro" = "with_error"
+"primeira" = "first"
+"atual" = "current"
+"saiu_em" = "left_on"
+"prazo" = "period"
+"vencido" = "expired"
+"saida" = "exit_date"
+"apagar" = "to_delete"
+"perdidas" = "lost"
+"gravar" = "write"
+"linhas" = "rows"
+"atuais" = "current"
+"restaurar" = "restore"
+"versão inexistente" = "no such version"
+"ensaio" = "rehearsal"
+"volta" = "back_to"
+"intrusa" = "intruder"
+"recusa" = "refuses"
+"limite" = "limit"
+"cuidar" = "look_after"
+"primeiro" = "first"
+"segundo" = "second"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+antiga = DeltaTable(caminho)
+valores = sorted(antiga.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+antiga = DeltaTable(caminho, version=1)
+valores = sorted(antiga.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+[[exercicios.casos]]
+espera = { valores = '[10, 20]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[5, 5], [5]]' }
+espera = { valores = '[5, 5, 5]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[7], [1, 2], [9], [9]]' }
+espera = { valores = '[1, 2, 7]' }
+[exercicios.pt]
+titulo = "A tabela de ontem"
+pedido = "Cada item de `gravacoes` vira um commit em uma tabela Delta, dentro de uma pasta temporária. O programa lê a versão atual. Faça-o ler a **versão 1**. Você precisa dos pacotes: `python -m pip install deltalake pyarrow`."
+dica = "`DeltaTable` aceita o parâmetro `version`."
+explica = "A primeira gravação é a versão 0, então a versão 1 já contém duas gravações. Abrir uma versão antiga não muda a tabela: outra pessoa pode ler a atual no mesmo instante. A pasta temporária some no fim do programa."
+[exercicios.en]
+titulo = "Yesterday's table"
+pedido = "Each item in `writes` becomes a commit in a Delta table, inside a temporary folder. The program reads the current version. Make it read **version 1**. You need the packages: `python -m pip install deltalake pyarrow`."
+dica = "`DeltaTable` accepts the `version` parameter."
+explica = "The first write is version 0, so version 1 already holds two writes. Opening an old version does not change the table: someone else can read the current one at the same moment. The temporary folder disappears when the program ends."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+antes = len(tabela.file_uris())
+depois = len(tabela.file_uris())
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+antes = len(tabela.file_uris())
+tabela.optimize.compact()
+depois = len(tabela.file_uris())
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+[[exercicios.casos]]
+espera = { antes = '4', depois = '1', soma = '100' }
+[[exercicios.casos]]
+da = { gravacoes = '[[3, 4], [5]]' }
+espera = { antes = '2', depois = '1', soma = '12' }
+[[exercicios.casos]]
+da = { gravacoes = '[[8]]' }
+espera = { antes = '1', depois = '1', soma = '8' }
+[exercicios.pt]
+titulo = "Quatro arquivos viram um"
+pedido = "Entre a contagem de `antes` e a de `depois`, junte os arquivos pequenos da tabela. A soma dos valores não pode mudar."
+dica = "A operação fica em `tabela.optimize`."
+explica = "Compactar muda a arrumação, e não o conteúdo: por isso a soma é um bom teste. No último caso há um arquivo só, e o pacote nem cria um commit, porque não há o que juntar."
+[exercicios.en]
+titulo = "Four files become one"
+pedido = "Between the `before` count and the `after` count, join the small files of the table. The sum of the values must not change."
+dica = "Look among the table's attributes for a method called `compact`."
+explica = "Compacting changes the arrangement, not the content, which is why the sum is a good test. In the last case there is only one file, and the package does not even create a commit, because there is nothing to join."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+tabela.optimize.compact()
+operacoes = []
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+tabela.optimize.compact()
+operacoes = [commit["operation"] for commit in list(tabela.history())[::-1]]
+'''
+[[exercicios.casos]]
+espera = { operacoes = '["WRITE", "WRITE", "WRITE", "OPTIMIZE"]', 'tabela.version()' = '3' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1], [1]]' }
+espera = { operacoes = '["WRITE", "WRITE", "OPTIMIZE"]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1]]' }
+espera = { operacoes = '["WRITE"]' }
+[exercicios.pt]
+titulo = "O diário da tabela"
+pedido = "Guarde em `operacoes` o nome da operação de cada commit, do **mais antigo** para o mais novo."
+dica = "`tabela.history()` devolve dicionários, do mais novo para o mais antigo. Faça uma lista com eles e inverta com `[::-1]`. O nome está na chave `operation`."
+explica = "O histórico responde \"o que fizeram com esta tabela?\" sem ler nenhum dado. A compactação aparece como `OPTIMIZE`, com número de versão próprio. Quando a soma muda e a única operação foi essa, há um defeito a investigar."
+[exercicios.en]
+titulo = "The table's diary"
+pedido = "Store in `operations` the name of the operation in each commit, from the **oldest** to the newest."
+dica = "`table.history()` returns dictionaries, newest first. Make a list of them and reverse it with `[::-1]`. The name is under the `operation` key."
+explica = "The history answers \"what was done to this table?\" without reading any data. Compaction shows up under its own operation name and gets its own version number. If the sum changes and that was the only operation, there is a fault to investigate."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[50, 30], [55, 30], [0, 0]]
+boa = 1
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+tabela = DeltaTable(caminho)
+tabela = DeltaTable(caminho, version=boa)
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+versao = tabela.version()
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[50, 30], [55, 30], [0, 0]]
+boa = 1
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+tabela = DeltaTable(caminho)
+tabela.restore(boa)
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+versao = tabela.version()
+'''
+[[exercicios.casos]]
+espera = { soma = '85', versao = '3' }
+[[exercicios.casos]]
+da = { boa = '0' }
+espera = { soma = '80', versao = '3' }
+[[exercicios.casos]]
+da = { gravacoes = '[[7], [0]]', boa = '0' }
+espera = { soma = '7', versao = '2' }
+[exercicios.pt]
+titulo = "Ler não é restaurar"
+pedido = "Aqui cada gravação **substitui** a tabela, e a última zerou o caixa. O programa só abre a versão `boa`, e quem ler a tabela amanhã ainda verá zeros. Restaure a tabela para a versão `boa`."
+dica = "Use `tabela.restore(...)` na tabela aberta na versão atual."
+explica = "Restaurar cria uma versão nova, com a lista de arquivos da boa. Por isso o número sobe em vez de voltar, e a versão errada continua no histórico para a investigação. O pacote só aceita restaurar uma versão anterior à atual."
+[exercicios.en]
+titulo = "Reading is not restoring"
+pedido = "Here each write **replaces** the table, and the last one set the till to zero. The program only opens the `good` version, and whoever reads the table tomorrow will still see zeros. Restore the table to the `good` version."
+dica = "Use `table.restore(...)` on the table opened at its current version."
+explica = "Restoring creates a new version, with the file list of the good one. That is why the number goes up instead of back, and the wrong version stays in the history for the investigation. The package only accepts restoring a version older than the current one."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[1, 2, 3], [2, 3, 4, 5]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+
+def ler(versao):
+    return set(DeltaTable(caminho, version=versao).to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+
+
+ultima = DeltaTable(caminho).version()
+entraram = sorted(ler(ultima))
+sairam = []
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[1, 2, 3], [2, 3, 4, 5]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+
+def ler(versao):
+    return set(DeltaTable(caminho, version=versao).to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+
+
+ultima = DeltaTable(caminho).version()
+entraram = sorted(ler(ultima) - ler(ultima - 1))
+sairam = sorted(ler(ultima - 1) - ler(ultima))
+'''
+[[exercicios.casos]]
+espera = { entraram = '[4, 5]', sairam = '[1]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[9], [1, 2], [1, 2]]' }
+espera = { entraram = '[]', sairam = '[]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1, 2], [3]]' }
+espera = { entraram = '[3]', sairam = '[1, 2]' }
+[exercicios.pt]
+titulo = "O que mudou de ontem para hoje"
+pedido = "Os valores são números de livros emprestados. Compare a última versão com a anterior: guarde em `entraram` os que são novos e em `sairam` os que não estão mais lá, em ordem."
+dica = "`ler` devolve um conjunto. A diferença entre conjuntos tem direção: `a - b` não é `b - a`."
+explica = "Comparar duas versões é uma das melhores ferramentas para achar uma carga errada. O conjunto esconde repetições: se a mesma linha entrar duas vezes, esta comparação não percebe. Para isso, compare contagens."
+[exercicios.en]
+titulo = "What changed from yesterday to today"
+pedido = "The values are numbers of borrowed books. Compare the last version with the one before: store in `added` the new ones and in `removed` those no longer there, in order."
+dica = "`read` returns a set. The difference between sets has a direction: `a - b` is not `b - a`."
+explica = "Comparing two versions is one of the best tools for finding a bad load. The set hides repeats: if the same row goes in twice, this comparison does not notice. For that, compare counts."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+tamanhos = [40, 30, 50, 20, 60]
+alvo = 100
+
+grupos = []
+grupo = []
+for tamanho in tamanhos:
+    grupo.append(tamanho)
+if grupo:
+    grupos.append(grupo)
+'''
+solucao = '''
+tamanhos = [40, 30, 50, 20, 60]
+alvo = 100
+
+grupos = []
+grupo = []
+for tamanho in tamanhos:
+    if grupo and sum(grupo) + tamanho > alvo:
+        grupos.append(grupo)
+        grupo = []
+    grupo.append(tamanho)
+if grupo:
+    grupos.append(grupo)
+'''
+[[exercicios.casos]]
+espera = { grupos = '[[40, 30], [50, 20], [60]]' }
+[[exercicios.casos]]
+da = { tamanhos = '[50, 50, 50]' }
+espera = { grupos = '[[50, 50], [50]]' }
+[[exercicios.casos]]
+da = { tamanhos = '[150, 10]' }
+espera = { grupos = '[[150], [10]]' }
+[[exercicios.casos]]
+da = { tamanhos = '[]' }
+espera = { grupos = '[]' }
+[exercicios.pt]
+titulo = "Quais arquivos juntar"
+pedido = "Este exercício imita, em Python puro, o plano de uma compactação. Percorra os `tamanhos` (em MB) na ordem e feche o grupo quando o próximo arquivo faria a soma **passar** do `alvo`. Um arquivo maior que o alvo fica sozinho."
+dica = "Antes de acrescentar, teste a soma do grupo atual com o novo tamanho. Cuidado para não fechar um grupo vazio."
+explica = "Um grupo com um arquivo só não precisa ser regravado, e ferramentas de verdade pulam esses casos. Seguir a ordem de chegada é uma regra curta, que nem sempre gera o menor número de grupos. Em troca, mantém juntos dados que chegaram juntos."
+[exercicios.en]
+titulo = "Which files to join"
+pedido = "This exercise imitates, in plain Python, the plan of a compaction. Go through the `sizes` (in MB) in order and close the group when the next file would take the sum **past** the `target`. A file bigger than the target stays alone."
+dica = "Before adding, test the sum of the current group with the new size. Take care not to close an empty group."
+explica = "A group with a single file does not need rewriting, and real tools skip those. Following the order of arrival is a short rule that does not always give the fewest groups. In return, it keeps together data that arrived together."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+versoes = [["a"], ["a", "b"], ["a", "b", "c"], ["abc"]]
+apagados = {"b"}
+
+abrem = [n for n, arquivos in enumerate(versoes)]
+'''
+solucao = '''
+versoes = [["a"], ["a", "b"], ["a", "b", "c"], ["abc"]]
+apagados = {"b"}
+
+abrem = [n for n, arquivos in enumerate(versoes) if not apagados & set(arquivos)]
+'''
+[[exercicios.casos]]
+espera = { abrem = '[0, 3]' }
+[[exercicios.casos]]
+da = { apagados = 'set()' }
+espera = { abrem = '[0, 1, 2, 3]' }
+[[exercicios.casos]]
+da = { apagados = '{"a", "b", "c"}' }
+espera = { abrem = '[3]' }
+[[exercicios.casos]]
+da = { versoes = '[[], ["a"]]', apagados = '{"a"}' }
+espera = { abrem = '[0]' }
+[exercicios.pt]
+titulo = "Que versões ainda abrem?"
+pedido = "Cada item de `versoes` é a lista de arquivos que aquela versão usa. A limpeza levou os arquivos de `apagados`. Guarde em `abrem` os números das versões que não perderam **nenhum** arquivo."
+dica = "`apagados & set(arquivos)` é o que os dois têm em comum. Um conjunto vazio conta como falso."
+explica = "O log ainda lista todas as versões, mas a leitura das outras falha ao procurar um arquivo que não existe. A versão sem arquivos é uma tabela vazia, e ela abre. O histórico mostrar uma versão não prova que você consegue lê-la."
+[exercicios.en]
+titulo = "Which versions still open?"
+pedido = "Each item in `versions` is the list of files that version uses. The clean-up took the files in `deleted`. Store in `readable` the numbers of the versions that lost **no** file."
+dica = "`deleted & set(files)` is what the two have in common. An empty set counts as false."
+explica = "The log still lists every version, but reading the others fails when it looks for a file that does not exist. The version with no files is an empty table, and it opens. A version showing up in the history does not prove you can read it."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+dia = 2
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho, version=dia)
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+dia = 2
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho, version=dia - 1)
+soma = sum(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+[[exercicios.casos]]
+espera = { soma = '30' }
+[[exercicios.casos]]
+da = { dia = '1' }
+espera = { soma = '10' }
+[[exercicios.casos]]
+da = { dia = '3' }
+espera = { soma = '60' }
+[exercicios.pt]
+titulo = "O segundo dia"
+pedido = "Houve uma gravação por dia, e alguém quer a soma acumulada no fim do dia `dia`. Para o dia 2 deveria sair 30, mas sai 60. Para o último dia, o programa para com erro. Corrija."
+dica = "Qual é o número da versão gravada no primeiro dia?"
+explica = "As versões começam em 0, e as pessoas contam dias a partir de 1. O erro só gritou no último dia; nos outros, o número errado passou por certo. E a conta só vale enquanto houver um commit por dia: uma compactação no meio já a desloca. Em uma tabela real, prefira procurar pela data."
+[exercicios.en]
+titulo = "The second day"
+pedido = "There was one write per day, and someone wants the running total at the end of day `day`. For day 2 it should be 30, but it gives 60. For the last day, the program stops with an error. Fix it."
+dica = "What is the number of the version written on the first day?"
+explica = "Versions start at 0, and people count days from 1. The error only shouted on the last day; on the others, the wrong number passed for a right one. And the sum only holds while there is one commit per day: a compaction in between already shifts it. In a real table, prefer to look up by date."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+tabela.optimize.compact()
+a_apagar = tabela.vacuum(retention_hours=0, enforce_retention_duration=False, dry_run=False)
+antiga = DeltaTable(caminho, version=0)
+soma = sum(antiga.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+tabela = DeltaTable(caminho)
+tabela.optimize.compact()
+a_apagar = tabela.vacuum(dry_run=True)
+antiga = DeltaTable(caminho, version=0)
+soma = sum(antiga.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+evita = ['enforce_retention_duration']
+[[exercicios.casos]]
+espera = { soma = '10', a_apagar = '[]' }
+[[exercicios.casos]]
+da = { gravacoes = '[[4, 5], [6]]' }
+espera = { soma = '9', a_apagar = '[]' }
+[exercicios.pt]
+titulo = "A trava desligada"
+pedido = "A limpeza recusava o prazo zero, e alguém encontrou a opção que desliga a trava. Agora a versão 0 não abre. Volte ao prazo padrão e peça **só a lista** do que sairia."
+dica = "Sem `retention_hours`, vale o prazo da tabela. `dry_run=True` lista sem apagar."
+explica = "A trava existe porque uma leitura longa ou uma gravação em andamento pode precisar daqueles arquivos. A lista sai vazia porque eles acabaram de deixar a tabela. Repare que o erro não apareceu na limpeza, e sim depois, na leitura de outra pessoa."
+[exercicios.en]
+titulo = "The safety catch switched off"
+pedido = "The clean-up refused a retention of zero, and someone found the option that switches the check off. Now version 0 does not open. Go back to the default period and ask for **only the list** of what would go."
+dica = "Without `retention_hours`, the table's own period applies. `dry_run=True` lists without deleting."
+explica = "The check exists because a long read or a write in progress may need those files. The list comes out empty because they have only now left the table. Notice that the error did not appear during the clean-up, but later, when someone else read the table."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+    tabela = DeltaTable(caminho)
+    tabela.optimize.compact()
+arquivos = len(tabela.file_uris())
+operacoes = [commit["operation"] for commit in tabela.history()]
+compactacoes = operacoes.count("OPTIMIZE")
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+tabela = DeltaTable(caminho)
+tabela.optimize.compact()
+arquivos = len(tabela.file_uris())
+operacoes = [commit["operation"] for commit in tabela.history()]
+compactacoes = operacoes.count("OPTIMIZE")
+'''
+[[exercicios.casos]]
+espera = { arquivos = '1', compactacoes = '1' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1], [2], [3], [4], [5], [6]]' }
+espera = { arquivos = '1', compactacoes = '1' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1]]' }
+espera = { arquivos = '1', compactacoes = '0' }
+[exercicios.pt]
+titulo = "Compactar a cada gravação"
+pedido = "O programa compacta depois de **cada** gravação e reescreve a tabela inteira toda vez. Com quatro gravações, são três compactações. Faça uma só, no fim."
+dica = "Olhe o recuo das duas linhas que abrem e compactam a tabela."
+explica = "Com a compactação dentro do laço, o primeiro valor foi escrito quatro vezes no disco: uma na carga e três nas regravações. Esse custo cresce com o tamanho da tabela. Por isso a manutenção costuma ter horário próprio, separado da carga."
+[exercicios.en]
+titulo = "Compacting after every write"
+pedido = "The program compacts after **every** write and rewrites the whole table each time. With four writes, that makes three compactions. Do a single one, at the end."
+dica = "Look at the indentation of the two lines that open and compact the table."
+explica = "With the compaction inside the loop, the first value was written to disk four times: once in the load and three times in the rewrites. That cost grows with the size of the table. This is why maintenance usually has its own schedule, separate from the load."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from datetime import date
+
+commits = ["2026-03-02", "2026-03-05", "2026-03-05", "2026-03-20"]
+
+
+def versao_em(dia):
+    return commits.index(dia)
+
+
+def idade(dia, hoje):
+    return None
+'''
+solucao = '''
+from datetime import date
+
+commits = ["2026-03-02", "2026-03-05", "2026-03-05", "2026-03-20"]
+
+
+def versao_em(dia):
+    achadas = [n for n, quando in enumerate(commits) if quando <= dia]
+    return max(achadas, default=None)
+
+
+def idade(dia, hoje):
+    versao = versao_em(dia)
+    if versao is None:
+        return None
+    return (date.fromisoformat(hoje) - date.fromisoformat(commits[versao])).days
+'''
+[[exercicios.casos]]
+espera = { 'versao_em("2026-03-10")' = '2', 'versao_em("2026-03-05")' = '2', 'versao_em("2026-03-01")' = 'None', 'idade("2026-03-10", "2026-03-25")' = '20', 'idade("2026-03-01", "2026-03-25")' = 'None' }
+[[exercicios.casos]]
+da = { commits = '[]' }
+espera = { 'versao_em("2026-03-10")' = 'None', 'idade("2026-03-10", "2026-03-25")' = 'None' }
+[exercicios.pt]
+titulo = "A versão que valia naquele dia"
+pedido = "`commits` guarda a data de cada versão, da 0 em diante. `versao_em(dia)` devolve o número da última versão gravada **até** aquele dia, ou `None`. `idade(dia, hoje)` devolve há quantos dias, contados em `hoje`, essa versão foi gravada."
+dica = "Filtre os números cujas datas são menores ou iguais ao dia. `max` aceita `default=None`."
+explica = "Dois commits no mesmo dia: vale o último, porque a pergunta é sobre o fim do dia. A idade ajuda a comparar com o prazo de guarda. Ela ainda é uma pista incompleta: o prazo dos arquivos conta de quando eles saíram da tabela, e não de quando entraram."
+[exercicios.en]
+titulo = "The version that was valid that day"
+pedido = "`commits` holds the date of each version, from 0 onwards. `version_on(day)` returns the number of the last version written **up to** that day, or `None`. `age(day, today)` returns how many days before `today` that version was written."
+dica = "Filter the numbers whose dates are less than or equal to the day. `max` accepts `default=None`."
+explica = "Two commits on the same day: the last one counts, because the question is about the end of the day. The age helps you compare with the retention period. It is still an incomplete clue: the period for files counts from when they left the table, not from when they went in."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[50, 30], [50, 35], [0, 35], [0, 0]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+
+def ler(versao):
+    return DeltaTable(caminho, version=versao).to_pyarrow_table(engine="datafusion")["valor"].to_pylist()
+
+
+tabela = DeltaTable(caminho)
+primeira = None
+atual = sorted(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[50, 30], [50, 35], [0, 35], [0, 0]]
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="overwrite")
+
+
+def ler(versao):
+    return DeltaTable(caminho, version=versao).to_pyarrow_table(engine="datafusion")["valor"].to_pylist()
+
+
+tabela = DeltaTable(caminho)
+com_erro = [n for n in range(tabela.version() + 1) if 0 in ler(n)]
+primeira = com_erro[0] if com_erro else None
+if primeira:
+    tabela.restore(primeira - 1)
+atual = sorted(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+'''
+[[exercicios.casos]]
+espera = { primeira = '2', atual = '[35, 50]', 'tabela.version()' = '4' }
+[[exercicios.casos]]
+da = { gravacoes = '[[8], [9]]' }
+espera = { primeira = 'None', atual = '[9]', 'tabela.version()' = '1' }
+[[exercicios.casos]]
+da = { gravacoes = '[[0, 1], [2, 3]]' }
+espera = { primeira = '0', atual = '[2, 3]', 'tabela.version()' = '1' }
+[exercicios.pt]
+titulo = "Onde o erro entrou"
+pedido = "Nenhum valor desta tabela deveria ser zero. Guarde em `primeira` o número da primeira versão com um zero, ou `None`. Se houver uma versão antes dela, restaure essa versão anterior. Senão, não mexa na tabela."
+dica = "Monte a lista das versões com zero. Cuidado: 0 também é um número de versão, e não há versão antes dele."
+explica = "Restaurar uma versão antes da última teria devolvido uma tabela que já estava errada: procure onde o erro **entrou**. Atenção ao preço: voltar também desfaz as gravações boas feitas depois. Em um caso real, liste o que será perdido e reaplique."
+[exercicios.en]
+titulo = "Where the error came in"
+pedido = "No value in this table should be zero. Store in `first` the number of the first version with a zero, or `None`. If there is a version before it, restore that earlier version. Otherwise, leave the table alone."
+dica = "Build the list of versions with a zero. Careful: 0 is also a version number, and there is no version before it."
+explica = "Restoring the last version but one would have given back a table that was already wrong: look for where the error **came in**. Mind the price: going back also undoes the good writes made afterwards. In a real case, list what will be lost and apply it again."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from datetime import date
+
+saiu_em = {"a": "2026-05-01", "b": "2026-05-08", "c": None, "d": "2026-05-02"}
+hoje = "2026-05-09"
+prazo = 7
+versoes = [["a"], ["a", "b"], ["b", "d"], ["c"]]
+
+
+def vencido(arquivo):
+    return False
+
+
+apagar = sorted(arquivo for arquivo in saiu_em if vencido(arquivo))
+perdidas = []
+'''
+solucao = '''
+from datetime import date
+
+saiu_em = {"a": "2026-05-01", "b": "2026-05-08", "c": None, "d": "2026-05-02"}
+hoje = "2026-05-09"
+prazo = 7
+versoes = [["a"], ["a", "b"], ["b", "d"], ["c"]]
+
+
+def vencido(arquivo):
+    saida = saiu_em[arquivo]
+    if saida is None:
+        return False
+    return (date.fromisoformat(hoje) - date.fromisoformat(saida)).days >= prazo
+
+
+apagar = sorted(arquivo for arquivo in saiu_em if vencido(arquivo))
+perdidas = [n for n, arquivos in enumerate(versoes) if set(arquivos) & set(apagar)]
+'''
+[[exercicios.casos]]
+espera = { apagar = '["a", "d"]', perdidas = '[0, 1, 2]' }
+[[exercicios.casos]]
+da = { prazo = '8' }
+espera = { apagar = '["a"]', perdidas = '[0, 1]' }
+[[exercicios.casos]]
+da = { prazo = '30' }
+espera = { apagar = '[]', perdidas = '[]' }
+[[exercicios.casos]]
+da = { prazo = '0' }
+espera = { apagar = '["a", "b", "d"]', perdidas = '[0, 1, 2]' }
+[exercicios.pt]
+titulo = "A limpeza antes da limpeza"
+pedido = "Este ensaio usa só dicionários. `saiu_em` diz quando cada arquivo deixou a tabela, e `None` quer dizer que ainda está em uso. Guarde em `apagar` os que saíram há `prazo` dias **ou mais** e em `perdidas` as versões que deixariam de abrir."
+dica = "Subtraia as datas e olhe `.days`. Um arquivo em uso nunca vence."
+explica = "A lista de arquivos sozinha não convence ninguém; a lista de versões perdidas mostra a consequência. Com prazo zero, tudo o que está fora de uso some, e resta só a versão atual. A regra exata do limite muda de uma ferramenta para outra: confira na documentação da sua."
+[exercicios.en]
+titulo = "The clean-up before the clean-up"
+pedido = "This rehearsal uses only dictionaries. `left_on` says when each file left the table, and `None` means it is still in use. Store in `to_delete` those that left `period` days ago **or more**, and in `lost` the versions that would stop opening."
+dica = "Subtract the dates and look at `.days`. A file in use never expires."
+explica = "The list of files alone convinces nobody; the list of lost versions shows the consequence. With a period of zero, everything out of use goes, and only the current version remains. The exact rule at the boundary varies from tool to tool: check the documentation of yours."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+class Tabela:
+    def __init__(self):
+        self.versoes = []
+
+    def gravar(self, linhas):
+        pass
+
+    def ler(self, versao=None):
+        return []
+
+    def restaurar(self, versao):
+        pass
+
+
+def ensaio(gravacoes, volta):
+    tabela = Tabela()
+    for linhas in gravacoes:
+        tabela.gravar(linhas)
+    tabela.ler().append("intrusa")
+    tabela.restaurar(volta)
+    return tabela.ler(), len(tabela.versoes)
+
+
+def recusa(versao):
+    tabela = Tabela()
+    tabela.gravar(["a"])
+    try:
+        tabela.ler(versao)
+    except ValueError:
+        return True
+    return False
+'''
+solucao = '''
+class Tabela:
+    def __init__(self):
+        self.versoes = []
+
+    def gravar(self, linhas):
+        atuais = self.ler() if self.versoes else []
+        self.versoes.append(atuais + linhas)
+
+    def ler(self, versao=None):
+        if versao is None:
+            versao = len(self.versoes) - 1
+        if not 0 <= versao < len(self.versoes):
+            raise ValueError("versão inexistente")
+        return list(self.versoes[versao])
+
+    def restaurar(self, versao):
+        self.versoes.append(self.ler(versao))
+
+
+def ensaio(gravacoes, volta):
+    tabela = Tabela()
+    for linhas in gravacoes:
+        tabela.gravar(linhas)
+    tabela.ler().append("intrusa")
+    tabela.restaurar(volta)
+    return tabela.ler(), len(tabela.versoes)
+
+
+def recusa(versao):
+    tabela = Tabela()
+    tabela.gravar(["a"])
+    try:
+        tabela.ler(versao)
+    except ValueError:
+        return True
+    return False
+'''
+[[exercicios.casos]]
+espera = { 'ensaio([["a"], ["b"], ["c"]], 1)' = '(["a", "b"], 4)', 'ensaio([["a"]], 0)' = '(["a"], 2)', 'ensaio([["a"], []], 1)' = '(["a"], 3)' }
+[[exercicios.casos]]
+espera = { 'recusa(1)' = 'True', 'recusa(-1)' = 'True', 'recusa(0)' = 'False' }
+[exercicios.pt]
+titulo = "Uma tabela com memória"
+pedido = "Escreva a classe `Tabela` em Python puro. `gravar(linhas)` cria uma versão com as linhas atuais mais as novas. `ler()` devolve a última versão, e `ler(n)` devolve a versão `n`, ou levanta `ValueError` se ela não existir. `restaurar(n)` cria uma versão **nova** igual à `n`. Não mude `ensaio` nem `recusa`."
+dica = "Guarde uma lista de versões e devolva sempre uma cópia. Lembre que `-1` é um índice válido para listas, mas não é uma versão."
+explica = "`ensaio` tenta alterar o que leu, e a cópia protege o passado. Aqui cada versão repete todas as linhas; o Delta guarda só quais arquivos entram e saem, e por isso muitas versões cabem no disco. O `-1` devolveria a última versão sem avisar, um erro difícil de notar."
+[exercicios.en]
+titulo = "A table with a memory"
+pedido = "Write the `Table` class in plain Python. `write(rows)` creates a version with the current rows plus the new ones. `read()` returns the last version, and `read(n)` returns version `n`, or raises `ValueError` if it does not exist. `restore(n)` creates a **new** version equal to `n`. Do not change `rehearsal` or `refuses`."
+dica = "Keep a list of versions and always return a copy. Remember that `-1` is a valid index for lists, but it is not a version."
+explica = "`rehearsal` tries to alter what it read, and the copy protects the past. Here each version repeats all the rows; Delta only stores which files go in and out, which is how many versions fit on the disk. The `-1` would return the last version without warning, a mistake that is hard to spot."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+limite = 3
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+
+def cuidar(caminho, limite):
+    return {}
+
+
+primeiro = cuidar(caminho, limite)
+segundo = cuidar(caminho, limite)
+'''
+solucao = '''
+import tempfile
+
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+gravacoes = [[10], [20], [30], [40]]
+limite = 3
+
+pasta = tempfile.TemporaryDirectory()
+caminho = pasta.name + "/livros"
+for valores in gravacoes:
+    write_deltalake(caminho, pa.table({"valor": valores}), mode="append")
+
+
+def cuidar(caminho, limite):
+    tabela = DeltaTable(caminho)
+    antes = len(tabela.file_uris())
+    if antes > limite:
+        tabela.optimize.compact()
+    return {
+        "antes": antes,
+        "depois": len(tabela.file_uris()),
+        "versao": tabela.version(),
+        "a_apagar": len(tabela.vacuum(dry_run=True)),
+    }
+
+
+primeiro = cuidar(caminho, limite)
+segundo = cuidar(caminho, limite)
+'''
+[[exercicios.casos]]
+espera = { primeiro = '{"antes": 4, "depois": 1, "versao": 4, "a_apagar": 0}', segundo = '{"antes": 1, "depois": 1, "versao": 4, "a_apagar": 0}' }
+[[exercicios.casos]]
+da = { limite = '4' }
+espera = { primeiro = '{"antes": 4, "depois": 4, "versao": 3, "a_apagar": 0}' }
+[[exercicios.casos]]
+da = { gravacoes = '[[1]]', limite = '0' }
+espera = { primeiro = '{"antes": 1, "depois": 1, "versao": 0, "a_apagar": 0}' }
+[exercicios.pt]
+titulo = "A rotina de manutenção"
+pedido = "Escreva `cuidar(caminho, limite)`. Ela compacta a tabela só quando há **mais** de `limite` arquivos e devolve um dicionário com `antes`, `depois`, `versao` e `a_apagar`, que é quantos arquivos a limpeza com o prazo padrão apagaria. Ela não apaga nada."
+dica = "Meça antes, decida, meça de novo. Para a limpeza, use `vacuum` com `dry_run=True`."
+explica = "A segunda chamada não faz nada, e isso é o que se quer de uma rotina agendada: se rodar duas vezes por engano, não há dano. O relatório separa o que foi feito do que seria apagado, e a decisão de apagar fica com uma pessoa ou com uma regra escrita."
+[exercicios.en]
+titulo = "The maintenance routine"
+pedido = "Write `look_after(path, limit)`. It compacts the table only when there are **more** than `limit` files and returns a dictionary with `before`, `after`, `version` and `to_delete`, which is how many files a clean-up with the default period would delete. It deletes nothing."
+dica = "Measure first, decide, measure again. For the clean-up, use `vacuum` with `dry_run=True`."
+explica = "The second call does nothing, and that is what you want from a scheduled routine: if it runs twice by mistake, no harm is done. The report separates what was done from what would be deleted, and the decision to delete stays with a person or with a written rule."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1146. Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
+nivel = 2
+pt = "Guardar fotos numeradas de uma lista e ler o valor em uma foto antiga."
+en = "Take numbered snapshots of a list and read the value in an old one."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "981. Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+nivel = 2
+pt = "Ler o último valor gravado até um instante, como em `versao_em`."
+en = "Read the last value written up to a moment, as in `version_on`."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "911. Online Election"
+url = "https://leetcode.com/problems/online-election/"
+nivel = 2
+pt = "Responder como estava a votação em qualquer momento do passado."
+en = "Say how the vote stood at any moment in the past."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1472. Design Browser History"
+url = "https://leetcode.com/problems/design-browser-history/"
+nivel = 2
+pt = "Voltar e avançar em uma história, e decidir o que uma visita nova apaga."
+en = "Go back and forward through a history, and decide what a new visit erases."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "23. Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+nivel = 3
+pt = "Juntar várias listas ordenadas em uma, o trabalho de quem compacta arquivos ordenados."
+en = "Join several sorted lists into one, the job of compacting sorted files."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Simple Text Editor"
+url = "https://www.hackerrank.com/challenges/simple-text-editor/problem"
+nivel = 2
+pt = "Desfazer mudanças exige guardar o estado de antes."
+en = "Undoing changes means keeping the earlier state."
+[[katas]]
+plataforma = "CSES"
+titulo = "Range Queries and Copies"
+url = "https://cses.fi/problemset/task/1737"
+nivel = 3
+pt = "Muitas cópias de uma lista sem repetir tudo. Difícil: é a ideia por trás de versões baratas."
+en = "Many copies of a list without repeating everything. Hard: it is the idea behind cheap versions."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2024, day 9: Disk Fragmenter"
+url = "https://adventofcode.com/2024/day/9"
+nivel = 3
+pt = "Compactar arquivos em um disco e conferir com uma soma."
+en = "Compact files on a disk and check the result with a sum."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2022, day 7: No Space Left On Device"
+url = "https://adventofcode.com/2022/day/7"
+nivel = 2
+pt = "Escolher o que apagar para liberar espaço suficiente, e não mais que isso."
+en = "Choose what to delete to free enough space, and no more than that."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Circular Buffer"
+url = "https://exercism.org/tracks/python/exercises/circular-buffer"
+nivel = 2
+pt = "Guardar só os itens mais recentes: um prazo de guarda medido em quantidade."
+en = "Keep only the most recent items: a retention period measured in quantity."

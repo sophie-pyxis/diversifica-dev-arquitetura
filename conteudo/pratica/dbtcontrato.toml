@@ -1,0 +1,697 @@
+[nomes]
+tipo = "kind"
+contrato = "contract"
+real = "actual"
+faltam = "missing"
+coluna = "column"
+nome = "name"
+desde = "joined"
+fone = "phone"
+membro = "member"
+modelo = "model"
+versao = "version"
+versoes = "versions"
+ultima = "latest"
+tabela = "table"
+hoje = "today"
+dia = "day"
+membro_v1 = "member_v1"
+membro_v2 = "member_v2"
+membro_v3 = "member_v3"
+evento_v10 = "event_v10"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+contrato = {"id": "INTEGER", "nome": "VARCHAR", "desde": "DATE"}
+real = {"id": "INTEGER", "desde": "DATE"}
+faltam = []
+print(faltam)
+'''
+solucao = '''
+contrato = {"id": "INTEGER", "nome": "VARCHAR", "desde": "DATE"}
+real = {"id": "INTEGER", "desde": "DATE"}
+faltam = [coluna for coluna in contrato if coluna not in real]
+print(faltam)
+'''
+[[exercicios.casos]]
+espera = { faltam = '''['nome']''' }
+[[exercicios.casos]]
+da = { real = '{}' }
+espera = { faltam = '''['id', 'nome', 'desde']''' }
+[[exercicios.casos]]
+da = { real = '{"desde": "DATE", "nome": "VARCHAR", "id": "INTEGER", "fone": "VARCHAR"}' }
+espera = { faltam = '[]' }
+[exercicios.pt]
+titulo = "O que foi prometido e não veio"
+pedido = "O contrato de `membro` promete três colunas. `real` é o que a consulta entrega. Guarde em `faltam` as colunas prometidas que não vieram, na ordem do contrato.\n\nNo dbt: o contrato fica no YAML do modelo, com `name` e `data_type` de cada coluna."
+dica = "Percorra o contrato e pergunte se cada coluna está em `real`."
+explica = "No último teste as colunas vêm em outra ordem, e nada falta: o contrato fala de nomes, e não de posição. Ainda assim há uma coluna a mais, que esta conta não vê. No dbt, o contrato é ligado com `contract: {enforced: true}` no YAML do modelo, e a conferência roda antes de a tabela ser criada."
+[exercicios.en]
+titulo = "What was promised and didn't arrive"
+pedido = "The contract for `member` promises three columns. `actual` is what the query delivers. Store in `missing` the promised columns that didn't arrive, in the order of the contract.\n\nIn dbt: the contract sits in the model's YAML, with a `name` and `data_type` for each column."
+dica = "Go through the contract and ask whether each column is in `actual`."
+explica = "In the last test the columns come in another order, and nothing is missing: the contract is about names, not position. Even so there is one extra column, which this check doesn't see. In dbt, you turn the contract on with `contract: {enforced: true}` in the model's YAML, and the check runs before the table is created."
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE origem (codigo VARCHAR, nome VARCHAR, entrada VARCHAR);
+INSERT INTO origem VALUES ('7', 'Rui', '2026-01-05'), ('9', 'Eva', '2026-02-10');
+'''
+inicio = '''
+CREATE TABLE membro AS
+SELECT codigo AS id, nome, entrada AS desde
+FROM origem;
+'''
+solucao = '''
+CREATE TABLE membro AS
+SELECT CAST(codigo AS INTEGER) AS id, nome, CAST(entrada AS DATE) AS desde
+FROM origem;
+'''
+usa = ["CAST"]
+nomes = { codigo = "code", entrada = "joined_text", origem = "source" }
+[[exercicios.casos]]
+espera = { "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'membro' ORDER BY ordinal_position" = '''[('id', 'INTEGER'), ('nome', 'VARCHAR'), ('desde', 'DATE')]''', "SELECT id, nome, desde FROM membro ORDER BY id" = '''[(7, 'Rui', '2026-01-05'), (9, 'Eva', '2026-02-10')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO origem VALUES ('12', 'Lia', NULL);
+'''
+espera = { "SELECT id, nome, desde FROM membro ORDER BY id" = '''[(7, 'Rui', '2026-01-05'), (9, 'Eva', '2026-02-10'), (12, 'Lia', None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM origem;
+'''
+espera = { "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'membro' ORDER BY ordinal_position" = '''[('id', 'INTEGER'), ('nome', 'VARCHAR'), ('desde', 'DATE')]''', "SELECT count(*) FROM membro" = '[(0,)]' }
+[exercicios.pt]
+titulo = "Entregar o tipo combinado"
+pedido = "A origem manda tudo como texto. O contrato pede `id` `INTEGER`, `nome` `VARCHAR` e `desde` `DATE`. Converta o que for preciso na criação da tabela.\n\nNo dbt: o arquivo do modelo teria só o `SELECT`, e o contrato conferiria os tipos."
+dica = "`CAST(coluna AS TIPO)` converte. Dê o nome combinado com `AS`."
+explica = "Com a tabela vazia, os tipos continuam certos. O contrato vale para a forma, mesmo sem nenhuma linha. Escrever o `CAST` no modelo público evita que uma mudança na origem troque o tipo sem você notar. No dbt, a mesma consulta fica no arquivo do modelo, sem o `CREATE TABLE`, que o dbt escreve."
+[exercicios.en]
+titulo = "Deliver the agreed type"
+pedido = "The source sends everything as text. The contract asks for `id` as `INTEGER`, `name` as `VARCHAR` and `joined` as `DATE`. Convert whatever is needed when you create the table.\n\nIn dbt: the model file would hold only the `SELECT`, and the contract would check the types."
+dica = "`CAST(column AS TYPE)` converts. Give the agreed name with `AS`."
+explica = "With an empty table, the types are still right. The contract covers the shape, even with no rows at all. Writing the `CAST` in the public model stops a change in the source from swapping the type without you noticing. In dbt, the same query goes in the model file, without the `CREATE TABLE`, which dbt writes."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def tabela(modelo, versao, ultima):
+    return modelo
+
+print(tabela("membro", 1, 2))
+'''
+solucao = '''
+def tabela(modelo, versao, ultima):
+    if versao is None:
+        versao = ultima
+    return f"{modelo}_v{versao}"
+
+print(tabela("membro", 1, 2))
+'''
+nomes = { evento = "event" }
+[[exercicios.casos]]
+espera = { "tabela(\"membro\", 1, 2)" = "'membro_v1'", "tabela(\"membro\", 3, 2)" = "'membro_v3'" }
+[[exercicios.casos]]
+espera = { "tabela(\"membro\", None, 2)" = "'membro_v2'" }
+[[exercicios.casos]]
+espera = { "tabela(\"evento\", None, 10)" = "'evento_v10'" }
+[exercicios.pt]
+titulo = "Qual versão você recebe"
+pedido = "Quem pede `ref('membro', v=1)` recebe a versão 1. Quem pede `ref('membro')` recebe a que o dono marcou como `latest_version`. Escreva `tabela`: devolve `modelo_vN`, e usa `ultima` quando `versao` é `None`.\n\nNo dbt: as versões ficam em `versions`, no YAML do modelo."
+dica = "Troque `versao` por `ultima` só quando ela for `None`, e depois monte o texto."
+explica = "Repare na versão 3 com `ultima` igual a 2: é uma prévia. Quem quer testar pede o número, e o resto segue na 2. Por isso `latest_version` é escolha do dono, e não o maior número que existe. Quem não fixa a versão muda junto quando o dono a troca."
+[exercicios.en]
+titulo = "Which version you get"
+pedido = "Anyone who asks for `ref('member', v=1)` gets version 1. Anyone who asks for `ref('member')` gets the one the owner marked as `latest_version`. Write `table`: it returns `model_vN`, and uses `latest` when `version` is `None`.\n\nIn dbt: the versions sit under `versions`, in the model's YAML."
+dica = "Replace `version` with `latest` only when it is `None`, then build the text."
+explica = "Look at version 3 with `latest` equal to 2: it is a preview. Whoever wants to test asks for the number, and everyone else stays on 2. So `latest_version` is the owner's choice, not the highest number in existence. Anyone who doesn't pin the version moves along when the owner changes it."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def tipos_errados(contrato, real):
+    return []
+
+print(tipos_errados({"id": "INTEGER", "valor": "DOUBLE"}, {"id": "VARCHAR", "valor": "DOUBLE"}))
+'''
+solucao = '''
+def tipos_errados(contrato, real):
+    return [
+        (coluna, tipo, real[coluna])
+        for coluna, tipo in contrato.items()
+        if coluna in real and real[coluna] != tipo
+    ]
+
+print(tipos_errados({"id": "INTEGER", "valor": "DOUBLE"}, {"id": "VARCHAR", "valor": "DOUBLE"}))
+'''
+nomes = { tipos_errados = "wrong_types", valor = "amount" }
+[[exercicios.casos]]
+espera = { "tipos_errados({\"id\": \"INTEGER\", \"valor\": \"DOUBLE\"}, {\"id\": \"VARCHAR\", \"valor\": \"DOUBLE\"})" = '''[('id', 'INTEGER', 'VARCHAR')]''' }
+[[exercicios.casos]]
+espera = { "tipos_errados({\"id\": \"INTEGER\", \"valor\": \"DOUBLE\"}, {\"valor\": \"INTEGER\"})" = '''[('valor', 'DOUBLE', 'INTEGER')]''' }
+[[exercicios.casos]]
+espera = { "tipos_errados({\"id\": \"INTEGER\"}, {\"id\": \"INTEGER\", \"fone\": \"VARCHAR\"})" = '[]' }
+[exercicios.pt]
+titulo = "Uma mensagem que ajuda"
+pedido = "\"Contrato recusado\" não diz o que arrumar. Devolva uma lista de trios `(coluna, tipo combinado, tipo que veio)` para as colunas presentes nos dois lados com tipo diferente. Coluna ausente não entra aqui.\n\nNo dbt: esta comparação roda antes de o modelo ser construído."
+dica = "Confira `coluna in real` antes de ler `real[coluna]`."
+explica = "Mostrar os dois tipos lado a lado poupa uma investigação. O dbt também imprime uma tabela com o tipo da consulta, o do contrato e o motivo. Separar \"falta\" de \"tipo errado\" ajuda, porque os consertos são diferentes: um pede uma coluna, e o outro pede um `CAST`."
+[exercicios.en]
+titulo = "A message that helps"
+pedido = "\"Contract refused\" doesn't say what to fix. Return a list of triples `(column, agreed type, type received)` for columns present on both sides with a different type. A missing column doesn't belong here.\n\nIn dbt: this comparison runs before the model is built."
+dica = "Check `column in actual` before you read `actual[column]`."
+explica = "Showing both types side by side saves an investigation. dbt also prints a table with the query's type, the contract's type and the reason. Separating \"missing\" from \"wrong type\" helps, because the fixes differ: one needs a column, and the other needs a `CAST`."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE membro_v2 (id INTEGER, nome_completo VARCHAR, ativo BOOLEAN, bairro VARCHAR);
+INSERT INTO membro_v2 VALUES (7, 'Rui Alves', true, 'Lago'), (8, 'Eva Reis', false, 'Lago');
+'''
+inicio = '''
+CREATE VIEW membro_v1 AS
+SELECT * FROM membro_v2;
+SELECT * FROM membro_v1 ORDER BY id;
+'''
+solucao = '''
+CREATE VIEW membro_v1 AS
+SELECT id, nome_completo AS nome, CAST(ativo AS INTEGER) AS ativo
+FROM membro_v2;
+SELECT * FROM membro_v1 ORDER BY id;
+'''
+evita = ["SELECT * FROM membro_v2"]
+nomes = { membro_v1 = "member_v1", membro_v2 = "member_v2", nome_completo = "full_name", ativo = "active", bairro = "area", Lago = "Lake", Bonde = "Tram" }
+[[exercicios.casos]]
+espera = { linhas = '''[(7, 'Rui Alves', 1), (8, 'Eva Reis', 0)]''', colunas = '''['id', 'nome', 'ativo']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO membro_v2 VALUES (10, NULL, NULL, 'Bonde');
+'''
+espera = { linhas = '''[(7, 'Rui Alves', 1), (8, 'Eva Reis', 0), (10, None, None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM membro_v2;
+'''
+espera = { linhas = '[]', colunas = '''['id', 'nome', 'ativo']''' }
+[exercicios.pt]
+titulo = "A versão 1 em cima da 2"
+pedido = "A versão 2 trocou `nome` por `nome_completo`, passou `ativo` de 0 ou 1 para verdadeiro ou falso e ganhou `bairro`. Mantenha a versão 1 como uma `VIEW` sobre a 2, com as colunas `id`, `nome` e `ativo` (inteiro), nessa ordem.\n\nNo dbt: a versão 1 seria um arquivo `membro_v1.sql`, que lê `ref('membro', v=2)`."
+dica = "Renomeie com `AS` e converta com `CAST(ativo AS INTEGER)`. Liste as colunas em vez de usar `*`."
+explica = "A versão antiga vira uma tradução da nova, e a conta existe em um lugar só. Isso funciona quando a 2 ainda tem tudo o que a 1 prometia. Se a mudança apagou uma informação, a 1 precisa continuar sendo calculada à parte até o fim do prazo."
+[exercicios.en]
+titulo = "Version 1 on top of version 2"
+pedido = "Version 2 replaced `name` with `full_name`, moved `active` from 0 or 1 to true or false, and gained `area`. Keep version 1 as a `VIEW` over version 2, with the columns `id`, `name` and `active` (integer), in that order.\n\nIn dbt: version 1 would be a file `member_v1.sql`, which reads `ref('member', v=2)`."
+dica = "Rename with `AS` and convert with `CAST(active AS INTEGER)`. List the columns instead of using `*`."
+explica = "The old version becomes a translation of the new one, and the calculation exists in one place only. This works while version 2 still has everything version 1 promised. If the change erased some information, version 1 has to be worked out separately until the deadline."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+from datetime import date
+
+def situacao(hoje, prazo):
+    return "em uso"
+
+print(situacao("2026-12-27", "2027-01-10"))
+'''
+solucao = '''
+from datetime import date
+
+def situacao(hoje, prazo):
+    if prazo is None:
+        return "em uso"
+    dias = (date.fromisoformat(prazo) - date.fromisoformat(hoje)).days
+    return f"sai em {dias} dias" if dias > 0 else "vencida"
+
+print(situacao("2026-12-27", "2027-01-10"))
+'''
+nomes = { situacao = "status", prazo = "deadline", dias = "days", "em uso" = "in use", "sai em" = "leaves in", vencida = "expired" }
+[[exercicios.casos]]
+espera = { "situacao(\"2026-12-27\", \"2027-01-10\")" = "'sai em 14 dias'" }
+[[exercicios.casos]]
+espera = { "situacao(\"2026-12-27\", None)" = "'em uso'" }
+[[exercicios.casos]]
+espera = { "situacao(\"2027-01-10\", \"2027-01-10\")" = "'vencida'", "situacao(\"2028-02-28\", \"2028-03-01\")" = "'sai em 2 dias'" }
+[exercicios.pt]
+titulo = "Quanto falta para a versão sair"
+pedido = "Escreva `situacao` para uma versão com `deprecation_date`. Sem prazo (`None`): `em uso`. Com prazo no futuro: `sai em N dias`. No dia do prazo ou depois: `vencida`. As datas chegam como texto.\n\nNo dbt: a data fica em `deprecation_date`, na versão."
+dica = "Converta os textos com `date.fromisoformat`, subtraia e leia `.days`."
+explica = "`hoje` entra como parâmetro, então o resultado é o mesmo em qualquer dia em que você rode o teste. O último caso cruza 29 de fevereiro, e a conta de datas cuida disso. No dbt, passar do prazo gera aviso, e não erro: apagar a tabela antiga continua sendo tarefa do dono."
+[exercicios.en]
+titulo = "How long until the version goes"
+pedido = "Write `status` for a version with a `deprecation_date`. With no deadline (`None`): `in use`. With a deadline in the future: `leaves in N days`. On the day of the deadline or later: `expired`. The dates arrive as text.\n\nIn dbt: the date goes in `deprecation_date`, on the version."
+dica = "Convert the texts with `date.fromisoformat`, subtract and read `.days`."
+explica = "`today` comes in as a parameter, so the result is the same on any day you run the test. The last case crosses 29 February, and date arithmetic takes care of it. In dbt, passing the deadline raises a warning, not an error: deleting the old table is still the owner's job."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def pode_usar(modelo, quem):
+    return True
+
+folha = {"acesso": "private", "grupo": "rh", "projeto": "central"}
+print(pode_usar(folha, {"grupo": "vendas", "projeto": "central"}))
+'''
+solucao = '''
+def pode_usar(modelo, quem):
+    if modelo["acesso"] == "public":
+        return True
+    if modelo["acesso"] == "protected":
+        return modelo["projeto"] == quem["projeto"]
+    return modelo["projeto"] == quem["projeto"] and modelo["grupo"] == quem["grupo"]
+
+folha = {"acesso": "private", "grupo": "rh", "projeto": "central"}
+print(pode_usar(folha, {"grupo": "vendas", "projeto": "central"}))
+'''
+nomes = { pode_usar = "can_use", quem = "who", folha = "payroll", acesso = "access", grupo = "group", rh = "people", projeto = "project", vendas = "sales", loja = "shop", central = "central" }
+[[exercicios.casos]]
+espera = { "pode_usar(folha, {\"grupo\": \"vendas\", \"projeto\": \"central\"})" = 'False', "pode_usar(folha, {\"grupo\": \"rh\", \"projeto\": \"central\"})" = 'True' }
+[[exercicios.casos]]
+espera = { "pode_usar(folha | {\"acesso\": \"protected\"}, {\"grupo\": \"vendas\", \"projeto\": \"central\"})" = 'True', "pode_usar(folha | {\"acesso\": \"protected\"}, {\"grupo\": \"rh\", \"projeto\": \"loja\"})" = 'False' }
+[[exercicios.casos]]
+espera = { "pode_usar(folha | {\"acesso\": \"public\"}, {\"grupo\": \"vendas\", \"projeto\": \"loja\"})" = 'True' }
+[exercicios.pt]
+titulo = "Quem pode depender do modelo"
+pedido = "Escreva `pode_usar` com os três acessos do dbt. `private`: só o mesmo grupo, no mesmo projeto. `protected`: qualquer grupo do mesmo projeto. `public`: qualquer um.\n\nNo dbt: o acesso é a configuração `access`, e o grupo é `group`."
+dica = "Trate `public` primeiro, depois `protected`. O que sobra é `private`."
+explica = "Contrato e acesso trabalham juntos: só o que outras equipes podem usar precisa de promessa forte. Um modelo `private` pode mudar toda semana sem avisar ninguém. No dbt, o acesso padrão é `protected`. Lembre que essa regra vale para o `ref` entre modelos, e não para quem consulta a tabela direto no banco: ali mandam as permissões do banco."
+[exercicios.en]
+titulo = "Who can depend on the model"
+pedido = "Write `can_use` with dbt's three access levels. `private`: only the same group, in the same project. `protected`: any group in the same project. `public`: anyone.\n\nIn dbt: access is the `access` setting, and the group is `group`."
+dica = "Handle `public` first, then `protected`. What is left is `private`."
+explica = "Contracts and access work together: only what other teams can use needs a strong promise. A `private` model can change every week without telling anyone. In dbt, the default access is `protected`. Remember that this rule covers `ref` between models, not people who query the table straight from the database: there, the database permissions decide."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def aceita(contrato, real):
+    return len(contrato) == len(real)
+
+print(aceita({"id": "INTEGER", "nome": "VARCHAR"}, {"id": "INTEGER", "apelido": "VARCHAR"}))
+'''
+solucao = '''
+def aceita(contrato, real):
+    return contrato == real
+
+print(aceita({"id": "INTEGER", "nome": "VARCHAR"}, {"id": "INTEGER", "apelido": "VARCHAR"}))
+'''
+nomes = { aceita = "accepts", apelido = "nickname" }
+[[exercicios.casos]]
+espera = { "aceita({\"id\": \"INTEGER\", \"nome\": \"VARCHAR\"}, {\"id\": \"INTEGER\", \"apelido\": \"VARCHAR\"})" = 'False', "aceita({\"id\": \"INTEGER\", \"nome\": \"VARCHAR\"}, {\"nome\": \"VARCHAR\", \"id\": \"INTEGER\"})" = 'True' }
+[[exercicios.casos]]
+espera = { "aceita({\"id\": \"INTEGER\"}, {\"id\": \"VARCHAR\"})" = 'False' }
+[[exercicios.casos]]
+espera = { "aceita({\"id\": \"INTEGER\"}, {\"id\": \"INTEGER\", \"fone\": \"VARCHAR\"})" = 'False', "aceita({}, {})" = 'True' }
+[exercicios.pt]
+titulo = "O contrato que só contava colunas"
+pedido = "Esta conferência aceitou uma tabela em que `nome` virou `apelido`. Conserte `aceita`: os nomes e os tipos precisam ser iguais aos do contrato, em qualquer ordem, sem coluna a menos e sem coluna a mais.\n\nNo dbt: quem compara é `contract: {enforced: true}`."
+dica = "Dois dicionários são iguais quando têm as mesmas chaves com os mesmos valores."
+explica = "Contar é um atalho comum, e passa em quase todo teste até o dia em que alguém renomeia. A coluna a mais também é recusada, como no dbt. Pode parecer rígido, mas uma coluna publicada sem querer vira dependência de alguém, e tirá-la depois já é uma quebra."
+[exercicios.en]
+titulo = "The contract that only counted columns"
+pedido = "This check accepted a table where `name` had become `nickname`. Fix `accepts`: the names and types must equal those in the contract, in any order, with no column missing and none extra.\n\nIn dbt: `contract: {enforced: true}` does the comparing."
+dica = "Two dictionaries are equal when they have the same keys with the same values."
+explica = "Counting is a common shortcut, and it passes nearly every test until the day someone renames a column. The extra column is refused too, as in dbt. It may look strict, but a column published by accident becomes something somebody depends on, and removing it later is already a breaking change."
+
+[[exercicios]]
+fase = "consertar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE paciente (id INTEGER, bairro VARCHAR, telefone VARCHAR);
+INSERT INTO paciente VALUES (1, 'Lago', '1111'), (2, 'Bonde', '2222');
+'''
+inicio = '''
+CREATE TABLE paciente_publico AS
+SELECT * FROM paciente;
+SELECT * FROM paciente_publico ORDER BY id;
+'''
+solucao = '''
+CREATE TABLE paciente_publico AS
+SELECT id, bairro FROM paciente;
+SELECT * FROM paciente_publico ORDER BY id;
+'''
+nomes = { paciente_publico = "public_patient", paciente = "patient", bairro = "area", telefone = "phone", documento = "document", Lago = "Lake", Bonde = "Tram" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'Lago'), (2, 'Bonde')]''', colunas = '''['id', 'bairro']''' }
+[[exercicios.casos]]
+preparo = '''
+ALTER TABLE paciente ADD COLUMN documento VARCHAR; UPDATE paciente SET documento = '000';
+'''
+espera = { colunas = '''['id', 'bairro']''', linhas = '''[(1, 'Lago'), (2, 'Bonde')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM paciente;
+'''
+espera = { colunas = '''['id', 'bairro']''' }
+[exercicios.pt]
+titulo = "A coluna que vazou"
+pedido = "O modelo público promete `id` e `bairro`. A origem ganhou uma coluna `telefone`, e o `*` a publicou para todas as equipes. Conserte para que nenhuma coluna nova da origem apareça sozinha.\n\nNo dbt: o modelo público teria só o `SELECT`, com `ref` no lugar da tabela."
+dica = "Escreva os nomes das colunas prometidas no lugar do `*`."
+explica = "O segundo teste acrescenta um documento na origem, e o modelo nem percebe. Com o contrato do dbt ligado, o `*` faria a construção falhar, o que já é melhor do que vazar. Tirar um dado pessoal depois de publicado é bem mais caro: ele pode ter sido copiado para planilhas e painéis."
+[exercicios.en]
+titulo = "The column that leaked"
+pedido = "The public model promises `id` and `area`. The source gained a `phone` column, and the `*` published it to every team. Fix it so that no new column from the source shows up by itself.\n\nIn dbt: the public model would hold only the `SELECT`, with `ref` in place of the table."
+dica = "Write the names of the promised columns in place of the `*`."
+explica = "The second test adds an identity document to the source, and the model doesn't even notice. With the dbt contract turned on, the `*` would make the build fail, which is already better than a leak. Removing personal data after it has been published costs far more: it may have been copied into spreadsheets and dashboards."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+versoes = ["v9", "v10", "v2"]
+ultima = max(versoes)
+print(ultima)
+'''
+solucao = '''
+versoes = ["v9", "v10", "v2"]
+ultima = max(versoes, key=lambda v: int(v[1:]))
+print(ultima)
+'''
+[[exercicios.casos]]
+espera = { ultima = "'v10'" }
+[[exercicios.casos]]
+da = { versoes = '["v1"]' }
+espera = { ultima = "'v1'" }
+[[exercicios.casos]]
+da = { versoes = '["v99", "v100", "v101"]' }
+espera = { ultima = "'v101'" }
+[exercicios.pt]
+titulo = "A versão 10 que ninguém via"
+pedido = "Um roteiro publica a versão mais nova da lista. Desde que a `v10` saiu, ele continua publicando a `v9`. Conserte a linha do `max` para comparar os **números**.\n\nNo dbt: a versão padrão é a de `latest_version`."
+dica = "`max` aceita `key`, uma função que diz por qual valor comparar. `v[1:]` tira a letra."
+explica = "Texto se compara letra por letra, e \"9\" vem depois de \"1\". O defeito fica quieto por nove versões. O dbt compara as versões como números quando todas são números, e recorre ao texto quando não são. É um motivo para usar 1, 2, 3 no YAML, e não nomes inventados."
+[exercicios.en]
+titulo = "The version 10 nobody saw"
+pedido = "A script publishes the newest version in the list. Ever since `v10` came out, it keeps publishing `v9`. Fix the `max` line so that it compares the **numbers**.\n\nIn dbt: the default version is the one in `latest_version`."
+dica = "`max` accepts `key`, a function that says which value to compare by. `v[1:]` drops the letter."
+explica = "Text is compared letter by letter, and \"9\" comes after \"1\". The fault stays quiet for nine versions. dbt compares versions as numbers when they are all numbers, and falls back to text when they aren't. That is one reason to use 1, 2, 3 in the YAML rather than invented names."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def quebras(antigo, novo):
+    return []
+
+antigo = {"id": "INTEGER", "nome": "VARCHAR", "nota": "DOUBLE"}
+print(quebras(antigo, {"id": "VARCHAR", "nome": "VARCHAR"}))
+'''
+solucao = '''
+def quebras(antigo, novo):
+    lista = []
+    for coluna, tipo in antigo.items():
+        if coluna not in novo:
+            lista.append(f"saiu {coluna}")
+        elif novo[coluna] != tipo:
+            lista.append(f"mudou {coluna}")
+    return lista
+
+antigo = {"id": "INTEGER", "nome": "VARCHAR", "nota": "DOUBLE"}
+print(quebras(antigo, {"id": "VARCHAR", "nome": "VARCHAR"}))
+'''
+nomes = { quebras = "breaks", antigo = "old", novo = "new", nota = "mark", saiu = "removed", mudou = "changed", lista = "found", apelido = "nickname" }
+[[exercicios.casos]]
+espera = { "quebras(antigo, {\"id\": \"VARCHAR\", \"nome\": \"VARCHAR\"})" = '''['mudou id', 'saiu nota']''' }
+[[exercicios.casos]]
+espera = { "quebras(antigo, antigo | {\"fone\": \"VARCHAR\"})" = '[]' }
+[[exercicios.casos]]
+espera = { "quebras(antigo, {\"id\": \"INTEGER\", \"apelido\": \"VARCHAR\", \"nota\": \"DOUBLE\"})" = '''['saiu nome']''', "quebras({}, antigo)" = '[]' }
+[exercicios.pt]
+titulo = "O que quebra quem já usa"
+pedido = "Compare o contrato antigo com o novo. Para cada coluna do antigo, na ordem, escreva `saiu X` se ela não existe mais e `mudou X` se o tipo é outro. Coluna acrescentada não entra na lista.\n\nNo dbt: o CI compara com o `manifest.json` guardado da produção."
+dica = "Percorra só o contrato antigo. Ele é a promessa feita a quem já usa."
+explica = "Renomear aparece como saída, porque para quem usa é isso mesmo: o nome antigo parou de funcionar. O dbt faz uma comparação parecida entre o estado guardado e o atual, e reclama quando um modelo com contrato perde uma coluna ou muda um tipo sem ganhar versão."
+[exercicios.en]
+titulo = "What breaks for existing users"
+pedido = "Compare the old contract with the new one. For each column in the old one, in order, write `removed X` if it no longer exists and `changed X` if the type is different. An added column doesn't go in the list.\n\nIn dbt: CI compares with the stored `manifest.json` from production."
+dica = "Go through the old contract only. It is the promise made to existing users."
+explica = "A rename shows up as a removal, because for the user that is what it is: the old name stopped working. dbt makes a similar comparison between the stored state and the current one, and complains when a model with a contract loses a column or changes a type without getting a new version."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE pedido (id INTEGER, valor INTEGER);
+INSERT INTO pedido VALUES (1, 10), (1, 12), (2, -5), (NULL, 8), (NULL, 9), (3, 0);
+'''
+inicio = '''
+SELECT 'id vazio' AS problema, count(*) AS linhas_ruins
+FROM pedido
+ORDER BY problema;
+'''
+solucao = '''
+WITH achados AS (
+    SELECT 'id vazio' AS problema, count(*) AS linhas_ruins FROM pedido WHERE id IS NULL
+    UNION ALL
+    SELECT 'id repetido', count(*) FROM (SELECT id FROM pedido WHERE id IS NOT NULL GROUP BY id HAVING count(*) > 1)
+    UNION ALL
+    SELECT 'valor negativo', count(*) FROM pedido WHERE valor < 0
+)
+SELECT problema, linhas_ruins
+FROM achados
+WHERE linhas_ruins > 0
+ORDER BY problema;
+'''
+nomes = { pedido = "order_line", valor = "amount", problema = "problem", linhas_ruins = "bad_rows", achados = "found", "id vazio" = "empty id", "id repetido" = "duplicate id", "valor negativo" = "negative amount" }
+[[exercicios.casos]]
+espera = { linhas = '''[('id repetido', 1), ('id vazio', 2), ('valor negativo', 1)]''', colunas = '''['problema', 'linhas_ruins']''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedido WHERE id IS NULL OR valor < 0;
+'''
+espera = { linhas = '''[('id repetido', 1)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pedido; INSERT INTO pedido VALUES (1, 0);
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "O contrato passou, e o dado está ruim"
+pedido = "A tabela tem as colunas e os tipos certos, então o contrato aceita. Procure o que ele não vê. Devolva `problema` e `linhas_ruins`, só com contagem maior que zero, em ordem de `problema`: `id vazio` (linhas sem `id`), `id repetido` (quantos `id` aparecem mais de uma vez) e `valor negativo`.\n\nNo dbt: cada problema seria um teste do modelo, que roda depois da construção."
+dica = "Uma consulta para cada problema, juntas com `UNION ALL` em um `WITH`. Filtre o zero no fim."
+explica = "O contrato olha a forma antes da construção, e o teste olha as linhas depois. Declarar chave única em muitas plataformas analíticas só documenta a intenção, porque o banco não a impõe. No dbt, estes três viram os testes `not_null`, `unique` e um singular. O valor zero passou: zero pode ser um pedido de brinde, e só o negócio sabe."
+[exercicios.en]
+titulo = "The contract passed, and the data is bad"
+pedido = "The table has the right columns and types, so the contract accepts it. Look for what it doesn't see. Return `problem` and `bad_rows`, only where the count is above zero, ordered by `problem`: `duplicate id` (how many `id` values appear more than once), `empty id` (rows without an `id`) and `negative amount`.\n\nIn dbt: each problem would be a test on the model, run after the build."
+dica = "One query per problem, joined with `UNION ALL` in a `WITH`. Filter out zero at the end."
+explica = "The contract looks at the shape before the build, and the test looks at the rows afterwards. On many analytical platforms, declaring a unique key only documents the intention, because the database doesn't enforce it. In dbt, these three become the `not_null` and `unique` tests and a singular one. The zero amount passed: zero may be a free gift, and only the business knows."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE hoje (dia DATE);
+INSERT INTO hoje VALUES ('2026-12-27');
+CREATE TABLE versao (modelo VARCHAR, numero INTEGER, prazo DATE);
+INSERT INTO versao VALUES ('membro', 1, '2027-01-10'), ('membro', 2, NULL), ('onibus', 1, '2026-12-20'), ('onibus', 2, '2027-03-01');
+CREATE TABLE painel (painel VARCHAR, modelo VARCHAR, numero INTEGER);
+INSERT INTO painel VALUES ('Frequência', 'membro', 1), ('Caixa', 'membro', 2), ('Rotas', 'onibus', 1), ('Turmas', 'membro', 1);
+'''
+inicio = '''
+SELECT p.painel
+FROM painel AS p
+ORDER BY p.painel;
+'''
+solucao = '''
+SELECT p.painel, date_diff('day', h.dia, v.prazo) AS dias
+FROM painel AS p
+JOIN versao AS v ON v.modelo = p.modelo AND v.numero = p.numero
+CROSS JOIN hoje AS h
+WHERE v.prazo IS NOT NULL AND date_diff('day', h.dia, v.prazo) <= 30
+ORDER BY dias, p.painel;
+'''
+nomes = { painel = "dashboard", versao = "version", prazo = "deadline", numero = "number", hoje = "today", dias = "days", "Frequência" = "Attendance", Caixa = "Cash", Rotas = "Routes", Turmas = "Teams", membro = "member", onibus = "bus" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Rotas', -7), ('Frequência', 14), ('Turmas', 14)]''', colunas = '''['painel', 'dias']''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE hoje SET dia = '2027-01-15';
+'''
+espera = { linhas = '''[('Rotas', -26), ('Frequência', -5), ('Turmas', -5)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE versao SET prazo = NULL;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Quem avisar esta semana"
+pedido = "Liste os painéis que usam uma versão com prazo a **30 dias ou menos** da data em `hoje`, inclusive as já vencidas. Mostre `painel` e `dias` (que pode ser negativo), do mais urgente ao menos urgente, e depois por nome.\n\nNo dbt: versões e prazos estão no YAML, e o `manifest.json` diz quem usa cada uma."
+dica = "Junte por `modelo` **e** `numero`. `date_diff('day', dia, prazo)` dá os dias que faltam."
+explica = "Marcar a data de saída não avisa ninguém. Esta lista avisa. Juntar só por `modelo` acusaria quem já migrou para a versão 2, e um alerta falso ensina as pessoas a ignorar os próximos. Para painéis, o dbt tem `exposures`: você declara quem usa cada modelo, e essa informação sai do próprio projeto."
+[exercicios.en]
+titulo = "Who to warn this week"
+pedido = "List the dashboards that use a version whose deadline is **30 days or less** from the date in `today`, including those already expired. Show `dashboard` and `days` (which may be negative), from most to least urgent, then by name.\n\nIn dbt: versions and deadlines are in the YAML, and `manifest.json` says who uses each one."
+dica = "Join on `model` **and** `number`. `date_diff('day', day, deadline)` gives the days left."
+explica = "Setting an end date warns nobody. This list does. Joining on `model` alone would accuse people who have already moved to version 2, and a false alarm teaches everyone to ignore the next ones. For dashboards, dbt has `exposures`: you declare who uses each model, and that information comes from the project itself."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def publicar(atual, versao, novo):
+    return {"versao": versao, "manter": [], "motivo": []}
+
+atual = {"id": "INTEGER", "nome": "VARCHAR"}
+print(publicar(atual, 1, {"id": "INTEGER"}))
+'''
+solucao = '''
+def publicar(atual, versao, novo):
+    motivo = [c for c, tipo in atual.items() if novo.get(c) != tipo]
+    if motivo:
+        return {"versao": versao + 1, "manter": [versao], "motivo": motivo}
+    return {"versao": versao, "manter": [], "motivo": []}
+
+atual = {"id": "INTEGER", "nome": "VARCHAR"}
+print(publicar(atual, 1, {"id": "INTEGER"}))
+'''
+nomes = { publicar = "publish", atual = "current", novo = "new", manter = "keep", motivo = "reason" }
+[[exercicios.casos]]
+espera = { "publicar(atual, 1, {\"id\": \"INTEGER\"})" = '''{'versao': 2, 'manter': [1], 'motivo': ['nome']}''' }
+[[exercicios.casos]]
+espera = { "publicar(atual, 4, atual | {\"fone\": \"VARCHAR\"})" = '''{'versao': 4, 'manter': [], 'motivo': []}''', "publicar(atual, 4, atual)" = '''{'versao': 4, 'manter': [], 'motivo': []}''' }
+[[exercicios.casos]]
+espera = { "publicar(atual, 2, {\"id\": \"VARCHAR\", \"nome\": \"DATE\"})" = '''{'versao': 3, 'manter': [2], 'motivo': ['id', 'nome']}''' }
+[exercicios.pt]
+titulo = "Decidir a próxima versão"
+pedido = "Escreva `publicar`. Se alguma coluna de `atual` saiu ou mudou de tipo em `novo`, a versão sobe 1, a antiga entra em `manter` e as colunas culpadas entram em `motivo`, na ordem de `atual`. Se só houve acréscimo, a versão fica a mesma e as duas listas ficam vazias.\n\nNo dbt: subir a versão é acrescentar um item em `versions`, com o seu arquivo."
+dica = "`novo.get(coluna)` devolve `None` quando a coluna saiu, e `None` é diferente de qualquer tipo. Uma comparação cobre os dois casos."
+explica = "Manter a versão antiga custa espaço e processamento, e por isso ela precisa de prazo. Junte as quebras que já estão previstas em uma versão só: três versões em um mês cansam quem depende de você. Mudar a regra de uma conta não aparece aqui e merece aviso do mesmo jeito."
+[exercicios.en]
+titulo = "Decide the next version"
+pedido = "Write `publish`. If any column in `current` was removed or changed type in `new`, the version goes up by 1, the old one goes in `keep` and the columns responsible go in `reason`, in the order of `current`. If columns were only added, the version stays the same and both lists are empty.\n\nIn dbt: raising the version means adding an item under `versions`, with its own file."
+dica = "`new.get(column)` returns `None` when the column was removed, and `None` differs from any type. One comparison covers both cases."
+explica = "Keeping the old version costs storage and processing, so it needs a deadline. Group the breaking changes you already foresee into one version: three versions in a month wear out the people who depend on you. A change in how something is calculated doesn't show up here, and it deserves a warning all the same."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def conferir(contrato, linhas):
+    return []
+
+contrato = {"id": {"tipo": int, "vazio": False}, "nome": {"tipo": str, "vazio": True}}
+print(conferir(contrato, [{"id": 1, "nome": None}, {"id": None, "nome": "Rui"}]))
+'''
+solucao = '''
+def conferir(contrato, linhas):
+    erros = []
+    for n, linha in enumerate(linhas, 1):
+        for coluna, regra in contrato.items():
+            if coluna not in linha:
+                erros.append((n, coluna, "falta"))
+            elif linha[coluna] is None:
+                if not regra["vazio"]:
+                    erros.append((n, coluna, "vazio"))
+            elif type(linha[coluna]) is not regra["tipo"]:
+                erros.append((n, coluna, "tipo"))
+        erros += [(n, coluna, "sobra") for coluna in linha if coluna not in contrato]
+    return erros
+
+contrato = {"id": {"tipo": int, "vazio": False}, "nome": {"tipo": str, "vazio": True}}
+print(conferir(contrato, [{"id": 1, "nome": None}, {"id": None, "nome": "Rui"}]))
+'''
+nomes = { conferir = "check", regra = "rule", vazio = "empty", falta = "missing", sobra = "extra", tipo = "type", erros = "errors", linha = "row", linhas = "rows" }
+[[exercicios.casos]]
+espera = { "conferir(contrato, [{\"id\": 1, \"nome\": None}, {\"id\": None, \"nome\": \"Rui\"}])" = '''[(2, 'id', 'vazio')]''' }
+[[exercicios.casos]]
+espera = { "conferir(contrato, [{\"id\": \"7\", \"nome\": \"Eva\", \"fone\": \"11\"}, {\"nome\": 5}])" = '''[(1, 'id', 'tipo'), (1, 'fone', 'sobra'), (2, 'id', 'falta'), (2, 'nome', 'tipo')]''' }
+[[exercicios.casos]]
+espera = { "conferir(contrato, [])" = '[]', "conferir(contrato, [{\"id\": True, \"nome\": \"Lia\"}])" = '''[(1, 'id', 'tipo')]''' }
+[exercicios.pt]
+titulo = "Um contrato para linhas soltas"
+pedido = "Nem tudo é tabela: um parceiro manda linhas em JSON. Escreva `conferir`, que devolve trios `(número da linha, coluna, erro)`. Para cada linha, siga a ordem do contrato com `falta`, `vazio` (vazio proibido) ou `tipo`. Depois liste as colunas fora do contrato com `sobra`. A contagem das linhas começa em 1.\n\nNo dbt: esta conferência viria antes, na ingestão, e o contrato cuidaria do modelo."
+dica = "Decida na ordem: a chave existe? É `None`? O tipo é o certo? Use `type(x) is`, porque `isinstance(True, int)` dá verdadeiro."
+explica = "Devolver todos os erros de uma vez poupa idas e vindas com o parceiro. O dbt confere a forma da consulta inteira, porque em uma tabela a coluna tem um tipo só. Em linhas soltas, cada uma pode vir diferente. O melhor lugar desta conferência é a entrada, antes de a linha virar tabela."
+[exercicios.en]
+titulo = "A contract for loose rows"
+pedido = "Not everything is a table: a partner sends rows as JSON. Write `check`, which returns triples `(row number, column, error)`. For each row, follow the order of the contract with `missing`, `empty` (empty not allowed) or `type`. Then list the columns outside the contract with `extra`. Row numbers start at 1.\n\nIn dbt: this check would come earlier, at ingestion, and the contract would look after the model."
+dica = "Decide in order: does the key exist? Is it `None`? Is the type right? Use `type(x) is`, because `isinstance(True, int)` is true."
+explica = "Returning every error at once saves going back and forth with the partner. dbt checks the shape of the whole query, because in a table a column has a single type. With loose rows, each one can arrive different. The best place for this check is at the entrance, before the row becomes a table."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "165. Compare Version Numbers"
+url = "https://leetcode.com/problems/compare-version-numbers/"
+nivel = 2
+pt = "Comparar versões pelo número de cada parte, como no exercício 10."
+en = "Compare versions by the number in each part, as in exercise 10."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "278. First Bad Version"
+url = "https://leetcode.com/problems/first-bad-version/"
+nivel = 1
+pt = "Achar a primeira versão com defeito, a partir da qual todas falham."
+en = "Find the first faulty version, after which they all fail."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2885. Rename Columns"
+url = "https://leetcode.com/problems/rename-columns/"
+nivel = 1
+pt = "Entregar as colunas com os nomes combinados."
+en = "Deliver the columns under the agreed names."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2886. Change Data Type"
+url = "https://leetcode.com/problems/change-data-type/"
+nivel = 1
+pt = "Entregar a coluna com o tipo combinado, como no exercício 2."
+en = "Deliver the column with the agreed type, as in exercise 2."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2618. Check if Object Instance of Class"
+url = "https://leetcode.com/problems/check-if-object-instance-of-class/"
+nivel = 2
+pt = "Conferir o tipo de um valor, com vazios e casos estranhos."
+en = "Check the type of a value, with empties and odd cases."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Compare Versions"
+url = "https://www.codewars.com/kata/53b138b3b987275b46000115"
+nivel = 2
+pt = "O mesmo engano da versão 10 que parece menor que a 9."
+en = "The same mistake of version 10 looking smaller than version 9."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 4: Passport Processing"
+url = "https://adventofcode.com/2020/day/4"
+nivel = 2
+pt = "Conferir campos obrigatórios primeiro e o valor de cada um depois."
+en = "Check the required fields first and the value of each one next."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 16: Ticket Translation"
+url = "https://adventofcode.com/2020/day/16"
+nivel = 3
+pt = "Descobrir qual regra cada coluna cumpre em todas as linhas."
+en = "Find out which rule each column meets in every row."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 2: Password Philosophy"
+url = "https://adventofcode.com/2020/day/2"
+nivel = 1
+pt = "Cada linha traz a própria regra. Conte as que a cumprem."
+en = "Each row brings its own rule. Count those that meet it."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Validating UID"
+url = "https://www.hackerrank.com/challenges/validating-uid/problem"
+nivel = 2
+pt = "Várias regras sobre o mesmo identificador, todas obrigatórias."
+en = "Several rules about the same identifier, all of them required."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Validating Postal Codes"
+url = "https://www.hackerrank.com/challenges/validating-postalcode/problem"
+nivel = 3
+pt = "Aceitar só o código que segue o formato combinado."
+en = "Accept only a code that follows the agreed format."

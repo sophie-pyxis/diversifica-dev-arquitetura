@@ -1,0 +1,256 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "No modelo antigo do SAP, o pedido fica em uma tabela e a situação dele em outra. No novo, a situação foi para dentro do pedido, e a contabilidade e os custos passaram a dividir a mesma linha. A pergunta é igual; a consulta encolhe."
+imagine = """
+Em uma lavanderia antiga, cada sacola leva um papel com nome e peso. Se está pronta ou não, isso fica escrito em um quadro na parede. Para saber o que falta lavar, alguém anda da prateleira ao quadro, casando número com número.
+
+A lavanderia nova escreve "pronta" no próprio papel da sacola. Ninguém mais anda até o quadro. O trabalho sumiu porque a informação mudou de lugar.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE ecc_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER);
+INSERT INTO ecc_vbak VALUES
+  ('300', '5001', 1200), ('300', '5002', 900), ('300', '5003', 400),
+  ('900', '5001', 1);
+CREATE TABLE ecc_vbuk (mandt VARCHAR, vbeln VARCHAR, gbstk VARCHAR);
+INSERT INTO ecc_vbuk VALUES
+  ('300', '5001', 'C'), ('300', '5002', 'B'), ('300', '5003', 'A'),
+  ('900', '5001', 'A');
+CREATE TABLE s4_vbak (mandt VARCHAR, vbeln VARCHAR, netwr INTEGER, gbstk VARCHAR);
+INSERT INTO s4_vbak VALUES
+  ('300', '5001', 1200, 'C'), ('300', '5002', 900, 'B'), ('300', '5003', 400, 'A'),
+  ('900', '5001', 1, 'A');
+
+CREATE TABLE ecc_bseg (mandt VARCHAR, hkont VARCHAR, dmbtr INTEGER);
+INSERT INTO ecc_bseg VALUES ('300', '6100', 500), ('300', '6200', 80);
+CREATE TABLE ecc_coep (mandt VARCHAR, kstar VARCHAR, centro_custo VARCHAR, wkgbtr INTEGER);
+INSERT INTO ecc_coep VALUES
+  ('300', '6100', 'LOJA', 150), ('300', '6100', 'OFICINA', 300),
+  ('300', '6200', 'LOJA', 80);
+CREATE TABLE s4_acdoca (rclnt VARCHAR, rldnr VARCHAR, racct VARCHAR, rcntr VARCHAR, hsl INTEGER);
+INSERT INTO s4_acdoca VALUES
+  ('300', '0L', '6100', 'LOJA', 200), ('300', '0L', '6100', 'OFICINA', 300),
+  ('300', '0L', '6200', 'LOJA', 80),
+  ('300', '2L', '6100', 'LOJA', 200), ('300', '2L', '6100', 'OFICINA', 300),
+  ('300', '2L', '6200', 'LOJA', 80);
+'''
+
+[preveja]
+intro = """
+As tabelas são inventadas e pequenas, com a **forma** dos dois modelos: `ecc_` para o ECC, `s4_` para o S/4HANA. Depois desse começo, os nomes são os do SAP, com muitas colunas a menos. `vbak` guarda o cabeçalho do pedido de venda, com número (`vbeln`) e valor (`netwr`). `vbuk` guarda a situação (`gbstk`). `mandt` é o mandante.
+
+Nesta base, a situação `A` quer dizer não iniciado, `B` em parte e `C` concluído. As duas consultas pedem o mesmo: os pedidos do mandante 300 que ainda não foram concluídos.
+"""
+codigo = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.mandt = k.mandt AND s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+SELECT vbeln, netwr, gbstk
+FROM s4_vbak
+WHERE mandt = '300' AND gbstk <> 'C'
+ORDER BY vbeln;
+'''
+pergunta = "Quantos pedidos a primeira e a segunda consulta mostram: 2 e 2, 3 e 2 ou 3 e 3?"
+resposta = "2 e 2: os pedidos 5002 e 5003, com os mesmos valores. A resposta do negócio não mudou. O que mudou é o caminho: a primeira precisa de duas tabelas e de uma junção pelo mandante e pelo número. A segunda lê uma tabela só."
+
+[rodar]
+intro = "Olhe os dois resultados, um embaixo do outro. As linhas são iguais. Depois conte quantas linhas de código cada consulta gastou para chegar lá."
+
+[[linhas]]
+n = 1
+faz = "Pede o número e o valor do pedido, e a situação que vem da outra tabela."
+porque = "As letras `k` e `s` dizem de onde vem cada coluna. No modelo antigo, a resposta está partida em duas."
+[[linhas]]
+n = 2
+faz = "Começa pelo cabeçalho dos pedidos."
+porque = "`vbak` tem uma linha por pedido em cada mandante. Os itens ficam em outra tabela, `vbap`."
+[[linhas]]
+n = 3
+faz = "Chama a tabela de situação."
+porque = "`vbuk` guardava a situação de pedidos, entregas e faturas. O S/4HANA a eliminou."
+[[linhas]]
+n = 4
+faz = "Casa mandante com mandante e número com número."
+porque = "O número 5001 existe nos dois mandantes. As duas colunas juntas é que identificam um pedido."
+[[linhas]]
+n = 5
+faz = "Fica com o mandante de verdade e com o que não foi concluído."
+porque = "O mandante 900 é o de treino. Sem este filtro, um pedido de mentira entraria na lista."
+[[linhas]]
+n = 6
+faz = "Ordena pelo número do pedido."
+porque = "Assim as duas respostas podem ser comparadas linha com linha."
+[[linhas]]
+n = 7
+faz = "Pede as mesmas três colunas, agora sem apelido."
+porque = "Todas vêm da mesma tabela. Não há de onde confundir."
+[[linhas]]
+n = 8
+faz = "Lê só o cabeçalho do pedido."
+porque = "No modelo novo, `gbstk` mora em `vbak`. A situação dos itens foi para `vbap`, a da entrega para `likp` e `lips`, e a da fatura para `vbrk`."
+[[linhas]]
+n = 9
+faz = "Usa os mesmos dois filtros."
+porque = "O mandante continua existindo no modelo novo. A junção sumiu, e o cuidado com ele não."
+[[linhas]]
+n = 10
+faz = "Ordena do mesmo jeito."
+porque = "Comparar as duas respostas é o teste que você faria em uma migração de verdade."
+
+[arquitetura]
+decisao = "A Distribuidora Caju, fictícia, tem 120 relatórios escritos direto sobre as tabelas do ECC, e 45 deles usam `vbuk`. Na ida para o S/4HANA, todos passam a ler **visões publicadas**, como `I_SalesDocument` e `I_JournalEntryItem`. A SAP se compromete a manter essas visões estáveis, e não promete o mesmo para as tabelas. O preço é reescrever 120 relatórios, a 3 horas cada: 360 horas."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A visão não tem a coluna.** Peça a extensão da visão ou registre a exceção, com dono e data. Não volte para a tabela em silêncio.
+
+**O relatório lê milhões de linhas por dia para outro sistema.** Isso é extração. Ela tem regra de uso própria, e o contrato precisa permitir.
+
+**A lista da SAP mudou.** Ela é pública e é atualizada a cada versão. A leitura desta aula é de 27 de dezembro de 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Ler as visões publicadas"
+ganha = "A próxima mudança de tabela não quebra o relatório."
+custa = "360 horas para reescrever 120 relatórios."
+motivo = "Escolhida: 45 relatórios já quebrariam nesta migração, e pelo mesmo motivo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trocar só os nomes e continuar lendo tabelas"
+ganha = "Mexe em 45 relatórios, 135 horas."
+custa = "Os 120 continuam presos à forma interna do produto."
+motivo = "Recusada: economiza 225 horas agora e deixa a conta para a próxima mudança."
+[[arquitetura.opcoes]]
+nome = "Recriar a `vbuk` com uma cópia noturna"
+ganha = "Nenhum relatório muda."
+custa = "Uma tabela que a SAP não conhece, sempre um dia atrasada."
+motivo = "Recusada: a equipe manteria viva uma estrutura que o fornecedor eliminou, e o atraso apareceria como erro."
+
+[quebre]
+intro = "Alguém escreve a consulta antiga direto no banco e casa só pelo número do pedido. O filtro do mandante está lá, em `vbak`, e parece suficiente."
+codigo = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+'''
+ler = """
+Nenhuma mensagem de erro, e três linhas em vez de duas. O pedido 5001 apareceu como `A`, não iniciado, com o valor verdadeiro de 1200. Ele foi concluído.
+
+A situação veio do mandante de treino. A pessoa do estoque leria "separar 5001" e mandaria a mercadoria pela segunda vez.
+"""
+conserto = '''
+SELECT k.vbeln, k.netwr, s.gbstk
+FROM ecc_vbak AS k
+JOIN ecc_vbuk AS s
+  ON s.mandt = k.mandt
+ AND s.vbeln = k.vbeln
+WHERE k.mandt = '300' AND s.gbstk <> 'C'
+ORDER BY k.vbeln;
+'''
+porque = "A chave tem duas colunas, e a junção precisa das duas. Dentro do SAP, o ABAP SQL, a linguagem de consulta dos programas, filtra o mandante sozinho. Quem consulta o banco por fora ou lê uma cópia no lago de dados não tem essa ajuda."
+
+[agora]
+pedido = """
+Agora o dinheiro. No modelo antigo, a contabilidade lança em `bseg` (conta `hkont`, valor `dmbtr`), e a controladoria lança em `coep` (conta `kstar`, valor `wkgbtr`, e um centro de custo com nome encurtado para a aula). Mostre, por conta, o total de cada uma e a diferença.
+
+Depois faça uma consulta só no modelo novo: `acdoca`, com conta `racct`, centro de custo `rcntr` e valor `hsl`. Atenção à coluna `rldnr`: cada **livro** contábil tem suas linhas, e nesta base o principal é o `0L`.
+"""
+dica = "Some cada tabela antiga em uma consulta entre parênteses antes de juntar. Na `acdoca`, filtre o mandante (`rclnt`) e um livro."
+solucao = '''
+SELECT f.conta, f.valor AS contabilidade, c.valor AS custos,
+       f.valor - c.valor AS diferenca
+FROM (
+    SELECT hkont AS conta, sum(dmbtr) AS valor
+    FROM ecc_bseg WHERE mandt = '300' GROUP BY hkont
+) AS f
+JOIN (
+    SELECT kstar AS conta, sum(wkgbtr) AS valor
+    FROM ecc_coep WHERE mandt = '300' GROUP BY kstar
+) AS c ON c.conta = f.conta
+ORDER BY f.conta;
+SELECT racct AS conta, rcntr AS centro_custo, sum(hsl) AS valor
+FROM s4_acdoca
+WHERE rclnt = '300' AND rldnr = '0L'
+GROUP BY racct, rcntr
+ORDER BY racct, rcntr;
+'''
+explica = "Na conta 6100, a contabilidade tem 500 e os custos têm 450. Faltam 50, e alguém vai passar o fim do mês procurando. Na `acdoca`, a conta e o centro de custo estão na mesma linha: 200 e 300 somam 500, e não há segunda tabela com que discordar. O valor da loja no modelo novo é 200, e não 150, porque a conta e o centro de custo são gravados juntos. Sem o filtro do livro, tudo sairia dobrado."
+
+[lembrar]
+resumo = "O modelo novo põe junto o que o antigo separava. A junção some, e os filtros de mandante e de livro continuam."
+[[lembrar.perguntas]]
+p = "Para onde foi a situação que ficava em `vbuk` e `vbup`?"
+r = "Para as tabelas do próprio documento: `vbak` e `vbap` no pedido, `likp` e `lips` na entrega e `vbrk` na fatura."
+[[lembrar.perguntas]]
+p = "O que é a `acdoca`?"
+r = "É a tabela do lançamento universal. Contabilidade e controladoria gravam os valores reais nas mesmas linhas, e por isso não há o que conferir entre as duas."
+[[lembrar.perguntas]]
+p = "Por que a consulta nova ainda precisa do mandante?"
+r = "Porque dados de treino e de verdade continuam na mesma tabela. O ABAP SQL aplica esse filtro sem ninguém pedir. O SQL direto no banco, não."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você provaria que um relatório migrado do ECC para o S/4HANA está certo?"
+r = "Rodo o antigo e o novo sobre o mesmo período, comparo contagem e soma por empresa e por conta e investigo cada diferença. Uma diferença pode ser erro da consulta nova, ou um furo antigo que o modelo novo deixou à vista."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Plattner (2009), A common database approach for OLTP and OLAP using an in-memory column database"
+url = "https://doi.org/10.1145/1559845.1559846"
+apoia = "Pelo resumo: a proposta de usar um banco em memória, organizado por coluna, para registrar e analisar no mesmo lugar. O autor é um dos fundadores da SAP. DOI 10.1145/1559845.1559846."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Identifying Data Model Simplifications in SAP S/4HANA"
+url = "https://learning.sap.com/courses/functions-innovations-in-sap-s-4hana-sales/identifying-data-model-simplifications-in-sap-s-4hana_fd1c3867-7016-40f1-9e98-3d44a5e81f25"
+apoia = "O fim de `VBUK` e `VBUP`, para onde foi a situação e por que a consulta deixou de precisar de junção. Página lida em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Discussing the Universal Journal"
+url = "https://learning.sap.com/courses/outlining-cost-management-and-profitability-analysis/discussing-the-concept-of-the-universal-journal_f62cf151-5562-44f5-8ff6-df16fb232e94"
+apoia = "A tabela `ACDOCA` com os valores reais de contabilidade e controladoria, sem conferência entre as duas."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP no GitHub: lista de interfaces liberadas para o SAP Cloud ERP"
+url = "https://github.com/SAP/abap-atc-cr-cv-s4hc"
+apoia = "No arquivo da edição privada lido em 27 de dezembro de 2026, `VBAK`, `VBAP`, `BSEG` e `ACDOCA` constam como objetos que não serão liberados, com visões sucessoras indicadas."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Samples: ABAP SQL, seção ABAP SQL and Client Handling"
+url = "https://github.com/SAP-samples/abap-cheat-sheets/blob/main/03_ABAP_SQL.md"
+apoia = "O ABAP SQL cuida do mandante de forma implícita, e o SQL nativo do banco não."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "Com a situação no papel, ninguém anda até o quadro"
+como = "Ilustração. À esquerda, os números precisam ser casados com o quadro. À direita, cada sacola já traz a resposta."
+alt = "À esquerda, sacolas numeradas ligadas por linhas a um quadro com pronta ou falta; à direita, duas sacolas com a situação escrita no próprio papel"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="100" y="26" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">antes</text><text x="304" y="26" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">depois</text><path d="M208 14V236" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><path d="M16 74q30-24 60 0l6 48q-36 14-72 0z"/><path d="M16 174q30-24 60 0l6 48q-36 14-72 0z"/><path d="M252 74q52-30 104 0l8 48q-60 14-120 0z"/><path d="M252 174q52-30 104 0l8 48q-60 14-120 0z"/></g><g fill="#f3ead2"><rect x="28" y="82" width="36" height="26" rx="3"/><rect x="28" y="182" width="36" height="26" rx="3"/><rect x="262" y="80" width="84" height="32" rx="3"/><rect x="262" y="180" width="84" height="32" rx="3"/></g><rect x="128" y="62" width="72" height="152" rx="4" fill="#173a30" stroke="#c98a3d" stroke-width="4"/><g font-size="16" text-anchor="middle" font-weight="700"><g fill="#1d2630"><text x="46" y="101">17</text><text x="46" y="201">18</text><text x="304" y="102">17 pronta</text><text x="304" y="202">18 falta</text></g><g fill="#e6edf3"><text x="164" y="90">quadro</text></g></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="164" y="130">17 ok</text><text x="164" y="176">18 falta</text></g><path d="M68 96L134 124M68 194L134 172" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 96L134 124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 194L134 172"/></circle></svg>
+'''
+[[visuais]]
+id = "modelos"
+secao = "linhas"
+titulo = "No modelo antigo, o pedido precisa da chave inteira para achar a situação"
+como = "Diagrama de entidades do modelo antigo. As duas colunas marcadas como chave formam a ligação. No modelo novo, `gbstk` fica dentro de `vbak`, e a caixa da direita não existe."
+alt = "Entidade vbak com mandt, vbeln e netwr ligada um para um a vbuk com mandt, vbeln e gbstk"
+spec = '''{"type": "er", "title": "", "represents": "pedido e situação no ECC", "entities": [{"id": "k", "label": "vbak", "fields": [{"name": "mandt", "type": "mandante", "pk": true}, {"name": "vbeln", "type": "pedido", "pk": true}, {"name": "netwr", "type": "valor"}]}, {"id": "s", "label": "vbuk", "fields": [{"name": "mandt", "type": "mandante", "pk": true}, {"name": "vbeln", "type": "pedido", "pk": true}, {"name": "gbstk", "type": "situação"}]}], "rels": [{"from": "k", "to": "s", "card": "1:1", "label": "tem"}]}'''
+[[visuais]]
+id = "cruzou"
+secao = "quebre"
+titulo = "Sem o mandante na junção, a situação do treino entra no pedido de verdade"
+como = "Ilustração. À esquerda, o pedido 5001 de verdade. À direita, duas situações com o mesmo número. A linha vermelha é a que não deveria existir."
+alt = "O pedido 5001 do mandante 300 ligado em verde à situação C do mandante 300 e em vermelho à situação A do mandante 900"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="80" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vbak</text><text x="314" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vbuk</text><rect x="14" y="40" width="132" height="62" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="246" y="40" width="140" height="62" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="246" y="134" width="140" height="62" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="80" y="66" font-weight="700">300 | 5001</text><text x="80" y="90">1200</text><text x="316" y="66" font-weight="700">300 | 5001</text><text x="316" y="90">C, concluído</text><text x="316" y="160" font-weight="700">900 | 5001</text><text x="316" y="184">A, de treino</text></g><path d="M146 70H234" stroke="#34d399" stroke-width="4"/><path d="M246 70l-13-8v16z" fill="#34d399"/><path d="M110 102V165H234" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 5"/><path d="M246 165l-13-8v16z" fill="#fb8b8b"/><text x="122" y="190" font-size="15" fill="#fb8b8b">só o número</text><text x="152" y="58" font-size="15" fill="#34d399">chave toda</text></svg>
+'''
+[[visuais]]
+id = "diferenca"
+secao = "agora"
+titulo = "Na `acdoca`, a mesma linha serve às duas perguntas"
+como = "Compare as colunas. À esquerda, duas tabelas que precisam concordar. À direita, uma tabela lida de dois jeitos."
+alt = "Antes: bseg responde à contabilidade, coep responde aos custos, e alguém confere as duas. Depois: acdoca responde às duas, com filtros de mandante e livro"
+spec = '''{"type": "compare", "title": "", "represents": "onde fica o lançamento", "columns": [{"title": "ECC", "items": ["bseg: contabilidade", "coep: custos", "Alguém confere"], "kind": "app"}, {"title": "S/4HANA", "items": ["acdoca: as duas", "Filtrar mandante", "Filtrar livro"], "kind": "gold"}]}'''

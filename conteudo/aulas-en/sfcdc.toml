@@ -1,0 +1,255 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Salesforce's change channel tells you that something changed, but it can repeat a notice, send one without the data and delete the old ones. The receiver needs a memory, a way to ask the source and a regular check."
+imagine = """
+The front desk of a block of flats writes every parcel in a notebook. You read the notebook when you get home from work and collect what is yours.
+
+One day, the same box is written down twice. On another, it only says "something came for 42", without saying what, and you have to go to the storeroom and look. And pages more than three days old go to the recycling. Anyone away for four days won't find the first page, and the notebook doesn't say that it ever existed.
+"""
+
+[preveja]
+intro = """
+**The case.** The Umbu Doce co-operative is fictional. It sells jam and records every sale in Salesforce. When a sale moves to the "closed" stage, the stock program creates a delivery, and Jurema packs the boxes.
+
+The notice comes through **Change Data Capture**, the channel where Salesforce publishes records being created, changed, deleted and restored. Each event carries the transaction, the order within it, the type and the record. A type that starts with `GAP_` is a **gap event**: it says which record changed, without saying what changed.
+
+This program imitates the channel with a list. It doesn't reproduce the connection, the binary format, the subscriber's permissions or the speed of the real service. The names and codes are invented.
+"""
+codigo = '''
+channel = [("T1", 1, "UPDATE", "S1", "closed"), ("T1", 1, "UPDATE", "S1", "closed"),
+           ("T2", 1, "GAP_UPDATE", "S2", None), ("T3", 1, "UPDATE", "S3", "proposal")]
+source = {"S1": "closed", "S2": "closed", "S3": "proposal"}
+seen, deliveries = [], []
+for transaction, order, kind, sale, stage in channel:
+    if (transaction, order) in seen:
+        print(f"{transaction}: repeated, ignore")
+        continue
+    seen.append((transaction, order))
+    if kind.startswith("GAP_"):
+        stage = source[sale]
+        print(f"{transaction}: gap, look up {sale} at the source")
+    if stage == "closed":
+        deliveries.append(sale)
+print("Deliveries:", deliveries)
+'''
+pergunta = "Which deliveries does Jurema get: S1 twice and S2, only S1, or S1 and S2?"
+resposta = "S1 and S2, once each. The repeated notice about S1 was recognised and ignored. The one about S2 came without the stage, and the program asked the source, where it was already closed. S3 is still a proposal."
+
+[rodar]
+intro = "Move forward step by step and stop at the third event. The variable `stage` arrives as `None` and changes on line 11, after the look-up at the source."
+
+[[linhas]]
+n = 1
+faz = "Puts sale S1 on the channel, with the same notice twice."
+porque = "If the program crashes after creating the delivery and before saving its place, it reads the notice again when it returns."
+[[linhas]]
+n = 2
+faz = "Adds a gap about S2 and an ordinary change to S3."
+porque = "A gap appears, for example, when the event would be larger than 1 MB, or when the change was made directly in the platform's database."
+[[linhas]]
+n = 3
+faz = "Imitates the records as they are now in Salesforce."
+porque = "In real life, this line is a call to the REST API, which uses up the daily limit."
+[[linhas]]
+n = 4
+faz = "Creates the memory of handled notices and the list of deliveries."
+porque = "Here the memory disappears when the program ends. In production, it lives in a database, next to the effect."
+[[linhas]]
+n = 5
+faz = "Reads one event at a time and names each part."
+porque = "The channel delivers in the order in which the transactions were committed."
+[[linhas]]
+n = 6
+faz = "Asks whether this pair of transaction and order has been here before."
+porque = "The transaction alone isn't enough: one can carry several changes, numbered from 1."
+[[linhas]]
+n = 7
+faz = "Records that it ignored the repeat."
+porque = "Many repeats in a row show that the position isn't being saved."
+[[linhas]]
+n = 8
+faz = "Skips to the next event."
+porque = "Without this, Jurema would pack the same box twice."
+[[linhas]]
+n = 9
+faz = "Stores the pair in the memory."
+porque = "In production, save the pair and the effect in the same database transaction. If they are separate, a crash in between loses or repeats the delivery."
+[[linhas]]
+n = 10
+faz = "Recognises the gap by the start of its type."
+porque = "There are four: `GAP_CREATE`, `GAP_UPDATE`, `GAP_DELETE` and `GAP_UNDELETE`. `GAP_OVERFLOW` starts the same way and needs a different route, which you will see in the challenge."
+[[linhas]]
+n = 11
+faz = "Fetches the current stage from the source."
+porque = "The answer is the state right now, which can be newer than the notice. After a deletion, the record wouldn't be there."
+[[linhas]]
+n = 12
+faz = "Records the look-up."
+porque = "If gaps grow, the look-ups grow with them and compete with other systems for the daily limit."
+[[linhas]]
+n = 13
+faz = "Checks whether the sale has closed."
+porque = "The same rule applies to an ordinary event and to a gap that has been resolved."
+[[linhas]]
+n = 14
+faz = "Creates the delivery."
+porque = "This is the effect that mustn't happen twice."
+[[linhas]]
+n = 15
+faz = "Shows the deliveries."
+porque = "It is the list that reaches the packing bench."
+
+[arquitetura]
+decisao = "The co-operative subscribes to the channel with a single program, keeps the position and the handled notices in the stock database, and compares closed sales with deliveries every night. The constraint is the allocation: in Enterprise edition, with no add-on, it is 25,000 events delivered in 24 hours, added up across all subscribers (guide read on 27 December 2026). Umbu Doce produces 9,000 a day. The price is a service that is always on, at £300 a month, and a check to maintain. The volumes and amounts in the case are invented."
+validade = """
+**A third subscriber appeared.** Two subscribers use 18,000 events a day. Three would use 27,000 and go over the allocation. On that day, one program subscribes and passes the events on through a channel the company owns.
+
+**The stoppages got longer.** If the team can't bring the service back within three days, the full read stops being an exception.
+
+**The rule changed.** Allocation and retention belong to Salesforce. Check the edition you pay for and the guide for its version before you decide.
+"""
+[[arquitetura.opcoes]]
+nome = "Subscribe to the channel and check every night"
+ganha = "The delivery is created within seconds, and whatever slips through shows up the next day."
+custa = "A service that is always on, a memory of notices and £300 a month."
+motivo = "Chosen: 9,000 events fit in the allocation, and the check covers what the channel no longer keeps."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask the API every 15 minutes"
+ganha = "One scheduled program, with no open connection."
+custa = "96 queries a day even when nothing changes, a delay of up to 15 minutes and special care with deletions."
+motivo = "Turned down: the courier collects twice a day, and 15 minutes have already made a box miss its collection. It remains the plan for a short stoppage."
+[[arquitetura.opcoes]]
+nome = "Subscribe to the channel and trust it"
+ganha = "Less code and no nightly read."
+custa = "A stoppage of more than three days loses sales and leaves no sign."
+motivo = "Turned down: the co-operative closes for a week at the end of the year."
+
+[quebre]
+intro = "**Back from the holidays.** The program stopped at hour 1 and returned at hour 81. It resumes from the oldest notice that still exists and carries on as if nothing had happened. Events are kept for 72 hours."
+codigo = '''
+retention = 72
+channel = [(0, "S1"), (5, "S2"), (30, "S3"), (78, "S4")]
+deliveries = ["S1"]
+stopped, returned = 1, 81
+for hour, sale in channel:
+    kept = returned - hour <= retention
+    if hour > stopped and kept:
+        deliveries.append(sale)
+print("Deliveries:", deliveries)
+'''
+ler = """
+The program ends without an error and with three deliveries. S2, closed at hour 5, is missing. On the return, it was 76 hours old and no longer on the channel.
+
+No line of the output mentions S2. And the position of each event doesn't help you find out: it is a code that can jump, and a jump doesn't prove a loss. What gives the problem away is the sum of the time stopped: 81 minus 1 is 80 hours, more than 72.
+
+The program imitates only the loss. The real service may refuse an expired position, and your code has to handle that answer. Check in the Pub/Sub API guide how it arrives.
+"""
+conserto = '''
+retention = 72
+source = {"S1": "closed", "S2": "closed", "S3": "closed", "S4": "closed"}
+deliveries = ["S1"]
+stopped, returned = 1, 81
+if returned - stopped > retention:
+    print(f"Stopped for {returned - stopped} hours: full read")
+    for sale, stage in source.items():
+        if stage == "closed" and sale not in deliveries:
+            deliveries.append(sale)
+print("Deliveries:", deliveries)
+'''
+porque = "After the retention period, the channel can no longer tell the whole story. The program compares the entire source with what it has already delivered. In production, subscribe to the channel and save the position **before** you start the full read, and then handle the events from that position on. That way, whatever changes during the read isn't lost."
+
+[agora]
+pedido = """
+A clean-up of customer data changed more than 100,000 records in a single transaction. From that point on, Salesforce sends an **overflow event**, `GAP_OVERFLOW`: it says which object changed, without the data and without the record.
+
+The stock copy has `S1` as a proposal and `S3` as a proposal. At the source, `S1` is closed, `S2` is closed, `S4` is a proposal, and `S3` has been deleted. The channel brings the overflow at position 41 and, later, sale `S4` closed at position 57.
+
+Write the program that, on the overflow, saves the position, rebuilds the copy from the source and shows what was deleted. Then it handles the next event.
+"""
+dica = "Records that exist in the copy and not at the source were deleted. With sets: `set(copy) - set(source)`."
+solucao = '''
+source = {"S1": "closed", "S2": "closed", "S4": "proposal"}
+copy = {"S1": "proposal", "S3": "proposal"}
+channel = [(41, "GAP_OVERFLOW", None, None), (57, "UPDATE", "S4", "closed")]
+for position, kind, sale, stage in channel:
+    if kind == "GAP_OVERFLOW":
+        resume = position
+        deleted = sorted(set(copy) - set(source))
+        copy = dict(source)
+        print(f"Overflow at position {position}. Deleted: {deleted}")
+    else:
+        copy[sale] = stage
+        print(f"Position {position}: {sale} is now {stage}")
+print("Resumed after", resume)
+print(copy)
+'''
+explica = "The copy ends with S1, S2 and S4 closed, and S3 leaves. Writing over the top alone would keep S3 in stock for ever. The jump from 41 to 57 is normal: save the position you received and never work out the next one. The limit counts each changed field: 40,000 records with three altered fields add up to 120,000 changes. The price of the repair is reading the whole object again."
+
+[lembrar]
+resumo = "Recognise the repeat, ask on a gap, read again on an overflow and check everything after the retention period."
+[[lembrar.perguntas]]
+p = "What is the difference between a gap and an overflow?"
+r = "A gap carries the record's identifier, so you fetch only that one. An overflow carries only the object's name, so you have to read the whole object again and also find out what was deleted."
+[[lembrar.perguntas]]
+p = "Order 2 is missing from a transaction. Did I lose an event?"
+r = "Not necessarily. If one of the objects in the transaction wasn't selected for the channel, the numbering has a hole. The check against the source is what answers."
+[[lembrar.perguntas]]
+p = "In an interview: \"do you save the position before or after the work?\""
+r = "In the same database transaction, when possible. If not, after. Saving before loses the event if the program crashes in the middle. Saving after repeats the event, and a repeat is something I know how to recognise."
+[[lembrar.perguntas]]
+p = "Does the pair of transaction and order work in every case?"
+r = "It identifies the change. One event can group several records that changed in the same way, in `recordIds`, and with extra fields they can arrive separately. In those cases, include the record in the key and test with your own channel."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Change Data Capture Developer Guide, version 68.0 (Winter '27), updated on 9 October 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_change_data_capture.pdf"
+apoia = "Transaction and order, gap and overflow events, the limit of 100,000 changes, the recovery steps and the allocations by edition. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Platform Events Developer Guide, version 68.0 (Winter '27), updated on 9 October 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/platform_events.pdf"
+apoia = "Events are kept for 72 hours. The position, `ReplayId`, is opaque, can jump and must not be calculated. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Das and others (2012), All aboard the Databus!"
+url = "https://doi.org/10.1145/2391229.2391247"
+apoia = "LinkedIn's change capture system, which feeds copies from the source and was designed to look back with no time limit. It is a contrast with a 72-hour channel. DOI 10.1145/2391229.2391247."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "The notebook repeats, shortens and loses pages"
+como = "Illustration. Read the notebook from top to bottom. The dashed page, on the right, has already gone to the recycling."
+alt = "Front-desk notebook with four entries: a box for 12 twice, something for 42 and a letter for 7. Beside it, an old dashed page drops into the recycling"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="16" width="232" height="216" rx="8" fill="#e6edf3"/><rect x="16" y="16" width="30" height="216" rx="8" fill="#6aaeff"/><g fill="#0f1419"><circle cx="31" cy="44" r="5"/><circle cx="31" cy="92" r="5"/><circle cx="31" cy="140" r="5"/><circle cx="31" cy="188" r="5"/></g><path d="M58 74H236M58 122H236M58 170H236M58 218H236" stroke="#94a3b8" stroke-width="1.5"/><g fill="#17202c" font-size="17"><text x="60" y="62">Box for 12</text><text x="60" y="110">Box for 12</text><text x="60" y="158">Stuff for 42</text><text x="60" y="206">Letter for 7</text></g><g font-size="15" font-weight="700" text-anchor="end"><text x="238" y="110" fill="#a16207">again</text><text x="238" y="158" fill="#be185d">what?</text></g><g class="move"><rect x="284" y="30" width="86" height="92" rx="6" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M298 56H356M298 74H356M298 92H338" stroke="#fb8b8b" stroke-width="2.5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 14;0 0" dur="3.6s" repeatCount="indefinite"/></g><path d="M282 158H372L364 222H290z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M276 158H378" stroke="#34d399" stroke-width="5" stroke-linecap="round"/><text x="327" y="188" font-size="15" fill="#e6edf3" text-anchor="middle">more than</text><text x="327" y="208" font-size="15" fill="#e6edf3" text-anchor="middle">3 days</text></svg>
+'''
+[[visuais]]
+id = "destinos"
+secao = "rodar"
+titulo = "Four notices go in and two deliveries come out"
+como = "Flow. Each row is an event, in order of arrival. The middle column shows what the program does with it."
+alt = "S1 becomes a delivery; the repeated S1 is ignored; S2, with a gap, goes through a look-up at the source and becomes a delivery; S3, a proposal, creates no delivery"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="65" y="24">arrives</text><text x="205" y="24">the program</text><text x="342" y="24">stock</text></g><g fill="none" stroke-width="2.5"><path d="M118 64H142M268 64H288" stroke="#34d399"/><path d="M118 128H142" stroke="#94a3b8"/><path d="M118 192H142M268 192H288" stroke="#c084fc"/><path d="M118 256H142" stroke="#94a3b8"/></g><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 64H288"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M118 192H288"/></circle></g><g stroke-width="2"><rect x="12" y="38" width="106" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff"/><rect x="12" y="102" width="106" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-dasharray="6 4"/><rect x="12" y="166" width="106" height="52" rx="9" fill="#322a46" stroke="#c084fc"/><rect x="12" y="230" width="106" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff"/><rect x="142" y="38" width="126" height="52" rx="9" fill="#17202c" stroke="#34d399"/><rect x="142" y="102" width="126" height="52" rx="9" fill="#17202c" stroke="#94a3b8"/><rect x="142" y="166" width="126" height="52" rx="9" fill="#17202c" stroke="#c084fc"/><rect x="142" y="230" width="126" height="52" rx="9" fill="#17202c" stroke="#94a3b8"/><rect x="288" y="38" width="104" height="52" rx="9" fill="#173a30" stroke="#34d399"/><rect x="288" y="166" width="104" height="52" rx="9" fill="#173a30" stroke="#34d399"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="65" y="60" font-weight="700">S1</text><text x="65" y="80">closed</text><text x="65" y="124" font-weight="700">S1</text><text x="65" y="144">again</text><text x="65" y="188" font-weight="700">S2</text><text x="65" y="208">gap</text><text x="65" y="252" font-weight="700">S3</text><text x="65" y="272">proposal</text><text x="205" y="69">accepts</text><text x="205" y="133">seen: ignores</text><text x="205" y="188">asks</text><text x="205" y="208">the source</text><text x="205" y="261">nothing to do</text><text x="340" y="69">deliver S1</text><text x="340" y="197">deliver S2</text></g></svg>
+'''
+[[visuais]]
+id = "retencao"
+secao = "quebre"
+titulo = "S2 left the channel before the program returned"
+como = "Timeline in hours. The green band is what the channel still keeps when the program returns, at hour 81."
+alt = "Line from 0 to 81 hours. The program stops at hour 1. S2, at hour 5, falls outside the band that is kept, which starts at hour 9. S3, at hour 30, and S4, at hour 78, fall inside"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="60" y="70" width="320" height="62" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="220" y="58" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">72 hours kept</text><path d="M20 101H380" stroke="#a9b7c6" stroke-width="3"/><g stroke="#0f1419" stroke-width="2"><circle cx="20" cy="101" r="9" fill="#6aaeff"/><circle cx="153" cy="101" r="9" fill="#34d399"/><circle cx="367" cy="101" r="9" fill="#34d399"/></g><path d="M35 94l14 14M49 94l-14 14" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="20" y="84">S1</text><text x="44" y="84" fill="#fb8b8b" font-weight="700">S2</text><text x="153" y="88">S3</text><text x="361" y="88">S4</text></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="153" y="152">hour 30</text><text x="355" y="152">hour 78</text></g><path d="M42 114V166" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 4"/><text x="16" y="184" font-size="15" fill="#fb8b8b">hour 5: 76 hours old on the return</text><text x="16" y="212" font-size="15" fill="#e6edf3">Stopped from hour 1 to hour 81: 80 hours</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M60 101H380"/></circle></svg>
+'''
+[[visuais]]
+id = "tamanho"
+secao = "lembrar"
+titulo = "The less a notice says, the more you read again"
+como = "Bars. On the left, the situation; inside the bar, what you need to read again. The length shows the order, not a scale."
+alt = "Four growing bars: repeat, nothing; gap, one record; overflow, one whole object; past the deadline, every subscribed object"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><g stroke-width="2"><rect x="126" y="14" width="78" height="42" rx="7" fill="#17202c" stroke="#94a3b8"/><rect x="126" y="68" width="122" height="42" rx="7" fill="#322a46" stroke="#c084fc"/><rect x="126" y="122" width="186" height="42" rx="7" fill="#3a3214" stroke="#facc15"/><rect x="126" y="176" width="262" height="42" rx="7" fill="#3f2529" stroke="#fb8b8b"/></g><g font-size="16" font-weight="700" text-anchor="end"><text x="116" y="41" fill="#cbd5e1">Repeat</text><text x="116" y="95" fill="#c084fc">Gap</text><text x="116" y="149" fill="#facc15">Overflow</text><text x="116" y="203" fill="#fb8b8b">Too late</text></g><g font-size="15" fill="#e6edf3"><text x="136" y="40">nothing</text><text x="136" y="94">1 record</text><text x="136" y="148">1 whole object</text><text x="136" y="202">every subscribed object</text></g></svg>
+'''

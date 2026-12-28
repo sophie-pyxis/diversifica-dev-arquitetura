@@ -1,0 +1,797 @@
+linguagem = "sql"
+
+[nomes]
+"copia" = "replica"
+"filial" = "branch"
+"valor" = "amount"
+"apagado" = "deleted"
+"total" = "total"
+"notas" = "invoices"
+"o" = "e"
+"c" = "r"
+"notas_erp" = "erp_invoices"
+"notas_copia" = "copy_invoices"
+"total_erp" = "erp_total"
+"total_copia" = "copy_total"
+"lote" = "batch"
+"linhas" = "rows_read"
+"ativas" = "active"
+"situacao" = "status"
+"igual" = "the same"
+"nova" = "new"
+"mudou" = "changed"
+"apagada" = "deleted now"
+"removida" = "removed"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+'''
+inicio = '''
+SELECT R_E_C_N_O_, F2_VALBRUT
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ORDER BY R_E_C_N_O_;
+'''
+solucao = '''
+SELECT R_E_C_N_O_, F2_VALBRUT, D_E_L_E_T_ = '*' AS apagado
+FROM SF2990
+ORDER BY R_E_C_N_O_;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(1, 100, False), (2, 50, True), (3, 70, False), (4, 30, False)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*';
+'''
+espera = { "linhas" = "[(1, 100, True), (2, 50, True), (3, 70, True), (4, 30, True)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990;
+'''
+espera = { "linhas" = "[]" }
+[exercicios.pt]
+titulo = "A marca vira coluna"
+pedido = "Esta consulta alimenta uma **cópia**. Traga todos os registros e acrescente a coluna `apagado`, verdadeira quando a marca é `*`."
+dica = "Tire o filtro e use a própria comparação como coluna."
+explica = "Uma comparação em SQL já é um valor verdadeiro ou falso, sem `CASE`. No segundo teste tudo foi apagado. Com o filtro, a consulta voltaria vazia, e a cópia continuaria com as quatro notas ativas."
+[exercicios.en]
+titulo = "The mark becomes a column"
+pedido = "This query feeds a **copy**. Bring every record and add the column `deleted`, true when the mark is `*`."
+dica = "Remove the filter and use the comparison itself as a column."
+explica = "A comparison in SQL is already a true or false value, with no `CASE`. In the second test everything was deleted. With the filter, the query would come back empty, and the copy would keep all four invoices active."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+'''
+inicio = '''
+SELECT R_E_C_N_O_, F2_DOC
+FROM SF2990
+ORDER BY R_E_C_N_O_;
+'''
+solucao = '''
+SELECT R_E_C_N_O_, F2_DOC
+FROM SF2990
+WHERE R_E_C_N_O_ BETWEEN 3 AND 4
+ORDER BY R_E_C_N_O_;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(3, '000010'), (4, '000012')]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('01', '000013', 5, ' ', 5);
+'''
+espera = { "linhas" = "[(3, '000010'), (4, '000012')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE R_E_C_N_O_ = 3;
+'''
+espera = { "linhas" = "[(4, '000012')]" }
+[exercicios.pt]
+titulo = "O segundo lote"
+pedido = "Os lotes têm dois registros: de 1 a 2, de 3 a 4. Leia só o **segundo**, com número de registro e nota."
+dica = "`BETWEEN` inclui as duas pontas."
+explica = "No terceiro teste falta o registro 3, e o lote vem com uma linha só. Isso é normal: há buracos na numeração. Um lote menor que o esperado, ou até vazio, não quer dizer que a tabela acabou."
+[exercicios.en]
+titulo = "The second batch"
+pedido = "Batches have two records: from 1 to 2, from 3 to 4. Read only the **second**, with record number and invoice."
+dica = "`BETWEEN` includes both ends."
+explica = "In the third test record 3 is missing, and the batch comes with a single row. That is normal: the numbering has gaps. A batch smaller than expected, or even empty, doesn't mean that the table has ended."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+SELECT count(*) AS ativas, sum(valor) AS total
+FROM copia;
+'''
+solucao = '''
+SELECT count(*) AS ativas, coalesce(sum(valor), 0) AS total
+FROM copia
+WHERE NOT apagado;
+'''
+[[exercicios.casos]]
+preparo = '''
+UPDATE copia SET apagado = true WHERE recno = 2;
+'''
+espera = { "linhas" = "[(2, 170)]" }
+[[exercicios.casos]]
+espera = { "linhas" = "[(3, 220)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE copia SET apagado = true;
+'''
+espera = { "linhas" = "[(0, 0)]" }
+[exercicios.pt]
+titulo = "O filtro no lugar dele"
+pedido = "A cópia guarda também as apagadas. Mostre quantas notas estão `ativas` e o `total` delas. Sem nenhuma ativa, o total é 0."
+dica = "`WHERE NOT apagado`, e `coalesce` para o total vazio."
+explica = "Extrair com a marca e filtrar na leitura são duas metades da mesma regra. Quem faz só a primeira mostra venda cancelada no painel."
+[exercicios.en]
+titulo = "The filter in its place"
+pedido = "The copy also keeps the deleted ones. Show how many invoices are `active` and their `total`. With none active, the total is 0."
+dica = "`WHERE NOT deleted`, and `coalesce` for the empty total."
+explica = "Extracting with the mark and filtering when you read are two halves of the same rule. Anyone who does only the first shows cancelled sales on the dashboard."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO NOTHING;
+SELECT recno, valor, apagado
+FROM copia
+ORDER BY recno;
+'''
+solucao = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor, apagado = excluded.apagado;
+SELECT recno, valor, apagado
+FROM copia
+ORDER BY recno;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(1, 100, False), (2, 50, True), (3, 70, False), (4, 30, False)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET F2_VALBRUT = 95 WHERE R_E_C_N_O_ = 1;
+'''
+espera = { "linhas" = "[(1, 95, False), (2, 50, True), (3, 70, False), (4, 30, False)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM copia;
+'''
+espera = { "linhas" = "[(1, 100, False), (2, 50, True), (3, 70, False), (4, 30, False)]" }
+[exercicios.pt]
+titulo = "Não fazer nada também é uma escolha"
+pedido = "A carga ignora os registros que a cópia já tem. Faça o valor e a marca serem atualizados."
+dica = "Troque `DO NOTHING` por `DO UPDATE SET` e use `excluded`."
+explica = "`DO NOTHING` serve para dados que nunca mudam, como a leitura de um sensor. Uma nota muda. No terceiro teste a cópia começa vazia, e a mesma carga serve para a primeira vez."
+[exercicios.en]
+titulo = "Doing nothing is a choice too"
+pedido = "The load ignores the records that the copy already has. Make the amount and the mark update."
+dica = "Replace `DO NOTHING` with `DO UPDATE SET` and use `excluded`."
+explica = "`DO NOTHING` suits data that never changes, such as a sensor reading. An invoice changes. In the third test the copy starts empty, and the same load works for the first time."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_DOC VARCHAR, D_E_L_E_T_ VARCHAR, S_T_A_M_P_ TIMESTAMP, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('000010', ' ', '2027-01-04 21:40:00', 1), ('000011', '*', '2027-01-04 21:58:00', 2),
+  ('000012', ' ', '2027-01-04 22:00:00', 3), ('000013', ' ', '2027-01-04 22:10:00', 4);
+'''
+inicio = '''
+SELECT R_E_C_N_O_
+FROM SF2990
+WHERE S_T_A_M_P_ > TIMESTAMP '2027-01-04 22:00:00'
+ORDER BY R_E_C_N_O_;
+'''
+solucao = '''
+SELECT R_E_C_N_O_
+FROM SF2990
+WHERE S_T_A_M_P_ >= TIMESTAMP '2027-01-04 22:00:00' - INTERVAL 5 MINUTE
+ORDER BY R_E_C_N_O_;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(2,), (3,), (4,)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET S_T_A_M_P_ = '2027-01-04 21:55:00' WHERE R_E_C_N_O_ = 1;
+'''
+espera = { "linhas" = "[(1,), (2,), (3,), (4,)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET S_T_A_M_P_ = NULL WHERE R_E_C_N_O_ = 3;
+'''
+espera = { "linhas" = "[(2,), (4,)]" }
+[exercicios.pt]
+titulo = "Cinco minutos de folga"
+pedido = "Neste ambiente inventado, `S_T_A_M_P_` guarda a hora da mudança. A última carga parou às 22:00. Leia o que mudou a partir daí, com **5 minutos** de folga."
+dica = "Subtraia `INTERVAL 5 MINUTE` e inclua o próprio limite."
+explica = "No terceiro teste, um registro sem data não aparece nem com folga. Isso pode acontecer com linhas antigas, gravadas antes de alguém ligar o campo. Confirme com o fornecedor quando ele é atualizado, e faça a primeira carga completa."
+[exercicios.en]
+titulo = "Five minutes' overlap"
+pedido = "In this invented environment, `S_T_A_M_P_` stores the time of the change. The last load stopped at 22:00. Read what changed from then on, with **5 minutes'** overlap."
+dica = "Subtract `INTERVAL 5 MINUTE` and include the limit itself."
+explica = "In the third test, a record with no date doesn't appear even with the overlap. That can happen to old rows, saved before someone switched the field on. Confirm with the supplier when it is updated, and make the first load a complete one."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+SELECT recno
+FROM copia
+ORDER BY recno;
+'''
+solucao = '''
+SELECT recno
+FROM copia
+WHERE NOT EXISTS (SELECT 1 FROM SF2990 WHERE R_E_C_N_O_ = recno)
+ORDER BY recno;
+'''
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE R_E_C_N_O_ = 2;
+'''
+espera = { "linhas" = "[(2,)]" }
+[[exercicios.casos]]
+espera = { "linhas" = "[]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990;
+'''
+espera = { "linhas" = "[(1,), (2,), (3,)]" }
+[exercicios.pt]
+titulo = "O que sumiu de vez"
+pedido = "A manutenção removeu do ERP linhas que já estavam marcadas. Mostre os registros que existem na cópia e **não existem mais** na origem."
+dica = "`NOT EXISTS` com o número de registro."
+explica = "No terceiro teste a origem está vazia, e a lista traz tudo. Em uma carga de verdade, isso pede uma trava: origem vazia costuma ser falha de conexão ou tabela errada, e não uma empresa que apagou todas as notas."
+[exercicios.en]
+titulo = "What is gone for good"
+pedido = "Maintenance removed from the ERP rows that were already marked. Show the records that exist in the copy and **no longer exist** at the source."
+dica = "`NOT EXISTS` with the record number."
+explica = "In the third test the source is empty, and the list brings everything. In a real load, this calls for a safety catch: an empty source is usually a connection failure or the wrong table, not a company that deleted every invoice."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+'''
+inicio = '''
+SELECT R_E_C_N_O_ AS lote, count(*) AS linhas
+FROM SF2990
+GROUP BY lote
+ORDER BY lote;
+'''
+solucao = '''
+SELECT (R_E_C_N_O_ - 1) // 2 + 1 AS lote, count(*) AS linhas
+FROM SF2990
+GROUP BY lote
+ORDER BY lote;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(1, 2), (2, 2)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('01', '000013', 5, ' ', 9);
+'''
+espera = { "linhas" = "[(1, 2), (2, 2), (5, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE R_E_C_N_O_ < 3;
+'''
+espera = { "linhas" = "[(2, 2)]" }
+[exercicios.pt]
+titulo = "Quantas linhas em cada lote"
+pedido = "Com lotes de **2** registros (1 e 2 no lote 1, 3 e 4 no lote 2), mostre o número do lote e quantas `linhas` ele tem."
+dica = "`//` é a divisão inteira. Tire 1 antes de dividir e some 1 depois."
+explica = "No segundo teste, os lotes 3 e 4 não existem. Dividir pelo número de registro dá lotes desiguais, e isso custa pouco. A vantagem é que o banco vai direto ao intervalo, sem contar as linhas anteriores."
+[exercicios.en]
+titulo = "How many rows in each batch"
+pedido = "With batches of **2** records (1 and 2 in batch 1, 3 and 4 in batch 2), show the batch number and how many rows it has, as `rows_read`."
+dica = "`//` is integer division. Take away 1 before dividing and add 1 after."
+explica = "In the second test, batches 3 and 4 don't exist. Dividing by record number gives uneven batches, and that costs little. The advantage is that the database goes straight to the range, without counting the earlier rows."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor;
+SELECT count(*) AS ativas, sum(valor) AS total
+FROM copia
+WHERE NOT apagado;
+'''
+solucao = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor, apagado = excluded.apagado;
+SELECT count(*) AS ativas, sum(valor) AS total
+FROM copia
+WHERE NOT apagado;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(3, 200)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE R_E_C_N_O_ = 3;
+'''
+espera = { "linhas" = "[(2, 130)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE copia SET apagado = true WHERE recno = 1;
+'''
+espera = { "linhas" = "[(3, 200)]" }
+[exercicios.pt]
+titulo = "A marca chegou e ficou na porta"
+pedido = "A carga lê as apagadas, e mesmo assim o total do painel está alto. Ache o que falta na atualização."
+dica = "Olhe o que o `SET` troca e o que ele esquece."
+explica = "Quando a nota é nova, a marca entra pelo `INSERT`, e o teste com cópia vazia passa. O defeito só aparece em nota que já existia. O terceiro teste mostra o caminho contrário: uma marca errada na cópia volta a ficar ativa."
+[exercicios.en]
+titulo = "The mark arrived and stayed at the door"
+pedido = "The load reads the deleted ones, and still the dashboard total is high. Find what is missing in the update."
+dica = "Look at what `SET` replaces and what it forgets."
+explica = "When the invoice is new, the mark comes in through the `INSERT`, and a test with an empty copy passes. The defect only shows on an invoice that already existed. The third test shows the opposite path: a wrong mark in the copy becomes active again."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+SELECT filial, o.total AS total_erp, c.total AS total_copia
+FROM (SELECT F2_FILIAL AS filial, sum(F2_VALBRUT) AS total FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL) AS o
+JOIN (SELECT filial, sum(valor) AS total FROM copia WHERE NOT apagado GROUP BY filial) AS c USING (filial)
+WHERE o.total IS DISTINCT FROM c.total
+ORDER BY filial;
+'''
+solucao = '''
+SELECT filial, o.total AS total_erp, c.total AS total_copia
+FROM (SELECT F2_FILIAL AS filial, sum(F2_VALBRUT) AS total FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL) AS o
+FULL JOIN (SELECT filial, sum(valor) AS total FROM copia WHERE NOT apagado GROUP BY filial) AS c USING (filial)
+WHERE o.total IS DISTINCT FROM c.total
+ORDER BY filial;
+'''
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('03', '000001', 20, ' ', 5);
+'''
+espera = { "linhas" = "[('01', 130, 150), ('03', 20, None)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE F2_FILIAL = '02';
+'''
+espera = { "linhas" = "[('01', 130, 150), ('02', None, 70)]" }
+[[exercicios.casos]]
+espera = { "linhas" = "[('01', 130, 150)]" }
+[exercicios.pt]
+titulo = "A filial que a conferência não viu"
+pedido = "A filial 03 abriu e nunca foi copiada. A conferência não diz nada sobre ela. Conserte."
+dica = "O `JOIN` comum só mantém filiais presentes nos dois lados."
+explica = "O vazio na coluna diz de que lado falta. No segundo teste acontece o contrário: a filial está só na cópia. Conferência se testa assim, quebrando os dados de propósito."
+[exercicios.en]
+titulo = "The branch the check didn't see"
+pedido = "Branch 03 opened and was never copied. The check says nothing about it. Fix it."
+dica = "A plain `JOIN` only keeps branches present on both sides."
+explica = "The blank in the column says which side is missing. In the second test the opposite happens: the branch is only in the copy. This is how you test a check: by breaking the data on purpose."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+'''
+inicio = '''
+SELECT sum(F2_VALBRUT) AS total
+FROM (
+  SELECT * FROM SF2990 WHERE R_E_C_N_O_ BETWEEN 1 AND 3
+  UNION ALL
+  SELECT * FROM SF2990 WHERE R_E_C_N_O_ BETWEEN 3 AND 6
+)
+WHERE D_E_L_E_T_ = ' ';
+'''
+solucao = '''
+SELECT sum(F2_VALBRUT) AS total
+FROM (
+  SELECT * FROM SF2990 WHERE R_E_C_N_O_ BETWEEN 1 AND 3
+  UNION ALL
+  SELECT * FROM SF2990 WHERE R_E_C_N_O_ BETWEEN 4 AND 6
+)
+WHERE D_E_L_E_T_ = ' ';
+'''
+usa = ["UNION ALL"]
+[[exercicios.casos]]
+espera = { "linhas" = "[(200,)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('02', '000013', 5, ' ', 6);
+'''
+espera = { "linhas" = "[(205,)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE R_E_C_N_O_ = 3;
+'''
+espera = { "linhas" = "[(130,)]" }
+[exercicios.pt]
+titulo = "Dois lotes que se encostam"
+pedido = "A soma dos dois lotes passa do total do ERP. Um registro entra duas vezes. Acerte os limites e mantenha o `UNION ALL`."
+dica = "As duas pontas do `BETWEEN` contam."
+explica = "No terceiro teste, o registro da fronteira está apagado, e a versão errada acerta por acaso. Uma gravação por chave absorveria a repetição. Uma soma direta, não."
+[exercicios.en]
+titulo = "Two batches that touch"
+pedido = "The sum of the two batches is more than the ERP's total. One record comes in twice. Correct the limits and keep the `UNION ALL`."
+dica = "Both ends of `BETWEEN` count."
+explica = "In the third test, the record on the boundary is deleted, and the wrong version is right by accident. Writing by key would absorb the repeat. A direct sum doesn't."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+WITH o AS (
+  SELECT F2_FILIAL AS filial, count(*) AS notas, sum(F2_VALBRUT) AS total
+  FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL
+), c AS (
+  SELECT filial, count(*) AS notas, sum(valor) AS total
+  FROM copia WHERE NOT apagado GROUP BY filial
+)
+SELECT filial
+FROM o FULL JOIN c USING (filial)
+WHERE o.notas <> c.notas
+ORDER BY filial;
+'''
+solucao = '''
+WITH o AS (
+  SELECT F2_FILIAL AS filial, count(*) AS notas, sum(F2_VALBRUT) AS total
+  FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL
+), c AS (
+  SELECT filial, count(*) AS notas, sum(valor) AS total
+  FROM copia WHERE NOT apagado GROUP BY filial
+)
+SELECT filial,
+       coalesce(o.notas, 0) - coalesce(c.notas, 0) AS notas,
+       coalesce(o.total, 0) - coalesce(c.total, 0) AS total
+FROM o FULL JOIN c USING (filial)
+WHERE o.notas IS DISTINCT FROM c.notas OR o.total IS DISTINCT FROM c.total
+ORDER BY filial;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[('01', 0, -20)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('03', '000001', 20, ' ', 5);
+'''
+espera = { "linhas" = "[('01', 0, -20), ('03', 1, 20)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990; DELETE FROM copia;
+'''
+espera = { "linhas" = "[]" }
+[exercicios.pt]
+titulo = "A diferença em uma linha"
+pedido = "Para cada filial que difere, mostre quanto falta na cópia: diferença de `notas` e de `total`, sempre ERP menos cópia. Lado ausente vale 0."
+dica = "`coalesce(o.notas, 0) - coalesce(c.notas, 0)`, e `IS DISTINCT FROM` no filtro."
+explica = "A filial 01 mostra 0 notas e -20: uma saiu e outra entrou. O sinal ajuda a procurar. Negativo sugere exclusão que não chegou; positivo, nota que ainda não veio."
+[exercicios.en]
+titulo = "The difference in one row"
+pedido = "For each branch that differs, show how much the copy lacks: the difference in `invoices` and in `total`, always ERP minus copy. A missing side counts as 0."
+dica = "`coalesce(e.invoices, 0) - coalesce(r.invoices, 0)`, and `IS DISTINCT FROM` in the filter."
+explica = "Branch 01 shows 0 invoices and -20: one left and another came in. The sign helps you search. Negative suggests a deletion that didn't arrive; positive, an invoice that hasn't come yet."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+DELETE FROM copia
+WHERE recno NOT IN (SELECT R_E_C_N_O_ FROM SF2990);
+SELECT recno, valor, apagado
+FROM copia
+ORDER BY recno;
+'''
+solucao = '''
+UPDATE copia SET apagado = true
+WHERE recno NOT IN (SELECT R_E_C_N_O_ FROM SF2990)
+  AND EXISTS (SELECT 1 FROM SF2990);
+SELECT recno, valor, apagado
+FROM copia
+ORDER BY recno;
+'''
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE R_E_C_N_O_ = 2;
+'''
+espera = { "linhas" = "[(1, 100, False), (2, 50, True), (3, 70, False)]" }
+[[exercicios.casos]]
+espera = { "linhas" = "[(1, 100, False), (2, 50, False), (3, 70, False)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990;
+'''
+espera = { "linhas" = "[(1, 100, False), (2, 50, False), (3, 70, False)]" }
+[exercicios.pt]
+titulo = "Marcar, com trava"
+pedido = "O que sumiu da origem deve ficar **marcado** na cópia, e não removido. Se a origem vier vazia, não mude nada."
+dica = "Um `UPDATE` com duas condições: não está na origem, e a origem tem alguma linha."
+explica = "Marcar guarda a história e tem volta. A trava trata origem vazia como suspeita. Uma versão melhor desconfia também de quedas grandes, como metade das linhas em uma noite."
+[exercicios.en]
+titulo = "Mark, with a safety catch"
+pedido = "What vanished from the source should be **marked** in the copy, not removed. If the source comes back empty, change nothing."
+dica = "An `UPDATE` with two conditions: it isn't at the source, and the source has at least one row."
+explica = "Marking keeps the history and can be undone. The catch treats an empty source as suspicious. A better version also distrusts large drops, such as half the rows in one night."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "python"
+inicio = '''
+def lotes(maior, tamanho):
+    return [(1, maior)]
+'''
+solucao = '''
+def lotes(maior, tamanho):
+    return [(inicio, min(inicio + tamanho - 1, maior))
+            for inicio in range(1, maior + 1, tamanho)]
+'''
+nomes = { "lotes" = "batches", "maior" = "highest", "tamanho" = "size", "inicio" = "start", "carregar" = "load", "origem" = "source", "copia" = "replica", "lote" = "batch", "cai_no" = "fails_at", "marca" = "mark", "ultimo" = "last", "linha" = "row", "numero" = "number" }
+[[exercicios.casos]]
+espera = { "lotes(5, 2)" = "[(1, 2), (3, 4), (5, 5)]" }
+[[exercicios.casos]]
+espera = { "lotes(4, 2)" = "[(1, 2), (3, 4)]" }
+[[exercicios.casos]]
+espera = { "lotes(0, 2)" = "[]", "lotes(1, 1000)" = "[(1, 1)]" }
+[exercicios.pt]
+titulo = "A lista de lotes"
+pedido = "Em Python: receba o maior número de registro e o tamanho do lote. Devolva os pares (início, fim), com as duas pontas incluídas e o último lote cortado em `maior`."
+dica = "`range(1, maior + 1, tamanho)` dá os inícios."
+explica = "Com a lista pronta antes da leitura, dá para saber quanto falta e repetir só um lote. O maior número é lido uma vez, no começo: o que entrar durante a carga fica para a próxima."
+[exercicios.en]
+titulo = "The list of batches"
+pedido = "In Python: take the highest record number and the batch size. Return the pairs (start, end), with both ends included and the last batch cut at `highest`."
+dica = "`range(1, highest + 1, size)` gives the starts."
+explica = "With the list ready before reading, you can tell how much is left and repeat a single batch. The highest number is read once, at the start: whatever comes in during the load waits for the next one."
+
+[[exercicios]]
+fase = "criar"
+linguagem = "python"
+inicio = '''
+def carregar(origem, copia, marca, tamanho, cai_no=0):
+    copia.update(origem)
+    return marca
+'''
+solucao = '''
+def carregar(origem, copia, marca, tamanho, cai_no=0):
+    ultimo = max(origem, default=0)
+    lote = 0
+    while marca < ultimo:
+        lote += 1
+        if lote == cai_no:
+            return marca
+        for numero in range(marca + 1, marca + tamanho + 1):
+            if numero in origem:
+                copia[numero] = origem[numero]
+        marca = min(marca + tamanho, ultimo)
+    return marca
+'''
+nomes = { "lotes" = "batches", "maior" = "highest", "tamanho" = "size", "inicio" = "start", "carregar" = "load", "origem" = "source", "copia" = "replica", "lote" = "batch", "cai_no" = "fails_at", "marca" = "mark", "ultimo" = "last", "linha" = "row", "numero" = "number" }
+[[exercicios.casos]]
+espera = { "carregar({1: 'a', 2: 'b', 3: 'f'}, {}, 0, 2)" = "3", "[(carregar({1: 'a', 2: 'b', 3: 'f'}, copia, 0, 2), copia) for copia in [{}]]" = "[(3, {1: 'a', 2: 'b', 3: 'f'})]" }
+[[exercicios.casos]]
+espera = { "[(carregar({1: 'a', 2: 'b', 3: 'f'}, copia, 0, 2, 2), copia) for copia in [{}]]" = "[(2, {1: 'a', 2: 'b'})]" }
+[[exercicios.casos]]
+espera = { "[(carregar({1: 'a', 2: 'b', 5: 'e'}, copia, 2, 2), copia) for copia in [{1: 'a', 2: 'b'}]]" = "[(5, {1: 'a', 2: 'b', 5: 'e'})]", "carregar({}, {}, 0, 2)" = "0" }
+[exercicios.pt]
+titulo = "Cair e continuar dali"
+pedido = "Em Python: `origem` e `copia` são dicionários por número de registro. Copie em lotes, a partir de `marca + 1`, e devolva a marca do último lote **completo**. Se `cai_no` for 2, a carga cai antes do segundo lote e devolve o que já fez."
+dica = "Grave o lote e só depois avance a marca. Há buracos na numeração."
+explica = "No terceiro teste, o lote de 3 a 4 está vazio, e a carga segue até o 5. Parar no primeiro lote vazio perderia o resto. Esta marca serve para a primeira carga completa: mudanças em registros antigos precisam de outra passada."
+[exercicios.en]
+titulo = "Fail and carry on from there"
+pedido = "In Python: `source` and `replica` are dictionaries by record number. Copy in batches, starting at `mark + 1`, and return the mark of the last **complete** batch. If `fails_at` is 2, the load fails before the second batch and returns what it has done."
+dica = "Write the batch and only then move the mark. The numbering has gaps."
+explica = "In the third test, the batch from 3 to 4 is empty, and the load carries on to 5. Stopping at the first empty batch would lose the rest. This mark serves the first full load: changes to old records need another pass."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES ('01', '000010', 100, ' ', 1), ('01', '000011', 50, '*', 2),
+  ('02', '000010', 70, ' ', 3), ('01', '000012', 30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER, apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES ('01', '000010', 100, false, 1), ('01', '000011', 50, false, 2), ('02', '000010', 70, false, 3);
+'''
+inicio = '''
+SELECT coalesce(R_E_C_N_O_, recno) AS recno, 'igual' AS situacao
+FROM SF2990 FULL JOIN copia ON recno = R_E_C_N_O_
+ORDER BY 1;
+'''
+solucao = '''
+SELECT coalesce(R_E_C_N_O_, recno) AS recno,
+       CASE WHEN R_E_C_N_O_ IS NULL THEN 'removida'
+            WHEN recno IS NULL THEN 'nova'
+            WHEN D_E_L_E_T_ = '*' AND NOT apagado THEN 'apagada'
+            WHEN F2_VALBRUT <> valor THEN 'mudou'
+            ELSE 'igual' END AS situacao
+FROM SF2990 FULL JOIN copia ON recno = R_E_C_N_O_
+ORDER BY 1;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = "[(1, 'igual'), (2, 'apagada'), (3, 'igual'), (4, 'nova')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET F2_VALBRUT = 95 WHERE R_E_C_N_O_ = 1; DELETE FROM SF2990 WHERE R_E_C_N_O_ = 3;
+'''
+espera = { "linhas" = "[(1, 'mudou'), (2, 'apagada'), (3, 'removida'), (4, 'nova')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE copia SET apagado = true WHERE recno = 2;
+'''
+espera = { "linhas" = "[(1, 'igual'), (2, 'igual'), (3, 'igual'), (4, 'nova')]" }
+[exercicios.pt]
+titulo = "O laudo da carga"
+pedido = "Classifique cada registro, na ordem: `removida` (só na cópia), `nova` (só no ERP), `apagada` (marcada no ERP e ativa na cópia), `mudou` (valor diferente) ou `igual`."
+dica = "`FULL JOIN` pelo número de registro e um `CASE`. Trate primeiro os lados ausentes."
+explica = "O `CASE` para na primeira condição verdadeira, então a ordem faz parte da regra. Rode o laudo **antes** da carga e guarde as contagens: um dia com mil `removida` merece uma ligação para quem cuida do banco."
+[exercicios.en]
+titulo = "The load report"
+pedido = "Classify each record, in this order: `removed` (only in the copy), `new` (only in the ERP), `deleted now` (marked in the ERP and active in the copy), `changed` (different amount) or `the same`."
+dica = "`FULL JOIN` by record number and a `CASE`. Deal with the missing sides first."
+explica = "`CASE` stops at the first true condition, so the order is part of the rule. Run the report **before** the load and keep the counts: a day with a thousand `removed` deserves a call to whoever looks after the database."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 1
+pt = "Achar quem está de um lado só, nos dois sentidos."
+en = "Find who is on one side only, in both directions."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1978. Employees Whose Manager Left the Company"
+url = "https://leetcode.com/problems/employees-whose-manager-left-the-company/"
+nivel = 1
+pt = "Um número que aponta para uma linha que não existe mais."
+en = "A number that points to a row that no longer exists."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "183. Customers Who Never Order"
+url = "https://leetcode.com/problems/customers-who-never-order/"
+nivel = 1
+pt = "A busca pela ausência, como no exercício 6."
+en = "The search for absence, as in exercise 6."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "196. Delete Duplicate Emails"
+url = "https://leetcode.com/problems/delete-duplicate-emails/"
+nivel = 1
+pt = "Alterar a tabela certa, com critério, e conferir o que ficou."
+en = "Change the right table, by a rule, and check what is left."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "627. Swap Sex of Employees"
+url = "https://leetcode.com/problems/swap-sex-of-employees/"
+nivel = 1
+pt = "Um `UPDATE` só, com a condição dentro dele."
+en = "A single `UPDATE`, with the condition inside it."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1164. Product Price at a Given Date"
+url = "https://leetcode.com/problems/product-price-at-a-given-date/"
+nivel = 2
+pt = "Reconstruir o valor de um dia a partir das mudanças."
+en = "Rebuild a day's value from the changes."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2215. Find the Difference of Two Arrays"
+url = "https://leetcode.com/problems/find-the-difference-of-two-arrays/"
+nivel = 1
+pt = "O que só existe em cada lado, em Python."
+en = "What exists only on each side, in Python."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2722. Join Two Arrays by ID"
+url = "https://leetcode.com/problems/join-two-arrays-by-id/"
+nivel = 2
+pt = "Atualizar por chave e inserir o que falta: a carga desta aula."
+en = "Update by key and insert what is missing: this lesson's load."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Array.diff"
+url = "https://www.codewars.com/kata/523f5d21c841566fde000009"
+nivel = 2
+pt = "Tirar de uma lista o que está na outra."
+en = "Take from one list what is in the other."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Symmetric Difference"
+url = "https://www.hackerrank.com/challenges/symmetric-difference/problem"
+nivel = 1
+pt = "As diferenças dos dois lados em uma lista só."
+en = "The differences from both sides in a single list."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Missing Numbers"
+url = "https://www.hackerrank.com/challenges/missing-numbers/problem"
+nivel = 1
+pt = "Reconciliar por contagem quando há repetidos."
+en = "Reconcile by count when there are repeats."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Inventory Management"
+url = "https://exercism.org/tracks/python/exercises/inventory-management"
+nivel = 1
+pt = "Aplicar entradas e saídas a um estado guardado."
+en = "Apply additions and removals to a stored state."
+
+[[katas]]
+plataforma = "CSES"
+titulo = "Missing Number"
+url = "https://cses.fi/problemset/task/1083"
+nivel = 1
+pt = "Achar o buraco na numeração sem olhar um por um."
+en = "Find the gap in the numbering without looking one by one."

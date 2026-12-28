@@ -1,0 +1,271 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A nota fiscal eletrônica só vale depois que o fisco a autoriza, e a resposta pode ser sim, não ou nenhuma. O silêncio é a resposta que mais precisa de desenho, porque a nota pode ter sido autorizada sem você saber."
+imagine = """
+Uma balsa só sai com a liberação da capitania, pedida por rádio. Às vezes o rádio responde \"pode ir\". Às vezes responde \"falta um nome na lista\", e a tripulação corrige.
+
+E às vezes o rádio fica mudo. Quem está no cais não sabe se o pedido chegou. Por isso existe um combinado para o rádio mudo: outro posto para chamar, um formulário numerado e a obrigação de contar tudo quando o rádio voltar.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Distribuidora Ipê-Roxo, fictícia, entrega comida em mercados. Às cinco da manhã, Jandira, da expedição, tem 40 caminhões esperando a nota.
+
+**NF-e** é a nota fiscal eletrônica: um arquivo assinado que registra a venda de mercadoria. **SEFAZ** é a secretaria de fazenda do estado, que confere o arquivo e devolve a **autorização de uso**. Se a resposta não chega por um problema técnico, a regra admite emitir em **contingência**, um modo de exceção com regras próprias.
+
+O programa é uma simulação nossa. Ele decide o que fazer com três notas. `None` quer dizer que o tempo acabou e nada voltou.
+"""
+codigo = '''
+respostas = {101: "autorizada", 102: "rejeitada", 103: None}
+proximo = 104
+fila = []
+for numero, resposta in respostas.items():
+    if resposta == "autorizada":
+        fila.append((numero, "carga pode sair"))
+    elif resposta == "rejeitada":
+        fila.append((numero, "corrigir a causa"))
+    else:
+        fila.append((numero, "consultar depois"))
+        fila.append((proximo, "emitir em contingência"))
+        proximo += 1
+for numero, acao in fila:
+    print(numero, acao)
+'''
+pergunta = "A nota 103 ficou sem resposta, e o caminhão precisa sair. Com que número a nota de contingência é emitida: 103 ou 104?"
+resposta = "Com o 104. O 103 já foi transmitido em modo normal e pode estar autorizado do outro lado. A norma proíbe usar de novo esse número em contingência. O 103 continua na fila, com uma tarefa: descobrir o que aconteceu com ele."
+
+[rodar]
+intro = "Conte as linhas que saem: entraram três notas e saíram quatro tarefas. O silêncio foi o único que gerou duas."
+
+[[linhas]]
+n = 1
+faz = "Guarda a resposta da SEFAZ para cada número de nota."
+porque = "São três desfechos, e não dois. Um sistema que só conhece \"sim\" e \"não\" chama o silêncio de \"não\" e erra."
+[[linhas]]
+n = 2
+faz = "Guarda o próximo número livre."
+porque = "Os números seguem uma sequência. Um número que fica para trás precisa de explicação."
+[[linhas]]
+n = 3
+faz = "Cria a lista de tarefas."
+porque = "A decisão vira um registro que alguém pode conferir, e não uma lembrança de quem estava no turno."
+[[linhas]]
+n = 4
+faz = "Percorre cada nota com a resposta dela."
+porque = "Cada nota tem a própria situação. Uma nota parada não pode segurar as outras 39."
+[[linhas]]
+n = 5
+faz = "Pergunta se a nota foi autorizada."
+porque = "É a assinatura mais a autorização que dão validade ao documento."
+[[linhas]]
+n = 6
+faz = "Libera a carga."
+porque = "Depois disso a nota não pode ser alterada. Um erro pede cancelamento, carta de correção ou outra nota, conforme o caso."
+[[linhas]]
+n = 7
+faz = "Pergunta se a nota foi rejeitada."
+porque = "A rejeição é uma resposta completa: diz que não e diz o motivo."
+[[linhas]]
+n = 8
+faz = "Manda corrigir a causa."
+porque = "Enviar o mesmo arquivo outra vez traz a mesma rejeição. Tentar de novo só ajuda quando a falha é passageira."
+[[linhas]]
+n = 9
+faz = "Trata o que sobrou: nenhuma resposta."
+porque = "O pedido pode ter se perdido na ida. Também pode ter sido autorizado, com a resposta perdida na volta."
+[[linhas]]
+n = 10
+faz = "Deixa o 103 marcado para consulta."
+porque = "Quando o serviço voltar, a empresa consulta a nota. Se foi autorizada e a venda saiu com outra, pede o cancelamento. Se não foi, pede a inutilização do número."
+[[linhas]]
+n = 11
+faz = "Emite a venda com um número novo, em contingência."
+porque = "O caminhão sai com um documento previsto na regra, e o 103 não fica com dois significados."
+[[linhas]]
+n = 12
+faz = "Avança a numeração."
+porque = "A próxima nota não pode repetir o 104."
+[[linhas]]
+n = 13
+faz = "Percorre as tarefas."
+porque = "É esta lista que Jandira vê na tela."
+[[linhas]]
+n = 14
+faz = "Mostra o número e o que fazer com ele."
+porque = "Uma tela que diz \"erro\" não ajuda ninguém às cinco da manhã. Uma que diz a próxima ação ajuda."
+
+[arquitetura]
+decisao = """
+A Ipê-Roxo tira a emissão de dentro da tela do pedido. O pedido entra em uma fila, um serviço de emissão guarda a situação de cada nota e, depois de três minutos sem resposta, segue o plano de contingência. A restrição é real: os caminhões saem entre cinco e seis da manhã, e a carga estraga.
+
+O plano tem duas partes. Se o problema é da SEFAZ e ela ativou a **SVC**, a SEFAZ Virtual de Contingência, a nota é autorizada por lá antes da saída. Se quem caiu foi a internet da empresa, a SVC também fica fora de alcance: resta imprimir o **DANFE**, o documento em papel que acompanha a carga, em formulário de segurança, e transmitir a nota depois, em até 168 horas.
+
+O preço, com números inventados: 96 mil reais por ano de serviço, estoque de formulário e um ensaio por mês. Uma hora com a frota parada custa 7.200 reais, fora a comida perdida. São umas 13 horas paradas por ano para empatar.
+"""
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A regra do estado mudou.** Desde 1º de outubro de 2026, por exemplo, o **EPEC**, um aviso prévio enviado ao ambiente nacional, não vale para emitentes da Paraíba e do Paraná. Quem responde pelo fiscal confirma as opções de cada estado.
+
+**A venda é de balcão.** A nota do consumidor tem outro modelo e outra contingência.
+
+**O volume é pequeno.** Com dez notas por dia e entrega na semana seguinte, esperar custa menos do que manter um serviço.
+"""
+[[arquitetura.opcoes]]
+nome = "Fila, situação por nota e contingência ensaiada"
+ganha = "O silêncio de uma nota não para as outras, e cada número tem um destino registrado."
+custa = "Um serviço a mais, formulário em estoque e ensaio mensal. 96 mil por ano, no caso."
+motivo = "Escolhida: a janela de saída é de uma hora, e a frota parada custa mais."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A tela do pedido chama a SEFAZ e espera"
+ganha = "Menos peças. Quem vende vê a resposta na hora."
+custa = "Quando a SEFAZ demora, a tela trava. A pessoa clica de novo, e nasce uma segunda nota para a mesma venda."
+motivo = "Recusada: junta a disponibilidade da empresa à de um serviço que ela não controla."
+[[arquitetura.opcoes]]
+nome = "Emitir sempre em contingência e transmitir à noite"
+ganha = "Nenhum caminhão espera."
+custa = "A rejeição chega quando a carga já foi entregue, e o conserto não pode mudar imposto, cliente nem data."
+motivo = "Recusada: a norma prevê a contingência para problema técnico, e não como rotina."
+
+[quebre]
+intro = """
+**O número que perde letras.** **CNPJ** é o número que identifica cada empresa no Brasil. Desde julho de 2026, inscrições novas podem ter letras nas 12 primeiras posições. As antigas continuam como estão.
+
+A rotina abaixo tem anos de uso. Ela apaga tudo o que não é número e completa com zeros à esquerda. Os dois CNPJ são inventados e têm dígitos verificadores corretos.
+"""
+codigo = '''
+import re
+
+def chave(cnpj):
+    so_numeros = re.sub(r"\D", "", cnpj)
+    return so_numeros.zfill(14)
+
+clientes = [("EX.EMP.LOA/0001-21", "Padaria Aurora"), ("EX.EMP.LOL/0001-21", "Mercado Lagoa")]
+cadastro = {}
+for cnpj, nome in clientes:
+    cadastro[chave(cnpj)] = nome
+print(len(clientes), "clientes,", len(cadastro), "no cadastro")
+print(cadastro)
+'''
+ler = """
+Entraram dois clientes e ficou um. As letras sumiram, sobraram `0001` e `21`, e as duas empresas receberam a mesma chave. A Padaria Aurora foi apagada sem nenhum aviso.
+
+A próxima nota da padaria pode sair com os dados do mercado. Uma coluna de número no banco tem um problema parecido: recusa as letras e já perdia os zeros da esquerda.
+"""
+conserto = '''
+import re
+
+def chave(cnpj):
+    return re.sub(r"[./-]", "", cnpj).upper()
+
+clientes = [("EX.EMP.LOA/0001-21", "Padaria Aurora"), ("EX.EMP.LOL/0001-21", "Mercado Lagoa")]
+cadastro = {}
+for cnpj, nome in clientes:
+    cadastro[chave(cnpj)] = nome
+print(len(clientes), "clientes,", len(cadastro), "no cadastro")
+print(cadastro)
+'''
+porque = "A rotina nova tira só a pontuação e guarda o CNPJ como texto de 14 posições. Procure o mesmo hábito em todo lugar por onde o número passa: coluna do banco, tela, planilha, leitor de código de barras e **chave de acesso**, o código de 44 posições de cada nota, que leva o CNPJ dentro."
+
+[agora]
+pedido = """
+Escreva `valido(cnpj)`, que recebe 14 posições sem pontuação e confere os dois últimos dígitos pelo cálculo oficial.
+
+Cada caractere vale o código ASCII dele menos 48: `0` vale 0 e `A` vale 17. Da direita para a esquerda, multiplique por 2, 3, 4 até 9 e recomece no 2. Some tudo e pegue o resto da divisão por 11. Resto 0 ou 1 dá dígito 0; nos outros casos, o dígito é 11 menos o resto. Faça a conta com 12 posições, acrescente o primeiro dígito e repita para achar o segundo.
+
+Teste com o exemplo da Receita, `12ABC34501DE35`, com um dígito trocado e com `126BC34501DE35`.
+"""
+dica = "`ord(c) - 48` dá o valor. `enumerate(reversed(base))` conta a partir da direita, e `2 + i % 8` produz os pesos."
+solucao = '''
+import re
+
+def digito(base):
+    soma = sum((ord(c) - 48) * (2 + i % 8) for i, c in enumerate(reversed(base)))
+    return "0" if soma % 11 < 2 else str(11 - soma % 11)
+
+def valido(cnpj):
+    if not re.fullmatch(r"[A-Z0-9]{12}[0-9]{2}", cnpj) or cnpj == "0" * 14:
+        return False
+    base = cnpj[:12]
+    base += digito(base)
+    base += digito(base)
+    return base == cnpj
+
+for cnpj in ["12ABC34501DE35", "12ABC34501DE36", "EXEMPLOA000121", "126BC34501DE35"]:
+    print(cnpj, valido(cnpj))
+'''
+explica = """
+O exemplo da Receita passa, e o dígito trocado é barrado. A surpresa é a última linha: alguém trocou o `A` por `6`, e o número **continua válido**. `A` vale 17, `6` vale 6, e a diferença é 11. Na conta com resto por 11, os dois são iguais.
+
+O dígito verificador pega muitos erros de digitação, e não todos. Ele diz que o número é bem formado. Só a consulta ao cadastro diz que a empresa existe e que é aquela.
+"""
+
+[lembrar]
+resumo = "Autorizada libera, rejeitada corrige, silêncio investiga; e o CNPJ é texto."
+[[lembrar.perguntas]]
+p = "Por que não reenviar a nota sem resposta em contingência com o mesmo número?"
+r = "Porque ela pode estar autorizada. O Ajuste SINIEF 7/05 proíbe usar em contingência um número já transmitido em modo normal. A venda sai com outro número, e o antigo é consultado, cancelado ou inutilizado."
+[[lembrar.perguntas]]
+p = "O que muda no conserto quando a rejeição vem de uma nota de contingência?"
+r = "Mantém o número e a série, e o que determina o imposto, quem compra e as datas não podem mudar. Um erro no preço ou no cliente vai para a pessoa responsável pelo fiscal."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você separa o ERP da disponibilidade da SEFAZ?"
+r = "Com fila, uma situação guardada por nota, tempo limite, consulta antes de emitir outra vez e contingência ensaiada. O pedido é aceito mesmo com a SEFAZ fora do ar. A carga só sai com um documento válido."
+[[lembrar.perguntas]]
+p = "Um CNPJ com dígitos corretos prova que a empresa existe?"
+r = "Não. Prova que a conta fecha. Trocar `A` por `6` mantém a conta e muda a empresa."
+
+[[fontes]]
+tipo = "norma"
+texto = "CONFAZ, Ajuste SINIEF 7/05, que institui a NF-e, com as alterações publicadas"
+url = "https://www.confaz.fazenda.gov.br/legislacao/ajustes/2005/AJ007_05"
+apoia = "Norma. Autorização antes do fato gerador (cláusula 1ª), rejeição (7ª), contingência, 168 horas e número que não se repete (11ª e 11ª-A), exceção da Paraíba e do Paraná. Lida em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Receita Federal, CNPJ alfanumérico: perguntas e respostas"
+url = "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf"
+apoia = "Orientação oficial. O formato, o cálculo pelo código ASCII menos 48, o exemplo com letras e a regra de que só inscrições novas mudam. Lida em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Portal da NF-e da SEFAZ Virtual do Rio Grande do Sul: documentos técnicos"
+url = "https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos"
+apoia = "Onde achar os esquemas em vigor. As notas técnicas ficam no Portal Nacional da NF-e. Lemos lá a Conjunta 2025.001 (CNPJ e chave com letras, resto 0 ou 1) e a 2014.001 v1.41 (a SVC depende de ativação pela SEFAZ de origem)."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen, Niemenmaa, Vinck e Gligoroski (2014), On the Error Detection Capability of One Check Digit"
+url = "https://doi.org/10.1109/tit.2013.2287698"
+apoia = "Lemos o resumo. Um sistema de dígito verificador se avalia pelos tipos de erro que detecta, e existem sistemas que pegam todas as trocas de um só caractere. O artigo não trata do CNPJ. DOI 10.1109/tit.2013.2287698."
+
+[[visuais]]
+id = "balsa"
+secao = "imagine"
+titulo = "O rádio tem três respostas, e a terceira é o silêncio"
+como = "Ilustração. Cada painel ao lado do rádio é uma resposta. Siga a linha tracejada do painel mudo: ela leva ao plano combinado antes."
+alt = "Uma balsa com um caminhão espera no cais. Um rádio mostra três respostas: pode ir, falta um nome, e mudo. Do painel mudo sai uma linha até uma prancheta com o plano: outro posto, formulário numerado, contar depois"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="22" width="80" height="92" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><path d="M78 22V4" stroke="#a9b7c6" stroke-width="3"/><circle cx="54" cy="52" r="17" fill="none" stroke="#6aaeff" stroke-width="3"/><circle cx="54" cy="52" r="7" fill="#6aaeff"/><path d="M30 84h48M30 96h48" stroke="#a9b7c6" stroke-width="3"/><g font-size="16" fill="#e6edf3"><rect x="112" y="14" width="118" height="32" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="171" y="36" text-anchor="middle">✓ pode ir</text><rect x="112" y="54" width="118" height="32" rx="8" fill="#3d3515" stroke="#facc15" stroke-width="2"/><text x="171" y="76" text-anchor="middle">! falta nome</text><rect x="112" y="94" width="118" height="32" rx="8" fill="#2a3139" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="171" y="116" text-anchor="middle">… mudo</text></g><path d="M230 110H258" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M256 104l12 6-12 6z" fill="#fb8b8b"/><rect x="270" y="20" width="118" height="120" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="308" y="12" width="42" height="14" rx="4" fill="#c084fc"/><g font-size="15" fill="#e6edf3"><text x="280" y="50">1 outro posto</text><text x="280" y="72">2 formulário</text><text x="294" y="90">numerado</text><text x="280" y="114">3 contar</text><text x="294" y="132">depois</text></g><path d="M0 262q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V300H0z" fill="#1d4468"/><path d="M52 222H318L296 262H76z" fill="#6aaeff"/><rect x="96" y="176" width="86" height="46" rx="4" fill="#34d399"/><path d="M182 190h26l12 16v16h-38z" fill="#facc15"/><circle cx="116" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><circle cx="162" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><circle cx="204" cy="222" r="9" fill="#0f1419" stroke="#e6edf3" stroke-width="3"/><rect x="246" y="184" width="44" height="38" rx="4" fill="#e6edf3"/><rect x="254" y="192" width="28" height="13" fill="#17202c"/><rect x="352" y="206" width="48" height="94" fill="#5b4636"/><path d="M318 226L352 214" stroke="#e6edf3" stroke-width="3"/><text x="139" y="205" text-anchor="middle" font-size="16" font-weight="700" fill="#0f1419">carga</text><text x="180" y="290" text-anchor="middle" font-size="16" fill="#e6edf3">a balsa espera a resposta</text><circle class="pulso" r="4" fill="#fb8b8b"><animateMotion dur="2.4s" repeatCount="indefinite" path="M230 110H266"/></circle></svg>
+'''
+[[visuais]]
+id = "situacoes"
+secao = "rodar"
+titulo = "Sem resposta é uma situação da nota, e tem saída própria"
+como = "Estados. Comece em Enviada. Cada seta diz o que aconteceu. De Sem resposta só se sai com uma consulta."
+alt = "Estados de uma nota. Enviada vai para Autorizada, Rejeitada ou Sem resposta. Sem resposta, depois da consulta, vai para Cancelada, se estava autorizada, ou para Inutilizada, se não estava"
+spec = '''{"type":"state","title":"","represents":"a vida do número 103, coberto depois por uma nota de contingência","states":[{"id":"e","label":"Enviada","col":0,"row":1,"initial":true},{"id":"a","label":"Autorizada","col":1,"row":0,"final":true},{"id":"r","label":"Rejeitada","col":1,"row":2},{"id":"s","label":"Sem resposta","col":1,"row":1},{"id":"c","label":"Cancelada","col":2,"row":0,"final":true},{"id":"i","label":"Inutilizada","col":2,"row":2,"final":true}],"transitions":[{"from":"e","to":"a","label":"sim"},{"from":"e","to":"r","label":"não"},{"from":"e","to":"s","label":"silêncio"},{"from":"s","to":"c","label":"aceita"},{"from":"s","to":"i","label":"não aceita"}]}'''
+[[visuais]]
+id = "silencio"
+secao = "rodar"
+titulo = "A resposta pode se perder na volta"
+como = "Sequência, de cima para baixo. Repare que a SEFAZ autorizou o 103, e o ERP não ficou sabendo. Este é o caso em que a SVC está ativa."
+alt = "O ERP envia a nota 103, a SEFAZ autoriza, e a resposta se perde. O ERP envia a nota 104 à SVC, que autoriza. Mais tarde o ERP consulta a 103, descobre que foi autorizada e pede o cancelamento"
+spec = '''{"type":"sequence","title":"","represents":"uma venda com a resposta perdida","width":640,"tipos":{"app":"Empresa","platform":"Fisco do estado","control":"Reserva"},"participants":[{"id":"e","label":"ERP","kind":"app"},{"id":"s","label":"SEFAZ","kind":"platform"},{"id":"v","label":"SVC","kind":"control"}],"messages":[{"from":"e","to":"s","label":"envia a 103","kind":"sync"},{"from":"s","to":"e","label":"autorizada (perdida)","kind":"return"},{"from":"e","to":"v","label":"envia a 104","kind":"sync"},{"from":"v","to":"e","label":"autorizada","kind":"return"},{"from":"e","to":"s","label":"consulta a 103","kind":"sync"},{"from":"s","to":"e","label":"estava autorizada","kind":"return"},{"from":"e","to":"s","label":"cancela a 103","kind":"sync"}]}'''
+[[visuais]]
+id = "letras"
+secao = "quebre"
+titulo = "Apagar as letras deixa duas empresas com a mesma chave"
+como = "Compare as duas linhas de cima com a de baixo. As casas de borda tracejada são o que a rotina antiga joga fora. A borda verde marca os dois dígitos verificadores, que são sempre números."
+alt = "Dois CNPJ em 14 casas, EXEMPLOA000121 e EXEMPLOL000121. As oito letras de cada um são apagadas, e os dois viram 00000000000121"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="11" y="24">Padaria Aurora</text><text x="11" y="98">Mercado Lagoa</text><text x="11" y="196">depois da rotina antiga, os dois</text></g><g fill="#2a3139" stroke="#fb8b8b" stroke-dasharray="4 3"><path d="M11 32h216v32H11zM11 106h216v32H11z"/></g><g fill="#17202c" stroke="#6aaeff" stroke-width="2"><path d="M227 32h108v32H227zM227 106h108v32H227zM11 204h324v32H11z"/></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><path d="M335 32h54v32h-54zM335 106h54v32h-54zM335 204h54v32h-54z"/></g><g font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace,monospace"><g fill="#fb8b8b"><text x="24" y="54">E</text><text x="51" y="54">X</text><text x="78" y="54">E</text><text x="105" y="54">M</text><text x="132" y="54">P</text><text x="159" y="54">L</text><text x="186" y="54">O</text><text x="213" y="54" fill="#facc15">A</text><text x="24" y="128">E</text><text x="51" y="128">X</text><text x="78" y="128">E</text><text x="105" y="128">M</text><text x="132" y="128">P</text><text x="159" y="128">L</text><text x="186" y="128">O</text><text x="213" y="128" fill="#facc15">L</text></g><text x="240" y="54">0</text><text x="267" y="54">0</text><text x="294" y="54">0</text><text x="321" y="54">1</text><text x="348" y="54">2</text><text x="375" y="54">1</text><text x="240" y="128">0</text><text x="267" y="128">0</text><text x="294" y="128">0</text><text x="321" y="128">1</text><text x="348" y="128">2</text><text x="375" y="128">1</text><text x="24" y="226">0</text><text x="51" y="226">0</text><text x="78" y="226">0</text><text x="105" y="226">0</text><text x="132" y="226">0</text><text x="159" y="226">0</text><text x="186" y="226">0</text><text x="213" y="226">0</text><text x="240" y="226">0</text><text x="267" y="226">0</text><text x="294" y="226">0</text><text x="321" y="226">1</text><text x="348" y="226">2</text><text x="375" y="226">1</text></g><path d="M200 146v28" stroke="#facc15" stroke-width="3"/><path d="M193 170h14l-7 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 142V176"/></circle></svg>
+'''

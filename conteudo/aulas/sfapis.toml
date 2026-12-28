@@ -1,0 +1,287 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Um sistema de fora conversa com a Salesforce por chamadas, e a empresa tem uma cota delas por dia. Três hábitos cabem nessa cota: seguir as páginas até o fim, gravar por uma **chave externa** que aceita repetição e escolher a API pelo volume."
+imagine = """
+Um folhetim sai em fascículos. No pé da última página está escrito "continua no número 2". Alguns fascículos são grossos, outros são finos, e a espessura não diz nada. O fim é o fascículo sem aquela frase.
+
+Quem assina tem um número de assinante. Se a banca mandar o mesmo cadastro duas vezes, a editora procura o número e atualiza a ficha. Sem o número, abriria uma segunda ficha para a mesma pessoa.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Museu do Boto, fictício, guarda 4.500 associados na Salesforce, o **CRM**, onde a equipe cuida do relacionamento. Outro sistema envia o boletim do mês e precisa ler todos eles.
+
+A leitura usa a **API REST**, a porta por onde programas de fora pedem dados pela web. A função `servidor` **imita** as páginas de resposta. Ela não reproduz a autenticação, as permissões nem o tempo da rede. O final `FICTICIO` está no lugar do código que a plataforma cria.
+"""
+codigo = '''
+TOTAL = 4500
+
+def servidor(endereco):
+    inicio = int(endereco.split("-")[-1]) if "-" in endereco else 0
+    fim = min(inicio + 2000, TOTAL)
+    resposta = {"totalSize": TOTAL, "done": fim == TOTAL, "records": range(inicio, fim)}
+    if not resposta["done"]:
+        resposta["nextRecordsUrl"] = f"/query/FICTICIO-{fim}"
+    return resposta
+
+endereco, lidos, chamadas = "/query?q=SELECT Id FROM Contact", 0, 0
+while endereco:
+    pagina = servidor(endereco)
+    lidos += len(pagina["records"])
+    chamadas += 1
+    print("chamada", chamadas, "| lidos", lidos, "| acabou:", pagina["done"])
+    endereco = pagina.get("nextRecordsUrl")
+'''
+pergunta = "Se o programa parasse depois da primeira resposta, quantos associados ficariam sem o boletim: nenhum, 500 ou 2.500?"
+resposta = "Ficariam 2.500. A primeira resposta traz 2.000 registros e chega com sucesso, sem nenhum aviso de erro. O aviso está dentro dela: `done` é falso, e há um endereço para continuar. Seguindo até o fim, são 3 chamadas."
+
+[rodar]
+intro = "Acompanhe `endereco`. Ele muda duas vezes e, na terceira resposta, vira `None`. É isso que encerra a leitura."
+
+[[linhas]]
+n = 1
+faz = "Define quantos associados existem."
+porque = "Passa de 2.000, o maior tamanho de página que se pode pedir. Um teste com 50 registros nunca mostraria a segunda página."
+[[linhas]]
+n = 3
+faz = "Cria a imitação do servidor."
+porque = "Ela recebe um endereço, como a de verdade. Quem chama não escolhe o número da página."
+[[linhas]]
+n = 4
+faz = "Descobre de onde continuar pelo final do endereço."
+porque = "Isso é problema do servidor. O seu programa trata o endereço como um bilhete fechado: guarda e devolve, sem montar nem interpretar."
+[[linhas]]
+n = 5
+faz = "Calcula o fim da página, com até 2.000 registros."
+porque = "2.000 é o padrão e o máximo; o mínimo que se pode pedir é 200. O guia avisa que o tamanho pedido não é garantido."
+[[linhas]]
+n = 6
+faz = "Monta a resposta com o total, o sinal de fim e os registros."
+porque = "`totalSize` é o total da consulta, e não o da página. Guarde para conferir no fim."
+[[linhas]]
+n = 7
+faz = "Pergunta se ainda falta alguma coisa."
+porque = "Só uma resposta incompleta leva o endereço seguinte."
+[[linhas]]
+n = 8
+faz = "Põe o endereço da próxima página na resposta."
+porque = "É o \"continua no número 2\" do folhetim."
+[[linhas]]
+n = 9
+faz = "Devolve a resposta."
+porque = "Para quem está do outro lado, isso custou 1 chamada da cota."
+[[linhas]]
+n = 11
+faz = "Prepara a consulta e zera os contadores."
+porque = "`SELECT Id FROM Contact` é **SOQL**, a linguagem de consulta da Salesforce. `Contact` é o objeto que guarda pessoas."
+[[linhas]]
+n = 12
+faz = "Repete enquanto houver endereço."
+porque = "A condição é o endereço, e não uma conta de páginas feita por você."
+[[linhas]]
+n = 13
+faz = "Faz uma chamada."
+porque = "Em produção, aqui entrariam o tempo máximo de espera e a nova tentativa."
+[[linhas]]
+n = 14
+faz = "Soma os registros que vieram."
+porque = "Somar o que chegou, em vez de supor 2.000, é o que permite conferir com o total."
+[[linhas]]
+n = 15
+faz = "Soma uma chamada."
+porque = "A cota é da organização inteira. Todos os sistemas ligados ao CRM gastam da mesma."
+[[linhas]]
+n = 16
+faz = "Mostra o andamento."
+porque = "São três linhas: 2.000, 4.000 e 4.500."
+[[linhas]]
+n = 17
+faz = "Pega o próximo endereço, ou `None`."
+porque = "`get` devolve `None` quando a chave não existe. Com colchetes, a última página terminaria em erro."
+
+[quebre]
+intro = "Alguém achou um atalho: \"página com menos de 2.000 é a última\". Funcionou por meses. Um dia, o servidor mandou uma página menor no meio."
+codigo = '''
+paginas = [2000, 1200, 1300]
+
+def servidor(numero):
+    resposta = {"totalSize": sum(paginas), "records": range(paginas[numero])}
+    if numero + 1 < len(paginas):
+        resposta["nextRecordsUrl"] = numero + 1
+    return resposta
+
+numero, lidos = 0, 0
+while True:
+    pagina = servidor(numero)
+    lidos += len(pagina["records"])
+    if len(pagina["records"]) < 2000:
+        break
+    numero += 1
+print("lidos:", lidos, "de", pagina["totalSize"])
+'''
+ler = """
+O programa termina bem e mostra `lidos: 3200 de 4500`. Faltam 1.300 pessoas, e nenhuma linha reclama.
+
+O tamanho da página é uma decisão do servidor. A documentação diz que ele pode ajustar o número para ter melhor desempenho. O atalho confundiu um costume com uma promessa.
+"""
+conserto = '''
+paginas = [2000, 1200, 1300]
+
+def servidor(numero):
+    resposta = {"totalSize": sum(paginas), "records": range(paginas[numero])}
+    if numero + 1 < len(paginas):
+        resposta["nextRecordsUrl"] = numero + 1
+    return resposta
+
+numero, lidos = 0, 0
+while numero is not None:
+    pagina = servidor(numero)
+    lidos += len(pagina["records"])
+    numero = pagina.get("nextRecordsUrl")
+print("lidos:", lidos, "de", pagina["totalSize"])
+assert lidos == pagina["totalSize"], "leitura incompleta"
+'''
+porque = "Agora quem decide o fim é o servidor, pelo endereço que manda ou deixa de mandar. A última linha compara o que chegou com o total prometido. Se um dia a leitura vier incompleta, o boletim não sai pela metade: o programa para e avisa."
+
+[agora]
+pedido = """
+O site do museu manda 450 cadastros para o CRM. A API aceita até 200 registros por chamada na gravação em grupo. Cada associado tem um código do site, que no CRM fica em um campo marcado como **chave externa**: o identificador de outro sistema.
+
+Na segunda chamada, o CRM grava, mas a resposta se perde. O programa não sabe se deu certo e manda de novo. Faça a carga terminar com 450 associados e mostre quantos seriam se cada envio criasse registros novos.
+"""
+dica = "Imite o CRM com um dicionário em que a chave é o código do site. Gravar duas vezes o mesmo código atualiza a mesma ficha."
+solucao = '''
+crm = {}
+placar = {"chamadas": 0, "sem_chave": 0}
+
+def gravar_por_chave(lote):
+    placar["chamadas"] += 1
+    placar["sem_chave"] += len(lote)
+    for registro in lote:
+        crm.setdefault(registro["codigo"], {}).update(registro)
+    return placar["chamadas"] != 2
+
+def cadastros(quantidade):
+    return [{"codigo": f"SITE-{n}", "plano": "família"} for n in range(quantidade)]
+
+associados = cadastros(450)
+for inicio in range(0, len(associados), 200):
+    lote = associados[inicio:inicio + 200]
+    while not gravar_por_chave(lote):
+        print("sem resposta: mandar o mesmo lote de novo")
+print(placar["chamadas"], "chamadas,", len(crm), "associados")
+print("criando sempre, seriam", placar["sem_chave"])
+'''
+explica = "São 4 chamadas e 450 associados. Sem a chave, os 200 do lote repetido entrariam duas vezes: 650. Essa gravação se chama **upsert**: atualiza se a chave existe, cria se não existe. Ela só protege se o código for único. Se dois registros do CRM tiverem o mesmo código, a API responde 300 e não grava nenhum. E este laço insiste para sempre: o de verdade precisa de um número máximo de tentativas."
+
+[arquitetura]
+decisao = """
+Toda noite, a bilheteria manda **40.000 atualizações** de visitas para o CRM. A organização tem edição Enterprise com 20 licenças: 100.000 + 20 × 1.000 = 120.000 chamadas em 24 horas. Os outros sistemas já gastam 90.000. O resultado precisa estar pronto às 7h.
+
+A escolha foi a **Bulk API 2.0**, feita para arquivos: o programa envia um arquivo, a Salesforce processa em segundo plano e devolve o que deu certo e o que falhou. O preço: 6 dias de trabalho, 4.800 reais, e aceitar que não há prazo garantido. A carga começa às 22h para ter folga. Volumes e valores são inventados; a regra da cota é a do guia de limites de 18/12/2026.
+"""
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O volume cair para menos de 2.000 por noite.** O próprio guia sugere, abaixo disso, a gravação em grupo da API REST.
+
+**A bilheteria precisar da resposta na hora.** Tarefa em segundo plano não serve para quem está na fila do ingresso.
+
+**A autenticação mudar.** Desde 4/11/2026, em produção, o token de renovação vence após 30 dias sem uso, o que pode parar uma integração mensal. O suporte aos *connected apps*, a forma antiga de cadastrar um sistema de fora, termina até a Summer '27.
+"""
+[[arquitetura.opcoes]]
+nome = "Bulk API 2.0, um arquivo por noite"
+ganha = "Cerca de 16 chamadas: 3 para criar, enviar e fechar, 10 para perguntar se acabou e 3 para buscar os resultados."
+custa = "4.800 reais, sem prazo garantido, e alguém precisa ler o arquivo de falhas."
+motivo = "Escolhida: o volume é vinte vezes o ponto em que o guia passa a sugerir essa API."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "API REST em grupos de 200"
+ganha = "200 chamadas, com a resposta de cada registro na hora. São 3 dias de trabalho, 2.400 reais."
+custa = "O programa controla 200 respostas, falhas parciais e novas tentativas."
+motivo = "Recusada para a noite, por pouco. É a escolhida para as correções durante o dia."
+[[arquitetura.opcoes]]
+nome = "API REST, um registro por chamada"
+ganha = "O programa mais curto, pronto em 1 dia."
+custa = "40.000 chamadas. Com as 90.000 dos outros, são 130.000 de 120.000."
+motivo = "Recusada: a carga da bilheteria pararia também o site e o boletim, que usam a mesma cota."
+
+[lembrar]
+resumo = "Siga o endereço até ele acabar, grave por chave externa e conte as chamadas antes de escolher a API."
+[[lembrar.perguntas]]
+p = "O que acontece quando a cota do dia acaba?"
+r = "A API responde 403 com o código `REQUEST_LIMIT_EXCEEDED`. O guia diz que organizações pagas podem passar um pouco, para cobrir um pico, até uma barreira fixa. Não planeje contando com isso. O cabeçalho `Sforce-Limit-Info` mostra o consumo em cada resposta."
+[[lembrar.perguntas]]
+p = "A cota é por usuário ou por sistema?"
+r = "Nenhum dos dois. É da organização, somando todos os sistemas, em uma janela de 24 horas que anda com o relógio."
+[[lembrar.perguntas]]
+p = "Por que `vNN.0` aparece no endereço de cada chamada?"
+r = "É a versão da API. Cada uma é mantida por pelo menos três anos. As versões 31 a 40 perdem o suporte na Summer '27. Anote a versão que a sua integração usa e a data de trocar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você escolhe entre REST e Bulk?"
+r = "Pergunto o volume, se alguém espera a resposta e quanto da cota já está em uso. Tela e poucos registros: REST. Até uns 2.000: REST em grupo. Acima disso, sem ninguém esperando: Bulk, com chave externa, leitura do arquivo de falhas e comparação dos totais."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF RFC 5789 (2010), PATCH Method for HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc5789"
+apoia = "O método PATCH, usado na gravação por chave externa, não é idempotente por definição, mas pode ser usado de um jeito que seja. Aqui, a chave externa e os valores finais dão essa garantia."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: REST API Developer Guide, versão 68.0 (Winter '27)"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf"
+apoia = "`nextRecordsUrl`, tamanho de página de 200 a 2.000 sem garantia, gravação por chave externa e a resposta 300, grupos de até 200, cabeçalho de consumo e fim de vida das versões. Lido em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Developer Limits and Allocations Quick Reference, atualizado em 18/12/2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_app_limits_cheatsheet.pdf"
+apoia = "A cota de 24 horas por edição e licença, o que acontece ao passar dela e a sugestão da Bulk API 2.0 acima de 2.000 registros. Lido em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce: Winter '27 para arquitetos, blog oficial"
+url = "https://www.salesforce.com/blog/winter-27-release-architect-highlights/"
+apoia = "O vencimento do token de renovação após 30 dias sem uso, desde 4/11/2026, e o fim do suporte aos connected apps. Lido em 27/12/2026."
+
+[[visuais]]
+id = "folhetim"
+secao = "imagine"
+titulo = "O fim é o fascículo que não diz \"continua\""
+como = "Ilustração. Compare a espessura dos três e leia o pé de cada capa."
+alt = "Três fascículos: o primeiro grosso, com continua no 2; o segundo fino, com continua no 3; o terceiro médio, com a palavra fim"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="33.2" y="51.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="30.8" y="49.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="28.4" y="48.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="26.0" y="47.0" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="23.6" y="45.6" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="21.2" y="44.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="18.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="16.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="14.0" y="40.0" width="96" height="132" rx="4" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="62.0" y="92" font-size="40" fill="#6aaeff" text-anchor="middle" font-weight="700">1</text><path d="M30 112H94M30 124H80" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="62.0" y="158" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">continua</text><rect x="152.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="150.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="148.0" y="40.0" width="96" height="132" rx="4" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="196.0" y="92" font-size="40" fill="#facc15" text-anchor="middle" font-weight="700">2</text><path d="M164 112H228M164 124H214" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="196.0" y="158" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">continua</text><rect x="280.0" y="47.0" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="277.6" y="45.6" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="275.2" y="44.2" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="272.8" y="42.8" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="270.4" y="41.4" width="96" height="132" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><rect x="268.0" y="40.0" width="96" height="132" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="316.0" y="92" font-size="40" fill="#34d399" text-anchor="middle" font-weight="700">3</text><path d="M284 112H348M284 124H334" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><text x="316.0" y="158" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">fim</text><text x="66" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">grosso</text><text x="196" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">fino</text><text x="318" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">médio</text><path d="M66 200Q130 236 196 200" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M187 200l9 0l-3 9" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 200Q258 236 316 200" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M307 200l9 0l-3 9" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M66 200Q130 236 196 200"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 200Q258 236 316 200"/></circle></svg>
+'''
+[[visuais]]
+id = "paginas"
+secao = "rodar"
+titulo = "O servidor diz para onde ir; o programa obedece"
+como = "Leia de cima para baixo. Cada seta para a direita é uma chamada da cota."
+alt = "O boletim pede a consulta e recebe 2.000 e um endereço; pede o endereço e recebe mais 2.000 e outro; pede de novo e recebe 500 e o fim"
+spec = '''{"type": "sequence", "title": "", "represents": "a leitura de 4.500 associados", "width": 640, "tipos": {"app": "Quem lê", "platform": "Quem responde"}, "participants": [{"id": "a", "label": "Boletim", "kind": "app"}, {"id": "b", "label": "CRM", "kind": "platform"}], "messages": [{"from": "a", "to": "b", "label": "consulta", "kind": "sync"}, {"from": "b", "to": "a", "label": "2.000 + endereço", "kind": "return"}, {"from": "a", "to": "b", "label": "esse endereço", "kind": "sync"}, {"from": "b", "to": "a", "label": "2.000 + endereço", "kind": "return"}, {"from": "a", "to": "b", "label": "esse endereço", "kind": "sync"}, {"from": "b", "to": "a", "label": "500 e fim", "kind": "return"}]}'''
+[[visuais]]
+id = "atalho"
+secao = "quebre"
+titulo = "A página curta estava no meio"
+como = "Cada barra é uma página, com o comprimento do que ela traz. O traço vermelho é onde o atalho parou."
+alt = "Barras de 2.000, 1.200 e 1.300; o traço vermelho aparece depois da segunda, e a terceira está tracejada, com 1.300 pessoas não lidas"
+svg = '''
+<svg viewBox="0 0 400 294" font-family="system-ui"><rect width="400" height="294" fill="#0f1419"/><text x="12" y="30" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">página 1</text><rect x="12" y="38" width="330.0" height="38" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="177.0" y="63" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">2.000</text><text x="12" y="108" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">página 2</text><rect x="12" y="116" width="198.0" height="38" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="111.0" y="141" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">1.200</text><path d="M12 172H388" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="388" y="156" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">parou aqui</text><text x="12" y="200" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">página 3</text><rect x="12" y="208" width="214.5" height="38" rx="8" fill="#141c26" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="119.25" y="233" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">1.300</text><text x="238.5" y="233" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">não lida</text><path d="M342 30V76" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="388" y="34" font-size="15" fill="#a9b7c6" text-anchor="end" font-weight="400">cheia</text><text x="200" y="280" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">3.200 de 4.500</text></svg>
+'''
+[[visuais]]
+id = "chave"
+secao = "agora"
+titulo = "O mesmo envio, duas vezes, em dois cadastros"
+como = "O envio repetido chega aos dois lados. Olhe quantas fichas existem no fim de cada um."
+alt = "Dois envios de SITE-7; à esquerda, sem chave, viram duas fichas; à direita, com chave externa, os dois chegam à mesma ficha"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="100" y="24" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">sem chave</text><text x="300" y="24" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">chave externa</text><path d="M200 10V226" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><rect x="10" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="53" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">1º envio</text><text x="53" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="104" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="147" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">2º envio</text><text x="147" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="210" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="253" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">1º envio</text><text x="253" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><rect x="304" y="38" width="86" height="48" rx="8" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><text x="347" y="58" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">2º envio</text><text x="347" y="77" font-size="14" fill="#6aaeff" text-anchor="middle" font-weight="700">SITE-7</text><path d="M53 88V138" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 130l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M53 88V138"/></circle><rect x="10" y="142" width="86" height="50" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="53" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">ficha 1</text><text x="53" y="182" font-size="14" fill="#fb8b8b" text-anchor="middle" font-weight="700">SITE-7</text><path d="M147 88V138" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 130l6 8l6-8" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M147 88V138"/></circle><rect x="104" y="142" width="86" height="50" rx="8" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="147" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">ficha 2</text><text x="147" y="182" font-size="14" fill="#fb8b8b" text-anchor="middle" font-weight="700">SITE-7</text><path d="M253 88V112H292V132" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M347 88V112H308V132" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 126l6 8l6-8M302 126l6 8l6-8" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M253 88V112H292V134"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M347 88V112H308V134"/></circle><rect x="230" y="142" width="140" height="50" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="163" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="400">ficha 1</text><text x="300" y="182" font-size="14" fill="#34d399" text-anchor="middle" font-weight="700">SITE-7</text><text x="100" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">2 pessoas</text><text x="300" y="218" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 pessoa</text></svg>
+'''
+[[visuais]]
+id = "cota"
+secao = "lembrar"
+titulo = "O mesmo trabalho gasta 40.000, 200 ou 16 chamadas"
+como = "Placar do caso: 40.000 atualizações em uma noite. Compare os três primeiros números com o que sobra da cota."
+alt = "Um por chamada: 40.000, não cabe; em grupos de 200: 200 chamadas; em arquivo: cerca de 16; sobra da cota: 30.000"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "Um por chamada", "valor": "40.000", "nota": "não cabe", "bom": "nao"}, {"rotulo": "Grupos de 200", "valor": "200", "nota": "cabe", "bom": "sim"}, {"rotulo": "Arquivo, Bulk", "valor": "16", "nota": "cabe, sem prazo", "bom": "sim"}, {"rotulo": "Sobra da cota", "valor": "30.000", "nota": "120.000 − 90.000"}]}
+'''

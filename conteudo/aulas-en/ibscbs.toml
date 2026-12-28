@@ -1,0 +1,270 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A tax rule has two dates: since when it applies and since when you knew about it. Keep both, and a last-minute change passes through without wiping out what you calculated before."
+imagine = """
+At the bus stop there are two timetable posters. One says it is valid until the end of the month, and the other from the following month onwards. Whoever arrives looks at today's date and knows which one to read.
+
+One day the company postpones the change and puts up a notice, with the date it was posted. Nobody tears down the old poster. If someone missed the bus the day before, it is possible to know what was written on the wall on that day.
+"""
+
+[preveja]
+intro = """
+**The case.** Casa do Prumo, a fictional Brazilian company, sells building materials. Its ERP has to work out today's taxes and get ready for the new ones.
+
+Brazil's consumption tax reform creates the **CBS**, a federal contribution, and the **IBS**, a tax shared by states and municipalities. The CBS takes the place of **PIS** and **Cofins**, two federal contributions on revenue. The IBS gradually replaces ICMS, the state tax on goods, and ISS, the municipal tax on services.
+
+The program holds the situation read on **27 December 2026**. It comes from a decision that the full bench of the STF, Brazil's Supreme Federal Court, has yet to examine, and it may change. `show` means displaying the amount on the invoice, as a test. `charge` means the tax is due.
+
+The table is reduced: it leaves out the IBS, other taxes, special regimes and exceptions.
+"""
+codigo = '''
+rules = [
+    ("PIS/Cofins", "2026-01-01", "2027-02-28", "charge"),
+    ("CBS at 0.9%", "2026-01-01", "2026-12-31", "show"),
+    ("CBS at 10.4%", "2027-01-01", "2027-02-28", "show"),
+    ("CBS at 10.4%", "2027-03-01", "2027-12-31", "charge"),
+]
+for day in ["2026-12-30", "2027-02-10", "2027-03-05"]:
+    print(day)
+    for name, start, end, mode in rules:
+        if start <= day <= end:
+            print("  ", mode, name)
+'''
+pergunta = "For a sale on 10 February 2027, what does the ERP work out: only the old system, only the new one, or both?"
+resposta = "Both. PIS and Cofins are still due, and the 10.4% CBS appears on the invoice as a test, without being charged. By the rule known on 27 December 2026, the old system leaves the stage only on 1 March."
+
+[rodar]
+intro = """
+Look at the second day: it has two lines, one from each system. No `if` in the program mentions March. The date is in the table.
+
+Before you touch the table, sort what has landed on your desk. **A law or a court decision** changes what is due and when. **A technical note** changes the format of the file: [NT 2025.002](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=), on the NF-e (the electronic invoice), had three versions in December 2026 alone. **A news story** tells you it is time to open the source. It does not go into the table.
+
+Living with two systems is not a two-month affair either. Under the [Constitution](https://www2.camara.leg.br/legin/fed/conadc/1988/constituicao.adct-1988-5-outubro-1988-322234-normaatualizada-pl.html), ICMS and ISS shrink from 2029 to 2032 and end in 2033.
+"""
+
+[[linhas]]
+n = 1
+faz = "Starts the table of rules."
+porque = "The rule is data. Changing a date does not call for a new version of the program."
+[[linhas]]
+n = 2
+faz = "Says that PIS and Cofins are due until 28 February 2027."
+porque = "The start date belongs to our table, not to the law, which is much older. The rate is left out because it depends on the company's tax regime."
+[[linhas]]
+n = 3
+faz = "Keeps the 2026 CBS, at 0.9%."
+porque = "The rate is in article 346 of Complementary Law 214. The row stays in the table even after it expires: a 2026 invoice may be looked up years later."
+[[linhas]]
+n = 4
+faz = "Keeps the CBS for January and February 2027, only to be shown on the invoice."
+porque = "The 10.4% comes from two sources: the Senate set 10.5% as the reference rate for 2027, and the law cuts it by 0.1 percentage points in 2027 and 2028."
+[[linhas]]
+n = 5
+faz = "Keeps the CBS charged from 1 March 2027."
+porque = "The rate equals the one in the row above, and the effect is different. That is why the mode is a column. It ends in December because the Senate's resolution speaks only of 2027."
+[[linhas]]
+n = 7
+faz = "Goes through three sale dates."
+porque = "The date that picks the rule is that of the **taxable event**, the moment the tax comes into being. As a rule it is the supply, and the law has exceptions."
+[[linhas]]
+n = 8
+faz = "Shows the date."
+porque = "A result without the date it used cannot be checked."
+[[linhas]]
+n = 9
+faz = "Goes through every rule."
+porque = "The loop does not stop at the first match, because more than one tax applies on the same day."
+[[linhas]]
+n = 10
+faz = "Asks whether the date falls within the validity period, both ends included."
+porque = "Texts in year, month, day format compare in the right order. With `10/02/2027`, this comparison would go wrong."
+[[linhas]]
+n = 11
+faz = "Shows what to do and with which tax."
+porque = "Whoever adds up the total to pay uses only what is marked `charge`. Mixing the two modes would charge the customer for a test."
+
+[arquitetura]
+decisao = """
+Casa do Prumo has 14 shops and freezes program changes from 20 December to 5 January. In 2026 the rule changed inside that window: the settlement that moved the start of charging from 1 January to 1 March was approved by the reporting judge on 21 December, and the tax bodies published their guidance on the 24th.
+
+The decision: the rules leave the code and go into a table with validity period, date recorded, source and owner. Nair, in tax, proposes a row; another person approves it; the sample calculations run before it takes effect. Each sale keeps the version of the rule it used. The old system and the new one read the same sale and write separate results.
+
+The price, in invented numbers: 140,000 reais to build and 3,000 a month, or 176,000 in the first year. Six emergency releases a year, at 22,000 each, cost 132,000. The table costs more in the first year. Over two years, it is 212,000 against 264,000.
+"""
+validade = """
+Review the decision if one of these conditions appears:
+
+**The STF has ruled.** On 27 December 2026, the reporting judge's decision is in force. The case was sent to an in-person sitting of the full court, with no date set, according to [Agência Brasil](https://agenciabrasil.ebc.com.br/justica/noticia/2026-12/dino-pede-destaque-e-stf-levara-reforma-tributaria-ao-plenario-fisico), the public news agency. The system has to accept any outcome with one new row.
+
+**The rule no longer fits in a row.** Reductions by product, the company's tax regime and the place of delivery call for more columns or a rules engine. Dates change in the table; a new way of calculating changes the program.
+
+**The ERP supplier delivers this.** If the package already keeps validity periods and history, compare the price before you build.
+"""
+[[arquitetura.opcoes]]
+nome = "A table with validity, history and approval"
+ganha = "The date changes without releasing a program, and any old calculation can be explained."
+custa = "176,000 reais in the first year in this case, and the discipline to approve and test each row."
+motivo = "Chosen: the rule changes in the period when the program cannot."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Rate and date inside the code"
+ganha = "It starts cheaper, and the history lives in version control."
+custa = "Every change is a release. In December, it would have been a release during the freeze."
+motivo = "Turned down: the tax team decides, and the software team becomes the queue."
+[[arquitetura.opcoes]]
+nome = "Wait for the STF and only then act"
+ganha = "No work wasted if the date moves again."
+custa = "Showing the tax on the invoice already has a schedule, and charging in March may be upheld."
+motivo = "Turned down: it swaps doubt about a date for a certain delay."
+
+[quebre]
+intro = """
+**The quote nobody can explain.** On 15 December, the shop made a quote for a delivery on 20 January. By the rule known on that day, the CBS would already be charged. On the 21st the date changed, and someone updated the rule in place.
+"""
+codigo = '''
+rule = {"charge_from": "2027-01-01", "rate": 10.4}
+
+def cbs(amount, delivery):
+    if delivery < rule["charge_from"]:
+        return 0
+    return round(amount * rule["rate"] / 100, 2)
+
+print("quote of 15 December:", cbs(1000, "2027-01-20"))
+rule["charge_from"] = "2027-03-01"
+print("the same, redone on 27 December:", cbs(1000, "2027-01-20"))
+print("what the system knows:", rule)
+'''
+ler = """
+The same quote gave 104 reais and then 0. Neither is an arithmetic mistake: the rule changed in between.
+
+The defect is in the last line. The system knows only today's rule. When the customer asks where the 104 came from, there is no way to show it, and the old calculation looks like a blunder.
+"""
+conserto = '''
+versions = [
+    {"known_on": "2026-12-10", "charge_from": "2027-01-01", "rate": 10.4, "source": "LC 214 and Resolution 61"},
+    {"known_on": "2026-12-21", "charge_from": "2027-03-01", "rate": 10.4, "source": "settlement approved at the STF"},
+]
+
+def cbs(amount, delivery, knowing_up_to):
+    rule = [v for v in versions if v["known_on"] <= knowing_up_to][-1]
+    due = round(amount * rule["rate"] / 100, 2) if delivery >= rule["charge_from"] else 0
+    return due, rule["source"]
+
+print("quote of 15 December:", cbs(1000, "2027-01-20", "2026-12-15"))
+print("the same, redone on 27 December:", cbs(1000, "2027-01-20", "2026-12-27"))
+'''
+porque = "Now there are two questions with two dates: when the delivery is, and what was known at the time of calculating. The new rule comes in as a row, and the old one stays. Both answers remain available, each with its source. In production, keep money in cents or `Decimal`."
+
+[agora]
+pedido = """
+People who change one date often forget the other end. Write `check(periods)`, which receives pairs of start and end for **one** tax and returns the list of problems: a period with no rule or a period with two rules.
+
+Test it with three CBS tables: the right one; one where the test ends on 31 January and charging starts on 1 March; and one where the test was stretched to 28 February and charging still starts on 1 January.
+"""
+dica = "Sort the pairs. Each start should be the day after the previous end: `date.fromisoformat(end) + timedelta(days=1)`."
+solucao = '''
+from datetime import date, timedelta
+
+def check(periods):
+    problems = []
+    pairs = sorted(periods)
+    for (_, end), (start, _) in zip(pairs, pairs[1:]):
+        expected = date.fromisoformat(end) + timedelta(days=1)
+        begins = date.fromisoformat(start)
+        if begins > expected:
+            problems.append(f"no rule from {expected} to {begins - timedelta(days=1)}")
+        elif begins < expected:
+            problems.append(f"two rules from {begins}")
+    return problems
+
+tables = {
+    "right": [("2027-01-01", "2027-02-28"), ("2027-03-01", "2027-12-31")],
+    "gap": [("2027-01-01", "2027-01-31"), ("2027-03-01", "2027-12-31")],
+    "overlap": [("2027-01-01", "2027-02-28"), ("2027-01-01", "2027-12-31")],
+}
+for name, periods in tables.items():
+    print(name, check(periods))
+'''
+explica = """
+The right table returns an empty list. In the gap, the whole of February was left without a rule, and the ERP would issue invoices without CBS and without complaint. In the overlap, a January sale would have the CBS shown and charged at the same time.
+
+Run this check before approving any new row. The function looks only at neighbouring pairs: a long period that covers several others calls for a comparison with the latest end seen so far.
+"""
+
+[lembrar]
+resumo = "Keep the date the rule applies from, the date you learned of it and the source; never write over it."
+[[lembrar.perguntas]]
+p = "Why are the rate and the mode separate columns?"
+r = "Because the same 10.4% first appears on the invoice as a test and is later charged. If the mode were hidden in the rate, the system would charge for the test or stop showing the tax."
+[[lembrar.perguntas]]
+p = "You read on a news site that the date has changed. What changes in the system now?"
+r = "Nothing, until you open the source: the law, the decision or the official act. The person responsible for tax confirms it, and then a row goes in with the date it became known and the source."
+[[lembrar.perguntas]]
+p = "In an interview: how do you prepare an ERP for a start date that may still change?"
+r = "With the rule in a table that has validity and history, both tax systems reading the same sale, a test for each possible outcome and a cutover plan that does not depend on releasing a program. I would not promise the date; I would show how long it takes to change it."
+[[lembrar.perguntas]]
+p = "The STF changes the decision. What happens to the calculations already stored?"
+r = "They stay as they were, with the version of the rule they used. A new version goes into the table, and whatever needs to be redone creates another result, next to the previous one. What is due in each case is a question for the person responsible for tax."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei Complementar nº 214 (Brazil's complementary law on IBS and CBS), 16 January 2025, text updated by the Chamber of Deputies"
+url = "https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.html"
+apoia = "Law, in Portuguese. Moment of the taxable event (art. 10), CBS of 0.9% in 2026 (art. 346) and the 0.1 point cut in 2027 and 2028 (art. 347). The postponement is not in this text: it came from a court decision. Read on 27 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Resolução do Senado Federal nº 61 (Senate resolution), 10 December 2026"
+url = "https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html"
+apoia = "Regulation, in Portuguese. Sets the CBS reference rate for 2027 at 10.5%. With the cut in the law, it gives the 10.4% used in the lesson. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Receita Federal (federal tax authority) and Comitê Gestor do IBS (the body that runs the IBS), joint statement of 24 December 2026"
+url = "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs"
+apoia = "Official guidance, in Portuguese. Charging from 1 March 2027, PIS and Cofins until 28 February 2027, 10.4% and 0.1% shown as a test, and the notice that the decision still goes to the full STF. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Merigoux, Chataing and Protzenko (2021), Catala: a programming language for the law"
+url = "https://doi.org/10.1145/3473582"
+apoia = "We read the abstract. Some laws describe a calculation, and prose leaves doubts in the corner cases; the authors propose a language for lawyers and programmers to read together. It is not about Brazil. DOI 10.1145/3473582."
+
+[[visuais]]
+id = "parada"
+secao = "imagine"
+titulo = "The new notice does not tear down the old poster"
+como = "Illustration. The two posters say when each timetable applies. The white paper says when the notice was posted. Those are two different dates."
+alt = "A bus stop with two posters, timetable A, until the end of the month, and timetable B, from the 1st, and a white notice posted on the 21st. A person asks which one applies today"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M14 40h372l-16-22H30z" fill="#1d4468" stroke="#6aaeff" stroke-width="2"/><path d="M26 40v214M374 40v214" stroke="#a9b7c6" stroke-width="6"/><path d="M0 256h400" stroke="#475569" stroke-width="4"/><rect x="44" y="58" width="112" height="112" rx="4" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="100" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">Timetable A</text><text x="100" y="104" text-anchor="middle" font-size="15" fill="#e6edf3">valid until</text><text x="100" y="123" text-anchor="middle" font-size="15" fill="#e6edf3">month end</text><path d="M62 140h76M62 154h76" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="14 7"/><rect x="166" y="58" width="112" height="112" rx="4" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="222" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">Timetable B</text><text x="222" y="104" text-anchor="middle" font-size="15" fill="#e6edf3">valid from</text><text x="222" y="123" text-anchor="middle" font-size="15" fill="#e6edf3">the 1st</text><path d="M184 140h76M184 154h76" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="14 7"/><rect x="288" y="66" width="76" height="92" rx="3" fill="#e6edf3" transform="rotate(3 326 112)"/><g font-size="15" fill="#0f1419" text-anchor="middle"><text x="326" y="92" font-weight="700">NOTICE</text><text x="326" y="116">posted on</text><text x="326" y="136">the 21st</text></g><g transform="translate(96 206)"><path d="M-22 50C-22 22 22 22 22 50Z" fill="#c084fc"/><rect x="-6" y="10" width="12" height="22" fill="#8d5524"/><circle r="15" fill="#8d5524"/><path d="M-15-2C-15-21 15-21 15-2C7-9-7-9-15-2Z" fill="#1f1511"/><circle cx="-5" cy="1" r="1.7" fill="#0f1419"/><circle cx="5" cy="1" r="1.7" fill="#0f1419"/></g><rect x="136" y="190" width="224" height="44" rx="10" fill="#2a3139" stroke="#c084fc" stroke-width="2"/><path d="M137 206l-14 6 14 6z" fill="#c084fc"/><text x="248" y="218" text-anchor="middle" font-size="16" fill="#e6edf3">Which applies today?</text><text x="200" y="279" text-anchor="middle" font-size="15" fill="#a9b7c6">two dates: when it applies, when they said so</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M100 182V176H222V172"/></circle></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "In February, both systems apply on the same day"
+como = "Go from each yellow arrow up to the bands and see what it meets. A solid border is a tax that is charged. A dashed border on the CBS is an amount shown as a test. The width of the bands does not follow the scale of time."
+alt = "Two bands over time. PIS and Cofins are charged in 2026 and until February 2027. The CBS is shown at 0.9% in 2026 and at 10.4% in January and February, and charged at 10.4% from March. Arrows mark 30 December, 10 February and 5 March"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="62" y="24">2026</text><text x="190" y="24">Jan and Feb 2027</text><text x="328" y="24">March onwards</text></g><path d="M112 32v164M268 32v164" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/><text x="14" y="52" font-size="16" font-weight="700" fill="#6aaeff">PIS/Cofins</text><rect x="14" y="60" width="252" height="40" rx="6" fill="#1d4468" stroke="#6aaeff" stroke-width="2.5"/><text x="140" y="86" text-anchor="middle" font-size="16" fill="#e6edf3">charge</text><rect x="270" y="60" width="116" height="40" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/><text x="328" y="86" text-anchor="middle" font-size="15" fill="#a9b7c6">ended</text><text x="14" y="126" font-size="16" font-weight="700" fill="#34d399">CBS</text><rect x="14" y="134" width="96" height="54" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 4"/><text x="62" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">show</text><text x="62" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">0.9%</text><rect x="114" y="134" width="152" height="54" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 4"/><text x="190" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">show</text><text x="190" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">10.4%</text><rect x="270" y="134" width="116" height="54" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="328" y="157" text-anchor="middle" font-size="15" fill="#e6edf3">charge</text><text x="328" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">10.4%</text><path d="M96 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M90 204l6-12 6 12z" fill="#facc15"/><text x="96" y="244" text-anchor="middle" font-size="15" fill="#facc15">30 Dec</text><path d="M196 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M190 204l6-12 6 12z" fill="#facc15"/><text x="196" y="244" text-anchor="middle" font-size="15" fill="#facc15">10 Feb</text><path d="M292 226V196" stroke="#facc15" stroke-width="2.5"/><path d="M286 204l6-12 6 12z" fill="#facc15"/><text x="292" y="244" text-anchor="middle" font-size="15" fill="#facc15">5 Mar</text><text x="200" y="272" text-anchor="middle" font-size="15" fill="#e6edf3">situation read on 27 December 2026,</text><text x="200" y="291" text-anchor="middle" font-size="15" fill="#a9b7c6">still subject to the full STF</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M20 192H380"/></circle></svg>
+'''
+[[visuais]]
+id = "papeis"
+secao = "rodar"
+titulo = "Each paper changes a different part of the system"
+como = "Read from left to right. The news story has a dashed border on its target because it does not alter the system: it sends you to open the source."
+alt = "Four papers and the effect of each. Law: changes what is due. Court decision: in this case, changes the start date. Technical note: changes the format of the file. News: changes nothing, starts the search for the source"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><rect x="12" y="10" width="132" height="60" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="78" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#6aaeff">Law</text><text x="78" y="57" text-anchor="middle" font-size="15" fill="#a9b7c6">passed</text><path d="M148 40h36" stroke="#6aaeff" stroke-width="3"/><path d="M182 34l12 6-12 6z" fill="#6aaeff"/><rect x="198" y="10" width="190" height="60" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><text x="293" y="36" text-anchor="middle" font-size="15" fill="#e6edf3">changes what</text><text x="293" y="57" text-anchor="middle" font-size="15" fill="#e6edf3">is due</text><rect x="12" y="81" width="132" height="60" rx="6" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="78" y="107" text-anchor="middle" font-size="16" font-weight="700" fill="#c084fc">Decision</text><text x="78" y="128" text-anchor="middle" font-size="15" fill="#a9b7c6">by a court</text><path d="M148 111h36" stroke="#c084fc" stroke-width="3"/><path d="M182 105l12 6-12 6z" fill="#c084fc"/><rect x="198" y="81" width="190" height="60" rx="6" fill="#0f1419" stroke="#c084fc" stroke-width="2"/><text x="293" y="107" text-anchor="middle" font-size="15" fill="#e6edf3">changes, in this case,</text><text x="293" y="128" text-anchor="middle" font-size="15" fill="#e6edf3">the start date</text><rect x="12" y="152" width="132" height="60" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="78" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">Technical note</text><text x="78" y="199" text-anchor="middle" font-size="15" fill="#a9b7c6">versioned</text><path d="M148 182h36" stroke="#34d399" stroke-width="3"/><path d="M182 176l12 6-12 6z" fill="#34d399"/><rect x="198" y="152" width="190" height="60" rx="6" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="293" y="178" text-anchor="middle" font-size="15" fill="#e6edf3">changes the format</text><text x="293" y="199" text-anchor="middle" font-size="15" fill="#e6edf3">of the file</text><rect x="12" y="223" width="132" height="60" rx="6" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="78" y="249" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">News</text><text x="78" y="270" text-anchor="middle" font-size="15" fill="#a9b7c6">in the press</text><path d="M148 253h36" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><path d="M182 247l12 6-12 6z" fill="#facc15"/><rect x="198" y="223" width="190" height="60" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="2" stroke-dasharray="6 4"/><text x="293" y="249" text-anchor="middle" font-size="15" fill="#e6edf3">changes nothing:</text><text x="293" y="270" text-anchor="middle" font-size="15" fill="#e6edf3">open the source</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M146 40H190"/></circle></svg>
+'''
+[[visuais]]
+id = "transicao"
+secao = "linhas"
+titulo = "ICMS and ISS leave gradually, and the ERP carries both systems"
+como = "Bars. Each one shows how many tenths of the ICMS and ISS rates still apply in the year. In 2028 the reduction has not started yet. Text of the Constitution read on 27 December 2026."
+alt = "Bars with the tenths left of the ICMS and ISS rates: 10 in 2028, 9 in 2029, 8 in 2030, 7 in 2031, 6 in 2032 and zero in 2033"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"tenths left of ICMS and ISS","x":["2028","2029","2030","2031","2032","2033"],"series":[{"name":"Tenths","values":[10,9,8,7,6,0]}]}'''
+[[visuais]]
+id = "fotos"
+secao = "quebre"
+titulo = "Two photos of the same rule, and both were right on the day"
+como = "Compare the columns. The delivery is the same. What changed is what was known on the day of the calculation."
+alt = "Two columns. Seen on 15 December 2026: charges from 1 January, delivery on 20 January, CBS of 104. Seen on 27 December: charges from 1 March, the same delivery, CBS of zero"
+spec = '''{"type":"compare","title":"","represents":"the quote for a thousand reais, seen on two days","columns":[{"title":"Seen on 15 Dec 2026","items":["Charges from 1 Jan","Delivery on 20 Jan","CBS: 104 reais","Source: law, Senate"],"kind":"app"},{"title":"Seen on 27 Dec 2026","items":["Charges from 1 Mar","Delivery on 20 Jan","CBS: 0","Source: STF deal"],"kind":"gold"}]}'''

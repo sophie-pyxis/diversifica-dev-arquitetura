@@ -1,0 +1,232 @@
+minutos = 19
+conferido = "2026-12-27"
+ideia = "No Protheus, apagar um registro costuma ser marcar uma coluna, e filiais diferentes dividem a mesma tabela. Toda consulta feita por fora precisa dizer duas coisas, para **cada** tabela: só o que está ativo, e de qual filial."
+imagine = """
+Um prédio tem um livro de recados na portaria. Todos os blocos escrevem no mesmo livro. Recado cancelado não é arrancado: alguém põe um asterisco na margem.
+
+Quem lê o livro em voz alta sem olhar a margem anuncia festa cancelada. Quem não olha o bloco entrega o recado do bloco 2 na porta do bloco 1. E existe a página dos telefones úteis, que não tem bloco: vale para todo mundo.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_LOJA VARCHAR,
+                     A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SA1990 VALUES
+  ('  ', '000001', '01', 'Padaria Aurora', ' ', 1),
+  ('  ', '000001', '01', 'Padaria Aurora (antiga)', '*', 2),
+  ('  ', '000001', '02', 'Padaria Aurora, loja 2', ' ', 3);
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR,
+                     F2_LOJA VARCHAR, F2_VALBRUT INTEGER,
+                     D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES
+  ('01', '000010', '000001', '01', 100, ' ', 1),
+  ('01', '000011', '000001', '02',  50, ' ', 2),
+  ('02', '000010', '000001', '01',  70, ' ', 3),
+  ('01', '000012', '000001', '01', 999, '*', 4);
+'''
+
+[preveja]
+intro = """
+`SF2990` guarda as notas de venda e `SA1990`, os clientes. São tabelas inventadas no formato do Protheus, com poucas colunas. **Filial** é cada unidade da empresa: a loja do centro, o depósito.
+
+`D_E_L_E_T_` é a marca de exclusão: um espaço quer dizer ativo, `*` quer dizer apagado. Isso se chama **exclusão lógica**: a linha continua lá. As notas são separadas por filial. Os clientes são **compartilhados**: a filial deles fica em branco, porque o cadastro vale para todas.
+"""
+codigo = '''
+SELECT n.F2_FILIAL AS filial,
+       count(*) AS notas,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_FILIAL = '  '
+ AND c.A1_COD = n.F2_CLIENTE
+ AND c.A1_LOJA = n.F2_LOJA
+ AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+GROUP BY n.F2_FILIAL
+ORDER BY n.F2_FILIAL;
+'''
+pergunta = "A filial 01 tem três notas gravadas: 100, 50 e uma de 999 que foi apagada. O total dela aparece como 150, 1149 ou 300?"
+resposta = "Aparece 150, com 2 notas. O filtro de `SF2990` tira a nota apagada. O filtro de `SA1990` tira o cadastro antigo da padaria; sem ele, as notas da loja 01 apareceriam duas vezes."
+
+[rodar]
+intro = "Confira as duas filiais. A nota `000010` existe nas duas, com valores diferentes: o número da nota sozinho não identifica a linha."
+
+[[linhas]]
+n = 1
+faz = "Mostra a filial da nota."
+porque = "O total de vendas só tem dono quando a filial aparece. É a pergunta que a gerente de cada loja faz."
+[[linhas]]
+n = 2
+faz = "Conta as notas que sobraram."
+porque = "É a conferência barata: a pessoa da loja sabe quantas notas emitiu."
+[[linhas]]
+n = 3
+faz = "Soma o valor bruto."
+porque = "Só é seguro porque a junção devolve uma linha por nota."
+[[linhas]]
+n = 4
+faz = "Começa pelas notas."
+porque = "Cada linha é uma nota de uma filial, inclusive as apagadas."
+[[linhas]]
+n = 5
+faz = "Junta o cadastro de clientes."
+porque = "Entra uma segunda tabela, e com ela a obrigação de filtrar tudo de novo."
+[[linhas]]
+n = 6
+faz = "Pega os clientes de filial em branco."
+porque = "Nesta cópia, o cadastro é compartilhado e fica com a filial em branco. Comparar com a filial da nota não acharia ninguém."
+[[linhas]]
+n = 7
+faz = "Liga pelo código do cliente."
+porque = "É metade da chave. Duas lojas da padaria têm o mesmo código."
+[[linhas]]
+n = 8
+faz = "Liga também pela loja do cliente."
+porque = "Completa a chave. Aqui, loja é um endereço do cliente, e não a filial de quem vende."
+[[linhas]]
+n = 9
+faz = "Aceita só cadastro ativo."
+porque = "O cadastro apagado tem o mesmo código e a mesma loja. Ele duplicaria a nota."
+[[linhas]]
+n = 10
+faz = "Aceita só nota ativa."
+porque = "A nota de 999 foi apagada na tela, e o faturamento já esqueceu dela. No banco, continua."
+[[linhas]]
+n = 11
+faz = "Junta as linhas por filial."
+porque = "Sem isto, as vendas das duas unidades viram um número só."
+[[linhas]]
+n = 12
+faz = "Ordena por filial."
+porque = "O relatório sai igual todos os dias, e fica possível comparar."
+
+[quebre]
+intro = "Quem chega de outro sistema escreve a junção que sempre escreveu: código com código. Nenhum filtro, nenhum erro na tela."
+codigo = '''
+SELECT count(*) AS notas,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c ON c.A1_COD = n.F2_CLIENTE;
+'''
+ler = """
+Saíram 12 notas e um total de 3657. A empresa tem 3 notas ativas, que somam 220.
+
+A conta mostra os dois erros. As 4 linhas de notas incluem a apagada e somam 1219. Cada uma achou os 3 cadastros com o código `000001`, e 1219 × 3 = 3657. O número é tão alto que alguém nota. Em uma base com poucas exclusões, o erro seria de 2% e passaria meses no relatório.
+"""
+conserto = '''
+SELECT count(*) AS notas,
+       sum(n.F2_VALBRUT) AS total
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_FILIAL = '  ' AND c.A1_COD = n.F2_CLIENTE
+ AND c.A1_LOJA = n.F2_LOJA AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' ' AND n.F2_FILIAL IN ('01', '02');
+'''
+porque = "Cada tabela ganhou o seu par de filtros, e a junção usa a chave inteira. A lista de filiais está escrita, mesmo quando são todas: quem lê sabe que foi uma escolha, e uma filial nova não entra no relatório sem alguém decidir."
+
+[agora]
+pedido = """
+Uma colega comparou `A1_FILIAL` com `F2_FILIAL`, e o relatório ficou **vazio**. Mostre a ela a diferença em uma linha só.
+
+Conte, com notas e clientes ativos e a chave completa: quantos pares aparecem comparando filial com filial (`errado`) e quantos aparecem com a filial em branco (`certo`).
+"""
+dica = "`count(*) FILTER (WHERE ...)` conta só as linhas de uma condição. Junte por código e loja, e deixe a filial para os dois filtros."
+solucao = '''
+SELECT count(*) FILTER (WHERE c.A1_FILIAL = n.F2_FILIAL) AS errado,
+       count(*) FILTER (WHERE c.A1_FILIAL = '  ') AS certo
+FROM SF2990 AS n
+JOIN SA1990 AS c
+  ON c.A1_COD = n.F2_CLIENTE AND c.A1_LOJA = n.F2_LOJA
+WHERE n.D_E_L_E_T_ = ' ' AND c.D_E_L_E_T_ = ' ';
+'''
+explica = "Zero contra três. A regra não é \"filial em branco\", e sim \"pergunte ao dicionário\": em `SX2`, `X2_MODO` igual a `C` quer dizer compartilhada, e `E`, exclusiva por filial. Outra empresa pode ter clientes exclusivos, e ali a comparação da colega estaria certa. Existem ainda modos para empresa e unidade de negócio: confirme-os com quem administra o ambiente. Dentro do ERP, a função `FWxFilial` devolve a filial certa para cada tabela."
+
+[arquitetura]
+decisao = "A Rede Aurora, fictícia, publica uma visão por tabela, já com registro ativo e chave de cliente resolvida, e tira das pessoas de análise o acesso às tabelas cruas. A restrição: 12 analistas escrevem consultas, e só 2 conhecem as regras do Protheus. O preço é manter 30 visões, cerca de 3 dias de trabalho por mês. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**O modo de uma tabela mudar no dicionário.** Uma tabela compartilhada que vira exclusiva quebra a visão sem aviso.
+
+**Alguém precisar estudar exclusões.** Auditoria quer ver justamente o que a visão esconde. Crie outra, com acesso restrito.
+
+**As visões passarem de 60.** Considere levar os dados para um ambiente de análise.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma visão por tabela, com as regras dentro"
+ganha = "A regra fica escrita uma vez."
+custa = "30 visões para manter."
+motivo = "Escolhida: 10 das 12 pessoas não precisam aprender a marca para não errar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada pessoa escreve os filtros"
+ganha = "Nada para construir."
+custa = "Um esquecimento por relatório, sem mensagem de erro."
+motivo = "Recusada: depende de memória, e a falha não aparece na tela."
+[[arquitetura.opcoes]]
+nome = "Apagar de verdade as linhas marcadas"
+ganha = "A consulta ingênua erra menos."
+custa = "Perde o rastro e mexe no banco por fora do ERP."
+motivo = "Recusada: a limpeza do banco é rotina do fornecedor e do administrador, e não de quem faz relatório."
+
+[lembrar]
+resumo = "Para cada tabela da consulta: ativo, filial certa e chave completa."
+[[lembrar.perguntas]]
+p = "Por que o filtro de exclusão precisa estar em toda tabela da junção?"
+r = "Porque cada tabela tem as suas linhas apagadas. Um cadastro apagado e outro ativo com a mesma chave duplicam a nota, mesmo que a nota esteja ativa."
+[[lembrar.perguntas]]
+p = "A consulta voltou vazia depois do filtro de filial. O que você olha primeiro?"
+r = "O modo de compartilhamento da tabela, em `X2_MODO`. Na compartilhada, a filial fica em branco e não casa com a filial da nota. Depois confiro quantos espaços o campo tem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: exclusão lógica atende a um pedido de apagar dados pessoais?"
+r = "Não por si só. A marca esconde a linha da tela, e o dado continua no banco e nas cópias. Eu levaria o caso a quem responde por privacidade e pelo prazo de guarda fiscal, que podem exigir coisas diferentes para cada campo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: construção de consultas para o Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "A marca de exclusão, o filtro em todas as tabelas da junção, o filtro de filial e as tabelas SA1 e SF2. Repositório público da TOTVS, lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: referência das colunas do dicionário de dados do Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "Os modos C, compartilhado, e E, exclusivo, na coluna X2_MODO, e a existência de modos para empresa e unidade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sarkar e outros (2020), Lethe: A Tunable Delete-Aware LSM Engine"
+url = "https://doi.org/10.1145/3318464.3389757"
+apoia = "Mostra que marcar como apagado e apagar de fato são momentos diferentes, e o que isso custa em espaço e privacidade. Trata de outro tipo de banco, e não do Protheus. DOI 10.1145/3318464.3389757."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "O asterisco cancela, e a linha continua no livro"
+como = "Ilustração. Leia a margem antes do recado. A última linha não tem bloco: serve para todos."
+alt = "Livro aberto com quatro linhas: bloco 1 mudança, asterisco bloco 1 festa, bloco 2 vazamento e telefones úteis sem bloco"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="232" width="400" height="28" fill="#5a3b1e"/><rect x="24" y="18" width="352" height="220" rx="8" fill="#7a4a2a"/><rect x="34" y="26" width="332" height="204" fill="#f3ead2"/><path d="M78 26V230" stroke="#fb8b8b" stroke-width="2"/><path d="M34 76H366M34 126H366M34 176H366" stroke="#b9a77c" stroke-width="1.5"/><g fill="#1d2630" font-size="17"><text x="92" y="58" font-weight="700">bloco 1</text><text x="176" y="58">mudança às 9h</text><text x="56" y="116" font-size="32" font-weight="700" text-anchor="middle" fill="#a3262c">*</text><text x="92" y="108" font-weight="700">bloco 1</text><text x="176" y="108">festa no sábado</text><text x="92" y="158" font-weight="700">bloco 2</text><text x="176" y="158">vazamento</text><text x="92" y="208" font-weight="700">todos</text><text x="176" y="208">telefones úteis</text></g><rect x="334" y="196" width="60" height="12" rx="3" fill="#facc15" transform="rotate(-38 364 202)"/></svg>
+'''
+[[visuais]]
+id = "modos"
+secao = "preveja"
+titulo = "Notas têm filial; o cadastro de clientes vale para todas"
+como = "Em cima, a tabela compartilhada, com filial em branco. Embaixo, a exclusiva, repartida. As setas mostram quem lê o cadastro."
+alt = "SA1990 compartilhada, com filial em branco, é lida pelas notas da filial 01 e da filial 02 de SF2990"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="90" y="14" width="220" height="70" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="42" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">clientes, SA1990</text><text x="200" y="68" font-size="16" fill="#34d399" text-anchor="middle">C: filial em branco</text><path d="M150 84V130H105V150M250 84V130H295V150" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M105 158l-6-10h12zM295 158l-6-10h12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 84V130H105V150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 84V130H295V150"/></circle><rect x="14" y="160" width="372" height="68" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M200 160V228" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 4"/><text x="105" y="188" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">filial 01</text><text x="295" y="188" font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle">filial 02</text><text x="105" y="214" font-size="16" fill="#6aaeff" text-anchor="middle">E: notas, SF2990</text><text x="295" y="214" font-size="16" fill="#6aaeff" text-anchor="middle">E: notas, SF2990</text></svg>
+'''
+[[visuais]]
+id = "cascata"
+secao = "quebre"
+titulo = "Dois esquecimentos levam 220 a 3657"
+como = "Cascata. Comece no total certo, some a nota apagada e depois as cópias criadas pelos três cadastros."
+alt = "Certo 220, mais 999 da nota apagada, mais 2438 das cópias, total errado 3657"
+spec = '''{"type": "waterfall", "title": "", "represents": "de onde vem o total errado", "steps": [{"label": "Certo", "value": 220, "total": true}, {"label": "Apagada", "value": 999}, {"label": "Cópias", "value": 2438}, {"label": "Errado", "value": 3657, "total": true}]}'''
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "O modo da tabela diz com o que comparar a filial"
+como = "Leia uma linha por vez, da tabela para o filtro. O primeiro filtro vale sempre; o segundo depende do modo."
+alt = "Toda tabela pede D_E_L_E_T_ igual a espaço; modo C pede filial em branco; modo E pede a filial escolhida"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g font-size="16" fill="#e6edf3"><rect x="12" y="14" width="126" height="56" rx="10" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="75" y="48" text-anchor="middle" font-weight="700">toda tabela</text><rect x="12" y="86" width="126" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="75" y="120" text-anchor="middle" font-weight="700">modo C</text><rect x="12" y="158" width="126" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75" y="192" text-anchor="middle" font-weight="700">modo E</text></g><path d="M140 42H172M140 114H172M140 186H172" stroke="#94a3b8" stroke-width="2.5"/><path d="M182 42l-11-6v12zM182 114l-11-6v12zM182 186l-11-6v12z" fill="#94a3b8"/><g font-size="16" fill="#e6edf3"><text x="192" y="38" font-weight="700">D_E_L_E_T_ = ' '</text><text x="192" y="60" fill="#a9b7c6">só registro ativo</text><text x="192" y="110" font-weight="700">filial = '  '</text><text x="192" y="132" fill="#a9b7c6">vale para todas</text><text x="192" y="182" font-weight="700">filial = '01'</text><text x="192" y="204" fill="#a9b7c6">a que você escolheu</text></g></svg>
+'''

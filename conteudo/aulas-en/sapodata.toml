@@ -1,0 +1,264 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A list over **OData** comes in pages, and each page carries the address of the next one. An **event** tells you that something changed, often with nothing more than its number. Put the two together: load by following the pages and, at each notice, fetch how that item stands now."
+imagine = """
+The choir's music is kept in three envelopes. At the end of each one, a line says which envelope the collection continues in. The last one names none, and that is how you know it is over.
+
+In the middle of rehearsal a note arrives: "no. 8 changed". It does not carry the music. You go back to the folder and take the version that is there.
+"""
+
+[preveja]
+intro = """
+**The case.** At the Aroeira Co-operative, which is fictional, Cássia runs the picking of honey jars. A screen shows the deliveries held in SAP. It copies the list over **OData**, the standard for reading and writing data over HTTP, and then receives an **event** for each delivery that changes.
+
+**It is an imitation.** `server` is a dictionary of invented answers: there is no network, password, permission, delay or call limit. The addresses, the fields and the event type are ours too. The real names for each API and each event are in SAP's catalogue, the Business Accelerator Hub. What follows the standard is the shape: `value` with the items and `@odata.nextLink` with the next page.
+
+Delivery 88 changed after the list was read, and notice `a1` arrived.
+"""
+codigo = '''
+server = {
+    "/Deliveries": {"value": [{"id": "88", "jars": 5}, {"id": "89", "jars": 2}], "@odata.nextLink": "/Deliveries?$skiptoken=89"},
+    "/Deliveries?$skiptoken=89": {"value": [{"id": "90", "jars": 4}]},
+    "/Deliveries('88')": {"id": "88", "jars": 6},
+}
+notice = {"type": "delivery.changed", "source": "invented-sap", "id": "a1", "data": {"id": "88"}}
+copied, address = {}, "/Deliveries"
+while address:
+    page = server[address]
+    for delivery in page["value"]:
+        copied[delivery["id"]] = delivery["jars"]
+    address = page.get("@odata.nextLink")
+number = notice["data"]["id"]
+copied[number] = server[f"/Deliveries('{number}')"]["jars"]
+print(sum(copied.values()), copied)
+'''
+pergunta = "How many jars does the screen add up to at the end: 7, 11 or 12?"
+resposta = "Twelve. The first page adds up to 7, and the second takes it to 11. The notice does not say how many jars there are: it only points at delivery 88. Fetching the detail returns 6 in place of 5, and the total goes to 12."
+
+[rodar]
+intro = "Move forward step by step and watch the copy at the bottom of the drawing. Notice that delivery 88 is written twice: once by the list and once after the notice."
+
+[[linhas]]
+n = 1
+faz = "Opens the dictionary that plays the part of SAP."
+porque = "The key is the address requested, and the value is the answer. That way the lesson runs with no account and no network."
+[[linhas]]
+n = 2
+faz = "The first page brings two deliveries and the address of the next page."
+porque = "The server decides the page size. Some SAP APIs use version 2 of OData, where the list sits in `d` and `results` and the next page in `__next`. Check the version before you write the reader."
+[[linhas]]
+n = 3
+faz = "The second page brings one delivery and no address."
+porque = "Under the standard, the last page must not carry a next one. The missing field is the signal that you have finished."
+[[linhas]]
+n = 4
+faz = "Requested on its own, delivery 88 has 6 jars."
+porque = "The list was read before the change, and the detail after it. Both were right at the moment they left."
+[[linhas]]
+n = 6
+faz = "The notice arrives: type, source, notice number and delivery number."
+porque = "`type`, `source` and `id` follow CloudEvents, an open standard for describing events. In the example SAP publishes, the data also carries only the code of what changed."
+[[linhas]]
+n = 7
+faz = "Starts with an empty copy and the first address."
+porque = "The key of the copy is the delivery number. That is why reading twice does not duplicate."
+[[linhas]]
+n = 8
+faz = "Repeats while there is an address."
+porque = "The program does not know how many pages exist, and does not need to."
+[[linhas]]
+n = 9
+faz = "Requests the page."
+porque = "In a real API, this is where waiting, passwords and errors live. Limit the time and the number of attempts."
+[[linhas]]
+n = 10
+faz = "Goes through the deliveries on the page."
+porque = "A page can have few items and still have a next one. Do not use its size to decide whether you have finished."
+[[linhas]]
+n = 11
+faz = "Stores the jars under the delivery number."
+porque = "Writing by key replaces the old value with the new one."
+[[linhas]]
+n = 12
+faz = "Takes the address of the next page, or `None`."
+porque = "Use the address as it came. The standard forbids adding options to it and reserves `$skiptoken` for the server."
+[[linhas]]
+n = 13
+faz = "Takes the delivery number out of the notice."
+porque = "`notice[\"id\"]` is the number of the notice, and `notice[\"data\"][\"id\"]` is the number of the delivery. Swap them and you fetch the wrong delivery."
+[[linhas]]
+n = 14
+faz = "Fetches the delivery and replaces the value in the copy."
+porque = "The fetch brings the state as it is now. If the same notice arrives again, the result does not change."
+[[linhas]]
+n = 15
+faz = "Shows the total and the copy."
+porque = "This is what Cássia sees on the screen: 12 jars, with 88 already corrected."
+
+[arquitetura]
+decisao = "The screen listens to the events and fetches each delivery over OData. There are 10 notices a minute over a 10-hour working day: 6,000 fetches a day. Overnight, a check reads the day's list in 12 pages of 500. The SAP team gave this program a ceiling of 10,000 calls a day, and the plan uses 6,012. The price is £200 a month for the event queue and 5 days of work. The numbers are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**The volume grows.** With 17 notices a minute there would be 10,200 fetches a day, above the ceiling. Before that, group the notices for the same delivery and make a single fetch.
+
+**The SAP system is ECC.** Confirm which events exist there and what has to be installed. The ready-made S/4HANA notice may not exist.
+
+**Someone wants to copy years of deliveries along the same path.** The use changes, and the permission has to be looked at again too.
+"""
+[[arquitetura.opcoes]]
+nome = "Small notice, then a fetch"
+ganha = "The screen changes in seconds and shows the current state, even with a repeated notice."
+custa = "£200 a month, 5 days of work and one fetch per notice."
+motivo = "Chosen: it fits under the ceiling of 10,000 calls and serves the people who pick."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask for the list every 5 seconds"
+ganha = "No queue to pay for or watch."
+custa = "17,280 queries a day, even when nothing changes."
+motivo = "Refused: it goes over the ceiling. Once a minute would be 1,440 queries, but picking would wait up to 60 seconds."
+[[arquitetura.opcoes]]
+nome = "A custom event with the whole delivery inside"
+ganha = "No fetch after the notice."
+custa = "12 days of work and an in-house event to maintain at each SAP upgrade."
+motivo = "Refused: two notices out of order would leave the old value on the screen, and today's fetches fit under the ceiling."
+
+[quebre]
+intro = "**The change nobody heard.** The team loaded the list first and started listening to the events afterwards. It looks like the natural order. Delivery 88 changed between page 1 and page 2."
+codigo = '''
+sap = {"88": 5, "89": 2, "90": 4}
+copied, notices, listening = {}, [], False
+for page in [["88", "89"], ["90"]]:
+    for number in page:
+        copied[number] = sap[number]
+    if "88" in page:
+        sap["88"] = 6
+        if listening:
+            notices.append("88")
+listening = True
+for number in notices:
+    copied[number] = sap[number]
+print("SAP: ", sap)
+print("Copy:", copied)
+'''
+ler = """
+SAP has 6 jars in delivery 88, and the copy stayed at 5. No error appeared.
+
+Page 1 had already gone by, and nobody was listening yet. If 88 does not change again, the screen stays wrong indefinitely.
+"""
+conserto = '''
+sap = {"88": 5, "89": 2, "90": 4}
+copied, notices, listening = {}, [], True
+for page in [["88", "89"], ["90"]]:
+    for number in page:
+        copied[number] = sap[number]
+    if "88" in page:
+        sap["88"] = 6
+        if listening:
+            notices.append("88")
+for number in notices:
+    copied[number] = sap[number]
+print("SAP: ", sap)
+print("Copy:", copied)
+'''
+porque = "Start listening, store the notices, load the list and only then handle what you stored. Some notices will speak of changes the list already had. That does no harm, because the fetch returns the current state. A notice can still get lost on the way, and that is why the overnight check exists."
+
+[agora]
+pedido = """
+Four notices arrived, each with its own number and the delivery number. `a1` came twice. The fetch answers with a code: 200 brings the jars, 404 says the delivery no longer exists and 503 says SAP is busy.
+
+Update the copy. A notice already handled causes no other fetch. A notice that found SAP busy goes to `later` and does **not** count as handled.
+"""
+dica = "Store the number in `seen` only at the end of the turn, after the effect. For the 503, use `continue` before you get there."
+solucao = '''
+notices = [("a1", "88"), ("a1", "88"), ("a2", "90"), ("a3", "89")]
+answers = {"88": (200, 6), "90": (404, None), "89": (503, None)}
+copied, seen, later, fetches = {"88": 5, "89": 2, "90": 4}, set(), [], 0
+for notice, number in notices:
+    if notice in seen:
+        continue
+    code, jars = answers[number]
+    fetches += 1
+    if code == 200:
+        copied[number] = jars
+    elif code == 404:
+        copied.pop(number, None)
+    else:
+        later.append((notice, number))
+        continue
+    seen.add(notice)
+print("Copy:", copied)
+print("Fetches:", fetches, "| handled:", sorted(seen), "| later:", later)
+'''
+explica = "There were 3 fetches for 4 notices. Delivery 90 left the copy, and 89 kept its old value until the next attempt. Marking `a3` as handled would lose the change. Be careful with the 404: an address built wrongly answers the same way, and would empty the copy bit by bit. If many arrive together, stop and tell someone."
+
+[lembrar]
+resumo = "Start listening, follow the pages until there is no next one and, at each notice, fetch the state as it is now."
+[[lembrar.perguntas]]
+p = "How do you know that a list over OData has finished?"
+r = "The page comes without the address of the next one. The page size is no signal, because the server decides how many items to send."
+[[lembrar.perguntas]]
+p = "Why fetch the detail instead of trusting the notice?"
+r = "Because many notices carry only the number. And because the fetch returns the current state, even if the notices arrive repeated or out of order."
+[[lembrar.perguntas]]
+p = "What does this imitation not show about a real SAP system?"
+r = "Passwords, permission, delay, call limits, the queue that delivers the events and the true names of the fields."
+[[lembrar.perguntas]]
+p = "In an interview: how do you make sure the copy has not lost a change?"
+r = "I start listening before the load and handle the notices after it. I mark a notice as handled only after the effect. And I compare the copy with the source every day, because a lost notice leaves no sign."
+
+[[fontes]]
+tipo = "norma"
+texto = "OASIS, OData Version 4.01. Part 1: Protocol"
+url = "https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html"
+apoia = "Section 11.2.6.7: a partial result carries the address of the next page, the last one does not, and the client uses the address as it came. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Developer Center: Exploring Events and More in the SAP Business Accelerator Hub"
+url = "https://developers.sap.com/tutorials/codejam-events-process-1-bah.html"
+apoia = "The example of an S/4HANA Cloud event that carries only the partner's code, and the instruction to call the API for the rest. Read on 27 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "CNCF, CloudEvents, version 1.0.2"
+url = "https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md"
+apoia = "The required fields of an event, and the rule that source and number together identify the notice and let you recognise a repeat. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis and Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "The abstract describes the same problem in databases: joining a read of the full state with the changes that arrive during it. Not peer reviewed; only the abstract was read. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "Each envelope says where the collection continues"
+como = "Illustration. At the top, follow the envelopes from 1 to 3. At the bottom, the note warns you but does not carry the music."
+alt = "Three envelopes with sheet music: the first says more in 2, the second says more in 3 and the third says end. Below, a note says that number 8 changed"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="12" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M12 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="70" cy="80" r="15" fill="#0f1419"/><text x="70" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">1</text><path d="M28 36V18h84v18" fill="#f3ead2"/><path d="M36 24h68M36 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="52" cy="30" r="4" fill="#1d2630"/><path d="M56 30V20" stroke="#1d2630" stroke-width="2"/><text x="70" y="142" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">more in 2</text><rect x="142" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M142 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="200" cy="80" r="15" fill="#0f1419"/><text x="200" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">2</text><path d="M158 36V18h84v18" fill="#f3ead2"/><path d="M166 24h68M166 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="182" cy="30" r="4" fill="#1d2630"/><path d="M186 30V20" stroke="#1d2630" stroke-width="2"/><text x="200" y="142" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">more in 3</text><rect x="272" y="36" width="116" height="84" rx="4" fill="#d9b97a"/><path d="M272 36l58 42 58-42" fill="none" stroke="#8a6a35" stroke-width="3"/><circle cx="330" cy="80" r="15" fill="#0f1419"/><text x="330" y="86" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">3</text><path d="M288 36V18h84v18" fill="#f3ead2"/><path d="M296 24h68M296 30h68" stroke="#5a4a2a" stroke-width="1.5"/><circle cx="312" cy="30" r="4" fill="#1d2630"/><path d="M316 30V20" stroke="#1d2630" stroke-width="2"/><text x="330" y="142" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">end</text><path d="M12 160H388" stroke="#334155" stroke-width="2"/><g transform="rotate(-4 92 208)"><rect x="24" y="178" width="136" height="62" rx="3" fill="#facc15"/><circle cx="92" cy="182" r="5" fill="#b4474f"/><text x="92" y="216" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700">no. 8 changed</text></g><path d="M172 210H218" stroke="#94a3b8" stroke-width="2.5"/><path d="M217 203v14l9-7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M172 210H226"/></circle><text x="236" y="204" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">the note warns,</text><text x="236" y="226" font-size="15" fill="#facc15" text-anchor="start" font-weight="400">the folder has it</text></svg>
+'''
+[[visuais]]
+id = "paginas"
+secao = "rodar"
+titulo = "The list fills the copy, and the notice corrects one item"
+como = "At the top, the pages linked by the next address. In the middle, the notice and the fetch. The last box follows the program's variable `copied`."
+alt = "Page 1 with deliveries 88 and 89 leads to page 2 with 90. Notice a1 leads to a fetch of 88, which returns 6 jars. The copy ends with 88 at 6, 89 at 2 and 90 at 4"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="10" y="10" width="182" height="86" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="24" y="33" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">page 1</text><text x="24" y="57" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">88: 5 jars</text><text x="24" y="80" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">89: 2 jars</text><rect x="208" y="10" width="182" height="86" rx="10" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="222" y="33" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">page 2</text><text x="222" y="57" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="400">90: 4 jars</text><text x="222" y="80" font-size="15" fill="#34d399" text-anchor="start" font-weight="400">no next page</text><path d="M150 70H200" stroke="#94a3b8" stroke-width="2.5"/><path d="M199 63v14l9-7z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M150 70H208"/></circle><path d="M10 112H390" stroke="#334155" stroke-width="2"/><rect x="10" y="128" width="150" height="64" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="85" y="153" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">notice a1</text><text x="85" y="177" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">88 changed</text><rect x="232" y="128" width="158" height="64" rx="10" fill="#241d33" stroke="#c084fc" stroke-width="2"/><text x="311" y="153" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">/Deliveries('88')</text><text x="311" y="177" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">6 jars</text><path d="M160 160H224" stroke="#94a3b8" stroke-width="2.5"/><path d="M223 153v14l9-7z" fill="#94a3b8"/><text x="196" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="400">fetch</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M160 160H232"/></circle><rect x="10" y="212" width="380" height="106" rx="10" fill="#14281f" stroke="#34d399" stroke-width="2"/><text x="24" y="238" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">copied</text><text x="24" y="268" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" data-valor="copied" data-vazio="{}">{'88': 6, '89': 2, '90': 4}</text><text x="24" y="302" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="400">88 came in as 5 and ended as 6</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "The notice travels one way, and the question goes back the other"
+como = "Sequence diagram. Time runs downwards. Count how many times the jars appear: only on the last arrow."
+alt = "SAP tells the queue that 88 changed; the queue tells the screen; the screen asks SAP how 88 stands; SAP answers 6 jars"
+spec = '''{"type": "sequence", "title": "", "represents": "a notice and the fetch it causes", "width": 640, "tipos": {"app": "Holds the delivery", "platform": "Stores notices", "gold": "What Cássia sees"}, "participants": [{"id": "s", "label": "SAP", "kind": "app"}, {"id": "f", "label": "Queue", "kind": "platform"}, {"id": "p", "label": "Screen", "kind": "gold"}], "messages": [{"from": "s", "to": "f", "label": "88 changed", "kind": "async"}, {"from": "f", "to": "p", "label": "88 changed", "kind": "async"}, {"from": "p", "to": "s", "label": "how is 88 now?", "kind": "sync"}, {"from": "s", "to": "p", "label": "6 jars", "kind": "return"}]}'''
+[[visuais]]
+id = "lacuna"
+secao = "quebre"
+titulo = "Listen too late and you miss what changed in between"
+como = "Time runs from left to right. Check whether the listening band already exists when the yellow line goes by."
+alt = "Two timelines with pages 1 and 2 and a change between them. In the first, listening starts after the change and the copy stays at 5. In the second, it starts before and the copy goes to 6"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><text x="172" y="22" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">88 changes on the yellow line</text><text x="12" y="54" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">listen after</text><rect x="20" y="68" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="82" y="87" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">page 1</text><rect x="200" y="68" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="262" y="87" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">page 2</text><rect x="296" y="106" width="86" height="24" rx="5" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="339" y="123" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">listening</text><path d="M172 62V136" stroke="#facc15" stroke-width="4"/><text x="12" y="158" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="400">nobody heard: the copy stays at 5</text><path d="M10 174H390" stroke="#334155" stroke-width="2"/><text x="12" y="200" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">listen first</text><rect x="20" y="214" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="82" y="233" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">page 1</text><rect x="200" y="214" width="124" height="28" rx="5" fill="#142338" stroke="#6aaeff" stroke-width="2"/><text x="262" y="233" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">page 2</text><rect x="20" y="252" width="362" height="24" rx="5" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="262" y="269" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="400">listening</text><path d="M172 208V282" stroke="#facc15" stroke-width="4"/><text x="12" y="304" font-size="15" fill="#34d399" text-anchor="start" font-weight="400">the notice waited: the copy goes to 6</text></svg>
+'''

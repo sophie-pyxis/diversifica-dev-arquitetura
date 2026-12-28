@@ -1,0 +1,253 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "The filter that makes a report right makes an extraction wrong. For the copy to match the source, bring the deleted records too, with their mark, and hide them only when you query. Then check."
+imagine = """
+The local cinema has a board with the day's screenings. A cancelled screening is crossed out and stays on the board.
+
+Iara stops by every afternoon and copies the board to the neighbourhood page. She skips the crossed-out lines, since there will be no screening. But yesterday's page already said "8pm". Nobody told it to remove that, and twelve people turn up at 8pm and find the door locked.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER,
+                     D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES
+  ('01', '000010', 100, ' ', 1),
+  ('01', '000011',  50, '*', 2),
+  ('02', '000010',  70, ' ', 3),
+  ('01', '000012',  30, ' ', 4);
+CREATE TABLE replica (branch VARCHAR, doc VARCHAR, amount INTEGER,
+                      deleted BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO replica VALUES
+  ('01', '000010', 100, false, 1),
+  ('01', '000011',  50, false, 2),
+  ('02', '000010',  70, false, 3);
+'''
+
+[preveja]
+intro = """
+`SF2990` is the ERP's table of sales invoices, invented in the Protheus format. `replica` is the copy. It lives in the analytics environment and is as **yesterday's** load left it. Today, in the ERP, someone deleted invoice `000011` and issued `000012`.
+
+`R_E_C_N_O_` is the row's record number. It matches the two sides and divides the reading into **batches**: from 1 to 1000, from 1001 to 2000. Reading in pieces avoids one long query on the database where people are working.
+"""
+codigo = '''
+INSERT INTO replica
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT,
+       D_E_L_E_T_ = '*' AS deleted,
+       R_E_C_N_O_
+FROM SF2990
+WHERE R_E_C_N_O_ BETWEEN 1 AND 1000
+ON CONFLICT (recno) DO UPDATE
+SET amount = excluded.amount,
+    deleted = excluded.deleted;
+SELECT doc, amount, deleted
+FROM replica
+ORDER BY recno;
+'''
+pergunta = "After the load, what happens to invoice `000011` in the copy: does it disappear, stay active as yesterday, or have `deleted` set to true?"
+resposta = "It has `deleted` set to true. The load read the row with its mark and updated the one that was already there. Nothing disappeared from the copy: there are four rows, and the report is what will choose the active ones."
+
+[rodar]
+intro = "Look at the `deleted` column for invoice `000011` and check that `000012` came in. The invoices that didn't change were read again and still appear once."
+
+[[linhas]]
+n = 1
+faz = "Writes to the copy."
+porque = "The destination is another database. No row in the ERP is changed."
+[[linhas]]
+n = 2
+faz = "Reads the branch, number and amount."
+porque = "Choosing the columns protects the copy: a new field in the ERP doesn't change the load without someone deciding."
+[[linhas]]
+n = 3
+faz = "Turns the mark into true or false."
+porque = "Analysts understand `deleted` without knowing the convention of the space and the asterisk."
+[[linhas]]
+n = 4
+faz = "Takes the record number along."
+porque = "An invoice deleted and typed again has the same invoice number in two rows. The record tells them apart."
+[[linhas]]
+n = 5
+faz = "Reads from the ERP's invoice table."
+porque = "Notice what is missing: there is no deletion filter. Here its absence is deliberate."
+[[linhas]]
+n = 6
+faz = "Takes a batch of up to a thousand records."
+porque = "If the load fails at batch 7, it starts again from there. You measure the right size with whoever looks after the database."
+[[linhas]]
+n = 7
+faz = "When the record is already in the copy, updates it instead of inserting."
+porque = "Repeating the batch after a failure gives the same result. Without this, the second attempt would stop with a duplicate key error."
+[[linhas]]
+n = 8
+faz = "Replaces the amount with the one that has arrived."
+porque = "`excluded` is the row that tried to come in. So a corrected amount gets through too."
+[[linhas]]
+n = 9
+faz = "Replaces the mark too."
+porque = "This is the line that passes the deletion on. Forget it and the invoice stays active for ever."
+[[linhas]]
+n = 10
+faz = "Shows the number, amount and mark."
+porque = "After a load, look at the destination. A command that finished doesn't prove that the data arrived."
+[[linhas]]
+n = 11
+faz = "Reads from the copy."
+porque = "The report no longer competes for the database with the tills and billing."
+[[linhas]]
+n = 12
+faz = "Sorts by record."
+porque = "The output is the same on every run, and you can compare it with yesterday's."
+
+[quebre]
+intro = "The person who wrote this load studied the previous lesson and added the active filter, as in every report. But this isn't a report."
+codigo = '''
+INSERT INTO replica
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, false, R_E_C_N_O_
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ON CONFLICT (recno) DO UPDATE
+SET amount = excluded.amount;
+SELECT count(*) AS invoices, sum(amount) AS total
+FROM replica
+WHERE NOT deleted;
+'''
+ler = """
+The copy says 4 invoices and 250. The ERP has 3 active invoices, which add up to 200.
+
+Invoice `000011` didn't come in the batch. To the load, a row that doesn't come is a row that didn't change. The copy kept what it knew yesterday, and no error message appeared. With each deletion, the gap grows a little more.
+"""
+conserto = '''
+INSERT INTO replica
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO UPDATE
+SET amount = excluded.amount, deleted = excluded.deleted;
+SELECT count(*) AS invoices, sum(amount) AS total
+FROM replica
+WHERE NOT deleted;
+'''
+porque = "The mark travels as data, and the filter moved: it left the extraction and stayed in the query. The copy now gives 3 invoices and 200, like the ERP. A view with `WHERE NOT deleted` saves each analyst from having to remember this."
+
+[agora]
+pedido = """
+Today's load hasn't run yet: `replica` is as it was yesterday. Write the **check** that would warn you.
+
+For each branch, compare the number of active invoices and the sum of the amounts, in the ERP and in the copy. Show only the branches where something differs.
+"""
+dica = "Add up each side in a `WITH`, join with `FULL JOIN` by branch and compare with `IS DISTINCT FROM`."
+solucao = '''
+WITH e AS (
+  SELECT F2_FILIAL AS branch, count(*) AS invoices,
+         sum(F2_VALBRUT) AS total
+  FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL
+), r AS (
+  SELECT branch, count(*) AS invoices, sum(amount) AS total
+  FROM replica WHERE NOT deleted GROUP BY branch
+)
+SELECT branch, e.invoices AS erp_invoices, r.invoices AS copy_invoices,
+       e.total AS erp_total, r.total AS copy_total
+FROM e FULL JOIN r USING (branch)
+WHERE e.invoices IS DISTINCT FROM r.invoices
+   OR e.total IS DISTINCT FROM r.total
+ORDER BY branch;
+'''
+explica = """
+Branch 01 appears with 2 invoices on both sides, and 130 against 150. One invoice left and another came in, so the count is a draw. Anyone who checked only the quantity would say all is well.
+
+This check also catches the case that the mark doesn't cover. When database maintenance **removes for good** the marked rows, they don't come in any batch. If the sum shows a difference, compare the record numbers: what exists only in the copy was removed at the source.
+"""
+
+[arquitetura]
+decisao = "Rede Aurora, a fictional chain, copies the last 90 days of invoice items every night, including the deleted rows. On Sunday, it compares count and sum by branch and month across the whole table, and reloads any month that differs. The constraint: there are 40 million rows, reading them all takes 7 hours, and the ERP only has 5 free hours a night. The price is 9 days of work, and a change to an old invoice may take up to 7 days to appear. The numbers are invented."
+validade = """
+Review it if one of these conditions appears:
+
+**The change date column is switched on and tested.** The dictionary shows, in `X2_STAMP`, whether the table has the field `S_T_A_M_P_`. The public page we read doesn't say when it is updated. Ask the supplier whether a deletion changes the date too, and test it.
+
+**The database goes through a clean-up of deleted records.** The copy uses `R_E_C_N_O_` as its key. We found no public page that says whether a number can be used again after the clean-up. Ask the supplier and, until you have the answer, run a full load and a check straight after it.
+
+**The ERP moves to the supplier's cloud.** We found no public TOTVS rule about reading the database directly in that case. Get the answer in writing before you design.
+
+**Someone needs the data on the same day.** Ninety days a night no longer does the job, and the conversation moves to events or an API.
+"""
+[[arquitetura.opcoes]]
+nome = "90 days a night and a check on Sunday"
+ganha = "It fits in the night: 3 million rows, about 32 minutes."
+custa = "9 days of work and up to 7 days' delay for an old invoice."
+motivo = "Chosen: it uses only columns the team has already checked, and any error that slips through shows on Sunday."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Reading the whole table every night"
+ganha = "No window rule to maintain."
+custa = "7 hours of reading."
+motivo = "Rejected: it runs 2 hours past the free time and meets the open tills."
+[[arquitetura.opcoes]]
+nome = "Reading only what changed, by change date"
+ganha = "A few minutes a night."
+custa = "Depending on a field that may be switched off."
+motivo = "Rejected for now: nobody has proved that a deletion changes the date. If it doesn't, the defect in this lesson comes back."
+
+[lembrar]
+resumo = "Extract with the mark, filter in the query, and check count and sum on both sides."
+[[lembrar.perguntas]]
+p = "Why is the active filter right in the report and wrong in the extraction?"
+r = "The report asks what is valid now. The extraction has to tell what changed, and being deleted is a change. If the row doesn't come, the copy keeps the old version."
+[[lembrar.perguntas]]
+p = "Which deletion can the mark not carry?"
+r = "Permanent removal. The row no longer exists at the source and doesn't appear in any batch. Only comparing the two sides finds it."
+[[lembrar.perguntas]]
+p = "In an interview: how would you take data from Protheus to analytics?"
+r = "First I ask who authorises the reading and which hours are free. I copy in batches that can be repeated, with the deletion mark and the branch. I reconcile count and sum by branch and period. I only use the change date after testing an insert, a change and a deletion."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: column reference for the Protheus data dictionary"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "The flags X2_STAMP and X2_INSDT, which say whether the table has the fields S_T_A_M_P_ and I_N_S_D_T_, and X2_AUTREC, for the automatic record number. It doesn't explain when the fields are updated. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: building queries for Protheus"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "The D_E_L_E_T_ mark, with a space for active and an asterisk for deleted, and the mandatory filter in day-to-day queries. Extracting without the filter is this lesson's choice. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Homayouni, Ghosh and Ray (2018), An Approach for Testing the Extract-Transform-Load Process in Data Warehouse Systems"
+url = "https://doi.org/10.1145/3216122.3216149"
+apoia = "Proposes balancing tests between source and target and formalises three properties: completeness, consistency and syntactic validity. This lesson's check is a small version of the first idea. DOI 10.1145/3216122.3216149."
+
+[[visuais]]
+id = "cinema"
+secao = "imagine"
+titulo = "The board was crossed out; yesterday's page never knew"
+como = "Illustration. On the left, the cinema board today. On the right, the neighbourhood page. Compare the 8pm line."
+alt = "Cinema board with screenings at 4pm, 6pm and 8pm, the last crossed out; beside it, a phone still shows all three, with nothing crossed out"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="226" width="400" height="24" fill="#3b2a1a"/><rect x="16" y="22" width="206" height="184" rx="8" fill="#7a4a2a"/><rect x="26" y="32" width="186" height="164" fill="#1f3b2f"/><g fill="#facc15"><circle cx="36" cy="27" r="3.5"/><circle cx="66" cy="27" r="3.5"/><circle cx="96" cy="27" r="3.5"/><circle cx="126" cy="27" r="3.5"/><circle cx="156" cy="27" r="3.5"/><circle cx="186" cy="27" r="3.5"/></g><text x="119" y="60" font-size="18" font-weight="700" fill="#facc15" text-anchor="middle">CINEMA, TODAY</text><g font-size="18" fill="#f3ead2"><text x="42" y="98">4pm</text><text x="92" y="98">Tides</text><text x="42" y="134">6pm</text><text x="92" y="134">Moon</text><text x="42" y="170">8pm</text><text x="92" y="170">Bridge</text></g><path d="M36 166L178 162" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round"/><path d="M60 206V226M178 206V226" stroke="#7a4a2a" stroke-width="10"/><rect x="258" y="20" width="126" height="206" rx="16" fill="#e6edf3"/><rect x="266" y="36" width="110" height="170" rx="4" fill="#17202c"/><circle cx="321" cy="216" r="5" fill="#94a3b8"/><text x="321" y="60" font-size="16" font-weight="700" fill="#6aaeff" text-anchor="middle">Local page</text><g font-size="16" fill="#e6edf3"><text x="272" y="98">4pm Tides</text><text x="272" y="134">6pm Moon</text><text x="272" y="170">8pm Bridge</text></g><path d="M270 108H372M270 144H372" stroke="#334155" stroke-width="1.5"/></svg>
+'''
+[[visuais]]
+id = "marca"
+secao = "rodar"
+titulo = "The deleted row travels too, and only the flag changes"
+como = "On the left, the ERP today. On the right, the copy after the load. Follow each row by its record number."
+alt = "Four records go from the ERP to the copy: 1 and 3 the same, 2 becomes deleted, 4 is new"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="82" y="26" font-size="17" font-weight="700" fill="#6aaeff" text-anchor="middle">ERP, SF2990</text><text x="310" y="26" font-size="17" font-weight="700" fill="#34d399" text-anchor="middle">copy</text><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"><rect x="10" y="40" width="144" height="44" rx="8"/><rect x="10" y="150" width="144" height="44" rx="8"/><rect x="10" y="205" width="144" height="44" rx="8"/></g><rect x="10" y="95" width="144" height="44" rx="8" fill="#3b1f27" stroke="#fb8b8b" stroke-width="2"/><g fill="#173a30" stroke="#34d399" stroke-width="1.5"><rect x="232" y="40" width="158" height="44" rx="8"/><rect x="232" y="150" width="158" height="44" rx="8"/><rect x="232" y="205" width="158" height="44" rx="8"/></g><rect x="232" y="95" width="158" height="44" rx="8" fill="#3b1f27" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><g font-size="16" fill="#e6edf3"><text x="22" y="68">1</text><text x="46" y="68">000010</text><text x="22" y="123">2</text><text x="46" y="123">000011</text><text x="132" y="129" font-size="24" font-weight="700" fill="#fb8b8b">*</text><text x="22" y="178">3</text><text x="46" y="178">000010</text><text x="22" y="233">4</text><text x="46" y="233">000012</text><text x="244" y="68">1</text><text x="268" y="68">the same</text><text x="244" y="123">2</text><text x="268" y="123" font-weight="700" fill="#fb8b8b">deleted</text><text x="244" y="178">3</text><text x="268" y="178">the same</text><text x="244" y="233">4</text><text x="268" y="233" font-weight="700" fill="#34d399">new</text></g><g stroke="#94a3b8" stroke-width="2.5"><path d="M158 62H218M158 117H218M158 172H218M158 227H218"/></g><g fill="#94a3b8"><path d="M228 62l-11-6v12zM228 117l-11-6v12zM228 172l-11-6v12zM228 227l-11-6v12z"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 117H222"/></circle></svg>
+'''
+[[visuais]]
+id = "placar"
+secao = "quebre"
+titulo = "The filter in the extraction leaves 50 too many in the copy"
+como = "Scoreboard. First, what the ERP answers. Then the copy with the wrong load, and the copy after the fix."
+alt = "ERP: 200 in 3 invoices. Copy with the filter: 250 in 4 invoices. Copy with the mark: 200 in 3 invoices"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "ERP", "valor": "200", "nota": "3 active invoices", "bom": "nada"}, {"rotulo": "load with filter", "valor": "250", "nota": "4 invoices", "bom": "nao"}, {"rotulo": "load with the mark", "valor": "200", "nota": "3 invoices", "bom": "sim"}]}
+'''
+[[visuais]]
+id = "noite"
+secao = "lembrar"
+titulo = "Only two of the three readings fit in the night"
+como = "Each bar is the reading time. The dashed line marks the end of the 5 free hours. The third fits, but nobody has proved that it sees deletions."
+alt = "Whole table: 7 hours, past the limit of 5. Ninety days: 32 minutes. Only what changed: minutes, with a question mark"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="34" width="260" height="190" fill="#17202c"/><text x="146" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">5 free hours</text><path d="M276 12V226" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="284" y="24" font-size="16" font-weight="700" fill="#facc15">tills open</text><g font-size="16" fill="#e6edf3"><text x="24" y="58">whole table</text><text x="24" y="124">90 days</text><text x="24" y="190">only what changed</text></g><rect x="16" y="66" width="260" height="24" fill="#6aaeff"/><rect x="276" y="66" width="104" height="24" fill="#fb8b8b"/><text x="328" y="110" font-size="16" fill="#fb8b8b" text-anchor="middle">7 h: too long</text><rect x="16" y="132" width="28" height="24" fill="#34d399"/><text x="54" y="150" font-size="16" fill="#34d399">32 min: fits</text><rect x="16" y="198" width="8" height="24" fill="#c084fc"/><text x="34" y="216" font-size="16" fill="#c084fc">minutes, and deletions?</text></svg>
+'''

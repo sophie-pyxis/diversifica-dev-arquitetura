@@ -1,0 +1,701 @@
+[nomes]
+reais = "pounds"
+coluna = "column"
+nome = "name"
+valor = "amount"
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE caixa (nome VARCHAR, valor_centavos INTEGER);
+INSERT INTO caixa VALUES ('Ana', 1250), ('Rui', 999);
+'''
+inicio = '''
+SELECT nome, valor_centavos AS valor
+FROM caixa
+ORDER BY nome;
+'''
+solucao = '''
+CREATE MACRO reais(coluna) AS round(coluna / 100.0, 2);
+SELECT nome, reais(valor_centavos) AS valor
+FROM caixa
+ORDER BY nome;
+'''
+usa = ["CREATE MACRO", "reais(valor_centavos)"]
+nomes = { valor_centavos = "amount_pence", caixa = "till", coluna = "column_", Zeca = "Zeca", Duda = "Duda" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ana', 12.5), ('Rui', 9.99)]''', colunas = '''['nome', 'valor']''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO caixa VALUES ('Zeca', NULL), ('Duda', -250);
+'''
+espera = { linhas = '''[('Ana', 12.5), ('Duda', -2.5), ('Rui', 9.99), ('Zeca', None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM caixa;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Dar nome a uma regra"
+pedido = "O caixa guarda centavos. Crie a macro `reais(coluna)`, que divide por 100.0 e arredonda para 2 casas, e use-a na coluna `valor`. O DuckDB tem macros próprias, com `CREATE MACRO nome(parametro) AS expressão`.\n\nNo dbt: a macro é um arquivo em `macros/`, escrito em Jinja."
+dica = "A macro vem primeiro, com ponto e vírgula. Depois ela é chamada como se fosse uma função."
+explica = "O vazio continua vazio: a divisão de `NULL` dá `NULL`. Há uma diferença para o dbt. Aqui a macro mora no banco e aparece na consulta. No dbt, ela mora no projeto, em `macros/`, e some antes de o SQL chegar ao banco. Por isso a do dbt funciona em bancos que não têm macros."
+[exercicios.en]
+titulo = "Give a rule a name"
+pedido = "The till stores pence. Create the macro `pounds(column_)`, which divides by 100.0 and rounds to 2 places, and use it in the `amount` column. DuckDB has its own macros, with `CREATE MACRO name(parameter) AS expression`.\n\nIn dbt: the macro is a file in `macros/`, written in Jinja."
+dica = "The macro comes first, with a semicolon. Then you call it as if it were a function."
+explica = "Empty stays empty: dividing `NULL` gives `NULL`. There is one difference from dbt. Here the macro lives in the database and appears in the query. In dbt, it lives in the project, in `macros/`, and is gone before the SQL reaches the database. That is why dbt's version works on databases that have no macros."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def reais(coluna):
+    return coluna
+
+print("SELECT " + reais("taxa_centavos") + " FROM doacao")
+'''
+solucao = '''
+def reais(coluna):
+    return f"round({coluna} / 100.0, 2)"
+
+print("SELECT " + reais("taxa_centavos") + " FROM doacao")
+'''
+nomes = { taxa_centavos = "fee_pence", valor_centavos = "amount_pence", doacao = "donation" }
+[[exercicios.casos]]
+espera = { "reais(\"taxa_centavos\")" = "'round(taxa_centavos / 100.0, 2)'" }
+[[exercicios.casos]]
+espera = { "reais(\"valor_centavos\")" = "'round(valor_centavos / 100.0, 2)'" }
+[exercicios.pt]
+titulo = "A macro devolve texto"
+pedido = "No dbt, uma macro produz um pedaço de SQL, e não um valor. Imite isso em Python: `reais(\"taxa_centavos\")` devolve o texto `round(taxa_centavos / 100.0, 2)`.\n\nNo dbt: a chamada seria `{{ reais('taxa_centavos') }}`."
+dica = "Use uma f-string e copie os espaços do modelo."
+explica = "Nenhuma conta foi feita aqui: o Python só montou o texto, e quem divide é o banco. É a confusão mais comum com macros. Dentro dela você conhece o **nome** da coluna, e nunca os valores das linhas, porque o texto fica pronto antes de a consulta rodar."
+[exercicios.en]
+titulo = "The macro returns text"
+pedido = "In dbt, a macro produces a piece of SQL, not a value. Imitate that in Python: `pounds(\"fee_pence\")` returns the text `round(fee_pence / 100.0, 2)`.\n\nIn dbt: the call would be `{{ pounds('fee_pence') }}`."
+dica = "Use an f-string and copy the spaces from the pattern."
+explica = "No calculation happened here: Python only built the text, and the database does the dividing. This is the most common confusion with macros. Inside one you know the **name** of the column, never the values in the rows, because the text is ready before the query runs."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+modelo = "SELECT * FROM {{ tabela }} WHERE dia >= '{{ inicio }}'"
+valores = {"tabela": "aula", "inicio": "2026-03-01"}
+sql = modelo
+print(sql)
+'''
+solucao = '''
+modelo = "SELECT * FROM {{ tabela }} WHERE dia >= '{{ inicio }}'"
+valores = {"tabela": "aula", "inicio": "2026-03-01"}
+sql = modelo
+for nome, valor in valores.items():
+    sql = sql.replace("{{ " + nome + " }}", valor)
+print(sql)
+'''
+nomes = { modelo = "template", valores = "values", valor = "value", tabela = "table_name", inicio = "start", aula = "lesson", dia = "day", e = "and" }
+[[exercicios.casos]]
+espera = { sql = '''"SELECT * FROM aula WHERE dia >= '2026-03-01'"''' }
+[[exercicios.casos]]
+da = { modelo = '"{{ tabela }} e {{ tabela }}"' }
+espera = { sql = "'aula e aula'" }
+[[exercicios.casos]]
+da = { valores = '{}' }
+espera = { sql = '''"SELECT * FROM {{ tabela }} WHERE dia >= '{{ inicio }}'"''' }
+[exercicios.pt]
+titulo = "Preencher os espaços"
+pedido = "Troque cada `{{ nome }}` de `modelo` pelo valor de mesmo nome em `valores`. O resultado fica em `sql`.\n\nNo dbt: quem faz esta troca é o Jinja, durante a compilação."
+dica = "Percorra `valores.items()` e use `replace`. O texto procurado inclui as chaves e os espaços."
+explica = "`replace` troca todas as aparições, por isso o segundo teste funciona. Com `valores` vazio, as chaves ficam no texto, e o banco recusa a consulta. As aspas em volta da data estão no modelo, e não no valor: quem escreve a macro decide quem põe as aspas, e essa decisão precisa ser uma só."
+[exercicios.en]
+titulo = "Fill in the blanks"
+pedido = "Replace each `{{ name }}` in `template` with the value of the same name in `values`. The result goes in `sql`.\n\nIn dbt: Jinja makes this replacement, during compilation."
+dica = "Go through `values.items()` and use `replace`. The text you look for includes the braces and the spaces."
+explica = "`replace` swaps every occurrence, which is why the second test works. With `values` empty, the braces stay in the text, and the database refuses the query. The quotes around the date are in the template, not in the value: whoever writes the macro decides who adds the quotes, and that decision must be the same everywhere."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def reais(coluna):
+    return f"round({coluna} / 100.0, 2)"
+
+print(reais("frete"))
+'''
+solucao = '''
+def reais(coluna, casas=2):
+    return f"round({coluna} / 100.0, {casas})"
+
+print(reais("frete"))
+'''
+nomes = { casas = "places", frete = "freight" }
+[[exercicios.casos]]
+espera = { "reais(\"frete\")" = "'round(frete / 100.0, 2)'", "reais(\"frete\", 0)" = "'round(frete / 100.0, 0)'" }
+[[exercicios.casos]]
+espera = { "reais(\"frete\", casas=4)" = "'round(frete / 100.0, 4)'" }
+[exercicios.pt]
+titulo = "Um parâmetro com valor padrão"
+pedido = "A equipe de combustíveis precisa de 3 ou 4 casas, e os outros 40 modelos usam 2. Acrescente a `reais` um segundo parâmetro, `casas`, que vale 2 quando ninguém diz nada.\n\nNo dbt: o valor padrão vai na linha `{% macro ... %}`."
+dica = "O valor padrão vai na definição: `casas=2`."
+explica = "Os 40 modelos antigos continuam gerando o mesmo SQL, então ninguém precisa mexer neles. Em Jinja a escrita é igual: `{% macro reais(coluna, casas=2) %}`. Pare antes de chegar a seis parâmetros. Uma macro com muitas opções costuma esconder duas regras diferentes, e duas macros curtas se leem melhor."
+[exercicios.en]
+titulo = "A parameter with a default"
+pedido = "The fuel team needs 3 or 4 places, and the other 40 models use 2. Give `pounds` a second parameter, `places`, which is 2 when nobody says otherwise.\n\nIn dbt: the default goes on the `{% macro ... %}` line."
+dica = "The default goes in the definition: `places=2`."
+explica = "The 40 old models keep producing the same SQL, so nobody has to touch them. In Jinja it is written the same way: `{% macro pounds(column, places=2) %}`. Stop before you reach six parameters. A macro with many options often hides two different rules, and two short macros read better."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+formas = ["pix", "cartao"]
+colunas = ""
+print(colunas)
+'''
+solucao = '''
+formas = ["pix", "cartao"]
+colunas = ", ".join(f"sum(CASE WHEN forma = '{f}' THEN valor END) AS {f}" for f in formas)
+print(colunas)
+'''
+nomes = { formas = "methods", forma = "method", pix = "transfer", cartao = "card", dinheiro = "cash", colunas = "columns" }
+[[exercicios.casos]]
+espera = { colunas = '''"sum(CASE WHEN forma = 'pix' THEN valor END) AS pix, sum(CASE WHEN forma = 'cartao' THEN valor END) AS cartao"''' }
+[[exercicios.casos]]
+da = { formas = '["dinheiro"]' }
+espera = { colunas = '''"sum(CASE WHEN forma = 'dinheiro' THEN valor END) AS dinheiro"''' }
+[[exercicios.casos]]
+da = { formas = '[]' }
+espera = { colunas = "''" }
+[exercicios.pt]
+titulo = "Um laço que escreve colunas"
+pedido = "Uma feira quer uma coluna por forma de pagamento. Gere o texto com um trecho para cada item de `formas`, no formato `sum(CASE WHEN forma = 'pix' THEN valor END) AS pix`, separados por vírgula e espaço.\n\nNo dbt: este laço seria um `{% for %}` dentro do modelo."
+dica = "Monte cada trecho com uma f-string e junte com `\", \".join(...)`."
+explica = "O `join` só põe vírgula **entre** os itens. Em Jinja, um laço `for` deixa uma vírgula sobrando no fim, e por isso se vê tanto `{% if not loop.last %},{% endif %}`. Com a lista vazia o texto fica vazio, e um `SELECT` sem colunas dá erro: trate esse caso em quem chama."
+[exercicios.en]
+titulo = "A loop that writes columns"
+pedido = "A market wants one column per payment method. Generate the text with one piece for each item in `methods`, in the form `sum(CASE WHEN method = 'transfer' THEN amount END) AS transfer`, separated by a comma and a space.\n\nIn dbt: this loop would be a `{% for %}` inside the model."
+dica = "Build each piece with an f-string and join them with `\", \".join(...)`."
+explica = "`join` puts a comma only **between** the items. In Jinja, a `for` loop leaves a spare comma at the end, which is why you see so much of `{% if not loop.last %},{% endif %}`. With an empty list the text is empty, and a `SELECT` with no columns is an error: handle that case where the macro is called."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE linha (onibus VARCHAR, atrasos INTEGER, viagens INTEGER);
+INSERT INTO linha VALUES ('10A', 3, 12), ('20B', 0, 0);
+'''
+inicio = '''
+SELECT onibus, atrasos / viagens AS taxa
+FROM linha
+ORDER BY onibus;
+'''
+solucao = '''
+CREATE MACRO dividir(a, b) AS CASE WHEN b = 0 THEN NULL ELSE a / b END;
+SELECT onibus, dividir(atrasos, viagens) AS taxa
+FROM linha
+ORDER BY onibus;
+'''
+usa = ["CREATE MACRO"]
+nomes = { onibus = "bus", atrasos = "delays", viagens = "trips", taxa = "rate", linha = "route", dividir = "divide" }
+[[exercicios.casos]]
+espera = { linhas = '''[('10A', 0.25), ('20B', None)]''', "SELECT dividir(6, 0), dividir(6, 4), dividir(0, 5)" = '[(None, 1.5, 0.0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO linha VALUES ('30C', NULL, 10);
+'''
+espera = { linhas = '''[('10A', 0.25), ('20B', None), ('30C', None)]''' }
+[exercicios.pt]
+titulo = "Dividir sem susto"
+pedido = "Dividir por zero dá erro em alguns bancos, vazio em outros e infinito em outros. Crie a macro `dividir(a, b)`: devolve `NULL` quando `b` é zero, e `a / b` nos demais casos. Use-a para a `taxa` de atrasos de cada ônibus.\n\nNo dbt: a macro ficaria em `macros/dividir.sql` e devolveria este mesmo `CASE`."
+dica = "Dentro da macro cabe um `CASE WHEN b = 0 THEN NULL ELSE a / b END`."
+explica = "Este é um bom motivo para macro: a regra é curta, repetida e cheia de detalhe. O pacote `dbt_utils` traz uma parecida, `safe_divide`. Antes de escrever a sua, veja se já existe. Vazio também é escolha: quer dizer \"sem viagens, sem taxa\", e não \"zero atrasos\"."
+[exercicios.en]
+titulo = "Divide without surprises"
+pedido = "Dividing by zero gives an error in some databases, empty in others and infinity in others. Create the macro `divide(a, b)`: it returns `NULL` when `b` is zero, and `a / b` otherwise. Use it for each bus's `rate` of delays.\n\nIn dbt: the macro would sit in `macros/divide.sql` and return this same `CASE`."
+dica = "A `CASE WHEN b = 0 THEN NULL ELSE a / b END` fits inside the macro."
+explica = "This is a good reason for a macro: the rule is short, repeated and full of detail. The `dbt_utils` package has a similar one, `safe_divide`. Before you write your own, check whether it exists. Empty is a choice too: it means \"no trips, no rate\", not \"zero delays\"."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE vendas (nome VARCHAR, cidade VARCHAR, total INTEGER);
+INSERT INTO vendas VALUES ('Ana', 'Recife', 40), ('Bia', 'Belém', 25), ('Caio', 'Recife', 15);
+'''
+inicio = '''
+SELECT nome, total
+FROM vendas
+ORDER BY nome;
+'''
+solucao = '''
+CREATE MACRO vendas_de(cidade_pedida) AS TABLE
+SELECT nome, total FROM vendas WHERE cidade = cidade_pedida;
+SELECT nome, total
+FROM vendas_de('Recife')
+ORDER BY nome;
+'''
+usa = ["AS TABLE"]
+nomes = { vendas = "sales", vendas_de = "sales_in", cidade_pedida = "wanted_city", cidade = "city", Recife = "Leeds", "Belém" = "Bristol" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ana', 40), ('Caio', 15)]''', "SELECT nome FROM vendas_de('Belém') ORDER BY nome" = '''[('Bia',)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM vendas WHERE cidade = 'Recife';
+'''
+espera = { linhas = '[]', "SELECT count(*) FROM vendas_de('Belém')" = '[(1,)]' }
+[exercicios.pt]
+titulo = "Uma macro que devolve uma tabela"
+pedido = "No DuckDB, `CREATE MACRO nome(p) AS TABLE SELECT ...` cria uma macro que devolve linhas. Crie `vendas_de(cidade_pedida)` com `nome` e `total` das vendas daquela cidade e use-a para `'Recife'`.\n\nNo dbt: o mais próximo é um modelo filtrado, que outros leem com `ref`."
+dica = "Dê ao parâmetro um nome diferente do nome da coluna. A macro entra no `FROM`, com parênteses."
+explica = "Se o parâmetro se chamasse `cidade`, a comparação ficaria ambígua: seria a coluna ou o parâmetro? Nomes diferentes acabam com a dúvida. No dbt, filtrar por cidade em uma macro raramente vale a pena: um modelo com `WHERE` aparece no grafo de dependências, e uma macro não aparece como etapa."
+[exercicios.en]
+titulo = "A macro that returns a table"
+pedido = "In DuckDB, `CREATE MACRO name(p) AS TABLE SELECT ...` creates a macro that returns rows. Create `sales_in(wanted_city)` with the `name` and `total` of the sales in that city, and use it for `'Leeds'`.\n\nIn dbt: the closest thing is a filtered model that others read with `ref`."
+dica = "Give the parameter a name different from the column's. The macro goes in the `FROM`, with brackets."
+explica = "If the parameter were called `city`, the comparison would be ambiguous: is it the column or the parameter? Different names settle the matter. In dbt, filtering by city in a macro is rarely worth it: a model with a `WHERE` appears in the dependency graph, and a macro doesn't appear as a step."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def metade(expressao):
+    return f"{expressao} / 2"
+
+print(metade("preco + frete"))
+'''
+solucao = '''
+def metade(expressao):
+    return f"({expressao}) / 2"
+
+print(metade("preco + frete"))
+'''
+nomes = { metade = "half", expressao = "expression", preco = "price", frete = "freight" }
+[[exercicios.casos]]
+espera = { "metade(\"preco + frete\")" = "'(preco + frete) / 2'", "eval(metade(\"10 + 4\"))" = '7.0' }
+[[exercicios.casos]]
+espera = { "eval(metade(\"8\"))" = '4.0', "eval(metade(\"20 - 6\"))" = '7.0' }
+[exercicios.pt]
+titulo = "O parêntese que faltava"
+pedido = "A macro `metade` funciona com uma coluna só. Com `preco + frete`, ela gera `preco + frete / 2`, e só o frete é dividido. Conserte: o texto deve ser `(preco + frete) / 2`.\n\nNo dbt: a mesma cola acontece com `{{ expressao }}`."
+dica = "A macro cola texto e não entende a conta. Ponha o parâmetro entre parênteses dentro do modelo."
+explica = "Com 10 + 4, a conta dava 12 em vez de 7, sem erro algum. Ponha parênteses em volta de **cada** parâmetro usado em conta, mesmo quando hoje só passam colunas: quem chama a macro amanhã não vai ler o corpo dela. Vale o mesmo cuidado com `OR` em macros de filtro."
+[exercicios.en]
+titulo = "The missing brackets"
+pedido = "The `half` macro works with a single column. With `price + freight`, it produces `price + freight / 2`, and only the freight is divided. Fix it: the text must be `(price + freight) / 2`.\n\nIn dbt: the same pasting happens with `{{ expression }}`."
+dica = "The macro pastes text and doesn't understand the sum. Put the parameter in brackets inside the template."
+explica = "With 10 + 4, the sum gave 12 instead of 7, with no error at all. Put brackets around **every** parameter used in a calculation, even when only columns are passed today: whoever calls the macro tomorrow won't read its body. The same care applies to `OR` in filter macros."
+
+[[exercicios]]
+fase = "consertar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE reserva (sala VARCHAR, lugar VARCHAR);
+INSERT INTO reserva VALUES ('1', '23'), ('12', '3'), ('12', '3');
+'''
+inicio = '''
+CREATE MACRO chave(a, b) AS a || b;
+SELECT chave(sala, lugar) AS id, count(*) AS vezes
+FROM reserva
+GROUP BY id
+ORDER BY id;
+'''
+solucao = '''
+CREATE MACRO chave(a, b) AS coalesce(a, '?') || '-' || coalesce(b, '?');
+SELECT chave(sala, lugar) AS id, count(*) AS vezes
+FROM reserva
+GROUP BY id
+ORDER BY id;
+'''
+nomes = { chave = "key_for", sala = "room", lugar = "seat", vezes = "times", reserva = "booking" }
+[[exercicios.casos]]
+espera = { linhas = '''[('1-23', 1), ('12-3', 2)]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO reserva VALUES (NULL, '5'), ('5', NULL);
+'''
+espera = { linhas = '''[('1-23', 1), ('12-3', 2), ('5-?', 1), ('?-5', 1)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM reserva WHERE sala = '1';
+'''
+espera = { linhas = '''[('12-3', 2)]''' }
+[exercicios.pt]
+titulo = "Duas reservas com a mesma chave"
+pedido = "A macro `chave` cola a sala e o lugar. A sala 1, lugar 23, e a sala 12, lugar 3, viram a mesma chave `123`. E qualquer vazio apaga a chave inteira. Conserte a macro: separe com `-` e troque o vazio por `?`.\n\nNo dbt: a macro equivalente vem no pacote `dbt_utils`."
+dica = "`coalesce(a, '?')` cuida do vazio, e o `'-'` entra entre os dois."
+explica = "A macro `generate_surrogate_key`, do `dbt_utils`, segue a mesma receita: texto no lugar do vazio, um separador e, no fim, um hash. Duas chaves iguais por acidente juntam linhas de pessoas diferentes. E atenção: mudar esta macro muda todas as chaves já gravadas, então as tabelas que se ligam por elas precisam ser refeitas juntas."
+[exercicios.en]
+titulo = "Two bookings with the same key"
+pedido = "The `key_for` macro pastes the room and the seat together. Room 1, seat 23, and room 12, seat 3, become the same key `123`. And any empty value wipes out the whole key. Fix the macro: separate with `-` and replace empty with `?`.\n\nIn dbt: the equivalent macro comes in the `dbt_utils` package."
+dica = "`coalesce(a, '?')` takes care of the empty value, and the `'-'` goes between the two."
+explica = "The `generate_surrogate_key` macro in `dbt_utils` follows the same recipe: text in place of empty, a separator and, at the end, a hash. Two keys that match by accident merge rows that belong to different people. And take care: changing this macro changes every key already stored, so the tables linked by them must be rebuilt together."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import re
+
+def abrir(modelo, valores):
+    return re.sub(r"\{\{ (\w+) \}\}", lambda m: valores.get(m[1], ""), modelo)
+
+def tentar(modelo, valores):
+    try:
+        return abrir(modelo, valores)
+    except KeyError as erro:
+        return f"falta {erro.args[0]}"
+
+print(tentar("SELECT {{ coluna }} / 100 FROM caixa", {}))
+'''
+solucao = '''
+import re
+
+def abrir(modelo, valores):
+    return re.sub(r"\{\{ (\w+) \}\}", lambda m: valores[m[1]], modelo)
+
+def tentar(modelo, valores):
+    try:
+        return abrir(modelo, valores)
+    except KeyError as erro:
+        return f"falta {erro.args[0]}"
+
+print(tentar("SELECT {{ coluna }} / 100 FROM caixa", {}))
+'''
+nomes = { abrir = "fill", tentar = "attempt", modelo = "template", valores = "values", erro = "error", falta = "missing", tabela = "table_name", caixa = "till", taxa = "fee" }
+[[exercicios.casos]]
+espera = { "tentar(\"SELECT {{ coluna }} / 100 FROM caixa\", {})" = "'falta coluna'" }
+[[exercicios.casos]]
+espera = { "tentar(\"SELECT {{ coluna }} / 100 FROM caixa\", {\"coluna\": \"taxa\"})" = "'SELECT taxa / 100 FROM caixa'" }
+[[exercicios.casos]]
+espera = { "tentar(\"SELECT {{ coluna }} FROM {{ tabela }}\", {\"coluna\": \"taxa\"})" = "'falta tabela'", "tentar(\"SELECT 1\", {})" = "'SELECT 1'" }
+[exercicios.pt]
+titulo = "O vazio colado em silêncio"
+pedido = "`abrir` preenche o modelo. Quando falta um valor, ela cola um texto vazio e gera `SELECT  / 100`. Conserte só `abrir`: a falta de um valor deve parar com `KeyError`, que `tentar` transforma em mensagem.\n\nNo dbt: o texto preenchido aparece em `target/compiled`."
+dica = "`dicionario.get(nome, \"\")` esconde a falta. `dicionario[nome]` reclama sozinho."
+explica = "Um erro cedo e com nome vale mais do que um erro do banco sobre uma barra perdida. Pior ainda é o vazio que gera SQL **válido**: um filtro que some deixa passar a tabela inteira. O Jinja se comporta como o código de partida, a menos que você use `StrictUndefined`. No dbt, confira o resultado com `dbt compile`."
+[exercicios.en]
+titulo = "Empty text pasted in silence"
+pedido = "`fill` completes the template. When a value is missing, it pastes empty text and produces `SELECT  / 100`. Fix only `fill`: a missing value must stop with a `KeyError`, which `attempt` turns into a message.\n\nIn dbt: the filled-in text appears in `target/compiled`."
+dica = "`dictionary.get(name, \"\")` hides the gap. `dictionary[name]` complains by itself."
+explica = "An early error with a name on it is worth more than a database error about a stray slash. Worse still is the gap that produces **valid** SQL: a filter that vanishes lets the whole table through. Jinja behaves like the starting code unless you use `StrictUndefined`. In dbt, check the result with `dbt compile`."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def escolher(publicadas, minimo, teto):
+    return max(publicadas)
+
+print(escolher(["0.9.0", "0.10.1", "1.0.0"], "0.9.0", "1.0.0"))
+'''
+solucao = '''
+def numeros(versao):
+    return tuple(int(parte) for parte in versao.split("."))
+
+def escolher(publicadas, minimo, teto):
+    aceitas = [v for v in publicadas if numeros(minimo) <= numeros(v) < numeros(teto)]
+    return max(aceitas, key=numeros, default=None)
+
+print(escolher(["0.9.0", "0.10.1", "1.0.0"], "0.9.0", "1.0.0"))
+'''
+nomes = { escolher = "choose", publicadas = "published", minimo = "minimum", teto = "ceiling", numeros = "numbers", versao = "version", parte = "part", aceitas = "accepted" }
+[[exercicios.casos]]
+espera = { "escolher([\"0.9.0\", \"0.10.1\", \"1.0.0\"], \"0.9.0\", \"1.0.0\")" = "'0.10.1'" }
+[[exercicios.casos]]
+espera = { "escolher([\"1.2.0\", \"1.2.10\", \"1.2.9\"], \"1.2.0\", \"1.3.0\")" = "'1.2.10'" }
+[[exercicios.casos]]
+espera = { "escolher([\"2.0.0\"], \"1.0.0\", \"2.0.0\")" = 'None', "escolher([], \"1.0.0\", \"2.0.0\")" = 'None' }
+[exercicios.pt]
+titulo = "Qual versão do pacote entra"
+pedido = "Escreva `escolher`: entre as versões publicadas, devolva a mais nova que seja maior ou igual a `minimo` e **menor** que `teto`. Sem nenhuma, devolva `None`. As versões são textos como `0.10.1`.\n\nNo dbt: esta escolha acontece no `dbt deps`."
+dica = "Transforme cada versão em uma tupla de números. Tuplas se comparam parte por parte. `max` aceita `default=None`."
+explica = "O teto fora da conta evita a versão 1.0.0, na qual o autor avisa que pode quebrar algo. No dbt a faixa vai em `packages.yml`, como `[\">=0.9.0\", \"<1.0.0\"]`, e a escolha fica em `package-lock.yml`. Guarde os dois no repositório. Sem o segundo, duas pessoas podem rodar o mesmo projeto com macros diferentes."
+[exercicios.en]
+titulo = "Which package version is used"
+pedido = "Write `choose`: among the published versions, return the newest one that is greater than or equal to `minimum` and **less** than `ceiling`. If there is none, return `None`. Versions are texts such as `0.10.1`.\n\nIn dbt: this choice happens in `dbt deps`."
+dica = "Turn each version into a tuple of numbers. Tuples are compared part by part. `max` accepts `default=None`."
+explica = "Leaving the ceiling out avoids version 1.0.0, where the author warns that something may break. In dbt the range goes in `packages.yml`, as `[\">=0.9.0\", \"<1.0.0\"]`, and the choice goes in `package-lock.yml`. Keep both in the repository. Without the second, two people can run the same project with different macros."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+usa = {
+    "caixa": {"reais"}, "doacao": {"reais"}, "resumo": {"moeda"},
+    "moeda": {"reais"}, "aluno": {"limpar"},
+}
+macros = {"reais", "moeda", "limpar"}
+
+def afetados(macro):
+    return sorted(nome for nome, pecas in usa.items() if macro in pecas)
+
+print(afetados("reais"))
+'''
+solucao = '''
+usa = {
+    "caixa": {"reais"}, "doacao": {"reais"}, "resumo": {"moeda"},
+    "moeda": {"reais"}, "aluno": {"limpar"},
+}
+macros = {"reais", "moeda", "limpar"}
+
+def afetados(macro):
+    vistos, fila = set(), [macro]
+    while fila:
+        atual = fila.pop()
+        for nome, pecas in usa.items():
+            if atual in pecas and nome not in vistos:
+                vistos.add(nome)
+                fila.append(nome)
+    return sorted(vistos - macros)
+
+print(afetados("reais"))
+'''
+nomes = { usa = "uses", caixa = "cash", doacao = "donation", resumo = "summary", moeda = "currency", aluno = "student", limpar = "clean", pecas = "pieces", afetados = "affected", vistos = "visited", fila = "queue", atual = "current", nada = "nothing" }
+[[exercicios.casos]]
+espera = { "afetados(\"reais\")" = '''['caixa', 'doacao', 'resumo']''' }
+[[exercicios.casos]]
+espera = { "afetados(\"moeda\")" = '''['resumo']''', "afetados(\"limpar\")" = '''['aluno']''' }
+[[exercicios.casos]]
+da = { usa = '{"moeda": {"reais"}}' }
+espera = { "afetados(\"reais\")" = '[]', "afetados(\"nada\")" = '[]' }
+[exercicios.pt]
+titulo = "O alcance de uma mudança"
+pedido = "`usa` diz quais macros cada peça chama, e uma macro pode chamar outra. Escreva `afetados`: os **modelos** cujo SQL muda se a macro mudar, direta ou indiretamente, em ordem alfabética. As próprias macros não entram na lista.\n\nNo dbt: o `manifest.json` registra as macros que cada modelo usa."
+dica = "Use uma fila: tire um nome, ache quem o usa, ponha na fila. No fim, retire o que está em `macros`."
+explica = "A busca direta esquece `resumo`, que só chega a `reais` passando por `moeda`. É esse modelo que quebra depois da publicação. O dbt monta esse mapa sozinho e guarda em `manifest.json`. Olhe o tamanho da lista antes de aprovar: três modelos pedem uma leitura, e cem pedem comparar os resultados antes e depois."
+[exercicios.en]
+titulo = "How far a change reaches"
+pedido = "`uses` says which macros each piece calls, and a macro can call another. Write `affected`: the **models** whose SQL changes if the macro changes, directly or indirectly, in alphabetical order. The macros themselves don't go in the list.\n\nIn dbt: the list comes from the `manifest.json`, which records the macros each model uses."
+dica = "Use a queue: take a name out, find who uses it, put them in the queue. At the end, remove whatever is in `macros`."
+explica = "A direct search forgets `summary`, which only reaches `pounds` by way of `currency`. That is the model that breaks after release. dbt builds this map by itself and stores it in `manifest.json`. Look at the length of the list before you approve: three models call for a read-through, and a hundred call for comparing results before and after."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import re
+
+modelos = {
+    "caixa": "SELECT round(valor / 100.0, 2) FROM caixa",
+    "doacao": "SELECT round( taxa/100.0 , 2 ) FROM doacao",
+    "aluno": "SELECT round(nota, 2) FROM aluno",
+}
+copias = []
+print(copias)
+'''
+solucao = '''
+import re
+
+modelos = {
+    "caixa": "SELECT round(valor / 100.0, 2) FROM caixa",
+    "doacao": "SELECT round( taxa/100.0 , 2 ) FROM doacao",
+    "aluno": "SELECT round(nota, 2) FROM aluno",
+}
+copias = []
+for nome, sql in modelos.items():
+    junto = re.sub(r"\s+", "", sql).lower()
+    for coluna in re.findall(r"round\((\w+)/100\.0,2\)", junto):
+        copias.append((nome, coluna))
+print(copias)
+'''
+nomes = { modelos = "models", caixa = "till", doacao = "donation", aluno = "student", copias = "copies", junto = "joined", taxa = "fee", nota = "mark", frete = "freight", ida = "outbound", volta = "inbound" }
+[[exercicios.casos]]
+espera = { copias = '''[('caixa', 'valor'), ('doacao', 'taxa')]''' }
+[[exercicios.casos]]
+da = { modelos = '{"frete": "SELECT ROUND(ida / 100.0, 2), ROUND(volta / 100.0, 2) FROM frete"}' }
+espera = { copias = '''[('frete', 'ida'), ('frete', 'volta')]''' }
+[[exercicios.casos]]
+da = { modelos = '{"frete": "SELECT ida FROM frete"}' }
+espera = { copias = '[]' }
+[exercicios.pt]
+titulo = "Caçar a regra copiada"
+pedido = "Antes de criar a macro, descubra onde a regra `round(X / 100.0, 2)` está escrita à mão. Monte `copias` com pares `(modelo, coluna)`, na ordem em que aparecem. Os espaços e as maiúsculas variam.\n\nNo dbt: os textos seriam os arquivos da pasta `models/`."
+dica = "Tire todos os espaços e passe para minúsculas. Depois, uma expressão com `re.findall` acha todas as colunas."
+explica = "Arrumar o texto antes deixa a expressão curta. O número de cópias ajuda a decidir: com duas, deixe como está. Com vinte, a macro se paga. E leia cada achado, porque uma cópia pode ser diferente de propósito, como um imposto com quatro casas. Ferramentas como o SQLFluff fazem essa leitura com mais cuidado."
+[exercicios.en]
+titulo = "Hunt for the copied rule"
+pedido = "Before you create the macro, find out where the rule `round(X / 100.0, 2)` is written by hand. Build `copies` with `(model, column)` pairs, in the order they appear. Spaces and capitals vary.\n\nIn dbt: the texts would be the files in the `models/` folder."
+dica = "Remove all the spaces and change to lower case. Then one expression with `re.findall` finds every column."
+explica = "Tidying the text first keeps the expression short. The number of copies helps you decide: with two, leave it as it is. With twenty, the macro pays for itself. And read each finding, because a copy may be different on purpose, such as a tax with four places. Tools such as SQLFluff do this reading with more care."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import re
+
+macros = {
+    "reais": "round({0} / 100.0, 2)",
+    "limpo": "trim(lower({0}))",
+    "entre": "{0} BETWEEN {1} AND {2}",
+}
+
+def compilar(texto):
+    return texto
+
+print(compilar("SELECT {{ limpo('nome') }}, {{ reais('taxa') }} FROM doacao"))
+'''
+solucao = '''
+import re
+
+macros = {
+    "reais": "round({0} / 100.0, 2)",
+    "limpo": "trim(lower({0}))",
+    "entre": "{0} BETWEEN {1} AND {2}",
+}
+
+def compilar(texto):
+    def trocar(achado):
+        partes = re.findall(r"'([^']*)'", achado[2])
+        return macros[achado[1]].format(*partes)
+    return re.sub(r"\{\{ (\w+)\((.*?)\) \}\}", trocar, texto)
+
+print(compilar("SELECT {{ limpo('nome') }}, {{ reais('taxa') }} FROM doacao"))
+'''
+nomes = { limpo = "tidy", entre = "within", compilar = "compile_sql", trocar = "swap", achado = "found", partes = "parts", texto = "text", taxa = "fee", doacao = "donation", nota = "mark" }
+[[exercicios.casos]]
+espera = { "compilar(\"SELECT {{ limpo('nome') }}, {{ reais('taxa') }} FROM doacao\")" = "'SELECT trim(lower(nome)), round(taxa / 100.0, 2) FROM doacao'" }
+[[exercicios.casos]]
+espera = { "compilar(\"WHERE {{ entre('nota', '0', '10') }}\")" = "'WHERE nota BETWEEN 0 AND 10'" }
+[[exercicios.casos]]
+espera = { "compilar(\"SELECT nome FROM doacao\")" = "'SELECT nome FROM doacao'" }
+[exercicios.pt]
+titulo = "Um compilador pequeno"
+pedido = "Escreva `compilar`, que troca cada `{{ macro('a', 'b') }}` pelo SQL da macro. Os argumentos vêm entre aspas simples, e `{0}`, `{1}` e `{2}` marcam onde cada um entra. Texto sem macro volta igual.\n\nNo dbt: o comando que faz isto é `dbt compile`."
+dica = "`re.sub` aceita uma função no lugar do texto novo. Ela recebe o achado: o grupo 1 é o nome, e o 2 são os argumentos."
+explica = "Isto é o centro do que o `dbt compile` faz: lê o modelo, abre as macros e grava SQL puro em `target/compiled`. O Jinja de verdade tem laços, condições e macros dentro de macros. Quando um modelo der um resultado estranho, comece pelo arquivo compilado. É ele que o banco executou."
+[exercicios.en]
+titulo = "A small compiler"
+pedido = "Write `compile_sql`, which replaces each `{{ macro('a', 'b') }}` with the macro's SQL. The arguments come in single quotes, and `{0}`, `{1}` and `{2}` mark where each one goes. Text with no macro comes back the same.\n\nIn dbt: the command that does this is `dbt compile`."
+dica = "`re.sub` accepts a function in place of the new text. It receives the match: group 1 is the name, and group 2 is the arguments."
+explica = "This is the core of what `dbt compile` does: it reads the model, opens the macros and writes plain SQL in `target/compiled`. The real Jinja has loops, conditions and macros inside macros. When a model gives a strange result, start with the compiled file. That is what the database ran."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def revisar(antes, depois):
+    return []
+
+print(revisar({"dbt_utils": "1.1.0"}, {"dbt_utils": "2.0.0"}))
+'''
+solucao = '''
+def revisar(antes, depois):
+    avisos = []
+    for pacote in sorted(antes.keys() | depois.keys()):
+        if pacote not in antes:
+            avisos.append((pacote, "novo"))
+        elif pacote not in depois:
+            avisos.append((pacote, "saiu"))
+        elif antes[pacote] != depois[pacote]:
+            velha, nova = antes[pacote].split("."), depois[pacote].split(".")
+            nivel = next(i for i in range(3) if velha[i] != nova[i])
+            avisos.append((pacote, ["maior", "menor", "correção"][nivel]))
+    return avisos
+
+print(revisar({"dbt_utils": "1.1.0"}, {"dbt_utils": "2.0.0"}))
+'''
+nomes = { revisar = "review", antes = "before", depois = "after", avisos = "notices", pacote = "package", novo = "new", saiu = "removed", velha = "old", nova = "newer", nivel = "level", maior = "major", menor = "minor", "correção" = "patch" }
+[[exercicios.casos]]
+espera = { "revisar({\"dbt_utils\": \"1.1.0\"}, {\"dbt_utils\": \"2.0.0\"})" = '''[('dbt_utils', 'maior')]''' }
+[[exercicios.casos]]
+espera = { "revisar({\"a\": \"1.1.0\", \"b\": \"1.0.3\", \"c\": \"0.4.0\"}, {\"a\": \"1.2.0\", \"b\": \"1.0.4\", \"d\": \"0.1.0\"})" = '''[('a', 'menor'), ('b', 'correção'), ('c', 'saiu'), ('d', 'novo')]''' }
+[[exercicios.casos]]
+espera = { "revisar({\"a\": \"1.0.0\"}, {\"a\": \"1.0.0\"})" = '[]', "revisar({}, {})" = '[]' }
+[exercicios.pt]
+titulo = "Revisar a troca de pacotes"
+pedido = "Um pedido de mudança alterou o arquivo de trava. Escreva `revisar`, que compara os dicionários `antes` e `depois` e devolve pares `(pacote, aviso)` em ordem alfabética. Avisos: `novo`, `saiu` e, quando a versão mudou, a primeira parte diferente: `maior`, `menor` ou `correção`. Sem mudança, sem par.\n\nNo dbt: os dois dicionários seriam o `package-lock.yml` antes e depois."
+dica = "Una as chaves dos dois lados com `|`. Depois de separar as versões por ponto, procure a primeira posição diferente."
+explica = "Um pacote `novo` merece mais atenção do que uma `correção`: o código dele roda no seu banco com as suas permissões. Mas o número é uma promessa de quem publica, e não uma prova. Pesquisas com pacotes de Java acharam quebras em versões menores. Leia as mudanças e compare o SQL compilado antes e depois."
+[exercicios.en]
+titulo = "Review a package change"
+pedido = "A change request altered the lock file. Write `review`, which compares the dictionaries `before` and `after` and returns `(package, notice)` pairs in alphabetical order. Notices: `new`, `removed` and, when the version changed, the first part that differs: `major`, `minor` or `patch`. No change, no pair.\n\nIn dbt: the two dictionaries would be `package-lock.yml` before and after."
+dica = "Combine the keys from both sides with `|`. After splitting the versions on the dot, look for the first position that differs."
+explica = "A `new` package deserves more attention than a `patch`: its code runs in your database with your permissions. But the number is a promise from the publisher, not proof. Research on Java packages found breaking changes in minor versions. Read the changes and compare the compiled SQL before and after."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Simple template"
+url = "https://www.codewars.com/kata/56ae72854d005c7447000023"
+nivel = 2
+pt = "Preencher `{{campos}}` com dados, a base do exercício 3."
+en = "Fill in `{{fields}}` with data, the basis of exercise 3."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Semantic Version Range Matcher"
+url = "https://www.codewars.com/kata/695735855167b52333139d89"
+nivel = 3
+pt = "Decidir se uma versão cabe na faixa pedida, com mais formas de escrever a faixa."
+en = "Decide whether a version fits the requested range, with more ways to write the range."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Create a FUNCTION"
+url = "https://www.codewars.com/kata/580fe518cefeff16d00000c0"
+nivel = 1
+pt = "Dar nome a uma regra dentro do banco e chamá-la em uma consulta."
+en = "Give a rule a name inside the database and call it in a query."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Create a FUNCTION (DATES)"
+url = "https://www.codewars.com/kata/5811010104adbba24b0002fe"
+nivel = 2
+pt = "Uma função para a idade, uma regra que muita gente copia errado."
+en = "A function for age, a rule many people copy wrongly."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1807. Evaluate the Bracket Pairs of a String"
+url = "https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/"
+nivel = 2
+pt = "Trocar nomes entre parênteses por valores, com um aviso quando falta."
+en = "Replace names in brackets with values, with a marker when one is missing."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "177. Nth Highest Salary"
+url = "https://leetcode.com/problems/nth-highest-salary/"
+nivel = 2
+pt = "Uma função em SQL que recebe um parâmetro."
+en = "An SQL function that takes a parameter."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "833. Find And Replace in String"
+url = "https://leetcode.com/problems/find-and-replace-in-string/"
+nivel = 2
+pt = "Várias trocas no mesmo texto sem que uma atrapalhe a outra."
+en = "Several replacements in the same text without one disturbing another."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1410. HTML Entity Parser"
+url = "https://leetcode.com/problems/html-entity-parser/"
+nivel = 2
+pt = "Uma tabela de códigos que viram texto, na ordem certa."
+en = "A table of codes that turn into text, in the right order."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "394. Decode String"
+url = "https://leetcode.com/problems/decode-string/"
+nivel = 2
+pt = "Abrir um texto que tem partes dentro de partes."
+en = "Expand a text that has parts inside parts."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1096. Brace Expansion II"
+url = "https://leetcode.com/problems/brace-expansion-ii/"
+nivel = 3
+pt = "Um modelo curto que gera muitas palavras."
+en = "A short template that produces many words."
+
+[[katas]]
+plataforma = "Kattis"
+titulo = "Metaprogramming"
+url = "https://open.kattis.com/problems/metaprogramming"
+nivel = 1
+pt = "Um programa que lê definições e responde sobre elas."
+en = "A program that reads definitions and answers questions about them."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 19: Monster Messages"
+url = "https://adventofcode.com/2020/day/19"
+nivel = 3
+pt = "Regras que chamam outras regras, como macros que chamam macros."
+en = "Rules that call other rules, like macros that call macros."

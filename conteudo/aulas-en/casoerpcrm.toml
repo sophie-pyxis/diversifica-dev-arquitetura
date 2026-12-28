@@ -1,0 +1,273 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "Notices repeat and notices get lost. For a closed sale to become **one** order, the ERP refuses to create the same sale twice, and a check compares both ends to find the one that is missing."
+imagine = """
+A workshop that makes uniforms serves customers upstairs and sews downstairs. Each job becomes a numbered slip, which goes down in a small basket. Dalva, at the counter, sometimes sends a slip again, because she does not know whether the first one arrived. And sometimes a slip flies off behind the cupboard.
+
+Downstairs, Ramiro hangs each number on a nail. If the number is already on the wall, he does not cut another garment. At the end of the day, Dalva reads her book out loud and he looks at the nails. The number with no nail is the one that got lost.
+"""
+
+[preveja]
+intro = """
+**The case.** Ipê Branco Nursery, which is fictional, sells young trees to town councils and landscapers. Cecília, from sales, closes the **opportunity** in the **CRM**. Nilton picks the trees from the **order**, which lives in the **ERP**. Between them there is a program, the **link**: it receives a notice of each closed sale and asks the ERP to create the order.
+
+The code imitates all three with dictionaries. It does not reproduce the network, passwords, permissions or the format of a real product. In each order, the ERP keeps the code of the sale it came from. The CRM has three closed sales. The notice for V1 arrived twice, and the one for V3 was lost. Sales and amounts are invented.
+"""
+codigo = '''
+crm = {"V1": 900, "V2": 400, "V3": 700}
+notices = ["V1", "V2", "V1"]
+erp = {}
+
+def create_order(sale):
+    if sale in erp:
+        return "already there"
+    erp[sale] = crm[sale]
+    return "created"
+
+for sale in notices:
+    print(f"notice of {sale}: {create_order(sale)}")
+missing = [sale for sale in crm if sale not in erp]
+for sale in missing:
+    print(f"{sale} was missing: {create_order(sale)}")
+print(len(erp), "orders,", sum(erp.values()), "pounds")
+'''
+pergunta = "How many orders does the ERP hold at the end: 2, 3 or 4?"
+resposta = "Three, adding up to 2000 pounds, the same as the CRM. The second notice of V1 found the order and did not create another. V3 never had a notice, and the check found it by comparing the sales in the CRM with the orders in the ERP."
+
+[rodar]
+intro = "Follow `erp`. It does not grow on the third notice, and it grows after the notices have run out."
+
+[[linhas]]
+n = 1
+faz = "Imitates the CRM, with the code and amount of each closed sale."
+porque = "This is the list of what should exist on the other side. Without it, nobody knows what is missing."
+[[linhas]]
+n = 2
+faz = "Lists the notices that arrived: V1 repeated, V3 absent."
+porque = "The notice carries only the code. The link fetches the rest from the CRM and works with the amount as it is now, not with an old copy."
+[[linhas]]
+n = 3
+faz = "Starts with no orders in the ERP."
+porque = "The key of this dictionary is the sale code. In the real ERP it is a field of the order, with a rule against repeats."
+[[linhas]]
+n = 5
+faz = "Defines the only door through which an order is born."
+porque = "The notice and the check use the same door. If each had its own, the protection would cover only one of them."
+[[linhas]]
+n = 6
+faz = "Asks whether this sale already has an order."
+porque = "The question is about the sale, not about the notice. Two different notices of the same sale get the same answer."
+[[linhas]]
+n = 7
+faz = "Answers that it was already there, and creates nothing."
+porque = "This is a success. If the answer were an error, the link would keep trying for ever."
+[[linhas]]
+n = 8
+faz = "Creates the order with the amount that is in the CRM."
+porque = "This is the effect that must not happen twice: Nilton picks trees from it. In a database, the question and the write need to be a single operation."
+[[linhas]]
+n = 9
+faz = "Answers that it created the order."
+porque = "Telling \"created\" from \"already there\" lets you count the repeats without treating any of them as a failure."
+[[linhas]]
+n = 11
+faz = "Goes through the notices, in order of arrival."
+porque = "This is the fast path. Almost every sale becomes an order here, within seconds."
+[[linhas]]
+n = 12
+faz = "Tries to create and shows the answer."
+porque = "The link does not decide whether it is a repeat. It asks whoever keeps the orders."
+[[linhas]]
+n = 13
+faz = "Compares both ends and keeps the sales that have no order."
+porque = "This line does not use `notices`. That is why it finds what no notice reported."
+[[linhas]]
+n = 14
+faz = "Goes through the missing sales."
+porque = "In production, wait a few minutes before calling a sale missing: one that has only now closed may still be on its way."
+[[linhas]]
+n = 15
+faz = "Creates what was missing, through the same door."
+porque = "If the late notice of V3 arrives now, it will hear \"already there\"."
+[[linhas]]
+n = 16
+faz = "Shows how many orders there are and what they add up to."
+porque = "The total helps those who look from afar. The proof is the comparison sale by sale, because two errors can cancel out in the sum."
+
+[arquitetura]
+decisao = "The nursery uses the notice to be fast and the check to lose nothing. The ERP keeps the sale code in a field that does not accept repeats. Every hour, the link compares the sales of the last 7 days. There are 400 sales a day, over 10 hours. The constraint: the ERP stops for one hour a day, and a sale closed by 3 pm has to leave on the afternoon lorry. The price is £70,000 to build, £2,000 a month and a person to look at the list of held cases. The numbers are invented."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A sale can change after it is closed.** This contract only creates. A change needs its own message, with a version, so that the old change does not wipe out the new one.
+
+**Another system starts to create orders.** A web shop may have its own V1. The reference then has to include the origin.
+
+**The ERP cannot guarantee a unique reference.** Two copies of the link may ask at the same time and hear "not there". Then the guarantee has to live in a database of the link's own, and the check also looks for doubled orders.
+"""
+[[arquitetura.opcoes]]
+nome = "Notice, unique reference and check"
+ganha = "An order within seconds. Whatever slips through shows up within an hour."
+custa = "£70,000, plus £2,000 a month."
+motivo = "Chosen: it copes with the ERP stopping and still catches the afternoon lorry."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The CRM calls the ERP when the sale closes"
+ganha = "Cecília sees the order number straight away. It costs £40,000."
+custa = "During the hour when the ERP stops, about 40 sales get stuck."
+motivo = "Turned down: the sale would depend on two systems being up at the same time."
+[[arquitetura.opcoes]]
+nome = "One file a night"
+ganha = "A single program, £25,000, and nothing to watch during the day."
+custa = "Every sale waits until the next day."
+motivo = "Turned down: the 3 pm sale would miss the lorry."
+[[arquitetura.opcoes]]
+nome = "Type the orders into the ERP"
+ganha = "Starts tomorrow, with no project."
+custa = "400 sales at 4 minutes each are almost 27 hours of typing a day."
+motivo = "Turned down: that is more than three people doing nothing but copying, and people who copy also repeat and forget."
+
+[quebre]
+intro = "**The link checks itself.** It keeps a log of what it sent, and someone uses that log in the check, because it is close at hand. Today the ERP was down when V2 arrived."
+codigo = '''
+crm = {"V1": 900, "V2": 400}
+down_for = {"V2"}
+erp, log = {}, []
+for sale, amount in crm.items():
+    log.append(sale)
+    if sale in down_for:
+        continue
+    erp[sale] = amount
+missing = [sale for sale in crm if sale not in log]
+print("Missing:", missing)
+'''
+ler = """
+The check says that nothing is missing: `[]`. But V2 is not in the ERP. Cecília sees the sale closed, the dashboard is green, and Nilton never received the order.
+
+The log tells you what the link **tried**. It was written before the answer and does not know what happened on the other side. Comparing the CRM with it only proves that the link read the notices.
+"""
+conserto = '''
+crm = {"V1": 900, "V2": 400}
+down_for = {"V2"}
+erp = {}
+for sale, amount in crm.items():
+    if sale in down_for:
+        continue
+    erp[sale] = amount
+missing = [sale for sale in crm if sale not in erp]
+print("Missing:", missing)
+down_for.clear()
+for sale in missing:
+    erp[sale] = crm[sale]
+print("Orders:", sorted(erp))
+'''
+porque = "The list of missing sales now comes from both ends: what the CRM closed and what the ERP recorded. When the ERP is back, it becomes the to-do list. The log is still useful for finding out what happened, and it is no proof. If the query to the ERP fails, the check has to say \"I could not check\", which is different from \"nothing is missing\"."
+
+[agora]
+pedido = """
+This is the morning check. Each sale in the CRM carries the customer and the amount. The `pairs` table links the customer's code in the CRM to the code in the ERP. The ERP shows the sale each order came from and its amount.
+
+Write a program that goes through every code from both sides, in order, and gives one of these answers: `right`, `create order`, `customer with no pair`, `different amount` or `order with no sale`.
+
+Use this data: sales `V1` (C1, 900), `V2` (C2, 400), `V3` (C9, 700) and `V4` (C1, 250); pairs C1 with 000001 and C2 with 000002; orders `V1` 900, `V2` 450 and `V8` 120.
+"""
+dica = "`sorted(set(sales) | set(erp))` brings together the codes from both sides. Deal first with what exists only in the ERP, because there is no customer to look up there."
+solucao = '''
+sales = {"V1": ("C1", 900), "V2": ("C2", 400), "V3": ("C9", 700), "V4": ("C1", 250)}
+pairs = {"C1": "000001", "C2": "000002"}
+erp = {"V1": 900, "V2": 450, "V8": 120}
+for sale in sorted(set(sales) | set(erp)):
+    customer, amount = sales.get(sale, (None, None))
+    if customer is None:
+        answer = "order with no sale"
+    elif sale in erp:
+        answer = "right" if erp[sale] == amount else "different amount"
+    elif customer not in pairs:
+        answer = "customer with no pair"
+    else:
+        answer = "create order"
+    print(f"{sale}: {answer}")
+'''
+explica = "Only one of the five answers is something the program solves alone: `create order`, for V4. The other three differences go to a person. V3 waits for Odete, who looks after customer records, to link customer C9; creating a customer in a hurry would make a double record. In V2, the order may have gained an extra tree with authorisation, and overwriting it would wipe that out. V8 may be a sale that was reopened or an order typed in by hand."
+
+[lembrar]
+resumo = "The sale gives the order its name, the ERP refuses a repeated name, and the check looks at both ends."
+[[lembrar.perguntas]]
+p = "If the key prevents repeats, why check as well?"
+r = "Because the key only acts when someone knocks at the door. A lost notice does not knock. The key deals with what came too often, and the check with what did not come."
+[[lembrar.perguntas]]
+p = "What changes if the ERP is from SAP or from TOTVS?"
+r = "The door changes, and the idea stays. In SAP, the order can come in by IDoc or by API. In Protheus, through a REST service that calls the standard routine. In both, ask which field holds the sale reference, whether the system refuses a repeat and whether you are allowed to query the orders to check them."
+[[lembrar.perguntas]]
+p = "The CRM says 400 and the ERP says 450. Which one do I correct?"
+r = "Neither, until you know who owns the field. Once the order is born, the amount usually belongs to the ERP, because that is where the invoice comes from. The check shows the difference, and the owner of the field decides."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you guarantee that each sale becomes an order, and only one?\""
+r = "I accept that a notice may repeat or vanish. I use the sale code as a unique reference in the ERP, so trying again is safe. When the ERP is down, the sale waits and tries again with the same reference. And I compare both ends every hour, with a person responsible for what the program should not solve. I report the number missing, not only the number sent."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ramalingam and Vaswani (2013), Fault tolerance via idempotence"
+url = "https://doi.org/10.1145/2429069.2429100"
+apoia = "In distributed systems, the natural response to a failure is to try again, and that only works if repeating is safe. The paper studies process failures and repeated messages together. Abstract read. DOI 10.1145/2429069.2429100."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Integration Patterns and Practices, version 68.0 (Winter '27), updated 22 July 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/integration_patterns_and_practices.pdf"
+apoia = "A single call is almost impossible to guarantee; the receiver looks for a repeat before creating, using a unique identifier that comes from Salesforce. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP, documentation on GitHub: Configure the IDoc Receiver Adapter"
+url = "https://github.com/SAP-docs/btp-integration-suite/blob/main/docs/ci/Development/configure-the-idoc-receiver-adapter-018aa88.md"
+apoia = "For the ERP to process a message only once, its identifier has to be the same on every new attempt. If nobody sets it, the adapter creates another, and there may be repeats. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: Order contract, version 4.009, repository of standard messages (in Portuguese)"
+url = "https://github.com/totvs/ttalk-standard-message/blob/master/jsonschema/schemas/Order_4_009.json"
+apoia = "A published contract for a sales order, with the customer, the items and the customer's own order number among its fields. Confirm with TOTVS which version your product accepts and where to keep the CRM reference. Read on 27 December 2026."
+
+[[visuais]]
+id = "atelie"
+secao = "imagine"
+titulo = "The wall knows what arrived, and the book knows what is missing"
+como = "Illustration. At the top, the counter's book. At the bottom, the nails in the sewing room. Compare the numbers in the two."
+alt = "A book with jobs 1, 2 and 3; a basket goes down with slip 1 again; on the wall there are slips 1 and 2, and the nail for 3 is empty"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="0" y="136" width="400" height="10" fill="#475569"/><rect x="272" y="136" width="76" height="10" fill="#0f1419"/><text x="16" y="28" font-size="17" fill="#a9b7c6">counter</text><text x="16" y="172" font-size="17" fill="#a9b7c6">sewing</text><rect x="24" y="112" width="200" height="24" rx="3" fill="#7c4a21"/><path d="M60 46q32-10 62 4q30-14 62-4V110q-32-8-62 4q-30-12-62-4z" fill="#f3ead2"/><path d="M122 50V114" stroke="#a9835a" stroke-width="2"/><g font-size="19" fill="#17202c" font-weight="700"><text x="72" y="72">1</text><text x="72" y="98">2</text><text x="134" y="72">3</text></g><path d="M88 66H112M88 92H112M150 66H174" stroke="#64748b" stroke-width="3"/><circle cx="310" cy="26" r="13" fill="none" stroke="#94a3b8" stroke-width="5"/><g class="move"><path d="M310 38V160" stroke="#c9d6e4" stroke-width="3"/><path d="M282 160H338L330 192H290z" fill="#c98a3d"/><path d="M286 172H334M288 182H332" stroke="#7c4a21" stroke-width="2"/><rect x="296" y="134" width="28" height="30" rx="2" fill="#facc15"/><text x="310" y="156" font-size="18" fill="#17202c" text-anchor="middle" font-weight="700">1</text><animateTransform attributeName="transform" type="translate" values="0 -26;0 0;0 -26" dur="4s" repeatCount="indefinite"/></g><path d="M24 202H252" stroke="#7c4a21" stroke-width="8" stroke-linecap="round"/><g fill="#94a3b8"><circle cx="58" cy="202" r="5"/><circle cx="138" cy="202" r="5"/><circle cx="218" cy="202" r="5"/></g><g><rect x="34" y="210" width="48" height="50" rx="3" fill="#facc15"/><rect x="114" y="210" width="48" height="50" rx="3" fill="#facc15"/><rect x="194" y="210" width="48" height="50" rx="3" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/></g><g font-size="24" text-anchor="middle" font-weight="700"><text x="58" y="244" fill="#17202c">1</text><text x="138" y="244" fill="#17202c">2</text><text x="218" y="244" fill="#fb8b8b">?</text></g><text x="262" y="226" font-size="16" fill="#facc15">1, again</text><text x="262" y="250" font-size="16" fill="#fb8b8b">3 never came</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "Two paths lead to the ERP, and both use the same door"
+como = "Flow. The solid line is the path of the notice. The dashed one is the check, which reads both ends and hands back to the link whatever is missing. At the bottom, the sale the program is dealing with."
+alt = "The CRM notifies the link, which creates the order in the ERP; the check reads the sales in the CRM and the orders in the ERP and sends the missing ones to the link"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><g fill="none" stroke-width="2.5"><path d="M68 110V48H128" stroke="#6aaeff"/><path d="M272 48H332V98" stroke="#34d399"/><path d="M68 182V246H112" stroke="#facc15" stroke-dasharray="7 5"/><path d="M332 182V246H288" stroke="#facc15" stroke-dasharray="7 5"/><path d="M200 214V92" stroke="#facc15" stroke-dasharray="7 5"/></g><path d="M126 41l12 7-12 7z" fill="#6aaeff"/><path d="M325 98h14l-7 12z" fill="#34d399"/><g fill="#facc15"><path d="M112 239l12 7-12 7z"/><path d="M288 239l-12 7 12 7z"/><path d="M193 94h14l-7-12z"/></g><g stroke-width="2"><rect x="138" y="16" width="134" height="64" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="12" y="110" width="116" height="72" rx="10" fill="#1b2f4a" stroke="#6aaeff"/><rect x="272" y="110" width="116" height="72" rx="10" fill="#173a30" stroke="#34d399"/><rect x="124" y="214" width="152" height="64" rx="10" fill="#3a3214" stroke="#facc15"/></g><g fill="#e6edf3" text-anchor="middle"><g font-size="18" font-weight="700"><text x="205" y="43">Link</text><text x="70" y="140">CRM</text><text x="330" y="140">ERP</text><text x="200" y="241">Check</text></g><g font-size="15"><text x="205" y="65">creates orders</text><text x="70" y="164">3 sales</text><text x="330" y="164">1 per sale</text><text x="200" y="264">every hour</text></g></g><g font-size="15"><text x="60" y="36" fill="#6aaeff" text-anchor="middle">notice</text><text x="340" y="36" fill="#34d399" text-anchor="middle">order</text><text x="210" y="152" fill="#facc15">missing</text></g><rect x="84" y="296" width="232" height="42" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="100" y="323" font-size="17" fill="#e6edf3">sale in turn</text><text x="300" y="324" font-size="21" fill="#facc15" font-weight="700" text-anchor="end" data-valor="sale" data-vazio="-">V3</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 110V48H128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M272 48H332V98"/></circle></svg>
+'''
+[[visuais]]
+id = "contrato"
+secao = "linhas"
+titulo = "The contract says what to do with each answer"
+como = "Table. At the top, what the link sends. Below, what the ERP can answer and the next step. The codes belong to this lesson; for your product, check the documentation."
+alt = "The link sends reference V1, customer 000001 and amount 900. Answers: 201 created, carry on; 200 already there, carry on; 422 customer with no pair, call a person; 503 down, try again with the same reference"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="10" y="10" width="380" height="118" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="24" y="36" font-size="16" fill="#c084fc" font-weight="700">The link sends</text><g font-size="16" fill="#e6edf3"><text x="24" y="64">reference</text><text x="24" y="90">customer</text><text x="24" y="116">amount</text></g><g font-size="16" fill="#facc15" font-weight="700"><text x="122" y="64">V1</text><text x="122" y="90">000001</text><text x="122" y="116">900</text></g><g font-size="15" fill="#a9b7c6"><text x="200" y="64">unique in the ERP</text><text x="200" y="90">the ERP's code</text><text x="200" y="116">as it is now in the CRM</text></g><text x="16" y="158" font-size="16" fill="#34d399" font-weight="700">The ERP answers</text><g stroke-width="2"><rect x="10" y="170" width="380" height="38" rx="8" fill="#173a30" stroke="#34d399"/><rect x="10" y="214" width="380" height="38" rx="8" fill="#173a30" stroke="#34d399"/><rect x="10" y="258" width="380" height="38" rx="8" fill="#3f2529" stroke="#fb8b8b"/><rect x="10" y="302" width="380" height="38" rx="8" fill="#3a3214" stroke="#facc15"/></g><g font-size="17" font-weight="700"><text x="22" y="195" fill="#34d399">201</text><text x="22" y="239" fill="#34d399">200</text><text x="22" y="283" fill="#fb8b8b">422</text><text x="22" y="327" fill="#facc15">503</text></g><g font-size="16" fill="#e6edf3"><text x="66" y="195">created</text><text x="66" y="239">already there</text><text x="66" y="283">no customer pair</text><text x="66" y="327">down</text></g><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="380" y="195">✓ carry on</text><text x="380" y="239">✓ carry on</text><text x="380" y="283">! call a person</text><text x="380" y="327">↻ same reference</text></g></svg>
+'''
+[[visuais]]
+id = "painel"
+secao = "quebre"
+titulo = "A green dashboard does not pick a single tree"
+como = "People, in the order they speak. Notice which system each one is looking at."
+alt = "Cecília sees the sale closed; Tadeu sees it as sent in the log; Nilton has no order in the ERP; Tadeu realises he was checking his own log"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Cecília", "papel": "sales", "cor": "rosa", "cabelo": "longo", "fala": "I closed V2 this morning. The customer wants to know when the lorry gets there."}, {"nome": "Tadeu", "papel": "link", "cor": "azul", "cabelo": "curto", "fala": "It is all green here. The log says I sent it."}, {"nome": "Nilton", "papel": "warehouse", "cor": "verde", "cabelo": "curto", "fala": "There is no V2 in the ERP. I pick what is in the ERP."}, {"nome": "Tadeu", "papel": "link", "cor": "azul", "cabelo": "curto", "fala": "Then I was checking my own log, not the order."}]}
+'''
+[[visuais]]
+id = "defesas"
+secao = "lembrar"
+titulo = "No defence covers all four failures alone"
+como = "Heat map. More filled dots is better. Read one row at a time and look for what deals with that failure."
+alt = "Repeated notice: the key refuses it. Lost notice: only the check finds it. ERP down: the resend solves it and the check finds it. Customer with no pair: only the check shows it, to a person"
+quadro = '''
+{"tipo": "calor", "alto_bom": [0, 1, 2], "colunas": ["key", "resend", "check"], "linhas": [{"nome": "Repeated", "notas": [[3, "refuses"], [0, "no help"], [1, "confirms"]]}, {"nome": "Lost", "notas": [[0, "misses"], [0, "misses"], [3, "finds"]]}, {"nome": "ERP down", "notas": [[1, "protects"], [3, "solves"], [2, "finds"]]}, {"nome": "No pair", "notas": [[0, "misses"], [0, "no help"], [3, "shows"]]}]}
+'''

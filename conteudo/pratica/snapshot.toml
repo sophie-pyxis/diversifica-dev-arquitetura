@@ -1,0 +1,746 @@
+[nomes]
+historia = "history"
+plano = "plan"
+ate = "end"
+desde = "start"
+abertas = "open_rows"
+aberta = "open_row"
+mensal = "monthly"
+anual = "yearly"
+foto = "photo"
+mudou = "changed"
+colunas = "columns"
+precisa_gravar = "needs_record"
+dia = "day"
+pessoa = "person"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+historia = [
+    {"id": 7, "plano": "mensal", "ate": 10},
+    {"id": 7, "plano": "anual", "ate": None},
+    {"id": 8, "plano": "mensal", "ate": None},
+]
+abertas = []
+print(abertas)
+'''
+solucao = '''
+historia = [
+    {"id": 7, "plano": "mensal", "ate": 10},
+    {"id": 7, "plano": "anual", "ate": None},
+    {"id": 8, "plano": "mensal", "ate": None},
+]
+abertas = [(h["id"], h["plano"]) for h in historia if h["ate"] is None]
+print(abertas)
+'''
+[[exercicios.casos]]
+espera = { abertas = '''[(7, 'anual'), (8, 'mensal')]''' }
+[[exercicios.casos]]
+da = { historia = '[{"id": 9, "plano": "anual", "ate": 0}]' }
+espera = { abertas = '[]' }
+[[exercicios.casos]]
+da = { historia = '[]' }
+espera = { abertas = '[]' }
+[exercicios.pt]
+titulo = "As linhas que ainda valem"
+pedido = "Uma academia guarda a história dos planos. Preencha `abertas` com pares `(id, plano)` das linhas **sem data de fim**, na ordem em que aparecem.\n\nNo dbt: a tabela é criada por `dbt snapshot`, e a coluna do fim é `dbt_valid_to`."
+dica = "A linha aberta tem `ate` igual a `None`. Compare com `is None`."
+explica = "No segundo teste, `ate` vale 0, que é um dia de verdade na contagem. Quem escreve `if not h[\"ate\"]` trata o 0 como vazio e reabre uma linha fechada. Em uma tabela de snapshot do dbt, a coluna se chama `dbt_valid_to`, e o vazio é `NULL`."
+[exercicios.en]
+titulo = "The rows that still hold"
+pedido = "A gym keeps the history of its plans. Fill `open_rows` with `(id, plan)` pairs for the rows **with no end date**, in the order they appear.\n\nIn dbt: `dbt snapshot` creates the table, and the end column is `dbt_valid_to`."
+dica = "An open row has `end` equal to `None`. Compare with `is None`."
+explica = "In the second test, `end` is 0, which is a real day in this count. Writing `if not h[\"end\"]` treats 0 as empty and reopens a closed row. In a dbt snapshot table the column is called `dbt_valid_to`, and empty means `NULL`."
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE snap_livro (livro VARCHAR, prateleira VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap_livro VALUES
+  ('Contos', 'A1', '2026-01-02', '2026-03-05'), ('Contos', 'C4', '2026-03-05', NULL);
+'''
+inicio = '''
+SELECT livro, prateleira
+FROM snap_livro
+ORDER BY livro;
+'''
+solucao = '''
+SELECT livro, prateleira
+FROM snap_livro
+WHERE dbt_valid_to IS NULL
+ORDER BY livro;
+'''
+nomes = { livro = "book", prateleira = "shelf", snap_livro = "snap_book", Mapas = "Maps", Contos = "Tales" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Contos', 'C4')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO snap_livro VALUES ('Mapas', 'B1', '2026-01-02', '2026-04-01');
+'''
+espera = { linhas = '''[('Contos', 'C4')]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE snap_livro SET dbt_valid_to = '2026-06-01' WHERE dbt_valid_to IS NULL;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Onde está cada livro agora"
+pedido = "A biblioteca tira um snapshot da posição dos livros. A tabela usa as colunas que o dbt cria. Mostre só a posição **atual** de cada livro.\n\nNo dbt: a consulta seria um modelo que lê `ref('snap_livro')`."
+dica = "A versão atual tem `dbt_valid_to` vazio. Para testar o vazio em SQL, use `IS NULL`."
+explica = "No último teste, todas as linhas estão fechadas, e a resposta é vazia: os livros saíram do acervo. A tabela do snapshot continua com todas as posições. No projeto, esta consulta costuma virar um modelo próprio, para que ninguém leia a história inteira por engano."
+[exercicios.en]
+titulo = "Where each book is now"
+pedido = "The library takes a snapshot of where its books are. The table uses the columns that dbt creates. Show only the **current** place of each book.\n\nIn dbt: the query would be a model that reads `ref('snap_book')`."
+dica = "The current version has an empty `dbt_valid_to`. To test for empty in SQL, use `IS NULL`."
+explica = "In the last test every row is closed, and the answer is empty: the books have left the collection. The snapshot table still holds every place. In a project, this query usually becomes its own model, so that nobody reads the whole history by mistake."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def precisa_gravar(aberta, desde):
+    return True
+
+print(precisa_gravar({"plano": "anual", "desde": 10}, 10))
+'''
+solucao = '''
+def precisa_gravar(aberta, desde):
+    return aberta is None or desde > aberta["desde"]
+
+print(precisa_gravar({"plano": "anual", "desde": 10}, 10))
+'''
+[[exercicios.casos]]
+espera = { "precisa_gravar({\"plano\": \"anual\", \"desde\": 10}, 10)" = 'False', "precisa_gravar({\"plano\": \"anual\", \"desde\": 10}, 14)" = 'True' }
+[[exercicios.casos]]
+espera = { "precisa_gravar(None, 3)" = 'True' }
+[[exercicios.casos]]
+espera = { "precisa_gravar({\"plano\": \"anual\", \"desde\": 10}, 8)" = 'False' }
+[exercicios.pt]
+titulo = "Gravar ou não gravar"
+pedido = "A estratégia `timestamp` olha só a data da última mudança. Complete `precisa_gravar`: responde `True` quando não há linha aberta (`aberta` é `None`) ou quando `desde` é **maior** que o `desde` da linha aberta.\n\nNo dbt: você declara `strategy: timestamp` e `updated_at`, e ele faz esta pergunta por linha."
+dica = "Teste `aberta is None` primeiro. Com `or`, o Python nem olha o resto quando a primeira parte é verdadeira."
+explica = "Se `aberta` é `None`, ler `aberta[\"desde\"]` pararia o programa. Por isso a ordem importa. O último teste traz uma data mais antiga do que a guardada, sinal de carga atrasada na origem: nada é gravado, e a história não anda para trás."
+[exercicios.en]
+titulo = "To record or not to record"
+pedido = "The `timestamp` strategy looks only at the date of the last change. Complete `needs_record`: it answers `True` when there is no open row (`open_row` is `None`) or when `start` is **greater** than the open row's `start`.\n\nIn dbt: you declare `strategy: timestamp` and `updated_at`, and it asks this question for each row."
+dica = "Test `open_row is None` first. With `or`, Python doesn't look at the rest when the first part is true."
+explica = "If `open_row` is `None`, reading `open_row[\"start\"]` would stop the program. That is why the order matters. The last test brings a date older than the one stored, a sign of a late load in the source: nothing is recorded, and the history doesn't go backwards."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def mudou(guardada, nova, colunas):
+    return guardada["desde"] != nova["desde"]
+
+casa = {"desde": 1, "rua": "Lua", "fone": "11", "visitas": 3}
+print(mudou(casa, casa | {"rua": "Sol"}, ["rua", "fone"]))
+'''
+solucao = '''
+def mudou(guardada, nova, colunas):
+    return [c for c in colunas if guardada[c] != nova[c]]
+
+casa = {"desde": 1, "rua": "Lua", "fone": "11", "visitas": 3}
+print(mudou(casa, casa | {"rua": "Sol"}, ["rua", "fone"]))
+'''
+nomes = { rua = "street", fone = "phone", visitas = "visits", Lua = "Moon", Sol = "Sun", casa = "home", guardada = "stored", nova = "new" }
+[[exercicios.casos]]
+espera = { "mudou(casa, casa | {\"rua\": \"Sol\"}, [\"rua\", \"fone\"])" = '''['rua']''' }
+[[exercicios.casos]]
+espera = { "mudou(casa, casa | {\"visitas\": 4}, [\"rua\", \"fone\"])" = '[]' }
+[[exercicios.casos]]
+espera = { "mudou(casa, casa | {\"fone\": None, \"rua\": \"Sol\"}, [\"rua\", \"fone\"])" = '''['rua', 'fone']''' }
+[exercicios.pt]
+titulo = "Quando a data não é confiável"
+pedido = "O cadastro de um posto de saúde nunca atualiza a data de mudança. Use a ideia da estratégia `check`: devolva a **lista das colunas** de `colunas` cujo valor mudou, na ordem de `colunas`.\n\nNo dbt: você declara `strategy: check` e `check_cols`."
+dica = "Percorra `colunas` e compare o valor guardado com o novo, coluna por coluna."
+explica = "A coluna `visitas` muda todo dia e ficou de fora da lista, então não gera versão nova. Escolher as colunas é a decisão principal aqui. No dbt, `check_cols` recebe a lista, ou `all` para todas. Com `all`, um contador faria a história crescer uma linha por foto."
+[exercicios.en]
+titulo = "When the date can't be trusted"
+pedido = "A health centre's register never updates its change date. Use the idea of the `check` strategy: return the **list of columns** from `columns` whose value changed, in the order of `columns`.\n\nIn dbt: you declare `strategy: check` and `check_cols`."
+dica = "Go through `columns` and compare the stored value with the new one, column by column."
+explica = "The `visits` column changes every day and was left out of the list, so it creates no new version. Choosing the columns is the main decision here. In dbt, `check_cols` takes the list, or `all` for every column. With `all`, a counter would make the history grow by one row per photo."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE snap_plano (cliente VARCHAR, plano VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap_plano VALUES
+  ('Ana', 'mensal', '2026-01-01', '2026-03-20'), ('Ana', 'anual', '2026-03-20', NULL),
+  ('Bia', 'mensal', '2026-02-01', NULL);
+'''
+inicio = '''
+SELECT cliente, plano
+FROM snap_plano
+WHERE dbt_valid_from <= '2026-03-10' AND dbt_valid_to > '2026-03-10'
+ORDER BY cliente;
+'''
+solucao = '''
+SELECT cliente, plano
+FROM snap_plano
+WHERE dbt_valid_from <= '2026-03-10' AND coalesce(dbt_valid_to, '9999-12-31') > '2026-03-10'
+ORDER BY cliente;
+'''
+usa = ["coalesce"]
+nomes = { cliente = "customer", snap_plano = "snap_plan" }
+[[exercicios.casos]]
+espera = { linhas = '''[('Ana', 'mensal'), ('Bia', 'mensal')]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE snap_plano SET dbt_valid_from = '2026-03-11' WHERE cliente = 'Bia'; UPDATE snap_plano SET dbt_valid_to = '2026-03-10' WHERE cliente = 'Ana' AND plano = 'mensal';
+'''
+espera = { linhas = '[]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM snap_plano WHERE dbt_valid_to IS NULL;
+'''
+espera = { linhas = '''[('Ana', 'mensal')]''' }
+[exercicios.pt]
+titulo = "O plano em um dia do passado"
+pedido = "A operadora quer saber o plano de cada cliente em **10 de março de 2026**. A consulta esconde quem tem a linha ainda aberta. Troque o fim vazio por `9999-12-31` com `coalesce`, dentro da consulta.\n\nNo dbt: a consulta leria o snapshot com `ref`, e o vazio é o padrão da versão atual."
+dica = "`coalesce(a, b)` devolve `a`, ou `b` quando `a` é `NULL`."
+explica = "A consulta de partida não deu erro: Bia só não apareceu. No dbt, a opção `dbt_valid_to_current` grava a data distante já na tabela, e cada consulta fica livre desse cuidado. Escolha uma das duas formas para o projeto inteiro. Misturar deixa algumas consultas certas e outras com gente faltando."
+[exercicios.en]
+titulo = "The plan on a past day"
+pedido = "The phone company wants each customer's plan on **10 March 2026**. The query hides anyone whose row is still open. Replace the empty end with `9999-12-31` using `coalesce`, inside the query.\n\nIn dbt: the query would read the snapshot with `ref`, and empty is the default for the current version."
+dica = "`coalesce(a, b)` returns `a`, or `b` when `a` is `NULL`."
+explica = "The starting query raised no error: Bia was missing, and nothing said so. In dbt, the `dbt_valid_to_current` option stores the distant date in the table itself, and each query is spared this care. Choose one of the two forms for the whole project. Mixing them leaves some queries right and others with people missing."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+mudancas = [(1, "aberto"), (3, "em análise"), (4, "aprovado"), (9, "pago")]
+fotos = [2, 5, 8]
+vistos = []
+print(vistos)
+'''
+solucao = '''
+mudancas = [(1, "aberto"), (3, "em análise"), (4, "aprovado"), (9, "pago")]
+fotos = [2, 5, 8]
+vistos = []
+for foto in fotos:
+    ate_agora = [estado for dia, estado in mudancas if dia <= foto]
+    if ate_agora and (not vistos or vistos[-1] != ate_agora[-1]):
+        vistos.append(ate_agora[-1])
+print(vistos)
+'''
+nomes = { aberto = "open", "em análise" = "in review", aprovado = "approved", pago = "paid", vistos = "seen", ate_agora = "so_far", estado = "state", fotos = "photos", mudancas = "changes" }
+[[exercicios.casos]]
+espera = { vistos = '''['aberto', 'aprovado']''' }
+[[exercicios.casos]]
+da = { fotos = '[1, 3, 4, 9]' }
+espera = { vistos = '''['aberto', 'em análise', 'aprovado', 'pago']''' }
+[[exercicios.casos]]
+da = { fotos = '[0]' }
+espera = { vistos = '[]' }
+[[exercicios.casos]]
+da = { mudancas = '[(1, "aberto"), (2, "pago"), (4, "aberto")]', fotos = '[1, 5]' }
+espera = { vistos = '''['aberto']''' }
+[exercicios.pt]
+titulo = "O que cada foto enxerga"
+pedido = "Um pedido de reembolso muda de estado nos dias de `mudancas`. O snapshot roda nos dias de `fotos`. Monte `vistos` com os estados gravados, em ordem, sem gravar de novo quando a foto for igual à anterior.\n\nNo dbt: cada foto é uma execução de `dbt snapshot`, marcada no agendador."
+dica = "Em cada foto, vale a última mudança com dia menor ou igual ao da foto. Antes da primeira mudança não há nada a gravar."
+explica = "O estado \"em análise\" durou um dia e nunca foi visto. No último teste, o pedido foi pago e voltou a aberto entre duas fotos, e a história mostra um estado só, como se nada tivesse acontecido. Um relatório de tempo em cada estado feito com esses dados estaria errado sem dar aviso."
+[exercicios.en]
+titulo = "What each photo sees"
+pedido = "A refund request changes state on the days in `changes`. The snapshot runs on the days in `photos`. Build `seen` with the states recorded, in order, without recording again when a photo equals the one before.\n\nIn dbt: each photo is one run of `dbt snapshot`, set up in the scheduler."
+dica = "For each photo, the last change with a day less than or equal to the photo's counts. Before the first change there is nothing to record."
+explica = "The \"in review\" state lasted one day and was never seen. In the last test, the request was paid and went back to open between two photos, and the history shows a single state, as if nothing had happened. A report on time spent in each state built on this data would be wrong and give no warning."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE matricula (id INTEGER, aluno VARCHAR);
+INSERT INTO matricula VALUES (1, 'Rui');
+CREATE TABLE snap_matricula (id INTEGER, aluno VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap_matricula VALUES
+  (1, 'Rui', '2026-02-01', NULL), (2, 'Caio', '2026-02-01', NULL), (3, 'Lia', '2026-02-01', '2026-05-10');
+'''
+inicio = '''
+SELECT s.id, s.aluno
+FROM snap_matricula AS s
+ORDER BY s.id;
+'''
+solucao = '''
+SELECT s.id, s.aluno
+FROM snap_matricula AS s
+LEFT JOIN matricula AS m ON m.id = s.id
+WHERE s.dbt_valid_to IS NULL AND m.id IS NULL
+ORDER BY s.id;
+'''
+nomes = { aluno = "student", snap_matricula = "snap_enrolment", matricula = "enrolment" }
+[[exercicios.casos]]
+espera = { linhas = '''[(2, 'Caio')]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM matricula;
+'''
+espera = { linhas = '''[(1, 'Rui'), (2, 'Caio')]''' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO matricula VALUES (2, 'Caio');
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "Sumiu da origem"
+pedido = "A escola apaga a matrícula de quem sai. Por padrão, o snapshot do dbt não faz nada nesse caso, e a linha parece valer para sempre. Liste `id` e `aluno` das linhas **abertas** em `snap_matricula` que não existem mais em `matricula`.\n\nNo dbt: a opção que trata exclusões se chama `hard_deletes`."
+dica = "Use `LEFT JOIN` com a origem e fique com as linhas sem par. Não esqueça o filtro das abertas."
+explica = "A matrícula 3 também não está na origem, mas já foi fechada, então não entra. No segundo teste a origem está vazia, e todas as abertas aparecem. Desconfie desse caso: uma extração que falhou fica igual a uma exclusão em massa. Antes de ligar `hard_deletes`, confira se a origem chegou inteira."
+[exercicios.en]
+titulo = "Gone from the source"
+pedido = "The school deletes the enrolment of anyone who leaves. By default, a dbt snapshot does nothing in that case, and the row seems to hold for ever. List `id` and `student` for the **open** rows in `snap_enrolment` that no longer exist in `enrolment`.\n\nIn dbt: the option that handles deletions is called `hard_deletes`."
+dica = "Use a `LEFT JOIN` with the source and keep the rows with no match. Don't forget the filter for open rows."
+explica = "Enrolment 3 isn't in the source either, but it is already closed, so it stays out. In the second test the source is empty, and every open row shows up. Be suspicious of that case: an extract that failed looks the same as a mass deletion. Before you turn on `hard_deletes`, check that the source arrived whole."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+historia = [{"preco": 5, "desde": 1, "ate": None}]
+preco, desde = 6, 10
+hoje = 12
+
+historia[-1]["ate"] = hoje
+historia.append({"preco": preco, "desde": desde, "ate": None})
+print(historia)
+'''
+solucao = '''
+historia = [{"preco": 5, "desde": 1, "ate": None}]
+preco, desde = 6, 10
+hoje = 12
+
+historia[-1]["ate"] = desde
+historia.append({"preco": preco, "desde": desde, "ate": None})
+print(historia)
+'''
+nomes = { preco = "price", hoje = "today" }
+[[exercicios.casos]]
+espera = { historia = '''[{'preco': 5, 'desde': 1, 'ate': 10}, {'preco': 6, 'desde': 10, 'ate': None}]''', "[h[\"preco\"] for h in historia if h[\"desde\"] <= 11 and (h[\"ate\"] is None or 11 < h[\"ate\"])]" = '[6]' }
+[[exercicios.casos]]
+da = { hoje = '30', historia = '[{"preco": 4, "desde": 0, "ate": 1}, {"preco": 5, "desde": 1, "ate": None}]' }
+espera = { historia = '''[{'preco': 4, 'desde': 0, 'ate': 1}, {'preco': 5, 'desde': 1, 'ate': 10}, {'preco': 6, 'desde': 10, 'ate': None}]''' }
+[exercicios.pt]
+titulo = "Dois preços no mesmo dia"
+pedido = "O preço do pão mudou no dia 10, e a foto só foi tirada no dia 12. O programa fecha a linha antiga com a data da foto. No dia 11, os dois preços valem ao mesmo tempo. Conserte.\n\nNo dbt: as duas datas são `dbt_valid_from` e `dbt_valid_to`."
+dica = "O fim da linha antiga precisa ser igual ao começo da nova."
+explica = "As duas linhas compartilham a mesma fronteira, sem buraco e sem sobra. É o que a estratégia `timestamp` faz: usa a data de mudança da origem nos dois lados. Na estratégia `check` não há essa data, e a fronteira passa a ser o momento da foto. A história continua sem buraco, só que com atraso."
+[exercicios.en]
+titulo = "Two prices on the same day"
+pedido = "The price of bread changed on day 10, and the photo was only taken on day 12. The program closes the old row with the date of the photo. On day 11, both prices hold at once. Fix it.\n\nIn dbt: the two dates are `dbt_valid_from` and `dbt_valid_to`."
+dica = "The end of the old row must equal the start of the new one."
+explica = "The two rows share the same boundary, with no gap and no overlap. That is what the `timestamp` strategy does: it uses the source's change date on both sides. The `check` strategy has no such date, and the boundary becomes the moment of the photo. The history still has no gap, only a delay."
+
+[[exercicios]]
+fase = "consertar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE origem (id INTEGER, gerente VARCHAR);
+INSERT INTO origem VALUES (1, 'Rui'), (2, 'Nair'), (3, 'Eva');
+CREATE TABLE snap (id INTEGER, gerente VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap VALUES (1, 'Rui', '2026-01-01', NULL), (2, NULL, '2026-01-01', NULL), (3, 'Ivo', '2026-01-01', NULL);
+'''
+inicio = '''
+SELECT o.id
+FROM origem AS o
+JOIN snap AS s ON s.id = o.id AND s.dbt_valid_to IS NULL
+WHERE o.gerente <> s.gerente
+ORDER BY o.id;
+'''
+solucao = '''
+SELECT o.id
+FROM origem AS o
+JOIN snap AS s ON s.id = o.id AND s.dbt_valid_to IS NULL
+WHERE o.gerente IS DISTINCT FROM s.gerente
+ORDER BY o.id;
+'''
+nomes = { origem = "source", gerente = "manager" }
+[[exercicios.casos]]
+espera = { linhas = '[(2,), (3,)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE origem SET gerente = NULL WHERE id = 1;
+'''
+espera = { linhas = '[(1,), (2,), (3,)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE origem SET gerente = NULL; UPDATE snap SET gerente = NULL;
+'''
+espera = { linhas = '[]' }
+[exercicios.pt]
+titulo = "A loja que ganhou gerente"
+pedido = "A foto compara o gerente de cada loja com a versão aberta. A loja 2 estava sem gerente e recebeu a Nair, mas a consulta não percebe. Conserte a comparação para que o vazio também conte como valor.\n\nNo dbt: esta comparação já vem pronta na estratégia `check`."
+dica = "`<>` com `NULL` nunca dá verdadeiro. `a IS DISTINCT FROM b` compara tratando dois vazios como iguais."
+explica = "Ganhar e perder um valor são mudanças tão reais quanto trocar. Com `<>`, as duas somem. No último teste os dois lados estão vazios, e nada mudou, então a lista vem vazia. Quem monta o próprio snapshot costuma cair nisto. O do dbt trata o vazio por você."
+[exercicios.en]
+titulo = "The shop that gained a manager"
+pedido = "The photo compares each shop's manager with the open version. Shop 2 had no manager and now has Nair, but the query doesn't notice. Fix the comparison so that empty counts as a value too.\n\nIn dbt: this comparison comes ready-made in the `check` strategy."
+dica = "`<>` with `NULL` is never true. `a IS DISTINCT FROM b` compares and treats two empties as equal."
+explica = "Gaining and losing a value are changes as real as swapping one. With `<>`, both vanish. In the last test both sides are empty, and nothing has changed, so the list comes back empty. People who build their own snapshot often fall into this. The one in dbt handles empty values for you."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def foto(historia, origem):
+    nova = []
+    for id_, bairro, desde in origem:
+        aberta = [h for h in historia if h["id"] == id_ and h["ate"] is None]
+        if aberta and aberta[0]["desde"] == desde:
+            nova.append(aberta[0])
+            continue
+        nova.append({"id": id_, "bairro": bairro, "desde": desde, "ate": None})
+    return nova
+
+print(foto([{"id": 1, "bairro": "Norte", "desde": 1, "ate": None}], [(1, "Sul", 8)]))
+'''
+solucao = '''
+def foto(historia, origem):
+    nova = [dict(h) for h in historia]
+    for id_, bairro, desde in origem:
+        aberta = [h for h in nova if h["id"] == id_ and h["ate"] is None]
+        if aberta and aberta[0]["desde"] == desde:
+            continue
+        if aberta:
+            aberta[0]["ate"] = desde
+        nova.append({"id": id_, "bairro": bairro, "desde": desde, "ate": None})
+    return nova
+
+print(foto([{"id": 1, "bairro": "Norte", "desde": 1, "ate": None}], [(1, "Sul", 8)]))
+'''
+nomes = { bairro = "area", Norte = "North", Sul = "South", nova = "new", origem = "source" }
+[[exercicios.casos]]
+espera = { "foto([{\"id\": 1, \"bairro\": \"Norte\", \"desde\": 1, \"ate\": None}], [(1, \"Sul\", 8)])" = '''[{'id': 1, 'bairro': 'Norte', 'desde': 1, 'ate': 8}, {'id': 1, 'bairro': 'Sul', 'desde': 8, 'ate': None}]''' }
+[[exercicios.casos]]
+espera = { "foto([{\"id\": 1, \"bairro\": \"Norte\", \"desde\": 1, \"ate\": None}], [(1, \"Norte\", 1)])" = '''[{'id': 1, 'bairro': 'Norte', 'desde': 1, 'ate': None}]''' }
+[[exercicios.casos]]
+espera = { "foto([{\"id\": 1, \"bairro\": \"Norte\", \"desde\": 1, \"ate\": None}], [])" = '''[{'id': 1, 'bairro': 'Norte', 'desde': 1, 'ate': None}]''', "foto([], [(2, \"Sul\", 3)])" = '''[{'id': 2, 'bairro': 'Sul', 'desde': 3, 'ate': None}]''' }
+[exercicios.pt]
+titulo = "A história que recomeça do zero"
+pedido = "Alguém trocou o snapshot por uma tabela refeita a cada execução. O endereço antigo de cada pessoa some. Conserte `foto`: ela devolve a história antiga **mais** as mudanças, com a linha anterior fechada em `desde`.\n\nNo dbt: o snapshot só acrescenta e fecha linhas, e nunca é refeito."
+dica = "Comece `nova` com uma cópia de cada linha da história. Depois feche a aberta e acrescente a nova só quando a data mudou."
+explica = "No último teste a origem veio vazia, e a versão com defeito devolveria uma história vazia. Uma tabela comum pode ser refeita a partir da origem. O snapshot não, porque a origem já esqueceu o passado. É por isso que o dbt ignora `--full-refresh` nele, e que vale ter cópia de segurança."
+[exercicios.en]
+titulo = "The history that starts from scratch"
+pedido = "Someone replaced the snapshot with a table rebuilt on every run. Each person's old address disappears. Fix `photo`: it returns the old history **plus** the changes, with the previous row closed at `start`.\n\nIn dbt: a snapshot only adds and closes rows, and is never rebuilt."
+dica = "Start `new` with a copy of each row in the history. Then close the open one and add the new one only when the date changed."
+explica = "In the last test the source came back empty, and the faulty version would return an empty history. An ordinary table can be rebuilt from the source. A snapshot can't, because the source has already forgotten the past. That is why dbt ignores `--full-refresh` for it, and why a backup is worth having."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE origem (id INTEGER, situacao VARCHAR, updated_at DATE);
+INSERT INTO origem VALUES (1, 'fechado', '2026-05-02'), (2, 'novo', '2026-05-03');
+CREATE TABLE snap (id INTEGER, situacao VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap VALUES (1, 'aberto', '2026-04-01', NULL);
+'''
+inicio = '''
+UPDATE snap SET situacao = 'fechado', dbt_valid_from = '2026-05-02' WHERE id = 1;
+SELECT id, situacao, dbt_valid_from, dbt_valid_to
+FROM snap
+ORDER BY id, dbt_valid_from;
+'''
+solucao = '''
+UPDATE snap SET dbt_valid_to = o.updated_at
+FROM origem AS o
+WHERE o.id = snap.id AND snap.dbt_valid_to IS NULL AND o.updated_at > snap.dbt_valid_from;
+INSERT INTO snap
+SELECT o.id, o.situacao, o.updated_at, NULL
+FROM origem AS o
+LEFT JOIN snap AS s ON s.id = o.id AND s.dbt_valid_to IS NULL
+WHERE s.id IS NULL;
+SELECT id, situacao, dbt_valid_from, dbt_valid_to
+FROM snap
+ORDER BY id, dbt_valid_from;
+'''
+nomes = { origem = "source", situacao = "status", aberto = "open", fechado = "closed", novo = "new" }
+[[exercicios.casos]]
+espera = { linhas = '''[(1, 'aberto', '2026-04-01', '2026-05-02'), (1, 'fechado', '2026-05-02', None), (2, 'novo', '2026-05-03', None)]''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE origem SET updated_at = '2026-04-01', situacao = 'aberto' WHERE id = 1;
+'''
+espera = { linhas = '''[(1, 'aberto', '2026-04-01', None), (2, 'novo', '2026-05-03', None)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM snap;
+'''
+espera = { linhas = '''[(1, 'fechado', '2026-05-02', None), (2, 'novo', '2026-05-03', None)]''' }
+[exercicios.pt]
+titulo = "Uma foto inteira em SQL"
+pedido = "O programa de partida escreve por cima. Tire a foto de verdade, em dois comandos: **feche** a versão aberta de quem tem `updated_at` mais novo na origem e **insira** uma linha aberta para cada `id` que ficou sem versão aberta.\n\nNo dbt: você escreve só a configuração, e ele gera estes comandos."
+dica = "Depois do `UPDATE`, quem mudou e quem é novo ficam iguais: os dois estão sem linha aberta. Um `LEFT JOIN` acha todos."
+explica = "Fechar primeiro reduz dois casos a um só. Rodar os dois comandos de novo não muda nada, o que faz a foto poder ser repetida depois de uma falha. O dbt faz o mesmo com um `MERGE`, em bancos que têm esse comando, para que ninguém leia a tabela entre o fechamento e a inserção."
+[exercicios.en]
+titulo = "A whole photo in SQL"
+pedido = "The starting program writes over the old value. Take the photo properly, in two commands: **close** the open version of anything with a newer `updated_at` in the source, and **insert** one open row for each `id` left without an open version.\n\nIn dbt: you write only the configuration, and it generates these commands."
+dica = "After the `UPDATE`, whatever changed and whatever is new look the same: neither has an open row. One `LEFT JOIN` finds them all."
+explica = "Closing first turns two cases into one. Running both commands again changes nothing, so the photo can be repeated after a failure. dbt does the same with a `MERGE`, on databases that have that command, so that nobody reads the table between the closing and the insert."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def fechar_sumidos(historia, ids_na_origem, hoje):
+    return historia
+
+historia = [{"id": 1, "ate": None}, {"id": 2, "ate": None}, {"id": 3, "ate": 5}]
+print(fechar_sumidos(historia, {1}, 20))
+'''
+solucao = '''
+def fechar_sumidos(historia, ids_na_origem, hoje):
+    if not ids_na_origem:
+        return historia
+    return [
+        h | {"ate": hoje} if h["ate"] is None and h["id"] not in ids_na_origem else h
+        for h in historia
+    ]
+
+historia = [{"id": 1, "ate": None}, {"id": 2, "ate": None}, {"id": 3, "ate": 5}]
+print(fechar_sumidos(historia, {1}, 20))
+'''
+nomes = { fechar_sumidos = "close_missing", ids_na_origem = "ids_in_source", hoje = "today" }
+[[exercicios.casos]]
+espera = { "fechar_sumidos(historia, {1}, 20)" = '''[{'id': 1, 'ate': None}, {'id': 2, 'ate': 20}, {'id': 3, 'ate': 5}]''' }
+[[exercicios.casos]]
+espera = { "fechar_sumidos(historia, set(), 20)" = '''[{'id': 1, 'ate': None}, {'id': 2, 'ate': None}, {'id': 3, 'ate': 5}]''' }
+[[exercicios.casos]]
+espera = { "fechar_sumidos(historia, {1, 2}, 21)" = '''[{'id': 1, 'ate': None}, {'id': 2, 'ate': None}, {'id': 3, 'ate': 5}]''', "fechar_sumidos([], {1}, 20)" = '[]' }
+[exercicios.pt]
+titulo = "Fechar quem saiu, com um freio"
+pedido = "Escreva `fechar_sumidos`: a linha aberta cujo `id` não está em `ids_na_origem` recebe `hoje` em `ate`. As já fechadas não mudam. E um freio: se a origem veio **vazia**, devolva a história como está.\n\nNo dbt: o fechamento é `hard_deletes: invalidate`, e o freio seria um teste antes."
+dica = "`h | {\"ate\": hoje}` cria uma cópia com o fim preenchido. Trate a origem vazia na primeira linha da função."
+explica = "Sem o freio, uma extração que falhou encerraria todos os cadastros de uma vez. A opção `hard_deletes` do dbt não tem esse freio: com `invalidate`, ela confia na origem. Por isso um teste de volume **antes** do snapshot faz esse papel. Repare que o fim é a data da foto, porque uma linha apagada não diz quando saiu."
+[exercicios.en]
+titulo = "Close whoever left, with a brake"
+pedido = "Write `close_missing`: an open row whose `id` isn't in `ids_in_source` gets `today` in `end`. Rows already closed don't change. And a brake: if the source came back **empty**, return the history as it is.\n\nIn dbt: the closing is `hard_deletes: invalidate`, and the brake would be a test beforehand."
+dica = "`h | {\"end\": today}` creates a copy with the end filled in. Handle the empty source on the first line of the function."
+explica = "Without the brake, a failed extract would close every record at once. The `hard_deletes` option in dbt has no such brake: with `invalidate`, it trusts the source. So a volume test **before** the snapshot plays that part. Notice that the end is the date of the photo, because a deleted row doesn't say when it left."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE parametro (hoje DATE);
+INSERT INTO parametro VALUES ('2026-03-11');
+CREATE TABLE snap_obra (etapa VARCHAR, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap_obra VALUES
+  ('fundação', '2026-01-01', '2026-02-01'), ('paredes', '2026-02-01', '2026-03-01'), ('fundação', '2026-03-01', NULL);
+'''
+inicio = '''
+SELECT etapa, 0 AS dias
+FROM snap_obra
+GROUP BY etapa
+ORDER BY etapa;
+'''
+solucao = '''
+SELECT s.etapa, sum(date_diff('day', s.dbt_valid_from, coalesce(s.dbt_valid_to, p.hoje))) AS dias
+FROM snap_obra AS s
+CROSS JOIN parametro AS p
+GROUP BY s.etapa
+ORDER BY s.etapa;
+'''
+nomes = { etapa = "stage", dias = "days", snap_obra = "snap_job", parametro = "parameter", hoje = "today", "fundação" = "base", paredes = "walls" }
+[[exercicios.casos]]
+espera = { linhas = '''[('fundação', 41), ('paredes', 28)]''', colunas = '''['etapa', 'dias']''' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE parametro SET hoje = '2026-03-15';
+'''
+espera = { linhas = '''[('fundação', 45), ('paredes', 28)]''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM snap_obra WHERE dbt_valid_to IS NULL;
+'''
+espera = { linhas = '''[('fundação', 31), ('paredes', 28)]''' }
+[exercicios.pt]
+titulo = "Quantos dias em cada etapa"
+pedido = "Uma obra passa por etapas e às vezes volta. Some os `dias` em cada etapa. A linha aberta conta até a data de `parametro.hoje`. Não use a data do computador.\n\nNo dbt: a consulta seria um modelo, e a data viria de `var('hoje')`."
+dica = "`date_diff('day', inicio, fim)` conta os dias. Troque o fim vazio por `hoje` com `coalesce`."
+explica = "A fundação aparece duas vezes na história, porque a obra voltou, e os períodos se somam. Receber `hoje` como dado faz a consulta dar o mesmo resultado amanhã, e você consegue refazer o relatório de março. No dbt, uma variável de projeto (`var`) costuma ter esse papel."
+[exercicios.en]
+titulo = "How many days in each stage"
+pedido = "A building job goes through stages and sometimes goes back. Add up the `days` in each stage. The open row counts up to the date in `parameter.today`. Don't use the computer's date.\n\nIn dbt: the query would be a model, and the date would come from `var('today')`."
+dica = "`date_diff('day', start, end)` counts the days. Replace the empty end with `today` using `coalesce`."
+explica = "The foundations appear twice in the history, because the job went back, and the periods add up. Taking `today` as data means the query gives the same result tomorrow, and you can redo the March report. In dbt, a project variable (`var`) usually plays this part."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def foto(historia, origem, colunas, hoje):
+    return historia
+
+historia = foto([], {1: {"cargo": "caixa", "turno": "manhã"}}, ["cargo"], 1)
+print(historia)
+'''
+solucao = '''
+def foto(historia, origem, colunas, hoje):
+    nova = [dict(h) for h in historia]
+    abertas = {h["id"]: h for h in nova if h["ate"] is None}
+    for id_, linha in origem.items():
+        aberta = abertas.get(id_)
+        if aberta and all(aberta[c] == linha[c] for c in colunas):
+            continue
+        if aberta:
+            aberta["ate"] = hoje
+        nova.append({"id": id_} | {c: linha[c] for c in colunas} | {"desde": hoje, "ate": None})
+    return nova
+
+historia = foto([], {1: {"cargo": "caixa", "turno": "manhã"}}, ["cargo"], 1)
+print(historia)
+'''
+nomes = { cargo = "role", caixa = "cashier", gerente = "manager", turno = "shift", "manhã" = "morning", noite = "night", linha = "row", nova = "new", origem = "source", hoje = "today", abertas = "open_by_id" }
+[[exercicios.casos]]
+espera = { historia = '''[{'id': 1, 'cargo': 'caixa', 'desde': 1, 'ate': None}]''', "foto(historia, {1: {\"cargo\": \"gerente\", \"turno\": \"manhã\"}}, [\"cargo\"], 6)" = '''[{'id': 1, 'cargo': 'caixa', 'desde': 1, 'ate': 6}, {'id': 1, 'cargo': 'gerente', 'desde': 6, 'ate': None}]''' }
+[[exercicios.casos]]
+espera = { "foto(historia, {1: {\"cargo\": \"caixa\", \"turno\": \"noite\"}}, [\"cargo\"], 6) == historia" = 'True', "foto(historia, {}, [\"cargo\"], 6) == historia" = 'True' }
+[[exercicios.casos]]
+espera = { "foto(foto(historia, {1: {\"cargo\": \"gerente\"}}, [\"cargo\"], 6), {1: {\"cargo\": \"caixa\"}}, [\"cargo\"], 9)" = '''[{'id': 1, 'cargo': 'caixa', 'desde': 1, 'ate': 6}, {'id': 1, 'cargo': 'gerente', 'desde': 6, 'ate': 9}, {'id': 1, 'cargo': 'caixa', 'desde': 9, 'ate': None}]''' }
+[exercicios.pt]
+titulo = "O seu próprio snapshot"
+pedido = "Escreva `foto` com a estratégia `check`. `origem` é um dicionário de `id` para a linha. Compare só as `colunas`. Se algo mudou, feche a aberta em `hoje` e acrescente uma linha com `id`, as `colunas`, `desde` igual a `hoje` e `ate` vazio. Devolva uma história nova, sem alterar a recebida. Quem sumiu da origem fica como está.\n\nNo dbt: isto tudo cabe em um YAML com `unique_key`, `strategy` e `check_cols`."
+dica = "Copie as linhas com `dict(h)` e monte um dicionário das abertas por `id`. Só três casos existem: igual, mudou e novo."
+explica = "O último teste vai de caixa para gerente e volta a caixa: são três linhas, e não duas, porque comparamos só com a versão aberta. Quem procura o valor em **qualquer** linha da história perde a volta. A mudança de turno não gerou linha, pois ninguém pediu para vigiá-la. Se amanhã alguém precisar dela, o passado não estará lá."
+[exercicios.en]
+titulo = "Your own snapshot"
+pedido = "Write `photo` with the `check` strategy. `source` is a dictionary from `id` to the row. Compare only the `columns`. If something changed, close the open row at `today` and add a row with `id`, the `columns`, `start` equal to `today` and an empty `end`. Return a new history without altering the one you received. Whoever vanished from the source stays as they are.\n\nIn dbt: all of this fits in a YAML file with `unique_key`, `strategy` and `check_cols`."
+dica = "Copy the rows with `dict(h)` and build a dictionary of the open ones by `id`. Only three cases exist: equal, changed and new."
+explica = "The last test goes from cashier to manager and back to cashier: that is three rows, not two, because we compare only with the open version. Searching for the value in **any** row of the history misses the return. The change of shift created no row, since nobody asked to watch it. If someone needs it tomorrow, the past won't be there."
+
+[[exercicios]]
+fase = "criar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE snap (id INTEGER, dbt_valid_from DATE, dbt_valid_to DATE);
+INSERT INTO snap VALUES
+  (1, '2026-01-01', '2026-02-01'), (1, '2026-02-01', NULL),
+  (2, '2026-01-01', NULL), (2, '2026-03-01', NULL),
+  (3, '2026-01-01', '2026-01-20'), (3, '2026-02-01', NULL);
+'''
+inicio = '''
+SELECT id, 'ok' AS problema
+FROM snap
+ORDER BY id;
+'''
+solucao = '''
+WITH versoes AS (
+    SELECT id, dbt_valid_from, dbt_valid_to,
+           lead(dbt_valid_from) OVER (PARTITION BY id ORDER BY dbt_valid_from) AS proxima
+    FROM snap
+)
+SELECT id,
+       CASE WHEN dbt_valid_to IS NULL OR dbt_valid_to > proxima THEN 'sobra' ELSE 'buraco' END AS problema
+FROM versoes
+WHERE proxima IS NOT NULL AND dbt_valid_to IS DISTINCT FROM proxima
+ORDER BY id;
+'''
+nomes = { problema = "problem", versoes = "versions", proxima = "next_start", sobra = "overlap", buraco = "gap" }
+[[exercicios.casos]]
+espera = { linhas = '''[(2, 'sobra'), (3, 'buraco')]''', colunas = '''['id', 'problema']''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM snap WHERE id IN (2, 3);
+'''
+espera = { linhas = '[]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO snap VALUES (4, '2026-01-01', '2026-02-10'), (4, '2026-02-01', NULL);
+'''
+espera = { linhas = '''[(2, 'sobra'), (3, 'buraco'), (4, 'sobra')]''' }
+[exercicios.pt]
+titulo = "Auditar uma história"
+pedido = "Antes de confiar em um snapshot, confira a linha do tempo. Compare cada versão com a **seguinte** do mesmo `id`. Mostre `id` e `problema`: `sobra` quando a versão fica aberta ou termina depois que a próxima começa, e `buraco` quando termina antes. Ordene por `id`.\n\nNo dbt: a consulta ficaria em `tests/`, lendo o snapshot com `ref`."
+dica = "`lead(dbt_valid_from)` traz o começo da próxima versão. A última de cada `id` não tem próxima e fica de fora."
+explica = "A sobra conta a mesma pessoa duas vezes na junção, e o buraco faz a pessoa sumir por alguns dias. Nenhum dos dois dá erro. A sobra costuma nascer de um `id` repetido na origem ou de duas fotos rodando juntas. No projeto dbt, grave esta consulta como teste singular: ela passa quando não devolve linhas."
+[exercicios.en]
+titulo = "Audit a history"
+pedido = "Before you trust a snapshot, check its timeline. Compare each version with the **next** one for the same `id`. Show `id` and `problem`: `overlap` when the version stays open or ends after the next one starts, and `gap` when it ends before. Order by `id`.\n\nIn dbt: the query would go in `tests/`, reading the snapshot with `ref`."
+dica = "`lead(dbt_valid_from)` brings the start of the next version. The last one for each `id` has no next and stays out."
+explica = "An overlap counts the same person twice in a join, and a gap makes the person vanish for some days. Neither raises an error. Overlaps often come from a repeated `id` in the source or from two photos running at once. In a dbt project, save this query as a singular test: it passes when it returns no rows."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "981. Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+nivel = 2
+pt = "Guardar cada valor com a sua data e responder qual valia em um instante."
+en = "Store each value with its date and answer which one held at a given moment."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1146. Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
+nivel = 2
+pt = "Tirar fotos de uma lista sem copiar o que não mudou."
+en = "Take photos of a list without copying what didn't change."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1164. Product Price at a Given Date"
+url = "https://leetcode.com/problems/product-price-at-a-given-date/"
+nivel = 2
+pt = "A pergunta do exercício 5 com uma tabela que só tem a data de cada mudança."
+en = "The question in exercise 5 with a table that only has the date of each change."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3421. Find Students Who Improved"
+url = "https://leetcode.com/problems/find-students-who-improved/"
+nivel = 2
+pt = "Comparar a primeira versão de uma nota com a mais recente."
+en = "Compare the first version of a mark with the latest one."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3716. Find Churn Risk Customers"
+url = "https://leetcode.com/problems/find-churn-risk-customers/"
+nivel = 3
+pt = "Tirar o plano atual e os anteriores de uma história de assinaturas."
+en = "Work out the current and earlier plans from a history of subscriptions."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Reconstruct Service Access Timeline from Events"
+url = "https://www.codewars.com/kata/695800441afb1d5a4588d2f5"
+nivel = 3
+pt = "O sistema não guardou fotos, só eventos: monte os períodos, em SQL."
+en = "The system kept no snapshots, only events: build the periods, in SQL."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Restoring from history"
+url = "https://www.codewars.com/kata/618ce331df011e0030ecc0fb"
+nivel = 3
+pt = "Chegar ao apelido atual de cada pessoa a partir das tentativas de troca."
+en = "Work out each person's current nickname from the attempts to change it."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Market Insight: Latest Periods of Stable Prices"
+url = "https://www.codewars.com/kata/65ba28c12c779b5863c20f6f"
+nivel = 3
+pt = "Juntar registros iguais e seguidos em um período só."
+en = "Merge equal, consecutive records into a single period."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Matching Orders with Dynamic Pricing"
+url = "https://www.codewars.com/kata/65a16ae06b146a1134225b33"
+nivel = 2
+pt = "Usar a história de preços para achar o valor do momento de cada pedido."
+en = "Use a price history to find the value at the moment of each order."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Forward Filling of Missing Data"
+url = "https://www.codewars.com/kata/64ba9bd0aaff1a251b1825f2"
+nivel = 2
+pt = "Entre duas fotos, vale o último valor conhecido."
+en = "Between two photos, the last known value holds."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "SQL Project Planning"
+url = "https://www.hackerrank.com/challenges/sql-projects/problem"
+nivel = 3
+pt = "Transformar dias soltos em períodos com começo e fim."
+en = "Turn separate days into periods with a start and an end."

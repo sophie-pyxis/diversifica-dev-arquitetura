@@ -1,0 +1,933 @@
+[nomes]
+caminho = "path"
+pasta = "folder"
+tabela = "table"
+tabelas = "tables"
+versao = "version"
+valor = "amount"
+valores = "amounts"
+linhas = "rows"
+linha = "row"
+arquivos = "files"
+arquivo = "file"
+nome = "name"
+nomes = "names"
+validos = "valid"
+acoes = "actions"
+acao = "action"
+total = "total"
+pedidos = "orders"
+gravar = "write"
+ler = "read"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+lotes = [[50, 30], [20], [10]]
+with tempfile.TemporaryDirectory() as caminho:
+    for lote in lotes:
+        write_deltalake(caminho, pa.table({"valor": lote}), mode="overwrite")
+    tabela = DeltaTable(caminho)
+    versao = tabela.version()
+    valores = sorted(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+print(versao, valores)
+'''
+solucao = '''
+import tempfile
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+lotes = [[50, 30], [20], [10]]
+with tempfile.TemporaryDirectory() as caminho:
+    for lote in lotes:
+        write_deltalake(caminho, pa.table({"valor": lote}), mode="append")
+    tabela = DeltaTable(caminho)
+    versao = tabela.version()
+    valores = sorted(tabela.to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+print(versao, valores)
+'''
+nomes = { lotes = "batches", lote = "batch" }
+[[exercicios.casos]]
+espera = { versao = '2', valores = '[10, 20, 30, 50]' }
+[[exercicios.casos]]
+da = { lotes = '[[7], [7]]' }
+espera = { versao = '1', valores = '[7, 7]' }
+[[exercicios.casos]]
+da = { lotes = '[[1], [2], [3], [4], [5]]' }
+espera = { versao = '4', valores = '[1, 2, 3, 4, 5]' }
+[exercicios.pt]
+titulo = "Cada lote é um commit"
+pedido = "Antes de começar, instale os pacotes no seu ambiente: `python -m pip install deltalake pyarrow`. Os exercícios 1, 5, 7 e 8 usam os dois; os outros são Python puro. Aqui, cada lote apaga o anterior. Mude o modo de gravação para que os lotes se acumulem."
+dica = "O modo que acrescenta é `\"append\"`."
+explica = "Três commits e versão 2, porque a contagem começa em zero. No modo errado, a versão também chegava a 2: o número da versão conta mudanças, e não diz se alguma linha sumiu."
+[exercicios.en]
+titulo = "Each batch is one commit"
+pedido = "Before you start, install the packages in your environment: `python -m pip install deltalake pyarrow`. Exercises 1, 5, 7 and 8 use both; the others are plain Python. Here, each batch wipes out the previous one. Change the write mode so that the batches build up."
+dica = "The mode that adds is `\"append\"`."
+explica = "Three commits and version 2, because counting starts at zero. In the wrong mode, the version also reached 2: the version number counts changes, and doesn't tell you whether any row disappeared."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+log = [
+    [("add", "A")],
+    [("add", "B")],
+    [("remove", "A"), ("add", "C")],
+]
+validos = set()
+print(sorted(validos))
+'''
+solucao = '''
+log = [
+    [("add", "A")],
+    [("add", "B")],
+    [("remove", "A"), ("add", "C")],
+]
+validos = set()
+for commit in log:
+    for acao, arquivo in commit:
+        if acao == "add":
+            validos.add(arquivo)
+        else:
+            validos.discard(arquivo)
+print(sorted(validos))
+'''
+[[exercicios.casos]]
+espera = { validos = '{"B", "C"}' }
+[[exercicios.casos]]
+da = { log = '[[("add", "A")], [("remove", "A")]]' }
+espera = { validos = 'set()' }
+[[exercicios.casos]]
+da = { log = '[]' }
+espera = { validos = 'set()' }
+[exercicios.pt]
+titulo = "Leia o caderno do começo ao fim"
+pedido = "O `log` é uma lista de commits, e cada commit é uma lista de ações. Descubra em `validos` quais arquivos formam a tabela hoje: `add` coloca o arquivo no conjunto, e `remove` tira."
+dica = "Um laço passa pelos commits e outro pelas ações. Use `add` e `discard` do conjunto."
+explica = "Você acabou de escrever a parte central de um leitor Delta. O estado não está guardado em lugar nenhum: ele é o resultado de repetir a história. No segundo teste a tabela existe e está vazia, o que é diferente de não existir."
+[exercicios.en]
+titulo = "Read the notebook from start to finish"
+pedido = "The `log` is a list of commits, and each commit is a list of actions. Work out in `valid` which files make up the table today: `add` puts the file in the set, and `remove` takes it out."
+dica = "One loop goes through the commits and another through the actions. Use the set's `add` and `discard`."
+explica = "You have written the central part of a Delta reader. The state isn't stored anywhere: it is the result of replaying the history. In the second test the table exists and is empty, which is different from not existing."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def nome_do_commit(versao):
+    return f"{versao}.json"
+
+print(nome_do_commit(2))
+'''
+solucao = '''
+def nome_do_commit(versao):
+    return f"{versao:020}.json"
+
+print(nome_do_commit(2))
+'''
+nomes = { nome_do_commit = "commit_name" }
+[[exercicios.casos]]
+espera = { 'nome_do_commit(2)' = '"00000000000000000002.json"', 'nome_do_commit(0)' = '"00000000000000000000.json"' }
+[[exercicios.casos]]
+espera = { 'nome_do_commit(10) > nome_do_commit(9)' = 'True', 'len(nome_do_commit(123456))' = '25' }
+[exercicios.pt]
+titulo = "Vinte dígitos no nome"
+pedido = "O protocolo do Delta pede que o arquivo de cada commit tenha a versão com 20 dígitos, preenchida com zeros à esquerda. Conserte o nome."
+dica = "Em uma f-string, `{versao:020}` preenche com zeros até 20 dígitos."
+explica = "Armazenamentos de objetos listam as chaves em ordem de texto. Com os zeros, a ordem do texto é a ordem das versões, e o leitor pode pedir \"tudo depois desta chave\". O nome fixo também garante que só um arquivo pode ser a versão 2."
+[exercicios.en]
+titulo = "Twenty digits in the name"
+pedido = "The Delta protocol asks for each commit's file to carry the version with 20 digits, filled with zeros on the left. Fix the name."
+dica = "In an f-string, `{version:020}` pads with zeros up to 20 digits."
+explica = "Object stores list keys in text order. With the zeros, text order is version order, and the reader can ask for \"everything after this key\". The fixed name also guarantees that only one file can be version 2."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def arquivos_em(log, versao):
+    validos = set()
+    for commit in log:
+        validos |= set(commit["add"])
+        validos -= set(commit["remove"])
+    return sorted(validos)
+
+log = [
+    {"add": ["A"], "remove": []},
+    {"add": ["B"], "remove": []},
+    {"add": ["C"], "remove": ["A"]},
+]
+
+def tentar(versao):
+    try:
+        return arquivos_em(log, versao)
+    except ValueError:
+        return "recusada"
+
+print(arquivos_em(log, 1))
+'''
+solucao = '''
+def arquivos_em(log, versao):
+    if not 0 <= versao < len(log):
+        raise ValueError("versão não existe")
+    validos = set()
+    for commit in log[:versao + 1]:
+        validos |= set(commit["add"])
+        validos -= set(commit["remove"])
+    return sorted(validos)
+
+log = [
+    {"add": ["A"], "remove": []},
+    {"add": ["B"], "remove": []},
+    {"add": ["C"], "remove": ["A"]},
+]
+
+def tentar(versao):
+    try:
+        return arquivos_em(log, versao)
+    except ValueError:
+        return "recusada"
+
+print(arquivos_em(log, 1))
+'''
+nomes = { arquivos_em = "files_at", "versão não existe" = "version does not exist", tentar = "attempt", recusada = "refused" }
+[[exercicios.casos]]
+espera = { 'arquivos_em(log, 0)' = '["A"]', 'arquivos_em(log, 1)' = '["A", "B"]', 'arquivos_em(log, 2)' = '["B", "C"]' }
+[[exercicios.casos]]
+espera = { 'arquivos_em([{"add": [], "remove": []}], 0)' = '[]', 'tentar(7)' = '"recusada"', 'tentar(-1)' = '"recusada"' }
+[exercicios.pt]
+titulo = "Como era na versão 1?"
+pedido = "Mude `arquivos_em` para repetir a história só até a versão pedida, inclusive. Uma versão que não existe deve levantar `ValueError`, em vez de devolver a mais nova. A função `tentar`, pronta, serve para conferir isso."
+dica = "Percorra `log[:versao + 1]`. Antes, confira se `versao` está entre 0 e `len(log) - 1`."
+explica = "O arquivo A volta a aparecer na versão 1, porque ninguém o apagou do disco. Uma fatia de lista aceita números grandes demais sem reclamar: sem a conferência, pedir a versão 50 devolveria a de hoje, e a pessoa confiaria na resposta."
+[exercicios.en]
+titulo = "What was it like at version 1?"
+pedido = "Change `files_at` so that it replays the history only up to and including the requested version. A version that doesn't exist must raise `ValueError` instead of returning the newest one. The function `attempt`, already written, is there to check that."
+dica = "Go through `log[:version + 1]`. First check that `version` is between 0 and `len(log) - 1`."
+explica = "File A shows up again at version 1, because nobody deleted it from the disk. A list slice accepts numbers that are too large without complaint: without the check, asking for version 50 would return today's, and the person would trust the answer."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import json
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def contar_acoes(caminho):
+    contagem = []
+    for commit in sorted((Path(caminho) / "_delta_log").glob("*.json")):
+        acoes = [json.loads(linha) for linha in commit.read_text().splitlines()]
+        contagem.append(len(acoes))
+    return contagem
+
+apagar = "id = 2"
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"id": [1, 2]}))
+    write_deltalake(caminho, pa.table({"id": [3]}), mode="append")
+    DeltaTable(caminho).delete(apagar)
+    contagem = contar_acoes(caminho)
+print(contagem)
+'''
+solucao = '''
+import json
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def contar_acoes(caminho):
+    contagem = []
+    for commit in sorted((Path(caminho) / "_delta_log").glob("*.json")):
+        acoes = [json.loads(linha) for linha in commit.read_text().splitlines()]
+        entrou = sum("add" in acao for acao in acoes)
+        saiu = sum("remove" in acao for acao in acoes)
+        contagem.append((entrou, saiu))
+    return contagem
+
+apagar = "id = 2"
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"id": [1, 2]}))
+    write_deltalake(caminho, pa.table({"id": [3]}), mode="append")
+    DeltaTable(caminho).delete(apagar)
+    contagem = contar_acoes(caminho)
+print(contagem)
+'''
+nomes = { contar_acoes = "count_actions", contagem = "count", apagar = "delete_where", entrou = "came_in", saiu = "went_out", linha = "line" }
+[[exercicios.casos]]
+espera = { contagem = '[(1, 0), (1, 0), (1, 1)]' }
+[[exercicios.casos]]
+da = { apagar = '"id = 3"' }
+espera = { contagem = '[(1, 0), (1, 0), (0, 1)]' }
+[exercicios.pt]
+titulo = "Abra o log de uma tabela real"
+pedido = "O programa cria uma tabela Delta de verdade em uma pasta temporária. Cada linha de um commit é um JSON com uma ação só, e a chave desse JSON é o nome da ação. Mude `contar_acoes` para devolver, por commit, um par: quantos arquivos entraram (`add`) e quantos saíram (`remove`)."
+dica = "`\"add\" in acao` é verdadeiro ou falso, e `sum` conta os verdadeiros."
+explica = "Apagar o pedido 2 trocou um arquivo por outro, com a linha que sobrou. Apagar o 3, que estava sozinho no arquivo dele, só tirou o arquivo. Os commits têm também outras ações, como `metaData` e `protocol`, e um leitor precisa conhecê-las."
+[exercicios.en]
+titulo = "Open the log of a real table"
+pedido = "The program creates a real Delta table in a temporary folder. Each line of a commit is a JSON with a single action, and the key of that JSON is the action's name. Change `count_actions` so that it returns, per commit, a pair: how many files came in (`add`) and how many went out (`remove`)."
+dica = "`\"add\" in action` is true or false, and `sum` counts the true ones."
+explica = "Deleting order 2 swapped one file for another, holding the row that was left. Deleting order 3, which was alone in its file, only took the file out. Commits also have other actions, such as `metaData` and `protocol`, and a reader needs to know them."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def mudou(antes, depois):
+    return {"entrou": sorted(depois), "saiu": sorted(antes)}
+
+v1 = {"A": 100, "B": 40}
+v2 = {"B": 40, "C": 99}
+print(mudou(v1, v2))
+'''
+solucao = '''
+def mudou(antes, depois):
+    entrou = sorted(nome for nome in depois if nome not in antes)
+    saiu = sorted(nome for nome in antes if nome not in depois)
+    saldo = sum(depois.values()) - sum(antes.values())
+    return {"entrou": entrou, "saiu": saiu, "linhas": saldo}
+
+v1 = {"A": 100, "B": 40}
+v2 = {"B": 40, "C": 99}
+print(mudou(v1, v2))
+'''
+nomes = { mudou = "changed", antes = "before", depois = "afterwards", entrou = "came_in", saiu = "went_out", saldo = "balance" }
+[[exercicios.casos]]
+espera = { 'mudou(v1, v2)' = '{"entrou": ["C"], "saiu": ["A"], "linhas": -1}' }
+[[exercicios.casos]]
+espera = { 'mudou(v1, v1)' = '{"entrou": [], "saiu": [], "linhas": 0}', 'mudou({}, v1)' = '{"entrou": ["A", "B"], "saiu": [], "linhas": 140}' }
+[exercicios.pt]
+titulo = "O que mudou entre duas versões?"
+pedido = "Cada versão é um dicionário de arquivo para quantidade de linhas. Mude `mudou` para mostrar só os arquivos que entraram e os que saíram, em ordem, e acrescente `\"linhas\"`: a diferença no total de linhas."
+dica = "Compare os nomes dos dois dicionários com `not in`. Para as linhas, subtraia as somas dos valores."
+explica = "Saiu um arquivo de 100 linhas e entrou um de 99: é a marca de uma linha apagada. O arquivo B nem foi tocado. Um processo que acompanha a tabela lê só essa diferença, em vez de reler tudo a cada hora."
+[exercicios.en]
+titulo = "What changed between two versions?"
+pedido = "Each version is a dictionary from file to number of rows. Change `changed` so that it shows only the files that came in and those that went out, in order, and add `\"rows\"`: the difference in the total number of rows."
+dica = "Compare the names in the two dictionaries with `not in`. For the rows, subtract the sums of the values."
+explica = "A file of 100 rows went out and one of 99 came in: that is the mark of one deleted row. File B wasn't even touched. A process that follows the table reads only this difference, instead of reading everything again every hour."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import tempfile
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def valores_de(tabela):
+    return sorted(tabela.to_pyarrow_table(engine="datafusion")["preco"].to_pylist())
+
+novos = [12, 8]
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"preco": [10, 7, 5]}))
+    write_deltalake(caminho, pa.table({"preco": novos}), mode="overwrite")
+    hoje = valores_de(DeltaTable(caminho))
+    ontem = hoje
+print(hoje, ontem)
+'''
+solucao = '''
+import tempfile
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def valores_de(tabela):
+    return sorted(tabela.to_pyarrow_table(engine="datafusion")["preco"].to_pylist())
+
+novos = [12, 8]
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"preco": [10, 7, 5]}))
+    write_deltalake(caminho, pa.table({"preco": novos}), mode="overwrite")
+    hoje = valores_de(DeltaTable(caminho))
+    ontem = valores_de(DeltaTable(caminho, version=0))
+print(hoje, ontem)
+'''
+nomes = { valores_de = "prices_in", preco = "price", novos = "new_ones", hoje = "today", ontem = "yesterday" }
+[[exercicios.casos]]
+espera = { hoje = '[8, 12]', ontem = '[5, 7, 10]' }
+[[exercicios.casos]]
+da = { novos = '[1]' }
+espera = { hoje = '[1]', ontem = '[5, 7, 10]' }
+[exercicios.pt]
+titulo = "Trocaram a tabela inteira de preços"
+pedido = "A feira substituiu todos os preços com `mode=\"overwrite\"`. Guarde em `ontem` os preços de antes da troca, lendo a versão 0 da mesma tabela."
+dica = "`DeltaTable(caminho, version=0)` abre a tabela como ela era."
+explica = "`overwrite` assusta pelo nome, mas aqui não escreve por cima de arquivo nenhum: ele registra a saída dos antigos e a entrada dos novos. Você só perde o passado quando alguém roda a limpeza dos arquivos antigos."
+[exercicios.en]
+titulo = "They replaced the whole price table"
+pedido = "The market replaced all its prices with `mode=\"overwrite\"`. Store in `yesterday` the prices from before the change, by reading version 0 of the same table."
+dica = "`DeltaTable(path, version=0)` opens the table as it was."
+explica = "`overwrite` has a scary name, but here it writes over no file at all: it records the old ones going out and the new ones coming in. You only lose the past when someone runs the clean-up of old files."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+def somar(caminho):
+    total = 0
+    for arquivo in Path(caminho).glob("*.parquet"):
+        total += sum(pq.read_table(arquivo)["valor"].to_pylist())
+    return total
+
+valores = [50, 30, 20]
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"valor": valores}))
+    DeltaTable(caminho).delete("valor = 30")
+    total = somar(caminho)
+print(total)
+'''
+solucao = '''
+import tempfile
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def somar(caminho):
+    tabela = DeltaTable(caminho).to_pyarrow_table(engine="datafusion")
+    return sum(tabela["valor"].to_pylist())
+
+valores = [50, 30, 20]
+with tempfile.TemporaryDirectory() as caminho:
+    write_deltalake(caminho, pa.table({"valor": valores}))
+    DeltaTable(caminho).delete("valor = 30")
+    total = somar(caminho)
+print(total)
+'''
+nomes = { somar = "add_up" }
+[[exercicios.casos]]
+espera = { total = '70' }
+[[exercicios.casos]]
+da = { valores = '[30, 30, 5]' }
+espera = { total = '5' }
+[[exercicios.casos]]
+da = { valores = '[30]' }
+espera = { total = '0' }
+[exercicios.pt]
+titulo = "O dinheiro apagado voltou"
+pedido = "O pedido de 30 foi apagado, mas o relatório soma 170 em vez de 70. A função lê todos os arquivos Parquet da pasta, inclusive os que já saíram da tabela. Conserte `somar` para ler pela tabela Delta."
+dica = "Abra com `DeltaTable(caminho)` e use `to_pyarrow_table(engine=\"datafusion\")`."
+explica = "170 é o arquivo antigo (100) mais o novo (70). Esse erro acontece quando uma ferramenta antiga aponta para a pasta sem conhecer o log. A pasta é o depósito; só o log diz o que está à venda."
+[exercicios.en]
+titulo = "The deleted money came back"
+pedido = "The order for 30 was deleted, but the report adds up to 170 instead of 70. The function reads every Parquet file in the folder, including those that have already left the table. Fix `add_up` so that it reads through the Delta table."
+dica = "Open it with `DeltaTable(path)` and use `to_pyarrow_table(engine=\"datafusion\")`."
+explica = "170 is the old file (100) plus the new one (70). This mistake happens when an older tool points at the folder without knowing about the log. The folder is the stockroom; only the log says what is on sale."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import json
+import tempfile
+from pathlib import Path
+
+def gravar(log, acoes):
+    versao = len(list(log.glob("*.json")))
+    (log / f"{versao:020}.json").write_text(json.dumps(acoes))
+    return versao
+
+def confirmar(log, acoes, versao):
+    (log / f"{versao:020}.json").write_text(json.dumps(acoes))
+    return versao
+
+with tempfile.TemporaryDirectory() as pasta:
+    log = Path(pasta)
+    gravar(log, ["add A"])
+    lida_por_ana = lida_por_rui = 1
+    versoes = [confirmar(log, ["add B"], lida_por_ana), confirmar(log, ["add C"], lida_por_rui)]
+    historia = [json.loads(x.read_text()) for x in sorted(log.glob("*.json"))]
+print(versoes, historia)
+'''
+solucao = '''
+import json
+import tempfile
+from pathlib import Path
+
+def gravar(log, acoes):
+    versao = len(list(log.glob("*.json")))
+    (log / f"{versao:020}.json").write_text(json.dumps(acoes))
+    return versao
+
+def confirmar(log, acoes, versao):
+    while True:
+        try:
+            with (log / f"{versao:020}.json").open("x") as saida:
+                saida.write(json.dumps(acoes))
+            return versao
+        except FileExistsError:
+            versao += 1
+
+with tempfile.TemporaryDirectory() as pasta:
+    log = Path(pasta)
+    gravar(log, ["add A"])
+    lida_por_ana = lida_por_rui = 1
+    versoes = [confirmar(log, ["add B"], lida_por_ana), confirmar(log, ["add C"], lida_por_rui)]
+    historia = [json.loads(x.read_text()) for x in sorted(log.glob("*.json"))]
+print(versoes, historia)
+'''
+nomes = { confirmar = "commit", lida_por_ana = "read_by_ana", lida_por_rui = "read_by_rui", versoes = "versions", historia = "history", saida = "output" }
+[[exercicios.casos]]
+espera = { versoes = '[1, 2]', historia = '[["add A"], ["add B"], ["add C"]]' }
+[[exercicios.casos]]
+da = { }
+espera = { 'len(historia)' = '3', 'historia[1]' = '["add B"]' }
+[exercicios.pt]
+titulo = "Dois commits com o mesmo número"
+pedido = "Ana e Rui leram a tabela na versão 0, e os dois tentam gravar a versão 1. O commit de Rui apaga o de Ana sem avisar. Conserte `confirmar`: abra o arquivo no modo `\"x\"`, que falha se ele já existe, e, se falhar, tente o número seguinte. Devolva a versão que conseguiu."
+dica = "O modo `\"x\"` levanta `FileExistsError`. Um `while True` com `try` permite somar 1 e tentar de novo."
+explica = "\"Criar só se não existir\" é a garantia que o log pede ao armazenamento. Tentar o número seguinte serve aqui porque os dois só acrescentam dados. Se Rui tivesse apagado um arquivo que Ana mudou, o certo seria reler a tabela e refazer a conta, ou desistir com um erro de conflito."
+[exercicios.en]
+titulo = "Two commits with the same number"
+pedido = "Ana and Rui read the table at version 0, and both try to write version 1. Rui's commit wipes out Ana's without warning. Fix `commit`: open the file in mode `\"x\"`, which fails if it already exists, and if it fails, try the following number. Return the version that worked."
+dica = "Mode `\"x\"` raises `FileExistsError`. A `while True` with a `try` lets you add 1 and try again."
+explica = "\"Create only if it doesn't exist\" is the guarantee the log asks of the storage. Trying the following number works here because both of them only add data. If Rui had deleted a file that Ana changed, the right thing would be to read the table again and redo the work, or give up with a conflict error."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+class Tabela:
+    def __init__(self):
+        self.disco, self.log = {}, []
+
+    def gravar(self, nome, linhas, cai=False):
+        self.log.append(nome)
+        if cai:
+            raise OSError("faltou luz")
+        self.disco[nome] = linhas
+
+    def ler(self):
+        return [linha for nome in self.log for linha in self.disco[nome]]
+
+def testar(cai):
+    tabela = Tabela()
+    tabela.gravar("A", [1, 2])
+    try:
+        tabela.gravar("B", [3], cai=cai)
+    except OSError:
+        pass
+    return tabela.ler(), sorted(tabela.disco)
+
+print(testar(False))
+'''
+solucao = '''
+class Tabela:
+    def __init__(self):
+        self.disco, self.log = {}, []
+
+    def gravar(self, nome, linhas, cai=False):
+        self.disco[nome] = linhas
+        if cai:
+            raise OSError("faltou luz")
+        self.log.append(nome)
+
+    def ler(self):
+        return [linha for nome in self.log for linha in self.disco[nome]]
+
+def testar(cai):
+    tabela = Tabela()
+    tabela.gravar("A", [1, 2])
+    try:
+        tabela.gravar("B", [3], cai=cai)
+    except OSError:
+        pass
+    return tabela.ler(), sorted(tabela.disco)
+
+print(testar(False))
+'''
+nomes = { Tabela = "Table", disco = "disk", cai = "fails", "faltou luz" = "power cut", testar = "check" }
+[[exercicios.casos]]
+espera = { 'testar(True)' = '([1, 2], ["A", "B"])' }
+[[exercicios.casos]]
+espera = { 'testar(False)' = '([1, 2, 3], ["A", "B"])' }
+[exercicios.pt]
+titulo = "Faltou luz no meio da gravação"
+pedido = "Quando a luz acaba no meio de `gravar`, a tabela inteira para de abrir: o log cita um arquivo que nunca foi gravado, e `ler` levanta `KeyError`. Troque a ordem em `gravar` para que uma queda deixe a tabela como estava. A queda continua entre os dois passos."
+dica = "Primeiro o dado, depois a anotação no log."
+explica = "Depois da queda sobra o arquivo B no disco, fora do log. É lixo que ocupa espaço, e não um erro para quem lê. Entre dois defeitos, o desenho escolheu o que uma limpeza resolve depois."
+[exercicios.en]
+titulo = "The power went out halfway through the write"
+pedido = "When the power goes out halfway through `write`, the whole table stops opening: the log names a file that was never written, and `read` raises `KeyError`. Swap the order in `write` so that a failure leaves the table as it was. The failure stays between the two steps."
+dica = "First the data, then the entry in the log."
+explica = "After the failure, file B is left on disk, outside the log. It is rubbish that takes up space, not an error for whoever reads. Between two faults, the design chose the one a clean-up can fix later."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def limpar(disco, log, guardar):
+    return sorted(disco)
+
+disco = ["A", "B", "C", "D", "perdido"]
+log = [{"A"}, {"A", "B"}, {"B", "C"}, {"C", "D"}]
+
+def tentar(guardar):
+    try:
+        return limpar(disco, log, guardar)
+    except ValueError:
+        return "recusado"
+
+print(limpar(disco, log, 2))
+'''
+solucao = '''
+def limpar(disco, log, guardar):
+    if guardar < 1:
+        raise ValueError("guarde ao menos a versão atual")
+    em_uso = set()
+    for arquivos in log[-guardar:]:
+        em_uso |= arquivos
+    return sorted(arquivo for arquivo in disco if arquivo not in em_uso)
+
+disco = ["A", "B", "C", "D", "perdido"]
+log = [{"A"}, {"A", "B"}, {"B", "C"}, {"C", "D"}]
+
+def tentar(guardar):
+    try:
+        return limpar(disco, log, guardar)
+    except ValueError:
+        return "recusado"
+
+print(limpar(disco, log, 2))
+'''
+nomes = { limpar = "clean_up", disco = "disk", guardar = "keep", perdido = "lost", em_uso = "in_use", tentar = "attempt", recusado = "refused", "guarde ao menos a versão atual" = "keep at least the current version" }
+[[exercicios.casos]]
+espera = { 'limpar(disco, log, 2)' = '["A", "perdido"]', 'limpar(disco, log, 1)' = '["A", "B", "perdido"]' }
+[[exercicios.casos]]
+espera = { 'limpar(disco, log, 9)' = '["perdido"]', 'limpar([], log, 1)' = '[]', 'tentar(0)' = '"recusado"' }
+[exercicios.pt]
+titulo = "O que a limpeza pode levar embora?"
+pedido = "Cada item de `log` é o conjunto de arquivos válidos em uma versão. Escreva `limpar`: devolva, em ordem, os arquivos do disco que nenhuma das últimas `guardar` versões usa. Se `guardar` for menor que 1, levante `ValueError`."
+dica = "`log[-guardar:]` traz as últimas versões. Una os conjuntos com `|=`."
+explica = "A conferência não é enfeite: `log[-0:]` é a lista inteira, e guardar zero versões guardaria todas, o contrário do pedido. O `VACUUM` do Delta decide por tempo, e não por quantidade de versões. O prazo protege também quem está lendo uma versão antiga neste momento."
+[exercicios.en]
+titulo = "What can the clean-up take away?"
+pedido = "Each item in `log` is the set of files valid at one version. Write `clean_up`: return, in order, the files on disk that none of the last `keep` versions uses. If `keep` is less than 1, raise `ValueError`."
+dica = "`log[-keep:]` gives the last versions. Join the sets with `|=`."
+explica = "The check isn't decoration: `log[-0:]` is the whole list, so keeping zero versions would keep them all, the opposite of the request. Delta's `VACUUM` decides by time, not by number of versions. The time limit also protects anyone who is reading an old version at this moment."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+class Tabela:
+    def __init__(self, esquema):
+        self.esquema = esquema
+        self.commits = []
+
+    def gravar(self, linhas):
+        self.commits.append(linhas)
+        return len(self.commits) - 1
+
+def tentar(lotes):
+    tabela = Tabela({"id": int, "valor": int})
+    respostas = []
+    for lote in lotes:
+        try:
+            respostas.append(tabela.gravar(lote))
+        except TypeError as erro:
+            respostas.append(str(erro))
+    return respostas
+
+print(tentar([[{"id": 1, "valor": 50}], [{"id": 2, "valor": "vinte"}]]))
+'''
+solucao = '''
+class Tabela:
+    def __init__(self, esquema):
+        self.esquema = esquema
+        self.commits = []
+
+    def gravar(self, linhas):
+        for linha in linhas:
+            if set(linha) != set(self.esquema):
+                raise TypeError("colunas")
+            for nome, tipo in self.esquema.items():
+                if type(linha[nome]) is not tipo:
+                    raise TypeError(nome)
+        self.commits.append(linhas)
+        return len(self.commits) - 1
+
+def tentar(lotes):
+    tabela = Tabela({"id": int, "valor": int})
+    respostas = []
+    for lote in lotes:
+        try:
+            respostas.append(tabela.gravar(lote))
+        except TypeError as erro:
+            respostas.append(str(erro))
+    return respostas
+
+print(tentar([[{"id": 1, "valor": 50}], [{"id": 2, "valor": "vinte"}]]))
+'''
+nomes = { Tabela = "Table", esquema = "schema", tentar = "attempt", lotes = "batches", lote = "batch", respostas = "answers", erro = "error", vinte = "twenty", colunas = "columns", tipo = "kind" }
+[[exercicios.casos]]
+espera = { 'tentar([[{"id": 1, "valor": 50}], [{"id": 2, "valor": "vinte"}], [{"id": 3, "valor": 20}]])' = '[0, "valor", 1]' }
+[[exercicios.casos]]
+espera = { 'tentar([[{"id": 1, "valor": 5}, {"id": "2", "valor": 6}], [{"id": 1}]])' = '["id", "colunas"]', 'tentar([[]])' = '[0]' }
+[exercicios.pt]
+titulo = "Recuse antes de virar commit"
+pedido = "Faça a tabela proteger o esquema. Em `gravar`, confira todas as linhas antes de gravar qualquer uma. Se os nomes das colunas não são os do esquema, levante `TypeError(\"colunas\")`; se um valor tem outro tipo, levante `TypeError` com o nome da coluna. A recusa não gasta número de versão."
+dica = "Compare `set(linha)` com `set(self.esquema)`. O `append` do commit vem depois de todos os laços."
+explica = "No segundo teste, a primeira linha do lote era boa e a segunda, ruim, e nada entrou. Conferir e gravar no mesmo laço deixaria meio lote na tabela. O lote seguinte à recusa recebeu a versão 1: quem lê nunca soube da tentativa."
+[exercicios.en]
+titulo = "Refuse before it becomes a commit"
+pedido = "Make the table protect its schema. In `write`, check every row before writing any of them. If the column names aren't those of the schema, raise `TypeError(\"columns\")`; if a value has another type, raise `TypeError` with the column's name. A refusal doesn't use up a version number."
+dica = "Compare `set(row)` with `set(self.schema)`. The commit's `append` comes after all the loops."
+explica = "In the second test, the first row of the batch was good and the second was bad, and nothing went in. Checking and writing in the same loop would leave half a batch in the table. The batch after the refusal got version 1: readers never knew about the attempt."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def apagar(arquivos, numero):
+    return {"add": {}, "remove": []}
+
+arquivos = {"A": [1, 2], "B": [3], "C": [2]}
+print(apagar(arquivos, 2))
+'''
+solucao = '''
+def apagar(arquivos, numero):
+    commit = {"add": {}, "remove": []}
+    for nome, linhas in arquivos.items():
+        if numero not in linhas:
+            continue
+        commit["remove"].append(nome)
+        sobra = [linha for linha in linhas if linha != numero]
+        if sobra:
+            commit["add"][nome + "2"] = sobra
+    return commit
+
+arquivos = {"A": [1, 2], "B": [3], "C": [2]}
+print(apagar(arquivos, 2))
+'''
+nomes = { apagar = "delete", numero = "number", sobra = "left_over" }
+[[exercicios.casos]]
+espera = { 'apagar(arquivos, 2)' = '{"add": {"A2": [1]}, "remove": ["A", "C"]}', 'arquivos' = '{"A": [1, 2], "B": [3], "C": [2]}' }
+[[exercicios.casos]]
+espera = { 'apagar(arquivos, 9)' = '{"add": {}, "remove": []}', 'apagar({"A": [2, 2, 5]}, 2)' = '{"add": {"A2": [5]}, "remove": ["A"]}' }
+[exercicios.pt]
+titulo = "Apagar sem abrir ferida no arquivo"
+pedido = "Um arquivo Parquet não se edita. Escreva `apagar`: para cada arquivo que contém `numero`, anote o nome em `remove` e, se sobrarem linhas, crie em `add` um arquivo com o nome antigo mais `\"2\"` e as linhas que ficaram. Não mude `arquivos` nem toque nos que não têm o número."
+dica = "Use `continue` para pular os arquivos sem o número. Depois monte `sobra` com uma compreensão de lista."
+explica = "Apagar uma linha em um arquivo de um milhão obriga a regravar as outras 999.999. Isso se chama copiar na escrita. Para exclusões frequentes, versões recentes do Delta oferecem os vetores de exclusão, que anotam quais linhas ignorar e adiam a cópia."
+[exercicios.en]
+titulo = "Deleting without cutting the file open"
+pedido = "A Parquet file can't be edited. Write `delete`: for each file that contains `number`, note its name in `remove` and, if any rows are left, create in `add` a file with the old name plus `\"2\"` and the rows that stay. Don't change `files`, and don't touch the ones without the number."
+dica = "Use `continue` to skip the files without the number. Then build `left_over` with a list comprehension."
+explica = "Deleting one row from a file of a million forces you to write the other 999,999 again. This is called copy-on-write. For frequent deletions, recent versions of Delta offer deletion vectors, which note which rows to ignore and postpone the copy."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import json
+import tempfile
+from pathlib import Path
+
+class TabelaAberta:
+    def __init__(self, pasta):
+        self.pasta = Path(pasta)
+
+mudancas = [("juntar", [1, 2]), ("juntar", [3]), ("trocar", [9])]
+with tempfile.TemporaryDirectory() as pasta:
+    tabela = TabelaAberta(pasta)
+    fotos = []
+print(fotos)
+'''
+solucao = '''
+import json
+import tempfile
+from pathlib import Path
+
+class TabelaAberta:
+    def __init__(self, pasta):
+        self.pasta = Path(pasta)
+        self.log = self.pasta / "log"
+        self.log.mkdir(exist_ok=True)
+
+    def commits(self):
+        return [json.loads(x.read_text()) for x in sorted(self.log.glob("*.json"))]
+
+    def validos(self, versao=None):
+        commits = self.commits()
+        if versao is not None:
+            commits = commits[:versao + 1]
+        nomes = []
+        for commit in commits:
+            nomes = [nome for nome in nomes if nome not in commit["remove"]] + commit["add"]
+        return nomes
+
+    def gravar(self, modo, linhas):
+        versao = len(self.commits())
+        nome = f"dados-{versao}.json"
+        (self.pasta / nome).write_text(json.dumps(linhas))
+        saem = self.validos() if modo == "trocar" else []
+        with (self.log / f"{versao:020}.json").open("x") as saida:
+            json.dump({"add": [nome], "remove": saem}, saida)
+        return versao
+
+    def ler(self, versao=None):
+        return [linha for nome in self.validos(versao) for linha in json.loads((self.pasta / nome).read_text())]
+
+mudancas = [("juntar", [1, 2]), ("juntar", [3]), ("trocar", [9])]
+with tempfile.TemporaryDirectory() as pasta:
+    tabela = TabelaAberta(pasta)
+    fotos = []
+    for modo, linhas in mudancas:
+        fotos.append((tabela.gravar(modo, linhas), tabela.ler()))
+    fotos.append(("primeira", tabela.ler(versao=0)))
+print(fotos)
+'''
+nomes = { TabelaAberta = "OpenTable", mudancas = "changes", juntar = "add_on", trocar = "replace", fotos = "snapshots", modo = "mode", saem = "leaving", saida = "output", dados = "data", primeira = "first" }
+[[exercicios.casos]]
+espera = { fotos = '[(0, [1, 2]), (1, [1, 2, 3]), (2, [9]), ("primeira", [1, 2])]' }
+[[exercicios.casos]]
+da = { mudancas = '[("trocar", [4]), ("juntar", []), ("juntar", [4])]' }
+espera = { fotos = '[(0, [4]), (1, [4]), (2, [4, 4]), ("primeira", [4])]' }
+[exercicios.pt]
+titulo = "Sua tabela aberta, do zero"
+pedido = "Crie `TabelaAberta` com arquivos JSON em uma pasta. `gravar(modo, linhas)` grava os dados em um arquivo novo, depois um commit numerado em uma pasta de log, e devolve a versão; no modo `\"juntar\"` os arquivos se somam, e no modo `\"trocar\"` os anteriores saem. `ler(versao=None)` devolve as linhas da versão pedida ou da atual. Depois, para cada mudança, guarde em `fotos` o par `(versão, linhas lidas)`, e no fim `(\"primeira\", linhas da versão 0)`."
+dica = "Cada commit pode ser `{\"add\": [nome], \"remove\": [...]}`. Escreva primeiro um método que repete os commits e devolve os arquivos válidos."
+explica = "Faltam aqui estatísticas, esquema, limpeza e a decisão sobre conflitos, e é isso que Delta, Iceberg e Hudi resolvem, cada um do seu jeito. A ideia que os três dividem está na sua classe: arquivos que não mudam e uma anotação que diz quais valem."
+[exercicios.en]
+titulo = "Your own open table, from scratch"
+pedido = "Create `OpenTable` with JSON files in a folder. `write(mode, rows)` puts the data in a new file, then a numbered commit in a log folder, and returns the version; in mode `\"add_on\"` the files build up, and in mode `\"replace\"` the earlier ones leave. `read(version=None)` returns the rows of the requested version or of the current one. Then, for each change, store in `snapshots` the pair `(version, rows read)`, and at the end `(\"first\", rows of version 0)`."
+dica = "Each commit can be `{\"add\": [name], \"remove\": [...]}`. Start with a method that replays the commits and returns the valid files."
+explica = "Statistics, schema, clean-up and the decision about conflicts are missing here, and that is what Delta, Iceberg and Hudi solve, each in its own way. The idea all three share is in your class: files that don't change and a note that says which ones count."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def abrir(log, resumos):
+    validos = set()
+    for commit in log:
+        validos |= set(commit["add"])
+        validos -= set(commit["remove"])
+    return sorted(validos), len(log)
+
+log = [{"add": [f"f{n}"], "remove": []} for n in range(12)] + [{"add": ["g"], "remove": ["f0", "f1"]}]
+resumos = {9: [f"f{n}" for n in range(10)]}
+print(abrir(log, resumos))
+'''
+solucao = '''
+def abrir(log, resumos):
+    ultimo = max(resumos, default=-1)
+    validos = set(resumos.get(ultimo, []))
+    lidos = 1 if resumos else 0
+    for commit in log[ultimo + 1:]:
+        validos |= set(commit["add"])
+        validos -= set(commit["remove"])
+        lidos += 1
+    return sorted(validos), lidos
+
+log = [{"add": [f"f{n}"], "remove": []} for n in range(12)] + [{"add": ["g"], "remove": ["f0", "f1"]}]
+resumos = {9: [f"f{n}" for n in range(10)]}
+print(abrir(log, resumos))
+'''
+nomes = { abrir = "open_table", resumos = "summaries", ultimo = "latest", lidos = "files_read" }
+[[exercicios.casos]]
+espera = { 'abrir(log, resumos)' = '(["f10", "f11", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "g"], 4)' }
+[[exercicios.casos]]
+espera = { 'abrir(log[:2], {})' = '(["f0", "f1"], 2)', 'abrir(log[:2], {0: ["f0"], 1: ["f0", "f1"]})' = '(["f0", "f1"], 1)', 'abrir([], {})' = '([], 0)' }
+[exercicios.pt]
+titulo = "Um resumo para não reler tudo"
+pedido = "Depois de milhares de commits, ler o log do começo fica caro. `resumos` guarda, para algumas versões, a lista pronta de arquivos válidos. Mude `abrir`: comece pelo resumo mais novo, se houver, e repita só os commits depois dele. Devolva os arquivos válidos e quantos arquivos de log foram lidos, contando o resumo como um."
+dica = "`max(resumos, default=-1)` dá a versão do resumo mais novo. Os commits que faltam são `log[ultimo + 1:]`."
+explica = "De 13 leituras para 4, com o mesmo resultado. No Delta esse resumo se chama **checkpoint** e é um arquivo Parquet. Ele é só um atalho: se sumir, o log reconstrói tudo, desde que os commits antigos ainda existam."
+[exercicios.en]
+titulo = "A summary to avoid reading it all again"
+pedido = "After thousands of commits, reading the log from the start gets expensive. `summaries` stores, for some versions, the ready-made list of valid files. Change `open_table`: start from the newest summary, if there is one, and replay only the commits after it. Return the valid files and how many log files were read, counting the summary as one."
+dica = "`max(summaries, default=-1)` gives the version of the newest summary. The missing commits are `log[latest + 1:]`."
+explica = "From 13 reads down to 4, with the same result. In Delta this summary is called a **checkpoint** and is a Parquet file. It is only a shortcut: if it disappears, the log rebuilds everything, as long as the old commits still exist."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1146. Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
+nivel = 3
+pt = "Ler um valor como ele era em uma versão antiga, sem copiar tudo a cada versão."
+en = "Read a value as it was at an old version, without copying everything at each version."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "981. Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+nivel = 2
+pt = "Guardar todas as gravações e responder qual valia em um momento."
+en = "Keep every write and answer which one was valid at a given moment."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "682. Baseball Game"
+url = "https://leetcode.com/problems/baseball-game/"
+nivel = 1
+pt = "Repetir um registro de operações para chegar ao estado final."
+en = "Replay a record of operations to reach the final state."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1472. Design Browser History"
+url = "https://leetcode.com/problems/design-browser-history/"
+nivel = 2
+pt = "Voltar e avançar em uma história. Compare: aqui uma visita nova apaga o futuro, e no log não."
+en = "Go back and forward in a history. Compare: here a new visit wipes out the future, and in the log it doesn't."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1656. Design an Ordered Stream"
+url = "https://leetcode.com/problems/design-an-ordered-stream/"
+nivel = 1
+pt = "Entregar só o que forma uma sequência sem buraco, como as versões do log."
+en = "Deliver only what forms a sequence without gaps, like the versions in the log."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Simple Text Editor"
+url = "https://www.hackerrank.com/challenges/simple-text-editor/problem"
+nivel = 2
+pt = "Acrescentar, apagar e desfazer: guardar o que é preciso para voltar uma versão."
+en = "Append, delete and undo: keep what you need to go back one version."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Set Mutations"
+url = "https://www.hackerrank.com/challenges/py-set-mutations/problem"
+nivel = 1
+pt = "Unir e subtrair conjuntos no lugar, a operação de cada commit."
+en = "Join and subtract sets in place, the operation in every commit."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Bank Account"
+url = "https://exercism.org/tracks/python/exercises/bank-account"
+nivel = 2
+pt = "Várias gravações ao mesmo tempo sem perder nenhuma."
+en = "Several writes at the same time without losing any."
+[[katas]]
+plataforma = "CSES"
+titulo = "Range Queries and Copies"
+url = "https://cses.fi/problemset/task/1737"
+nivel = 3
+pt = "Muitas cópias de uma lista que dividem as partes iguais, como as versões dividem arquivos."
+en = "Many copies of a list that share the parts they have in common, as versions share files."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Accounting"
+url = "https://open.kattis.com/problems/bokforing"
+nivel = 2
+pt = "Um evento que troca tudo de uma vez, sem visitar cada linha: o `overwrite` em outra forma."
+en = "An event that replaces everything at once, without visiting each row: `overwrite` in another form."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Cancellable Item Transactions"
+url = "https://www.codewars.com/kata/69bf57993a0061ef6d03c095"
+nivel = 2
+pt = "Um log em que algumas linhas anulam outras. O total só sai depois de ler tudo."
+en = "A log in which some entries cancel others. The total only comes out after reading it all."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, Day 4: Repose Record"
+url = "https://adventofcode.com/2018/day/4"
+nivel = 2
+pt = "Pôr um registro em ordem antes de tirar dele qualquer conclusão."
+en = "Put a record in order before drawing any conclusion from it."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2022, Day 5: Supply Stacks"
+url = "https://adventofcode.com/2022/day/5"
+nivel = 1
+pt = "Um estado inicial e uma lista de mudanças: repita todas e leia o resultado."
+en = "A starting state and a list of changes: replay them all and read the result."

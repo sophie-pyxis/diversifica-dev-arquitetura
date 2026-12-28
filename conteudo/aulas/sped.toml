@@ -1,0 +1,269 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "No SPED, o ERP conta ao fisco o que aconteceu no mês em um arquivo de texto que confere a si mesmo. A contagem prova que nada se perdeu dentro do arquivo, e não prova que tudo entrou nele."
+imagine = """
+Uma família muda de cidade. Cada caixa leva uma letra do lado de fora: cozinha, livros, roupas. A última coisa a subir no caminhão é uma folha que diz quantas caixas há de cada letra.
+
+Na chegada, a folha mostra se alguma caixa caiu na estrada. Ela não sabe do violão que ficou atrás da porta da casa antiga. Para descobrir o violão, alguém precisa voltar e olhar os cômodos.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Cooperativa Serra Miúda, fictícia, vende queijo e iogurte. Todo mês, Dora, que cuida do fiscal, entrega um arquivo com as notas emitidas e recebidas.
+
+**SPED** é o Sistema Público de Escrituração Digital: a família de arquivos que substituiu os livros de papel. Aqui usamos um deles, a **EFD ICMS/IPI**, a escrituração fiscal de dois tributos sobre mercadorias, o ICMS dos estados e o IPI da União.
+
+Cada linha é um **registro** e começa com um código: `C100` é uma nota, `C190` é o resumo do imposto dela. A primeira letra ou número do código diz o **bloco**. O código que termina em `990` fecha o bloco e informa quantas linhas ele tem.
+
+O arquivo é inventado e muito reduzido: um registro `0000` de verdade tem 15 campos.
+"""
+codigo = '''
+arquivo = [
+    "|0000|COOPERATIVA FICTÍCIA|",
+    "|0001|0|",
+    "|C001|0|",
+    "|C100|10|500,00|",
+    "|C190|500,00|",
+    "|C100|11|80,00|",
+    "|C190|80,00|",
+]
+linhas = {}
+for registro in arquivo:
+    bloco = registro[1]
+    linhas[bloco] = linhas.get(bloco, 0) + 1
+for bloco, quantas in linhas.items():
+    print(f"|{bloco}990|{quantas + 1}|")
+'''
+pergunta = "O bloco C tem cinco linhas na lista. Que número aparece no fechamento dele: 5 ou 6?"
+resposta = "Aparece 6. A linha que fecha o bloco também está no bloco e entra na própria conta. No bloco 0, a regra é parecida: as duas linhas da lista e o fechamento somam 3."
+
+[rodar]
+intro = "Olhe o `+ 1` da última linha do programa e o número final de cada fechamento. Sem ele, o arquivo seria recusado por uma diferença de uma linha."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de registros do arquivo."
+porque = "A ordem importa: o guia pede os blocos em sequência, e os registros em ordem dentro de cada um."
+[[linhas]]
+n = 2
+faz = "Abre o arquivo e diz de quem ele é."
+porque = "No arquivo real, este registro traz também o período, o estado, o CNPJ e a versão do leiaute. A versão decide quais regras valem para o resto."
+[[linhas]]
+n = 3
+faz = "Abre o bloco 0, o dos cadastros."
+porque = "O `0` depois do código quer dizer que há dados no bloco. Um bloco vazio também aparece, com `1`: a ausência é declarada."
+[[linhas]]
+n = 4
+faz = "Abre o bloco C, o das notas de mercadoria."
+porque = "Quem lê o arquivo sabe onde uma parte termina e outra começa sem entender o conteúdo."
+[[linhas]]
+n = 5
+faz = "Registra a nota 10, de 500 reais."
+porque = "O valor usa vírgula nos centavos e não leva ponto de milhar. Um `500.00`, comum em programas, seria recusado."
+[[linhas]]
+n = 6
+faz = "Resume o imposto da nota 10."
+porque = "É um registro **filho**: ele não tem número de nota e pertence ao `C100` logo acima. Trocar duas linhas de lugar muda o sentido."
+[[linhas]]
+n = 7
+faz = "Registra a nota 11, de 80 reais."
+porque = "Um registro pai novo encerra a família anterior."
+[[linhas]]
+n = 8
+faz = "Resume o imposto da nota 11."
+porque = "Um filho sem pai é erro de estrutura."
+[[linhas]]
+n = 10
+faz = "Cria o contador de cada bloco."
+porque = "Contar o que foi escrito é mais seguro do que calcular quanto deveria haver."
+[[linhas]]
+n = 11
+faz = "Percorre as linhas do arquivo."
+porque = "A contagem parte do arquivo pronto, e não das tabelas do ERP. Assim ela descreve o que vai ser entregue."
+[[linhas]]
+n = 12
+faz = "Pega o primeiro caractere do código."
+porque = "A posição 0 é a barra vertical, que separa os campos. O bloco está na posição 1."
+[[linhas]]
+n = 13
+faz = "Soma um ao bloco daquela linha."
+porque = "Como o `0000` começa com `0`, ele entra na conta do bloco 0. O guia pede exatamente isso, mesmo dizendo que o registro não pertence ao bloco."
+[[linhas]]
+n = 14
+faz = "Percorre os blocos contados."
+porque = "O fechamento nasce depois do conteúdo. Se uma nota entrar mais tarde, tudo o que conta precisa ser refeito."
+[[linhas]]
+n = 15
+faz = "Escreve o fechamento, com uma linha a mais."
+porque = "O fechamento conta a si mesmo. Esta é a regra que mais engana quem escreve o gerador pela primeira vez."
+
+[arquitetura]
+decisao = """
+A Serra Miúda tem três filiais e uma pessoa no fiscal. O ERP já gera o arquivo. O programa oficial de validação, o **PVA**, confere a estrutura, e mesmo assim a cooperativa corrigiu seis arquivos no último ano, porque faltavam notas.
+
+A restrição vem da norma, lida em 27/12/2026: não existe arquivo complementar. Para acrescentar uma nota, entrega-se outro arquivo inteiro. A correção sem pedido de autorização vai até o último dia do terceiro mês seguinte ao da apuração, e uma ação fiscal pode tirar o efeito dela.
+
+A decisão: manter o gerador do ERP e pôr um conferidor independente antes da entrega. Ele compara as notas autorizadas com as notas do arquivo, uma a uma, e também os valores. O preço, com números inventados: 18 mil reais para construir e 500 por mês, ou 24 mil no primeiro ano. Seis correções de 40 horas, a 120 reais a hora, custaram 28.800 reais.
+"""
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O leiaute mudou.** O guia prático que lemos é o 3.2.5, de 9 de outubro de 2026. Versão e prazo de entrega se conferem a cada mês, e o estado pode alterar o prazo.
+
+**O tributo é outro.** Este guia avisa que a EFD ICMS/IPI não serve para apurar **CBS**, **IBS** e **IS**, os tributos da reforma. Quem pendurar essa apuração aqui vai desenhar no lugar errado.
+
+**O volume é pequeno.** Com 30 notas por mês, uma pessoa confere as duas listas em uma tarde.
+"""
+[[arquitetura.opcoes]]
+nome = "O ERP gera e um conferidor independente compara"
+ganha = "Acha a nota que faltou antes da entrega. Quem gera e quem confere não repetem o mesmo filtro."
+custa = "Mais uma peça para manter: 24 mil no primeiro ano, no caso."
+motivo = "Escolhida: corrigir custa mais, e exige trocar o arquivo inteiro."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Confiar no programa oficial de validação"
+ganha = "Não custa nada além do que já existe, e ele é obrigatório de qualquer jeito."
+custa = "Ele lê o arquivo, e não o seu ERP. Uma nota que não entrou é invisível."
+motivo = "Recusada como única defesa: foi assim que nasceram as seis correções."
+[[arquitetura.opcoes]]
+nome = "Escrever um gerador próprio a partir das tabelas"
+ganha = "Controle total sobre o que entra e quando."
+custa = "A equipe passa a acompanhar cada versão do guia, que tem 367 páginas na 3.2.5."
+motivo = "Recusada: troca um problema de conferência por uma obrigação permanente."
+
+[quebre]
+intro = """
+**O arquivo que fecha e está errado.** O ERP tem três notas válidas. Uma delas saiu em contingência, o modo de exceção que você viu na aula da NF-e, e a situação ficou gravada com outro texto. O programa monta o bloco C e confere a contagem.
+"""
+codigo = '''
+erp = {10: "autorizada", 11: "autorizada", 12: "autorizada em contingência"}
+arquivo = ["|C001|0|"]
+for numero, situacao in erp.items():
+    if situacao == "autorizada":
+        arquivo.append(f"|C100|{numero}|")
+arquivo.append(f"|C990|{len(arquivo) + 1}|")
+
+declarado = int(arquivo[-1].split("|")[2])
+print("a contagem confere:", declarado == len(arquivo))
+print("notas no ERP:", len(erp), "| notas no arquivo:", len(arquivo) - 2)
+'''
+ler = """
+A contagem confere, e falta uma nota. O fechamento diz 4, e há 4 linhas: a abertura, duas notas e o próprio fechamento. A nota 12 foi barrada pelo `if` antes de virar linha.
+
+O arquivo passa na conferência de estrutura porque a conta foi feita depois do filtro. Ninguém dentro do arquivo sabe que existia uma terceira nota.
+"""
+conserto = '''
+erp = {10: "autorizada", 11: "autorizada", 12: "autorizada em contingência"}
+arquivo = ["|C001|0|"]
+for numero, situacao in erp.items():
+    if situacao.startswith("autorizada"):
+        arquivo.append(f"|C100|{numero}|")
+arquivo.append(f"|C990|{len(arquivo) + 1}|")
+
+no_arquivo = {int(r.split("|")[2]) for r in arquivo if r.startswith("|C100|")}
+print("faltam no arquivo:", sorted(set(erp) - no_arquivo))
+print("sobram no arquivo:", sorted(no_arquivo - set(erp)))
+'''
+porque = "O filtro foi corrigido, e a conferência mudou de pergunta: em vez de contar linhas, ela compara os números de nota dos dois lados. As duas direções importam. Uma nota que falta é omissão; uma que sobra pode ser cancelada ou repetida."
+
+[agora]
+pedido = """
+Escreva `fechar(registros)`, que acrescenta o bloco 9, o da conferência geral. A regra do guia:
+
+`9001` abre o bloco. Depois vem uma linha `9900` para **cada tipo** de registro do arquivo, com a quantidade, incluindo `9001`, `9900`, `9990` e `9999`. O `9990` traz as linhas do bloco 9, e a conta dele inclui o `9999`. O `9999` traz o total de linhas do arquivo inteiro.
+
+Use a lista da previsão, já com os fechamentos `0990` e `C990`. No fim, confira se o total do `9999` é o tamanho da lista.
+"""
+dica = "Conte os tipos que já existem. A quantidade de linhas `9900` é esse número de tipos mais três: o próprio `9900`, o `9990` e o `9999`."
+solucao = '''
+def fechar(registros):
+    linhas = registros + ["|9001|0|"]
+    tipos = {}
+    for registro in linhas:
+        tipo = registro.split("|")[1]
+        tipos[tipo] = tipos.get(tipo, 0) + 1
+    tipos["9900"] = len(tipos) + 3
+    tipos["9990"] = 1
+    tipos["9999"] = 1
+    linhas += [f"|9900|{tipo}|{quantos}|" for tipo, quantos in tipos.items()]
+    linhas.append(f"|9990|{tipos['9900'] + 3}|")
+    linhas.append(f"|9999|{len(linhas) + 1}|")
+    return linhas
+
+registros = ["|0000|COOPERATIVA FICTÍCIA|", "|0001|0|", "|0990|3|", "|C001|0|", "|C100|10|500,00|",
+             "|C190|500,00|", "|C100|11|80,00|", "|C190|80,00|", "|C990|6|"]
+pronto = fechar(registros)
+print("\n".join(pronto[9:]))
+print("total confere:", int(pronto[-1].split("|")[2]) == len(pronto))
+'''
+explica = """
+São nove linhas de conteúdo e quatorze do bloco 9: a abertura, onze totais, o fechamento do bloco e o do arquivo. O `9990` diz 14 e o `9999` diz 23.
+
+Repare que a quantidade de linhas `9900` foi calculada **antes** de elas existirem. Um total que inclui a si mesmo só fecha quando a estrutura é conhecida. Se alguém editar o arquivo à mão e acrescentar uma nota, quatro números precisam mudar: o `C990`, o `9900` do `C100`, o do `C190` e o `9999`. Por isso o arquivo é gerado de novo, e não remendado.
+"""
+
+[lembrar]
+resumo = "A contagem protege o arquivo; a comparação com a origem protege a verdade."
+[[lembrar.perguntas]]
+p = "Por que o fechamento de um bloco com cinco linhas informa 6?"
+r = "Porque a linha de fechamento também pertence ao bloco e se conta. No bloco 0 entra ainda o registro `0000`, e no bloco 9 entra o `9999`."
+[[lembrar.perguntas]]
+p = "O validador oficial aprovou o arquivo. O que ainda pode estar errado?"
+r = "O que ele não tem como ver: uma nota que ficou fora, uma situação mal interpretada no ERP, um valor copiado errado dos dois lados. A comparação com a origem cobre parte disso."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: onde você poria a apuração de CBS e IBS em um ERP que já gera a EFD ICMS/IPI?"
+r = "Fora dela. O guia 3.2.5 diz que esse arquivo não se presta à apuração dos novos tributos. Eu desenharia um caminho próprio, alimentado pelas mesmas notas, e confirmaria o leiaute em vigor com quem responde pelo fiscal."
+[[lembrar.perguntas]]
+p = "Faltou uma nota em um arquivo já entregue. Dá para mandar só ela?"
+r = "Não. O Ajuste SINIEF 2/09 não permite arquivo complementar: a correção substitui o arquivo inteiro, com prazo e condições."
+
+[[fontes]]
+tipo = "norma"
+texto = "CONFAZ, Ajuste SINIEF 2/09, que trata da Escrituração Fiscal Digital, com as alterações publicadas"
+url = "https://www.confaz.fazenda.gov.br/legislacao/ajustes/2009/AJ_002_09"
+apoia = "Norma. Blocos e registros (cláusula 8ª), validação pelo PVA (10ª), prazo que o estado pode alterar (12ª), correção por arquivo inteiro e sem complementar (13ª). Lida em 27/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Portal do SPED, Guia Prático da EFD ICMS/IPI, versão 3.2.5, de 9 de outubro de 2026"
+url = "https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-5.pdf"
+apoia = "Orientação oficial. Pai e filho, vírgula decimal, contagem do 0990 e dos registros 9900, 9990 e 9999, e o aviso de que o arquivo não apura CBS, IBS e IS. Lido em 27/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ximenes (2025), A Escrituração Contábil Digital como Ferramenta de Fiscalização Tributária"
+url = "https://doi.org/10.23925/cafi.71808"
+apoia = "Lemos o resumo. Estudo qualitativo, com revisão de textos e documentos, sobre outro arquivo do SPED, o contábil: discute padronização, automação e efeitos nas organizações. Não mede erros. DOI 10.23925/cafi.71808."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "A folha conta as caixas do caminhão, e não o que ficou na casa"
+como = "Ilustração. Compare a folha branca com as caixas. Ela consegue acusar uma caixa perdida na estrada, e nada diz sobre a casa."
+alt = "Um caminhão de mudança com quatro caixas marcadas com as letras A, B, B e C. Dentro dele, uma folha branca diz: conferência, A uma caixa, B duas, C uma. Embaixo do caminhão, a frase: o violão ficou na casa, e a folha não sabe"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="12" y="34" width="262" height="156" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><path d="M274 84h54l44 48v58h-98z" fill="#1d4468" stroke="#6aaeff" stroke-width="3"/><path d="M292 98h30l28 32h-58z" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><rect x="20" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#facc15" stroke-width="3"/><path d="M20 138h78" stroke="#facc15" stroke-width="2"/><text x="59" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#facc15">A</text><text x="59" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">cozinha</text><rect x="104" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#34d399" stroke-width="3"/><path d="M104 138h78" stroke="#34d399" stroke-width="2"/><text x="143" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#34d399">B</text><text x="143" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">livros</text><rect x="188" y="122" width="78" height="58" rx="4" fill="#2a2118" stroke="#c084fc" stroke-width="3"/><path d="M188 138h78" stroke="#c084fc" stroke-width="2"/><text x="227" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#c084fc">C</text><text x="227" y="164" text-anchor="middle" font-size="15" fill="#e6edf3">roupas</text><rect x="62" y="56" width="78" height="58" rx="4" fill="#2a2118" stroke="#f472b6" stroke-width="3"/><path d="M62 72h78" stroke="#f472b6" stroke-width="2"/><text x="101" y="69" text-anchor="middle" font-size="15" font-weight="700" fill="#f472b6">B</text><text x="101" y="98" text-anchor="middle" font-size="15" fill="#e6edf3">livros</text><circle cx="66" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="66" cy="196" r="6" fill="#a9b7c6"/><circle cx="206" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="206" cy="196" r="6" fill="#a9b7c6"/><circle cx="330" cy="196" r="19" fill="#0f1419" stroke="#e6edf3" stroke-width="4"/><circle cx="330" cy="196" r="6" fill="#a9b7c6"/><path d="M0 217h400" stroke="#475569" stroke-width="3"/><rect x="152" y="46" width="112" height="68" rx="4" fill="#e6edf3"/><g font-size="15" fill="#0f1419"><text x="160" y="66" font-weight="700">conferência</text><text x="160" y="86">A: 1  B: 2</text><text x="160" y="106">C: 1</text></g><text x="200" y="246" text-anchor="middle" font-size="16" fill="#e6edf3">O violão ficou na casa,</text><text x="200" y="270" text-anchor="middle" font-size="16" fill="#a9b7c6">e a folha não sabe.</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 74H142"/></circle></svg>
+'''
+[[visuais]]
+id = "blocos"
+secao = "rodar"
+titulo = "Cada fechamento conta o bloco inteiro, e ele mesmo"
+como = "Cada chave à direita abraça as linhas que entram em uma conta. As linhas de borda grossa são os fechamentos. Conte de cima até a borda grossa, incluindo ela."
+alt = "Nove linhas de um arquivo em dois blocos. No bloco 0, três linhas, e a última diz 0990 com o número 3. No bloco C, seis linhas, e a última diz C990 com o número 6"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="16" y="24" font-size="15" fill="#a9b7c6">o arquivo, linha a linha</text><rect x="16" y="36" width="196" height="26" rx="4" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><text x="26" y="54" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|0000|…|</text><rect x="16" y="65" width="196" height="26" rx="4" fill="#17202c" stroke="#facc15" stroke-width="1.5"/><text x="26" y="83" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|0001|0|</text><rect x="16" y="94" width="196" height="26" rx="4" fill="#3d3515" stroke="#facc15" stroke-width="3"/><text x="26" y="112" font-size="15" font-family="ui-monospace,monospace" font-weight="700" fill="#e6edf3">|0990|3|</text><rect x="16" y="135" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="153" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C001|0|</text><rect x="16" y="164" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="182" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C100|10|500,00|</text><rect x="16" y="193" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="211" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C190|500,00|</text><rect x="16" y="222" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="240" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C100|11|80,00|</text><rect x="16" y="251" width="196" height="26" rx="4" fill="#17202c" stroke="#34d399" stroke-width="1.5"/><text x="26" y="269" font-size="15" font-family="ui-monospace,monospace" font-weight="400" fill="#e6edf3">|C190|80,00|</text><rect x="16" y="280" width="196" height="26" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="26" y="298" font-size="15" font-family="ui-monospace,monospace" font-weight="700" fill="#e6edf3">|C990|6|</text><path d="M220 38h12v82h-12M220 136h12v168h-12" fill="none" stroke="#e6edf3" stroke-width="2.5"/><g font-size="16" fill="#e6edf3"><text x="244" y="70" font-weight="700" fill="#facc15">bloco 0</text><text x="244" y="92">3 linhas</text><text x="244" y="112" font-size="15" fill="#a9b7c6">com o fechamento</text><text x="244" y="206" font-weight="700" fill="#34d399">bloco C</text><text x="244" y="228">6 linhas</text><text x="244" y="248" font-size="15" fill="#a9b7c6">com o fechamento</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M232 140V300"/></circle></svg>
+'''
+[[visuais]]
+id = "familia"
+secao = "linhas"
+titulo = "O resumo do imposto só tem sentido embaixo da nota dele"
+como = "Árvore. Leia de cima para baixo: o arquivo contém blocos, o bloco contém notas, e cada nota tem o próprio resumo."
+alt = "O arquivo se divide em bloco 0 e bloco C. O bloco C tem as notas 10 e 11, cada uma um registro C100. Debaixo de cada nota está o C190 dela, de 500 e de 80 reais"
+spec = '''{"type":"tree","title":"","represents":"pai e filho no arquivo do exemplo","tipos":{"platform":"Tudo","source":"Bloco","app":"Pai","gold":"Filho"},"nodes":[{"id":"r","label":"Arquivo","kind":"platform"},{"id":"z","label":"0: cadastros","parent":"r","kind":"source"},{"id":"c","label":"C: notas","parent":"r","kind":"source"},{"id":"a","label":"C100 nº 10","parent":"c","kind":"app"},{"id":"b","label":"C100 nº 11","parent":"c","kind":"app"},{"id":"x","label":"C190 de 500,00","parent":"a","kind":"gold"},{"id":"y","label":"C190 de 80,00","parent":"b","kind":"gold"}]}'''
+[[visuais]]
+id = "falta"
+secao = "quebre"
+titulo = "A contagem confere, e a nota 12 não chegou"
+como = "Compare as duas colunas, linha a linha. A faixa de baixo mostra o que a conferência antiga dizia ao mesmo tempo."
+alt = "À esquerda, três notas no ERP: 10 e 11 autorizadas e 12 em contingência. À direita, o arquivo tem 10 e 11, e o lugar da 12 está vazio, com um X no caminho. Embaixo, a faixa: contagem 4 igual a 4, confere"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="85" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#6aaeff">no ERP</text><text x="315" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">no arquivo</text><rect x="14" y="40" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="59" font-size="15" font-weight="700" fill="#e6edf3">nota 10</text><text x="24" y="78" font-size="15" fill="#a9b7c6">autorizada</text><path d="M158 63h78" stroke="#34d399" stroke-width="3"/><path d="M234 57l12 6-12 6z" fill="#34d399"/><rect x="250" y="40" width="136" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="69" text-anchor="middle" font-size="16" fill="#e6edf3">✓ nota 10</text><rect x="14" y="96" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="115" font-size="15" font-weight="700" fill="#e6edf3">nota 11</text><text x="24" y="134" font-size="15" fill="#a9b7c6">autorizada</text><path d="M158 119h78" stroke="#34d399" stroke-width="3"/><path d="M234 113l12 6-12 6z" fill="#34d399"/><rect x="250" y="96" width="136" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="125" text-anchor="middle" font-size="16" fill="#e6edf3">✓ nota 11</text><rect x="14" y="152" width="142" height="46" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="171" font-size="15" font-weight="700" fill="#e6edf3">nota 12</text><text x="24" y="190" font-size="15" fill="#a9b7c6">contingência</text><path d="M158 175h66" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M222 167l16 16M238 167l-16 16" stroke="#fb8b8b" stroke-width="4"/><rect x="250" y="152" width="136" height="46" rx="6" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="318" y="181" text-anchor="middle" font-size="16" fill="#fb8b8b">vazio</text><rect x="14" y="212" width="372" height="38" rx="6" fill="#3d3515" stroke="#facc15" stroke-width="2"/><text x="200" y="237" text-anchor="middle" font-size="16" fill="#e6edf3">contagem: 4 = 4, confere ✓</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 63H240"/></circle></svg>
+'''

@@ -1,0 +1,692 @@
+[nomes]
+modelos = "models"
+modelo = "model"
+grupo = "group"
+grupos = "groups"
+acesso = "access"
+projeto = "project"
+projetos = "projects"
+nome = "name"
+alvo = "target"
+usa = "uses"
+pode = "allowed"
+secretaria = "office"
+notas = "marks"
+esporte = "sports"
+biblioteca = "library"
+limpa_matricula = "clean_enrolment"
+aluno_oficial = "official_student"
+boletim = "report_card"
+ficha = "details"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def pode(modelo, grupo):
+    return True
+
+print(pode({"grupo": "secretaria", "acesso": "private"}, "notas"))
+'''
+solucao = '''
+def pode(modelo, grupo):
+    return modelo["acesso"] != "private" or modelo["grupo"] == grupo
+
+print(pode({"grupo": "secretaria", "acesso": "private"}, "notas"))
+'''
+casos = [
+  {espera={'pode({"grupo": "secretaria", "acesso": "private"}, "notas")'='False'}},
+  {espera={'pode({"grupo": "secretaria", "acesso": "private"}, "secretaria")'='True'}},
+  {espera={'pode({"grupo": "secretaria", "acesso": "protected"}, "notas")'='True', 'pode({"grupo": "secretaria", "acesso": "public"}, "notas")'='True'}},
+]
+[exercicios.pt]
+titulo = "Quem pode bater nesta porta?"
+pedido = "Tudo está no mesmo projeto. `pode` recebe a ficha do modelo pedido e o grupo de quem pede. Um modelo `private` só aceita o próprio grupo; os outros aceitam qualquer um. No dbt, esses dois campos ficam no YAML do modelo: `group` e `access`."
+dica = "São duas portas de entrada, ligadas por `or`."
+explica = "A função não pergunta quem é a pessoa, e sim de que grupo é o **modelo** que faz o pedido. É uma regra entre códigos. Quem lê a tabela pronta no banco passa por outra permissão, que o dbt pode ajudar a aplicar, mas que não é esta."
+[exercicios.en]
+titulo = "Who may knock on this door?"
+pedido = "Everything is in the same project. `allowed` receives the details of the requested model and the group making the request. A `private` model accepts only its own group; the others accept anyone. In dbt, these two fields live in the model's YAML: `group` and `access`."
+dica = "There are two ways in, joined by `or`."
+explica = "The function does not ask who the person is, but which group the requesting **model** belongs to. It is a rule between pieces of code. Reading the finished table in the database goes through another permission, which dbt can help you apply, but which is not this one."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+modelo = {"grupo": "notas"}
+acesso = modelo["acesso"]
+print(acesso)
+'''
+solucao = '''
+modelo = {"grupo": "notas"}
+acesso = modelo.get("acesso", "protected")
+print(acesso)
+'''
+casos = [
+  {espera={acesso='"protected"'}},
+  {da={modelo='{"grupo": "notas", "acesso": "private"}'}, espera={acesso='"private"'}},
+  {da={modelo='{}'}, espera={acesso='"protected"'}},
+]
+[exercicios.pt]
+titulo = "E quando ninguém escreveu nada?"
+pedido = "Muitos modelos não declaram o acesso, e o programa para com `KeyError`. Use o padrão do dbt nesses casos: `protected`."
+dica = "O dicionário tem um método que aceita um valor reserva."
+explica = "O padrão protege de outros projetos e deixa o próprio projeto livre. Por isso, criar um grupo sem marcar os modelos internos como `private` não fecha nada: a fronteira fica desenhada e aberta."
+[exercicios.en]
+titulo = "And when nobody wrote anything?"
+pedido = "Many models do not declare their access, and the program stops with `KeyError`. Use dbt's default in those cases: `protected`."
+dica = "The dictionary has a method that accepts a fallback value."
+explica = "The default protects you from other projects and leaves your own project free. So creating a group without marking the internal models as `private` closes nothing: the boundary is drawn and left open."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+modelos = {
+    "limpa_matricula": {"acesso": "private"},
+    "aluno_oficial": {"acesso": "public"},
+    "boletim": {},
+}
+vitrine = sorted(modelos)
+print(vitrine)
+'''
+solucao = '''
+modelos = {
+    "limpa_matricula": {"acesso": "private"},
+    "aluno_oficial": {"acesso": "public"},
+    "boletim": {},
+}
+vitrine = sorted(nome for nome, ficha in modelos.items() if ficha.get("acesso") == "public")
+print(vitrine)
+'''
+nomes = { vitrine = "shop_window" }
+casos = [
+  {espera={vitrine='["aluno_oficial"]'}},
+  {da={modelos='{"b": {"acesso": "public"}, "a": {"acesso": "public"}, "c": {"acesso": "protected"}}'}, espera={vitrine='["a", "b"]'}},
+  {da={modelos='{"boletim": {}}'}, espera={vitrine='[]'}},
+]
+[exercicios.pt]
+titulo = "O que está na vitrine"
+pedido = "Guarde em `vitrine`, em ordem alfabética, os modelos que a equipe promete manter para os outros: os `public`. Um modelo pode não declarar o acesso."
+dica = "Com `get` sem reserva, quem não declarou devolve `None`, que é diferente de `public`."
+explica = "Esta lista é um bom termômetro. Se quase tudo está na vitrine, não há parte interna, e qualquer arrumação vira negociação. Se não há nada, os outros grupos vão acabar copiando o SQL de vocês."
+[exercicios.en]
+titulo = "What is in the shop window"
+pedido = "Store in `shop_window`, in alphabetical order, the models the team promises to maintain for others: the `public` ones. A model may not declare its access."
+dica = "With `get` and no fallback, a model that declared nothing returns `None`, which is different from `public`."
+explica = "This list is a good thermometer. If nearly everything is in the window, there is no internal part, and any tidying becomes a negotiation. If there is nothing, the other groups will end up copying your SQL."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def pode(modelo, quem):
+    return modelo["acesso"] != "private" or modelo["grupo"] == quem["grupo"]
+
+print(pode({"projeto": "secretaria", "grupo": "cadastro", "acesso": "protected"}, {"projeto": "notas", "grupo": "boletins"}))
+'''
+solucao = '''
+def pode(modelo, quem):
+    if modelo["acesso"] == "public":
+        return True
+    if modelo["projeto"] != quem["projeto"]:
+        return False
+    return modelo["acesso"] == "protected" or modelo["grupo"] == quem["grupo"]
+
+print(pode({"projeto": "secretaria", "grupo": "cadastro", "acesso": "protected"}, {"projeto": "notas", "grupo": "boletins"}))
+'''
+nomes = { quem = "requester", cadastro = "register", boletins = "reports" }
+casos = [
+  {espera={'pode({"projeto": "secretaria", "grupo": "cadastro", "acesso": "protected"}, {"projeto": "notas", "grupo": "boletins"})'='False', 'pode({"projeto": "secretaria", "grupo": "cadastro", "acesso": "public"}, {"projeto": "notas", "grupo": "boletins"})'='True'}},
+  {espera={'pode({"projeto": "notas", "grupo": "boletins", "acesso": "protected"}, {"projeto": "notas", "grupo": "cadastro"})'='True', 'pode({"projeto": "notas", "grupo": "boletins", "acesso": "private"}, {"projeto": "notas", "grupo": "cadastro"})'='False'}},
+  {espera={'pode({"projeto": "secretaria", "grupo": "cadastro", "acesso": "private"}, {"projeto": "notas", "grupo": "cadastro"})'='False'}},
+]
+[exercicios.pt]
+titulo = "Duas cercas: projeto e grupo"
+pedido = "A escola agora tem dois projetos. Entre projetos, só passa o que é `public`. Dentro do mesmo projeto, vale a regra anterior: `private` só para o próprio grupo. Reescreva `pode`."
+dica = "Resolva um caso por vez: público passa; de outro projeto não passa; o resto depende do grupo."
+explica = "O último teste tem dois grupos com o mesmo nome em projetos diferentes. O nome igual não os torna o mesmo grupo. Responder cedo, um caso por linha, deixa a regra mais legível que uma expressão longa com `and` e `or`."
+[exercicios.en]
+titulo = "Two fences: project and group"
+pedido = "The school now has two projects. Between projects, only what is `public` gets through. Inside the same project, the earlier rule holds: `private` only for its own group. Rewrite `allowed`."
+dica = "Settle one case at a time: public passes; from another project does not pass; the rest depends on the group."
+explica = "The last test has two groups with the same name in different projects. Sharing a name does not make them the same group. Answering early, one case per line, makes the rule more readable than a long expression with `and` and `or`."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+grupo_de = {"aluno_oficial": "secretaria", "boletim": "notas", "times": "esporte", "media": "notas"}
+citados = [("boletim", "aluno_oficial"), ("media", "aluno_oficial"), ("times", "aluno_oficial"), ("media", "boletim")]
+clientes = {}
+for modelo, alvo in citados:
+    clientes[alvo] = clientes.get(alvo, 0) + 1
+print(clientes)
+'''
+solucao = '''
+grupo_de = {"aluno_oficial": "secretaria", "boletim": "notas", "times": "esporte", "media": "notas"}
+citados = [("boletim", "aluno_oficial"), ("media", "aluno_oficial"), ("times", "aluno_oficial"), ("media", "boletim")]
+de_fora = {}
+for modelo, alvo in citados:
+    if grupo_de[modelo] != grupo_de[alvo]:
+        de_fora.setdefault(alvo, set()).add(grupo_de[modelo])
+clientes = {alvo: len(outros) for alvo, outros in de_fora.items()}
+print(clientes)
+'''
+nomes = { grupo_de = "group_of", times = "teams", media = "average_mark", citados = "mentions", clientes = "customers", de_fora = "outside", outros = "others" }
+casos = [
+  {espera={clientes='{"aluno_oficial": 2}'}},
+  {da={citados='[("media", "boletim")]'}, espera={clientes='{}'}},
+  {da={citados='[("times", "boletim"), ("times", "boletim"), ("boletim", "times")]'}, espera={clientes='{"boletim": 1, "times": 1}'}},
+]
+[exercicios.pt]
+titulo = "Quantos grupos dependem de você?"
+pedido = "O programa conta citações. Mude-o para contar, em cada modelo, quantos **outros grupos diferentes** o usam. Uso dentro do próprio grupo não conta, e modelo sem uso de fora não aparece."
+dica = "Guarde os grupos em um conjunto por modelo e conte no fim."
+explica = "Dois modelos do grupo `notas` são uma conversa só; dois grupos são duas. Este número estima o custo de mudar uma coluna melhor que a contagem de `ref`, porque o que demora é combinar com pessoas."
+[exercicios.en]
+titulo = "How many groups depend on you?"
+pedido = "The program counts mentions. Change it to count, for each model, how many **different other groups** use it. Use inside its own group does not count, and a model with no outside use does not appear."
+dica = "Keep the groups in one set per model and count at the end."
+explica = "Two models in the group `marks` are a single conversation; two groups are two. This number estimates the cost of changing a column better than counting `ref` calls, because the slow part is agreeing with people."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE modelo (nome VARCHAR, equipe VARCHAR, acesso VARCHAR);
+INSERT INTO modelo VALUES
+    ('limpa_matricula', 'secretaria', 'private'),
+    ('aluno_oficial', 'secretaria', 'public'),
+    ('boletim', 'notas', 'protected');
+CREATE TABLE uso (modelo VARCHAR, alvo VARCHAR);
+INSERT INTO uso VALUES
+    ('aluno_oficial', 'limpa_matricula'), ('boletim', 'aluno_oficial'), ('boletim', 'limpa_matricula');
+'''
+inicio = '''
+SELECT u.modelo, u.alvo
+FROM uso AS u
+ORDER BY u.modelo, u.alvo;
+'''
+solucao = '''
+SELECT u.modelo, u.alvo
+FROM uso AS u
+JOIN modelo AS quem ON quem.nome = u.modelo
+JOIN modelo AS dono ON dono.nome = u.alvo
+WHERE dono.acesso = 'private' AND dono.equipe <> quem.equipe
+ORDER BY u.modelo, u.alvo;
+'''
+nomes = { equipe = "team", uso = "usage", quem = "requester", dono = "owner", limpa_matricula = "tidy_enrolment" }
+casos = [
+  {espera={linhas='[("boletim", "limpa_matricula")]'}},
+  {preparo="UPDATE modelo SET equipe = 'secretaria' WHERE nome = 'boletim';", espera={linhas='[]'}},
+  {preparo="UPDATE modelo SET acesso = 'private' WHERE nome = 'aluno_oficial';", espera={linhas='[("boletim", "aluno_oficial"), ("boletim", "limpa_matricula")]'}},
+]
+[exercicios.pt]
+titulo = "As violações em uma consulta"
+pedido = "O inventário do projeto foi carregado em duas tabelas. Mostre os pares de `uso` que o dbt recusaria: o alvo é `private` e pertence a outra equipe. No dbt, a informação sai do arquivo `manifest.json`, que ele gera a cada execução."
+dica = "A tabela `modelo` entra duas vezes: uma para quem pede, outra para o alvo."
+explica = "O dbt pararia no primeiro caso. Uma consulta mostra todos de uma vez, o que ajuda **antes** de ligar a regra: você sabe quantos `ref` precisam mudar e com quem falar."
+[exercicios.en]
+titulo = "The violations in one query"
+pedido = "The project inventory has been loaded into two tables. Show the `usage` pairs that dbt would refuse: the target is `private` and belongs to another team. In dbt, the information comes from the `manifest.json` file, which it writes on every run."
+dica = "The table `model` comes in twice: once for the requester, once for the target."
+explica = "dbt would stop at the first case. A query shows them all at once, which helps **before** you turn the rule on: you know how many `ref` calls have to change and whom to talk to."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+grupos = {"secretaria": {"dono": "Ana"}, "notas": {}}
+modelos = {"aluno_oficial": "secretaria", "boletim": "notas", "times": "esporte", "rascunho": None}
+sem_dono = sorted(nome for nome, grupo in modelos.items() if grupo is None)
+print(sem_dono)
+'''
+solucao = '''
+grupos = {"secretaria": {"dono": "Ana"}, "notas": {}}
+modelos = {"aluno_oficial": "secretaria", "boletim": "notas", "times": "esporte", "rascunho": None}
+sem_dono = sorted(nome for nome, grupo in modelos.items() if not grupos.get(grupo, {}).get("dono"))
+print(sem_dono)
+'''
+nomes = { dono = "owner", times = "teams", rascunho = "sketch", sem_dono = "ownerless" }
+casos = [
+  {espera={sem_dono='["boletim", "rascunho", "times"]'}},
+  {da={grupos='{"notas": {"dono": ""}, "secretaria": {"dono": "Rui"}, "esporte": {"dono": "Lia"}}', modelos='{"boletim": "notas", "times": "esporte"}'}, espera={sem_dono='["boletim"]'}},
+  {da={modelos='{}'}, espera={sem_dono='[]'}},
+]
+[exercicios.pt]
+titulo = "A casa sem morador"
+pedido = "O programa só acha o modelo sem grupo. Inclua em `sem_dono` também o modelo cujo grupo não existe em `grupos` e aquele cujo grupo não tem dono ou tem o dono vazio."
+dica = "`get` com um dicionário vazio de reserva permite encadear outro `get`."
+explica = "No dbt, a declaração do grupo pede um `owner` com nome ou e-mail. O campo preenchido ainda pode citar quem já saiu da escola. Prefira o contato de uma equipe, que continua valendo quando uma pessoa muda de trabalho."
+[exercicios.en]
+titulo = "The house with nobody living in it"
+pedido = "The program finds only the model with no group. Include in `ownerless` the model whose group does not exist in `groups` and the one whose group has no owner or an empty owner."
+dica = "`get` with an empty dictionary as the fallback lets you chain another `get`."
+explica = "In dbt, declaring a group requires an `owner` with a name or an email address. A filled-in field may still mention someone who has left the school. Prefer a team's contact, which stays valid when one person changes job."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def pode(modelo, projeto):
+    return modelo["acesso"] == "public" and modelo["projeto"] == projeto
+
+print(pode({"projeto": "secretaria", "acesso": "public"}, "notas"))
+'''
+solucao = '''
+def pode(modelo, projeto):
+    if modelo["projeto"] == projeto:
+        return True
+    return modelo["acesso"] == "public"
+
+print(pode({"projeto": "secretaria", "acesso": "public"}, "notas"))
+'''
+casos = [
+  {espera={'pode({"projeto": "secretaria", "acesso": "public"}, "notas")'='True', 'pode({"projeto": "secretaria", "acesso": "protected"}, "notas")'='False'}},
+  {espera={'pode({"projeto": "notas", "acesso": "protected"}, "notas")'='True', 'pode({"projeto": "notas", "acesso": "public"}, "notas")'='True'}},
+]
+[exercicios.pt]
+titulo = "A porta pública trancada"
+pedido = "Nesta escola ainda não há modelos `private`: só `protected` e `public`. O projeto `notas` não consegue usar nem o modelo público da secretaria. Conserte a regra: do mesmo projeto, tudo passa; de outro, só o `public`."
+dica = "A regra atual exige as duas condições ao mesmo tempo. Quando uma delas é suficiente?"
+explica = "Um engano entre `and` e `or` fecha demais ou abre demais. Fechar demais faz barulho, e alguém reclama no mesmo dia. Abrir demais fica quieto, por isso os testes precisam conter também os casos que devem ser **recusados**."
+[exercicios.en]
+titulo = "The public door is locked"
+pedido = "This school has no `private` models yet: only `protected` and `public`. The project `marks` cannot use even the office's public model. Fix the rule: from the same project, everything passes; from another, only `public` does."
+dica = "The current rule demands both conditions at once. When is one of them enough?"
+explica = "Mixing up `and` and `or` closes too much or opens too much. Closing too much is noisy, and someone complains the same day. Opening too much is quiet, which is why the tests must also contain the cases that should be **refused**."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def recusados(modelos):
+    lista = []
+    for nome, ficha in modelos.items():
+        for alvo in ficha["usa"]:
+            dono = modelos[alvo]
+            if dono["acesso"] == "private" and dono["grupo"] != ficha["grupo"]:
+                lista.append((nome, alvo))
+        return lista
+
+modelos = {
+    "limpa_matricula": {"grupo": "secretaria", "acesso": "private", "usa": []},
+    "boletim": {"grupo": "notas", "acesso": "protected", "usa": ["limpa_matricula"]},
+}
+print(recusados(modelos))
+'''
+solucao = '''
+def recusados(modelos):
+    lista = []
+    for nome, ficha in modelos.items():
+        for alvo in ficha["usa"]:
+            dono = modelos[alvo]
+            if dono["acesso"] == "private" and dono["grupo"] != ficha["grupo"]:
+                lista.append((nome, alvo))
+    return lista
+
+modelos = {
+    "limpa_matricula": {"grupo": "secretaria", "acesso": "private", "usa": []},
+    "boletim": {"grupo": "notas", "acesso": "protected", "usa": ["limpa_matricula"]},
+}
+print(recusados(modelos))
+'''
+nomes = { recusados = "refused", lista = "result", dono = "owner", times = "teams" }
+casos = [
+  {espera={'recusados(modelos)'='[("boletim", "limpa_matricula")]'}},
+  {espera={'recusados(modelos | {"times": {"grupo": "esporte", "acesso": "public", "usa": ["limpa_matricula", "boletim"]}})'='[("boletim", "limpa_matricula"), ("times", "limpa_matricula")]'}},
+  {espera={'recusados({})'='[]'}},
+]
+[exercicios.pt]
+titulo = "Tudo certo, diz o verificador"
+pedido = "O verificador responde que não há nenhuma violação, e `boletim` está usando um modelo privado de outro grupo. Ache o motivo e conserte."
+dica = "Depois de quantos modelos a função devolve a resposta?"
+explica = "O `return` com um recuo a mais encerra tudo no primeiro modelo. O perigo de um verificador quebrado é que ele parece uma boa notícia. Antes de confiar em um, dê a ele um caso que **precisa** falhar."
+[exercicios.en]
+titulo = "All clear, says the checker"
+pedido = "The checker answers that there is no violation, and `report_card` is using a private model from another group. Find the reason and fix it."
+dica = "After how many models does the function return its answer?"
+explica = "The `return` with one indent too many ends everything at the first model. The danger of a broken checker is that it looks like good news. Before trusting one, give it a case that **must** fail."
+
+[[exercicios]]
+fase = "consertar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE modelo (nome VARCHAR, equipe VARCHAR, acesso VARCHAR);
+INSERT INTO modelo VALUES
+    ('limpa_matricula', 'secretaria', 'private'),
+    ('rascunho', NULL, 'protected'),
+    ('boletim', 'notas', 'protected');
+CREATE TABLE uso (modelo VARCHAR, alvo VARCHAR);
+INSERT INTO uso VALUES ('boletim', 'limpa_matricula'), ('rascunho', 'limpa_matricula');
+'''
+inicio = '''
+SELECT u.modelo
+FROM uso AS u
+JOIN modelo AS quem ON quem.nome = u.modelo
+JOIN modelo AS dono ON dono.nome = u.alvo
+WHERE dono.acesso = 'private' AND quem.equipe <> dono.equipe
+ORDER BY u.modelo;
+'''
+solucao = '''
+SELECT u.modelo
+FROM uso AS u
+JOIN modelo AS quem ON quem.nome = u.modelo
+JOIN modelo AS dono ON dono.nome = u.alvo
+WHERE dono.acesso = 'private' AND quem.equipe IS DISTINCT FROM dono.equipe
+ORDER BY u.modelo;
+'''
+nomes = { equipe = "team", uso = "usage", quem = "requester", dono = "owner", rascunho = "scratch_model" }
+casos = [
+  {espera={linhas='[("boletim",), ("rascunho",)]'}},
+  {preparo="UPDATE modelo SET equipe = 'secretaria' WHERE nome = 'rascunho';", espera={linhas='[("boletim",)]'}},
+  {preparo="UPDATE modelo SET equipe = NULL WHERE nome = 'boletim';", espera={linhas='[("boletim",), ("rascunho",)]'}},
+]
+[exercicios.pt]
+titulo = "Quem não tem equipe escapa"
+pedido = "O modelo `rascunho` não declarou equipe e usa um modelo privado da secretaria. A consulta não o acusa. Conserte: sem equipe também é \"de fora\"."
+dica = "Comparar com `NULL` não dá verdadeiro. `IS DISTINCT FROM` compara tratando o vazio como um valor."
+explica = "O item sem cadastro costuma ser o que mais precisa de atenção, e é o primeiro a sumir em um filtro com `<>`. Em regra de permissão, ausência de informação deve cair do lado da recusa."
+[exercicios.en]
+titulo = "The one with no team slips through"
+pedido = "The model `scratch_model` declared no team and uses a private model from the office. The query does not flag it. Fix it: having no team also counts as \"outside\"."
+dica = "Comparing with `NULL` does not give true. `IS DISTINCT FROM` compares while treating the empty value as a value."
+explica = "The unregistered item is usually the one that most needs attention, and it is the first to vanish in a filter with `<>`. In a permission rule, missing information should fall on the side of refusal."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+modelos = {
+    "limpa_matricula": {"projeto": "escola", "grupo": "secretaria", "usa": []},
+    "aluno_oficial": {"projeto": "escola", "grupo": "secretaria", "usa": ["limpa_matricula"]},
+    "boletim": {"projeto": "escola", "grupo": "notas", "usa": ["aluno_oficial"]},
+    "acervo": {"projeto": "biblioteca", "grupo": "livros", "usa": ["boletim"]},
+}
+sugestao = {nome: "public" for nome in modelos}
+print(sugestao)
+'''
+solucao = '''
+modelos = {
+    "limpa_matricula": {"projeto": "escola", "grupo": "secretaria", "usa": []},
+    "aluno_oficial": {"projeto": "escola", "grupo": "secretaria", "usa": ["limpa_matricula"]},
+    "boletim": {"projeto": "escola", "grupo": "notas", "usa": ["aluno_oficial"]},
+    "acervo": {"projeto": "biblioteca", "grupo": "livros", "usa": ["boletim"]},
+}
+sugestao = {nome: "private" for nome in modelos}
+for ficha in modelos.values():
+    for alvo in ficha["usa"]:
+        dono = modelos[alvo]
+        if ficha["projeto"] != dono["projeto"]:
+            sugestao[alvo] = "public"
+        elif ficha["grupo"] != dono["grupo"] and sugestao[alvo] == "private":
+            sugestao[alvo] = "protected"
+print(sugestao)
+'''
+nomes = { escola = "school", acervo = "collection", livros = "books", sugestao = "suggestion", dono = "owner" }
+casos = [
+  {espera={sugestao='{"limpa_matricula": "private", "aluno_oficial": "protected", "boletim": "public", "acervo": "private"}'}},
+  {da={modelos='{"a": {"projeto": "p", "grupo": "g", "usa": []}, "b": {"projeto": "q", "grupo": "g", "usa": ["a"]}, "c": {"projeto": "p", "grupo": "h", "usa": ["a"]}}'}, espera={sugestao='{"a": "public", "b": "private", "c": "private"}'}},
+  {da={modelos='{}'}, espera={sugestao='{}'}},
+]
+[exercicios.pt]
+titulo = "O menor acesso que ainda funciona"
+pedido = "Para cada modelo, sugira o acesso mais fechado que não quebra o uso atual: `private` se só o próprio grupo usa, `protected` se outro grupo do mesmo projeto usa, `public` se outro projeto usa."
+dica = "Comece tudo em `private` e abra conforme os usos aparecem. Quem já ficou `public` não pode voltar para `protected`."
+explica = "O segundo teste tem o mesmo modelo usado por outro projeto e, depois, por outro grupo: sem cuidado, a última volta do laço fecharia a porta. O resultado é ponto de partida para uma conversa, porque o uso atual pode ser justamente o que se quer corrigir."
+[exercicios.en]
+titulo = "The narrowest access that still works"
+pedido = "For each model, suggest the most closed access that does not break current use: `private` if only its own group uses it, `protected` if another group in the same project uses it, `public` if another project uses it."
+dica = "Start everything at `private` and open up as uses appear. A model already set to `public` must not go back to `protected`."
+explica = "The second test has the same model used by another project and then by another group: without care, the last pass of the loop would close the door. The result is a starting point for a conversation, because current use may be exactly what you want to correct."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+from graphlib import CycleError, TopologicalSorter
+
+def ordem_dos_projetos(projeto_de, citados):
+    grafo = {p: set() for p in projeto_de.values()}
+    return list(TopologicalSorter(grafo).static_order())
+
+print(ordem_dos_projetos({"aluno_oficial": "secretaria", "boletim": "notas"}, [("boletim", "aluno_oficial")]))
+'''
+solucao = '''
+from graphlib import CycleError, TopologicalSorter
+
+def ordem_dos_projetos(projeto_de, citados):
+    grafo = {p: set() for p in projeto_de.values()}
+    for modelo, alvo in citados:
+        if projeto_de[modelo] != projeto_de[alvo]:
+            grafo[projeto_de[modelo]].add(projeto_de[alvo])
+    try:
+        return list(TopologicalSorter(grafo).static_order())
+    except CycleError:
+        return None
+
+print(ordem_dos_projetos({"aluno_oficial": "secretaria", "boletim": "notas"}, [("boletim", "aluno_oficial")]))
+'''
+nomes = { ordem_dos_projetos = "project_order", projeto_de = "project_of", citados = "mentions", grafo = "graph" }
+casos = [
+  {espera={'ordem_dos_projetos({"boletim": "notas", "aluno_oficial": "secretaria"}, [("boletim", "aluno_oficial")])'='["secretaria", "notas"]'}},
+  {espera={'ordem_dos_projetos({"a": "x", "b": "y", "c": "x"}, [("b", "a"), ("c", "b")])'='None'}},
+  {espera={'ordem_dos_projetos({"a": "x", "b": "x"}, [("b", "a")])'='["x"]'}},
+]
+[exercicios.pt]
+titulo = "Um projeto espera o outro?"
+pedido = "Transforme as dependências entre **modelos** em dependências entre **projetos** e devolva a ordem em que os projetos podem rodar inteiros. Se um espera o outro nos dois sentidos, devolva `None`."
+dica = "`grafo` recebe uma seta só quando os dois modelos são de projetos diferentes. O círculo aparece como `CycleError`."
+explica = "No segundo teste, os modelos não formam círculo: `a`, depois `b`, depois `c`. Os projetos formam: `x` espera `y`, que espera `x`. Nenhum dos dois roda inteiro de uma vez, e as duas equipes ficam presas ao mesmo calendário. Costuma ser sinal de fronteira no lugar errado."
+[exercicios.en]
+titulo = "Is one project waiting for the other?"
+pedido = "Turn the dependencies between **models** into dependencies between **projects** and return the order in which whole projects can run. If each waits for the other, return `None`."
+dica = "`graph` receives an arrow only when the two models are in different projects. A circle shows up as `CycleError`."
+explica = "In the second test, the models form no circle: `a`, then `b`, then `c`. The projects do: `x` waits for `y`, which waits for `x`. Neither can run whole in one go, and both teams are tied to the same calendar. It is usually a sign of a boundary in the wrong place."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def avisar(modelos, mudou):
+    return sorted({ficha["grupo"] for ficha in modelos.values() if mudou in ficha["usa"]})
+
+modelos = {
+    "aluno_oficial": {"grupo": "secretaria", "usa": []},
+    "boletim": {"grupo": "notas", "usa": ["aluno_oficial"]},
+    "times": {"grupo": "esporte", "usa": ["boletim"]},
+}
+print(avisar(modelos, "aluno_oficial"))
+'''
+solucao = '''
+def avisar(modelos, mudou):
+    vistos = {mudou}
+    falta = [mudou]
+    while falta:
+        atual = falta.pop()
+        for nome, ficha in modelos.items():
+            if atual in ficha["usa"] and nome not in vistos:
+                vistos.add(nome)
+                falta.append(nome)
+    return sorted({modelos[nome]["grupo"] for nome in vistos} - {modelos[mudou]["grupo"]})
+
+modelos = {
+    "aluno_oficial": {"grupo": "secretaria", "usa": []},
+    "boletim": {"grupo": "notas", "usa": ["aluno_oficial"]},
+    "times": {"grupo": "esporte", "usa": ["boletim"]},
+}
+print(avisar(modelos, "aluno_oficial"))
+'''
+nomes = { avisar = "notify", mudou = "changed", times = "teams", vistos = "seen", falta = "pending", atual = "current" }
+casos = [
+  {espera={'avisar(modelos, "aluno_oficial")'='sorted(["notas", "esporte"])', 'avisar(modelos, "times")'='[]'}},
+  {espera={'avisar({"a": {"grupo": "g", "usa": []}, "b": {"grupo": "g", "usa": ["a"]}, "c": {"grupo": "h", "usa": ["b"]}}, "a")'='["h"]'}},
+]
+[exercicios.pt]
+titulo = "Quem precisa saber da mudança?"
+pedido = "A função avisa só quem usa o modelo diretamente. Faça com que siga as setas até o fim e devolva os grupos afetados, em ordem alfabética, **sem** o grupo dono do modelo que mudou."
+dica = "Primeiro ache todos os modelos afetados; só depois troque modelo por grupo e tire o dono."
+explica = "O segundo teste passa por um modelo do próprio grupo antes de chegar a outro. Tirar o grupo dono cedo demais cortaria esse caminho. O grupo de esporte nunca citou `aluno_oficial` e ainda assim pode ver o número mudar."
+[exercicios.en]
+titulo = "Who needs to know about the change?"
+pedido = "The function tells only those who use the model directly. Make it follow the arrows to the end and return the affected groups, in alphabetical order, **without** the group that owns the changed model."
+dica = "First find all the affected models; only then turn models into groups and remove the owner."
+explica = "The second test goes through a model in the owner's group before reaching another. Removing the owner group too early would cut that path. The sports group never mentioned `official_student` and may still see its numbers change."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+citados = [("boletim", "nota"), ("nota", "aluno"), ("time", "aluno"), ("aluno", "matricula")]
+propostas = {
+    "por equipe": {"matricula": 1, "aluno": 1, "nota": 2, "boletim": 2, "time": 3},
+    "por camada": {"matricula": 1, "aluno": 2, "nota": 2, "boletim": 3, "time": 3},
+}
+'''
+solucao = '''
+citados = [("boletim", "nota"), ("nota", "aluno"), ("time", "aluno"), ("aluno", "matricula")]
+propostas = {
+    "por equipe": {"matricula": 1, "aluno": 1, "nota": 2, "boletim": 2, "time": 3},
+    "por camada": {"matricula": 1, "aluno": 2, "nota": 2, "boletim": 3, "time": 3},
+}
+cruzam = {}
+for nome, projeto in propostas.items():
+    cruzam[nome] = sum(projeto[modelo] != projeto[alvo] for modelo, alvo in citados)
+melhor = min(sorted(cruzam), key=cruzam.get)
+print(cruzam, melhor)
+'''
+nomes = { citados = "mentions", propostas = "proposals", "por equipe" = "by team", "por camada" = "by layer", nota = "mark", aluno = "student", time = "team", matricula = "enrolment", cruzam = "crossings", melhor = "best" }
+casos = [
+  {espera={cruzam='{"por equipe": 2, "por camada": 3}', melhor='"por equipe"'}},
+  {da={propostas='{"b": {"boletim": 1, "nota": 1, "aluno": 1, "time": 1, "matricula": 2}, "a": {"boletim": 2, "nota": 1, "aluno": 1, "time": 1, "matricula": 1}}'}, espera={cruzam='{"b": 1, "a": 1}', melhor='"a"'}},
+  {da={citados='[]'}, espera={cruzam='{"por equipe": 0, "por camada": 0}', melhor='"por camada"'}},
+]
+[exercicios.pt]
+titulo = "Onde passar a fronteira?"
+pedido = "Há duas propostas para dividir o projeto. Conte em `cruzam` quantas dependências de cada uma atravessam de um projeto para outro, e guarde em `melhor` a que tem menos. No empate, vale a primeira em ordem alfabética."
+dica = "Uma dependência atravessa quando os dois modelos têm números de projeto diferentes. `min` aceita `key`."
+explica = "Dividir por camada parece organizado, mas quase toda mudança passa por todas as camadas, e cada uma vira combinação entre projetos. Este número é só um dos critérios: ritmo das equipes e isolamento de dados podem justificar mais travessias."
+[exercicios.en]
+titulo = "Where should the boundary go?"
+pedido = "There are two proposals for splitting the project. Count in `crossings` how many dependencies of each go from one project to another, and store in `best` the one with fewer. In a tie, the first in alphabetical order wins."
+dica = "A dependency crosses when the two models have different project numbers. `min` accepts `key`."
+explica = "Splitting by layer looks tidy, but nearly every change goes through all the layers, and each one becomes an agreement between projects. This number is only one of the criteria: the pace of the teams and data isolation may justify more crossings."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def pendencias(modelos):
+    pass
+
+print(pendencias({"aluno_oficial": {"acesso": "public", "dono": "", "colunas": {"id": "", "nome": "Nome social"}}}))
+'''
+solucao = '''
+def pendencias(modelos):
+    achados = {}
+    for modelo, ficha in modelos.items():
+        if ficha.get("acesso") != "public":
+            continue
+        falta = []
+        if not ficha.get("dono"):
+            falta.append("dono")
+        colunas = ficha.get("colunas", {})
+        if not colunas:
+            falta.append("colunas")
+        falta += [f"coluna {c}" for c, texto in colunas.items() if not texto]
+        if falta:
+            achados[modelo] = falta
+    return achados
+
+print(pendencias({"aluno_oficial": {"acesso": "public", "dono": "", "colunas": {"id": "", "nome": "Nome social"}}}))
+'''
+nomes = { pendencias = "to_do", dono = "owner", colunas = "columns", coluna = "column", achados = "found", falta = "missing", texto = "text", "Nome social" = "Chosen name", Chave = "Key" }
+casos = [
+  {espera={'pendencias({"aluno_oficial": {"acesso": "public", "dono": "", "colunas": {"id": "", "nome": "Nome social"}}})'='{"aluno_oficial": ["dono", "coluna id"]}'}},
+  {espera={'pendencias({"boletim": {"acesso": "public"}, "limpa_matricula": {"acesso": "private"}, "rascunho": {}})'='{"boletim": ["dono", "colunas"]}'}},
+  {espera={'pendencias({"a": {"acesso": "public", "dono": "Ana", "colunas": {"id": "Chave"}}})'='{}', 'pendencias({})'='{}'}},
+]
+[exercicios.pt]
+titulo = "Desafio: pronto para ser público?"
+pedido = "Antes de abrir um modelo, a escola exige dono e descrição em cada coluna. Escreva `pendencias`: só para os modelos `public`, devolva a lista do que falta, nesta ordem: `dono`, `colunas` (se não há nenhuma) e `coluna x` para cada coluna sem descrição. Modelo completo não aparece."
+dica = "Pule logo quem não é público. Trate como falta o campo ausente e o campo vazio."
+explica = "O dbt aceita um modelo público sem nada disso; a exigência é uma escolha da equipe. Cobrar só do que é público mantém o custo baixo e deixa os rascunhos em paz. O passo seguinte é o contrato, que trava nomes e tipos das colunas."
+[exercicios.en]
+titulo = "Challenge: ready to go public?"
+pedido = "Before opening a model, the school requires an owner and a description for each column. Write `to_do`: only for `public` models, return the list of what is missing, in this order: `owner`, `columns` (if there are none) and `column x` for each column with no description. A complete model does not appear."
+dica = "Skip whatever is not public straight away. Treat a missing field and an empty field as the same gap."
+explica = "dbt accepts a public model without any of this; the requirement is a choice made by the team. Asking only for what is public keeps the cost low and leaves drafts in peace. The next step is the contract, which fixes the column names and types."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1203. Sort Items by Groups Respecting Dependencies"
+url = "https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/"
+nivel = 3
+pt = "Ordenar itens com dependências mantendo cada grupo junto, como no exercício 12."
+en = "Order items with dependencies while keeping each group together, as in exercise 12."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2368. Reachable Nodes With Restrictions"
+url = "https://leetcode.com/problems/reachable-nodes-with-restrictions/"
+nivel = 2
+pt = "Até onde se chega quando alguns pontos são proibidos."
+en = "How far you can get when some points are off limits."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "547. Number of Provinces"
+url = "https://leetcode.com/problems/number-of-provinces/"
+nivel = 2
+pt = "Quantos grupos separados já existem no mapa de ligações."
+en = "How many separate groups already exist in the map of links."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1192. Critical Connections in a Network"
+url = "https://leetcode.com/problems/critical-connections-in-a-network/"
+nivel = 3
+pt = "As ligações que, cortadas, dividem a rede em duas."
+en = "The links that, once cut, split the network in two."
+[[katas]]
+plataforma = "CSES"
+titulo = "Building Roads"
+url = "https://cses.fi/problemset/task/1666"
+nivel = 2
+pt = "Achar os grupos soltos e o menor número de pontes entre eles."
+en = "Find the loose groups and the smallest number of bridges between them."
+[[katas]]
+plataforma = "CSES"
+titulo = "Planets and Kingdoms"
+url = "https://cses.fi/problemset/task/1683"
+nivel = 3
+pt = "Quem depende um do outro nos dois sentidos fica no mesmo reino."
+en = "Those that depend on each other both ways belong to the same kingdom."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Security Badge"
+url = "https://open.kattis.com/problems/securitybadge"
+nivel = 3
+pt = "Portas que só aceitam alguns crachás: quem consegue chegar ao destino?"
+en = "Doors that accept only some badges: who can reach the destination?"
+[[katas]]
+plataforma = "Kattis"
+titulo = "Where's My Internet??"
+url = "https://open.kattis.com/problems/wheresmyinternet"
+nivel = 2
+pt = "Listar as casas que ficaram fora da rede."
+en = "List the houses left out of the network."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2017, day 12: Digital Plumber"
+url = "https://adventofcode.com/2017/day/12"
+nivel = 2
+pt = "Quem está no grupo do programa 0, e quantos grupos existem."
+en = "Who is in the group of program 0, and how many groups there are."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2023, day 25: Snowverload"
+url = "https://adventofcode.com/2023/day/25"
+nivel = 3
+pt = "Dividir um grafo em dois cortando só três fios, como no exercício 14."
+en = "Split a graph in two by cutting only three wires, as in exercise 14."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Parameterized SQL: Section Access Control"
+url = "https://www.codewars.com/kata/6509e370597b85753f09b01f"
+nivel = 1
+pt = "Mostrar só as seções a que cada pessoa tem acesso."
+en = "Show only the sections each person has access to."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Networking 101/5: Access Control using a Wildcard mask"
+url = "https://www.codewars.com/kata/6294a4d0eb816e36363b9079"
+nivel = 3
+pt = "Aceitar ou recusar um pedido seguindo uma lista de regras."
+en = "Accept or refuse a request by following a list of rules."

@@ -1,0 +1,780 @@
+linguagem = "sql"
+
+[nomes]
+"Padaria Aurora" = "Aurora Bakery"
+"Aurora antiga" = "Old Aurora"
+"Mercado Ipê" = "Ipê Market"
+"Bar do Cais" = "Quay Bar"
+"Moinho Sul" = "South Mill"
+"Granja Boa" = "Good Farm"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+solucao = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010'), ('01', '000011'), ('02', '000010')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE F2_FILIAL = '02';
+'''
+espera = { linhas = "[('01', '000010'), ('01', '000011')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*';
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "Tirar as apagadas"
+pedido = "Liste filial e número das notas **ativas**. Um espaço em `D_E_L_E_T_` quer dizer ativa."
+dica = "Compare com um espaço entre aspas: `' '`."
+explica = "No terceiro teste tudo foi apagado, e a lista vazia é a resposta certa. Repare que a tabela continua com quatro linhas: contar as linhas da tabela não diz quantas notas a empresa tem."
+[exercicios.en]
+titulo = "Leave out the deleted ones"
+pedido = "List the branch and number of the **active** invoices. A space in `D_E_L_E_T_` means active."
+dica = "Compare with a space inside quotes: `' '`."
+explica = "In the third test everything was deleted, and an empty list is the right answer. Notice that the table still has four rows: counting the rows in the table doesn't tell you how many invoices the company has."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT sum(F2_VALBRUT) AS total
+FROM SF2990
+WHERE D_E_L_E_T_ = ' ';
+'''
+solucao = '''
+SELECT F2_FILIAL, sum(F2_VALBRUT) AS total
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+GROUP BY F2_FILIAL
+ORDER BY F2_FILIAL;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('01', 150), ('02', 70)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('03', '000001', '000003', 20, ' ');
+'''
+espera = { linhas = "[('01', 150), ('02', 70), ('03', 20)]" }
+[exercicios.pt]
+titulo = "Um total por filial"
+pedido = "O relatório mistura as unidades. Mostre o total de notas ativas de **cada filial**."
+dica = "Mostre `F2_FILIAL` e agrupe por ela."
+explica = "No segundo teste abriu uma filial, e ela apareceu sozinha. Isso é bom em um relatório da empresa inteira e perigoso em um que só deveria ter duas lojas: ali, escreva a lista de filiais no filtro."
+[exercicios.en]
+titulo = "One total per branch"
+pedido = "The report mixes the units. Show the total of active invoices for **each branch**."
+dica = "Show `F2_FILIAL` and group by it."
+explica = "In the second test a branch opened, and it appeared by itself. That is good in a report for the whole company and dangerous in one that should only have two shops: there, write the list of branches in the filter."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT count(*) AS ativas
+FROM SF2990;
+'''
+solucao = '''
+SELECT count(*) FILTER (WHERE D_E_L_E_T_ = ' ') AS ativas,
+       count(*) FILTER (WHERE D_E_L_E_T_ = '*') AS apagadas
+FROM SF2990;
+'''
+nomes = { "ativas" = "active", "apagadas" = "deleted" }
+[[exercicios.casos]]
+espera = { linhas = "[(3, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990;
+'''
+espera = { linhas = "[(0, 0)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE F2_CLIENTE = '000001';
+'''
+espera = { linhas = "[(1, 3)]" }
+[exercicios.pt]
+titulo = "Quantas de cada?"
+pedido = "Mostre, em uma linha, quantas notas estão `ativas` e quantas estão `apagadas`."
+dica = "`count(*) FILTER (WHERE ...)` conta só uma condição."
+explica = "Guarde este número antes de confiar em um relatório novo. Se há 0,1% de apagadas, um filtro esquecido quase não aparece. Se há 20%, ele aparece no primeiro dia. O tamanho do risco depende dos dados."
+[exercicios.en]
+titulo = "How many of each?"
+pedido = "Show, in one row, how many invoices are `active` and how many are `deleted`."
+dica = "`count(*) FILTER (WHERE ...)` counts a single condition."
+explica = "Keep this number before you trust a new report. If 0.1% are deleted, a forgotten filter hardly shows. If 20% are, it shows on the first day. The size of the risk depends on the data."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT F2_DOC, count(*) AS vezes
+FROM SF2990
+GROUP BY F2_DOC
+ORDER BY F2_DOC;
+'''
+solucao = '''
+SELECT F2_DOC, count(*) AS vezes
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+GROUP BY F2_DOC
+HAVING count(DISTINCT F2_FILIAL) > 1
+ORDER BY F2_DOC;
+'''
+nomes = { "vezes" = "times" }
+[[exercicios.casos]]
+espera = { linhas = "[('000010', 2)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('02', '000012', '000002', 5, ' ');
+'''
+espera = { linhas = "[('000010', 2)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('02', '000011', '000002', 5, ' ');
+'''
+espera = { linhas = "[('000010', 2), ('000011', 2)]" }
+[exercicios.pt]
+titulo = "O mesmo número em duas filiais"
+pedido = "Mostre os números de nota ativos que existem em **mais de uma filial**, e quantas vezes aparecem."
+dica = "Filtre as ativas, agrupe pelo número e use `HAVING`."
+explica = "Se esta lista tiver alguma linha, o número sozinho não serve de chave: quem juntar por ele mistura vendas de lojas diferentes. No segundo teste, a nota 12 da filial 01 está apagada, e por isso não conta."
+[exercicios.en]
+titulo = "The same number in two branches"
+pedido = "Show the active invoice numbers that exist in **more than one branch**, and how many times they appear."
+dica = "Filter the active ones, group by the number and use `HAVING`."
+explica = "If this list has any row, the number alone won't do as a key: joining by it mixes sales from different shops. In the second test, invoice 12 of branch 01 is deleted, so it doesn't count."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', 'Padaria Aurora', ' '), ('  ', '000001', 'Aurora antiga', '*'),
+  ('  ', '000002', 'Mercado Ipê', ' '), ('  ', '000003', 'Bar do Cais', ' ');
+
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT c.A1_COD
+FROM SA1990 AS c
+LEFT JOIN SF2990 AS n ON n.F2_CLIENTE = c.A1_COD
+WHERE c.D_E_L_E_T_ = ' ' AND n.F2_DOC IS NULL
+ORDER BY c.A1_COD;
+'''
+solucao = '''
+SELECT c.A1_COD
+FROM SA1990 AS c
+LEFT JOIN SF2990 AS n ON n.F2_CLIENTE = c.A1_COD AND n.D_E_L_E_T_ = ' '
+WHERE c.D_E_L_E_T_ = ' ' AND n.F2_DOC IS NULL
+ORDER BY c.A1_COD;
+'''
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE F2_CLIENTE = '000002';
+'''
+espera = { linhas = "[('000002',), ('000003',)]" }
+[[exercicios.casos]]
+espera = { linhas = "[('000003',)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*';
+'''
+espera = { linhas = "[('000001',), ('000002',), ('000003',)]" }
+[exercicios.pt]
+titulo = "Quem não comprou de verdade"
+pedido = "Marina vai ligar para os clientes ativos **sem nenhuma nota ativa**. A consulta esquece quem só tem nota apagada. Corrija."
+dica = "A condição sobre a nota ativa entra no `ON`, e não no `WHERE`."
+explica = "No `ON`, a condição diz quem pode ser par. No `WHERE`, ela joga fora a linha inteira, e com ela a pessoa que não achou par. O cliente 2 teve a compra apagada: para Marina, ele é alguém que não comprou."
+[exercicios.en]
+titulo = "Who didn't really buy"
+pedido = "Marina is going to call the active customers **with no active invoice**. The query forgets those who only have a deleted invoice. Fix it."
+dica = "The condition about the active invoice goes in the `ON`, not in the `WHERE`."
+explica = "In the `ON`, the condition says who may be a match. In the `WHERE`, it throws away the whole row, and with it the person who found no match. Customer 2 had their purchase deleted: for Marina, they are someone who didn't buy."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SA2990 (A2_FILIAL VARCHAR, A2_COD VARCHAR, A2_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA2990 VALUES ('01', '000001', 'Moinho Sul', ' '), ('02', '000001', 'Granja Boa', ' ');
+CREATE TABLE SF1990 (F1_FILIAL VARCHAR, F1_DOC VARCHAR, F1_FORNECE VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF1990 VALUES ('01', '000500', '000001', ' '), ('02', '000900', '000001', ' '), ('02', '000901', '000001', '*');
+'''
+inicio = '''
+SELECT n.F1_FILIAL, n.F1_DOC, f.A2_NOME
+FROM SF1990 AS n
+JOIN SA2990 AS f ON f.A2_FILIAL = '  ' AND f.A2_COD = n.F1_FORNECE AND f.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+ORDER BY n.F1_FILIAL, n.F1_DOC;
+'''
+solucao = '''
+SELECT n.F1_FILIAL, n.F1_DOC, f.A2_NOME
+FROM SF1990 AS n
+JOIN SA2990 AS f ON f.A2_FILIAL = n.F1_FILIAL AND f.A2_COD = n.F1_FORNECE AND f.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+ORDER BY n.F1_FILIAL, n.F1_DOC;
+'''
+nomes = { "f" = "s" }
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000500', 'Moinho Sul'), ('02', '000900', 'Granja Boa')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF1990 SET D_E_L_E_T_ = ' ';
+'''
+espera = { linhas = "[('01', '000500', 'Moinho Sul'), ('02', '000900', 'Granja Boa'), ('02', '000901', 'Granja Boa')]" }
+[exercicios.pt]
+titulo = "Aqui cada filial tem o seu"
+pedido = "Nesta empresa, os **fornecedores** são exclusivos por filial. A consulta procura a filial em branco e volta vazia. Mostre cada nota de entrada com o fornecedor certo."
+dica = "Compare a filial do fornecedor com a filial da nota."
+explica = "O código `000001` é um moinho em uma filial e uma granja na outra. Sem a filial na junção, cada nota apareceria com os dois nomes. O que decide é o modo da tabela, e ele muda de empresa para empresa: leia no dicionário."
+[exercicios.en]
+titulo = "Here each branch has its own"
+pedido = "In this company, **suppliers** are exclusive to each branch. The query looks for a blank branch and comes back empty. Show each incoming invoice with the right supplier."
+dica = "Compare the supplier's branch with the invoice's branch."
+explica = "The code `000001` is a mill in one branch and a poultry farm in the other. Without the branch in the join, each invoice would appear with both names. The table's mode decides, and it changes from company to company: read it in the dictionary."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+WHERE D_E_L_E_T_ = '*'
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+solucao = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+GROUP BY F2_FILIAL, F2_DOC
+HAVING count(*) FILTER (WHERE D_E_L_E_T_ = '*') > 0
+   AND count(*) FILTER (WHERE D_E_L_E_T_ = ' ') > 0
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('01', '000012', '000001', 99, ' ');
+'''
+espera = { linhas = "[('01', '000012')]" }
+[[exercicios.casos]]
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SF2990 VALUES ('02', '000012', '000001', 99, ' ');
+'''
+espera = { linhas = "[]" }
+[exercicios.pt]
+titulo = "Apagada e digitada de novo"
+pedido = "Alguém apagou uma nota e a digitou outra vez, com o mesmo número. Mostre filial e número das que têm uma linha apagada **e** uma ativa."
+dica = "Agrupe por filial e número e exija as duas contagens no `HAVING`."
+explica = "No terceiro teste, a nota 12 ativa é de outra filial, e o caso não conta. Estas são as chaves que duplicam em toda consulta que esquece a marca. Em uma nota de verdade, cancelar tem regra fiscal própria: aqui o assunto é a tabela."
+[exercicios.en]
+titulo = "Deleted and typed again"
+pedido = "Someone deleted an invoice and typed it again, with the same number. Show the branch and number of those with one deleted row **and** one active row."
+dica = "Group by branch and number and demand both counts in the `HAVING`."
+explica = "In the third test, the active invoice 12 belongs to another branch, and the case doesn't count. These are the keys that duplicate in every query that forgets the mark. For a real invoice, cancelling has its own tax rules: the subject here is the table."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', 'Padaria Aurora', ' '), ('  ', '000001', 'Aurora antiga', '*'),
+  ('  ', '000002', 'Mercado Ipê', ' '), ('  ', '000003', 'Bar do Cais', ' ');
+
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT n.F2_FILIAL, n.F2_DOC, c.A1_NOME
+FROM SF2990 AS n
+LEFT JOIN SA1990 AS c ON c.A1_FILIAL = '  ' AND c.A1_COD = n.F2_CLIENTE
+WHERE n.D_E_L_E_T_ = ' ' AND c.D_E_L_E_T_ = ' '
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+solucao = '''
+SELECT n.F2_FILIAL, n.F2_DOC, c.A1_NOME
+FROM SF2990 AS n
+LEFT JOIN SA1990 AS c ON c.A1_FILIAL = '  ' AND c.A1_COD = n.F2_CLIENTE AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+[[exercicios.casos]]
+preparo = '''
+UPDATE SA1990 SET D_E_L_E_T_ = '*' WHERE A1_COD = '000002';
+'''
+espera = { linhas = "[('01', '000010', 'Padaria Aurora'), ('01', '000011', None), ('02', '000010', 'Padaria Aurora')]" }
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010', 'Padaria Aurora'), ('01', '000011', 'Mercado Ipê'), ('02', '000010', 'Padaria Aurora')]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SA1990;
+'''
+espera = { linhas = "[('01', '000010', None), ('01', '000011', None), ('02', '000010', None)]" }
+[exercicios.pt]
+titulo = "A nota que sumiu junto com o cadastro"
+pedido = "O cadastro do Mercado Ipê foi apagado, e a nota dele saiu do relatório. **Toda** nota ativa precisa aparecer. Sem cadastro ativo, o nome fica `NULL`."
+dica = "Um filtro do lado direito no `WHERE` desfaz o `LEFT JOIN`."
+explica = "A venda aconteceu, mesmo que o cadastro não esteja mais ativo. Um total que cai quando alguém arruma o cadastro é um defeito difícil de achar: ninguém liga as duas coisas."
+[exercicios.en]
+titulo = "The invoice that left with the customer record"
+pedido = "The record for Ipê Market was deleted, and its invoice left the report. **Every** active invoice must appear. With no active record, the name is `NULL`."
+dica = "A filter on the right-hand side in the `WHERE` undoes the `LEFT JOIN`."
+explica = "The sale happened, even if the customer record is no longer active. A total that falls when someone tidies the customer list is a hard defect to find: nobody connects the two things."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+WHERE D_E_L_E_T_ = ''
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+solucao = '''
+SELECT F2_FILIAL, F2_DOC
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010'), ('01', '000011'), ('02', '000010')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = ' ';
+'''
+espera = { linhas = "[('01', '000010'), ('01', '000011'), ('01', '000012'), ('02', '000010')]" }
+[exercicios.pt]
+titulo = "Um espaço não é nada"
+pedido = "A consulta não dá erro e não acha nenhuma nota ativa. Olhe com calma as aspas do filtro."
+dica = "A marca de ativo tem **um** caractere."
+explica = "Em DuckDB, texto vazio e um espaço são diferentes. Outros bancos comparam texto de outro jeito: há os que ignoram espaços no fim, e a Oracle trata texto vazio como ausência de valor. A consulta que funcionou em um banco pode voltar vazia em outro."
+[exercicios.en]
+titulo = "A space is not nothing"
+pedido = "The query gives no error and finds no active invoice. Look closely at the quotes in the filter."
+dica = "The active mark has **one** character."
+explica = "In DuckDB, empty text and a space are different. Other databases compare text in other ways: some ignore spaces at the end, and Oracle treats empty text as a missing value. A query that worked in one database may come back empty in another."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+
+CREATE TABLE SD2990 (D2_FILIAL VARCHAR, D2_DOC VARCHAR, D2_ITEM VARCHAR, D2_TOTAL INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SD2990 VALUES ('01', '000010', '01', 60, ' '), ('01', '000010', '02', 40, ' '), ('01', '000010', '03', 15, '*'),
+  ('01', '000011', '01', 50, ' '), ('02', '000010', '01', 65, ' ');
+'''
+inicio = '''
+SELECT n.F2_FILIAL, n.F2_DOC, sum(i.D2_TOTAL) AS itens
+FROM SF2990 AS n
+JOIN SD2990 AS i ON i.D2_DOC = n.F2_DOC
+WHERE n.D_E_L_E_T_ = ' '
+GROUP BY n.F2_FILIAL, n.F2_DOC
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+solucao = '''
+SELECT n.F2_FILIAL, n.F2_DOC, sum(i.D2_TOTAL) AS itens
+FROM SF2990 AS n
+JOIN SD2990 AS i ON i.D2_FILIAL = n.F2_FILIAL AND i.D2_DOC = n.F2_DOC AND i.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+GROUP BY n.F2_FILIAL, n.F2_DOC
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+nomes = { "itens" = "items" }
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010', 100), ('01', '000011', 50), ('02', '000010', 65)]" }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO SD2990 VALUES ('02', '000010', '02', 5, ' ');
+'''
+espera = { linhas = "[('01', '000010', 100), ('01', '000011', 50), ('02', '000010', 70)]" }
+[exercicios.pt]
+titulo = "Os itens da outra loja"
+pedido = "`SD2990` guarda os itens das notas. A nota 10 da filial 01 vale 100, e a soma dos itens dá 180. Há **dois** erros na junção. Ache os dois."
+dica = "Um item foi apagado. Outro é de uma nota com o mesmo número, em outra filial."
+explica = "180 é 60 + 40 + 15 + 65: o item apagado e o da filial 02 entraram. Corrigir só um dos erros daria 165 ou 115, números ainda errados e mais plausíveis. Continue conferindo depois do primeiro conserto."
+[exercicios.en]
+titulo = "The other shop's items"
+pedido = "`SD2990` holds the invoice items. Invoice 10 of branch 01 is worth 100, and its items add up to 180. There are **two** mistakes in the join. Find both."
+dica = "One item was deleted. Another belongs to an invoice with the same number, in another branch."
+explica = "180 is 60 + 40 + 15 + 65: the deleted item and the one from branch 02 came in. Fixing only one mistake would give 165 or 115, still wrong and more plausible. Keep checking after the first fix."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+
+CREATE TABLE SD2990 (D2_FILIAL VARCHAR, D2_DOC VARCHAR, D2_ITEM VARCHAR, D2_TOTAL INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SD2990 VALUES ('01', '000010', '01', 60, ' '), ('01', '000010', '02', 40, ' '), ('01', '000010', '03', 15, '*'),
+  ('01', '000011', '01', 50, ' '), ('02', '000010', '01', 65, ' ');
+'''
+inicio = '''
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ORDER BY F2_FILIAL, F2_DOC;
+'''
+solucao = '''
+SELECT n.F2_FILIAL, n.F2_DOC, n.F2_VALBRUT, coalesce(i.soma, 0) AS soma
+FROM SF2990 AS n
+LEFT JOIN (
+    SELECT D2_FILIAL, D2_DOC, sum(D2_TOTAL) AS soma
+    FROM SD2990
+    WHERE D_E_L_E_T_ = ' '
+    GROUP BY D2_FILIAL, D2_DOC
+) AS i ON i.D2_FILIAL = n.F2_FILIAL AND i.D2_DOC = n.F2_DOC
+WHERE n.D_E_L_E_T_ = ' ' AND n.F2_VALBRUT <> coalesce(i.soma, 0)
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+nomes = { "soma" = "items_sum" }
+[[exercicios.casos]]
+espera = { linhas = "[('02', '000010', 70, 65)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SD2990 SET D2_TOTAL = 70 WHERE D2_FILIAL = '02';
+'''
+espera = { linhas = "[]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SD2990 WHERE D2_DOC = '000011';
+'''
+espera = { linhas = "[('01', '000011', 50, 0), ('02', '000010', 70, 65)]" }
+[exercicios.pt]
+titulo = "O cabeçalho fecha com os itens?"
+pedido = "Mostre só as notas ativas em que `F2_VALBRUT` é **diferente** da soma dos itens ativos. Traga a `soma` ao lado, com zero para nota sem item."
+dica = "Some os itens por filial e nota em uma subconsulta. Depois junte com `LEFT JOIN`."
+explica = "Nestas tabelas inventadas, o valor bruto é a soma dos itens. Em uma nota de verdade entram frete, desconto e impostos, e a regra é outra. A técnica serve do mesmo jeito: conferir um total contra as suas partes, no mesmo nível."
+[exercicios.en]
+titulo = "Does the header match its items?"
+pedido = "Show only the active invoices where `F2_VALBRUT` is **different** from the sum of the active items. Bring the `items_sum` beside it, with zero for an invoice with no items."
+dica = "Add up the items by branch and invoice in a subquery. Then join with `LEFT JOIN`."
+explica = "In these invented tables, the gross amount is the sum of the items. A real invoice includes shipping, discounts and taxes, and the rule is another one. The technique works in the same way: check a total against its parts, at the same level."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+
+CREATE TABLE SX2 (X2_CHAVE VARCHAR, X2_MODO VARCHAR);
+INSERT INTO SX2 VALUES ('SA1', 'C'), ('SF2', 'E');
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', 'Padaria Aurora', ' '), ('  ', '000002', 'Mercado Ipê', ' ');
+'''
+inicio = '''
+SELECT n.F2_FILIAL, n.F2_DOC, c.A1_NOME
+FROM SF2990 AS n
+JOIN SA1990 AS c ON c.A1_FILIAL = n.F2_FILIAL AND c.A1_COD = n.F2_CLIENTE AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+solucao = '''
+SELECT n.F2_FILIAL, n.F2_DOC, c.A1_NOME
+FROM SF2990 AS n
+JOIN SX2 AS t ON t.X2_CHAVE = 'SA1'
+JOIN SA1990 AS c
+  ON c.A1_FILIAL = CASE t.X2_MODO WHEN 'C' THEN '  ' ELSE n.F2_FILIAL END
+ AND c.A1_COD = n.F2_CLIENTE AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' '
+ORDER BY n.F2_FILIAL, n.F2_DOC;
+'''
+nomes = { "Aurora Centro" = "Aurora Centre", "Aurora Praia" = "Aurora Beach" }
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010', 'Padaria Aurora'), ('01', '000011', 'Mercado Ipê'), ('02', '000010', 'Padaria Aurora')]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SX2 SET X2_MODO = 'E' WHERE X2_CHAVE = 'SA1'; DELETE FROM SA1990;
+INSERT INTO SA1990 VALUES ('01', '000001', 'Aurora Centro', ' '), ('02', '000001', 'Aurora Praia', ' '), ('01', '000002', 'Mercado Ipê', ' ');
+'''
+espera = { linhas = "[('01', '000010', 'Aurora Centro'), ('01', '000011', 'Mercado Ipê'), ('02', '000010', 'Aurora Praia')]" }
+[exercicios.pt]
+titulo = "Perguntar o modo ao dicionário"
+pedido = "Faça uma consulta que serve às **duas** empresas dos testes. Se `X2_MODO` da `SA1` for `C`, a filial do cliente é em branco. Se for `E`, é a da nota."
+dica = "Junte `SX2` e use `CASE` para escolher com o que comparar `A1_FILIAL`."
+explica = "É, em miniatura, o que a função `FWxFilial` resolve dentro do ERP. Um pacote de relatórios instalado em várias empresas precisa disto. Para uma empresa só, a consulta fixa é mais legível, desde que alguém confira o modo a cada atualização."
+[exercicios.en]
+titulo = "Ask the dictionary for the mode"
+pedido = "Write one query that suits **both** companies in the tests. If the `X2_MODO` of `SA1` is `C`, the customer's branch is blank. If it is `E`, it is the invoice's branch."
+dica = "Join `SX2` and use `CASE` to choose what to compare `A1_FILIAL` with."
+explica = "In miniature, this is what the `FWxFilial` function solves inside the ERP. A report package installed in several companies needs it. For a single company, the fixed query is easier to read, as long as someone checks the mode at each upgrade."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', 'Padaria Aurora', ' '), ('  ', '000001', 'Aurora antiga', '*'),
+  ('  ', '000002', 'Mercado Ipê', ' '), ('  ', '000003', 'Bar do Cais', ' ');
+
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT 'SF2' AS tabela, count(*) AS linhas
+FROM SF2990;
+'''
+solucao = '''
+SELECT 'SA1' AS tabela, count(*) AS linhas, count(*) FILTER (WHERE D_E_L_E_T_ = '*') AS apagadas
+FROM SA1990
+UNION ALL
+SELECT 'SF2', count(*), count(*) FILTER (WHERE D_E_L_E_T_ = '*')
+FROM SF2990
+ORDER BY tabela;
+'''
+nomes = { "tabela" = "table_name", "linhas" = "row_count", "apagadas" = "deleted" }
+[[exercicios.casos]]
+espera = { linhas = "[('SA1', 4, 1), ('SF2', 4, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SA1990;
+'''
+espera = { linhas = "[('SA1', 0, 0), ('SF2', 4, 1)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = ' ';
+'''
+espera = { linhas = "[('SA1', 4, 1), ('SF2', 4, 0)]" }
+[exercicios.pt]
+titulo = "Quanto há de apagado em cada tabela"
+pedido = "Monte um quadro com uma linha por tabela, `SA1` e `SF2`: `tabela`, `linhas` e `apagadas`."
+dica = "Uma consulta por tabela, ligadas por `UNION ALL`. O `ORDER BY` vai no fim e vale para tudo."
+explica = "O quadro ajuda a decidir por onde começar uma revisão de relatórios: pela tabela com mais apagadas. `UNION ALL` guarda tudo. `UNION` jogaria fora linhas iguais, o que aqui daria o mesmo resultado e em outro quadro esconderia um caso."
+[exercicios.en]
+titulo = "How much is deleted in each table"
+pedido = "Build a board with one row per table, `SA1` and `SF2`: `table_name`, `row_count` and `deleted`."
+dica = "One query per table, joined by `UNION ALL`. The `ORDER BY` goes at the end and applies to everything."
+explica = "The board helps you decide where to start a review of reports: with the table that has most deleted rows. `UNION ALL` keeps everything. `UNION` would throw away equal rows, which gives the same result here and would hide a case on another board."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE SA1990 (A1_FILIAL VARCHAR, A1_COD VARCHAR, A1_NOME VARCHAR, D_E_L_E_T_ VARCHAR);
+INSERT INTO SA1990 VALUES ('  ', '000001', 'Padaria Aurora', ' '), ('  ', '000001', 'Aurora antiga', '*'),
+  ('  ', '000002', 'Mercado Ipê', ' '), ('  ', '000003', 'Bar do Cais', ' ');
+
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+'''
+inicio = '''
+SELECT F2_FILIAL AS filial, F2_DOC AS nota
+FROM SF2990
+ORDER BY filial, nota;
+'''
+solucao = '''
+CREATE VIEW notas AS
+SELECT n.F2_FILIAL AS filial, n.F2_DOC AS nota, c.A1_NOME AS cliente, n.F2_VALBRUT AS valor
+FROM SF2990 AS n
+LEFT JOIN SA1990 AS c
+  ON c.A1_FILIAL = '  ' AND c.A1_COD = n.F2_CLIENTE AND c.D_E_L_E_T_ = ' '
+WHERE n.D_E_L_E_T_ = ' ';
+SELECT filial, nota, cliente, valor FROM notas ORDER BY filial, nota;
+'''
+nomes = { "filial" = "branch", "nota" = "invoice", "notas" = "invoices", "cliente" = "customer", "valor" = "amount" }
+usa = ["CREATE VIEW"]
+[[exercicios.casos]]
+espera = { linhas = "[('01', '000010', 'Padaria Aurora', 100), ('01', '000011', 'Mercado Ipê', 50), ('02', '000010', 'Padaria Aurora', 70)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SA1990 SET D_E_L_E_T_ = '*';
+'''
+espera = { linhas = "[('01', '000010', None, 100), ('01', '000011', None, 50), ('02', '000010', None, 70)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990 WHERE F2_FILIAL = '01';
+'''
+espera = { linhas = "[('02', '000010', 'Padaria Aurora', 70)]" }
+[exercicios.pt]
+titulo = "A regra em um lugar só"
+pedido = "Crie uma **visão** chamada `notas`, com `filial`, `nota`, `cliente` e `valor`, só com notas ativas e sem perder a que ficou sem cadastro. Depois consulte a visão, por filial e nota."
+dica = "`CREATE VIEW notas AS SELECT ...;` e, em seguida, um `SELECT` nela."
+explica = "Quem usar `notas` não precisa saber o que é `D_E_L_E_T_`. A visão não copia dados: a exclusão feita agora aparece na próxima leitura. Ela também dá nomes que uma pessoa entende, e isso evita metade das perguntas."
+[exercicios.en]
+titulo = "The rule in one place"
+pedido = "Create a **view** called `invoices`, with `branch`, `invoice`, `customer` and `amount`, with active invoices only and without losing the one that has no customer record. Then query the view, by branch and invoice."
+dica = "`CREATE VIEW invoices AS SELECT ...;` and then a `SELECT` on it."
+explica = "Whoever uses `invoices` doesn't need to know what `D_E_L_E_T_` is. The view doesn't copy data: a deletion made now shows in the next reading. It also gives names that a person understands, and that saves half of the questions."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_CLIENTE VARCHAR, F2_VALBRUT INTEGER, D_E_L_E_T_ VARCHAR);
+INSERT INTO SF2990 VALUES ('01', '000010', '000001', 100, ' '), ('01', '000011', '000002', 50, ' '),
+  ('02', '000010', '000001', 70, ' '), ('01', '000012', '000001', 999, '*');
+
+CREATE TABLE filiais (codigo VARCHAR, nome VARCHAR);
+INSERT INTO filiais VALUES ('01', 'Centro'), ('02', 'Praia'), ('03', 'Serra');
+'''
+inicio = '''
+SELECT codigo, nome
+FROM filiais
+ORDER BY codigo;
+'''
+solucao = '''
+SELECT f.nome,
+       count(n.F2_DOC) AS notas,
+       coalesce(sum(n.F2_VALBRUT), 0) AS total,
+       count(DISTINCT n.F2_CLIENTE) AS clientes
+FROM filiais AS f
+LEFT JOIN SF2990 AS n ON n.F2_FILIAL = f.codigo AND n.D_E_L_E_T_ = ' '
+GROUP BY f.codigo, f.nome
+ORDER BY f.codigo;
+'''
+nomes = { "filiais" = "branches", "codigo" = "code", "nome" = "name", "notas" = "invoices", "clientes" = "customers", "Centro" = "Centre", "Praia" = "Beach", "Serra" = "Hills", "f" = "b" }
+[[exercicios.casos]]
+espera = { linhas = "[('Centro', 2, 150, 2), ('Praia', 1, 70, 1), ('Serra', 0, 0, 0)]" }
+[[exercicios.casos]]
+preparo = '''
+UPDATE SF2990 SET D_E_L_E_T_ = '*' WHERE F2_FILIAL = '02';
+'''
+espera = { linhas = "[('Centro', 2, 150, 2), ('Praia', 0, 0, 0), ('Serra', 0, 0, 0)]" }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM SF2990;
+'''
+espera = { linhas = "[('Centro', 0, 0, 0), ('Praia', 0, 0, 0), ('Serra', 0, 0, 0)]" }
+[exercicios.pt]
+titulo = "O quadro da reunião de segunda"
+pedido = "Uma linha por filial, na ordem do código: `nome`, `notas`, `total` e `clientes` diferentes. Só notas ativas. Filial sem venda aparece com zeros."
+dica = "Comece por `filiais` e use `LEFT JOIN`, com a marca de ativo no `ON`."
+explica = "A Serra com zero é uma informação: a loja abriu e não vendeu, ou a carga dela não chegou. Um quadro que omite a linha não deixa ninguém fazer a pergunta. Use `count(n.F2_DOC)`: com `count(*)`, a Serra teria uma nota que não existe."
+[exercicios.en]
+titulo = "The board for Monday's meeting"
+pedido = "One row per branch, in code order: `name`, `invoices`, `total` and different `customers`. Active invoices only. A branch with no sales appears with zeros."
+dica = "Start from `branches` and use `LEFT JOIN`, with the active mark in the `ON`."
+explica = "Hills with zero is information: the shop opened and sold nothing, or its load didn't arrive. A board that omits the row doesn't let anyone ask the question. Use `count(n.F2_DOC)`: with `count(*)`, Hills would have an invoice that doesn't exist."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "262. Trips and Users"
+url = "https://leetcode.com/problems/trips-and-users/"
+nivel = 3
+pt = "Pessoas bloqueadas dos dois lados: o filtro vale para cada tabela da junção."
+en = "Banned people on both sides: the filter applies to each table in the join."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1581. Customer Who Visited but Did Not Make Any Transactions"
+url = "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/"
+nivel = 1
+pt = "Quem ficou sem par, como no exercício 5."
+en = "Who is left without a match, as in exercise 5."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1148. Article Views I"
+url = "https://leetcode.com/problems/article-views-i/"
+nivel = 1
+pt = "Filtrar linhas e devolver cada chave uma vez."
+en = "Filter rows and return each key once."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1587. Bank Account Summary II"
+url = "https://leetcode.com/problems/bank-account-summary-ii/"
+nivel = 1
+pt = "Somar por pessoa depois de juntar pela chave certa."
+en = "Add up per person after joining by the right key."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "550. Game Play Analysis IV"
+url = "https://leetcode.com/problems/game-play-analysis-iv/"
+nivel = 2
+pt = "Juntar por uma chave de duas partes, sem perder quem ficou de fora."
+en = "Join by a two-part key, without losing those left out."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1193. Monthly Transactions I"
+url = "https://leetcode.com/problems/monthly-transactions-i/"
+nivel = 2
+pt = "Contar tudo e só os aprovados na mesma linha, como no exercício 3."
+en = "Count everything and only the approved ones in the same row, as in exercise 3."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple UNION ALL"
+url = "https://www.codewars.com/kata/58112f8004adbbdb500004fe"
+nivel = 1
+pt = "Duas tabelas iguais, uma por unidade, em uma resposta só."
+en = "Two equal tables, one per unit, in a single answer."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple VIEW"
+url = "https://www.codewars.com/kata/5811527d9d278b242f000006"
+nivel = 3
+pt = "Esconder as junções atrás de uma `VIEW`, como no exercício 14."
+en = "Hide the joins behind a `VIEW`, as in exercise 14."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Finding Duplicate Product Codes Across Different Groups"
+url = "https://www.codewars.com/kata/653a1edb38656500434d80ba"
+nivel = 2
+pt = "O código se repete entre grupos, como a nota entre filiais."
+en = "The code repeats across groups, like the invoice across branches."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Customers with All Orders Undelivered"
+url = "https://www.codewars.com/kata/64c4d0011141cb003eca9e18"
+nivel = 3
+pt = "Uma condição que precisa valer para todas as linhas da pessoa."
+en = "A condition that must hold for all of a person's rows."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "New Companies"
+url = "https://www.hackerrank.com/challenges/the-company/problem"
+nivel = 2
+pt = "Contar sem repetir em tabelas ligadas por uma hierarquia."
+en = "Count without repeating in tables linked by a hierarchy."
+
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Average Population of Each Continent"
+url = "https://www.hackerrank.com/challenges/average-population-of-each-continent/problem"
+nivel = 2
+pt = "Juntar e agrupar por uma coluna da outra tabela."
+en = "Join and group by a column from the other table."

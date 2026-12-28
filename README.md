@@ -17,7 +17,7 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 
 **[Open the course](https://sophie-pyxis.github.io/sopa-architecture-formation/)** · [See the lesson map](https://sophie-pyxis.github.io/sopa-architecture-formation/map.html)
 
-The course is complete: 1,246 lessons in 19 levels, each one opening with a first pass of 10 to 20 minutes. Some go much further, up to current research, and we are deepening the others level by level. You do not need to take them all. Pick the level that matches what you know today.
+The course has 1,278 lessons in 20 levels, each one opening with a first pass of 10 to 20 minutes. Some go much further, up to current research, and we are deepening the others level by level. Each group of levels has an exam built on cases, and the lessons with code are gaining 15 exercises checked on your own machine and links to practise on well-known platforms. You do not need to take them all. Pick the level that matches what you know today.
 
 ## How to study
 

@@ -1,0 +1,253 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "O filtro que acerta o relatório erra a extração. Para a cópia ficar igual à origem, traga também os registros apagados, com a marca, e esconda-os só na hora de consultar. Depois, confira."
+imagine = """
+O cinema do bairro tem um quadro com as sessões do dia. Sessão cancelada ganha um risco e continua no quadro.
+
+Iara passa ali toda tarde e copia o quadro para a página do bairro. Ela pula as linhas riscadas, afinal não vai haver sessão. Só que a página de ontem já dizia "20h". Ninguém mandou tirar, e doze pessoas chegam às 20h e encontram a porta fechada.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE SF2990 (F2_FILIAL VARCHAR, F2_DOC VARCHAR, F2_VALBRUT INTEGER,
+                     D_E_L_E_T_ VARCHAR, R_E_C_N_O_ INTEGER);
+INSERT INTO SF2990 VALUES
+  ('01', '000010', 100, ' ', 1),
+  ('01', '000011',  50, '*', 2),
+  ('02', '000010',  70, ' ', 3),
+  ('01', '000012',  30, ' ', 4);
+CREATE TABLE copia (filial VARCHAR, doc VARCHAR, valor INTEGER,
+                    apagado BOOLEAN, recno INTEGER PRIMARY KEY);
+INSERT INTO copia VALUES
+  ('01', '000010', 100, false, 1),
+  ('01', '000011',  50, false, 2),
+  ('02', '000010',  70, false, 3);
+'''
+
+[preveja]
+intro = """
+`SF2990` é a tabela de notas de venda do ERP, inventada no formato do Protheus. `copia` fica no ambiente de análise e está como a carga de **ontem** deixou. Hoje, no ERP, alguém apagou a nota `000011` e emitiu a `000012`.
+
+`R_E_C_N_O_` é o número de registro da linha. Ele serve para casar os dois lados e para dividir a leitura em **lotes**: de 1 a 1000, de 1001 a 2000. Ler em pedaços evita uma consulta longa no banco em que as pessoas estão trabalhando.
+"""
+codigo = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT,
+       D_E_L_E_T_ = '*' AS apagado,
+       R_E_C_N_O_
+FROM SF2990
+WHERE R_E_C_N_O_ BETWEEN 1 AND 1000
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor,
+    apagado = excluded.apagado;
+SELECT doc, valor, apagado
+FROM copia
+ORDER BY recno;
+'''
+pergunta = "Depois da carga, o que acontece com a nota `000011` na cópia: some, continua ativa como ontem, ou fica com `apagado` verdadeiro?"
+resposta = "Fica com `apagado` verdadeiro. A carga leu a linha com a marca e atualizou a que já existia. Nada sumiu da cópia: são quatro linhas, e o relatório é que vai escolher as ativas."
+
+[rodar]
+intro = "Olhe a coluna `apagado` da nota `000011` e confira se a `000012` entrou. As notas que não mudaram foram lidas de novo e continuam aparecendo uma vez só."
+
+[[linhas]]
+n = 1
+faz = "Grava na cópia."
+porque = "O destino é outro banco. Nenhuma linha do ERP é alterada."
+[[linhas]]
+n = 2
+faz = "Lê filial, número e valor."
+porque = "Escolher as colunas protege a cópia: um campo novo no ERP não muda a carga sem alguém decidir."
+[[linhas]]
+n = 3
+faz = "Transforma a marca em verdadeiro ou falso."
+porque = "Quem analisa entende `apagado` sem conhecer a convenção do espaço e do asterisco."
+[[linhas]]
+n = 4
+faz = "Leva o número de registro."
+porque = "Uma nota apagada e digitada de novo tem o mesmo número de nota em duas linhas. O registro diferencia as duas."
+[[linhas]]
+n = 5
+faz = "Lê da tabela de notas do ERP."
+porque = "Repare no que falta: não há filtro de exclusão. Aqui a ausência é de propósito."
+[[linhas]]
+n = 6
+faz = "Pega um lote de até mil registros."
+porque = "Se a carga cair no lote 7, ela recomeça dali. O tamanho certo se mede com quem cuida do banco."
+[[linhas]]
+n = 7
+faz = "Quando o registro já existe na cópia, atualiza em vez de inserir."
+porque = "Repetir o lote depois de uma queda dá o mesmo resultado. Sem isto, a segunda tentativa pararia com erro de chave repetida."
+[[linhas]]
+n = 8
+faz = "Troca o valor pelo que acabou de chegar."
+porque = "`excluded` é a linha que tentou entrar. Assim uma correção de valor também passa."
+[[linhas]]
+n = 9
+faz = "Troca também a marca."
+porque = "É esta linha que propaga a exclusão. Esquecê-la deixa a nota ativa para sempre."
+[[linhas]]
+n = 10
+faz = "Mostra número, valor e marca."
+porque = "Depois de uma carga, olhe o destino. O comando ter terminado não prova que o dado chegou."
+[[linhas]]
+n = 11
+faz = "Lê da cópia."
+porque = "O relatório deixa de disputar o banco com o caixa e o faturamento."
+[[linhas]]
+n = 12
+faz = "Ordena pelo registro."
+porque = "A saída fica igual a cada execução, e dá para comparar com a de ontem."
+
+[quebre]
+intro = "A pessoa que fez esta carga estudou a aula anterior e pôs o filtro de ativos, como em todo relatório. Só que isto não é um relatório."
+codigo = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, false, R_E_C_N_O_
+FROM SF2990
+WHERE D_E_L_E_T_ = ' '
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor;
+SELECT count(*) AS notas, sum(valor) AS total
+FROM copia
+WHERE NOT apagado;
+'''
+ler = """
+A cópia diz 4 notas e 250. O ERP tem 3 notas ativas, que somam 200.
+
+A nota `000011` não veio no lote. Para a carga, uma linha que não vem é uma linha que não mudou. A cópia guardou o que sabia ontem, e nenhuma mensagem de erro apareceu. A cada exclusão, a distância cresce mais um pouco.
+"""
+conserto = '''
+INSERT INTO copia
+SELECT F2_FILIAL, F2_DOC, F2_VALBRUT, D_E_L_E_T_ = '*', R_E_C_N_O_
+FROM SF2990
+ON CONFLICT (recno) DO UPDATE
+SET valor = excluded.valor, apagado = excluded.apagado;
+SELECT count(*) AS notas, sum(valor) AS total
+FROM copia
+WHERE NOT apagado;
+'''
+porque = "A marca viaja como dado, e o filtro mudou de lugar: saiu da extração e ficou na consulta. A cópia agora dá 3 notas e 200, como o ERP. Uma visão com `WHERE NOT apagado` poupa cada analista de lembrar disso."
+
+[agora]
+pedido = """
+A carga de hoje ainda não rodou: `copia` está como ontem. Escreva a **conferência** que avisaria.
+
+Para cada filial, compare a quantidade de notas ativas e a soma dos valores, no ERP e na cópia. Mostre só as filiais em que algo difere.
+"""
+dica = "Some cada lado em um `WITH`, junte com `FULL JOIN` pela filial e compare com `IS DISTINCT FROM`."
+solucao = '''
+WITH o AS (
+  SELECT F2_FILIAL AS filial, count(*) AS notas,
+         sum(F2_VALBRUT) AS total
+  FROM SF2990 WHERE D_E_L_E_T_ = ' ' GROUP BY F2_FILIAL
+), c AS (
+  SELECT filial, count(*) AS notas, sum(valor) AS total
+  FROM copia WHERE NOT apagado GROUP BY filial
+)
+SELECT filial, o.notas AS notas_erp, c.notas AS notas_copia,
+       o.total AS total_erp, c.total AS total_copia
+FROM o FULL JOIN c USING (filial)
+WHERE o.notas IS DISTINCT FROM c.notas
+   OR o.total IS DISTINCT FROM c.total
+ORDER BY filial;
+'''
+explica = """
+A filial 01 aparece com 2 notas dos dois lados, e 130 contra 150. Uma nota saiu e outra entrou, então a contagem empatou. Quem conferisse só a quantidade diria que está tudo certo.
+
+Esta conferência também pega o caso que a marca não cobre. Quando a manutenção do banco **remove de vez** as linhas marcadas, elas não vêm em lote nenhum. Se a soma acusar diferença, compare os números de registro: o que existe só na cópia foi removido na origem.
+"""
+
+[arquitetura]
+decisao = "A Rede Aurora, fictícia, copia toda noite os últimos 90 dias de itens de nota, com as linhas apagadas. No domingo, compara contagem e soma por filial e mês na tabela inteira, e recarrega o mês que diferir. A restrição: são 40 milhões de linhas, ler tudo leva 7 horas, e o ERP só tem 5 horas livres por noite. O preço é de 9 dias de trabalho, e uma mudança em nota antiga pode levar até 7 dias para aparecer. Os números são inventados."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**A coluna de data de alteração estar ligada e testada.** O dicionário indica, em `X2_STAMP`, se a tabela tem o campo `S_T_A_M_P_`. A página pública que lemos não diz quando ele é atualizado. Pergunte ao fornecedor se uma exclusão também muda a data, e teste.
+
+**O banco passar por uma limpeza dos registros apagados.** A cópia usa `R_E_C_N_O_` como chave. Não achamos página pública que diga se um número pode voltar a ser usado depois da limpeza. Pergunte ao fornecedor e, até a resposta, faça uma carga completa e uma conferência logo depois dela.
+
+**O ERP mudar para a nuvem do fornecedor.** Não achamos regra pública da TOTVS sobre ler o banco direto nesse caso. Peça a resposta por escrito antes de desenhar.
+
+**Alguém precisar do dado no mesmo dia.** Noventa dias por noite deixa de servir, e a conversa passa para eventos ou API.
+"""
+[[arquitetura.opcoes]]
+nome = "90 dias por noite e conferência no domingo"
+ganha = "Cabe na noite: 3 milhões de linhas, cerca de 32 minutos."
+custa = "9 dias de trabalho e até 7 de atraso em nota antiga."
+motivo = "Escolhida: usa só colunas que a equipe já conferiu, e o erro que escapar aparece no domingo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ler a tabela inteira toda noite"
+ganha = "Nenhuma regra de janela para manter."
+custa = "7 horas de leitura."
+motivo = "Recusada: passa 2 horas do tempo livre e encontra o caixa aberto."
+[[arquitetura.opcoes]]
+nome = "Ler só o que mudou, pela data de alteração"
+ganha = "Poucos minutos por noite."
+custa = "Depender de um campo que pode estar desligado."
+motivo = "Recusada por enquanto: ninguém provou que a exclusão muda a data. Se não mudar, o defeito desta aula volta."
+
+[lembrar]
+resumo = "Extraia com a marca, filtre na consulta e confira contagem e soma nos dois lados."
+[[lembrar.perguntas]]
+p = "Por que o filtro de ativos é certo no relatório e errado na extração?"
+r = "O relatório pergunta o que vale agora. A extração precisa contar o que mudou, e ser apagado é uma mudança. Se a linha não vem, a cópia guarda a versão antiga."
+[[lembrar.perguntas]]
+p = "Que exclusão a marca não consegue levar?"
+r = "A remoção definitiva. A linha deixa de existir na origem e não aparece em lote nenhum. Só a comparação entre os dois lados encontra."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você levaria dados do Protheus para análise?"
+r = "Primeiro pergunto quem autoriza a leitura e qual horário está livre. Copio em lotes que podem ser repetidos, com a marca de exclusão e a filial. Reconcilio contagem e soma por filial e período. Só uso a data de alteração depois de testar inclusão, mudança e exclusão."
+
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: referência das colunas do dicionário de dados do Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/data-dictionary-lookup/references/column-reference.md"
+apoia = "Os indicadores X2_STAMP e X2_INSDT, que dizem se a tabela tem os campos S_T_A_M_P_ e I_N_S_D_T_, e X2_AUTREC, do número de registro automático. Não explica quando os campos são atualizados. Lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: construção de consultas para o Protheus (em inglês)"
+url = "https://github.com/totvs/engpro-advpl-tlpp-skills/blob/main/skills/advpl-tlpp/query-builder/SKILL.md"
+apoia = "A marca D_E_L_E_T_ com espaço para ativo e asterisco para apagado, e o filtro obrigatório em consultas do dia a dia. A extração sem o filtro é uma escolha desta aula. Lido em 27 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Homayouni, Ghosh e Ray (2018), An Approach for Testing the Extract-Transform-Load Process in Data Warehouse Systems"
+url = "https://doi.org/10.1145/3216122.3216149"
+apoia = "Propõe testes de balanço entre origem e destino e formaliza três propriedades: completude, consistência e validade de formato. A conferência desta aula é uma versão pequena da primeira ideia. DOI 10.1145/3216122.3216149."
+
+[[visuais]]
+id = "cinema"
+secao = "imagine"
+titulo = "O quadro foi riscado; a página de ontem não soube"
+como = "Ilustração. À esquerda, o quadro do cinema hoje. À direita, a página do bairro. Compare a linha das 20h."
+alt = "Quadro de cinema com sessões às 16h, 18h e 20h, esta riscada; ao lado, um celular ainda mostra as três sessões, sem risco"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="226" width="400" height="24" fill="#3b2a1a"/><rect x="16" y="22" width="206" height="184" rx="8" fill="#7a4a2a"/><rect x="26" y="32" width="186" height="164" fill="#1f3b2f"/><g fill="#facc15"><circle cx="36" cy="27" r="3.5"/><circle cx="66" cy="27" r="3.5"/><circle cx="96" cy="27" r="3.5"/><circle cx="126" cy="27" r="3.5"/><circle cx="156" cy="27" r="3.5"/><circle cx="186" cy="27" r="3.5"/></g><text x="119" y="60" font-size="18" font-weight="700" fill="#facc15" text-anchor="middle">CINEMA, HOJE</text><g font-size="18" fill="#f3ead2"><text x="42" y="98">16h</text><text x="92" y="98">O barco</text><text x="42" y="134">18h</text><text x="92" y="134">Lua cheia</text><text x="42" y="170">20h</text><text x="92" y="170">A ponte</text></g><path d="M36 166L178 162" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round"/><path d="M60 206V226M178 206V226" stroke="#7a4a2a" stroke-width="10"/><rect x="258" y="20" width="126" height="206" rx="16" fill="#e6edf3"/><rect x="266" y="36" width="110" height="170" rx="4" fill="#17202c"/><circle cx="321" cy="216" r="5" fill="#94a3b8"/><text x="321" y="60" font-size="16" font-weight="700" fill="#6aaeff" text-anchor="middle">Bairro</text><g font-size="16" fill="#e6edf3"><text x="272" y="98">16h O barco</text><text x="272" y="134">18h Lua cheia</text><text x="272" y="170">20h A ponte</text></g><path d="M270 108H372M270 144H372" stroke="#334155" stroke-width="1.5"/></svg>
+'''
+[[visuais]]
+id = "marca"
+secao = "rodar"
+titulo = "A linha apagada também viaja, e só o sinal muda"
+como = "À esquerda, o ERP hoje. À direita, a cópia depois da carga. Siga cada linha pelo número de registro."
+alt = "Quatro registros vão do ERP para a cópia: 1 e 3 iguais, 2 passa a apagado, 4 é novo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="82" y="26" font-size="17" font-weight="700" fill="#6aaeff" text-anchor="middle">ERP, SF2990</text><text x="310" y="26" font-size="17" font-weight="700" fill="#34d399" text-anchor="middle">cópia</text><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"><rect x="10" y="40" width="144" height="44" rx="8"/><rect x="10" y="150" width="144" height="44" rx="8"/><rect x="10" y="205" width="144" height="44" rx="8"/></g><rect x="10" y="95" width="144" height="44" rx="8" fill="#3b1f27" stroke="#fb8b8b" stroke-width="2"/><g fill="#173a30" stroke="#34d399" stroke-width="1.5"><rect x="232" y="40" width="158" height="44" rx="8"/><rect x="232" y="150" width="158" height="44" rx="8"/><rect x="232" y="205" width="158" height="44" rx="8"/></g><rect x="232" y="95" width="158" height="44" rx="8" fill="#3b1f27" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><g font-size="16" fill="#e6edf3"><text x="22" y="68">1</text><text x="46" y="68">000010</text><text x="22" y="123">2</text><text x="46" y="123">000011</text><text x="132" y="129" font-size="24" font-weight="700" fill="#fb8b8b">*</text><text x="22" y="178">3</text><text x="46" y="178">000010</text><text x="22" y="233">4</text><text x="46" y="233">000012</text><text x="244" y="68">1</text><text x="268" y="68">igual</text><text x="244" y="123">2</text><text x="268" y="123" font-weight="700" fill="#fb8b8b">apagado</text><text x="244" y="178">3</text><text x="268" y="178">igual</text><text x="244" y="233">4</text><text x="268" y="233" font-weight="700" fill="#34d399">nova</text></g><g stroke="#94a3b8" stroke-width="2.5"><path d="M158 62H218M158 117H218M158 172H218M158 227H218"/></g><g fill="#94a3b8"><path d="M228 62l-11-6v12zM228 117l-11-6v12zM228 172l-11-6v12zM228 227l-11-6v12z"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 117H222"/></circle></svg>
+'''
+[[visuais]]
+id = "placar"
+secao = "quebre"
+titulo = "O filtro na extração deixa 50 a mais na cópia"
+como = "Placar. Primeiro, o que o ERP responde. Depois, a cópia com a carga errada e a cópia depois do conserto."
+alt = "ERP: 200 em 3 notas. Cópia com filtro: 250 em 4 notas. Cópia com a marca: 200 em 3 notas"
+quadro = '''
+{"tipo": "indicadores", "itens": [{"rotulo": "ERP", "valor": "200", "nota": "3 notas ativas", "bom": "nada"}, {"rotulo": "carga com filtro", "valor": "250", "nota": "4 notas", "bom": "nao"}, {"rotulo": "carga com a marca", "valor": "200", "nota": "3 notas", "bom": "sim"}]}
+'''
+[[visuais]]
+id = "noite"
+secao = "lembrar"
+titulo = "Só duas das três leituras cabem na noite"
+como = "Cada barra é o tempo de leitura. A linha tracejada marca o fim das 5 horas livres. A terceira cabe, mas falta provar que vê a exclusão."
+alt = "Tabela inteira: 7 horas, passa do limite de 5. Noventa dias: 32 minutos. Só o que mudou: minutos, com um ponto de interrogação"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="34" width="260" height="190" fill="#17202c"/><text x="146" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">5 horas livres</text><path d="M276 12V226" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="284" y="24" font-size="16" font-weight="700" fill="#facc15">caixa abre</text><g font-size="16" fill="#e6edf3"><text x="24" y="58">tabela inteira</text><text x="24" y="124">90 dias</text><text x="24" y="190">só o que mudou</text></g><rect x="16" y="66" width="260" height="24" fill="#6aaeff"/><rect x="276" y="66" width="104" height="24" fill="#fb8b8b"/><text x="328" y="110" font-size="16" fill="#fb8b8b" text-anchor="middle">7 h: passou</text><rect x="16" y="132" width="28" height="24" fill="#34d399"/><text x="54" y="150" font-size="16" fill="#34d399">32 min: cabe</text><rect x="16" y="198" width="8" height="24" fill="#c084fc"/><text x="34" y="216" font-size="16" fill="#c084fc">minutos, e a exclusão?</text></svg>
+'''

@@ -1,0 +1,220 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "A sale is a chain of documents, and each one points to the one before: order, shipment, invoice, payment. To find where it broke, start at the first link and look for the next one that is missing."
+imagine = """
+At a community work day, five people pass buckets of water from the well to the tank. At the end of the afternoon, the tank holds less water than it should.
+
+Whoever stands by the tank counts the buckets that arrived and cannot say where the others fell. Whoever starts at the well and asks each person "did the bucket pass through your hands?" finds the exact place.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE orders (id VARCHAR, customer VARCHAR, amount INTEGER);
+INSERT INTO orders VALUES
+  ('P1', 'Maré School', 36000), ('P2', 'Duna Hotel', 20000),
+  ('P3', 'Lume Café', 5000), ('P4', 'Sol Nursery', 8000);
+CREATE TABLE shipments (id VARCHAR, order_id VARCHAR, amount INTEGER);
+INSERT INTO shipments VALUES ('S1', 'P1', 36000), ('S2', 'P2', 20000), ('S4', 'P4', 8000);
+CREATE TABLE invoices (id VARCHAR, shipment_id VARCHAR, amount INTEGER);
+INSERT INTO invoices VALUES ('I1', 'S1', 36000), ('I4', 'S4', 8000);
+CREATE TABLE payments (id VARCHAR, invoice_id VARCHAR, amount INTEGER);
+INSERT INTO payments VALUES ('M1', 'I1', 36000);
+CREATE TABLE purchases (id VARCHAR, supplier VARCHAR, qty INTEGER, price INTEGER);
+INSERT INTO purchases VALUES
+  ('C1', 'Tupi Timber', 100, 40), ('C2', 'Rio Screws', 500, 2),
+  ('C3', 'Ipê Paints', 20, 50), ('C4', 'Aura Glues', 30, 10);
+CREATE TABLE receipts (purchase_id VARCHAR, qty INTEGER);
+INSERT INTO receipts VALUES ('C1', 100), ('C2', 400), ('C3', 20);
+CREATE TABLE bills (purchase_id VARCHAR, qty INTEGER, price INTEGER);
+INSERT INTO bills VALUES ('C1', 100, 40), ('C2', 500, 2), ('C3', 20, 55);
+'''
+
+[preveja]
+intro = """
+Casa Jatobá, which is fictional, sells furniture. The path from the sale to the money has a name in the trade: **order to cash**. In the ERP, each document keeps the number of the one before it.
+
+The tables are an invented miniature: to begin with, each order has at most one shipment, and each shipment at most one invoice. The invoice here is the document that charges the customer. The tax document that travels with goods in Brazil is left for another lesson.
+"""
+codigo = '''
+SELECT o.id, o.customer, s.id AS shipment, i.id AS invoice, m.id AS payment
+FROM orders AS o
+LEFT JOIN shipments AS s ON s.order_id = o.id
+LEFT JOIN invoices AS i ON i.shipment_id = s.id
+LEFT JOIN payments AS m ON m.invoice_id = i.id
+ORDER BY o.id;
+'''
+pergunta = "Order P2 has a shipment and no invoice. How many rows does the result show: 1, 3 or 4?"
+resposta = "It shows 4, one per order. `LEFT JOIN` keeps the order even when the next document does not exist, and leaves `NULL` in its place. The first `NULL` in each row says where that sale stopped."
+
+[rodar]
+intro = "Read each row from left to right and stop at the first `NULL`. P3 is waiting for delivery and P4 for payment: that may be normal. P2 is different: the furniture left, and nobody charged for it."
+
+[[linhas]]
+n = 1
+faz = "Shows the order and the number of each document that came after it."
+porque = "The number is enough to prove that the step happened. Whoever investigates uses it to open the document in the ERP."
+[[linhas]]
+n = 2
+faz = "Starts with the orders."
+porque = "It is the first link in this chain. Whatever is not in the starting table will never show up as missing."
+[[linhas]]
+n = 3
+faz = "Looks for the shipment that points to the order."
+porque = "The person in the warehouse creates the shipment when the goods leave. P3 gets `NULL`: nothing has left."
+[[linhas]]
+n = 4
+faz = "Looks for the invoice that points to the shipment."
+porque = "The charge is tied to what was delivered, not to what was ordered. S2 has no invoice: this is where the Duna Hotel chain broke."
+[[linhas]]
+n = 5
+faz = "Looks for the payment that points to the invoice."
+porque = "The person in finance links the money to the invoice it settles. I4 has no payment yet."
+[[linhas]]
+n = 6
+faz = "Sorts by order number."
+porque = "A fixed order lets you compare today's result with yesterday's."
+
+[arquitetura]
+decisao = "Every night, Casa Jatobá runs this check on a copy of the ERP data. Each break becomes a task for whoever looks after the step: a shipment with no invoice goes to the invoicing team the next day. The constraint: the ERP closes the day by 10 pm, and the supplier does not support heavy queries on it before then. The price is 15 thousand to set up and up to a day before the warning. Invented figures."
+validade = """
+Review it if one of these conditions appears:
+
+**A day of delay becomes expensive.** If the load is perishable or very valuable, the warning has to go out at once.
+
+**The tasks go unanswered.** A list nobody opens repairs nothing. Measure how many breaks are more than three days old.
+
+**Invoicing stays stable for a quarter.** The lock inside the ERP then becomes a good option again.
+"""
+[[arquitetura.opcoes]]
+nome = "Check every night on a copy"
+ganha = "Finds a break at any link, with no load on the ERP."
+custa = "15 thousand and up to a day of delay."
+motivo = "Chosen: it warns in time to charge within the same month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Block shipping without an invoice, in the ERP itself"
+ganha = "This break stops happening."
+custa = "If invoicing fails, the loaded lorry waits in the yard."
+motivo = "Turned down for now: invoicing stopped three times last month."
+[[arquitetura.opcoes]]
+nome = "Check on a spreadsheet at the end of the month"
+ganha = "No project at all."
+custa = "20 hours of one person's time a month, and breaks up to 30 days old."
+motivo = "Turned down: the late charge reaches a customer who has already closed her own books."
+
+[quebre]
+intro = "**Starting in the middle of the chain.** Finance was asked for \"what we are still owed\". The query starts from the invoices, which is the table finance knows."
+codigo = '''
+SELECT i.id AS invoice, i.amount
+FROM invoices AS i
+LEFT JOIN payments AS m ON m.invoice_id = i.id
+WHERE m.id IS NULL
+ORDER BY i.id;
+'''
+ler = """
+The result shows one invoice for 8,000, from Sol Nursery. The query is right for the question "which invoices have not been paid?".
+
+Duna Hotel received 20,000 worth of furniture and does not appear. It has no invoice to be outstanding. A list of invoices cannot show the invoice that was never born, and nobody questions a report that gives no error.
+"""
+conserto = '''
+SELECT s.id AS shipment, o.customer, s.amount
+FROM shipments AS s
+JOIN orders AS o ON o.id = s.order_id
+LEFT JOIN invoices AS i ON i.shipment_id = s.id
+WHERE i.id IS NULL
+ORDER BY s.id;
+'''
+porque = "To find what is missing at one step, start from the step **before** it. The shipments know the furniture left. `LEFT JOIN` looks for the charge, and `WHERE ... IS NULL` keeps only those without one. Both queries are useful: one finds who has not paid, the other finds who was never charged."
+
+[agora]
+pedido = """
+The other side has a similar name: **procure to pay**. The company orders (`purchases`), the goods arrive (`receipts`) and the supplier charges (`bills`). Before paying, compare the three. This is called **three-way matching**.
+
+For each purchase, show `id`, `supplier`, the quantity `ordered`, the quantity `arrived`, the quantity `billed` and a `decision`: wait when there is no bill; hold when they charged for more than arrived; hold when the price is different; pay in every other case. Here there is at most one receipt and one bill per purchase.
+"""
+dica = "Start from `purchases`, with two `LEFT JOIN`s. In `CASE`, the first true condition wins: test for the missing bill before the comparisons. Use `coalesce` to treat a missing receipt as zero."
+solucao = '''
+SELECT p.id, p.supplier, p.qty AS ordered,
+       coalesce(r.qty, 0) AS arrived, b.qty AS billed,
+       CASE
+         WHEN b.purchase_id IS NULL THEN 'wait for the bill'
+         WHEN b.qty > coalesce(r.qty, 0) THEN 'hold: quantity'
+         WHEN b.price <> p.price THEN 'hold: price'
+         ELSE 'pay'
+       END AS decision
+FROM purchases AS p
+LEFT JOIN receipts AS r ON r.purchase_id = p.id
+LEFT JOIN bills AS b ON b.purchase_id = p.id
+ORDER BY p.id;
+'''
+explica = "Only C1 can be paid. C2 charged for 500 screws and 400 arrived. C3 charged 55 for a varnish agreed at 50. Holding does not mean accusing: it may be a delivery in two parts, or a price rise accepted over the phone. The query points, and a person sorts it out. In real life there are tolerances, such as accepting a difference of a few pence, and several deliveries per purchase: in that case, add up each side before joining. Buying a service is usually matched two ways, because there are no goods to receive."
+
+[lembrar]
+resumo = "Follow the documents in order, always start from the link before, and treat each gap as a question with an owner."
+[[lembrar.perguntas]]
+p = "Why would an inner `JOIN` hide the Duna Hotel sale?"
+r = "It only keeps rows that have a match on both sides. With no invoice, the row leaves the result, and the gap disappears with it."
+[[lembrar.perguntas]]
+p = "Is every gap an error?"
+r = "No. A shipment from today may be invoiced tomorrow. Add the date of the document and agree a limit: a shipment with no invoice for more than two days, for example."
+[[lembrar.perguntas]]
+p = "What do the three ways of a purchase compare?"
+r = "The order, the receipt of the goods and the supplier's bill. Quantity and price must match before payment."
+[[lembrar.perguntas]]
+p = "In an interview: how would you find revenue the company delivered and never charged for?"
+r = "I would start from the shipments and look for the missing invoices, by value and by age. I would check with the invoicing team whether there is a reason, such as a sample or an exchange, which is not charged. Then I would turn the query into a routine, with an owner and a deadline, and measure the most common cause."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "van der Aalst and Berti (2020), Discovering Object-centric Petri Nets"
+url = "https://doi.org/10.3233/fi-2020-1946"
+apoia = "The abstract shows that, in real systems, a single event may involve orders, items, packages and customers at once: the chain opens into branches. DOI 10.3233/fi-2020-1946."
+[[fontes]]
+tipo = "tecnica"
+texto = "van Dongen (2019), BPI Challenge 2019, a data set on purchasing"
+url = "https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1"
+apoia = "The description of data from a real company explains three-way matching, two-way matching and the bill that stays blocked until the goods arrive. DOI 10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1."
+[[fontes]]
+tipo = "oficial"
+texto = "TOTVS: Tudo sobre o TOTVS Backoffice, Linha Protheus (a page by the company that sells the product)"
+url = "https://produtos.totvs.com/ficha-tecnica/tudo-sobre-o-totvs-backoffice-linha-protheus/"
+apoia = "In Portuguese. An example of an ERP in which invoicing, purchasing, stock and finance are modules that exchange data. Read on 27 December 2026. The tables in this lesson are invented and are not the product's."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: FROM and JOIN"
+url = "https://duckdb.org/docs/2.0/sql/query_syntax/from.html"
+apoia = "`LEFT JOIN` keeps every row on the left and fills in `NULL` when there is no match."
+
+[[visuais]]
+id = "baldes"
+secao = "imagine"
+titulo = "The place it fell is in the middle, not at the end"
+como = "Illustration. Water goes from the well, on the left, to the tank, on the right. Look for the bucket on the ground."
+alt = "Five people in a line between a well and a water tank; two buckets pass from hand to hand, and one has fallen between the third and fourth person"
+svg = '''
+<svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><path d="M0 190H400" stroke="#334155" stroke-width="4"/><rect x="6" y="140" width="38" height="50" rx="4" fill="#475569"/><ellipse cx="25" cy="140" rx="19" ry="7" fill="#6aaeff"/><rect x="352" y="120" width="42" height="70" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="355" y="166" width="36" height="21" fill="#6aaeff"/><path d="M55 190v-34c0-26 34-26 34 0v34z" fill="#6aaeff"/><circle cx="72" cy="116" r="14" fill="#8d5524"/><path d="M58 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#1f1511"/><path d="M111 190v-34c0-26 34-26 34 0v34z" fill="#facc15"/><circle cx="128" cy="116" r="14" fill="#f1c27d"/><path d="M114 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#5a3825"/><path d="M167 190v-34c0-26 34-26 34 0v34z" fill="#34d399"/><circle cx="184" cy="116" r="14" fill="#5c3a21"/><path d="M170 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#0d0d0d"/><path d="M255 190v-34c0-26 34-26 34 0v34z" fill="#c084fc"/><circle cx="272" cy="116" r="14" fill="#c68642"/><path d="M258 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#b5651d"/><path d="M311 190v-34c0-26 34-26 34 0v34z" fill="#f472b6"/><circle cx="328" cy="116" r="14" fill="#ffdbac"/><path d="M314 114c0-18 28-18 28 0-7-7-21-7-28 0z" fill="#2b1b17"/><path d="M89 152h22l-4 22h-14z" fill="#94a3b8"/><ellipse cx="100" cy="152" rx="11" ry="4" fill="#6aaeff"/><path d="M89 152q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/><path d="M145 152h22l-4 22h-14z" fill="#94a3b8"/><ellipse cx="156" cy="152" rx="11" ry="4" fill="#6aaeff"/><path d="M145 152q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/><g transform="rotate(100 226 178)"><path d="M215 168h22l-4 22h-14z" fill="#94a3b8"/><path d="M215 168q11-18 22 0" fill="none" stroke="#c3cedb" stroke-width="2.5"/></g><path d="M206 188q22-9 46 0z" fill="#6aaeff"/><text x="25" y="214" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="400">well</text><text x="372" y="214" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="400">tank</text><text x="228" y="214" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">it fell here</text><text x="200" y="30" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">the tank shows what is missing,</text><text x="200" y="52" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">not where it fell</text><path d="M228 60V150" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/></svg>
+'''
+[[visuais]]
+id = "corrente"
+secao = "rodar"
+titulo = "One break costs money; the others may only be waiting"
+como = "Each row is an order. Follow it from left to right. Green tick: the document exists. Question mark: it may still arrive. Exclamation mark: the goods have already left."
+alt = "P1 complete; P2 with a shipment and no invoice, marked with an exclamation mark; P3 with only an order; P4 with an invoice and no payment"
+svg = '''
+<svg viewBox="0 0 400 314" font-family="system-ui"><rect width="400" height="314" fill="#0f1419"/><text x="142" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">order</text><text x="213" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">shipment</text><text x="284" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">invoice</text><text x="355" y="24" font-size="15" fill="#b9c5d2" text-anchor="middle" font-weight="600">payment</text><text x="10" y="59" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Maré School</text><text x="10" y="78" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P1</text><circle cx="142" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 62H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 62H268" stroke="#34d399" stroke-width="3"/><circle cx="284" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M278 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M300 62H339" stroke="#34d399" stroke-width="3"/><circle cx="355" cy="62" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M349 62l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><text x="10" y="113" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Duna Hotel</text><text x="10" y="132" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P2</text><circle cx="142" cy="116" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 116l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 116H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="116" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 116l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 116H268" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="284" cy="116" r="15" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5"/><text x="284" y="122" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">!</text><path d="M300 116H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="116" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><text x="10" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Lume Café</text><text x="10" y="186" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P3</text><circle cx="142" cy="170" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 170l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 170H197" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="213" cy="170" r="15" fill="#3f2529" stroke="#facc15" stroke-width="2.5"/><text x="213" y="176" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">?</text><path d="M229 170H268" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="284" cy="170" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><path d="M300 170H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="170" r="15" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/><text x="10" y="221" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="600">Sol Nursery</text><text x="10" y="240" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="400">P4</text><circle cx="142" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M136 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M158 224H197" stroke="#34d399" stroke-width="3"/><circle cx="213" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M207 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M229 224H268" stroke="#34d399" stroke-width="3"/><circle cx="284" cy="224" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M278 224l4 5 8-10" fill="none" stroke="#34d399" stroke-width="3"/><path d="M300 224H339" stroke="#64748b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="355" cy="224" r="15" fill="#3f2529" stroke="#facc15" stroke-width="2.5"/><text x="355" y="230" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">?</text><text x="10" y="278" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="600">! left, and nobody charged for it</text><text x="10" y="300" font-size="15" fill="#facc15" text-anchor="start" font-weight="600">? the next step may still arrive</text></svg>
+'''
+[[visuais]]
+id = "ligacoes"
+secao = "linhas"
+titulo = "Each document keeps the number of the one before"
+como = "Sequence. Read from top to bottom. Each arrow is a document handed to the next team, with the number of the one before. A real order may leave in several shipments."
+alt = "Sales hands order P1 to the warehouse; the warehouse hands invoicing shipment S1, which cites P1; invoicing hands finance invoice I1, which cites S1"
+spec = '''{"type": "sequence", "title": "", "represents": "who creates each document", "width": 640, "tipos": {"app": "Team"}, "participants": [{"id": "a0", "label": "Sales", "kind": "app"}, {"id": "a1", "label": "Warehouse", "kind": "app"}, {"id": "a2", "label": "Invoicing", "kind": "app"}, {"id": "a3", "label": "Finance", "kind": "app"}], "messages": [{"from": "a0", "to": "a1", "label": "order P1", "kind": "sync"}, {"from": "a1", "to": "a2", "label": "S1 cites P1", "kind": "sync"}, {"from": "a2", "to": "a3", "label": "I1 cites S1", "kind": "sync"}]}'''
+[[visuais]]
+id = "vias"
+secao = "agora"
+titulo = "Three documents, from three people, for one payment"
+como = "Read from top to bottom. The buyer places the order, the warehouse records the receipt, and the supplier sends the bill."
+alt = "Order, receipt and bill lead to the question: do all three match? If yes, pay; if no, hold"
+svg = '''
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><path d="M12 14h92l24 24v84h-116z" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 14v24h24" fill="none" stroke="#6aaeff" stroke-width="2.5"/><text x="59" y="46" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">order</text><text x="70" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">what did</text><text x="70" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">we agree?</text><path d="M70 124V146L200 172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M70 124V146L200 172"/></circle><path d="M142 14h92l24 24v84h-116z" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><path d="M234 14v24h24" fill="none" stroke="#34d399" stroke-width="2.5"/><text x="189" y="46" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">receipt</text><text x="200" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">what</text><text x="200" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">arrived?</text><path d="M200 124V172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 124V172"/></circle><path d="M272 14h92l24 24v84h-116z" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><path d="M364 14v24h24" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="319" y="46" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700">bill</text><text x="330" y="76" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">what do</text><text x="330" y="98" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="400">they charge?</text><path d="M330 124V146L200 172" fill="none" stroke="#94a3b8" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M330 124V146L200 172"/></circle><rect x="110" y="174" width="180" height="44" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><text x="200" y="202" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">do all three match?</text><rect x="36" y="242" width="140" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="106" y="268" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">yes: pay</text><rect x="208" y="242" width="172" height="42" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="294" y="268" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="600">no: hold</text><path d="M160 218L112 241M240 218L290 241" stroke="#94a3b8" stroke-width="2.5"/></svg>
+'''

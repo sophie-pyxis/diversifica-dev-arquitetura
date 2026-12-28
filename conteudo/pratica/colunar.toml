@@ -1,0 +1,805 @@
+[nomes]
+colunas = "columns"
+coluna = "column"
+linhas = "rows"
+linha = "row"
+nome = "name"
+valor = "amount"
+valores = "values"
+total = "total"
+pasta = "folder"
+arquivo = "file"
+tabela = "table"
+rodape = "footer"
+lida = "loaded"
+cidade = "town"
+codigos = "codes"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+precos = [12, 8, 20]
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "livros.parquet"
+    pq.write_table(pa.table({"titulo": ["livro"] * len(precos), "preco": precos}), arquivo)
+    lida = pq.read_table(arquivo)
+total = sum(lida["preco"].to_pylist())
+print(lida.column_names, total)
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+precos = [12, 8, 20]
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "livros.parquet"
+    pq.write_table(pa.table({"titulo": ["livro"] * len(precos), "preco": precos}), arquivo)
+    lida = pq.read_table(arquivo, columns=["preco"])
+total = sum(lida["preco"].to_pylist())
+print(lida.column_names, total)
+'''
+nomes = { precos = "prices", preco = "price", livros = "books", livro = "book", titulo = "title" }
+[[exercicios.casos]]
+espera = { 'lida.column_names' = '["preco"]', total = '40' }
+[[exercicios.casos]]
+da = { precos = '[]' }
+espera = { 'lida.column_names' = '["preco"]', total = '0' }
+[exercicios.pt]
+titulo = "Traga só a coluna da soma"
+pedido = "Antes de começar, instale o PyArrow no seu ambiente: `python -m pip install pyarrow`. Os exercícios 1, 3, 6, 7, 8, 12 e 15 usam esse pacote. Aqui, o programa lê o arquivo inteiro para somar os preços. Peça ao leitor só a coluna `preco`."
+dica = "`pq.read_table(arquivo, columns=[...])` recebe a lista de colunas."
+explica = "O total era o mesmo antes. O que mudou foi o trabalho: o título nunca saiu do disco. A pasta temporária some no fim do `with`, e a tabela lida continua na memória."
+[exercicios.en]
+titulo = "Bring only the column you add up"
+pedido = "Before you start, install PyArrow in your environment: `python -m pip install pyarrow`. Exercises 1, 3, 6, 7, 8, 12 and 15 use this package. Here, the program reads the whole file to add up the prices. Ask the reader for the `price` column only."
+dica = "`pq.read_table(file, columns=[...])` takes the list of columns."
+explica = "The total was the same before. What changed was the work: the title never left the disk. The temporary folder disappears at the end of the `with`, and the loaded table stays in memory."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+linhas = [{"nome": "Ivo", "nota": 7}, {"nome": "Rosa", "nota": 9}]
+colunas = {"nome": [], "nota": []}
+print(colunas)
+'''
+solucao = '''
+linhas = [{"nome": "Ivo", "nota": 7}, {"nome": "Rosa", "nota": 9}]
+colunas = {"nome": [], "nota": []}
+for linha in linhas:
+    for coluna in colunas:
+        colunas[coluna].append(linha[coluna])
+print(colunas)
+'''
+nomes = { nota = "mark" }
+[[exercicios.casos]]
+espera = { colunas = '{"nome": ["Ivo", "Rosa"], "nota": [7, 9]}' }
+[[exercicios.casos]]
+da = { linhas = '[{"nota": 5, "nome": "Lia"}]' }
+espera = { colunas = '{"nome": ["Lia"], "nota": [5]}' }
+[[exercicios.casos]]
+da = { linhas = '[]' }
+espera = { colunas = '{"nome": [], "nota": []}' }
+[exercicios.pt]
+titulo = "De fichas para folhas"
+pedido = "Transforme os registros de `linhas` em colunas: cada chave de `colunas` recebe a lista dos seus valores, na ordem das linhas. Este exercício usa Python puro."
+dica = "Para cada linha, passe por cada coluna e faça `append`."
+explica = "A posição virou a identidade da pessoa: o segundo nome e a segunda nota são de Rosa porque os dois estão no índice 1. Um formato por coluna depende dessa ordem do começo ao fim."
+[exercicios.en]
+titulo = "From cards to sheets"
+pedido = "Turn the records in `rows` into columns: each key of `columns` gets the list of its values, in row order. This exercise uses plain Python."
+dica = "For each row, go through each column and `append`."
+explica = "The position has become the person's identity: the second name and the second mark belong to Rosa because both sit at index 1. A column format depends on that order from start to finish."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+pesos = [3, 5, 4, 6]
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "caixas.parquet"
+    pq.write_table(pa.table({"peso": pesos, "fragil": [False] * len(pesos)}), arquivo)
+    rodape = pq.read_metadata(arquivo)
+resumo = {}
+print(resumo)
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+pesos = [3, 5, 4, 6]
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "caixas.parquet"
+    pq.write_table(pa.table({"peso": pesos, "fragil": [False] * len(pesos)}), arquivo)
+    rodape = pq.read_metadata(arquivo)
+resumo = {"linhas": rodape.num_rows, "colunas": rodape.schema.names}
+print(resumo)
+'''
+evita = ["read_table"]
+nomes = { pesos = "weights", peso = "weight", caixas = "boxes", fragil = "fragile", resumo = "summary" }
+[[exercicios.casos]]
+espera = { resumo = '{"linhas": 4, "colunas": ["peso", "fragil"]}' }
+[[exercicios.casos]]
+da = { pesos = '[8]' }
+espera = { resumo = '{"linhas": 1, "colunas": ["peso", "fragil"]}' }
+[exercicios.pt]
+titulo = "Conte as caixas sem abrir o caminhão"
+pedido = "O programa já leu o rodapé do arquivo. Preencha `resumo` com a quantidade de `linhas` e os nomes das `colunas`, usando só `rodape`. Não vale usar `read_table`."
+dica = "Olhe `rodape.num_rows` e `rodape.schema.names`."
+explica = "Contar linhas de um CSV exige passar por ele inteiro. No Parquet, quem gravou já contou e deixou a resposta no rodapé. É por isso que `SELECT count(*)` sobre arquivos Parquet costuma ler tão pouco."
+[exercicios.en]
+titulo = "Count the boxes without opening the lorry"
+pedido = "The program has already read the file's footer. Fill `summary` with the number of `rows` and the names of the `columns`, using only `footer`. You can't use `read_table`."
+dica = "Look at `footer.num_rows` and `footer.schema.names`."
+explica = "Counting the rows of a CSV means going through all of it. In Parquet, whoever wrote the file already counted them and left the answer in the footer. That is why `SELECT count(*)` over Parquet files tends to read so little."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def codificar(coluna):
+    return [], coluna
+
+print(codificar(["sol", "chuva", "sol", "sol"]))
+'''
+solucao = '''
+def codificar(coluna):
+    dicionario = []
+    codigos = []
+    for valor in coluna:
+        if valor not in dicionario:
+            dicionario.append(valor)
+        codigos.append(dicionario.index(valor))
+    return dicionario, codigos
+
+print(codificar(["sol", "chuva", "sol", "sol"]))
+'''
+nomes = { codificar = "encode", dicionario = "dictionary", valor = "value", sol = "sun", chuva = "rain", vento = "wind" }
+[[exercicios.casos]]
+espera = { 'codificar(["sol", "chuva", "sol", "sol"])' = '(["sol", "chuva"], [0, 1, 0, 0])' }
+[[exercicios.casos]]
+espera = { 'codificar(["vento", "vento"])' = '(["vento"], [0, 0])', 'codificar([])' = '([], [])' }
+[exercicios.pt]
+titulo = "Valores repetidos viram códigos"
+pedido = "O Parquet troca valores repetidos por códigos curtos. Imite a ideia em Python puro: `codificar` devolve o dicionário, com cada valor uma vez na ordem em que apareceu, e a lista de códigos, que são posições nesse dicionário."
+dica = "Se o valor ainda não está no dicionário, acrescente. Depois guarde `dicionario.index(valor)`."
+explica = "Um texto de dez letras repetido mil vezes vira um texto e mil números pequenos. Quando quase nenhum valor se repete, o dicionário só acrescenta peso. Por isso muitos gravadores desistem dele quando ele cresce demais."
+[exercicios.en]
+titulo = "Repeated values become codes"
+pedido = "Parquet swaps repeated values for short codes. Imitate the idea in plain Python: `encode` returns the dictionary, with each value once in the order it appeared, and the list of codes, which are positions in that dictionary."
+dica = "If the value isn't in the dictionary yet, append it. Then store `dictionary.index(value)`."
+explica = "A ten-letter text repeated a thousand times becomes one text and a thousand small numbers. When hardly any value repeats, the dictionary only adds weight. That is why many writers give up on it when it grows too large."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def ficha(colunas, posicao):
+    return colunas
+
+socios = {"nome": ["Ana", "Beto"], "cidade": ["Ilhéus", "Belém"], "mensalidade": [40, 55]}
+print(ficha(socios, 1))
+'''
+solucao = '''
+def ficha(colunas, posicao):
+    linha = {nome: valores[posicao] for nome, valores in colunas.items()}
+    return linha, len(colunas)
+
+socios = {"nome": ["Ana", "Beto"], "cidade": ["Ilhéus", "Belém"], "mensalidade": [40, 55]}
+print(ficha(socios, 1))
+'''
+nomes = { ficha = "card", posicao = "position", socios = "members", mensalidade = "fee", "Ilhéus" = "Leeds", "Belém" = "York" }
+[[exercicios.casos]]
+espera = { 'ficha(socios, 1)' = '({"nome": "Beto", "cidade": "Belém", "mensalidade": 55}, 3)', 'ficha(socios, 0)' = '({"nome": "Ana", "cidade": "Ilhéus", "mensalidade": 40}, 3)' }
+[[exercicios.casos]]
+espera = { 'ficha({"nome": ["Caio"]}, 0)' = '({"nome": "Caio"}, 1)' }
+[exercicios.pt]
+titulo = "O preço de montar uma ficha"
+pedido = "Faça o caminho de volta: `ficha` recebe as colunas e uma posição, e devolve o registro daquela pessoa e quantas colunas foi preciso visitar."
+dica = "Monte um dicionário com `valores[posicao]` para cada coluna. As visitas são `len(colunas)`."
+explica = "Para uma pessoa, foram 3 visitas a lugares diferentes. Com 50 colunas, seriam 50, para devolver uma linha. Um aplicativo que abre um cadastro por vez sente esse custo a cada clique."
+[exercicios.en]
+titulo = "The price of putting one card together"
+pedido = "Go the other way: `card` takes the columns and a position, and returns that person's record and how many columns had to be visited."
+dica = "Build a dictionary with `values[position]` for each column. The visits are `len(columns)`."
+explica = "One person took 3 visits to different places. With 50 columns it would be 50, to return one row. An app that opens one record at a time feels that cost on every click."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def do_mais_pesado(colunas):
+    with tempfile.TemporaryDirectory() as pasta:
+        arquivo = Path(pasta) / "dados.parquet"
+        pq.write_table(pa.table(colunas), arquivo, compression="none")
+        grupo = pq.read_metadata(arquivo).row_group(0)
+    return []
+
+viagens = {"linha": ["azul"] * 2000, "bilhete": list(range(2000)), "tarifa": [4, 5] * 1000}
+print(do_mais_pesado(viagens))
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def do_mais_pesado(colunas):
+    with tempfile.TemporaryDirectory() as pasta:
+        arquivo = Path(pasta) / "dados.parquet"
+        pq.write_table(pa.table(colunas), arquivo, compression="none")
+        grupo = pq.read_metadata(arquivo).row_group(0)
+    partes = [grupo.column(i) for i in range(grupo.num_columns)]
+    partes.sort(key=lambda parte: parte.total_compressed_size, reverse=True)
+    return [parte.path_in_schema for parte in partes]
+
+viagens = {"linha": ["azul"] * 2000, "bilhete": list(range(2000)), "tarifa": [4, 5] * 1000}
+print(do_mais_pesado(viagens))
+'''
+nomes = { do_mais_pesado = "heaviest_first", dados = "data", grupo = "group", viagens = "trips", linha = "route", azul = "blue", bilhete = "ticket", tarifa = "fare", partes = "chunks", parte = "chunk" }
+[[exercicios.casos]]
+espera = { 'do_mais_pesado(viagens)' = '["bilhete", "tarifa", "linha"]' }
+[[exercicios.casos]]
+espera = { 'do_mais_pesado({"tarifa": [4] * 500, "bilhete": list(range(500))})' = '["bilhete", "tarifa"]', 'do_mais_pesado({"tarifa": [4]})' = '["tarifa"]' }
+[exercicios.pt]
+titulo = "Qual coluna ocupa o arquivo?"
+pedido = "O armazenamento dos bilhetes de ônibus dobrou. Complete `do_mais_pesado`: devolva os nomes das colunas, da que ocupa mais bytes para a que ocupa menos. O tamanho de cada uma está em `grupo.column(i)`."
+dica = "Junte `grupo.column(i)` em uma lista, ordene por `total_compressed_size` e devolva `path_in_schema`."
+explica = "Em tabelas reais, quase sempre é um identificador único que pesa mais. Antes de trocar a compressão, pergunte se alguém consulta aquela coluna: às vezes ela pode morar em outra tabela."
+[exercicios.en]
+titulo = "Which column fills the file?"
+pedido = "The storage for bus tickets has doubled. Complete `heaviest_first`: return the column names, from the one that takes the most bytes to the one that takes the fewest. The size of each one is in `group.column(i)`."
+dica = "Collect `group.column(i)` in a list, sort by `total_compressed_size` and return `path_in_schema`."
+explica = "In real tables, a unique identifier is nearly always the heaviest. Before changing the compression, ask whether anyone queries that column: sometimes it can live in another table."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def grupos_a_ler(valores, por_grupo, minimo):
+    with tempfile.TemporaryDirectory() as pasta:
+        arquivo = Path(pasta) / "vendas.parquet"
+        pq.write_table(pa.table({"valor": valores}), arquivo, row_group_size=por_grupo)
+        rodape = pq.read_metadata(arquivo)
+    return rodape.num_row_groups
+
+print(grupos_a_ler([1, 2, 3, 10, 11, 12], 3, 5))
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def grupos_a_ler(valores, por_grupo, minimo):
+    with tempfile.TemporaryDirectory() as pasta:
+        arquivo = Path(pasta) / "vendas.parquet"
+        pq.write_table(pa.table({"valor": valores}), arquivo, row_group_size=por_grupo)
+        rodape = pq.read_metadata(arquivo)
+    quantos = 0
+    for i in range(rodape.num_row_groups):
+        if rodape.row_group(i).column(0).statistics.max >= minimo:
+            quantos += 1
+    return quantos
+
+print(grupos_a_ler([1, 2, 3, 10, 11, 12], 3, 5))
+'''
+nomes = { grupos_a_ler = "groups_to_read", por_grupo = "per_group", minimo = "minimum", vendas = "sales", quantos = "how_many" }
+[[exercicios.casos]]
+espera = { 'grupos_a_ler([1, 2, 3, 10, 11, 12], 3, 5)' = '1', 'grupos_a_ler([1, 10, 2, 11, 3, 12], 2, 5)' = '3' }
+[[exercicios.casos]]
+espera = { 'grupos_a_ler([1, 2, 3, 10], 2, 50)' = '0', 'grupos_a_ler([1, 2, 3, 10], 2, 10)' = '1' }
+[exercicios.pt]
+titulo = "Pular pedaços pelo rodapé"
+pedido = "O rodapé guarda o menor e o maior valor de cada grupo de linhas. Para achar vendas de `minimo` para cima, conte quantos grupos precisam ser lidos: só aqueles em que o maior valor chega a `minimo`."
+dica = "`rodape.row_group(i).column(0).statistics.max` traz o maior valor do grupo `i`."
+explica = "Os seis valores são os mesmos nos dois primeiros testes. Em ordem, um grupo é lido; misturados, os três. Gravar ordenado pela coluna do filtro é uma das decisões mais baratas que existem, e o leitor aproveita sem mudar a consulta."
+[exercicios.en]
+titulo = "Skipping chunks with the footer"
+pedido = "The footer keeps the smallest and the largest value of each row group. To find sales of `minimum` or more, count how many groups have to be read: only those whose largest value reaches `minimum`."
+dica = "`footer.row_group(i).column(0).statistics.max` gives the largest value of group `i`."
+explica = "The six values are the same in the first two checks. In order, one group is read; mixed up, all three. Writing sorted by the column you filter on is one of the cheapest decisions there is, and the reader benefits without any change to the query."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import pyarrow as pa
+
+def maior_valor(valores):
+    coluna = pa.array(valores)
+    return max(coluna.to_pylist())
+
+print(maior_valor(["9", "10", "7"]))
+'''
+solucao = '''
+import pyarrow as pa
+
+def maior_valor(valores):
+    coluna = pa.array(valores).cast(pa.int64())
+    return max(coluna.to_pylist())
+
+print(maior_valor(["9", "10", "7"]))
+'''
+nomes = { maior_valor = "largest_value" }
+[[exercicios.casos]]
+espera = { 'maior_valor(["9", "10", "7"])' = '10' }
+[[exercicios.casos]]
+espera = { 'maior_valor(["100", "25"])' = '100', 'maior_valor(["4"])' = '4' }
+[exercicios.pt]
+titulo = "O maior valor é 9?"
+pedido = "Um CSV chegou com os números em texto, e a coluna foi gravada assim. O maior de 9, 10 e 7 sai como `\"9\"`. Conserte: converta a coluna para `int64` antes de comparar."
+dica = "Uma coluna do PyArrow muda de tipo com `.cast(pa.int64())`."
+explica = "Texto se compara letra por letra, e \"9\" vem depois de \"1\". O defeito não dá erro, então chega ao relatório. Ele também estraga o menor e o maior guardados no rodapé, e o leitor passa a pular os grupos errados."
+[exercicios.en]
+titulo = "Is 9 the largest value?"
+pedido = "A CSV arrived with its numbers as text, and the column was stored that way. The largest of 9, 10 and 7 comes out as `\"9\"`. Fix it: convert the column to `int64` before comparing."
+dica = "A PyArrow column changes type with `.cast(pa.int64())`."
+explica = "Text is compared character by character, and \"9\" comes after \"1\". The fault raises no error, so it reaches the report. It also spoils the smallest and largest values kept in the footer, and the reader starts skipping the wrong groups."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def pela_nota(colunas):
+    novas = dict(colunas)
+    novas["nota"] = sorted(colunas["nota"], reverse=True)
+    return novas
+
+coral = {"nome": ["Tito", "Nara", "Zeca"], "nota": [6, 9, 8]}
+print(pela_nota(coral))
+'''
+solucao = '''
+def pela_nota(colunas):
+    ordem = sorted(range(len(colunas["nota"])), key=lambda i: colunas["nota"][i], reverse=True)
+    return {nome: [valores[i] for i in ordem] for nome, valores in colunas.items()}
+
+coral = {"nome": ["Tito", "Nara", "Zeca"], "nota": [6, 9, 8]}
+print(pela_nota(coral))
+'''
+nomes = { pela_nota = "by_mark", novas = "updated", nota = "mark", coral = "choir", ordem = "order" }
+[[exercicios.casos]]
+espera = { 'pela_nota(coral)' = '{"nome": ["Nara", "Zeca", "Tito"], "nota": [9, 8, 6]}' }
+[[exercicios.casos]]
+espera = { 'pela_nota({"nome": ["Ana", "Rui", "Lia"], "nota": [7, 7, 8]})' = '{"nome": ["Lia", "Ana", "Rui"], "nota": [8, 7, 7]}', 'pela_nota({"nome": [], "nota": []})' = '{"nome": [], "nota": []}' }
+[exercicios.pt]
+titulo = "A nota trocou de dona"
+pedido = "O coral ordenou as notas da maior para a menor e, sem querer, deu 9 para o Tito. Só uma coluna mudou de ordem. Conserte: todas as colunas precisam seguir a mesma ordem. Em caso de empate, fica na frente quem já estava."
+dica = "Ordene as posições, e não os valores: `sorted(range(...), key=lambda i: ...)`. Depois monte cada coluna nessa ordem."
+explica = "Em fichas, ordenar move a pessoa inteira. Em colunas, a ligação é só a posição, e mexer em uma coluna sozinha embaralha gente. As bibliotecas oferecem `sort_by` na tabela justamente para mover tudo junto."
+[exercicios.en]
+titulo = "The mark changed owner"
+pedido = "The choir sorted its marks from highest to lowest and, by accident, gave Tito a 9. Only one column changed order. Fix it: all the columns must follow the same order. In a tie, whoever was already ahead stays ahead."
+dica = "Sort the positions, not the values: `sorted(range(...), key=lambda i: ...)`. Then build each column in that order."
+explica = "With cards, sorting moves the whole person. With columns, the only link is the position, and touching one column alone mixes people up. Libraries offer `sort_by` on the table precisely to move everything together."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import json
+
+def para_colunas(texto, nomes):
+    colunas = {nome: [] for nome in nomes}
+    for linha in texto.splitlines():
+        for nome, valor in json.loads(linha).items():
+            colunas[nome].append(valor)
+    return colunas
+
+texto = '{"id": 1, "fone": "111"}\n{"id": 2}\n{"id": 3, "fone": "333"}'
+print(para_colunas(texto, ["id", "fone"]))
+'''
+solucao = '''
+import json
+
+def para_colunas(texto, nomes):
+    colunas = {nome: [] for nome in nomes}
+    for linha in texto.splitlines():
+        registro = json.loads(linha)
+        for nome in nomes:
+            colunas[nome].append(registro.get(nome))
+    return colunas
+
+texto = '{"id": 1, "fone": "111"}\n{"id": 2}\n{"id": 3, "fone": "333"}'
+print(para_colunas(texto, ["id", "fone"]))
+'''
+nomes = { para_colunas = "to_columns", texto = "text", nomes = "names", fone = "phone", registro = "record", linha = "line", valor = "value", apelido = "nickname" }
+[[exercicios.casos]]
+espera = { 'para_colunas(texto, ["id", "fone"])' = '{"id": [1, 2, 3], "fone": ["111", None, "333"]}' }
+[[exercicios.casos]]
+espera = { "para_colunas('{\"id\": 1, \"apelido\": \"Bê\"}', [\"id\", \"fone\"])" = '{"id": [1], "fone": [None]}', 'para_colunas("", ["id"])' = '{"id": []}' }
+[exercicios.pt]
+titulo = "O telefone que foi parar na pessoa errada"
+pedido = "A pessoa 2 não informou telefone, e o JSON dela veio sem o campo. A coluna `fone` ficou com 2 valores para 3 pessoas. Conserte: quem não tem o campo recebe `None`, e um campo que não está em `nomes` é ignorado."
+dica = "Percorra `nomes`, e não o registro, e leia com `registro.get(nome)`."
+explica = "No JSON, a ausência não ocupa lugar. Em colunas, ela precisa ocupar. O Parquet resolve isso guardando à parte quais posições são nulas, e por isso uma coluna quase vazia custa pouco."
+[exercicios.en]
+titulo = "The phone number that went to the wrong person"
+pedido = "Person 2 gave no phone number, and their JSON came without the field. The `phone` column ended up with 2 values for 3 people. Fix it: anyone without the field gets `None`, and a field that isn't in `names` is ignored."
+dica = "Go through `names`, not the record, and read with `record.get(name)`."
+explica = "In JSON, absence takes up no space. In columns, it has to. Parquet deals with this by storing separately which positions are null, which is why a nearly empty column costs little."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def trechos(coluna):
+    return []
+
+def ganho(coluna):
+    return len(trechos(coluna)), len(trechos(sorted(coluna)))
+
+print(trechos(["SP", "SP", "RJ", "SP"]), ganho(["SP", "SP", "RJ", "SP"]))
+'''
+solucao = '''
+def trechos(coluna):
+    juntos = []
+    for valor in coluna:
+        if juntos and juntos[-1][0] == valor:
+            juntos[-1] = (valor, juntos[-1][1] + 1)
+        else:
+            juntos.append((valor, 1))
+    return juntos
+
+def ganho(coluna):
+    return len(trechos(coluna)), len(trechos(sorted(coluna)))
+
+print(trechos(["SP", "SP", "RJ", "SP"]), ganho(["SP", "SP", "RJ", "SP"]))
+'''
+nomes = { trechos = "runs", ganho = "gain", juntos = "together", valor = "value", SP = "UK", RJ = "IE" }
+[[exercicios.casos]]
+espera = { 'trechos(["SP", "SP", "RJ", "SP"])' = '[("SP", 2), ("RJ", 1), ("SP", 1)]', 'ganho(["SP", "SP", "RJ", "SP"])' = '(3, 2)' }
+[[exercicios.casos]]
+espera = { 'ganho([1, 2, 1, 2, 1, 2])' = '(6, 2)', 'ganho([])' = '(0, 0)', 'trechos(["RJ"])' = '[("RJ", 1)]' }
+[exercicios.pt]
+titulo = "Iguais em seguida ocupam pouco"
+pedido = "Outra técnica do Parquet guarda \"este valor, tantas vezes\". Escreva `trechos`: devolva pares `(valor, repetições)` para cada sequência de iguais vizinhos. A função `ganho`, pronta, compara a coluna como veio com a coluna ordenada."
+dica = "Se o último par da lista tem o mesmo valor, troque-o por um com a contagem mais 1. Se não, acrescente `(valor, 1)`."
+explica = "A técnica só vê vizinhos: valores alternados não ganham nada, e ordenados caem de 6 trechos para 2. A mesma ordenação que ajuda a pular grupos também encolhe o arquivo."
+[exercicios.en]
+titulo = "Equal neighbours take little room"
+pedido = "Another Parquet technique stores \"this value, this many times\". Write `runs`: return pairs `(value, repeats)` for each stretch of equal neighbours. The function `gain`, already written, compares the column as it came with the sorted column."
+dica = "If the last pair in the list has the same value, replace it with one whose count is 1 higher. If not, append `(value, 1)`."
+explica = "The technique only sees neighbours: alternating values gain nothing, and sorted ones drop from 6 runs to 2. The same sorting that helps to skip groups also shrinks the file."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import json
+import pyarrow as pa
+
+esquema = {"id": int, "valor": int}
+
+def separar(linhas):
+    aceitas = [json.loads(linha) for linha in linhas]
+    return aceitas, 0
+
+linhas = ['{"id": 1, "valor": 30}', '{"id": 2, "valor": "45"}', '{"id": 3, "valor": true}']
+aceitas, recusadas = separar(linhas)
+tabela = pa.table({nome: [x[nome] for x in aceitas] for nome in esquema})
+print(tabela.num_rows, recusadas)
+'''
+solucao = '''
+import json
+import pyarrow as pa
+
+esquema = {"id": int, "valor": int}
+
+def separar(linhas):
+    aceitas, recusadas = [], 0
+    for linha in linhas:
+        registro = json.loads(linha)
+        if all(type(registro.get(nome)) is tipo for nome, tipo in esquema.items()):
+            aceitas.append(registro)
+        else:
+            recusadas += 1
+    return aceitas, recusadas
+
+linhas = ['{"id": 1, "valor": 30}', '{"id": 2, "valor": "45"}', '{"id": 3, "valor": true}']
+aceitas, recusadas = separar(linhas)
+tabela = pa.table({nome: [x[nome] for x in aceitas] for nome in esquema})
+print(tabela.num_rows, recusadas)
+'''
+nomes = { esquema = "schema", separar = "split_up", aceitas = "accepted", recusadas = "refused", linhas = "lines", linha = "line", registro = "record", tipo = "kind" }
+[[exercicios.casos]]
+espera = { 'tabela.to_pylist()' = '[{"id": 1, "valor": 30}]', recusadas = '2' }
+[[exercicios.casos]]
+da = { linhas = '''['{"id": 7}', '{"id": 8, "valor": 0}', '{"id": 9, "valor": 12}']''' }
+espera = { 'tabela.to_pylist()' = '[{"id": 8, "valor": 0}, {"id": 9, "valor": 12}]', recusadas = '1' }
+[[exercicios.casos]]
+da = { linhas = '[]' }
+espera = { 'tabela.num_rows' = '0', recusadas = '0' }
+[exercicios.pt]
+titulo = "O porteiro da coluna"
+pedido = "Antes de montar a tabela, `separar` precisa conferir cada registro com `esquema`: todo campo tem de existir e ter exatamente aquele tipo. Devolva os registros aceitos e a quantidade de recusados. `true` não é um número inteiro aqui."
+dica = "Use `type(...) is tipo`, porque `isinstance(True, int)` é verdadeiro em Python."
+explica = "O valor 0 passa e o ausente não: são coisas diferentes, e testar com `if registro.get(\"valor\")` jogaria o zero fora. Contar os recusados importa tanto quanto recusar, porque é o número que avisa a origem."
+[exercicios.en]
+titulo = "The column's doorkeeper"
+pedido = "Before the table is built, `split_up` must check each record against `schema`: every field has to exist and have exactly that type. Return the accepted records and the number refused. `true` is not a whole number here."
+dica = "Use `type(...) is kind`, because `isinstance(True, int)` is true in Python."
+explica = "The value 0 gets through and the missing one doesn't: they are different things, and testing with `if record.get(\"amount\")` would throw the zero away. Counting the refused ones matters as much as refusing them, because that is the number that warns the source."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def melhor_formato(tamanhos, linhas, leituras):
+    return "linha"
+
+tamanhos = {"id": 8, "nome": 20, "valor": 8}
+leituras = [(["valor"], 1000, 5), (["id", "nome", "valor"], 1, 300)]
+print(melhor_formato(tamanhos, 1000, leituras))
+'''
+solucao = '''
+def melhor_formato(tamanhos, linhas, leituras):
+    por_linha = por_coluna = 0
+    for pedidas, quantas_linhas, vezes in leituras:
+        por_linha += sum(tamanhos.values()) * quantas_linhas * vezes
+        for nome in pedidas:
+            por_coluna += tamanhos[nome] * linhas * vezes
+    if por_linha == por_coluna:
+        return "empate"
+    return "coluna" if por_coluna < por_linha else "linha"
+
+tamanhos = {"id": 8, "nome": 20, "valor": 8}
+leituras = [(["valor"], 1000, 5), (["id", "nome", "valor"], 1, 300)]
+print(melhor_formato(tamanhos, 1000, leituras))
+'''
+nomes = { melhor_formato = "best_format", tamanhos = "sizes", leituras = "reads", por_linha = "by_row", por_coluna = "by_column", pedidas = "wanted", quantas_linhas = "how_many_rows", vezes = "times", empate = "tie" }
+[[exercicios.casos]]
+espera = { 'melhor_formato(tamanhos, 1000, leituras)' = '"linha"', 'melhor_formato(tamanhos, 1000, [(["valor"], 1000, 5)])' = '"coluna"' }
+[[exercicios.casos]]
+espera = { 'melhor_formato(tamanhos, 1000, [(["id", "nome", "valor"], 1000, 2)])' = '"empate"', 'melhor_formato(tamanhos, 1000, [])' = '"empate"' }
+[exercicios.pt]
+titulo = "O formato sai da lista de leituras"
+pedido = "Cada leitura é `(colunas pedidas, linhas procuradas, vezes por dia)`. Neste modelo simplificado, o formato por linha lê só as linhas procuradas, com todas as colunas; o formato por coluna lê só as colunas pedidas, mas inteiras. Some os bytes de cada formato e devolva `\"linha\"`, `\"coluna\"` ou `\"empate\"`."
+dica = "Por linha: soma de todos os tamanhos vezes as linhas procuradas vezes `vezes`. Por coluna: tamanho de cada coluna pedida vezes `linhas` vezes `vezes`."
+explica = "Trezentas buscas de uma ficha pesaram mais que cinco somas de uma coluna inteira. O modelo ignora compressão e grupos de linhas, que ajudam a coluna. Mesmo assim, ele mostra por que muita empresa guarda os dois: um para operar e outro para analisar."
+[exercicios.en]
+titulo = "The format comes from the list of reads"
+pedido = "Each read is `(columns wanted, rows looked for, times a day)`. In this simplified model, the row format reads only the rows looked for, with every column; the column format reads only the columns wanted, but in full. Add up the bytes for each format and return `\"row\"`, `\"column\"` or `\"tie\"`."
+dica = "By row: the sum of all sizes times the rows looked for times `times`. By column: the size of each wanted column times `rows` times `times`."
+explica = "Three hundred lookups of one card weighed more than five sums of a whole column. The model ignores compression and row groups, which help the column format. Even so, it shows why many companies keep both: one to operate and one to analyse."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import json
+import tempfile
+from pathlib import Path
+
+def gravar(arquivo, colunas):
+    arquivo.write_bytes(json.dumps(colunas).encode())
+
+def ler(arquivo, nome):
+    dados = arquivo.read_bytes()
+    return json.loads(dados)[nome], len(dados)
+
+colunas = {"nome": ["Ana", "Rui"] * 200, "nota": [7, 9] * 200}
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "turma.col"
+    gravar(arquivo, colunas)
+    tamanho = arquivo.stat().st_size
+    valores, lidos = ler(arquivo, "nota")
+print(tamanho, lidos)
+'''
+solucao = '''
+import json
+import tempfile
+from pathlib import Path
+
+def gravar(arquivo, colunas):
+    rodape, posicao = {}, 0
+    with arquivo.open("wb") as saida:
+        for nome, valores in colunas.items():
+            bloco = json.dumps(valores).encode()
+            saida.write(bloco)
+            rodape[nome] = [posicao, len(bloco)]
+            posicao += len(bloco)
+        fim = json.dumps(rodape).encode()
+        saida.write(fim + len(fim).to_bytes(4, "little"))
+
+def ler(arquivo, nome):
+    with arquivo.open("rb") as entrada:
+        entrada.seek(-4, 2)
+        tamanho_do_rodape = int.from_bytes(entrada.read(4), "little")
+        entrada.seek(-4 - tamanho_do_rodape, 2)
+        rodape = json.loads(entrada.read(tamanho_do_rodape))
+        inicio, tamanho = rodape[nome]
+        entrada.seek(inicio)
+        bloco = entrada.read(tamanho)
+    return json.loads(bloco), 4 + tamanho_do_rodape + tamanho
+
+colunas = {"nome": ["Ana", "Rui"] * 200, "nota": [7, 9] * 200}
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "turma.col"
+    gravar(arquivo, colunas)
+    tamanho = arquivo.stat().st_size
+    valores, lidos = ler(arquivo, "nota")
+print(tamanho, lidos)
+'''
+nomes = { gravar = "write", ler = "read_column", dados = "data", nota = "mark", turma = "class", tamanho = "size", lidos = "bytes_read", posicao = "position", saida = "output", bloco = "block", fim = "ending", entrada = "source", tamanho_do_rodape = "footer_size", inicio = "start", vazia = "empty" }
+[[exercicios.casos]]
+espera = { valores = '[7, 9] * 200', 'lidos < tamanho / 2' = 'True' }
+[[exercicios.casos]]
+da = { colunas = '{"nome": ["Zoé"] * 300, "nota": []}' }
+espera = { valores = '[]', 'lidos < tamanho / 2' = 'True' }
+[exercicios.pt]
+titulo = "Seu próprio formato com rodapé"
+pedido = "O arquivo guarda as colunas em um JSON só, e ler uma coluna traz tudo. Invente um formato: `gravar` escreve um bloco por coluna, depois um rodapé com o começo e o tamanho de cada bloco, e por último 4 bytes com o tamanho do rodapé. `ler` usa isso para buscar só uma coluna e devolve os valores e quantos bytes leu. A conferência exige menos da metade do arquivo."
+dica = "`arquivo.open(\"rb\")` permite `seek`. `seek(-4, 2)` vai a 4 bytes do fim. `numero.to_bytes(4, \"little\")` e `int.from_bytes(...)` convertem o tamanho."
+explica = "É o esqueleto do Parquet de verdade, que também termina com o tamanho do rodapé em 4 bytes, seguido da marca `PAR1`. O rodapé fica no fim porque só depois de gravar os blocos você sabe onde cada um começou."
+[exercicios.en]
+titulo = "Your own format with a footer"
+pedido = "The file keeps the columns in a single JSON, and reading one column brings everything. Invent a format: `write` puts down one block per column, then a footer with the start and size of each block, and finally 4 bytes with the size of the footer. `read_column` uses that to fetch only one column and returns the values and how many bytes it read. The check requires less than half of the file."
+dica = "`file.open(\"rb\")` allows `seek`. `seek(-4, 2)` goes to 4 bytes from the end. `number.to_bytes(4, \"little\")` and `int.from_bytes(...)` convert the size."
+explica = "This is the skeleton of real Parquet, which also ends with the footer's size in 4 bytes, followed by the mark `PAR1`. The footer sits at the end because only after writing the blocks do you know where each one started."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import json
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def converter(linhas, por_vez, arquivo):
+    registros = [json.loads(linha) for linha in linhas]
+    pq.write_table(pa.Table.from_pylist(registros), arquivo)
+
+linhas = ['{"id": 1}', '{"id": 2}', '{"id": 3}', '{"id": 4}', '{"id": 5}']
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "eventos.parquet"
+    converter(iter(linhas), 2, arquivo)
+    rodape = pq.read_metadata(arquivo)
+    ids = pq.read_table(arquivo)["id"].to_pylist()
+print(rodape.num_row_groups, ids)
+'''
+solucao = '''
+import json
+import tempfile
+from itertools import islice
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def converter(linhas, por_vez, arquivo):
+    esquema = pa.schema([("id", pa.int64())])
+    with pq.ParquetWriter(arquivo, esquema) as saida:
+        while lote := [json.loads(linha) for linha in islice(linhas, por_vez)]:
+            saida.write_table(pa.Table.from_pylist(lote, schema=esquema))
+
+linhas = ['{"id": 1}', '{"id": 2}', '{"id": 3}', '{"id": 4}', '{"id": 5}']
+with tempfile.TemporaryDirectory() as pasta:
+    arquivo = Path(pasta) / "eventos.parquet"
+    converter(iter(linhas), 2, arquivo)
+    rodape = pq.read_metadata(arquivo)
+    ids = pq.read_table(arquivo)["id"].to_pylist()
+print(rodape.num_row_groups, ids)
+'''
+nomes = { converter = "convert", por_vez = "at_a_time", registros = "records", linhas = "lines", linha = "line", eventos = "events", esquema = "schema", saida = "output", lote = "batch" }
+[[exercicios.casos]]
+espera = { 'rodape.num_row_groups' = '3', ids = '[1, 2, 3, 4, 5]' }
+[[exercicios.casos]]
+da = { linhas = '''['{"id": 9}', '{"id": 8}']''' }
+espera = { 'rodape.num_row_groups' = '1', ids = '[9, 8]' }
+[[exercicios.casos]]
+da = { linhas = '[]' }
+espera = { 'rodape.num_row_groups' = '0', ids = '[]' }
+[exercicios.pt]
+titulo = "Do JSON ao Parquet sem encher a memória"
+pedido = "O arquivo de eventos cresceu e não cabe mais na memória. Reescreva `converter`: leia `por_vez` linhas de cada vez, do iterador `linhas`, e grave cada lote como um grupo de linhas. A coluna `id` é sempre `int64`, mesmo sem nenhuma linha."
+dica = "`pq.ParquetWriter(arquivo, esquema)` abre o arquivo em um `with`, e `write_table` grava um lote. `itertools.islice` pega algumas linhas do iterador."
+explica = "Lotes de 2 servem para o teste. Na vida real, um grupo de linhas costuma ter centenas de milhares: grupos minúsculos repetem metadados e perdem compressão. O esquema declarado antes é o que permite um arquivo vazio e ainda assim correto."
+[exercicios.en]
+titulo = "From JSON to Parquet without filling the memory"
+pedido = "The events file grew and no longer fits in memory. Rewrite `convert`: read `at_a_time` lines at a time from the iterator `lines`, and write each batch as one row group. The `id` column is always `int64`, even with no lines at all."
+dica = "`pq.ParquetWriter(file, schema)` opens the file in a `with`, and `write_table` writes one batch. `itertools.islice` takes a few lines from the iterator."
+explica = "Batches of 2 are for the test. In real life a row group tends to hold hundreds of thousands of rows: tiny groups repeat metadata and lose compression. Declaring the schema first is what allows a file that is empty and still correct."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "867. Transpose Matrix"
+url = "https://leetcode.com/problems/transpose-matrix/"
+nivel = 1
+pt = "Trocar linhas por colunas, a operação que está por trás desta aula."
+en = "Swap rows for columns, the operation behind this lesson."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Transpose"
+url = "https://exercism.org/tracks/python/exercises/transpose"
+nivel = 2
+pt = "A mesma troca com linhas de tamanhos diferentes: é preciso preencher o que falta."
+en = "The same swap with rows of different lengths: you have to fill in what is missing."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Matrix"
+url = "https://exercism.org/tracks/python/exercises/matrix"
+nivel = 1
+pt = "Uma tabela em texto, lida por linha e por coluna."
+en = "A table in text form, read by row and by column."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Grab CSV Columns"
+url = "https://www.codewars.com/kata/5276c0f3f4bfbd5aae0001ad"
+nivel = 2
+pt = "Devolver só as colunas pedidas de um CSV. Repare que você ainda lê o texto inteiro."
+en = "Return only the requested columns of a CSV. Notice that you still read the whole text."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Sort the columns of a csv-file"
+url = "https://www.codewars.com/kata/57f7f71a7b992e699400013f"
+nivel = 2
+pt = "Mover colunas inteiras sem desalinhar as linhas."
+en = "Move whole columns without knocking the rows out of line."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2880. Select Data"
+url = "https://leetcode.com/problems/select-data/"
+nivel = 1
+pt = "Escolher poucas colunas de uma tabela com pandas."
+en = "Pick a few columns from a table with pandas."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1331. Rank Transform of an Array"
+url = "https://leetcode.com/problems/rank-transform-of-an-array/"
+nivel = 1
+pt = "Trocar valores por códigos curtos, com um dicionário em ordem."
+en = "Swap values for short codes, with a dictionary in order."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Run-Length Encoding"
+url = "https://exercism.org/tracks/python/exercises/run-length-encoding"
+nivel = 2
+pt = "O exercício \"Iguais em seguida ocupam pouco\", com a volta também."
+en = "The exercise \"Equal neighbours take little room\", with the way back as well."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1313. Decompress Run-Length Encoded List"
+url = "https://leetcode.com/problems/decompress-run-length-encoded-list/"
+nivel = 1
+pt = "O trabalho do leitor: desfazer os trechos e recuperar a coluna."
+en = "The reader's job: undo the runs and recover the column."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Compress the String!"
+url = "https://www.hackerrank.com/challenges/compress-the-string/problem"
+nivel = 2
+pt = "Contar vizinhos iguais com `itertools.groupby`."
+en = "Count equal neighbours with `itertools.groupby`."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Variable Length Quantity"
+url = "https://exercism.org/tracks/python/exercises/variable-length-quantity"
+nivel = 3
+pt = "Números pequenos em menos bytes. Avro e Parquet usam uma ideia parecida para inteiros."
+en = "Small numbers in fewer bytes. Avro and Parquet use a similar idea for integers."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2016, Day 6: Signals and Noise"
+url = "https://adventofcode.com/2016/day/6"
+nivel = 1
+pt = "A mensagem só aparece quando você lê o texto por coluna."
+en = "The message only appears when you read the text by column."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2016, Day 3: Squares With Three Sides"
+url = "https://adventofcode.com/2016/day/3"
+nivel = 1
+pt = "Os mesmos números lidos por linha e, na parte 2, por coluna."
+en = "The same numbers read by row and, in part 2, by column."

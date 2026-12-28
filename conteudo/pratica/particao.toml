@@ -1,0 +1,790 @@
+[nomes]
+dia = "day"
+dias = "days"
+passageiro = "passenger"
+tarifa = "fare"
+viagens = "trips"
+viagem = "trip"
+pasta = "folder"
+pastas = "folders"
+arquivo = "file"
+arquivos = "files"
+linhas = "rows"
+linha = "row"
+loja = "shop"
+nome = "name"
+lago = "lake"
+quantas = "how_many"
+quantos = "how_many"
+valor = "amount"
+total = "total"
+partes = "parts"
+abertos = "opened"
+caminho = "path"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+dias = [1, 2, 1, 2, 1]
+viagens = pa.table({"dia": dias, "passageiro": range(len(dias))})
+with tempfile.TemporaryDirectory() as pasta:
+    pq.write_to_dataset(viagens, pasta, partition_cols=["passageiro"])
+    arquivos = list(Path(pasta).rglob("*.parquet"))
+    pastas = sorted(arquivo.parent.name for arquivo in arquivos)
+print(pastas)
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+dias = [1, 2, 1, 2, 1]
+viagens = pa.table({"dia": dias, "passageiro": range(len(dias))})
+with tempfile.TemporaryDirectory() as pasta:
+    pq.write_to_dataset(viagens, pasta, partition_cols=["dia"])
+    arquivos = list(Path(pasta).rglob("*.parquet"))
+    pastas = sorted(arquivo.parent.name for arquivo in arquivos)
+print(pastas)
+'''
+[[exercicios.casos]]
+espera = { pastas = '["dia=1", "dia=2"]' }
+[[exercicios.casos]]
+da = { dias = '[7, 7, 7]' }
+espera = { pastas = '["dia=7"]' }
+[[exercicios.casos]]
+da = { dias = '[3]' }
+espera = { pastas = '["dia=3"]' }
+[exercicios.pt]
+titulo = "Uma gaveta por dia"
+pedido = "Antes de começar, instale o PyArrow no seu ambiente: `python -m pip install pyarrow`. Só os exercícios 1 e 14 usam esse pacote; os outros são Python puro. Aqui cada passageiro ganhou uma pasta. Mude a gravação para criar uma pasta por dia."
+dica = "A coluna que vira pasta vai em `partition_cols`."
+explica = "Cinco viagens geravam cinco arquivos e agora geram dois. O nome `dia=1` carrega a coluna e o valor, e por isso o leitor decide se abre a pasta só lendo o nome dela."
+[exercicios.en]
+titulo = "One drawer per day"
+pedido = "Before you start, install PyArrow in your environment: `python -m pip install pyarrow`. Only exercises 1 and 14 use this package; the others are plain Python. Here every passenger got a folder. Change the write so that it creates one folder per day."
+dica = "The column that becomes a folder goes in `partition_cols`."
+explica = "Five trips used to create five files and now create two. The name `day=1` carries the column and the value, so the reader decides whether to open the folder from its name alone."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+def partir(linhas, coluna):
+    partes = {}
+    return partes
+
+viagens = [{"dia": 1, "tarifa": 5}, {"dia": 2, "tarifa": 4}, {"dia": 1, "tarifa": 6}]
+print(partir(viagens, "dia"))
+'''
+solucao = '''
+def partir(linhas, coluna):
+    partes = {}
+    for linha in linhas:
+        pasta = f"{coluna}={linha[coluna]}"
+        resto = {nome: valor for nome, valor in linha.items() if nome != coluna}
+        partes.setdefault(pasta, []).append(resto)
+    return partes
+
+viagens = [{"dia": 1, "tarifa": 5}, {"dia": 2, "tarifa": 4}, {"dia": 1, "tarifa": 6}]
+print(partir(viagens, "dia"))
+'''
+nomes = { partir = "split_by", coluna = "column", resto = "rest" }
+[[exercicios.casos]]
+espera = { 'partir(viagens, "dia")' = '{"dia=1": [{"tarifa": 5}, {"tarifa": 6}], "dia=2": [{"tarifa": 4}]}' }
+[[exercicios.casos]]
+espera = { 'partir(viagens, "tarifa")' = '{"tarifa=5": [{"dia": 1}], "tarifa=4": [{"dia": 2}], "tarifa=6": [{"dia": 1}]}', 'partir([], "dia")' = '{}' }
+[exercicios.pt]
+titulo = "O que acontece dentro da gravação"
+pedido = "Escreva o que a biblioteca faz: `partir` devolve um dicionário em que a chave é o nome da pasta, como `\"dia=1\"`, e o valor é a lista de linhas daquela pasta. A coluna da pasta sai de cada linha."
+dica = "Monte o nome com uma f-string e use `setdefault(pasta, []).append(...)`."
+explica = "A coluna sai do arquivo porque o nome da pasta já diz o valor. O reverso também vale: quem copia um arquivo para fora da pasta perde essa informação, e ninguém mais sabe de que dia ele é."
+[exercicios.en]
+titulo = "What happens inside the write"
+pedido = "Write what the library does: `split_by` returns a dictionary in which the key is the folder name, such as `\"day=1\"`, and the value is the list of rows in that folder. The folder's column is removed from each row."
+dica = "Build the name with an f-string and use `setdefault(folder, []).append(...)`."
+explica = "The column leaves the file because the folder name already gives the value. The reverse holds too: anyone who copies a file out of its folder loses that information, and nobody can tell which day it belongs to."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+total_gb = 600
+divisoes = {"mês": 12, "dia": 365, "loja": 40}
+servem = list(divisoes)
+print(servem)
+'''
+solucao = '''
+total_gb = 600
+divisoes = {"mês": 12, "dia": 365, "loja": 40}
+servem = [nome for nome, quantas in divisoes.items() if total_gb / quantas >= 10]
+print(servem)
+'''
+nomes = { divisoes = "divisions", "mês" = "month", servem = "suitable", bairro = "district" }
+[[exercicios.casos]]
+espera = { servem = '["mês", "loja"]' }
+[[exercicios.casos]]
+da = { total_gb = '90' }
+espera = { servem = '[]' }
+[[exercicios.casos]]
+da = { divisoes = '{"bairro": 60}' }
+espera = { servem = '["bairro"]' }
+[exercicios.pt]
+titulo = "Cada pasta com pelo menos 10 GB"
+pedido = "A equipe combinou que cada pasta deve ter, em média, 10 GB ou mais. Esse número é inventado para o exercício. Guarde em `servem` as divisões que cumprem o combinado."
+dica = "A média é o total dividido pela quantidade de pastas."
+explica = "Com 90 GB, nenhuma divisão serve, e a resposta certa é não partir. Uma lista vazia aqui é uma decisão, e não uma falha. Lembre que é uma média: em dezembro, uma loja pode ter o triplo de outra."
+[exercicios.en]
+titulo = "At least 10 GB in each folder"
+pedido = "The team agreed that each folder should have 10 GB or more on average. That number is invented for the exercise. Store in `suitable` the divisions that meet the agreement."
+dica = "The average is the total divided by the number of folders."
+explica = "With 90 GB, no division is suitable, and the right answer is not to partition. An empty list here is a decision, not a failure. Remember it is an average: in December, one shop can have three times as much as another."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import csv
+import tempfile
+from pathlib import Path
+
+def gravar(linhas, lago):
+    with (lago / "tudo.csv").open("w", newline="") as saida:
+        csv.writer(saida).writerows(linhas)
+
+vendas = [("Sul", 10), ("Norte", 7), ("Sul", 3)]
+with tempfile.TemporaryDirectory() as pasta:
+    lago = Path(pasta)
+    gravar(vendas, lago)
+    achados = {arquivo.relative_to(lago).as_posix(): len(arquivo.read_text().splitlines()) for arquivo in sorted(lago.rglob("*.csv"))}
+print(achados)
+'''
+solucao = '''
+import csv
+import tempfile
+from pathlib import Path
+
+def gravar(linhas, lago):
+    partes = {}
+    for loja, valor in linhas:
+        partes.setdefault(loja, []).append([valor])
+    for loja, valores in partes.items():
+        pasta = lago / f"loja={loja}"
+        pasta.mkdir()
+        with (pasta / "p0.csv").open("w", newline="") as saida:
+            csv.writer(saida).writerows(valores)
+
+vendas = [("Sul", 10), ("Norte", 7), ("Sul", 3)]
+with tempfile.TemporaryDirectory() as pasta:
+    lago = Path(pasta)
+    gravar(vendas, lago)
+    achados = {arquivo.relative_to(lago).as_posix(): len(arquivo.read_text().splitlines()) for arquivo in sorted(lago.rglob("*.csv"))}
+print(achados)
+'''
+nomes = { gravar = "write", tudo = "all", saida = "output", vendas = "sales", Sul = "South", Norte = "North", achados = "found", valores = "amounts" }
+[[exercicios.casos]]
+espera = { achados = '{"loja=Norte/p0.csv": 1, "loja=Sul/p0.csv": 2}' }
+[[exercicios.casos]]
+da = { vendas = '[("Sul", 1), ("Sul", 1)]' }
+espera = { achados = '{"loja=Sul/p0.csv": 2}' }
+[[exercicios.casos]]
+da = { vendas = '[]' }
+espera = { achados = '{}' }
+[exercicios.pt]
+titulo = "Pastas de verdade, com CSV"
+pedido = "Agora no disco, em uma pasta temporária. Mude `gravar`: para cada loja, crie a pasta `loja=NOME` e, dentro dela, um arquivo `p0.csv` só com os valores daquela loja. `achados` mostra cada arquivo e quantas linhas ele tem."
+dica = "Junte primeiro as linhas de cada loja em um dicionário. Depois, um laço cria a pasta com `mkdir()` e grava o arquivo."
+explica = "Juntar antes e gravar depois dá um arquivo por loja. Quem grava linha por linha, abrindo a pasta a cada venda, cria um arquivo por venda ou reabre o mesmo mil vezes. Motores grandes também agrupam por partição antes de escrever."
+[exercicios.en]
+titulo = "Real folders, with CSV"
+pedido = "Now on disk, in a temporary folder. Change `write`: for each shop, create the folder `shop=NAME` and, inside it, a file `p0.csv` with only that shop's amounts. `found` shows each file and how many rows it has."
+dica = "First collect each shop's rows in a dictionary. Then a loop creates the folder with `mkdir()` and writes the file."
+explica = "Collecting first and writing afterwards gives one file per shop. Writing row by row, opening the folder for every sale, creates one file per sale or reopens the same one a thousand times. Large engines also group by partition before they write."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def consultar(lago, dia):
+    linhas, abertos = [], 0
+    for pasta, arquivos in lago.items():
+        for arquivo in arquivos:
+            abertos += 1
+            if pasta == f"dia={dia}":
+                linhas += arquivo
+    return linhas, abertos
+
+lago = {"dia=1": [[5, 4], [6]], "dia=2": [[7]], "dia=3": [[2], [3], [9]]}
+print(consultar(lago, 2))
+'''
+solucao = '''
+def consultar(lago, dia):
+    linhas, abertos = [], 0
+    for arquivo in lago.get(f"dia={dia}", []):
+        abertos += 1
+        linhas += arquivo
+    return linhas, abertos
+
+lago = {"dia=1": [[5, 4], [6]], "dia=2": [[7]], "dia=3": [[2], [3], [9]]}
+print(consultar(lago, 2))
+'''
+nomes = { consultar = "query" }
+[[exercicios.casos]]
+espera = { 'consultar(lago, 2)' = '([7], 1)', 'consultar(lago, 3)' = '([2, 3, 9], 3)' }
+[[exercicios.casos]]
+espera = { 'consultar(lago, 8)' = '([], 0)' }
+[exercicios.pt]
+titulo = "Quantos arquivos a pergunta abriu?"
+pedido = "O lago é um dicionário de pastas, e cada arquivo é uma lista. A resposta está certa, mas a consulta abre os 6 arquivos para achar um dia. Mude `consultar` para abrir só os da pasta pedida e contar só esses."
+dica = "Vá direto à pasta com `lago.get(f\"dia={dia}\", [])`."
+explica = "O resultado certo escondia o desperdício, e por isso a função devolve também a contagem. Em ferramentas reais, procure no plano da consulta o número de arquivos ou de partições lidas. É ali que você vê se a partição trabalha."
+[exercicios.en]
+titulo = "How many files did the question open?"
+pedido = "The lake is a dictionary of folders, and each file is a list. The answer is right, but the query opens all 6 files to find one day. Change `query` so that it opens only those in the requested folder and counts only those."
+dica = "Go straight to the folder with `lake.get(f\"day={day}\", [])`."
+explica = "The right result was hiding the waste, which is why the function returns the count as well. In real tools, look in the query plan for the number of files or partitions read. That is where you see whether the partition is doing its job."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def pastas_criadas(linhas, colunas):
+    return len(linhas), 0
+
+vendas = [
+    {"dia": 1, "loja": "A"}, {"dia": 1, "loja": "B"},
+    {"dia": 2, "loja": "A"}, {"dia": 3, "loja": "A"}, {"dia": 3, "loja": "A"},
+]
+print(pastas_criadas(vendas, ["dia", "loja"]))
+'''
+solucao = '''
+from math import prod
+
+def pastas_criadas(linhas, colunas):
+    reais = {tuple(linha[coluna] for coluna in colunas) for linha in linhas}
+    possiveis = prod(len({linha[coluna] for linha in linhas}) for coluna in colunas)
+    return len(reais), possiveis
+
+vendas = [
+    {"dia": 1, "loja": "A"}, {"dia": 1, "loja": "B"},
+    {"dia": 2, "loja": "A"}, {"dia": 3, "loja": "A"}, {"dia": 3, "loja": "A"},
+]
+print(pastas_criadas(vendas, ["dia", "loja"]))
+'''
+nomes = { pastas_criadas = "folders_created", colunas = "columns", coluna = "column", vendas = "sales", reais = "actual", possiveis = "possible" }
+[[exercicios.casos]]
+espera = { 'pastas_criadas(vendas, ["dia", "loja"])' = '(4, 6)', 'pastas_criadas(vendas, ["dia"])' = '(3, 3)' }
+[[exercicios.casos]]
+espera = { 'pastas_criadas([], ["dia"])' = '(0, 0)', 'pastas_criadas(vendas[3:], ["dia", "loja"])' = '(1, 1)' }
+[exercicios.pt]
+titulo = "Duas colunas multiplicam as pastas"
+pedido = "Partir por duas colunas cria uma pasta por combinação. Devolva quantas combinações existem de fato nas linhas e quantas poderiam existir, que é o produto da quantidade de valores diferentes de cada coluna."
+dica = "Um `set` de tuplas conta as reais. Para as possíveis, `math.prod` multiplica os tamanhos dos conjuntos."
+explica = "As lojas novas e os dias fracos deixam buracos, então o real fica abaixo do possível. Planeje pelo possível: a loja B pode vender amanhã, e com 365 dias e 300 lojas o teto é 109.500 pastas em um ano."
+[exercicios.en]
+titulo = "Two columns multiply the folders"
+pedido = "Partitioning by two columns creates one folder per combination. Return how many combinations really exist in the rows and how many could exist, which is the product of the number of different values in each column."
+dica = "A `set` of tuples counts the actual ones. For the possible ones, `math.prod` multiplies the sizes of the sets."
+explica = "New shops and quiet days leave gaps, so the actual number stays below the possible one. Plan for the possible one: shop B may sell tomorrow, and with 365 days and 300 shops the ceiling is 109,500 folders in a year."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def arquivos_por_dia(intervalo, por_vez, mb_cada, alvo_mb):
+    return 0, 0
+
+print(arquivos_por_dia(60, 4, 2, 128))
+'''
+solucao = '''
+from math import ceil
+
+def arquivos_por_dia(intervalo, por_vez, mb_cada, alvo_mb):
+    antes = 24 * 60 * 60 // intervalo * por_vez
+    depois = ceil(antes * mb_cada / alvo_mb)
+    return antes, depois
+
+print(arquivos_por_dia(60, 4, 2, 128))
+'''
+nomes = { arquivos_por_dia = "files_per_day", intervalo = "interval", por_vez = "at_a_time", mb_cada = "mb_each", alvo_mb = "target_mb", antes = "before", depois = "afterwards" }
+[[exercicios.casos]]
+espera = { 'arquivos_por_dia(60, 4, 2, 128)' = '(5760, 90)', 'arquivos_por_dia(30, 8, 1, 128)' = '(23040, 180)' }
+[[exercicios.casos]]
+espera = { 'arquivos_por_dia(86400, 1, 5, 128)' = '(1, 1)', 'arquivos_por_dia(3600, 1, 11, 128)' = '(24, 3)' }
+[exercicios.pt]
+titulo = "O sensor que grava a cada minuto"
+pedido = "Um sensor de rio grava `por_vez` arquivos a cada `intervalo` segundos, cada um com `mb_cada` MB. Devolva quantos arquivos há no fim de um dia e quantos sobrariam se fossem juntados em arquivos de `alvo_mb`. Os números são inventados."
+dica = "Um dia tem 86.400 segundos. O depois é o total de MB dividido pelo alvo, arredondado para cima com `math.ceil`."
+explica = "Gravar a cada 60 segundos em vez de 30 corta os arquivos pela metade sem compactar nada. Antes de pagar por compactação, pergunte quem precisa do dado em 30 segundos. Muitas vezes, ninguém."
+[exercicios.en]
+titulo = "The sensor that writes every minute"
+pedido = "A river sensor writes `at_a_time` files every `interval` seconds, each one with `mb_each` MB. Return how many files there are at the end of a day and how many would be left if they were joined into files of `target_mb`. The numbers are invented."
+dica = "A day has 86,400 seconds. The second number is the total MB divided by the target, rounded up with `math.ceil`."
+explica = "Writing every 60 seconds instead of 30 halves the files without compacting anything. Before you pay for compaction, ask who needs the data within 30 seconds. Quite often, nobody does."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def pasta_de(registro):
+    return f"dia={registro['momento']}"
+
+registros = [
+    {"momento": "2026-05-02T08:15:09"},
+    {"momento": "2026-05-02T17:40:51"},
+    {"momento": "2026-05-03T00:00:00"},
+]
+pastas = sorted({pasta_de(registro) for registro in registros})
+print(pastas)
+'''
+solucao = '''
+def pasta_de(registro):
+    return f"dia={registro['momento'][:10]}"
+
+registros = [
+    {"momento": "2026-05-02T08:15:09"},
+    {"momento": "2026-05-02T17:40:51"},
+    {"momento": "2026-05-03T00:00:00"},
+]
+pastas = sorted({pasta_de(registro) for registro in registros})
+print(pastas)
+'''
+nomes = { pasta_de = "folder_for", registro = "record", registros = "records", momento = "moment" }
+[[exercicios.casos]]
+espera = { pastas = '["dia=2026-05-02", "dia=2026-05-03"]' }
+[[exercicios.casos]]
+da = { registros = '[{"momento": "2026-12-31T23:59:59"}, {"momento": "2026-12-31T23:59:58"}]' }
+espera = { pastas = '["dia=2026-12-31"]' }
+[[exercicios.casos]]
+da = { registros = '[]' }
+espera = { pastas = '[]' }
+[exercicios.pt]
+titulo = "Uma pasta por segundo"
+pedido = "O posto de saúde quis partir os atendimentos por dia, mas usou a data com hora. Cada atendimento ganhou a sua pasta. Conserte `pasta_de` para usar só o dia."
+dica = "Os dez primeiros caracteres de `2026-05-02T08:15:09` são a data."
+explica = "Colunas de data e hora têm quase tantos valores quanto linhas. Decida também de quem é o dia: 23h em Manaus já é o dia seguinte em UTC. Escreva essa escolha perto do código, porque ela muda em que pasta o dado cai."
+[exercicios.en]
+titulo = "One folder per second"
+pedido = "The health centre wanted to partition its appointments by day, but it used the date with the time. Every appointment got its own folder. Fix `folder_for` so that it uses only the day."
+dica = "The first ten characters of `2026-05-02T08:15:09` are the date."
+explica = "Date-and-time columns have almost as many values as there are rows. Decide whose day it is, too: 11 pm in New York is already the next day in UTC. Write that choice down near the code, because it changes which folder the data lands in."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def desde(pastas, dia):
+    return [pasta for pasta in pastas if pasta >= f"dia={dia}"]
+
+pastas = ["dia=1", "dia=2", "dia=9", "dia=10", "dia=11"]
+print(desde(pastas, 9))
+'''
+solucao = '''
+def desde(pastas, dia):
+    return [pasta for pasta in pastas if int(pasta.split("=")[1]) >= dia]
+
+pastas = ["dia=1", "dia=2", "dia=9", "dia=10", "dia=11"]
+print(desde(pastas, 9))
+'''
+nomes = { desde = "since" }
+[[exercicios.casos]]
+espera = { 'desde(pastas, 9)' = '["dia=9", "dia=10", "dia=11"]', 'desde(pastas, 10)' = '["dia=10", "dia=11"]' }
+[[exercicios.casos]]
+espera = { 'desde(pastas, 1)' = '["dia=1", "dia=2", "dia=9", "dia=10", "dia=11"]', 'desde(pastas, 12)' = '[]' }
+[exercicios.pt]
+titulo = "O dia 10 vem antes do dia 9?"
+pedido = "A consulta \"do dia 9 em diante\" pula os dias 10 e 11. O nome da pasta é texto, e foi comparado como texto. Conserte `desde` para comparar o número."
+dica = "Separe com `pasta.split(\"=\")[1]` e converta com `int`."
+explica = "Quem perde dado assim não vê erro nenhum, só um total menor. A outra saída é gravar nomes que já se ordenam bem, como `dia=09` ou `dia=2026-05-09`. Nesse formato, texto e tempo andam juntos."
+[exercicios.en]
+titulo = "Does day 10 come before day 9?"
+pedido = "The query \"from day 9 onwards\" skips days 10 and 11. The folder name is text, and it was compared as text. Fix `since` so that it compares the number."
+dica = "Split it with `folder.split(\"=\")[1]` and convert it with `int`."
+explica = "Anyone who loses data this way sees no error, only a smaller total. The other way out is to write names that already sort well, such as `day=09` or `day=2026-05-09`. In that format, text and time go together."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def carregar(lago, dia, linhas):
+    pasta = f"dia={dia}"
+    lago.setdefault(pasta, []).append(linhas)
+
+lago = {}
+cargas = [(1, [5, 4]), (2, [7]), (1, [5, 4])]
+for dia, linhas in cargas:
+    carregar(lago, dia, linhas)
+total = sum(valor for arquivos in lago.values() for arquivo in arquivos for valor in arquivo)
+print(lago, total)
+'''
+solucao = '''
+def carregar(lago, dia, linhas):
+    pasta = f"dia={dia}"
+    lago[pasta] = [linhas]
+
+lago = {}
+cargas = [(1, [5, 4]), (2, [7]), (1, [5, 4])]
+for dia, linhas in cargas:
+    carregar(lago, dia, linhas)
+total = sum(valor for arquivos in lago.values() for arquivo in arquivos for valor in arquivo)
+print(lago, total)
+'''
+nomes = { carregar = "load", cargas = "loads" }
+[[exercicios.casos]]
+espera = { lago = '{"dia=1": [[5, 4]], "dia=2": [[7]]}', total = '16' }
+[[exercicios.casos]]
+da = { cargas = '[(3, [1, 1]), (3, [1, 1, 8])]' }
+espera = { lago = '{"dia=3": [[1, 1, 8]]}', total = '10' }
+[[exercicios.casos]]
+da = { cargas = '[]' }
+espera = { lago = '{}', total = '0' }
+[exercicios.pt]
+titulo = "Rodou de novo e dobrou"
+pedido = "A carga do dia 1 caiu e foi repetida, e as tarifas dele contam duas vezes. Cada carga traz o dia completo. Conserte `carregar`: a carga nova substitui a pasta daquele dia, sem tocar nas outras."
+dica = "Em vez de acrescentar um arquivo, guarde uma lista nova na pasta."
+explica = "Este é um uso da partição que pouca gente cita: ela dá um pedaço do dado que pode ser trocado inteiro. Só funciona se a carga traz o dia completo. Se ela traz um pedaço do dia, substituir apaga o que já estava certo."
+[exercicios.en]
+titulo = "It ran again and doubled"
+pedido = "The load for day 1 failed and was repeated, and its fares count twice. Each load brings the complete day. Fix `load`: the new load replaces that day's folder, without touching the others."
+dica = "Instead of appending a file, store a new list in the folder."
+explica = "This is a use of partitions that few people mention: they give you a chunk of data that can be swapped whole. It only works if the load brings the complete day. If it brings part of the day, replacing wipes out what was already right."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def escolher(total_gb, colunas, minimo_gb):
+    return list(colunas)[0]
+
+colunas = {
+    "dia": {"valores": 730, "filtro": 0.8},
+    "mês": {"valores": 24, "filtro": 0.6},
+    "cliente": {"valores": 90000, "filtro": 0.9},
+}
+print(escolher(3000, colunas, 1))
+'''
+solucao = '''
+def escolher(total_gb, colunas, minimo_gb):
+    if total_gb < 1000:
+        return None
+    servem = [
+        nome for nome, x in colunas.items()
+        if x["filtro"] >= 0.5 and total_gb / x["valores"] >= minimo_gb
+    ]
+    return max(servem, key=lambda nome: colunas[nome]["filtro"], default=None)
+
+colunas = {
+    "dia": {"valores": 730, "filtro": 0.8},
+    "mês": {"valores": 24, "filtro": 0.6},
+    "cliente": {"valores": 90000, "filtro": 0.9},
+}
+print(escolher(3000, colunas, 1))
+'''
+nomes = { escolher = "choose", minimo_gb = "minimum_gb", colunas = "columns", valores = "values", filtro = "filter", "mês" = "month", cliente = "customer", servem = "suitable" }
+[[exercicios.casos]]
+espera = { 'escolher(3000, colunas, 1)' = '"dia"', 'escolher(3000, colunas, 10)' = '"mês"' }
+[[exercicios.casos]]
+espera = { 'escolher(800, colunas, 1)' = 'None', 'escolher(3000, {"loja": {"valores": 9, "filtro": 0.1}}, 1)' = 'None' }
+[exercicios.pt]
+titulo = "Partir, e por qual coluna?"
+pedido = "Escreva a regra da aula. Com menos de 1.000 GB no total, devolva `None`. Uma coluna serve se aparece no filtro de metade das consultas ou mais (`filtro >= 0.5`) e se a média por pasta chega a `minimo_gb`. Entre as que servem, devolva a mais filtrada, ou `None` se não houver."
+dica = "Monte a lista das que servem e use `max(..., key=..., default=None)`."
+explica = "A coluna mais filtrada era o cliente, e ela foi barrada pelo tamanho. O mínimo de 1 GB e o corte de 1 TB vêm da recomendação que a aula citou, de uma plataforma e de uma data. O corte de metade das consultas é inventado. Deixe esses números como parâmetros, e não espalhados no código."
+[exercicios.en]
+titulo = "Partition, and by which column?"
+pedido = "Write the lesson's rule. With less than 1,000 GB in total, return `None`. A column is suitable if it appears in the filter of half of the queries or more (`filter >= 0.5`) and if the average per folder reaches `minimum_gb`. Among the suitable ones, return the most filtered, or `None` if there isn't one."
+dica = "Build the list of suitable ones and use `max(..., key=..., default=None)`."
+explica = "The most filtered column was the customer, and it was stopped by the size. The 1 GB minimum and the 1 TB cut-off come from the recommendation the lesson quoted, from one platform and one date. The cut-off at half of the queries is invented. Keep these numbers as parameters, not scattered around the code."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def planejar(tamanhos, alvo):
+    return [tamanhos]
+
+print(planejar([40, 50, 30, 90, 10], 100))
+'''
+solucao = '''
+def planejar(tamanhos, alvo):
+    lotes = []
+    for tamanho in tamanhos:
+        if lotes and sum(lotes[-1]) + tamanho <= alvo:
+            lotes[-1].append(tamanho)
+        else:
+            lotes.append([tamanho])
+    return lotes
+
+print(planejar([40, 50, 30, 90, 10], 100))
+'''
+nomes = { planejar = "plan", tamanhos = "sizes", tamanho = "size", alvo = "target", lotes = "batches" }
+[[exercicios.casos]]
+espera = { 'planejar([40, 50, 30, 90, 10], 100)' = '[[40, 50], [30], [90, 10]]' }
+[[exercicios.casos]]
+espera = { 'planejar([300, 20], 100)' = '[[300], [20]]', 'planejar([], 100)' = '[]', 'planejar([50, 50, 1], 100)' = '[[50, 50], [1]]' }
+[exercicios.pt]
+titulo = "Quais arquivos juntar?"
+pedido = "Planeje a compactação. Percorra os tamanhos em MB, na ordem, e vá enchendo o último lote enquanto a soma não passa de `alvo`. Quando passa, comece um lote novo. Um arquivo maior que o alvo fica sozinho."
+dica = "Olhe só para `lotes[-1]`. Se ele existe e ainda cabe, acrescente; senão, crie `[tamanho]`."
+explica = "O lote `[30]` ficou pela metade. Ordenar os tamanhos antes encheria melhor os lotes, mas misturaria dados de horas distantes no mesmo arquivo. Manter a ordem de chegada preserva faixas de tempo curtas, que o leitor consegue pular."
+[exercicios.en]
+titulo = "Which files should be joined?"
+pedido = "Plan the compaction. Go through the sizes in MB, in order, and keep filling the last batch while the sum doesn't go over `target`. When it does, start a new batch. A file larger than the target stays on its own."
+dica = "Look only at `batches[-1]`. If it exists and there is still room, append; otherwise, create `[size]`."
+explica = "The batch `[30]` was left part-full. Sorting the sizes first would fill the batches better, but it would mix data from distant hours in the same file. Keeping the order of arrival preserves short time ranges, which the reader is able to skip."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def desiguais(valores):
+    contagem = {}
+    for valor in valores:
+        contagem[valor] = contagem.get(valor, 0) + 1
+    return []
+
+lojas = ["A"] * 8 + ["B", "C", None]
+print(desiguais(lojas))
+'''
+solucao = '''
+def desiguais(valores):
+    contagem = {}
+    for valor in valores:
+        nome = "(sem valor)" if valor is None else valor
+        contagem[nome] = contagem.get(nome, 0) + 1
+    avisos = []
+    for nome, quantas in contagem.items():
+        if quantas > 2 * len(valores) / len(contagem) or nome == "(sem valor)":
+            avisos.append((nome, quantas))
+    return avisos
+
+lojas = ["A"] * 8 + ["B", "C", None]
+print(desiguais(lojas))
+'''
+nomes = { desiguais = "uneven", valores = "values", valor = "value", contagem = "count", lojas = "shops", "sem valor" = "no value", avisos = "alerts" }
+[[exercicios.casos]]
+espera = { 'desiguais(lojas)' = '[("A", 8), ("(sem valor)", 1)]' }
+[[exercicios.casos]]
+espera = { 'desiguais(["A", "B", "A", "B"])' = '[]', 'desiguais([])' = '[]', 'desiguais([None, None])' = '[("(sem valor)", 2)]' }
+[exercicios.pt]
+titulo = "Uma pasta gigante e uma sem nome"
+pedido = "A média esconde a desigualdade. Escreva `desiguais`: conte as linhas de cada pasta e avise, na ordem em que apareceram, as que têm **mais** que o dobro da média de linhas por pasta. Linhas sem valor vão para a pasta `\"(sem valor)\"`, que é avisada sempre."
+dica = "A média é `len(valores) / len(contagem)`. Troque `None` pelo nome da pasta antes de contar."
+explica = "O Hive e várias ferramentas compatíveis com ele gravam as linhas sem valor em uma pasta chamada `__HIVE_DEFAULT_PARTITION__`. Ela cresce calada e costuma ser o primeiro sinal de que a origem parou de preencher a coluna."
+[exercicios.en]
+titulo = "One giant folder and one without a name"
+pedido = "The average hides unevenness. Write `uneven`: count the rows in each folder and report, in the order they appeared, the ones with **more** than twice the average number of rows per folder. Rows without a value go to the folder `\"(no value)\"`, which is always reported."
+dica = "The average is `len(values) / len(count)`. Swap `None` for the folder name before counting."
+explica = "Hive and several tools compatible with it write rows without a value to a folder called `__HIVE_DEFAULT_PARTITION__`. It grows quietly and is often the first sign that the source has stopped filling in the column."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def compactar(lago):
+    pass
+
+def medir(lago):
+    arquivos = sorted(lago.rglob("*.parquet"))
+    linhas = sum(pq.read_metadata(arquivo).num_rows for arquivo in arquivos)
+    return len(arquivos), linhas
+
+gravacoes = [("dia=1", [5, 4]), ("dia=1", [6]), ("dia=2", [7]), ("dia=1", [8])]
+with tempfile.TemporaryDirectory() as raiz:
+    lago = Path(raiz)
+    for n, (pasta, tarifas) in enumerate(gravacoes):
+        (lago / pasta).mkdir(exist_ok=True)
+        pq.write_table(pa.table({"tarifa": tarifas}), lago / pasta / f"p{n}.parquet")
+    antes = medir(lago)
+    compactar(lago)
+    depois = medir(lago)
+    tarifas = sorted(x for arquivo in lago.rglob("*.parquet") for x in pq.ParquetFile(arquivo).read()["tarifa"].to_pylist())
+print(antes, depois, tarifas)
+'''
+solucao = '''
+import tempfile
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def compactar(lago):
+    for pasta in sorted(lago.iterdir()):
+        velhos = sorted(pasta.glob("*.parquet"))
+        if len(velhos) < 2:
+            continue
+        junta = pa.concat_tables([pq.ParquetFile(arquivo).read() for arquivo in velhos])
+        pq.write_table(junta, pasta / "junto.parquet")
+        for arquivo in velhos:
+            arquivo.unlink()
+
+def medir(lago):
+    arquivos = sorted(lago.rglob("*.parquet"))
+    linhas = sum(pq.read_metadata(arquivo).num_rows for arquivo in arquivos)
+    return len(arquivos), linhas
+
+gravacoes = [("dia=1", [5, 4]), ("dia=1", [6]), ("dia=2", [7]), ("dia=1", [8])]
+with tempfile.TemporaryDirectory() as raiz:
+    lago = Path(raiz)
+    for n, (pasta, tarifas) in enumerate(gravacoes):
+        (lago / pasta).mkdir(exist_ok=True)
+        pq.write_table(pa.table({"tarifa": tarifas}), lago / pasta / f"p{n}.parquet")
+    antes = medir(lago)
+    compactar(lago)
+    depois = medir(lago)
+    tarifas = sorted(x for arquivo in lago.rglob("*.parquet") for x in pq.ParquetFile(arquivo).read()["tarifa"].to_pylist())
+print(antes, depois, tarifas)
+'''
+nomes = { compactar = "compact", medir = "measure", gravacoes = "writes", raiz = "root", tarifas = "fares", antes = "before", depois = "afterwards", velhos = "old_ones", junta = "joined", junto = "joined" }
+[[exercicios.casos]]
+espera = { antes = '(4, 5)', depois = '(2, 5)', tarifas = '[4, 5, 6, 7, 8]' }
+[[exercicios.casos]]
+da = { gravacoes = '[("dia=3", [1]), ("dia=3", [1])]' }
+espera = { antes = '(2, 2)', depois = '(1, 2)', tarifas = '[1, 1]' }
+[[exercicios.casos]]
+da = { gravacoes = '[("dia=4", [9])]' }
+espera = { antes = '(1, 1)', depois = '(1, 1)', tarifas = '[9]' }
+[exercicios.pt]
+titulo = "Junte os arquivos pequenos de cada dia"
+pedido = "Escreva `compactar`: em cada pasta com dois arquivos Parquet ou mais, leia todos, grave um só com todas as linhas e apague os antigos. As pastas com um arquivo ficam como estão. `medir` devolve quantos arquivos e quantas linhas há."
+dica = "Leia cada um com `pq.ParquetFile(arquivo).read()`, junte com `pa.concat_tables([...])`, grave com outro nome e só então use `unlink()`."
+explica = "A quantidade de linhas não pode mudar: essa é a conferência de toda compactação. Repare no instante entre gravar o novo e apagar os velhos: quem lê ali vê o dobro. Nenhuma ordem de passos resolve isso só com pastas. A tabela aberta, próxima aula, resolve com um log."
+[exercicios.en]
+titulo = "Join each day's small files"
+pedido = "Write `compact`: in each folder with two or more Parquet files, read them all, write a single one with every row and delete the old ones. Folders with one file stay as they are. `measure` returns how many files and how many rows there are."
+dica = "Read each one with `pq.ParquetFile(file).read()`, join them with `pa.concat_tables([...])`, write under another name and only then use `unlink()`."
+explica = "The number of rows must not change: that is the check for every compaction. Notice the moment between writing the new file and deleting the old ones: anyone reading then sees double. No order of steps solves that with folders alone. The open table, in the next lesson, solves it with a log."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def comparar(linhas, desenhos, consultas):
+    return {}
+
+vendas = [{"dia": d, "loja": l} for d in range(1, 11) for l in "ABC"]
+desenhos = {"por dia": ["dia"], "por loja": ["loja"], "sem partir": []}
+consultas = [{"dia": 3}, {"dia": 4}, {"loja": "B"}]
+print(comparar(vendas, desenhos, consultas))
+'''
+solucao = '''
+def comparar(linhas, desenhos, consultas):
+    abertos = {}
+    for desenho, colunas in desenhos.items():
+        pastas = {tuple(linha[coluna] for coluna in colunas) for linha in linhas}
+        total = 0
+        for consulta in consultas:
+            for pasta in pastas:
+                valores = dict(zip(colunas, pasta))
+                if all(valores.get(nome, quer) == quer for nome, quer in consulta.items()):
+                    total += 1
+        abertos[desenho] = total
+    return abertos
+
+vendas = [{"dia": d, "loja": l} for d in range(1, 11) for l in "ABC"]
+desenhos = {"por dia": ["dia"], "por loja": ["loja"], "sem partir": []}
+consultas = [{"dia": 3}, {"dia": 4}, {"loja": "B"}]
+print(comparar(vendas, desenhos, consultas))
+'''
+nomes = { comparar = "compare", desenhos = "designs", desenho = "design", consultas = "queries", consulta = "query", vendas = "sales", "por dia" = "by day", "por loja" = "by shop", "sem partir" = "unpartitioned", colunas = "columns", coluna = "column", valores = "values", quer = "wanted" }
+[[exercicios.casos]]
+espera = { 'comparar(vendas, desenhos, consultas)' = '{"por dia": 12, "por loja": 7, "sem partir": 3}' }
+[[exercicios.casos]]
+espera = { 'comparar(vendas, {"por dia": ["dia"]}, [{"dia": 99}])' = '{"por dia": 0}', 'comparar(vendas, {"por dia": ["dia", "loja"]}, [{"dia": 3}])' = '{"por dia": 3}', 'comparar(vendas, desenhos, [])' = '{"por dia": 0, "por loja": 0, "sem partir": 0}' }
+[exercicios.pt]
+titulo = "Teste o desenho antes de gravar"
+pedido = "Compare desenhos de partição sem gravar nada. Suponha um arquivo por pasta. Uma consulta abre a pasta se nenhum dos seus filtros contraria os valores da pasta; um filtro por coluna que não está na pasta não ajuda a pular. Para cada desenho, some os arquivos abertos por todas as consultas. Sem coluna nenhuma, existe uma pasta só."
+dica = "Uma pasta é a tupla de valores das colunas. `dict(zip(colunas, pasta))` recupera os nomes, e `valores.get(nome, quer) == quer` deixa passar a coluna ausente."
+explica = "Sem partir abriu menos arquivos, mas cada um tem o dado inteiro: a contagem não mede bytes. Use as duas medidas juntas. Com dado pequeno, um arquivo só costuma ganhar; com dado grande, vale a pena abrir mais arquivos para ler menos."
+[exercicios.en]
+titulo = "Test the design before you write"
+pedido = "Compare partition designs without writing anything. Assume one file per folder. A query opens a folder if none of its filters contradicts the folder's values; a filter on a column that isn't in the folder doesn't help to skip. For each design, add up the files opened by all the queries. With no columns at all, there is a single folder."
+dica = "A folder is the tuple of column values. `dict(zip(columns, folder))` recovers the names, and `values.get(name, wanted) == wanted` lets a missing column through."
+explica = "The unpartitioned design opened fewer files, but each one holds all the data: the count doesn't measure bytes. Use both measures together. With small data, a single file tends to win; with large data, it is worth opening more files in order to read less."
+
+[[katas]]
+plataforma = "Exercism"
+titulo = "Grade School"
+url = "https://exercism.org/tracks/python/exercises/grade-school"
+nivel = 1
+pt = "Guardar cada estudante na gaveta da sua série e consultar uma gaveta só."
+en = "Keep each student in the drawer for their year and look in only one drawer."
+[[katas]]
+plataforma = "Exercism"
+titulo = "Strain"
+url = "https://exercism.org/tracks/python/exercises/strain"
+nivel = 1
+pt = "Separar o que atende ao filtro do que pode ser pulado."
+en = "Separate what matches the filter from what can be skipped."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "49. Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+nivel = 2
+pt = "Escolher a chave que manda cada item para o grupo certo."
+en = "Choose the key that sends each item to the right group."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1282. Group the People Given the Group Size They Belong To"
+url = "https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/"
+nivel = 2
+pt = "Encher grupos até o tamanho certo e abrir outro, como na compactação."
+en = "Fill groups to the right size and open another, as in compaction."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1742. Maximum Number of Balls in a Box"
+url = "https://leetcode.com/problems/maximum-number-of-balls-in-a-box/"
+nivel = 1
+pt = "Uma regra manda cada bola para uma caixa. Qual ficou mais cheia?"
+en = "A rule sends each ball to a box. Which one ended up fullest?"
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3074. Apple Redistribution into Boxes"
+url = "https://leetcode.com/problems/apple-redistribution-into-boxes/"
+nivel = 1
+pt = "Juntar pacotes pequenos no menor número de caixas."
+en = "Move small packs into the smallest number of boxes."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "881. Boats to Save People"
+url = "https://leetcode.com/problems/boats-to-save-people/"
+nivel = 2
+pt = "Combinar pesos sem passar do limite, com o menor número de viagens."
+en = "Combine weights without going over the limit, in the smallest number of trips."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "410. Split Array Largest Sum"
+url = "https://leetcode.com/problems/split-array-largest-sum/"
+nivel = 3
+pt = "Dividir em partes seguidas de modo que a maior seja a menor possível."
+en = "Split into consecutive parts so that the largest is as small as possible."
+[[katas]]
+plataforma = "CSES"
+titulo = "Ferris Wheel"
+url = "https://cses.fi/problemset/task/1090"
+nivel = 2
+pt = "O problema dos barcos em outra plataforma, com entrada grande."
+en = "The boats problem on another platform, with large input."
+[[katas]]
+plataforma = "CSES"
+titulo = "Apple Division"
+url = "https://cses.fi/problemset/task/1623"
+nivel = 2
+pt = "Duas partes com pesos o mais parecidos possível: o contrário de uma pasta gigante."
+en = "Two parts with weights as similar as possible: the opposite of one giant folder."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "DefaultDict Tutorial"
+url = "https://www.hackerrank.com/challenges/defaultdict-tutorial/problem"
+nivel = 1
+pt = "Agrupar posições por valor com um dicionário de listas."
+en = "Group positions by value with a dictionary of lists."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2024, Day 9: Disk Fragmenter"
+url = "https://adventofcode.com/2024/day/9"
+nivel = 3
+pt = "Compactar um disco: na parte 2, os arquivos se movem inteiros."
+en = "Compact a disk: in part 2, files move whole."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2015, Day 17: No Such Thing as Too Much"
+url = "https://adventofcode.com/2015/day/17"
+nivel = 2
+pt = "Quantas combinações enchem exatamente o alvo, e quais usam menos recipientes?"
+en = "How many combinations fill the target exactly, and which use the fewest containers?"

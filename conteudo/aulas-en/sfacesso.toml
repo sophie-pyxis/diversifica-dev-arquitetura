@@ -1,0 +1,262 @@
+minutos = 20
+conferido = "2026-12-27"
+linguagem = "sql"
+ideia = "In Salesforce, three questions decide what a person sees: can they read this kind of thing, this record and this field? Access that should not exist usually comes in by a route that nobody added to the others."
+imagine = """
+A museum keeps old letters. The badge opens the archive room. The key opens a drawer. Inside the drawer, a paper strip covers the address of the person who wrote the letter.
+
+Having the key to the drawer doesn't help someone who can't enter the room. And whoever opens the drawer still finds the strip. To know who has read a letter, you need to look at all three. If there is a master key forgotten at the front desk, you need to look at the front desk too.
+"""
+preparo = '''
+CREATE TABLE sales (id TEXT, owner TEXT, margin INTEGER);
+INSERT INTO sales VALUES ('S1', 'Rita', 12), ('S2', 'Eva', 30);
+CREATE TABLE hierarchy (manager TEXT, person TEXT);
+INSERT INTO hierarchy VALUES ('Carla', 'Rita'), ('Dora', 'Carla'), ('Dora', 'Rita'), ('Dora', 'Eva');
+CREATE TABLE shares (id TEXT, person TEXT, reason TEXT);
+INSERT INTO shares VALUES ('S1', 'Igor', 'manual'), ('S2', 'Rita', 'rule');
+CREATE TABLE object_access (person TEXT, reads BOOLEAN, views_all BOOLEAN);
+INSERT INTO object_access VALUES ('Rita', true, false), ('Eva', true, false), ('Carla', true, false),
+  ('Dora', true, false), ('Igor', false, false), ('Nara', true, true);
+CREATE TABLE margin_field (person TEXT);
+INSERT INTO margin_field VALUES ('Dora'), ('Nara');
+'''
+
+[preveja]
+intro = """
+**The case.** Página Viva is a fictional publisher that sells books to schools. Rita owns sale S1. Carla manages Rita, and Dora manages every team. Nara, from finance, was given the **view all** permission in March, for a report. Rita shared S1 with Igor, a trainee, who doesn't yet have permission to read sales.
+
+The `margin` field says how much is left over from each sale, as a percentage. Only Dora and Nara have permission for it.
+
+The tables are invented. Salesforce does this sum internally and doesn't open these tables to you. Left out are territories, sales teams, rules that restrict access, and the automatic access between an account and its sales.
+"""
+codigo = '''
+WITH access AS (
+  SELECT id, owner AS person, 'owner' AS reason FROM sales
+  UNION ALL
+  SELECT s.id, h.manager, 'hierarchy' FROM sales AS s JOIN hierarchy AS h ON h.person = s.owner
+  UNION ALL
+  SELECT id, person, reason FROM shares
+  UNION ALL
+  SELECT s.id, o.person, 'view all' FROM sales AS s JOIN object_access AS o ON o.views_all
+)
+SELECT a.person, a.reason, CASE WHEN f.person IS NULL THEN 'hidden' ELSE s.margin::TEXT END AS margin
+FROM access AS a
+JOIN object_access AS o ON o.person = a.person AND o.reads
+JOIN sales AS s ON s.id = a.id
+LEFT JOIN margin_field AS f ON f.person = a.person
+WHERE a.id = 'S1'
+ORDER BY a.person;
+'''
+pergunta = "Rita shared S1 with Igor. What does he see: the sale with the margin, the sale without the margin or nothing?"
+resposta = "Nothing. The share opened the drawer, but Igor can't enter the room: he can't read sales, and the join with `object_access` removes his row. Look at Rita too: she owns the sale and, even so, the margin is hidden."
+
+[rodar]
+intro = "Read one person at a time. The `reason` column says which route took them to the record, and the last column says whether the field opened."
+
+[[linhas]]
+n = 1
+faz = "Opens a list called `access`."
+porque = "It will gather every route to a record."
+[[linhas]]
+n = 2
+faz = "Adds the owner of each sale."
+porque = "In Salesforce, the owner of a record gets full access to it."
+[[linhas]]
+n = 3
+faz = "Adds the next route without discarding anything."
+porque = "A person can have two reasons, and the review needs to see both."
+[[linhas]]
+n = 4
+faz = "Adds whoever is above the owner in the role hierarchy."
+porque = "People above get the same access as the people below them. For objects the company creates, this can be switched off."
+[[linhas]]
+n = 5
+faz = "Adds the following route."
+porque = "The routes add up. None of them takes away what another one gave."
+[[linhas]]
+n = 6
+faz = "Adds the shares, made by hand or by a rule."
+porque = "A sharing rule applies to a group. A manual share applies to one record."
+[[linhas]]
+n = 7
+faz = "Adds the last route."
+porque = "It is the one that reviews forget most."
+[[linhas]]
+n = 8
+faz = "Adds whoever has permission to view all, for every sale."
+porque = "It ignores the owner, the hierarchy and the shares for that object."
+[[linhas]]
+n = 10
+faz = "Shows the person, the reason and the margin, or the word \"hidden\"."
+porque = "The field has a permission of its own. Someone who sees the record may not see part of it."
+[[linhas]]
+n = 11
+faz = "Starts from the list of routes."
+porque = "Up to here, only the record layer has been answered."
+[[linhas]]
+n = 12
+faz = "Keeps only the people who can read the object."
+porque = "It is the archive room. Without it, no route to the drawer is any use."
+[[linhas]]
+n = 13
+faz = "Fetches the data of the sale."
+porque = "The margin is in it."
+[[linhas]]
+n = 14
+faz = "Looks for the field permission, without discarding those who lack it."
+porque = "With an ordinary `JOIN`, Rita would vanish from the list, and she does see the sale."
+[[linhas]]
+n = 15
+faz = "Looks at a single sale."
+porque = "An audit usually asks this question: who can see this record?"
+[[linhas]]
+n = 16
+faz = "Orders by name."
+porque = "Two reviews can be compared line by line."
+
+[arquitetura]
+decisao = "Página Viva starts closed: the organisation's default for sales is private. The hierarchy opens access for managers, a rule opens it for a group when two teams share schools, and permission sets give object and field. Once a month, someone adds up every route and compares it with who needs it. The constraint comes from the contracts: the schools require that their terms are seen only by the people who serve them. There are 60 people in sales and two administrators. The price is 12 hours of review a month and up to a day's wait for new access. The numbers in the case are invented."
+validade = """
+**Almost everything became an exception.** If most sales need to be shared by hand, the private default is wrong for this company.
+
+**Teams change every week.** Changing the hierarchy makes Salesforce recalculate access. With many records, plan that change like a change to a system.
+
+**A program started to read in place of people.** The rule applies to the integration's user. If it views everything, the report it feeds shows everything too.
+"""
+[[arquitetura.opcoes]]
+nome = "Private, with exceptions by group and a monthly review"
+ganha = "Every access has a named reason, and any excess shows up in the review."
+custa = "12 hours a month and up to a day's wait for new access."
+motivo = "Chosen: it meets the contract with the schools and fits a team of two."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Open reading for the whole sales team"
+ganha = "Nobody waits, and one person covers for another without asking."
+custa = "All 60 people see all the terms."
+motivo = "Turned down: it breaks the contract. It would suit a book catalogue, which holds no secrets."
+[[arquitetura.opcoes]]
+nome = "View all for anyone who writes reports"
+ganha = "The report comes out the same day."
+custa = "A permission that ignores the others and that nobody remembers to remove."
+motivo = "Turned down as a rule. Accepted for a short time, with an end date and someone responsible. Nara's had no date."
+
+[quebre]
+intro = "**The audit that looked at one table.** A school asks who has seen sale S2. The team queries the owner and the shares and answers with two names."
+codigo = '''
+SELECT owner AS person, 'owner' AS reason FROM sales WHERE id = 'S2'
+UNION ALL
+SELECT person, reason FROM shares WHERE id = 'S2'
+ORDER BY person;
+'''
+ler = """
+The query works and returns Eva and Rita. The answer is incomplete: Dora sees it through the hierarchy, and Nara through the view all permission.
+
+This mistake happens to people who know the platform. Salesforce's guide warns that the sharing table doesn't record access that comes from the hierarchy, from the organisation's default and from the permissions to view or modify all. A query on that table alone looks like an answer and is only a piece of one.
+"""
+conserto = '''
+SELECT owner AS person, 'owner' AS reason FROM sales WHERE id = 'S2'
+UNION ALL
+SELECT person, reason FROM shares WHERE id = 'S2'
+UNION ALL
+SELECT h.manager, 'hierarchy' FROM sales AS s JOIN hierarchy AS h ON h.person = s.owner WHERE s.id = 'S2'
+UNION ALL
+SELECT person, 'view all' FROM object_access WHERE views_all
+ORDER BY person;
+'''
+porque = "Now there are four names, each with a reason. This shows who **could** see. To know who did open the sale, you need an access log, which is different data and may depend on the edition you pay for. Tell the school which of the two questions you have answered."
+
+[agora]
+pedido = """
+Dora wrote down who needs each sale: Rita, Carla and Dora need S1; Eva and Dora need S2.
+
+Create that list in a table called `needs` and write the query that shows who **has access and doesn't need it**, with the sale and the reason. Remember that anyone who can't read the object doesn't count. Then say what you would change in each case.
+"""
+dica = "Gather the four routes in `access`. Then `LEFT JOIN` with `needs` on both columns and keep the rows where nothing matched."
+solucao = '''
+CREATE TABLE needs (person TEXT, id TEXT);
+INSERT INTO needs VALUES ('Rita', 'S1'), ('Carla', 'S1'), ('Dora', 'S1'), ('Eva', 'S2'), ('Dora', 'S2');
+WITH access AS (
+  SELECT id, owner AS person, 'owner' AS reason FROM sales
+  UNION ALL
+  SELECT s.id, h.manager, 'hierarchy' FROM sales AS s JOIN hierarchy AS h ON h.person = s.owner
+  UNION ALL
+  SELECT id, person, reason FROM shares
+  UNION ALL
+  SELECT s.id, o.person, 'view all' FROM sales AS s JOIN object_access AS o ON o.views_all
+)
+SELECT a.id, a.person, a.reason
+FROM access AS a
+JOIN object_access AS o ON o.person = a.person AND o.reads
+LEFT JOIN needs AS n ON n.person = a.person AND n.id = a.id
+WHERE n.id IS NULL
+ORDER BY a.id, a.person;
+'''
+explica = "Three rows remain: Nara on S1 and on S2, and Rita on S2. The reason says where to act. For Nara, remove the view all permission: no change to the shares reaches her. For Rita, review the rule, because it applies to a group and may open other sales. Before you remove anything, ask the people who use it. And clean up Igor's share: today it opens nothing, but it will on the day he is allowed to read sales."
+
+[lembrar]
+resumo = "Object, record and field: all three have to open, and within the record the routes add up."
+[[lembrar.perguntas]]
+p = "A person can read through a rule and edit through a manual share. Which one counts?"
+r = "The more permissive: edit. But they still need permission to edit that type of object."
+[[lembrar.perguntas]]
+p = "Is the role hierarchy the organisation chart?"
+r = "It doesn't have to be. It describes who needs to see whose data. Copying the chart tends to open too much for someone who only has a senior title."
+[[lembrar.perguntas]]
+p = "In an interview: \"I wrote `with sharing` on the Apex class. Is it secure?\""
+r = "Only the record layer. The keyword doesn't enforce object and field permissions. From API version 67.0, Apex runs in user mode by default, which enforces all three. For a class compiled at 66.0 or earlier, I check them one by one."
+[[lembrar.perguntas]]
+p = "How do you find access that should not exist?"
+r = "I add up every route, keep the reason for each one and compare with who needs it. Then I fix the place the reason points to."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Record-Level Access: Under the Hood, Winter '27, updated on 11 September 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_record_access_under_the_hood.pdf"
+apoia = "The object, field and record layers, the view all permission, the routes to a record and the rule of the most permissive access. Read on 27 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Salesforce, Apex Developer Guide, version 68.0 (Winter '27), updated on 23 October 2026"
+url = "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf"
+apoia = "What the sharing table doesn't record, how far `with sharing` reaches and the change of default in version 67.0. Read on 27 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bauer, Garriss and Reiter (2011), Detecting and resolving policy misconfigurations in access-control systems"
+url = "https://doi.org/10.1145/1952982.1952984"
+apoia = "The other side of the mistake: a rule that denies legitimate access costs time too. The study uses the history of accesses to predict corrections and asks the administrator for consent. DOI 10.1145/1952982.1952984."
+
+[[visuais]]
+id = "arquivo"
+secao = "imagine"
+titulo = "Room, drawer and strip: three different questions"
+como = "Illustration. From left to right, what each layer opens. Below, its name in Salesforce."
+alt = "A door with a badge stands for the object, a filing cabinet with an open drawer stands for the record, and a letter with one line covered by a strip stands for the field"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="28" y="26" width="84" height="142" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><rect x="40" y="40" width="60" height="46" rx="3" fill="#17202c" stroke="#6aaeff" stroke-width="1.5"/><circle cx="100" cy="112" r="5" fill="#facc15"/><g class="move"><rect x="46" y="104" width="34" height="46" rx="4" fill="#e6edf3"/><circle cx="63" cy="118" r="7" fill="#8d5a3b"/><path d="M52 136h22M52 143h16" stroke="#475569" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="152" y="26" width="96" height="142" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><path d="M152 72H248M152 120H248" stroke="#94a3b8" stroke-width="2"/><rect x="142" y="76" width="116" height="42" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M186 49h28M186 97h28M186 144h28" stroke="#e6edf3" stroke-width="5" stroke-linecap="round"/><rect x="290" y="26" width="90" height="142" rx="4" fill="#e6edf3"/><path d="M302 48h64M302 66h64M302 84h50M302 128h64M302 146h40" stroke="#64748b" stroke-width="4"/><rect x="298" y="96" width="74" height="20" rx="2" fill="#be185d"/><g text-anchor="middle"><g font-size="17" font-weight="700"><text x="70" y="198" fill="#6aaeff">object</text><text x="200" y="198" fill="#34d399">record</text><text x="335" y="198" fill="#f472b6">field</text></g><g font-size="15" fill="#a9b7c6"><text x="70" y="222">may I enter?</text><text x="200" y="222">can I open it?</text><text x="335" y="222">can I read it?</text></g></g></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "rodar"
+titulo = "Igor stops at the first door; Rita, at the third"
+como = "Table for sale S1. Read each person from left to right. The dash means that the question isn't even asked."
+alt = "Carla and Rita pass object and record and stop at the field. Dora and Nara pass all three. Igor doesn't pass the object, so the share he received opens nothing"
+svg = '''
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="126" y="26">object</text><text x="238" y="26">record</text><text x="348" y="26">margin</text></g><g stroke="#334155" stroke-width="1.5"><path d="M10 38H390M10 90H390M10 142H390M10 194H390M10 246H390M10 298H390"/></g><g font-size="16" font-weight="700" fill="#e6edf3"><text x="14" y="70">Carla</text><text x="14" y="122">Dora</text><text x="14" y="174">Igor</text><text x="14" y="226">Nara</text><text x="14" y="278">Rita</text></g><g stroke-width="2"><g fill="#173a30" stroke="#34d399"><rect x="88" y="47" width="76" height="34" rx="8"/><rect x="88" y="99" width="76" height="34" rx="8"/><rect x="88" y="203" width="76" height="34" rx="8"/><rect x="88" y="255" width="76" height="34" rx="8"/><rect x="180" y="47" width="116" height="34" rx="8"/><rect x="180" y="99" width="116" height="34" rx="8"/><rect x="180" y="255" width="116" height="34" rx="8"/><rect x="312" y="99" width="74" height="34" rx="8"/><rect x="312" y="203" width="74" height="34" rx="8"/></g><rect x="180" y="203" width="116" height="34" rx="8" fill="#3a3214" stroke="#facc15"/><g fill="#3f2529" stroke="#fb8b8b" stroke-dasharray="6 4"><rect x="88" y="151" width="76" height="34" rx="8"/><rect x="312" y="47" width="74" height="34" rx="8"/><rect x="312" y="255" width="74" height="34" rx="8"/></g></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="126" y="69">reads</text><text x="126" y="121">reads</text><text x="126" y="173">no read</text><text x="126" y="225">reads</text><text x="126" y="277">reads</text><text x="238" y="69">hierarchy</text><text x="238" y="121">hierarchy</text><text x="238" y="173" fill="#94a3b8">–</text><text x="238" y="225">view all</text><text x="238" y="277">owner</text><text x="349" y="69">hidden</text><text x="349" y="121">12</text><text x="349" y="173" fill="#94a3b8">–</text><text x="349" y="225">12</text><text x="349" y="277">hidden</text></g></svg>
+'''
+[[visuais]]
+id = "metade"
+secao = "quebre"
+titulo = "Half of the names were below the waterline"
+como = "Iceberg. Above the line, what the team's query showed about S2. Below, what it didn't look at."
+alt = "Iceberg with Eva, the owner, and Rita, through a rule, above the water; Dora, through the hierarchy, and Nara, through view all, are below"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect y="112" width="400" height="156" fill="#10263a"/><path d="M200 14L262 58L290 112H110L142 54z" fill="#e6edf3"/><path d="M96 112H304L338 166L292 236L206 256L112 232L62 168z" fill="#2b5378"/><g font-size="16" text-anchor="middle" fill="#17202c"><text x="202" y="68" font-weight="700">Eva: owner</text><text x="202" y="96" font-weight="700">Rita: rule</text></g><g font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700"><text x="200" y="160">Dora: hierarchy</text><text x="200" y="202">Nara: view all</text></g><g class="move"><path d="M0 112q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0" fill="none" stroke="#6aaeff" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="3s" repeatCount="indefinite"/></g><g font-size="15" fill="#a9b7c6"><text x="10" y="98">queried</text><text x="10" y="252">forgotten</text></g></svg>
+'''
+[[visuais]]
+id = "conserto"
+secao = "lembrar"
+titulo = "The reason points to the place to fix"
+como = "From left to right: the reason that appeared in the query and where you act. The last line shows what doesn't work."
+alt = "Manual: delete the share. Rule: review the group and the criterion. Hierarchy: review the role. View all: remove it from the permission set, because deleting shares changes nothing"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke="#a9bdd3" stroke-width="2.5"><path d="M126 37H150M126 91H150M126 145H150M126 199H150"/></g><g fill="#facc15"><circle class="pulso" r="4.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M126 199H150"/></circle></g><g stroke-width="2"><g fill="#17202c" stroke="#94a3b8"><rect x="10" y="14" width="116" height="44" rx="9"/><rect x="10" y="68" width="116" height="44" rx="9"/><rect x="10" y="122" width="116" height="44" rx="9"/></g><rect x="10" y="176" width="116" height="44" rx="9" fill="#3a3214" stroke="#facc15"/><g fill="#173a30" stroke="#34d399"><rect x="150" y="14" width="240" height="44" rx="9"/><rect x="150" y="68" width="240" height="44" rx="9"/><rect x="150" y="122" width="240" height="44" rx="9"/><rect x="150" y="176" width="240" height="44" rx="9"/></g></g><g font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700"><text x="68" y="42">manual</text><text x="68" y="96">rule</text><text x="68" y="150">hierarchy</text><text x="68" y="204">view all</text></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="270" y="41">delete the share</text><text x="270" y="95">review group and criterion</text><text x="270" y="149">review the person's role</text><text x="270" y="203">take it off the permission set</text></g><text x="200" y="250" font-size="15" fill="#facc15" text-anchor="middle">Deleting shares doesn't reach view all</text></svg>
+'''

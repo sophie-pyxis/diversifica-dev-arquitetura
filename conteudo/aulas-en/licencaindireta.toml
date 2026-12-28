@@ -1,0 +1,219 @@
+minutos = 20
+conferido = "2026-12-27"
+ideia = "When an outside system creates records in the ERP, the bill may follow what it creates, not who logs in. To estimate it, find out what the contract calls a document, count one whole operation and multiply."
+imagine = """
+The laundry room in a block of flats charges by key: each resident pays for one and washes as much as they like. Then Nair opens a guest house on the third floor and starts washing sheets for 40 rooms with a single key.
+
+The building manager changes the rule and charges per wash. Questions appear that nobody used to ask. Does half a load count as a full one? Does the extra rinse the machine runs by itself count? And if the power goes off halfway and the load has to be washed again?
+"""
+
+[preveja]
+intro = """
+**The case.** Manacá Supplies, which is fictional, sells cleaning products to restaurants. The order, the stock and the invoice live in the **ERP**. The company has opened a web shop, and now it is the website that creates the order in there. In the warehouse, the **scanner**, a handheld barcode reader from another brand, records the goods leaving stock.
+
+The new contract charges per **document** created from outside. In this lesson, a document is each item: an order with 4 products counts as 4. A stock movement weighs one quarter. Whatever the ERP itself generates from another document does not count. The rule, the weights and the prices are invented. The real contract is the one that applies.
+"""
+codigo = '''
+weight = {"order": 1, "stock": 0.25, "invoice": 1}
+created = [
+    ("order", "web shop", 4),
+    ("stock", "scanner", 4),
+    ("invoice", "the ERP itself", 4),
+]
+counted = 0
+for kind, origin, items in created:
+    if origin != "the ERP itself":
+        counted += items * weight[kind]
+    print(f"{kind} ({origin}): total {counted:g}")
+year = counted * 60_000
+print(f"With 60,000 purchases a year: {year:g} documents")
+'''
+pergunta = "A restaurant buys 4 products on the website. How many documents does that purchase count as: 1, 5 or 12?"
+resposta = "It counts as 5. The order adds 4, one per item. The stock movement adds 1, because it has 4 items worth a quarter each. The invoice is born from the order by itself and adds nothing. Over a year that makes 300,000 documents, without a single extra employee."
+
+[rodar]
+intro = "Watch `origin` and `counted` on each pass. The last item exists in the ERP like the others, and the total does not move."
+
+[[linhas]]
+n = 1
+faz = "Says how much each kind of document is worth."
+porque = "The weights come from the contract. Without this table, two honest people reach different figures."
+[[linhas]]
+n = 2
+faz = "Starts the list of what one purchase creates in the ERP."
+porque = "Following one purchase from start to finish is how you avoid forgetting a system."
+[[linhas]]
+n = 3
+faz = "The website creates an order with 4 items."
+porque = "Nobody from Manacá logged in to the ERP. A per-user count would not see this work."
+[[linhas]]
+n = 4
+faz = "The scanner records the 4 products leaving stock."
+porque = "This is the system everyone forgets. It lives in the warehouse, and the people negotiating the contract sit in the office."
+[[linhas]]
+n = 5
+faz = "The ERP generates the invoice for the same 4 items."
+porque = "It is born from the order, without anyone outside asking. In this contract, that keeps it out of the count."
+[[linhas]]
+n = 7
+faz = "Starts the count at zero."
+porque = "This counts documents, not pounds. The price only comes in later."
+[[linhas]]
+n = 8
+faz = "Goes through what was created, with kind, origin and quantity."
+porque = "All three decide the count. If the ERP record does not keep the origin, there is no way to check the bill."
+[[linhas]]
+n = 9
+faz = "Leaves out what the ERP created by itself."
+porque = "This is a clause, not a law of nature. Another contract may count everything."
+[[linhas]]
+n = 10
+faz = "Adds the items, each with its weight."
+porque = "A purchase of 12 products weighs three times as much as one of 4. The size of the basket changes the supplier's bill."
+[[linhas]]
+n = 11
+faz = "Shows the total after each stage."
+porque = "Whoever checks it can see where the number grew."
+[[linhas]]
+n = 12
+faz = "Multiplies by 60,000 purchases."
+porque = "The contract is usually yearly. A small 5 becomes 300,000."
+[[linhas]]
+n = 13
+faz = "Shows the volume for the year."
+porque = "This is the number to take to the supplier, together with the sum that led to it."
+
+[arquitetura]
+decisao = "Manacá accepts being charged per document created, in packs of 1,000 at £150 a year. That is 300 packs, or £45,000. The constraint is a budget of £50,000, which does not reopen before July. The contract is only signed with the counting rule in writing, and the team starts measuring every month. The price is that measuring work, and a bill that grows with sales. All the figures are invented."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Website sales grow by more than 11%.** Above 66,600 purchases a year, the bill goes over the 333 packs that fit in £50,000.
+
+**Each restaurant starts to buy more than 80 times a year.** Today it is 25. Above 80, paying per customer with a login would be cheaper.
+
+**Another system starts to create records.** A payment-chasing robot or a delivery app joins the bill on day one.
+"""
+[[arquitetura.opcoes]]
+nome = "Pay per document created"
+ganha = "Nobody has to count who uses the website. It comes to £45,000 a year."
+custa = "The bill rises with every item sold and every repeated record."
+motivo = "Chosen: it fits within £50,000, with 11% to spare."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pay per user, counting the website's customers"
+ganha = "A predictable amount, whatever the size of the basket."
+custa = "2,400 restaurants at £60: £144,000 a year."
+motivo = "Turned down: it costs 3.2 times as much, at 25 purchases per customer a year."
+[[arquitetura.opcoes]]
+nome = "Merge the day's purchases into a single order"
+ganha = "About 15,000 order items and 60,000 from the scanner: 75,000 documents, or £11,250 a year."
+custa = "A £90,000 project, plus £20,000 a year to keep each restaurant's share outside the ERP."
+motivo = "Turned down: the net saving is £13,750 a year, and the project would take more than six years to pay for itself."
+
+[quebre]
+intro = "**Counting orders, not items.** Someone opens the sales report, reads 60,000 orders and works out the figure for the proposal in a minute."
+codigo = '''
+purchases = 60_000
+pack_price = 150
+packs = purchases // 1000
+cost = packs * pack_price
+print(f"{packs} packs a year, {cost} pounds")
+'''
+ler = """
+The program runs, and the multiplication is right. The mistake is in the word. The contract calls each item a document, and the spreadsheet counted the cover of the order. The scanner does not even appear.
+
+The proposal goes out at £9,000, and the year's bill reaches £45,000. The gap only shows months later, when the supplier measures the use.
+"""
+conserto = '''
+sample = [1, 2, 2, 3, 12]
+items = sum(sample) / len(sample)
+per_purchase = items * 1 + items * 0.25
+documents = 60_000 * per_purchase
+packs = documents / 1000
+print(f"{items:g} items and {per_purchase:g} documents per purchase")
+print(f"{packs:g} packs a year, {packs * 150:g} pounds")
+'''
+porque = "The sample holds the number of items in five purchases, and the mean is 4. Notice that no purchase has 4 items, and the most common one has 2. Using the typical purchase would give half the bill. In a real case the sample would be a whole month, with the busiest month looked at separately."
+
+[agora]
+pedido = """
+One restaurant in five changes its order before it is picked. The website team suggests the shortest path: cancel the order and create another, with the same 4 items. The alternative is to change the order that already exists.
+
+In the lesson's contract, creating counts, and changing or deleting does not. Work out how many packs and how many pounds each path costs a year. Do both fit within £50,000?
+"""
+dica = "Start from the 300,000 documents. It is 20% of 60,000 purchases, and each redone order creates 4 items again. The scanner only works once."
+solucao = '''
+base = 300_000
+redone = 60_000 * 20 // 100
+paths = {"cancel and create": base + redone * 4, "change": base}
+for name, documents in paths.items():
+    packs = documents // 1000
+    cost = packs * 150
+    answer = "fits" if cost <= 50_000 else "does not fit"
+    print(f"{name}: {packs} packs, {cost} pounds, {answer}")
+'''
+explica = "Redoing the order creates 48,000 extra documents and takes the bill to £52,200, over the budget. A design choice that looked like a detail of the website turned into £7,200 a year. Resending without checking for repeats does the same damage. If the restaurant adds a new product, that item is a creation and counts on both paths."
+
+[lembrar]
+resumo = "Follow one operation from start to finish, count what each outside system creates, and get the counting rule in writing before you talk about price."
+[[lembrar.perguntas]]
+p = "What should you ask the supplier before accepting a charge per document?"
+r = "What counts as one: the cover or the item. Whether anything born by itself from another document counts. Whether reading, changing and deleting count. Whether tests and resends count. Who measures, with which report, and what happens when you go over the agreed volume. Ask for the answers in the contract, not in a message."
+[[lembrar.perguntas]]
+p = "Is there a public example of this metric?"
+r = "Yes. SAP's software use rights document, July 2026 version, describes Digital Access: it counts items of nine document types, created per year, with material and financial ones worth 0.2. Other suppliers have other rules, and your company may have an older contract. Read yours."
+[[lembrar.perguntas]]
+p = "In an interview: you are going to connect a new app to the ERP. What do you ask about licences?"
+r = "I ask what it will create in there, how many items per operation and how many operations a year. Then I look for the metric in the contract and do the sum for today's volume and for twice that. I take the result to procurement and legal, because the interpretation is theirs. And I design the resend so that it does not create a repeated record."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sundararajan (2004), Nonlinear Pricing of Information Goods"
+url = "https://doi.org/10.1287/mnsc.1040.0291"
+apoia = "A pricing model for digital goods that compares a fixed fee with charging by use. Measuring use has a cost too, which is why offering both can be better for the seller. Abstract read. DOI 10.1287/mnsc.1040.0291."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP: Software Use Rights, version 7-2026"
+url = "https://assets.cdn.sap.com/agreements/product-use-and-support-terms/sur/sap-software-use-rights-english-v7-2026.pdf"
+apoia = "Items 4.4 and 17.5: the Digital Access metric, the nine document types, the 0.2 weight for material and financial documents, and the exclusion of whatever is created automatically in another type. Read on 27 December 2026; it is published in numbered versions."
+[[fontes]]
+tipo = "oficial"
+texto = "SAP Learning: Understanding Subscription Licensing"
+url = "https://learning.sap.com/courses/exploring-sap-cloud-erp/understanding-subscription-licensing_b664e32d-b9fb-487f-8f64-5f19894d3d9f"
+apoia = "The creation of items counts, not the cover. Reading, changing and deleting do not. The page names reports for tracking consumption. Read on 27 December 2026."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "One key can open the door for forty rooms"
+como = "Illustration. Compare the size of the laundry next to each key. The two people were paying the same."
+alt = "Two washing machines; next to the first, a key and a small basket; next to the second, an identical key and a tall pile of sheets"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 218H400" stroke="#475569" stroke-width="3"/><g><rect x="22" y="104" width="92" height="114" rx="8" fill="#e6edf3"/><circle cx="68" cy="168" r="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="6"/><path d="M42 172q13-12 26 0t26 0v6a27 27 0 0 1-52 0z" fill="#6aaeff"/><circle cx="38" cy="119" r="5" fill="#34d399"/><rect x="60" y="114" width="42" height="10" rx="3" fill="#94a3b8"/><path d="M128 188h44l-6 30h-32z" fill="#c98a3d"/><path d="M130 188q6-16 18-9q12-8 22 9z" fill="#f472b6"/></g><g><rect x="212" y="104" width="92" height="114" rx="8" fill="#e6edf3"/><circle cx="258" cy="168" r="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="6"/><path d="M232 166q13-12 26 0t26 0v12a27 27 0 0 1-52 0z" fill="#6aaeff"/><circle cx="228" cy="119" r="5" fill="#34d399"/><rect x="250" y="114" width="42" height="10" rx="3" fill="#94a3b8"/><g stroke="#0f1419" stroke-width="1.5"><rect x="318" y="202" width="70" height="16" rx="5" fill="#f3ead2"/><rect x="321" y="186" width="66" height="16" rx="5" fill="#c9d6e4"/><rect x="317" y="170" width="70" height="16" rx="5" fill="#f3ead2"/><rect x="322" y="154" width="64" height="16" rx="5" fill="#c9d6e4"/><rect x="318" y="138" width="70" height="16" rx="5" fill="#f3ead2"/><rect x="321" y="122" width="65" height="16" rx="5" fill="#c9d6e4"/><rect x="318" y="106" width="69" height="16" rx="5" fill="#f3ead2"/><rect x="322" y="90" width="64" height="16" rx="5" fill="#c9d6e4"/></g></g><g fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"><circle cx="40" cy="64" r="10"/><path d="M50 64H86M74 64v10M84 64v10"/><circle cx="230" cy="64" r="10"/><path d="M240 64H276M264 64v10M274 64v10"/></g><text x="22" y="34" font-size="17" fill="#e6edf3" font-weight="700">1 key, 1 home</text><text x="212" y="34" font-size="17" fill="#e6edf3" font-weight="700">1 key, 40 rooms</text></svg>
+'''
+[[visuais]]
+id = "compra"
+secao = "rodar"
+titulo = "Three records in the ERP, two of them on the bill"
+como = "Flow. On each side, an outside system creates a record in the ERP. The dashed box is born inside it and adds nothing. The number at the bottom follows the program."
+alt = "The web shop creates 4 order items and the scanner creates 4 stock items, worth 1; the invoice is born in the ERP and is worth zero; the total is 5"
+svg = '''
+<svg viewBox="0 0 400 400" font-family="system-ui"><rect width="400" height="400" fill="#0f1419"/><g stroke-width="2"><rect x="16" y="14" width="166" height="46" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="218" y="14" width="166" height="46" rx="10" fill="#3a3214" stroke="#facc15"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700"><text x="99" y="43">Web shop</text><text x="301" y="43">Scanner</text></g><rect x="8" y="106" width="384" height="206" rx="12" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="300" font-size="16" fill="#6aaeff" font-weight="700">ERP</text><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M99 60V114"/><path d="M301 60V114"/></g><path d="M92 112h14l-7 12zM294 112h14l-7 12z" fill="#a9bdd3"/><g text-anchor="middle"><rect x="24" y="126" width="150" height="70" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="152" font-size="17" fill="#e6edf3" font-weight="700">Order</text><text x="99" y="180" font-size="16" fill="#34d399">4 items × 1 = 4</text><rect x="226" y="126" width="150" height="70" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="301" y="152" font-size="17" fill="#e6edf3" font-weight="700">Stock</text><text x="301" y="180" font-size="16" fill="#34d399">4 × 0.25 = 1</text><rect x="110" y="234" width="180" height="66" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="200" y="260" font-size="17" fill="#e6edf3" font-weight="700">Invoice</text><text x="200" y="286" font-size="16" fill="#cbd5e1">born by itself: 0</text></g><path d="M99 196V216H200V226" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M193 222h14l-7 12z" fill="#94a3b8"/><rect x="60" y="328" width="280" height="58" rx="10" fill="#0f1419" stroke="#facc15" stroke-width="2"/><text x="78" y="363" font-size="17" fill="#e6edf3">documents counted</text><text x="324" y="367" font-size="28" fill="#facc15" font-weight="700" text-anchor="end" data-valor="counted" data-vazio="0">5</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M99 60V114"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M301 60V114"/></circle></svg>
+'''
+[[visuais]]
+id = "estimativas"
+secao = "quebre"
+titulo = "One misread word hid four fifths of the bill"
+como = "Bars, in thousands of pounds a year. The first counted order covers. The second counted items and the scanner. The third is the budget limit."
+alt = "Bar chart: counting covers gives 9 thousand, counting items gives 45 thousand and the budget is 50 thousand"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"thousand pounds a year, invented figures","width":640,"x":["Covers only","Items and scanner","Budget"],"series":[{"name":"Thousand pounds","values":[9,45,50]}]}'''
+[[visuais]]
+id = "conversa"
+secao = "lembrar"
+titulo = "The right question changes the proposal before the signature"
+como = "People, in the order they speak. Notice who finds the forgotten system, and how the answer becomes a clause."
+alt = "Joana asks whether it counts orders or items; Otávio, from the supplier, answers items; Dirceu, from the warehouse, remembers the scanner; Joana asks for everything in the contract"
+quadro = '''
+{"tipo": "pessoas", "falas": [{"nome": "Joana", "papel": "architecture", "cor": "ouro", "cabelo": "longo", "fala": "Does an order with 4 products count as 1 or as 4?"}, {"nome": "Otávio", "papel": "supplier", "cor": "azul", "cabelo": "curto", "fala": "As 4. It goes by item."}, {"nome": "Dirceu", "papel": "warehouse", "cor": "verde", "cabelo": "curto", "fala": "What about my scanner? It writes to the system too, all day long."}, {"nome": "Joana", "papel": "architecture", "cor": "ouro", "cabelo": "longo", "fala": "Then I want both answers in the contract, and the report you use to measure."}]}
+'''

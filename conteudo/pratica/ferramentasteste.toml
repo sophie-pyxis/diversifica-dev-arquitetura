@@ -1,0 +1,844 @@
+linguagem = "sql"
+
+[nomes]
+"emprestimos" = "loans"
+"livro" = "book"
+"leitora" = "reader"
+"vezes" = "times"
+"situacao" = "status"
+"no prazo" = "on time"
+"atrasado" = "late"
+"perdido" = "lost"
+"Atrasado" = "Late"
+"consultas" = "visits"
+"posto" = "clinic"
+"postos" = "clinics"
+"nome" = "name"
+"dia" = "day"
+"Norte" = "North"
+"Sul" = "South"
+"Leste" = "East"
+"Centro" = "Centre"
+"entregas" = "deliveries"
+"bairro" = "district"
+"total" = "total"
+"certas" = "good_rows"
+"passa" = "passes"
+"veredito" = "verdict"
+"falhas" = "failures"
+"aviso" = "warn_above"
+"erro" = "error_above"
+"avisa" = "warn"
+"falha" = "fail"
+"execucao" = "run"
+"hoje" = "today"
+"carregado_em" = "loaded_on"
+"dias" = "days"
+"estado" = "status"
+"medida" = "measure"
+"doacoes" = "donations"
+"valor" = "amount"
+"livros" = "books"
+"autor" = "author"
+"autores" = "authors"
+"codigo" = "code"
+"caixa" = "till"
+"loja" = "shop"
+"inscricoes" = "sign_ups"
+"aluna" = "student"
+"turno" = "shift"
+"manhã" = "morning"
+"tarde" = "afternoon"
+"noite" = "night"
+"teste" = "test"
+"sem_nulo" = "no_nulls"
+"sem_repeticao" = "no_repeats"
+"na_lista" = "in_list"
+"quantas" = "how_many"
+"Ana" = "Ana"
+"Lia" = "Lia"
+"Rui" = "Rui"
+"Bia" = "Bia"
+"conferir" = "check"
+"linhas" = "rows"
+"linha" = "row"
+"contrato" = "contract"
+"coluna" = "column"
+"regras" = "rules"
+"regra" = "rule"
+"aceitos" = "accepted"
+"valores" = "values"
+"achados" = "found"
+"presentes" = "present"
+"repetidas" = "repeats"
+"fora" = "outside"
+"pedidos" = "orders"
+"pedido" = "order_id"
+"itens" = "items"
+"soma" = "items_total"
+"comparar" = "compare"
+"modelo" = "model"
+"entrada" = "given"
+"esperado" = "expected"
+"faltou" = "missing"
+"sobrou" = "unexpected"
+"dobro" = "double"
+"so_positivos" = "only_positive"
+"cargas" = "loads"
+"quantidade" = "row_count"
+"media" = "average"
+"anteriores" = "previous_days"
+"base" = "base"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE emprestimos (id INTEGER, livro VARCHAR, leitora VARCHAR);
+INSERT INTO emprestimos VALUES (1, 'L1', 'Ana'), (2, 'L7', NULL), (3, 'L2', 'Lia');
+'''
+inicio = '''
+SELECT id, livro
+FROM emprestimos
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, livro
+FROM emprestimos
+WHERE leitora IS NULL
+ORDER BY id;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(2, "L7")]', "colunas" = '["id", "livro"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO emprestimos VALUES (4, 'L3', ''), (5, 'L1', NULL);
+'''
+espera = { "linhas" = '[(2, "L7"), (5, "L1")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM emprestimos WHERE leitora IS NULL;
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "O teste que procura culpados"
+pedido = "Nenhuma ferramenta está instalada aqui: você escreve em SQL a consulta que ela faria. Regra: todo empréstimo tem uma leitora. Devolva `id` e `livro` das linhas que **quebram** a regra, em ordem de `id`. No dbt, isso é a linha `not_null` abaixo da coluna."
+dica = "O teste não procura o que está certo. Ele devolve quem falhou, e nenhuma linha quer dizer aprovado."
+explica = "O empréstimo 4 do segundo teste tem texto vazio e não aparece: `not_null` só vê `NULL`. Se a sua origem grava `''`, o teste fica verde com o dado faltando. Nesse caso, troque o vazio por `NULL` na entrada ou escreva uma segunda regra."
+[exercicios.en]
+titulo = "The test that looks for culprits"
+pedido = "No tool is installed here: you write in SQL the query it would run. Rule: every loan has a reader. Return the `id` and `book` of the rows that **break** the rule, in order of `id`. In dbt, this is the line `not_null` under the column."
+dica = "The test does not look for what is right. It returns whatever failed, and no rows means it passed."
+explica = "Loan 4 in the second test has empty text and does not appear: `not_null` only sees `NULL`. If your source stores `''`, the test stays green with the data missing. In that case, turn the empty text into `NULL` on the way in or write a second rule."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE consultas (id INTEGER, posto VARCHAR);
+INSERT INTO consultas VALUES (1, 'Norte'), (2, 'Sul'), (2, 'Sul'), (NULL, 'Norte'), (NULL, 'Sul');
+'''
+inicio = '''
+SELECT id, count(*) AS vezes
+FROM consultas
+GROUP BY id
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, count(*) AS vezes
+FROM consultas
+WHERE id IS NOT NULL
+GROUP BY id
+HAVING count(*) > 1
+ORDER BY id;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(2, 2)]', "colunas" = '["id", "vezes"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO consultas VALUES (1, 'Sul'), (2, 'Sul');
+'''
+espera = { "linhas" = '[(1, 2), (2, 3)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM consultas WHERE id = 2;
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "Repetidos, e só eles"
+pedido = "Escreva o miolo do teste `unique` do dbt para a coluna `id`: cada `id` repetido e quantas vezes aparece. Linhas sem `id` ficam fora, porque são assunto do outro teste. Ordene por `id`."
+dica = "`WHERE` tira linhas antes de agrupar. `HAVING` escolhe grupos depois de contar."
+explica = "Existem duas consultas sem `id`, e o `GROUP BY` as juntaria em um grupo só, como se fossem repetidas. O dbt também deixa os nulos de fora do `unique`. É por isso que uma chave precisa dos dois testes, `unique` e `not_null`: cada um, sozinho, aprova uma tabela quebrada."
+[exercicios.en]
+titulo = "The repeats, and only them"
+pedido = "Write the core of dbt's `unique` test for the `id` column: each repeated `id` and how many times it appears. Rows with no `id` stay out, because they are a matter for the other test. Sort by `id`."
+dica = "`WHERE` removes rows before grouping. `HAVING` chooses groups after counting."
+explica = "There are two visits with no `id`, and `GROUP BY` would put them in a single group, as if they were repeats. dbt also leaves nulls out of `unique`. That is why a key needs both tests, `unique` and `not_null`: each one alone passes a broken table."
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE emprestimos (id INTEGER, situacao VARCHAR);
+INSERT INTO emprestimos VALUES (1, 'no prazo'), (2, 'perdido'), (3, 'atrasado'), (4, 'perdido'), (5, 'no prazo');
+'''
+inicio = '''
+SELECT situacao, count(*) AS vezes
+FROM emprestimos
+GROUP BY situacao
+ORDER BY situacao;
+'''
+solucao = '''
+SELECT situacao, count(*) AS vezes
+FROM emprestimos
+WHERE situacao NOT IN ('no prazo', 'atrasado')
+GROUP BY situacao
+ORDER BY situacao;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[("perdido", 2)]', "colunas" = '["situacao", "vezes"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO emprestimos VALUES (6, 'Atrasado'), (7, NULL);
+'''
+espera = { "linhas" = '[("Atrasado", 1), ("perdido", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM emprestimos WHERE situacao = 'perdido';
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "Valores que ninguém combinou"
+pedido = "A lista aceita é `'no prazo'` e `'atrasado'`. Mostre cada valor fora dela e quantas vezes aparece, em ordem de `situacao`. É a ideia do teste `accepted_values` do dbt."
+dica = "`NOT IN (...)` filtra antes de agrupar."
+explica = "Agrupar pelo valor resume o defeito: mil linhas erradas com o mesmo texto viram uma linha de relatório. O sétimo empréstimo não tem situação e não aparece, porque `NULL NOT IN (...)` dá `NULL`. A documentação do dbt avisa que esse teste olha só os valores não nulos."
+[exercicios.en]
+titulo = "Values nobody agreed on"
+pedido = "The accepted list is `'on time'` and `'late'`. Show each value outside it and how many times it appears, in order of `status`. This is the idea behind dbt's `accepted_values` test."
+dica = "`NOT IN (...)` filters before grouping."
+explica = "Grouping by the value sums up the fault: a thousand wrong rows with the same text become one line in the report. The seventh loan has no status and does not appear, because `NULL NOT IN (...)` gives `NULL`. The dbt documentation says that this test looks only at values that are not null."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE postos (nome VARCHAR);
+INSERT INTO postos VALUES ('Norte'), ('Sul');
+CREATE TABLE consultas (id INTEGER, posto VARCHAR);
+INSERT INTO consultas VALUES (1, 'Norte'), (2, 'Sul'), (3, 'Leste'), (4, NULL);
+'''
+inicio = '''
+SELECT c.id, c.posto
+FROM consultas c
+JOIN postos p ON p.nome = c.posto
+ORDER BY c.id;
+'''
+solucao = '''
+SELECT c.id, c.posto
+FROM consultas c
+LEFT JOIN postos p ON p.nome = c.posto
+WHERE p.nome IS NULL AND c.posto IS NOT NULL
+ORDER BY c.id;
+'''
+nomes = { "c" = "v", "p" = "c" }
+[[exercicios.casos]]
+espera = { "linhas" = '[(3, "Leste")]', "colunas" = '["id", "posto"]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM postos WHERE nome = 'Norte';
+'''
+espera = { "linhas" = '[(1, "Norte"), (3, "Leste")]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO postos VALUES ('Leste');
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "Consulta em um posto que não existe"
+pedido = "A consulta mostra as visitas **com** posto cadastrado. Inverta: devolva as que apontam para um posto que não está em `postos`. Visita sem posto informado fica fora. No dbt, é o teste `relationships`."
+dica = "`LEFT JOIN` mantém todas as visitas. Quem ficou sem par tem `NULL` do lado de `postos`."
+explica = "O teste do dbt também ignora a ligação nula: ele responde \"o que foi informado existe?\", e não \"foi informado?\". Um órfão pode ser erro de digitação ou questão de ordem: a visita chegou antes do cadastro do posto. No segundo caso, o teste passa sozinho na carga seguinte, e uma gravidade de aviso serve melhor."
+[exercicios.en]
+titulo = "A visit to a clinic that does not exist"
+pedido = "The query shows the visits **with** a registered clinic. Turn it round: return the ones that point to a clinic that is not in `clinics`. A visit with no clinic given stays out. In dbt, this is the `relationships` test."
+dica = "`LEFT JOIN` keeps every visit. The ones without a match have `NULL` on the `clinics` side."
+explica = "dbt's test also ignores a null link: it answers \"does what was given exist?\", not \"was it given?\". An orphan may be a typing error or a matter of order: the visit arrived before the clinic was registered. In the second case, the test passes by itself on the next load, and a warning severity fits better."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE entregas AS
+SELECT i AS id, CASE WHEN i <> 7 THEN 'Centro' END AS bairro FROM range(20) t(i);
+'''
+inicio = '''
+SELECT count(*) AS total,
+       count(bairro) AS certas,
+       count(bairro) = count(*) AS passa
+FROM entregas;
+'''
+solucao = '''
+SELECT count(*) AS total,
+       count(bairro) AS certas,
+       count(bairro) >= 0.9 * count(*) AS passa
+FROM entregas;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(20, 19, True)]', "colunas" = '["total", "certas", "passa"]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE entregas SET bairro = NULL WHERE id = 3;
+'''
+espera = { "linhas" = '[(20, 18, True)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE entregas SET bairro = NULL WHERE id IN (3, 4);
+'''
+espera = { "linhas" = '[(20, 17, False)]' }
+[exercicios.pt]
+titulo = "Quase todas já serve"
+pedido = "A regra exige bairro em **todas** as entregas. Mude o veredito para aprovar quando pelo menos 90% das linhas têm bairro. No Great Expectations, é a opção `mostly=0.9`."
+dica = "`count(bairro)` conta só os preenchidos. Compare com 90% de `count(*)`."
+explica = "O segundo teste cai exatamente em 90%, e \"pelo menos\" inclui o limite. Tolerância resolve um problema e cria outro: as mesmas linhas podem falhar por meses sem ninguém ver. Guarde o número ao lado do veredito, como aqui, para perceber quando 95% virou 91%."
+[exercicios.en]
+titulo = "Nearly all of them will do"
+pedido = "The rule demands a district on **every** delivery. Change the verdict so that it passes when at least 90% of the rows have a district. In Great Expectations, this is the `mostly=0.9` option."
+dica = "`count(district)` counts only the filled ones. Compare it with 90% of `count(*)`."
+explica = "The second test lands exactly on 90%, and \"at least\" includes the limit. Tolerance solves one problem and creates another: the same rows can fail for months without anyone seeing. Keep the number next to the verdict, as here, so that you notice when 95% became 91%."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "python"
+inicio = '''
+def veredito(falhas, aviso, erro):
+    return "passa" if falhas == 0 else "falha"
+
+print(veredito(3, 0, 10))
+'''
+solucao = '''
+def veredito(falhas, aviso, erro):
+    if falhas > erro:
+        return "falha"
+    if falhas > aviso:
+        return "avisa"
+    return "passa"
+
+print(veredito(3, 0, 10))
+'''
+[[exercicios.casos]]
+espera = { "veredito(3, 0, 10)" = '"avisa"', "veredito(11, 0, 10)" = '"falha"' }
+[[exercicios.casos]]
+espera = { "veredito(10, 0, 10)" = '"avisa"', "veredito(0, 0, 10)" = '"passa"' }
+[[exercicios.casos]]
+espera = { "veredito(5, 5, 50)" = '"passa"', "veredito(1, 0, 0)" = '"falha"' }
+[exercicios.pt]
+titulo = "O mesmo número, três vereditos"
+pedido = "Uma consulta de teste devolveu `falhas` linhas. Acima de `erro`, `\"falha\"`; senão, acima de `aviso`, `\"avisa\"`; senão, `\"passa\"`. Em Python puro, é o que o dbt faz com `error_if: \">10\"` e `warn_if: \">0\"`."
+dica = "Comece pela pergunta mais grave. Os limites exatos ficam com o veredito mais leve."
+explica = "Separar a contagem do julgamento deixa a mesma consulta servir a dois ambientes: rígida no de testes, tolerante em produção. No dbt, sem configurar nada, uma linha só já é erro. Limite por contagem envelhece mal: 10 falhas em cem linhas e 10 em um milhão são histórias diferentes."
+[exercicios.en]
+titulo = "The same number, three verdicts"
+pedido = "A test query returned `failures` rows. Above `error_above`, `\"fail\"`; otherwise, above `warn_above`, `\"warn\"`; otherwise, `\"passes\"`. In plain Python, this is what dbt does with `error_if: \">10\"` and `warn_if: \">0\"`."
+dica = "Start with the most serious question. The exact limits get the milder verdict."
+explica = "Keeping the count apart from the judgement lets the same query serve two environments: strict in testing, tolerant in production. In dbt, with nothing configured, a single row is already an error. A limit by count ages badly: 10 failures in a hundred rows and 10 in a million are different stories."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE execucao (hoje DATE);
+INSERT INTO execucao VALUES ('2026-03-10');
+CREATE TABLE doacoes (id INTEGER, carregado_em DATE);
+INSERT INTO doacoes VALUES (1, '2026-03-07'), (2, '2026-03-08');
+'''
+inicio = '''
+WITH medida AS (
+    SELECT (SELECT hoje FROM execucao) - max(carregado_em) AS dias
+    FROM doacoes
+)
+SELECT dias, 'passa' AS estado
+FROM medida;
+'''
+solucao = '''
+WITH medida AS (
+    SELECT (SELECT hoje FROM execucao) - max(carregado_em) AS dias
+    FROM doacoes
+)
+SELECT dias,
+       CASE
+           WHEN dias IS NULL OR dias > 3 THEN 'falha'
+           WHEN dias > 1 THEN 'avisa'
+           ELSE 'passa'
+       END AS estado
+FROM medida;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(2, "avisa")]', "colunas" = '["dias", "estado"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES (3, '2026-03-09');
+'''
+espera = { "linhas" = '[(1, "passa")]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE execucao SET hoje = '2026-03-12';
+'''
+espera = { "linhas" = '[(4, "falha")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes;
+'''
+espera = { "linhas" = '[(None, "falha")]' }
+[exercicios.pt]
+titulo = "O dado está fresco?"
+pedido = "`dias` já traz a idade da última carga. Complete `estado`: mais de 3 dias, `'falha'`; mais de 1, `'avisa'`; senão, `'passa'`. Tabela vazia é `'falha'`. No dbt, seriam `warn_after` e `error_after` na origem; aqui o dia de hoje vem da tabela `execucao`."
+dica = "Com a tabela vazia, `max` devolve `NULL`, e a conta também. Pergunte por `NULL` antes das comparações."
+explica = "Sem a pergunta pelo `NULL`, a tabela vazia cairia no `ELSE` e seria aprovada: `NULL > 3` não é verdadeiro. É o pior caso com o melhor veredito. A ferramenta de verdade usa o relógio; deixar a data em uma tabela permite testar a regra com qualquer dia."
+[exercicios.en]
+titulo = "Is the data fresh?"
+pedido = "`days` already holds the age of the last load. Complete `status`: more than 3 days, `'fail'`; more than 1, `'warn'`; otherwise, `'passes'`. An empty table is `'fail'`. In dbt, these would be `warn_after` and `error_after` on the source; here today's date comes from the `run` table."
+dica = "With an empty table, `max` returns `NULL`, and so does the subtraction. Ask about `NULL` before the comparisons."
+explica = "Without the question about `NULL`, the empty table would fall into the `ELSE` and pass: `NULL > 3` is not true. It is the worst case with the best verdict. The real tool uses the clock; keeping the date in a table lets you test the rule with any day."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE doacoes (id INTEGER, valor INTEGER);
+INSERT INTO doacoes VALUES (1, 50), (2, NULL), (3, 20), (4, 0);
+'''
+inicio = '''
+SELECT id, valor
+FROM doacoes
+WHERE NOT (valor > 0)
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, valor
+FROM doacoes
+WHERE valor IS NULL OR valor <= 0
+ORDER BY id;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(2, None), (4, 0)]', "colunas" = '["id", "valor"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO doacoes VALUES (5, -8), (6, NULL);
+'''
+espera = { "linhas" = '[(2, None), (4, 0), (5, -8), (6, None)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM doacoes WHERE id IN (2, 4);
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "O teste aprovou a doação sem valor"
+pedido = "A regra é: toda doação tem valor maior que zero. O teste achou a de valor zero e deixou passar a que não tem valor nenhum. Conserte para devolver as duas."
+dica = "`NULL > 0` é `NULL`, e `NOT NULL` continua `NULL`. Pergunte pela ausência com todas as letras."
+explica = "O `WHERE` só devolve o que é verdadeiro, e \"não sei\" não é. Se você preferir duas regras, uma de ausência e outra de valor, o relatório fica mais claro. O que não pode é uma linha escapar das duas porque cada uma achou que era assunto da outra."
+[exercicios.en]
+titulo = "The test approved the donation with no amount"
+pedido = "The rule is: every donation has an amount greater than zero. The test found the one with zero and let through the one that has no amount at all. Fix it so that it returns both."
+dica = "`NULL > 0` is `NULL`, and `NOT NULL` is still `NULL`. Ask about the absence explicitly."
+explica = "`WHERE` only returns what is true, and \"I don't know\" is not. If you prefer two rules, one for absence and one for the amount, the report becomes clearer. What must not happen is a row escaping both because each assumed it was a matter for the other."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE autores (codigo VARCHAR);
+INSERT INTO autores VALUES ('A1'), ('A2'), (NULL);
+CREATE TABLE livros (id INTEGER, autor VARCHAR);
+INSERT INTO livros VALUES (1, 'A1'), (2, 'A2'), (3, 'A9');
+'''
+inicio = '''
+SELECT id, autor
+FROM livros
+WHERE autor NOT IN (SELECT codigo FROM autores)
+ORDER BY id;
+'''
+solucao = '''
+SELECT id, autor
+FROM livros
+WHERE autor NOT IN (SELECT codigo FROM autores WHERE codigo IS NOT NULL)
+ORDER BY id;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[(3, "A9")]', "colunas" = '["id", "autor"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO livros VALUES (4, 'A8'), (5, NULL);
+'''
+espera = { "linhas" = '[(3, "A9"), (4, "A8")]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM autores WHERE codigo IS NULL;
+'''
+espera = { "linhas" = '[(3, "A9")]' }
+[exercicios.pt]
+titulo = "Um nulo calou o teste inteiro"
+pedido = "O teste procura livros com autor não cadastrado. O livro 3 aponta para `A9`, que não existe, e o teste passa. Descobriram que alguém gravou um autor sem código. Conserte o teste, sem mexer nos dados. Livro sem autor continua fora."
+dica = "`'A9' NOT IN ('A1', 'A2', NULL)` não dá verdadeiro. Tire o `NULL` da lista de dentro."
+explica = "Para o banco, o código desconhecido poderia ser `A9`, e ele não afirma que não é. O perigo está em outra tabela: ninguém mexeu em `livros` nem no teste, e ele parou de funcionar. `NOT EXISTS` e `LEFT JOIN` não têm essa armadilha, e o teste `relationships` do dbt usa a segunda forma."
+[exercicios.en]
+titulo = "One null silenced the whole test"
+pedido = "The test looks for books whose author is not registered. Book 3 points to `A9`, which does not exist, and the test passes. It turns out someone stored an author without a code. Fix the test without touching the data. A book with no author stays out."
+dica = "`'A9' NOT IN ('A1', 'A2', NULL)` does not come out true. Take the `NULL` out of the inner list."
+explica = "As far as the database knows, the unknown code could be `A9`, and it will not claim otherwise. The danger comes from another table: nobody touched `books` or the test, and it stopped working. `NOT EXISTS` and `LEFT JOIN` do not have this trap, and dbt's `relationships` test uses the second form."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE caixa (dia DATE, loja VARCHAR, valor INTEGER);
+INSERT INTO caixa VALUES ('2026-03-01', 'Norte', 90), ('2026-03-01', 'Sul', 70), ('2026-03-02', 'Norte', 85), ('2026-03-02', 'Sul', 75);
+'''
+inicio = '''
+SELECT dia, count(*) AS vezes
+FROM caixa
+GROUP BY dia
+HAVING count(*) > 1
+ORDER BY dia;
+'''
+solucao = '''
+SELECT dia, loja, count(*) AS vezes
+FROM caixa
+GROUP BY dia, loja
+HAVING count(*) > 1
+ORDER BY dia, loja;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[]', "colunas" = '["dia", "loja", "vezes"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO caixa VALUES ('2026-03-02', 'Sul', 75);
+'''
+espera = { "linhas" = '[("2026-03-02", "Sul", 2)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO caixa VALUES ('2026-03-01', 'Norte', 10), ('2026-03-01', 'Norte', 10);
+'''
+espera = { "linhas" = '[("2026-03-01", "Norte", 3)]' }
+[exercicios.pt]
+titulo = "O alarme falso da segunda loja"
+pedido = "A tabela tem uma linha por dia **e** loja. Desde que abriu a segunda loja, o teste de repetição falha todo dia, com dados certos. Conserte: mostre `dia`, `loja` e `vezes` do que se repete de verdade, em ordem de dia e loja."
+dica = "A chave é o par. Ponha as duas colunas no `GROUP BY`."
+explica = "O teste estava certo para a tabela antiga; o que mudou foi o grão. Repare na tentação: diante do alarme diário, muita gente desliga o teste. No dbt, uma chave de duas colunas pede um teste de pacote, como `unique_combination_of_columns` do dbt-utils, ou uma coluna que junte as duas."
+[exercicios.en]
+titulo = "The second shop's false alarm"
+pedido = "The table has one row per day **and** shop. Since the second shop opened, the repeats test fails every day, with correct data. Fix it: show the `day`, `shop` and `times` of what really repeats, in order of day and shop."
+dica = "The key is the pair. Put both columns in the `GROUP BY`."
+explica = "The test was right for the old table; what changed was the grain. Notice the temptation: faced with a daily alarm, many people switch the test off. In dbt, a key of two columns calls for a test from a package, such as `unique_combination_of_columns` in dbt-utils, or a column that joins the two."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE inscricoes (id INTEGER, turno VARCHAR);
+INSERT INTO inscricoes VALUES (1, 'manhã'), (2, 'noite'), (2, 'tarde'), (NULL, 'manhã'), (3, 'noite');
+'''
+inicio = '''
+SELECT 'sem_nulo' AS teste, count(*) AS falhas
+FROM inscricoes
+WHERE id IS NULL
+ORDER BY teste;
+'''
+solucao = '''
+SELECT 'sem_nulo' AS teste, count(*) AS falhas
+FROM inscricoes
+WHERE id IS NULL
+UNION ALL
+SELECT 'sem_repeticao', count(*)
+FROM (SELECT id FROM inscricoes WHERE id IS NOT NULL GROUP BY id HAVING count(*) > 1)
+UNION ALL
+SELECT 'na_lista', count(*)
+FROM inscricoes
+WHERE turno NOT IN ('manhã', 'tarde')
+ORDER BY falhas DESC, teste;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[("na_lista", 2), ("sem_nulo", 1), ("sem_repeticao", 1)]', "colunas" = '["teste", "falhas"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO inscricoes VALUES (NULL, 'tarde'), (NULL, 'manhã');
+'''
+espera = { "linhas" = '[("sem_nulo", 3), ("na_lista", 2), ("sem_repeticao", 1)]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM inscricoes;
+'''
+espera = { "linhas" = '[("na_lista", 0), ("sem_nulo", 0), ("sem_repeticao", 0)]' }
+[exercicios.pt]
+titulo = "O relatório da rodada"
+pedido = "Junte três testes em uma tabela com `teste` e `falhas`: `'sem_nulo'` (linhas sem `id`), `'sem_repeticao'` (quantos `id` se repetem) e `'na_lista'` (turno que não é `'manhã'` nem `'tarde'`). Mais falhas primeiro; no empate, ordem alfabética. É um resumo parecido com o que as ferramentas mostram no fim."
+dica = "Cada teste vira um `SELECT` de uma linha. `UNION ALL` empilha, e o `ORDER BY` vem uma vez só, no fim."
+explica = "Os testes que passaram aparecem com zero, e isso importa: a ausência de uma linha não diz se o teste passou ou se nem rodou. Repare também que os três contam coisas diferentes, linhas em dois deles e chaves em outro. Somar a coluna `falhas` não daria um número com sentido."
+[exercicios.en]
+titulo = "The report for the run"
+pedido = "Bring three tests together in a table with `test` and `failures`: `'no_nulls'` (rows with no `id`), `'no_repeats'` (how many `id` values repeat) and `'in_list'` (a shift that is neither `'morning'` nor `'afternoon'`). Most failures first; in a tie, go in alphabetical order. It is a summary similar to the one the tools show at the end."
+dica = "Each test becomes a `SELECT` with one row. `UNION ALL` stacks them, and the `ORDER BY` comes only once, at the end."
+explica = "The tests that passed appear with zero, and that matters: the absence of a row does not say whether the test passed or never ran. Notice too that the three count different things, rows in two of them and keys in the other. Adding up the `failures` column would not give a meaningful number."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "python"
+inicio = '''
+def conferir(linhas, contrato):
+    return []
+
+print(conferir([{"id": 1}, {"id": 1}, {}], {"id": {"missing": None, "duplicate": None}}))
+'''
+solucao = '''
+def conferir(linhas, contrato):
+    achados = []
+    for coluna, regras in contrato.items():
+        valores = [linha.get(coluna) for linha in linhas]
+        presentes = [valor for valor in valores if valor is not None]
+        for regra, aceitos in regras.items():
+            if regra == "missing":
+                quantas = len(valores) - len(presentes)
+            elif regra == "duplicate":
+                quantas = len(presentes) - len(set(presentes))
+            else:
+                quantas = sum(valor not in aceitos for valor in presentes)
+            if quantas:
+                achados.append((coluna, regra, quantas))
+    return achados
+
+print(conferir([{"id": 1}, {"id": 1}, {}], {"id": {"missing": None, "duplicate": None}}))
+'''
+nomes = { "valor" = "value" }
+[[exercicios.casos]]
+espera = { "conferir([{\"id\": 1, \"turno\": \"manhã\"}, {\"id\": 1, \"turno\": \"noite\"}, {\"turno\": \"tarde\"}], {\"id\": {\"missing\": None, \"duplicate\": None}, \"turno\": {\"invalid\": [\"manhã\", \"tarde\"]}})" = '[("id", "missing", 1), ("id", "duplicate", 1), ("turno", "invalid", 1)]' }
+[[exercicios.casos]]
+espera = { "conferir([{\"id\": 1, \"turno\": None}, {\"id\": 2, \"turno\": \"tarde\"}], {\"id\": {\"duplicate\": None}, \"turno\": {\"invalid\": [\"manhã\", \"tarde\"]}})" = '[]' }
+[[exercicios.casos]]
+espera = { "conferir([], {\"id\": {\"missing\": None, \"duplicate\": None}})" = '[]', "conferir([{\"id\": 7}, {\"id\": 7}, {\"id\": 7}], {\"id\": {\"duplicate\": None}})" = '[("id", "duplicate", 2)]' }
+[exercicios.pt]
+titulo = "Um contrato lido por uma função"
+pedido = "Em Python puro, imite a ideia de um verificador de contratos como o Soda. Cada coluna tem regras: `\"missing\"` conta ausentes; `\"duplicate\"`, linhas que repetem um valor já visto; `\"invalid\"`, valores fora da lista dada. Ausente só conta em `\"missing\"`. Devolva `(coluna, regra, quantas)` do que falhou, na ordem do contrato."
+dica = "Separe primeiro os valores presentes. Repetidas são os presentes menos os diferentes, que o `set` conta."
+explica = "No Soda, o contrato é um arquivo YAML com `missing`, `duplicate` e `invalid` abaixo de cada coluna, e a ferramenta transforma isso em consultas ao banco. A sua função mostra por que o formato é útil: quem não programa consegue acrescentar uma regra sem tocar no código que confere."
+[exercicios.en]
+titulo = "A contract read by a function"
+pedido = "In plain Python, imitate the idea of a contract checker such as Soda. Each column has rules: `\"missing\"` counts absent values; `\"duplicate\"`, rows that repeat a value already seen; `\"invalid\"`, values outside the given list. An absent value only counts under `\"missing\"`. Return `(column, rule, how_many)` for what failed, in the order of the contract."
+dica = "First separate the values that are present. The repeats are the present ones minus the different ones, which `set` counts."
+explica = "In Soda, the contract is a YAML file with `missing`, `duplicate` and `invalid` under each column, and the tool turns that into queries on the database. Your function shows why the format is useful: people who do not program can add a rule without touching the code that checks."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE pedidos (id INTEGER, total INTEGER);
+INSERT INTO pedidos VALUES (1, 30), (2, 40), (3, 15);
+CREATE TABLE itens (pedido INTEGER, valor INTEGER);
+INSERT INTO itens VALUES (1, 10), (1, 20), (2, 35);
+'''
+inicio = '''
+SELECT p.id, p.total, sum(i.valor) AS soma
+FROM pedidos p
+JOIN itens i ON i.pedido = p.id
+GROUP BY p.id, p.total
+ORDER BY p.id;
+'''
+solucao = '''
+SELECT p.id, p.total, coalesce(sum(i.valor), 0) AS soma
+FROM pedidos p
+LEFT JOIN itens i ON i.pedido = p.id
+GROUP BY p.id, p.total
+HAVING p.total <> coalesce(sum(i.valor), 0)
+ORDER BY p.id;
+'''
+nomes = { "p" = "o" }
+[[exercicios.casos]]
+espera = { "linhas" = '[(2, 40, 35), (3, 15, 0)]', "colunas" = '["id", "total", "soma"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (2, 5);
+'''
+espera = { "linhas" = '[(3, 15, 0)]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO itens VALUES (2, 5), (3, 15); INSERT INTO pedidos VALUES (4, 0);
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "O total bate com os itens?"
+pedido = "Teste uma regra do negócio: o `total` do pedido é a soma dos itens. Devolva `id`, `total` e `soma` dos pedidos em que **não** bate. Pedido sem nenhum item tem soma 0. No dbt, uma consulta assim, em um arquivo próprio, é um teste singular."
+dica = "Troque para `LEFT JOIN`, use `coalesce` na soma e filtre os grupos com `HAVING`."
+explica = "Com `JOIN`, o pedido 3, sem itens, desaparecia do teste, e era o pior deles. Mostrar os dois números na falha poupa a primeira consulta de quem investiga. Com valores decimais do tipo `DOUBLE`, compare com uma folga pequena, porque somas de decimais podem diferir na última casa."
+[exercicios.en]
+titulo = "Does the total match the items?"
+pedido = "Test a business rule: the order's `total` is the sum of its items. Return the `id`, `total` and `items_total` of the orders where it does **not** match. An order with no items has a sum of 0. In dbt, a query like this, in a file of its own, is a singular test."
+dica = "Change to `LEFT JOIN`, use `coalesce` on the sum and filter the groups with `HAVING`."
+explica = "With `JOIN`, order 3, which has no items, vanished from the test, and it was the worst of them. Showing both numbers in the failure saves the investigator their first query. With decimal amounts of type `DOUBLE`, compare with a small tolerance, because sums of decimals may differ in the last place."
+
+[[exercicios]]
+fase = "criar"
+linguagem = "python"
+inicio = '''
+def dobro(linhas):
+    return [x * 2 for x in linhas]
+
+def so_positivos(linhas):
+    return [x for x in linhas if x > 0]
+'''
+solucao = '''
+def dobro(linhas):
+    return [x * 2 for x in linhas]
+
+def so_positivos(linhas):
+    return [x for x in linhas if x > 0]
+
+def comparar(modelo, entrada, esperado):
+    faltou, sobrou = [], modelo(entrada)
+    for linha in esperado:
+        if linha in sobrou:
+            sobrou.remove(linha)
+        else:
+            faltou.append(linha)
+    return {"faltou": faltou, "sobrou": sobrou}
+
+print(comparar(so_positivos, [3, 0, -1], [3, 0]))
+'''
+[[exercicios.casos]]
+espera = { "comparar(so_positivos, [3, 0, -1], [3, 0])" = '{"faltou": [0], "sobrou": []}', "comparar(dobro, [1, 2], [4, 2])" = '{"faltou": [], "sobrou": []}' }
+[[exercicios.casos]]
+espera = { "comparar(dobro, [1, 1], [2])" = '{"faltou": [], "sobrou": [2]}', "comparar(dobro, [], [2])" = '{"faltou": [2], "sobrou": []}' }
+[[exercicios.casos]]
+espera = { "comparar(so_positivos, [], [])" = '{"faltou": [], "sobrou": []}' }
+[exercicios.pt]
+titulo = "Testar a conta, e não o dado"
+pedido = "Um teste **unitário** dá ao modelo uma entrada pequena e inventada e compara a saída com o esperado. Em Python puro, crie `comparar(modelo, entrada, esperado)`: devolva `faltou` (esperado que não veio) e `sobrou` (veio sem ser esperado). A ordem não importa, e linhas repetidas contam."
+dica = "Comece com tudo o que o modelo devolveu em `sobrou` e risque cada linha esperada com `remove`."
+explica = "Usar conjuntos esconderia a repetição: dois 2 onde se esperava um pareceriam certos, e linha duplicada é um dos defeitos mais comuns em junções. O dbt tem testes unitários com `given` e `expect`. No `dbt build`, eles rodam antes de o modelo ser construído; os testes de dados, depois, sobre as linhas reais."
+[exercicios.en]
+titulo = "Test the calculation, not the data"
+pedido = "A **unit** test gives the model a small, made-up input and compares the output with what is expected. In plain Python, create `compare(model, given, expected)`: return `missing` (expected but did not come) and `unexpected` (came without being expected). Order does not matter, and repeated rows count."
+dica = "Start with everything the model returned in `unexpected`, and cross off each expected row with `remove`."
+explica = "Using sets would hide the repeat: two 2s where one was expected would look right, and a duplicated row is one of the most common faults in joins. dbt has unit tests with `given` and `expect`. In `dbt build`, they run before the model is built; the data tests run afterwards, on the real rows."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE cargas (dia DATE, quantidade INTEGER);
+INSERT INTO cargas VALUES ('2026-03-01', 20), ('2026-03-02', 100), ('2026-03-03', 100), ('2026-03-04', 100), ('2026-03-05', 40);
+'''
+inicio = '''
+SELECT dia, quantidade
+FROM cargas
+ORDER BY dia;
+'''
+solucao = '''
+WITH base AS (
+    SELECT dia, quantidade,
+           avg(quantidade) OVER (ORDER BY dia ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING) AS media,
+           count(*) OVER (ORDER BY dia ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING) AS anteriores
+    FROM cargas
+)
+SELECT dia, quantidade, media
+FROM base
+WHERE anteriores = 3 AND quantidade < 0.5 * media
+ORDER BY dia;
+'''
+[[exercicios.casos]]
+espera = { "linhas" = '[("2026-03-05", 40, 100.0)]', "colunas" = '["dia", "quantidade", "media"]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO cargas VALUES ('2026-03-06', 100), ('2026-03-07', 0);
+'''
+espera = { "linhas" = '[("2026-03-05", 40, 100.0), ("2026-03-07", 0, 80.0)]' }
+[[exercicios.casos]]
+preparo = '''
+UPDATE cargas SET quantidade = 50 WHERE dia = '2026-03-05';
+'''
+espera = { "linhas" = '[]' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM cargas WHERE dia > '2026-03-03';
+'''
+espera = { "linhas" = '[]' }
+[exercicios.pt]
+titulo = "Desafio: o dia que veio pela metade"
+pedido = "Escreva um teste de volume. Devolva `dia`, `quantidade` e `media` dos dias em que a quantidade ficou **abaixo** da metade da média das 3 cargas anteriores. Só julgue um dia que já tenha 3 cargas antes dele. Ordene por `dia`."
+dica = "Em uma função de janela, `ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING` olha as três linhas de antes, sem a atual. Conte essas linhas também."
+explica = "Deixar o dia atual fora da média evita que a própria queda puxe a régua para baixo. Repare no segundo teste: o dia 5, ruim, entrou na média do dia 7 e a baixou de 100 para 80. Várias quedas seguidas ensinam o teste a achar normal. A mediana, ou deixar de fora os dias reprovados, resiste melhor."
+[exercicios.en]
+titulo = "Challenge: the day that came in half"
+pedido = "Write a volume test. Return the `day`, `row_count` and `average` of the days when the row count fell **below** half the average of the 3 previous loads. Only judge a day that already has 3 loads before it. Sort by `day`."
+dica = "In a window function, `ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING` looks at the three rows before, without the current one. Count those rows too."
+explica = "Leaving the current day out of the average stops the drop itself from pulling the ruler down. Look at the second test: day 5, a bad one, went into the average for day 7 and lowered it from 100 to 80. Several drops in a row teach the test to find them normal. The median, or leaving out the days that failed, holds up better."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1978. Employees Whose Manager Left the Company"
+url = "https://leetcode.com/problems/employees-whose-manager-left-the-company/"
+nivel = 1
+pt = "Achar ligações para alguém que não existe mais: um teste `relationships`."
+en = "Find links to someone who no longer exists: a `relationships` test."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1965. Employees With Missing Information"
+url = "https://leetcode.com/problems/employees-with-missing-information/"
+nivel = 1
+pt = "Comparar duas tabelas e achar quem falta em uma delas."
+en = "Compare two tables and find who is missing from one of them."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "182. Duplicate Emails"
+url = "https://leetcode.com/problems/duplicate-emails/"
+nivel = 1
+pt = "O miolo de um teste `unique`."
+en = "The core of a `unique` test."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "183. Customers Who Never Order"
+url = "https://leetcode.com/problems/customers-who-never-order/"
+nivel = 1
+pt = "Achar quem ficou sem par na outra tabela."
+en = "Find who has no match in the other table."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "584. Find Customer Referee"
+url = "https://leetcode.com/problems/find-customer-referee/"
+nivel = 1
+pt = "A mesma armadilha do `NULL` que faz um teste aprovar demais."
+en = "The same `NULL` trap that makes a test approve too much."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1683. Invalid Tweets"
+url = "https://leetcode.com/problems/invalid-tweets/"
+nivel = 1
+pt = "Devolver só as linhas que passam do tamanho permitido."
+en = "Return only the rows that go over the permitted length."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3436. Find Valid Emails"
+url = "https://leetcode.com/problems/find-valid-emails/"
+nivel = 1
+pt = "Uma regra de formato em SQL."
+en = "A format rule in SQL."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "197. Rising Temperature"
+url = "https://leetcode.com/problems/rising-temperature/"
+nivel = 1
+pt = "Comparar cada dia com o anterior, base de um teste de volume."
+en = "Compare each day with the one before, the basis of a volume test."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Day 27: Testing"
+url = "https://www.hackerrank.com/challenges/30-testing/problem"
+nivel = 1
+pt = "Escolher dados de teste que fazem um código errado falhar."
+en = "Choose test data that makes faulty code fail."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "Type of Triangle"
+url = "https://www.hackerrank.com/challenges/what-type-of-triangle/problem"
+nivel = 1
+pt = "Classificar cada linha com `CASE`, inclusive as inválidas."
+en = "Classify each row with `CASE`, including the invalid ones."
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Simple HAVING"
+url = "https://www.codewars.com/kata/58164ddf890632ce00000220"
+nivel = 2
+pt = "Ficar só com os grupos que passam de um limite."
+en = "Keep only the groups that reach a limit."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Correcting an SQL Query: Unexpected Data Inflation and Null Value Anomalies"
+url = "https://www.codewars.com/kata/6565d16cec724304be564778"
+nivel = 2
+pt = "Achar por que uma consulta infla os totais e mostra nulos."
+en = "Find out why a query inflates the totals and shows nulls."

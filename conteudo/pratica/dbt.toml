@@ -1,0 +1,712 @@
+[nomes]
+venda = "sale"
+stg_venda = "stg_sale"
+valor = "amount"
+vlr = "amt"
+total = "total"
+total_feira = "market_total"
+barraca = "stall"
+modelos = "models"
+modelo = "model"
+grafo = "graph"
+ordem = "order"
+nome = "name"
+alvo = "target"
+venda_grande = "large_sale"
+painel = "dashboard"
+esquema = "schema"
+frutas = "fruit"
+verduras = "vegetables"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+import re
+
+sql = "SELECT sum(valor) AS total FROM {{ ref('stg_venda') }}"
+dependencias = []
+print(dependencias)
+'''
+solucao = '''
+import re
+
+sql = "SELECT sum(valor) AS total FROM {{ ref('stg_venda') }}"
+dependencias = re.findall(r"ref\('(\w+)'\)", sql)
+print(dependencias)
+'''
+nomes = { dependencias = "dependencies", stg_barraca = "stg_stall" }
+casos = [
+  {espera={dependencias='["stg_venda"]'}},
+  {da={sql='''"SELECT * FROM {{ ref('stg_venda') }} JOIN {{ ref('stg_barraca') }} USING (barraca)"'''}, espera={dependencias='["stg_venda", "stg_barraca"]'}},
+  {da={sql='"SELECT * FROM venda"'}, espera={dependencias='[]'}},
+]
+[exercicios.pt]
+titulo = "Quem este modelo cita?"
+pedido = "Guarde em `dependencias` os nomes que aparecem dentro de `ref('...')`, na ordem do texto. Aqui você usa uma expressão regular no lugar do Jinja, para não instalar nada."
+dica = "`re.findall` com um grupo entre parênteses devolve só o que está no grupo. Os parênteses do `ref` precisam de barra antes."
+explica = "No dbt, é o próprio Jinja que executa `ref` e anota a dependência. Uma expressão regular serve para estudar, mas se perde com espaços, aspas duplas ou um `ref` dentro de comentário."
+[exercicios.en]
+titulo = "Which models does this one mention?"
+pedido = "Store in `dependencies` the names that appear inside `ref('...')`, in the order of the text. Here you use a regular expression instead of Jinja, so there is nothing to install."
+dica = "`re.findall` with a group in brackets returns only what is in the group. The brackets of `ref` need a backslash before them."
+explica = "In dbt, Jinja itself runs `ref` and records the dependency. A regular expression is fine for studying, but it gets lost with spaces, double quotes or a `ref` inside a comment."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+from graphlib import TopologicalSorter
+
+grafo = {"total_feira": ["stg_venda"], "stg_venda": []}
+ordem = list(grafo)
+print(ordem)
+'''
+solucao = '''
+from graphlib import TopologicalSorter
+
+grafo = {"total_feira": ["stg_venda"], "stg_venda": []}
+ordem = list(TopologicalSorter(grafo).static_order())
+print(ordem)
+'''
+casos = [
+  {espera={ordem='["stg_venda", "total_feira"]'}},
+  {da={grafo='{"painel": ["total_feira"], "total_feira": ["venda_grande"], "venda_grande": ["stg_venda"]}'}, espera={ordem='["stg_venda", "venda_grande", "total_feira", "painel"]'}},
+  {da={grafo='{}'}, espera={ordem='[]'}},
+]
+[exercicios.pt]
+titulo = "Do grafo para a ordem"
+pedido = "`grafo` diz de quem cada modelo depende. Guarde em `ordem` uma lista em que ninguém aparece antes daquilo de que depende."
+dica = "É a mesma ferramenta da aula: `TopologicalSorter` e `static_order`."
+explica = "No segundo teste, `stg_venda` nem é chave do dicionário, e mesmo assim entra na ordem: o organizador inclui tudo o que foi citado. Nenhum número de prioridade foi escrito à mão, e por isso um modelo novo entra no lugar certo sozinho."
+[exercicios.en]
+titulo = "From the graph to the order"
+pedido = "`graph` says what each model depends on. Store in `order` a list in which nothing appears before what it depends on."
+dica = "It is the same tool as in the lesson: `TopologicalSorter` and `static_order`."
+explica = "In the second test, `stg_sale` is not even a key in the dictionary, yet it still enters the order: the sorter includes everything that was mentioned. Nobody wrote a priority number by hand, so a new model finds the right place by itself."
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE venda (id VARCHAR, vlr VARCHAR);
+INSERT INTO venda VALUES ('1', '10'), ('2', '25');
+'''
+inicio = '''
+CREATE VIEW stg_venda AS
+SELECT id, vlr
+FROM venda;
+'''
+solucao = '''
+CREATE VIEW stg_venda AS
+SELECT CAST(id AS INTEGER) AS id, CAST(vlr AS INTEGER) AS valor
+FROM venda;
+'''
+casos = [
+  {espera={'SELECT id, valor FROM stg_venda ORDER BY id'='[(1, 10), (2, 25)]'}},
+  {preparo="INSERT INTO venda VALUES ('10', '7'), ('9', NULL);", espera={'SELECT id, valor FROM stg_venda ORDER BY id'='[(1, 10), (2, 25), (9, None), (10, 7)]'}},
+  {preparo="DELETE FROM venda;", espera={'SELECT id, valor FROM stg_venda ORDER BY id'='[]'}},
+]
+[exercicios.pt]
+titulo = "A camada que só arruma"
+pedido = "A origem manda tudo como texto. Crie a view `stg_venda` com `id` e `valor` como `INTEGER`; `vlr` passa a se chamar `valor`. No dbt, o arquivo `models/staging/stg_venda.sql` teria só o `SELECT`, com `{{ source('feira', 'venda') }}` no `FROM`."
+dica = "`CAST(coluna AS INTEGER) AS nome` troca o tipo e o nome de uma vez."
+explica = "Como texto, '10' vem antes de '9' na ordenação, e o segundo teste mostra isso. O valor vazio continua vazio: decidir se ele vale zero é regra de negócio e fica para a camada seguinte."
+[exercicios.en]
+titulo = "The layer that only tidies"
+pedido = "The source sends everything as text. Create the view `stg_sale` with `id` and `amount` as `INTEGER`; `amt` is renamed `amount`. In dbt, the file `models/staging/stg_sale.sql` would hold only the `SELECT`, with `{{ source('market', 'sale') }}` in the `FROM`."
+dica = "`CAST(column AS INTEGER) AS name` changes the type and the name in one go."
+explica = "As text, '10' sorts before '9', and the second test shows it. The empty amount stays empty: deciding whether it counts as zero is a business rule and belongs in the next layer."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import re
+
+def compilar(sql, esquema):
+    return sql
+
+print(compilar("SELECT * FROM {{ ref('stg_venda') }}", "dev_ana"))
+'''
+solucao = '''
+import re
+
+def compilar(sql, esquema):
+    return re.sub(r"\{\{ ref\('(\w+)'\) \}\}", rf"{esquema}.\1", sql)
+
+print(compilar("SELECT * FROM {{ ref('stg_venda') }}", "dev_ana"))
+'''
+nomes = { compilar = "compile_sql", producao = "production" }
+casos = [
+  {espera={"compilar(\"SELECT * FROM {{ ref('stg_venda') }}\", \"dev_ana\")"='"SELECT * FROM dev_ana.stg_venda"'}},
+  {espera={"compilar(\"FROM {{ ref('stg_venda') }} JOIN {{ ref('painel') }}\", \"producao\")"='"FROM producao.stg_venda JOIN producao.painel"'}},
+  {espera={'compilar("SELECT 1", "dev_ana")'='"SELECT 1"'}},
+]
+[exercicios.pt]
+titulo = "O mesmo SQL em dois ambientes"
+pedido = "O `ref` também escreve o nome completo da tabela. Faça `compilar` trocar cada `{{ ref('x') }}` por `esquema.x`, usando o esquema recebido."
+dica = "`re.sub` aceita `\\1` no texto novo: é o que o primeiro grupo encontrou."
+explica = "Quem desenvolve lê do próprio esquema, e a produção lê do dela, com o mesmo arquivo. Um nome escrito à mão quebraria isso: o teste em desenvolvimento leria a tabela de produção sem avisar. No dbt, o esquema vem do perfil de conexão."
+[exercicios.en]
+titulo = "The same SQL in two environments"
+pedido = "`ref` also writes the full table name. Make `compile_sql` replace each `{{ ref('x') }}` with `schema.x`, using the schema it receives."
+dica = "`re.sub` accepts `\\1` in the new text: it is whatever the first group found."
+explica = "Whoever is developing reads from their own schema, and production reads from its own, with the same file. A name written by hand would break this: a development run would read the production table without warning. In dbt, the schema comes from the connection profile."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE stg_venda (id INTEGER, valor INTEGER);
+INSERT INTO stg_venda VALUES (1, 10), (2, 25), (3, 15), (4, 40);
+'''
+inicio = '''
+CREATE VIEW total_feira AS
+SELECT sum(valor) AS total
+FROM stg_venda;
+'''
+solucao = '''
+CREATE VIEW venda_grande AS
+SELECT id, valor
+FROM stg_venda
+WHERE valor > 15;
+
+CREATE VIEW total_feira AS
+SELECT coalesce(sum(valor), 0) AS total
+FROM venda_grande;
+'''
+casos = [
+  {espera={'SELECT id FROM venda_grande ORDER BY id'='[(2,), (4,)]', 'SELECT total FROM total_feira'='[(65,)]'}},
+  {preparo="INSERT INTO stg_venda VALUES (5, 16);", espera={'SELECT id FROM venda_grande ORDER BY id'='[(2,), (4,), (5,)]', 'SELECT total FROM total_feira'='[(81,)]'}},
+  {preparo="DELETE FROM stg_venda WHERE valor > 15;", espera={'SELECT id FROM venda_grande ORDER BY id'='[]', 'SELECT total FROM total_feira'='[(0,)]'}},
+]
+[exercicios.pt]
+titulo = "Uma camada no meio"
+pedido = "Crie `venda_grande` (`id` e `valor`, só acima de 15) e faça `total_feira` ler dela. Sem venda grande, o total é 0. No dbt seriam dois arquivos, e o segundo teria `{{ ref('venda_grande') }}` no lugar do nome."
+dica = "Aqui a ordem é sua: a view lida precisa existir antes. `coalesce` troca o vazio por 0."
+explica = "A regra \"grande é acima de 15\" agora tem um endereço só. Se outro painel precisar dela, usa a mesma view em vez de copiar o filtro e, um dia, esquecer de atualizar uma das cópias."
+[exercicios.en]
+titulo = "A layer in the middle"
+pedido = "Create `large_sale` (`id` and `amount`, only above 15) and make `market_total` read from it. With no large sale, the total is 0. In dbt these would be two files, and the second would have `{{ ref('large_sale') }}` in place of the name."
+dica = "Here the order is up to you: the view being read has to exist first. `coalesce` replaces the empty value with 0."
+explica = "The rule \"large means above 15\" now has a single address. If another dashboard needs it, it uses the same view instead of copying the filter and, one day, forgetting to update one of the copies."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import re
+
+sql = "SELECT * FROM {{ source('feira', 'venda') }} JOIN {{ ref('stg_barraca') }} USING (id)"
+origens = []
+referencias = []
+print(origens, referencias)
+'''
+solucao = '''
+import re
+
+sql = "SELECT * FROM {{ source('feira', 'venda') }} JOIN {{ ref('stg_barraca') }} USING (id)"
+origens = [f"{a}.{b}" for a, b in re.findall(r"source\('(\w+)', '(\w+)'\)", sql)]
+referencias = re.findall(r"ref\('(\w+)'\)", sql)
+print(origens, referencias)
+'''
+nomes = { origens = "sources", referencias = "references", feira = "market", stg_barraca = "stg_stall" }
+casos = [
+  {espera={origens='["feira.venda"]', referencias='["stg_barraca"]'}},
+  {da={sql='''"SELECT * FROM {{ ref('stg_venda') }}"'''}, espera={origens='[]', referencias='["stg_venda"]'}},
+  {da={sql='''"FROM {{ source('feira', 'venda') }} UNION ALL FROM {{ source('feira', 'barraca') }}"'''}, espera={origens='["feira.venda", "feira.barraca"]', referencias='[]'}},
+]
+[exercicios.pt]
+titulo = "O que vem de fora e o que é nosso"
+pedido = "Separe as duas dependências: `origens` recebe os `source`, no formato `feira.venda`, e `referencias` recebe os `ref`."
+dica = "O `source` tem dois nomes, então a expressão tem dois grupos, e `findall` devolve pares."
+explica = "A diferença importa na hora do problema. Se um `ref` falha, o conserto está no projeto; se um `source` atrasa, você fala com outra equipe. Um modelo que mistura os dois, como este, costuma ser sinal de que falta uma camada staging."
+[exercicios.en]
+titulo = "What comes from outside and what is ours"
+pedido = "Separate the two kinds of dependency: `sources` receives each `source`, in the format `market.sale`, and `references` receives each `ref`."
+dica = "`source` has two names, so the expression has two groups, and `findall` returns pairs."
+explica = "The difference matters when something goes wrong. If a `ref` fails, the fix is inside the project; if a `source` is late, you talk to another team. A model that mixes both, like this one, is usually a sign of a missing staging layer."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def afetados(grafo, modelo):
+    return sorted(nome for nome, usa in grafo.items() if modelo in usa)
+
+print(afetados({"stg_venda": [], "total_feira": ["stg_venda"], "painel": ["total_feira"]}, "stg_venda"))
+'''
+solucao = '''
+def afetados(grafo, modelo):
+    achados = set()
+    falta = [modelo]
+    while falta:
+        atual = falta.pop()
+        for nome, usa in grafo.items():
+            if atual in usa and nome not in achados:
+                achados.add(nome)
+                falta.append(nome)
+    return sorted(achados)
+
+print(afetados({"stg_venda": [], "total_feira": ["stg_venda"], "painel": ["total_feira"]}, "stg_venda"))
+'''
+nomes = { afetados = "affected", usa = "uses", achados = "found", falta = "pending", atual = "current" }
+casos = [
+  {espera={'afetados({"stg_venda": [], "total_feira": ["stg_venda"], "painel": ["total_feira"]}, "stg_venda")'='["painel", "total_feira"]'}},
+  {espera={'afetados({"a": [], "b": ["a"], "c": ["a"], "d": ["b", "c"], "e": []}, "a")'='["b", "c", "d"]'}},
+  {espera={'afetados({"stg_venda": [], "painel": ["stg_venda"]}, "painel")'='[]'}},
+]
+[exercicios.pt]
+titulo = "Mudei um modelo: o que mais rodar?"
+pedido = "A função acha só quem depende **diretamente** do modelo. Faça com que ache também quem depende de quem depende, até o fim. Devolva em ordem alfabética. No dbt, essa escolha se escreve `dbt run --select stg_venda+`."
+dica = "Mantenha uma lista do que falta olhar. Cada modelo achado entra nela."
+explica = "O sinal `+` depois do nome segue as setas para a frente; antes do nome, segue para trás. Guardar o que já foi achado evita visitar `d` duas vezes quando há dois caminhos até ele."
+[exercicios.en]
+titulo = "I changed a model: what else should run?"
+pedido = "The function finds only what depends **directly** on the model. Make it also find what depends on those, right to the end. Return them in alphabetical order. In dbt, this choice is written `dbt run --select stg_sale+`."
+dica = "Keep a list of what is still to be looked at. Each model you find goes into it."
+explica = "The `+` sign after the name follows the arrows forwards; before the name, it follows them backwards. Remembering what was already found avoids visiting `d` twice when there are two paths to it."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+import re
+from graphlib import TopologicalSorter
+
+vendas = ["10", "25"]
+modelos = {
+    "total_feira": "SELECT sum(valor) FROM stg_venda",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM {{ source('feira', 'venda') }}",
+}
+grafo = {}
+for nome, sql in modelos.items():
+    grafo[nome] = re.findall(r"ref\('(\w+)'\)", sql)
+ordem = list(TopologicalSorter(grafo).static_order())
+print(ordem)
+'''
+solucao = '''
+import re
+from graphlib import TopologicalSorter
+
+vendas = ["10", "25"]
+modelos = {
+    "total_feira": "SELECT sum(valor) FROM {{ ref('stg_venda') }}",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM {{ source('feira', 'venda') }}",
+}
+grafo = {}
+for nome, sql in modelos.items():
+    grafo[nome] = re.findall(r"ref\('(\w+)'\)", sql)
+ordem = list(TopologicalSorter(grafo).static_order())
+print(ordem)
+'''
+nomes = { vendas = "sales", feira = "market" }
+casos = [
+  {espera={ordem='["stg_venda", "total_feira"]'}},
+  {espera={grafo='{"total_feira": ["stg_venda"], "stg_venda": []}'}},
+]
+[exercicios.pt]
+titulo = "O total de ontem"
+pedido = "O painel mostra o total de ontem, sem erro nenhum. A ordem impressa revela o motivo: `total_feira` roda antes de `stg_venda`. Conserte o **modelo**, e não a ordem."
+dica = "Olhe o `FROM` de `total_feira`. O grafo ficou sabendo dessa dependência?"
+explica = "Como `stg_venda` já existia de ontem, o banco não reclamou: leu a versão antiga. Trocar os modelos de lugar no dicionário também mudaria a ordem impressa, mas deixaria a próxima pessoa com a mesma armadilha."
+[exercicios.en]
+titulo = "Yesterday's total"
+pedido = "The dashboard shows yesterday's total, with no error at all. The printed order reveals why: `market_total` runs before `stg_sale`. Fix the **model**, not the order."
+dica = "Look at the `FROM` of `market_total`. Did the graph hear about that dependency?"
+explica = "As `stg_sale` already existed from yesterday, the database did not complain: it read the old version. Moving the models around in the dictionary would also change the printed order, but it would leave the same trap for the next person."
+
+[[exercicios]]
+fase = "consertar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE venda (id INTEGER, vlr VARCHAR);
+INSERT INTO venda VALUES (1, '10'), (2, '25'), (3, '40');
+'''
+inicio = '''
+CREATE VIEW stg_venda AS
+SELECT id, CAST(vlr AS INTEGER) AS valor
+FROM venda
+WHERE CAST(vlr AS INTEGER) > 15;
+
+CREATE VIEW quantas_vendas AS
+SELECT count(*) AS total FROM stg_venda;
+
+CREATE VIEW quantas_grandes AS
+SELECT count(*) AS total FROM stg_venda;
+'''
+solucao = '''
+CREATE VIEW stg_venda AS
+SELECT id, CAST(vlr AS INTEGER) AS valor
+FROM venda;
+
+CREATE VIEW quantas_vendas AS
+SELECT count(*) AS total FROM stg_venda;
+
+CREATE VIEW quantas_grandes AS
+SELECT count(*) AS total FROM stg_venda WHERE valor > 15;
+'''
+nomes = { quantas_vendas = "how_many_sales", quantas_grandes = "how_many_large" }
+casos = [
+  {espera={'SELECT total FROM quantas_vendas'='[(3,)]', 'SELECT total FROM quantas_grandes'='[(2,)]'}},
+  {preparo="INSERT INTO venda VALUES (4, '15');", espera={'SELECT total FROM quantas_vendas'='[(4,)]', 'SELECT total FROM quantas_grandes'='[(2,)]'}},
+  {preparo="DELETE FROM venda;", espera={'SELECT total FROM quantas_vendas'='[(0,)]', 'SELECT total FROM quantas_grandes'='[(0,)]'}},
+]
+[exercicios.pt]
+titulo = "O filtro na camada errada"
+pedido = "A feira teve três vendas, e `quantas_vendas` mostra 2. Alguém precisou das vendas grandes e pôs o filtro na staging, de onde todos leem. Leve a regra para o lugar certo, sem mudar o resultado de `quantas_grandes`."
+dica = "Quem precisa do filtro é um modelo só."
+explica = "Staging é a base comum: o que some ali some para todo mundo, e ninguém recebe aviso. Uma pergunta ajuda a decidir: outra equipe poderia querer as linhas que estou tirando? Se sim, o filtro é de uma camada posterior."
+[exercicios.en]
+titulo = "The filter in the wrong layer"
+pedido = "The market had three sales, and `how_many_sales` shows 2. Someone needed the large sales and put the filter in staging, which everyone reads. Move the rule to the right place, without changing the result of `how_many_large`."
+dica = "Only one model needs the filter."
+explica = "Staging is the shared base: whatever disappears there disappears for everyone, and nobody is told. One question helps you decide: might another team want the rows I am removing? If so, the filter belongs in a later layer."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+from graphlib import TopologicalSorter
+
+citados = [("total_feira", "stg_venda"), ("painel", "total_feira")]
+grafo = {}
+for modelo, alvo in citados:
+    grafo.setdefault(alvo, []).append(modelo)
+ordem = list(TopologicalSorter(grafo).static_order())
+print(ordem)
+'''
+solucao = '''
+from graphlib import TopologicalSorter
+
+citados = [("total_feira", "stg_venda"), ("painel", "total_feira")]
+grafo = {}
+for modelo, alvo in citados:
+    grafo.setdefault(modelo, []).append(alvo)
+ordem = list(TopologicalSorter(grafo).static_order())
+print(ordem)
+'''
+nomes = { citados = "mentions" }
+casos = [
+  {espera={ordem='["stg_venda", "total_feira", "painel"]'}},
+  {da={citados='[("painel", "venda_grande")]'}, espera={ordem='["venda_grande", "painel"]'}},
+  {da={citados='[]'}, espera={ordem='[]'}},
+]
+[exercicios.pt]
+titulo = "A seta ao contrário"
+pedido = "Cada par diz \"este modelo cita aquele\". A ordem está saindo de trás para a frente: o painel seria criado antes de tudo. Conserte."
+dica = "`TopologicalSorter` espera, para cada nome, a lista de quem vem **antes** dele."
+explica = "Inverter a lista final com `reversed` parece resolver e esconde o engano no grafo, que também serve para a linhagem e para escolher o que rodar. Ao desenhar, combine o sentido da seta: no desenho do dbt ela vai da origem para quem usa."
+[exercicios.en]
+titulo = "The arrow the wrong way round"
+pedido = "Each pair says \"this model mentions that one\". The order is coming out back to front: the dashboard would be created before everything else. Fix it."
+dica = "`TopologicalSorter` expects, for each name, the list of what comes **before** it."
+explica = "Flipping the final list with `reversed` seems to work and hides the mistake in the graph, which is also used for lineage and for choosing what to run. When drawing, agree on the direction of the arrow: in dbt's picture it goes from the source to whoever uses it."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import re
+from graphlib import TopologicalSorter
+
+def ordenar(modelos):
+    return list(modelos)
+
+print(ordenar({"painel": "FROM {{ ref('stg_venda') }}", "stg_venda": "FROM venda"}))
+'''
+solucao = '''
+import re
+from graphlib import TopologicalSorter
+
+def ordenar(modelos):
+    grafo = {nome: re.findall(r"ref\('(\w+)'\)", sql) for nome, sql in modelos.items()}
+    return list(TopologicalSorter(grafo).static_order())
+
+print(ordenar({"painel": "FROM {{ ref('stg_venda') }}", "stg_venda": "FROM venda"}))
+'''
+nomes = { ordenar = "arrange" }
+casos = [
+  {espera={"ordenar({\"painel\": \"FROM {{ ref('stg_venda') }}\", \"stg_venda\": \"FROM venda\"})"='["stg_venda", "painel"]'}},
+  {espera={"ordenar({\"c\": \"{{ ref('b') }} {{ ref('a') }}\", \"b\": \"{{ ref('a') }}\", \"a\": \"FROM venda\"})"='["a", "b", "c"]'}},
+  {espera={'ordenar({"stg_venda": "FROM venda"})'='["stg_venda"]', 'ordenar({})'='[]'}},
+]
+[exercicios.pt]
+titulo = "Do SQL direto para a ordem"
+pedido = "Junte as duas metades: `ordenar` recebe os modelos com o SQL, acha os `ref` de cada um e devolve a ordem de criação."
+dica = "Primeiro monte o grafo, com uma entrada para cada modelo, mesmo sem `ref`. Depois peça a ordem."
+explica = "O segundo teste cita `a` por dois caminhos, e ele continua sendo criado uma vez só. Quando dois modelos não dependem um do outro, a ordem entre eles não importa; é essa liberdade que permite rodar em paralelo."
+[exercicios.en]
+titulo = "Straight from the SQL to the order"
+pedido = "Join the two halves: `arrange` receives the models with their SQL, finds each one's `ref` calls and returns the order of creation."
+dica = "First build the graph, with an entry for every model, even those with no `ref`. Then ask for the order."
+explica = "The second test mentions `a` through two paths, and it is still created only once. When two models do not depend on each other, their relative order does not matter; that freedom is what makes parallel runs possible."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE venda (id INTEGER, barraca INTEGER, vlr VARCHAR, situacao VARCHAR);
+INSERT INTO venda VALUES (1, 1, '10', 'paga'), (2, 1, '25', 'cancelada'), (3, 2, '40', 'paga'), (4, 1, '5', 'paga');
+CREATE TABLE barraca (id INTEGER, nome VARCHAR);
+INSERT INTO barraca VALUES (1, 'frutas'), (2, 'verduras');
+'''
+inicio = '''
+CREATE VIEW stg_venda AS
+SELECT id, barraca AS barraca_id, CAST(vlr AS INTEGER) AS valor, situacao
+FROM venda;
+'''
+solucao = '''
+CREATE VIEW stg_venda AS
+SELECT id, barraca AS barraca_id, CAST(vlr AS INTEGER) AS valor, situacao
+FROM venda;
+
+CREATE VIEW int_venda_paga AS
+SELECT id, barraca_id, valor
+FROM stg_venda
+WHERE situacao = 'paga';
+
+CREATE VIEW total_barraca AS
+SELECT b.nome, coalesce(sum(v.valor), 0) AS total
+FROM barraca AS b
+LEFT JOIN int_venda_paga AS v ON v.barraca_id = b.id
+GROUP BY b.nome;
+'''
+nomes = { barraca_id = "stall_id", situacao = "status", paga = "paid", cancelada = "cancelled", int_venda_paga = "int_paid_sale", total_barraca = "stall_total", b = "s", v = "p" }
+casos = [
+  {espera={'SELECT count(*) FROM int_venda_paga'='[(3,)]', 'SELECT nome, total FROM total_barraca ORDER BY nome'='[("frutas", 15), ("verduras", 40)]'}},
+  {preparo="DELETE FROM venda WHERE barraca = 2;", espera={'SELECT count(*) FROM int_venda_paga'='[(2,)]', 'SELECT nome, total FROM total_barraca ORDER BY nome'='[("frutas", 15), ("verduras", 0)]'}},
+]
+[exercicios.pt]
+titulo = "As três camadas"
+pedido = "A staging está pronta. Crie `int_venda_paga` (`id`, `barraca_id`, `valor`, só as pagas) e depois `total_barraca` (`nome`, `total`), que lê da intermediária e mostra **todas** as barracas, com 0 para quem não vendeu. No dbt, cada `CREATE VIEW` vira um arquivo só com o `SELECT`, e os nomes das views viram `ref`."
+dica = "Para não perder a barraca sem venda, parta de `barraca` e use `LEFT JOIN`."
+explica = "Se o filtro de situação ficasse no `WHERE` da última consulta, a barraca sem venda paga sumiria. Com a regra na camada do meio, a junção recebe só linhas pagas e o zero aparece."
+[exercicios.en]
+titulo = "The three layers"
+pedido = "Staging is ready. Create `int_paid_sale` (`id`, `stall_id`, `amount`, only paid ones) and then `stall_total` (`name`, `total`), which reads from the intermediate layer and shows **every** stall, with 0 for those that sold nothing. In dbt, each `CREATE VIEW` becomes a file holding only the `SELECT`, and the view names become `ref` calls."
+dica = "To avoid losing the stall with no sale, start from `stall` and use `LEFT JOIN`."
+explica = "If the status filter were in the `WHERE` of the last query, a stall with no paid sale would disappear. With the rule in the middle layer, the join receives only paid rows and the zero shows up."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+import re
+
+def perdidos(modelos):
+    return []
+
+print(perdidos({"painel": "FROM {{ ref('stg_vendas') }}", "stg_venda": "FROM venda"}))
+'''
+solucao = '''
+import re
+
+def perdidos(modelos):
+    achados = []
+    for nome, sql in modelos.items():
+        for alvo in re.findall(r"ref\('(\w+)'\)", sql):
+            if alvo not in modelos:
+                achados.append((nome, alvo))
+    return achados
+
+print(perdidos({"painel": "FROM {{ ref('stg_vendas') }}", "stg_venda": "FROM venda"}))
+'''
+nomes = { perdidos = "missing", achados = "found", stg_vendas = "stg_sales" }
+casos = [
+  {espera={"perdidos({\"painel\": \"FROM {{ ref('stg_vendas') }}\", \"stg_venda\": \"FROM venda\"})"='[("painel", "stg_vendas")]'}},
+  {espera={"perdidos({\"painel\": \"FROM {{ ref('stg_venda') }}\", \"stg_venda\": \"FROM venda\"})"='[]'}},
+  {espera={"perdidos({\"a\": \"{{ ref('x') }} {{ ref('b') }}\", \"b\": \"{{ ref('y') }}\"})"='[("a", "x"), ("b", "y")]'}},
+]
+[exercicios.pt]
+titulo = "O ref que não leva a lugar nenhum"
+pedido = "`perdidos` devolve pares `(modelo, alvo)` para cada `ref` que cita um modelo inexistente, na ordem em que aparecem."
+dica = "São dois laços: modelos e, dentro, os `ref` de cada um."
+explica = "O dbt faz esta verificação ao ler os arquivos, antes de mandar SQL ao banco. Um `s` a mais custa segundos em vez de aparecer no meio de uma execução de uma hora. Com o nome da tabela escrito à mão, não haveria o que verificar."
+[exercicios.en]
+titulo = "The ref that leads nowhere"
+pedido = "`missing` returns pairs `(model, target)` for each `ref` that mentions a model that does not exist, in the order they appear."
+dica = "There are two loops: the models and, inside, each one's `ref` calls."
+explica = "dbt makes this check when it reads the files, before sending any SQL to the database. One extra `s` costs seconds instead of turning up in the middle of an hour-long run. With the table name written by hand, there would be nothing to check."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+from graphlib import TopologicalSorter
+
+def ondas(grafo):
+    pass
+
+print(ondas({"b": ["a"], "c": ["a"], "d": ["b", "c"]}))
+'''
+solucao = '''
+from graphlib import TopologicalSorter
+
+def ondas(grafo):
+    organizador = TopologicalSorter(grafo)
+    organizador.prepare()
+    resultado = []
+    while organizador.is_active():
+        prontos = sorted(organizador.get_ready())
+        resultado.append(prontos)
+        organizador.done(*prontos)
+    return resultado
+
+print(ondas({"b": ["a"], "c": ["a"], "d": ["b", "c"]}))
+'''
+nomes = { ondas = "waves", organizador = "sorter", resultado = "result", prontos = "ready" }
+casos = [
+  {espera={'ondas({"b": ["a"], "c": ["a"], "d": ["b", "c"]})'='[["a"], ["b", "c"], ["d"]]'}},
+  {espera={'ondas({"a": [], "b": [], "c": ["b"]})'='[["a", "b"], ["c"]]'}},
+  {espera={'ondas({})'='[]'}},
+]
+[exercicios.pt]
+titulo = "O que pode rodar ao mesmo tempo?"
+pedido = "Escreva `ondas(grafo)`: uma lista de grupos. O primeiro grupo tem os modelos sem dependência; cada grupo seguinte, os que ficaram liberados. Dentro do grupo, ordem alfabética."
+dica = "`TopologicalSorter` também trabalha em etapas: `prepare`, `is_active`, `get_ready` e `done`."
+explica = "A quantidade de ondas é o caminho mais longo do grafo: mais máquinas não a diminuem. O dbt não espera a onda inteira acabar; assim que um modelo fica livre, uma das `threads` o pega."
+[exercicios.en]
+titulo = "What can run at the same time?"
+pedido = "Write `waves(graph)`: a list of groups. The first group holds the models with no dependency; each following group, those that have been released. Inside a group, use alphabetical order."
+dica = "`TopologicalSorter` also works in stages: `prepare`, `is_active`, `get_ready` and `done`."
+explica = "The number of waves is the longest path in the graph: more machines do not reduce it. dbt does not wait for the whole wave to finish; as soon as a model is free, one of the `threads` picks it up."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+import re
+import sqlite3
+from graphlib import TopologicalSorter
+
+def construir(modelos, valores, alvo):
+    banco = sqlite3.connect(":memory:")
+    banco.execute("CREATE TABLE venda (valor TEXT)")
+    banco.executemany("INSERT INTO venda VALUES (?)", [(v,) for v in valores])
+
+modelos = {
+    "total_feira": "SELECT coalesce(sum(valor), 0) AS total FROM {{ ref('stg_venda') }}",
+    "stg_venda": "SELECT CAST(valor AS INTEGER) AS valor FROM venda",
+}
+print(construir(modelos, ["10", "25"], "total_feira"))
+'''
+solucao = '''
+import re
+import sqlite3
+from graphlib import TopologicalSorter
+
+def construir(modelos, valores, alvo):
+    banco = sqlite3.connect(":memory:")
+    banco.execute("CREATE TABLE venda (valor TEXT)")
+    banco.executemany("INSERT INTO venda VALUES (?)", [(v,) for v in valores])
+    citado = r"\{\{ ref\('(\w+)'\) \}\}"
+    grafo = {nome: re.findall(citado, sql) for nome, sql in modelos.items()}
+    for nome in TopologicalSorter(grafo).static_order():
+        banco.execute(f"CREATE VIEW {nome} AS " + re.sub(citado, r"\1", modelos[nome]))
+    return banco.execute(f"SELECT * FROM {alvo}").fetchall()
+
+modelos = {
+    "total_feira": "SELECT coalesce(sum(valor), 0) AS total FROM {{ ref('stg_venda') }}",
+    "stg_venda": "SELECT CAST(valor AS INTEGER) AS valor FROM venda",
+}
+print(construir(modelos, ["10", "25"], "total_feira"))
+'''
+nomes = { construir = "build", valores = "amounts", banco = "db", citado = "mention" }
+casos = [
+  {espera={'construir(modelos, ["10", "25"], "total_feira")'='[(35,)]', 'construir(modelos, ["10", "25"], "stg_venda")'='[(10,), (25,)]'}},
+  {espera={"construir({\"painel\": \"SELECT total * 2 FROM {{ ref('total_feira') }}\"} | modelos, [\"4\"], \"painel\")"='[(8,)]'}},
+  {espera={'construir(modelos, [], "total_feira")'='[(0,)]'}},
+]
+[exercicios.pt]
+titulo = "Desafio: um dbt de bolso"
+pedido = "Complete `construir`: ache as dependências, crie uma view por modelo na ordem certa e devolva todas as linhas de `alvo`. Usamos o `sqlite3`, que já vem com o Python."
+dica = "São três passos que você já fez: grafo, ordem e troca do `ref` pelo nome. A mesma expressão serve para achar e para trocar."
+explica = "Em poucas linhas está a parte central da ideia. O que falta para o dbt de verdade é o que faz dele uma ferramenta de equipe: testes, documentação, ambientes, execução em paralelo e materializações além da view."
+[exercicios.en]
+titulo = "Challenge: a pocket dbt"
+pedido = "Complete `build`: find the dependencies, create one view per model in the right order and return every row of `target`. We use `sqlite3`, which comes with Python."
+dica = "There are three steps you have already done: graph, order and swapping `ref` for the name. The same expression works for finding and for replacing."
+explica = "These few lines hold the central part of the idea. What the real dbt adds is what makes it a tool for teams: tests, documentation, environments, parallel runs and materialisations other than a view."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "207. Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+nivel = 2
+pt = "Descobrir se as dependências formam um círculo."
+en = "Find out whether the dependencies form a circle."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "210. Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+nivel = 2
+pt = "O exercício 2, sem a ajuda do `graphlib`."
+en = "Exercise 2, without the help of `graphlib`."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2115. Find All Possible Recipes from Given Supplies"
+url = "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/"
+nivel = 2
+pt = "Receitas que usam receitas, como modelos que citam modelos."
+en = "Recipes that use recipes, like models that mention models."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2192. All Ancestors of a Node in a Directed Acyclic Graph"
+url = "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/"
+nivel = 2
+pt = "A linhagem para trás: tudo de que um modelo depende."
+en = "Lineage backwards: everything a model depends on."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2050. Parallel Courses III"
+url = "https://leetcode.com/problems/parallel-courses-iii/"
+nivel = 3
+pt = "O menor tempo total quando tudo o que está livre roda junto."
+en = "The shortest total time when everything that is free runs together."
+[[katas]]
+plataforma = "CSES"
+titulo = "Course Schedule"
+url = "https://cses.fi/problemset/task/1679"
+nivel = 2
+pt = "Uma ordem válida para muitos itens, ou o aviso de que não existe."
+en = "A valid order for many items, or a warning that there is none."
+[[katas]]
+plataforma = "Kattis"
+titulo = "Build Dependencies"
+url = "https://open.kattis.com/problems/builddeps"
+nivel = 3
+pt = "O exercício 7: um arquivo mudou, o que refazer e em que ordem?"
+en = "Exercise 7: one file changed, so what has to be rebuilt, and in what order?"
+[[katas]]
+plataforma = "Kattis"
+titulo = "Pick up sticks"
+url = "https://open.kattis.com/problems/pickupsticks"
+nivel = 2
+pt = "Ordem topológica com varetas empilhadas."
+en = "Topological order with a pile of sticks."
+[[katas]]
+plataforma = "Rosalind"
+titulo = "Topological Sorting"
+url = "https://rosalind.info/problems/ts/"
+nivel = 2
+pt = "Escrever a ordenação a partir de uma lista de setas."
+en = "Write the sort from a list of arrows."
+[[katas]]
+plataforma = "Rosalind"
+titulo = "Testing Acyclicity"
+url = "https://rosalind.info/problems/dag/"
+nivel = 2
+pt = "Dizer, para vários grafos, se há círculo."
+en = "Say, for several graphs, whether there is a circle."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Release Wave Validator"
+url = "https://www.codewars.com/kata/69debe70a31b1b9851068261"
+nivel = 2
+pt = "Conferir se um plano em ondas respeita as dependências, como no exercício 14."
+en = "Check whether a plan in waves respects the dependencies, as in exercise 14."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Dependable Jobs Schedule"
+url = "https://www.codewars.com/kata/64cf5ba625e2160051ad8b71"
+nivel = 2
+pt = "Decidir se todas as tarefas podem terminar."
+en = "Decide whether every job can finish."
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, day 7: The Sum of Its Parts"
+url = "https://adventofcode.com/2018/day/7"
+nivel = 3
+pt = "Primeiro a ordem; depois, várias pessoas trabalhando ao mesmo tempo."
+en = "First the order; then several people working at once."

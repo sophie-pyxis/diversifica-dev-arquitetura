@@ -1,0 +1,708 @@
+linguagem = "sql"
+
+[nomes]
+emprestimo = "loan"
+por_dia = "per_day"
+dia = "day"
+dias = "days"
+livros = "books"
+total = "total"
+janela = "time_window"
+inicio = "starts"
+fim = "ends"
+hoje = "today"
+lotes = "batches"
+lote = "batch"
+falhou = "failed"
+
+[[exercicios]]
+fase = "fixar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES ('2026-03-01', 3), ('2026-03-02', 5), ('2026-03-02', 4);
+CREATE TABLE por_dia (dia DATE, total INTEGER);
+INSERT INTO por_dia VALUES ('2026-03-01', 3), ('2026-03-02', 5);
+'''
+inicio = '''
+BEGIN;
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-02'
+GROUP BY dia;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_dia
+WHERE dia = DATE '2026-03-02';
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-02'
+GROUP BY dia;
+COMMIT;
+'''
+casos = [
+  {espera={'SELECT dia, total FROM por_dia ORDER BY dia, total'='[("2026-03-01", 3), ("2026-03-02", 9)]'}},
+  {preparo="INSERT INTO emprestimo VALUES ('2026-03-02', 1), ('2026-03-01', 7);", espera={'SELECT dia, total FROM por_dia ORDER BY dia, total'='[("2026-03-01", 3), ("2026-03-02", 10)]'}},
+  {preparo="DELETE FROM emprestimo WHERE dia = DATE '2026-03-02';", espera={'SELECT dia, total FROM por_dia ORDER BY dia, total'='[("2026-03-01", 3)]'}},
+]
+[exercicios.pt]
+titulo = "Refazer a página de um dia"
+pedido = "Chegou um empréstimo atrasado do dia 2, e o lote só acrescenta: o dia fica com duas linhas. Complete o lote do dia 2 de março para que ele **substitua** o resumo do dia, sem tocar nos outros. No dbt, você escreve só o `SELECT`, e a ferramenta apaga e grava."
+dica = "Antes de gravar, apague com o mesmo filtro de tempo."
+explica = "No último teste, o dia 2 perdeu todos os eventos e a linha dele some. Um `UPDATE` ou um `merge` por chave deixaria o total antigo parado ali. Trocar o período inteiro também corrige o que foi removido da origem."
+[exercicios.en]
+titulo = "Redo one day's page"
+pedido = "A late loan from day 2 has arrived, and the batch only appends: the day ends up with two rows. Complete the batch for 2 March so that it **replaces** that day's summary, without touching the others. In dbt you write only the `SELECT`, and the tool deletes and writes."
+dica = "Before writing, delete using the same time filter."
+explica = "In the last test, day 2 lost all its events and its row disappears. An `UPDATE` or a `merge` by key would leave the old total sitting there. Swapping the whole period also corrects what was removed from the source."
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "python"
+inicio = '''
+from datetime import date, timedelta
+
+inicio = date(2026, 2, 27)
+hoje = date(2026, 3, 1)
+lotes = []
+print(lotes)
+'''
+solucao = '''
+from datetime import date, timedelta
+
+inicio = date(2026, 2, 27)
+hoje = date(2026, 3, 1)
+lotes = []
+dia = inicio
+while dia <= hoje:
+    lotes.append(str(dia))
+    dia += timedelta(days=1)
+print(lotes)
+'''
+nomes = { inicio = "begin" }
+casos = [
+  {espera={lotes='["2026-02-27", "2026-02-28", "2026-03-01"]'}},
+  {da={inicio='date(2026, 3, 1)'}, espera={lotes='["2026-03-01"]'}},
+  {da={inicio='date(2026, 3, 2)'}, espera={lotes='[]'}},
+]
+[exercicios.pt]
+titulo = "A lista de lotes"
+pedido = "Na primeira execução, o dbt cria um lote por dia, de `begin` até hoje. Monte essa lista em `lotes`, como texto, com os dois extremos incluídos. A data de hoje vem como dado."
+dica = "Comece em `inicio` e some `timedelta(days=1)` enquanto não passar de `hoje`."
+explica = "Cada item vira uma consulta separada, com o próprio filtro de tempo. Por isso um `begin` distante custa caro na primeira vez: três anos por dia são mais de mil consultas. Em desenvolvimento, limite o período."
+[exercicios.en]
+titulo = "The list of batches"
+pedido = "On the first run, dbt creates one batch per day, from `begin` up to today. Build that list in `batches`, as text, including both ends. Today's date comes in as data."
+dica = "Start at `begin` and add `timedelta(days=1)` until you go past `today`."
+explica = "Each item becomes a separate query, with its own time filter. That is why a distant `begin` is expensive the first time: three years by day is more than a thousand queries. In development, limit the period."
+
+[[exercicios]]
+fase = "fixar"
+linguagem = "python"
+inicio = '''
+hoje = 10
+lookback = 1
+lotes = [hoje]
+print(lotes)
+'''
+solucao = '''
+hoje = 10
+lookback = 1
+lotes = list(range(hoje - lookback, hoje + 1))
+print(lotes)
+'''
+casos = [
+  {espera={lotes='[9, 10]'}},
+  {da={lookback='3'}, espera={lotes='[7, 8, 9, 10]'}},
+  {da={lookback='0', hoje='4'}, espera={lotes='[4]'}},
+]
+[exercicios.pt]
+titulo = "Quantos dias para trás?"
+pedido = "O `lookback` diz quantos lotes **anteriores** rodar de novo, além do lote de hoje. Os dias são números. Monte `lotes` em ordem crescente."
+dica = "São `lookback + 1` lotes no total. O fim do `range` não entra."
+explica = "O padrão do dbt é 1: hoje e ontem. Aumentar o número cobre atrasos maiores e cobra em toda execução, mesmo quando nada chegou atrasado. Meça o atraso da sua origem antes de escolher."
+[exercicios.en]
+titulo = "How many days back?"
+pedido = "`lookback` says how many **earlier** batches to run again, besides today's. Days are numbers. Build `batches` in ascending order."
+dica = "There are `lookback + 1` batches in total. The end of `range` is not included."
+explica = "The dbt default is 1: today and yesterday. Raising the number covers longer delays and charges you on every run, even when nothing arrived late. Measure the delay of your source before choosing."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES ('2026-02-28', 2), ('2026-03-01', 3), ('2026-03-31', 5), ('2026-04-01', 9);
+CREATE TABLE por_mes (mes DATE, total INTEGER);
+INSERT INTO por_mes VALUES ('2026-02-01', 2), ('2026-03-01', 3), ('2026-04-01', 9);
+'''
+inicio = '''
+BEGIN;
+DELETE FROM por_mes WHERE mes = DATE '2026-03-01';
+INSERT INTO por_mes
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-01'
+GROUP BY dia;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_mes WHERE mes = DATE '2026-03-01';
+INSERT INTO por_mes
+SELECT CAST(date_trunc('month', dia) AS DATE), sum(livros)
+FROM emprestimo
+WHERE dia >= DATE '2026-03-01' AND dia < DATE '2026-04-01'
+GROUP BY 1;
+COMMIT;
+'''
+nomes = { por_mes = "per_month", mes = "month_start" }
+casos = [
+  {espera={'SELECT mes, total FROM por_mes ORDER BY mes'='[("2026-02-01", 2), ("2026-03-01", 8), ("2026-04-01", 9)]'}},
+  {preparo="INSERT INTO emprestimo VALUES ('2026-03-15', 10), ('2025-03-15', 50);", espera={'SELECT mes, total FROM por_mes ORDER BY mes'='[("2026-02-01", 2), ("2026-03-01", 18), ("2026-04-01", 9)]'}},
+  {preparo="DELETE FROM emprestimo WHERE dia >= DATE '2026-03-01';", espera={'SELECT mes, total FROM por_mes ORDER BY mes'='[("2026-02-01", 2), ("2026-04-01", 9)]'}},
+]
+[exercicios.pt]
+titulo = "Lotes de um mês"
+pedido = "O resumo agora é mensal, e cada mês é guardado pelo primeiro dia. O lote de março só lê o dia 1º. Faça-o cobrir **o mês inteiro**. No dbt, isso é `batch_size: month`."
+dica = "Vá de 1º de março, incluído, até antes de 1º de abril. `date_trunc('month', dia)` leva a data ao começo do mês."
+explica = "Escrever \"antes de 1º de abril\" dispensa saber se o mês tem 28, 30 ou 31 dias. Repare no empréstimo de março de 2025: filtrar só pelo número do mês o somaria aqui. Lote grande faz menos consultas; lote pequeno refaz menos quando algo dá errado."
+[exercicios.en]
+titulo = "Batches of one month"
+pedido = "The summary is now monthly, and each month is stored under its first day. The March batch reads only the 1st. Make it cover **the whole month**. In dbt, this is `batch_size: month`."
+dica = "Go from 1 March, included, up to before 1 April. `date_trunc('month', day)` takes a date to the start of its month."
+explica = "Writing \"before 1 April\" means you never need to know whether the month has 28, 30 or 31 days. Notice the loan from March 2025: filtering only by month number would add it here. A large batch makes fewer queries; a small one redoes less when something goes wrong."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "python"
+inicio = '''
+def meses(inicio, hoje):
+    ano, mes = inicio
+    lista = []
+    while mes <= hoje[1]:
+        lista.append(f"{ano}-{mes:02}")
+        mes += 1
+    return lista
+
+print(meses((2025, 11), (2026, 2)))
+'''
+solucao = '''
+def meses(inicio, hoje):
+    ano, mes = inicio
+    lista = []
+    while (ano, mes) <= hoje:
+        lista.append(f"{ano}-{mes:02}")
+        mes += 1
+        if mes > 12:
+            ano, mes = ano + 1, 1
+    return lista
+
+print(meses((2025, 11), (2026, 2)))
+'''
+nomes = { meses = "months", inicio = "begin", ano = "year", mes = "month", lista = "result" }
+casos = [
+  {espera={'meses((2025, 11), (2026, 2))'='["2025-11", "2025-12", "2026-01", "2026-02"]'}},
+  {espera={'meses((2026, 3), (2026, 3))'='["2026-03"]', 'meses((2026, 4), (2026, 3))'='[]'}},
+  {espera={'len(meses((2024, 1), (2026, 1)))'='25'}},
+]
+[exercicios.pt]
+titulo = "A virada do ano"
+pedido = "A função lista os lotes mensais, mas só funciona dentro do mesmo ano. Faça-a passar de dezembro para janeiro. As datas chegam como pares `(ano, mês)`."
+dica = "Pares se comparam em ordem: primeiro o ano, depois o mês. Depois de 12, volte para 1 e avance o ano."
+explica = "Comparar só o mês diz que novembro vem depois de fevereiro, e a lista sai vazia sem nenhum erro. Um lote que não existe não falha: a falta só aparece quando alguém procura o dado."
+[exercicios.en]
+titulo = "The turn of the year"
+pedido = "The function lists the monthly batches, but it only works within one year. Make it go from December to January. The dates arrive as pairs `(year, month)`."
+dica = "Pairs are compared in order: first the year, then the month. After 12, go back to 1 and move the year on."
+explica = "Comparing only the month says that November comes after February, and the list comes out empty with no error. A batch that does not exist cannot fail: the gap only appears when someone looks for the data."
+
+[[exercicios]]
+fase = "variar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES ('2026-03-01', 3), ('2026-03-02', 5), ('2026-03-03', 2), ('2026-03-04', 6);
+CREATE TABLE por_dia (dia DATE, total INTEGER);
+INSERT INTO por_dia VALUES ('2026-03-01', 90), ('2026-03-02', 90), ('2026-03-03', 90), ('2026-03-04', 90);
+CREATE TABLE janela (inicio DATE, fim DATE);
+INSERT INTO janela VALUES ('2026-03-02', '2026-03-04');
+'''
+inicio = '''
+BEGIN;
+DELETE FROM por_dia;
+INSERT INTO por_dia
+SELECT dia, sum(livros) FROM emprestimo GROUP BY dia;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_dia
+WHERE dia >= (SELECT inicio FROM janela) AND dia < (SELECT fim FROM janela);
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia >= (SELECT inicio FROM janela) AND dia < (SELECT fim FROM janela)
+GROUP BY dia;
+COMMIT;
+'''
+casos = [
+  {espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 90), ("2026-03-02", 5), ("2026-03-03", 2), ("2026-03-04", 90)]'}},
+  {preparo="UPDATE janela SET inicio = '2026-03-01', fim = '2026-03-02';", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 3), ("2026-03-02", 90), ("2026-03-03", 90), ("2026-03-04", 90)]'}},
+  {preparo="UPDATE janela SET fim = inicio;", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 90), ("2026-03-02", 90), ("2026-03-03", 90), ("2026-03-04", 90)]'}},
+]
+[exercicios.pt]
+titulo = "Reprocessar só o período pedido"
+pedido = "Um defeito gravou 90 em todos os dias. O programa refaz a tabela inteira. Refaça só o período da tabela `janela`: `inicio` entra e `fim` fica de fora. No dbt, isso é `--event-time-start` e `--event-time-end`."
+dica = "O mesmo filtro aparece duas vezes: no `DELETE` e no `SELECT`."
+explica = "Se os dois filtros forem diferentes, você apaga o que não repõe ou repõe o que não apagou. O dbt evita isso porque calcula o período uma vez e usa nos dois lados. O 90 que sobrou nos outros dias é de propósito: consertar é uma decisão com período e custo."
+[exercicios.en]
+titulo = "Reprocess only the requested period"
+pedido = "A defect wrote 90 on every day. The program rebuilds the whole table. Redo only the period in the table `time_window`: `starts` is included and `ends` is left out. In dbt, this is `--event-time-start` and `--event-time-end`."
+dica = "The same filter appears twice: in the `DELETE` and in the `SELECT`."
+explica = "If the two filters differ, you delete what you do not put back or put back what you did not delete. dbt avoids this by working out the period once and using it on both sides. The 90 left on the other days is deliberate: a repair is a decision with a period and a cost."
+
+[[exercicios]]
+fase = "variar"
+linguagem = "python"
+inicio = '''
+situacao = {1: "ok", 2: "falhou", 3: "ok", 4: "falhou"}
+refazer = list(situacao)
+print(refazer)
+'''
+solucao = '''
+situacao = {1: "ok", 2: "falhou", 3: "ok", 4: "falhou"}
+refazer = sorted(dia for dia, resultado in situacao.items() if resultado != "ok")
+print(refazer)
+'''
+nomes = { situacao = "status", refazer = "redo", resultado = "outcome", pulado = "skipped" }
+casos = [
+  {espera={refazer='[2, 4]'}},
+  {da={situacao='{3: "falhou", 1: "pulado", 2: "ok"}'}, espera={refazer='[1, 3]'}},
+  {da={situacao='{1: "ok"}'}, espera={refazer='[]'}},
+]
+[exercicios.pt]
+titulo = "Só os que não deram certo"
+pedido = "A rede caiu no meio da execução. Guarde em `refazer` os dias que **não** terminaram com `ok`, em ordem crescente. Um dia pode ter ficado `pulado`."
+dica = "Compare com `ok`, e não com `falhou`."
+explica = "Procurar só por `falhou` esqueceria o lote pulado, que também não tem dado. O `dbt retry` lê o resultado da última execução e repete os lotes sem sucesso. Isso só é seguro porque refazer um lote não duplica nada."
+[exercicios.en]
+titulo = "Only those that did not work"
+pedido = "The network dropped in the middle of the run. Store in `redo` the days that did **not** finish with `ok`, in ascending order. A day may have been `skipped`."
+dica = "Compare with `ok`, not with `failed`."
+explica = "Looking only for `failed` would forget the skipped batch, which has no data either. `dbt retry` reads the result of the last run and repeats the unsuccessful batches. This is only safe because redoing a batch duplicates nothing."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE emprestimo (hora TIMESTAMP, livros INTEGER);
+INSERT INTO emprestimo VALUES
+    ('2026-03-01 23:59:00', 1), ('2026-03-02 00:00:00', 3),
+    ('2026-03-02 18:30:00', 5), ('2026-03-03 00:00:00', 7);
+'''
+inicio = '''
+SELECT sum(livros) AS total
+FROM emprestimo
+WHERE hora BETWEEN TIMESTAMP '2026-03-02 00:00:00' AND TIMESTAMP '2026-03-03 00:00:00';
+'''
+solucao = '''
+SELECT sum(livros) AS total
+FROM emprestimo
+WHERE hora >= TIMESTAMP '2026-03-02 00:00:00' AND hora < TIMESTAMP '2026-03-03 00:00:00';
+'''
+nomes = { hora = "moment" }
+casos = [
+  {espera={linhas='[(8,)]'}},
+  {preparo="INSERT INTO emprestimo VALUES ('2026-03-02 23:59:59.500', 10);", espera={linhas='[(18,)]'}},
+  {preparo="DELETE FROM emprestimo WHERE hora < TIMESTAMP '2026-03-03 00:00:00';", espera={linhas='[(None,)]'}},
+]
+[exercicios.pt]
+titulo = "O empréstimo da meia-noite"
+pedido = "O lote do dia 2 soma 15 e deveria somar 8. O empréstimo da meia-noite do dia 3 está contado aqui e será contado de novo no lote do dia 3. Conserte o filtro."
+dica = "`BETWEEN` inclui os dois extremos. O fim de um lote é o começo do outro, e só um deles pode ficar com esse instante."
+explica = "Trocar o fim por 23:59:59 parece resolver, mas perde o que aconteceu no último segundo, como mostra o segundo teste. O par \"maior ou igual\" e \"menor\" encaixa um lote no outro sem buraco e sem sobra."
+[exercicios.en]
+titulo = "The midnight loan"
+pedido = "The batch for day 2 adds up to 15 and should be 8. The loan at midnight on day 3 is counted here and will be counted again in the batch for day 3. Fix the filter."
+dica = "`BETWEEN` includes both ends. The end of one batch is the start of the next, and only one of them can own that instant."
+explica = "Changing the end to 23:59:59 seems to work, but it loses whatever happened in the last second, as the second test shows. The pair \"greater than or equal\" and \"less than\" fits one batch to the next with no gap and no overlap."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, chegou_em DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES
+    ('2026-03-01', '2026-03-01', 3), ('2026-03-02', '2026-03-02', 5), ('2026-03-01', '2026-03-02', 4);
+CREATE TABLE por_dia (dia DATE, total INTEGER);
+INSERT INTO por_dia VALUES ('2026-03-01', 3);
+'''
+inicio = '''
+BEGIN;
+DELETE FROM por_dia WHERE dia = DATE '2026-03-01';
+INSERT INTO por_dia
+SELECT chegou_em, sum(livros)
+FROM emprestimo
+WHERE chegou_em = DATE '2026-03-01'
+GROUP BY chegou_em;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_dia WHERE dia = DATE '2026-03-01';
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-01'
+GROUP BY dia;
+COMMIT;
+'''
+nomes = { chegou_em = "arrived_on" }
+casos = [
+  {espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 7)]'}},
+  {preparo="INSERT INTO emprestimo VALUES ('2026-03-01', '2026-03-09', 10), ('2026-02-28', '2026-03-01', 20);", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 17)]'}},
+]
+[exercicios.pt]
+titulo = "A data errada guia o lote"
+pedido = "O lote do dia 1º foi refeito, e o empréstimo atrasado continua de fora: o total ficou em 3, e deveria ser 7. O programa usa o dia em que o registro **chegou**. Conserte."
+dica = "Qual coluna diz quando o livro saiu da biblioteca?"
+explica = "Com a data de chegada, refazer o lote mil vezes daria sempre 3. No dbt, a coluna certa vai em `event_time`, e a escolha é sua: a ferramenta não percebe se você indicar a de chegada. As duas datas são úteis; a de chegada serve para medir o atraso."
+[exercicios.en]
+titulo = "The wrong date is guiding the batch"
+pedido = "The batch for the 1st was redone, and the late loan is still left out: the total stayed at 3 and should be 7. The program uses the day on which the record **arrived**. Fix it."
+dica = "Which column says when the book left the library?"
+explica = "With the arrival date, redoing the batch a thousand times would always give 3. In dbt, the right column goes in `event_time`, and the choice is yours: the tool cannot tell if you point it at the arrival one. Both dates are useful; the arrival date is for measuring the delay."
+
+[[exercicios]]
+fase = "consertar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES ('2026-03-03', 6), ('2026-03-03', 1);
+CREATE TABLE por_dia (dia DATE, total INTEGER);
+INSERT INTO por_dia VALUES ('2026-03-01', 3), ('2026-03-02', 5), ('2026-03-03', 6);
+'''
+inicio = '''
+BEGIN;
+DELETE FROM por_dia;
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-03'
+GROUP BY dia;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_dia
+WHERE dia = DATE '2026-03-03';
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia = DATE '2026-03-03'
+GROUP BY dia;
+COMMIT;
+'''
+casos = [
+  {espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 3), ("2026-03-02", 5), ("2026-03-03", 7)]'}},
+  {preparo="DELETE FROM por_dia WHERE dia = DATE '2026-03-03';", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 3), ("2026-03-02", 5), ("2026-03-03", 7)]'}},
+  {preparo="DELETE FROM emprestimo;", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[("2026-03-01", 3), ("2026-03-02", 5)]'}},
+]
+[exercicios.pt]
+titulo = "A história sumiu"
+pedido = "Depois do lote do dia 3, os dias 1 e 2 desapareceram do resumo. A origem só guarda os eventos recentes, então não há como refazê-los. Conserte antes que rode de novo."
+dica = "Leia o `DELETE` em voz alta: quais linhas ele apaga?"
+explica = "O lote rodou sem erro e o dia 3 ficou certo, por isso o defeito demora a ser visto. Quando a origem não guarda a história, o resumo é a única cópia. No dbt, `full_refresh: false` no modelo impede que alguém recrie a tabela inteira por engano."
+[exercicios.en]
+titulo = "The history disappeared"
+pedido = "After the batch for day 3, days 1 and 2 vanished from the summary. The source keeps only recent events, so there is no way to redo them. Fix it before it runs again."
+dica = "Read the `DELETE` aloud: which rows does it remove?"
+explica = "The batch ran without error and day 3 came out right, which is why the defect takes time to be noticed. When the source does not keep the history, the summary is the only copy. In dbt, `full_refresh: false` on the model stops anyone from rebuilding the whole table by mistake."
+
+[[exercicios]]
+fase = "juntar"
+preparo = '''
+CREATE TABLE emprestimo (dia INTEGER, livros INTEGER);
+INSERT INTO emprestimo VALUES (7, 1), (8, 2), (9, 3), (9, 4), (10, 5);
+CREATE TABLE por_dia (dia INTEGER, total INTEGER);
+INSERT INTO por_dia VALUES (7, 90), (8, 90), (9, 3);
+CREATE TABLE execucao (hoje INTEGER, lookback INTEGER);
+INSERT INTO execucao VALUES (10, 1);
+'''
+inicio = '''
+BEGIN;
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia > (SELECT max(dia) FROM por_dia)
+GROUP BY dia;
+COMMIT;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM por_dia
+WHERE dia BETWEEN (SELECT hoje - lookback FROM execucao) AND (SELECT hoje FROM execucao);
+INSERT INTO por_dia
+SELECT dia, sum(livros)
+FROM emprestimo
+WHERE dia BETWEEN (SELECT hoje - lookback FROM execucao) AND (SELECT hoje FROM execucao)
+GROUP BY dia;
+COMMIT;
+'''
+nomes = { execucao = "run_settings" }
+casos = [
+  {espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[(7, 90), (8, 90), (9, 7), (10, 5)]'}},
+  {preparo="UPDATE execucao SET lookback = 2;", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[(7, 90), (8, 2), (9, 7), (10, 5)]'}},
+  {preparo="UPDATE execucao SET lookback = 0;", espera={'SELECT dia, total FROM por_dia ORDER BY dia'='[(7, 90), (8, 90), (9, 3), (10, 5)]'}},
+]
+[exercicios.pt]
+titulo = "Hoje e mais alguns dias"
+pedido = "O filtro \"mais novo que o último gravado\" deixa o atraso do dia 9 de fora. Troque por uma janela: refaça de `hoje - lookback` até `hoje`, com os números da tabela `execucao`. Aqui o dia é um número inteiro."
+dica = "Com números inteiros, `BETWEEN` serve: cada dia é um valor só. Use a mesma janela para apagar e para gravar."
+explica = "O máximo gravado muda a cada execução, e a janela não depende dele: depende só do que você informou. Rodar duas vezes no mesmo dia dá o mesmo resultado. O atraso maior que o `lookback` continua de fora, e pede um reprocesso com período."
+[exercicios.en]
+titulo = "Today and a few days more"
+pedido = "The filter \"newer than the last one stored\" leaves out the late loan of day 9. Swap it for a window: redo from `today - lookback` to `today`, using the numbers in the table `run_settings`. Here the day is a whole number."
+dica = "With whole numbers `BETWEEN` works: each day is a single value. Use the same window to delete and to write."
+explica = "The stored maximum changes on every run, and the window does not depend on it: it depends only on what you supplied. Running twice on the same day gives the same result. A delay longer than the `lookback` is still left out, and calls for reprocessing a period."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "python"
+inicio = '''
+def lote(eventos, resumo, dia):
+    novo = dict(resumo)
+    for quando, livros in eventos:
+        if quando == dia:
+            novo[dia] = novo.get(dia, 0) + livros
+    return novo
+
+print(lote([(1, 3), (2, 5), (1, 4)], {1: 3, 2: 5}, 1))
+'''
+solucao = '''
+def lote(eventos, resumo, dia):
+    novo = {d: total for d, total in resumo.items() if d != dia}
+    for quando, livros in eventos:
+        if quando == dia:
+            novo[dia] = novo.get(dia, 0) + livros
+    return novo
+
+print(lote([(1, 3), (2, 5), (1, 4)], {1: 3, 2: 5}, 1))
+'''
+nomes = { eventos = "events", resumo = "summary", novo = "fresh", quando = "moment" }
+casos = [
+  {espera={'lote([(1, 3), (2, 5), (1, 4)], {1: 3, 2: 5}, 1)'='{1: 7, 2: 5}'}},
+  {espera={'lote([(1, 3)], lote([(1, 3)], {}, 1), 1)'='{1: 3}'}},
+  {espera={'lote([(2, 5)], {1: 3, 2: 5}, 1)'='{2: 5}'}},
+]
+[exercicios.pt]
+titulo = "Duas vezes dá no mesmo"
+pedido = "A função soma os eventos do dia **em cima** do resumo antigo, e cada nova execução aumenta o total. Faça com que rodar o mesmo lote duas vezes dê o mesmo resultado. Se o dia não tem mais eventos, ele sai do resumo."
+dica = "Comece `novo` com todos os dias, menos o do lote."
+explica = "Esta propriedade se chama **idempotência**, e o segundo teste é o jeito de prová-la: aplique duas vezes e compare. Vale escrever esse teste para todo processo que alguém possa repetir às duas da manhã."
+[exercicios.en]
+titulo = "Twice gives the same"
+pedido = "The function adds the day's events **on top of** the old summary, and each new run raises the total. Make running the same batch twice give the same result. If the day has no events left, it leaves the summary."
+dica = "Start `fresh` with every day except the one in the batch."
+explica = "This property is called **idempotence**, and the second test is the way to prove it: apply it twice and compare. That test is worth writing for any process someone may have to repeat at two in the morning."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "python"
+inicio = '''
+registros = [(1, 1), (1, 2), (3, 6), (4, 4)]
+lookback = 1
+print(lookback)
+'''
+solucao = '''
+registros = [(1, 1), (1, 2), (3, 6), (4, 4)]
+lookback = max((chegou - dia for dia, chegou in registros), default=0)
+print(lookback)
+'''
+nomes = { registros = "records", chegou = "arrived" }
+casos = [
+  {espera={lookback='3'}},
+  {da={registros='[(5, 5), (6, 6)]'}, espera={lookback='0'}},
+  {da={registros='[]'}, espera={lookback='0'}},
+  {da={registros='[(10, 11), (12, 12)]'}, espera={lookback='1'}},
+]
+[exercicios.pt]
+titulo = "O menor lookback que resolve"
+pedido = "Cada registro traz o dia do evento e o dia em que chegou. O lote roda uma vez por dia, depois de tudo chegar. Calcule o **menor** `lookback` que não perderia nenhum destes registros. Sem registros, 0."
+dica = "O atraso de cada um é a chegada menos o evento. `max` aceita `default` para a lista vazia."
+explica = "Cobrir o maior atraso de todos pode sair caro: um registro com 40 dias de atraso faria refazer 41 lotes por dia. É comum cobrir quase todos no dia a dia e tratar os raros com um reprocesso marcado. O número vem da medição, e não de um palpite."
+[exercicios.en]
+titulo = "The smallest lookback that works"
+pedido = "Each record has the day of the event and the day it arrived. The batch runs once a day, after everything has arrived. Work out the **smallest** `lookback` that would not miss any of these records. With no records, 0."
+dica = "Each delay is the arrival minus the event. `max` accepts `default` for an empty list."
+explica = "Covering the longest delay of all may be expensive: one record 40 days late would mean redoing 41 batches a day. It is common to cover nearly all of them day to day and handle the rare ones with a scheduled reprocess. The number comes from measuring, not from a guess."
+
+[[exercicios]]
+fase = "criar"
+linguagem = "python"
+inicio = '''
+def rodar(dias, lote):
+    pass
+
+print(rodar([1, 2, 3], lambda dia: 10 // (dia - 2)))
+'''
+solucao = '''
+def rodar(dias, lote):
+    falhou = []
+    for dia in dias:
+        try:
+            lote(dia)
+        except Exception as erro:
+            falhou.append((dia, type(erro).__name__))
+    return falhou
+
+print(rodar([1, 2, 3], lambda dia: 10 // (dia - 2)))
+'''
+nomes = { rodar = "run", erro = "error", feitos = "done" }
+casos = [
+  {espera={'rodar([1, 2, 3], lambda dia: 10 // (dia - 2))'='[(2, "ZeroDivisionError")]'}},
+  {espera={'(lambda feitos: (rodar([1, 2, 3], lambda dia: feitos.append({1: "a", 3: "b"}[dia])), feitos))([])'='([(2, "KeyError")], ["a", "b"])'}},
+  {espera={'rodar([], lambda dia: 1 // 0)'='[]', 'rodar([1, 2], lambda dia: dia)'='[]'}},
+]
+[exercicios.pt]
+titulo = "Um lote cai, os outros seguem"
+pedido = "Escreva `rodar(dias, lote)`: chame `lote(dia)` para cada dia, sem parar quando um falhar. Devolva a lista de pares `(dia, nome do erro)`."
+dica = "O `try` fica dentro do laço. `type(erro).__name__` dá o nome do erro."
+explica = "O segundo teste confere que o dia 3 rodou depois da falha do dia 2. Capturar qualquer erro só é aceitável aqui porque ele é anotado e devolvido; engolir em silêncio seria pior que parar. Seguir em frente só vale quando os lotes não dependem um do outro, como em um total por dia. Um saldo acumulado teria de parar."
+[exercicios.en]
+titulo = "One batch falls, the others go on"
+pedido = "Write `run(days, batch)`: call `batch(day)` for each day, without stopping when one fails. Return the list of pairs `(day, error name)`."
+dica = "The `try` goes inside the loop. `type(error).__name__` gives the name of the error."
+explica = "The second test checks that day 3 ran after day 2 failed. Catching any error is acceptable here only because it is recorded and returned; swallowing it in silence would be worse than stopping. Going on is only right when the batches do not depend on each other, as in a total per day. A running balance would have to stop."
+
+[[exercicios]]
+fase = "criar"
+preparo = '''
+CREATE TABLE emprestimo (dia DATE, livros INTEGER);
+INSERT INTO emprestimo VALUES ('2026-03-01', 3), ('2026-03-02', 5), ('2026-03-02', 1);
+CREATE TABLE devolucao (dia DATE, livros INTEGER);
+INSERT INTO devolucao VALUES ('2026-03-02', 2), ('2026-03-03', 4);
+CREATE TABLE movimento (dia DATE, sairam INTEGER, voltaram INTEGER);
+INSERT INTO movimento VALUES ('2026-03-01', 3, 0), ('2026-03-02', 5, 0);
+CREATE TABLE janela (inicio DATE, fim DATE);
+INSERT INTO janela VALUES ('2026-03-02', '2026-03-04');
+'''
+inicio = '''
+SELECT * FROM movimento ORDER BY dia;
+'''
+solucao = '''
+BEGIN;
+DELETE FROM movimento
+WHERE dia >= (SELECT inicio FROM janela) AND dia < (SELECT fim FROM janela);
+INSERT INTO movimento
+WITH eventos AS (
+    SELECT dia, livros AS sairam, 0 AS voltaram FROM emprestimo
+    UNION ALL
+    SELECT dia, 0, livros FROM devolucao
+)
+SELECT dia, sum(sairam), sum(voltaram)
+FROM eventos
+WHERE dia >= (SELECT inicio FROM janela) AND dia < (SELECT fim FROM janela)
+GROUP BY dia;
+COMMIT;
+'''
+nomes = { devolucao = "return_log", movimento = "movement", sairam = "went_out", voltaram = "came_back", eventos = "events" }
+casos = [
+  {espera={'SELECT dia, sairam, voltaram FROM movimento ORDER BY dia'='[("2026-03-01", 3, 0), ("2026-03-02", 6, 2), ("2026-03-03", 0, 4)]'}},
+  {preparo="INSERT INTO devolucao VALUES ('2026-03-02', 1), ('2026-03-04', 9), ('2026-03-01', 9);", espera={'SELECT dia, sairam, voltaram FROM movimento ORDER BY dia'='[("2026-03-01", 3, 0), ("2026-03-02", 6, 3), ("2026-03-03", 0, 4)]'}},
+  {preparo="DELETE FROM emprestimo; DELETE FROM devolucao;", espera={'SELECT dia, sairam, voltaram FROM movimento ORDER BY dia'='[("2026-03-01", 3, 0)]'}},
+]
+[exercicios.pt]
+titulo = "Desafio: um lote com duas origens"
+pedido = "`movimento` guarda, por dia, quantos livros saíram e quantos voltaram. Escreva o lote que refaz o período de `janela` (`fim` fica de fora) a partir de `emprestimo` e `devolucao`. Um dia com só um dos dois lados também entra, com 0 no outro."
+dica = "Junte as duas origens com `UNION ALL`, pondo 0 na coluna que falta, e só depois agrupe por dia."
+explica = "Um `JOIN` pelo dia multiplicaria linhas, porque o dia 2 tem dois empréstimos. No dbt, as **duas** origens precisam de `event_time`: na que não tiver, cada lote lê a tabela inteira, e a conta aparece no fim do mês, sem nenhum erro."
+[exercicios.en]
+titulo = "Challenge: one batch, two sources"
+pedido = "`movement` stores, per day, how many books went out and how many came back. Write the batch that redoes the period in `time_window` (`ends` is left out) from `loan` and `return_log`. A day with only one of the two sides is included too, with 0 on the other."
+dica = "Put the two sources together with `UNION ALL`, writing 0 in the missing column, and only then group by day."
+explica = "A `JOIN` by day would multiply rows, because day 2 has two loans. In dbt, **both** sources need `event_time`: for the one without it, every batch reads the whole table, and the bill shows up at the end of the month with no error at all."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "SQL Basics: Group By Day"
+url = "https://www.codewars.com/kata/5811597e9d278beb04000038"
+nivel = 1
+pt = "De eventos com hora para um total por dia."
+en = "From events with a time to a total per day."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Number of New Customers per Date"
+url = "https://www.codewars.com/kata/64cb74a218f9120036411be9"
+nivel = 2
+pt = "Um número por dia que depende dos dias anteriores: este lote dá para refazer sozinho?"
+en = "A number per day that depends on earlier days: could you redo this batch alone?"
+[[katas]]
+plataforma = "Codewars"
+titulo = "Rentals by Date Range"
+url = "https://www.codewars.com/kata/643972e66905c60034803a1f"
+nivel = 2
+pt = "Contar aluguéis por dia dentro de um período pedido."
+en = "Count rentals per day inside a requested period."
+[[katas]]
+plataforma = "Codewars"
+titulo = "Calculating Daily Registrations and 8-Day Running Averages"
+url = "https://www.codewars.com/kata/64ae84cc9957c3003159fbe1"
+nivel = 3
+pt = "Total diário e média de vários dias: pense em quais lotes um atraso afeta."
+en = "A daily total and an average over several days: think about which batches a delay affects."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1141. User Activity for the Past 30 Days I"
+url = "https://leetcode.com/problems/user-activity-for-the-past-30-days-i/"
+nivel = 1
+pt = "Uma janela de 30 dias que termina em uma data dada. Cuidado com o extremo."
+en = "A 30-day window ending on a given date. Watch the edge."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1693. Daily Leads and Partners"
+url = "https://leetcode.com/problems/daily-leads-and-partners/"
+nivel = 1
+pt = "Resumo por dia e marca, contando sem repetir."
+en = "A summary per day and make, counting without repeats."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1484. Group Sold Products By The Date"
+url = "https://leetcode.com/problems/group-sold-products-by-the-date/"
+nivel = 1
+pt = "Uma linha por dia, com o que foi vendido nele."
+en = "One row per day, with what was sold on it."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1193. Monthly Transactions I"
+url = "https://leetcode.com/problems/monthly-transactions-i/"
+nivel = 2
+pt = "O resumo mensal do exercício 4, com mais colunas."
+en = "The monthly summary of exercise 4, with more columns."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1321. Restaurant Growth"
+url = "https://leetcode.com/problems/restaurant-growth/"
+nivel = 2
+pt = "Média de sete dias, só quando a janela está completa."
+en = "A seven-day average, only when the window is complete."
+[[katas]]
+plataforma = "LeetCode"
+titulo = "933. Number of Recent Calls"
+url = "https://leetcode.com/problems/number-of-recent-calls/"
+nivel = 1
+pt = "Guardar só o que ainda está dentro da janela de tempo."
+en = "Keep only what is still inside the time window."
+[[katas]]
+plataforma = "CSES"
+titulo = "Sliding Window Sum"
+url = "https://cses.fi/problemset/task/3220"
+nivel = 2
+pt = "Somar uma janela que anda, sem refazer a conta toda."
+en = "Add up a moving window without redoing the whole sum."
+[[katas]]
+plataforma = "HackerRank"
+titulo = "15 Days of Learning SQL"
+url = "https://www.hackerrank.com/challenges/15-days-of-learning-sql/problem"
+nivel = 3
+pt = "Um resultado por dia que olha para todos os dias anteriores."
+en = "One result per day that looks at all the days before it."

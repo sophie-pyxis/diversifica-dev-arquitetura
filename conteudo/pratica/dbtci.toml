@@ -1,0 +1,713 @@
+[nomes]
+producao = "production"
+pedido = "request"
+freio = "brake"
+motor = "engine"
+painel = "panel"
+pneu = "rim"
+revisao = "service"
+mudou = "changed"
+nome = "name"
+setas = "arrows"
+origem = "source"
+destino = "target"
+modelo = "model"
+filhos = "children"
+construir = "build"
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+producao = {"freio": "v1", "motor": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "motor": "v1", "painel": "v1", "pneu": "v1"}
+mudou = []
+print(mudou)
+'''
+solucao = '''
+producao = {"freio": "v1", "motor": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "motor": "v1", "painel": "v1", "pneu": "v1"}
+mudou = [nome for nome in pedido if pedido[nome] != producao.get(nome)]
+print(mudou)
+'''
+[[exercicios.casos]]
+espera = { mudou = '''['freio', 'pneu']''' }
+[[exercicios.casos]]
+da = { pedido = '{"freio": "v1", "motor": "v1"}' }
+espera = { mudou = '[]' }
+[[exercicios.casos]]
+da = { producao = '{}' }
+espera = { mudou = '''['freio', 'motor', 'painel', 'pneu']''' }
+[exercicios.pt]
+titulo = "O que mudou neste pedido"
+pedido = "Cada dicionário liga um modelo ao conteúdo do arquivo. Guarde em `mudou` os modelos do `pedido` que são novos **ou** diferentes de `producao`, na ordem do pedido.\n\nNo dbt: o conteúdo de cada modelo está no `manifest.json`."
+dica = "`producao.get(nome)` devolve `None` quando o modelo não existe lá, e `None` é diferente de qualquer texto."
+explica = "No último teste não há estado de produção, e tudo é novo: é a primeira execução do CI, que constrói o projeto inteiro. No segundo, um modelo foi apagado e não aparece, porque não há o que construir. No dbt, esta escolha é `state:modified`, que inclui os modelos novos."
+[exercicios.en]
+titulo = "What changed in this request"
+pedido = "Each dictionary links a model to the content of its file. Store in `changed` the models in the `request` that are new **or** different from `production`, in the order of the request.\n\nIn dbt: the content of each model is in `manifest.json`."
+dica = "`production.get(name)` returns `None` when the model doesn't exist there, and `None` differs from any text."
+explica = "In the last test there is no production state, and everything is new: it is the first run of CI, which builds the whole project. In the second, a model was deleted and doesn't appear, because there is nothing to build. In dbt, this selection is `state:modified`, which includes new models."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+setas = [("pneu", "freio"), ("freio", "painel"), ("freio", "revisao"), ("motor", "revisao")]
+modelo = "freio"
+filhos = []
+print(filhos)
+'''
+solucao = '''
+setas = [("pneu", "freio"), ("freio", "painel"), ("freio", "revisao"), ("motor", "revisao")]
+modelo = "freio"
+filhos = [destino for origem, destino in setas if origem == modelo]
+print(filhos)
+'''
+[[exercicios.casos]]
+espera = { filhos = '''['painel', 'revisao']''' }
+[[exercicios.casos]]
+da = { modelo = '"revisao"' }
+espera = { filhos = '[]' }
+[[exercicios.casos]]
+da = { modelo = '"pneu"' }
+espera = { filhos = '''['freio']''' }
+[exercicios.pt]
+titulo = "Quem lê este modelo"
+pedido = "Cada par de `setas` é `(origem, destino)`: o destino lê a origem. Guarde em `filhos` quem lê `modelo` diretamente, na ordem das setas.\n\nNo dbt: as setas nascem de cada `ref`."
+dica = "Fique com o destino das setas cuja origem é o modelo."
+explica = "O modelo `revisao` está na ponta do grafo e não tem filhos: mudá-lo sai barato no CI. No dbt, `freio+` escolhe o modelo e tudo o que vem depois, e `freio+1` para nos filhos diretos. O sinal do outro lado, `+freio`, vai para a origem."
+[exercicios.en]
+titulo = "Who reads this model"
+pedido = "Each pair in `arrows` is `(source, target)`: the target reads the source. Store in `children` whoever reads `model` directly, in the order of the arrows.\n\nIn dbt: the arrows come from each `ref`."
+dica = "Keep the target of the arrows whose source is the model."
+explica = "The `service` model is at the edge of the graph and has no children: changing it is cheap in CI. In dbt, `brake+` selects the model and everything after it, and `brake+1` stops at the direct children. The sign on the other side, `+brake`, goes towards the source."
+
+[[exercicios]]
+fase = "fixar"
+inicio = '''
+producao = {"freio", "motor", "antigo"}
+pedido = {"freio", "motor", "pneu"}
+apagados = []
+print(apagados)
+'''
+solucao = '''
+producao = {"freio", "motor", "antigo"}
+pedido = {"freio", "motor", "pneu"}
+apagados = sorted(producao - pedido)
+print(apagados)
+'''
+nomes = { antigo = "axle", apagados = "deleted" }
+[[exercicios.casos]]
+espera = { apagados = '''['antigo']''' }
+[[exercicios.casos]]
+da = { pedido = '{"freio", "motor", "antigo"}' }
+espera = { apagados = '[]' }
+[[exercicios.casos]]
+da = { pedido = 'set()' }
+espera = { apagados = '''['antigo', 'freio', 'motor']''' }
+[exercicios.pt]
+titulo = "Os modelos apagados"
+pedido = "O CI constrói o que existe no pedido e não fala do que saiu. Guarde em `apagados`, em ordem alfabética, os modelos que estão em `producao` e não estão em `pedido`.\n\nNo dbt: os dois conjuntos viriam de dois `manifest.json`."
+dica = "A diferença entre dois conjuntos usa o sinal de menos. `sorted` devolve uma lista em ordem."
+explica = "Apagar o arquivo não apaga a tabela no banco: ela fica lá, parada, e um painel pode continuar lendo dados velhos sem ninguém notar. O dbt não remove essas tabelas sozinho. Mostrar esta lista no pedido de mudança faz a revisora perguntar quem ainda usa cada uma."
+[exercicios.en]
+titulo = "The deleted models"
+pedido = "CI builds what exists in the request and says nothing about what left. Store in `deleted`, in alphabetical order, the models that are in `production` and not in `request`.\n\nIn dbt: the two sets would come from two `manifest.json` files."
+dica = "The difference between two sets uses the minus sign. `sorted` returns an ordered list."
+explica = "Deleting the file doesn't delete the table in the database: it stays there, standing still, and a dashboard may keep reading old data without anyone noticing. dbt doesn't remove those tables by itself. Showing this list in the change request makes the reviewer ask who still uses each one."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+import hashlib
+
+def digital(texto):
+    return texto[:12]
+
+print(digital("SELECT 1") == digital("SELECT 1 "))
+'''
+solucao = '''
+import hashlib
+
+def digital(texto):
+    return hashlib.sha256(texto.strip().encode()).hexdigest()[:12]
+
+print(digital("SELECT 1") == digital("SELECT 1 "))
+'''
+usa = ["sha256"]
+nomes = { digital = "fingerprint", texto = "text", nota = "note" }
+[[exercicios.casos]]
+espera = { "digital(\"SELECT 1\") == digital(\"SELECT 1 \")" = 'True', "len(digital(\"SELECT 1\"))" = '12' }
+[[exercicios.casos]]
+espera = { "digital(\"SELECT id, nome FROM a\") == digital(\"SELECT id, nome FROM b\")" = 'False' }
+[[exercicios.casos]]
+espera = { "digital(\"SELECT 1\") == digital(\"SELECT 1 -- nota\")" = 'False', "digital(\"\")" = "'e3b0c44298fc'" }
+[exercicios.pt]
+titulo = "A impressão digital de um arquivo"
+pedido = "Guardar o texto inteiro de cada modelo ocupa espaço. Escreva `digital`: tire os espaços das pontas, calcule o `sha256` do texto e devolva os **12 primeiros** caracteres do resultado em hexadecimal.\n\nNo dbt: cada arquivo tem um `checksum` no `manifest.json`."
+dica = "`hashlib.sha256` recebe bytes: use `texto.strip().encode()`. Depois, `hexdigest()[:12]`."
+explica = "Os 12 primeiros caracteres do próprio texto não servem: duas consultas costumam começar igual. No terceiro teste, um comentário muda a digital, e o modelo seria reconstruído à toa. Isso também acontece no dbt, e é um preço aceitável: é melhor construir demais do que deixar passar uma mudança."
+[exercicios.en]
+titulo = "A file's fingerprint"
+pedido = "Storing the whole text of every model takes up space. Write `fingerprint`: strip the spaces from both ends, work out the `sha256` of the text and return the **first 12** characters of the result in hexadecimal.\n\nIn dbt: each file has a `checksum` in `manifest.json`."
+dica = "`hashlib.sha256` takes bytes: use `text.strip().encode()`. Then `hexdigest()[:12]`."
+explica = "The first 12 characters of the text itself won't do: two queries often start the same way. In the third test, a comment changes the fingerprint, and the model would be rebuilt for nothing. That happens in dbt too, and it is an acceptable price: building too much is better than letting a change slip through."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+filhos = {"pneu": ["freio"], "freio": ["painel", "revisao"], "revisao": ["fatura"], "motor": ["revisao"]}
+
+def depois(modelo):
+    return filhos.get(modelo, [])
+
+print(depois("pneu"))
+'''
+solucao = '''
+filhos = {"pneu": ["freio"], "freio": ["painel", "revisao"], "revisao": ["fatura"], "motor": ["revisao"]}
+
+def depois(modelo):
+    vistos, fila = set(), [modelo]
+    while fila:
+        for filho in filhos.get(fila.pop(), []):
+            if filho not in vistos:
+                vistos.add(filho)
+                fila.append(filho)
+    return sorted(vistos)
+
+print(depois("pneu"))
+'''
+nomes = { depois = "downstream", vistos = "visited", fila = "queue", filho = "child", fatura = "bill" }
+[[exercicios.casos]]
+espera = { "depois(\"pneu\")" = '''['fatura', 'freio', 'painel', 'revisao']''', "depois(\"motor\")" = '''['fatura', 'revisao']''' }
+[[exercicios.casos]]
+espera = { "depois(\"fatura\")" = '[]' }
+[[exercicios.casos]]
+da = { filhos = '{"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": ["e"]}' }
+espera = { "depois(\"a\")" = '''['b', 'c', 'd', 'e']''' }
+[exercicios.pt]
+titulo = "Tudo o que vem depois"
+pedido = "A aula usou a biblioteca `networkx`. Faça a mesma conta com o que já vem no Python: `depois(modelo)` devolve, em ordem alfabética, todos os que dependem dele, direta ou indiretamente. O próprio modelo fica de fora.\n\nNo dbt: o seletor é o sinal `+`."
+dica = "Comece uma fila com o modelo. Tire um, olhe os filhos, e ponha na fila os que ainda não foram vistos."
+explica = "No último teste, `d` é alcançado por dois caminhos e aparece uma vez só, graças a `vistos`. Sem essa memória, um grafo com muitos cruzamentos faria o programa repetir trabalho milhares de vezes. No dbt é o `+` depois do nome: `state:modified+`."
+[exercicios.en]
+titulo = "Everything that comes after"
+pedido = "The lesson used the `networkx` library. Do the same work with what comes with Python: `downstream(model)` returns, in alphabetical order, everything that depends on it, directly or indirectly. The model itself stays out.\n\nIn dbt: the selector is the `+` sign."
+dica = "Start a queue with the model. Take one out, look at its children, and queue those not visited yet."
+explica = "In the last test, `d` is reached by two paths and appears only once, thanks to `visited`. Without that memory, a graph with many crossings would make the program repeat work thousands of times. In dbt it is the `+` after the name: `state:modified+`."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+pais = {"freio": ["pneu"], "revisao": ["freio", "motor"], "painel": ["freio"], "motor": ["oleo"]}
+
+def ler_de_producao(construir):
+    return sorted(pais)
+
+print(ler_de_producao({"freio", "revisao", "painel"}))
+'''
+solucao = '''
+pais = {"freio": ["pneu"], "revisao": ["freio", "motor"], "painel": ["freio"], "motor": ["oleo"]}
+
+def ler_de_producao(construir):
+    return sorted({pai for modelo in construir for pai in pais.get(modelo, []) if pai not in construir})
+
+print(ler_de_producao({"freio", "revisao", "painel"}))
+'''
+nomes = { pais = "parents", pai = "parent", ler_de_producao = "read_from_production", oleo = "oil" }
+[[exercicios.casos]]
+espera = { "ler_de_producao({\"freio\", \"revisao\", \"painel\"})" = '''['motor', 'pneu']''' }
+[[exercicios.casos]]
+espera = { "ler_de_producao({\"pneu\"})" = '[]', "ler_de_producao(set())" = '[]' }
+[[exercicios.casos]]
+espera = { "ler_de_producao({\"motor\", \"oleo\", \"revisao\"})" = '''['freio']''' }
+[exercicios.pt]
+titulo = "O que o CI pega emprestado"
+pedido = "O `defer` lê da produção o que não foi construído. Escreva `ler_de_producao`: dado o conjunto a construir, devolva em ordem alfabética os **pais diretos** que estão fora dele.\n\nNo dbt: a opção é `--defer`, junto com `--state`."
+dica = "Junte os pais de cada modelo a construir e tire os que serão construídos. Um conjunto evita repetição."
+explica = "`oleo` não aparece no primeiro teste, embora venha antes de `motor`: a tabela `motor` já está pronta na produção, e ninguém precisa ir mais fundo. É daí que sai a economia. A lista também diz de quais tabelas o usuário do CI precisa ter permissão de leitura. Escrita na produção, nenhuma."
+[exercicios.en]
+titulo = "What CI borrows"
+pedido = "`defer` reads from production whatever wasn't built. Write `read_from_production`: given the set to build, return in alphabetical order the **direct parents** that are outside it.\n\nIn dbt: the option is `--defer`, together with `--state`."
+dica = "Gather the parents of each model to build and remove those that will be built. A set avoids repeats."
+explica = "`oil` doesn't appear in the first test, although it comes before `engine`: the `engine` table is already there in production, and nobody needs to go deeper. That is where the saving comes from. The list also says which tables the CI user needs permission to read. Permission to write in production: none."
+
+[[exercicios]]
+fase = "variar"
+inicio = '''
+def motivos(antes, depois):
+    return []
+
+antes = {"sql": "SELECT 1", "tipo": "view", "descricao": "Um"}
+print(motivos(antes, antes | {"tipo": "table"}))
+'''
+solucao = '''
+def motivos(antes, depois):
+    if antes is None:
+        return ["novo"]
+    return [parte for parte in ("sql", "tipo") if antes[parte] != depois[parte]]
+
+antes = {"sql": "SELECT 1", "tipo": "view", "descricao": "Um"}
+print(motivos(antes, antes | {"tipo": "table"}))
+'''
+nomes = { motivos = "reasons", antes = "before", depois = "after", tipo = "kind", descricao = "description", Um = "One", "Uma linha" = "One row", novo = "new", parte = "part" }
+[[exercicios.casos]]
+espera = { "motivos(antes, antes | {\"tipo\": \"table\"})" = '''['tipo']''', "motivos(antes, antes)" = '[]' }
+[[exercicios.casos]]
+espera = { "motivos(antes, antes | {\"sql\": \"SELECT 2\", \"tipo\": \"table\"})" = '''['sql', 'tipo']''', "motivos(antes, antes | {\"descricao\": \"Uma linha\"})" = '[]' }
+[[exercicios.casos]]
+espera = { "motivos(None, antes)" = '''['novo']''' }
+[exercicios.pt]
+titulo = "Por que ele foi escolhido"
+pedido = "Um modelo pode mudar sem que o SQL mude: trocar `view` por `table` muda o que vai para o banco. Escreva `motivos`: `[\"novo\"]` se `antes` é `None`; senão, a lista das partes diferentes, entre `sql` e `tipo`, nessa ordem. A descrição não conta.\n\nNo dbt: o seletor `state:modified` olha as duas partes."
+dica = "Trate o `None` primeiro. Depois percorra só as duas partes que importam."
+explica = "Mostrar o motivo responde à pergunta mais comum no CI: \"por que ele reconstruiu isto?\". O dbt tem seletores para cada parte, como `state:modified.body` e `state:modified.configs`. Se você muda uma configuração por ambiente, cuidado: a produção e o CI podem parecer diferentes em todo pedido."
+[exercicios.en]
+titulo = "Why it was selected"
+pedido = "A model can change without its SQL changing: swapping `view` for `table` changes what goes to the database. Write `reasons`: `[\"new\"]` if `before` is `None`; otherwise, the list of parts that differ, out of `sql` and `kind`, in that order. The description doesn't count.\n\nIn dbt: the `state:modified` selector looks at both parts."
+dica = "Handle the `None` first. Then go through only the two parts that matter."
+explica = "Showing the reason answers the most common question in CI: \"why did it rebuild this?\". dbt has selectors for each part, such as `state:modified.body` and `state:modified.configs`. If you change a setting per environment, take care: production and CI may look different on every request."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+producao = {"freio": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "painel": "v1"}
+
+estado = producao
+estado.update(pedido)
+mudou = [nome for nome in pedido if pedido[nome] != producao.get(nome)]
+print(mudou)
+'''
+solucao = '''
+producao = {"freio": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "painel": "v1"}
+
+estado = dict(producao)
+estado.update(pedido)
+mudou = [nome for nome in pedido if pedido[nome] != producao.get(nome)]
+print(mudou)
+'''
+usa = ["update"]
+nomes = { estado = "state" }
+[[exercicios.casos]]
+espera = { mudou = '''['freio']''', estado = '''{'freio': 'v2', 'painel': 'v1'}''' }
+[[exercicios.casos]]
+da = { pedido = '{"freio": "v1", "painel": "v1", "pneu": "v1"}' }
+espera = { mudou = '''['pneu']''', producao = '''{'freio': 'v1', 'painel': 'v1'}''' }
+[[exercicios.casos]]
+da = { pedido = '{}' }
+espera = { mudou = '[]', estado = '''{'freio': 'v1', 'painel': 'v1'}''' }
+[exercicios.pt]
+titulo = "O estado que mudou de lugar"
+pedido = "O programa prepara `estado` para depois da publicação e então compara com `producao`. A lista vem sempre vazia. Conserte sem tirar o `update`: `estado` precisa ser uma **cópia**.\n\nNo dbt: o estado de produção é a pasta passada em `--state`."
+dica = "`estado = producao` dá um segundo nome ao mesmo dicionário. `dict(producao)` cria outro."
+explica = "É a versão em Python do erro da aula: guardar o estado novo por cima do antigo antes de comparar. No dbt, o mesmo acontece quando `--state` aponta para `target/`, que cada comando reescreve. A cópia separada do `manifest.json` de produção tem o papel deste `dict()`."
+[exercicios.en]
+titulo = "The state that moved"
+pedido = "The program prepares `state` for after the release and then compares with `production`. The list always comes back empty. Fix it without removing the `update`: `state` must be a **copy**.\n\nIn dbt: the production state is the folder given to `--state`."
+dica = "`state = production` gives a second name to the same dictionary. `dict(production)` creates another."
+explica = "This is the Python version of the fault in the lesson: writing the new state over the old one before comparing. In dbt, the same happens when `--state` points to `target/`, which every command rewrites. The separate copy of production's `manifest.json` plays the part of this `dict()`."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+def resultado(testes):
+    return "verde" if all(testes.values()) else "vermelho"
+
+print(resultado({}))
+'''
+solucao = '''
+def resultado(testes):
+    if not testes:
+        return "nada testado"
+    return "verde" if all(testes.values()) else "vermelho"
+
+print(resultado({}))
+'''
+nomes = { resultado = "outcome", testes = "tests", verde = "green", vermelho = "red", "nada testado" = "nothing tested" }
+[[exercicios.casos]]
+espera = { "resultado({})" = "'nada testado'" }
+[[exercicios.casos]]
+espera = { "resultado({\"freio\": True, \"painel\": True})" = "'verde'" }
+[[exercicios.casos]]
+espera = { "resultado({\"freio\": True, \"painel\": False})" = "'vermelho'" }
+[exercicios.pt]
+titulo = "O verde que não testou nada"
+pedido = "Um pedido passou no CI com zero testes. Conserte `resultado`: sem nenhum teste, a resposta é `nada testado`. Com testes, `verde` só se todos passaram, e `vermelho` nos outros casos.\n\nNo dbt: os resultados ficam em `target/run_results.json`."
+dica = "`all([])` é verdadeiro, porque nenhum item falhou. Trate o vazio antes."
+explica = "A lógica de `all` está certa, e a leitura humana de \"verde\" é que muda. Um pedido que só mexe em documentação pode mesmo ter zero modelos, então o melhor é um terceiro estado visível, e não um vermelho. Deixe o número na mensagem: \"verde, 14 testes\" diz bem mais."
+[exercicios.en]
+titulo = "The green that tested nothing"
+pedido = "A request passed CI with zero tests. Fix `outcome`: with no tests at all, the answer is `nothing tested`. With tests, `green` only if they all passed, and `red` otherwise.\n\nIn dbt: the results are in `target/run_results.json`."
+dica = "`all([])` is true, because no item failed. Handle the empty case first."
+explica = "The logic of `all` is right; what differs is how people read \"green\". A request that only touches documentation may really have zero models, so a third, visible state is better than a red one. Put the number in the message: \"green, 14 tests\" says far more."
+
+[[exercicios]]
+fase = "consertar"
+inicio = '''
+filhos = {"pneu": ["freio"], "freio": ["revisao"], "revisao": ["fatura"]}
+
+def construir(mudou):
+    lista = set(mudou)
+    for modelo in mudou:
+        lista.update(filhos.get(modelo, []))
+    return sorted(lista)
+
+print(construir(["pneu"]))
+'''
+solucao = '''
+filhos = {"pneu": ["freio"], "freio": ["revisao"], "revisao": ["fatura"]}
+
+def construir(mudou):
+    lista = set(mudou)
+    fila = list(mudou)
+    while fila:
+        for filho in filhos.get(fila.pop(), []):
+            if filho not in lista:
+                lista.add(filho)
+                fila.append(filho)
+    return sorted(lista)
+
+print(construir(["pneu"]))
+'''
+nomes = { fatura = "bill", lista = "chosen", fila = "queue", filho = "child" }
+[[exercicios.casos]]
+espera = { "construir([\"pneu\"])" = '''['fatura', 'freio', 'pneu', 'revisao']''' }
+[[exercicios.casos]]
+espera = { "construir([\"revisao\", \"pneu\"])" = '''['fatura', 'freio', 'pneu', 'revisao']''', "construir([])" = '[]' }
+[[exercicios.casos]]
+da = { filhos = '{"a": ["b"], "b": ["a"]}' }
+espera = { "construir([\"a\"])" = '''['a', 'b']''' }
+[exercicios.pt]
+titulo = "A fatura que ninguém testou"
+pedido = "O CI construiu `pneu` e `freio` e ficou verde. A `fatura`, dois passos adiante, quebrou em produção. Conserte `construir` para ir até o fim do grafo.\n\nNo dbt: o comando seria `dbt build --select state:modified+`."
+dica = "Cada filho novo também precisa ter os próprios filhos olhados. Uma fila resolve."
+explica = "Parar nos filhos diretos é o que faz `state:modified+1`. Há equipes que escolhem isso de propósito, para um CI curto, e rodam o restante à noite. Se for o caso, escreva a escolha. O último teste traz um ciclo: o dbt recusa ciclos ao ler o projeto, mas o seu programa não deve travar por causa de um."
+[exercicios.en]
+titulo = "The bill nobody tested"
+pedido = "CI built `rim` and `brake` and went green. The `bill`, two steps further on, broke in production. Fix `build` so that it goes to the end of the graph.\n\nIn dbt: the command would be `dbt build --select state:modified+`."
+dica = "Each new child needs its own children looked at too. A queue does it."
+explica = "Stopping at the direct children is what `state:modified+1` does. Some teams choose that on purpose, for a short CI, and run the rest at night. If that is your case, write the choice down. The last test has a cycle: dbt refuses cycles when it reads the project, but your program shouldn't hang because of one."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+macros = {"freio": ["reais"], "motor": [], "painel": ["reais", "limpo"], "pneu": ["limpo"]}
+filhos = {"pneu": ["freio"], "freio": ["revisao"]}
+
+def plano(arquivos, macros_mudadas):
+    return sorted(arquivos)
+
+print(plano(["motor"], ["reais"]))
+'''
+solucao = '''
+macros = {"freio": ["reais"], "motor": [], "painel": ["reais", "limpo"], "pneu": ["limpo"]}
+filhos = {"pneu": ["freio"], "freio": ["revisao"]}
+
+def plano(arquivos, macros_mudadas):
+    fila = list(arquivos)
+    fila += [modelo for modelo, usadas in macros.items() if set(usadas) & set(macros_mudadas)]
+    lista = set()
+    while fila:
+        modelo = fila.pop()
+        if modelo not in lista:
+            lista.add(modelo)
+            fila += filhos.get(modelo, [])
+    return sorted(lista)
+
+print(plano(["motor"], ["reais"]))
+'''
+nomes = { reais = "pounds", limpo = "tidy", plano = "plan", arquivos = "files", macros_mudadas = "changed_macros", usadas = "used", lista = "chosen", fila = "queue" }
+[[exercicios.casos]]
+espera = { "plano([\"motor\"], [\"reais\"])" = '''['freio', 'motor', 'painel', 'revisao']''' }
+[[exercicios.casos]]
+espera = { "plano([], [\"limpo\"])" = '''['freio', 'painel', 'pneu', 'revisao']''' }
+[[exercicios.casos]]
+espera = { "plano([\"motor\"], [])" = '''['motor']''', "plano([], [])" = '[]' }
+[exercicios.pt]
+titulo = "Mudou a macro, mudou quem a usa"
+pedido = "O pedido altera arquivos de modelo e também macros. Escreva `plano`: os modelos em `arquivos`, mais os que usam alguma das `macros_mudadas`, mais tudo o que vem depois deles. Em ordem alfabética.\n\nNo dbt: o `manifest.json` diz quais macros cada modelo usa."
+dica = "Dois conjuntos têm algo em comum quando `a & b` não é vazio. Junte os pontos de partida em uma fila e desça."
+explica = "A macro `limpo` parece pequena e alcança quatro modelos. Um CI que só olha os arquivos da pasta `models/` diria que nada mudou. O dbt acompanha as macros, com `state:modified.macros`. A conta fica maior nesses pedidos, e está certo: a mudança é maior mesmo."
+[exercicios.en]
+titulo = "The macro changed, and so did its users"
+pedido = "The request alters model files and macros too. Write `plan`: the models in `files`, plus those that use any of the `changed_macros`, plus everything after them. In alphabetical order.\n\nIn dbt: `manifest.json` says which macros each model uses."
+dica = "Two sets have something in common when `a & b` isn't empty. Put the starting points in a queue and go down."
+explica = "The `tidy` macro looks small and reaches four models. A CI that only looks at files in the `models/` folder would say nothing changed. dbt follows macros, with `state:modified.macros`. The bill is larger on those requests, and rightly so: the change really is larger."
+
+[[exercicios]]
+fase = "juntar"
+inicio = '''
+def endereco(modelo, construir, copias, preferir_producao=False):
+    return f"prod.{modelo}"
+
+print(endereco("freio", {"freio"}, set()))
+'''
+solucao = '''
+def endereco(modelo, construir, copias, preferir_producao=False):
+    if modelo in construir:
+        return f"pr_42.{modelo}"
+    if modelo in copias and not preferir_producao:
+        return f"pr_42.{modelo}"
+    return f"prod.{modelo}"
+
+print(endereco("freio", {"freio"}, set()))
+'''
+nomes = { endereco = "address", copias = "copies", preferir_producao = "prefer_production" }
+[[exercicios.casos]]
+espera = { "endereco(\"freio\", {\"freio\"}, set())" = "'pr_42.freio'", "endereco(\"motor\", {\"freio\"}, set())" = "'prod.motor'" }
+[[exercicios.casos]]
+espera = { "endereco(\"motor\", {\"freio\"}, {\"motor\"})" = "'pr_42.motor'", "endereco(\"motor\", {\"freio\"}, {\"motor\"}, True)" = "'prod.motor'" }
+[[exercicios.casos]]
+espera = { "endereco(\"freio\", {\"freio\"}, {\"freio\"}, True)" = "'pr_42.freio'" }
+[exercicios.pt]
+titulo = "A cópia velha no esquema do pedido"
+pedido = "Escreva `endereco` com a regra completa do `defer`. O que está em `construir` vem de `pr_42`. O que não está, mas já tem cópia lá (`copias`), também vem de `pr_42`, a menos que `preferir_producao` seja verdadeiro. O resto vem de `prod`.\n\nNo dbt: a troca de endereço acontece dentro do `ref`."
+dica = "Três perguntas, nesta ordem: vai ser construído? Já tem cópia, e posso usá-la? Se não, produção."
+explica = "A cópia pode ter três semanas, de uma execução anterior do mesmo pedido, e o teste passa ou falha por causa dela. A opção `--favor-state` do dbt é o `preferir_producao` daqui. O outro caminho é apagar o esquema ao fim de cada execução, que também evita pagar por tabelas esquecidas."
+[exercicios.en]
+titulo = "The stale copy in the request's schema"
+pedido = "Write `address` with the full `defer` rule. Whatever is in `build` comes from `pr_42`. Whatever isn't, but already has a copy there (`copies`), also comes from `pr_42`, unless `prefer_production` is true. The rest comes from `prod`.\n\nIn dbt: the change of address happens inside `ref`."
+dica = "Three questions, in this order: will it be built? Is there a copy, and may I use it? If not, production."
+explica = "The copy may be three weeks old, from an earlier run of the same request, and the test passes or fails because of it. dbt's `--favor-state` option is `prefer_production` here. The other route is to delete the schema at the end of each run, which also avoids paying for forgotten tables."
+
+[[exercicios]]
+fase = "juntar"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE prod_fatura (id INTEGER, total INTEGER);
+INSERT INTO prod_fatura VALUES (1, 100), (2, 80), (3, 50), (4, NULL);
+CREATE TABLE pr_fatura (id INTEGER, total INTEGER);
+INSERT INTO pr_fatura VALUES (1, 100), (2, 85), (4, 10), (5, 70);
+'''
+inicio = '''
+SELECT id, total AS antes, total AS depois
+FROM prod_fatura
+ORDER BY id;
+'''
+solucao = '''
+SELECT coalesce(a.id, d.id) AS id, a.total AS antes, d.total AS depois
+FROM prod_fatura AS a
+FULL JOIN pr_fatura AS d ON d.id = a.id
+WHERE a.total IS DISTINCT FROM d.total OR a.id IS NULL OR d.id IS NULL
+ORDER BY 1;
+'''
+nomes = { prod_fatura = "prod_invoice", pr_fatura = "pr_invoice", antes = "before", depois = "after" }
+[[exercicios.casos]]
+espera = { linhas = '[(2, 80, 85), (3, 50, None), (4, None, 10), (5, None, 70)]', colunas = '''['id', 'antes', 'depois']''' }
+[[exercicios.casos]]
+preparo = '''
+DELETE FROM pr_fatura; INSERT INTO pr_fatura SELECT * FROM prod_fatura;
+'''
+espera = { linhas = '[]' }
+[[exercicios.casos]]
+preparo = '''
+INSERT INTO pr_fatura VALUES (9, NULL);
+'''
+espera = { linhas = '[(2, 80, 85), (3, 50, None), (4, None, 10), (5, None, 70), (9, None, None)]' }
+[exercicios.pt]
+titulo = "O que muda para quem lê"
+pedido = "Os testes passaram. Falta saber se os **números** mudaram. Compare `prod_fatura` com `pr_fatura` e mostre `id`, `antes` e `depois` só das linhas diferentes, incluindo as que existem de um lado só.\n\nNo dbt: as duas tabelas são o mesmo modelo em dois esquemas."
+dica = "`FULL JOIN` mantém os dois lados. `IS DISTINCT FROM` compara também o vazio. `coalesce` pega o `id` do lado que existe."
+explica = "O último teste mostra uma linha nova com total vazio: comparar só os totais a deixaria passar, e por isso a consulta também olha os `id`. Ponha a contagem dessas linhas no pedido de mudança. Zero diferenças em uma arrumação é a prova que a revisora quer ver. No dbt, o pacote `audit_helper` traz comparações como esta."
+[exercicios.en]
+titulo = "What changes for the reader"
+pedido = "The tests passed. What is left is whether the **numbers** changed. Compare `prod_invoice` with `pr_invoice` and show `id`, `before` and `after` only for the rows that differ, including those that exist on one side only.\n\nIn dbt: the two tables are the same model in two schemas."
+dica = "`FULL JOIN` keeps both sides. `IS DISTINCT FROM` compares empty values as well. `coalesce` takes the `id` from the side that exists."
+explica = "The last test shows a new row with an empty total: comparing only the totals would let it through, which is why the query looks at the `id` too. Put the count of these rows in the change request. Zero differences in a tidy-up is the proof the reviewer wants to see. In dbt, the `audit_helper` package has comparisons like this one."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+pais = {
+    "freio": ["pneu"], "revisao": ["freio", "motor"], "fatura": ["revisao"],
+    "motor": [], "pneu": [], "agenda": ["freio"],
+}
+
+def ordem(construir):
+    return sorted(construir)
+
+print(ordem({"fatura", "revisao", "freio", "agenda"}))
+'''
+solucao = '''
+pais = {
+    "freio": ["pneu"], "revisao": ["freio", "motor"], "fatura": ["revisao"],
+    "motor": [], "pneu": [], "agenda": ["freio"],
+}
+
+def ordem(construir):
+    levas, faltam = [], set(construir)
+    while faltam:
+        prontos = sorted(m for m in faltam if not set(pais[m]) & faltam)
+        if not prontos:
+            raise ValueError("ciclo")
+        levas.append(prontos)
+        faltam -= set(prontos)
+    return levas
+
+print(ordem({"fatura", "revisao", "freio", "agenda"}))
+'''
+nomes = { pais = "parents", fatura = "bill", agenda = "agenda", ordem = "order", levas = "batches", faltam = "left", prontos = "ready", ciclo = "cycle" }
+[[exercicios.casos]]
+espera = { "ordem({\"fatura\", \"revisao\", \"freio\", \"agenda\"})" = '''[['freio'], ['agenda', 'revisao'], ['fatura']]''' }
+[[exercicios.casos]]
+espera = { "ordem(set(pais))" = '''[['motor', 'pneu'], ['freio'], ['agenda', 'revisao'], ['fatura']]''' }
+[[exercicios.casos]]
+espera = { "ordem({\"motor\"})" = '''[['motor']]''', "ordem(set())" = '[]' }
+[exercicios.pt]
+titulo = "Construir em levas"
+pedido = "Escreva `ordem`: devolva uma lista de levas. Cada leva traz, em ordem alfabética, os modelos cujos pais **dentro do conjunto a construir** já saíram em levas anteriores. Pais de fora vêm da produção e não atrasam ninguém. Se nenhum modelo puder sair, levante `ValueError`.\n\nNo dbt: esta ordem sai do grafo, e ninguém a escreve à mão."
+dica = "Em cada volta, separe os que não têm nenhum pai entre os que faltam. Tire-os do conjunto e repita."
+explica = "Os modelos de uma mesma leva podem rodar ao mesmo tempo, que é o que `threads` controla no dbt. O número de levas dá o menor tempo possível: com mais máquinas, você encurta uma leva larga, mas não uma corrente comprida. O dbt vai um pouco além e libera cada modelo assim que os pais dele terminam."
+[exercicios.en]
+titulo = "Build in batches"
+pedido = "Write `order`: return a list of batches. Each batch holds, in alphabetical order, the models whose parents **inside the set to build** have already gone in earlier batches. Parents outside it come from production and hold nobody up. If no model can go, raise a `ValueError`.\n\nIn dbt: this order comes from the graph, and nobody writes it by hand."
+dica = "On each pass, pick those with no parent among the ones left. Take them out of the set and repeat."
+explica = "Models in the same batch can run at the same time, which is what `threads` controls in dbt. The number of batches sets the shortest possible time: more machines shorten a wide batch, but not a long chain. dbt goes a little further and releases each model as soon as its own parents finish."
+
+[[exercicios]]
+fase = "criar"
+inicio = '''
+def relatorio(producao, pedido, pais):
+    return {"construir": sorted(pedido), "ler": [], "pular": 0}
+
+producao = {"pneu": "v1", "freio": "v1", "motor": "v1", "revisao": "v1"}
+pais = {"freio": ["pneu"], "revisao": ["freio", "motor"]}
+print(relatorio(producao, producao | {"freio": "v2"}, pais))
+'''
+solucao = '''
+def relatorio(producao, pedido, pais):
+    construir = {m for m in pedido if pedido[m] != producao.get(m)}
+    cresceu = True
+    while cresceu:
+        novos = {m for m in pedido if m not in construir and construir & set(pais.get(m, []))}
+        construir |= novos
+        cresceu = bool(novos)
+    ler = {p for m in construir for p in pais.get(m, []) if p not in construir}
+    return {"construir": sorted(construir), "ler": sorted(ler), "pular": len(pedido) - len(construir)}
+
+producao = {"pneu": "v1", "freio": "v1", "motor": "v1", "revisao": "v1"}
+pais = {"freio": ["pneu"], "revisao": ["freio", "motor"]}
+print(relatorio(producao, producao | {"freio": "v2"}, pais))
+'''
+nomes = { relatorio = "report", ler = "read", pular = "skip", pais = "parents", cresceu = "grew", novos = "added", lavagem = "wash" }
+[[exercicios.casos]]
+espera = { "relatorio(producao, producao | {\"freio\": \"v2\"}, pais)" = '''{'construir': ['freio', 'revisao'], 'ler': ['motor', 'pneu'], 'pular': 2}''' }
+[[exercicios.casos]]
+espera = { "relatorio(producao, producao, pais)" = '''{'construir': [], 'ler': [], 'pular': 4}''', "relatorio({}, producao, pais)" = '''{'construir': ['freio', 'motor', 'pneu', 'revisao'], 'ler': [], 'pular': 0}''' }
+[[exercicios.casos]]
+espera = { "relatorio(producao, producao | {\"lavagem\": \"v1\"}, pais | {\"lavagem\": [\"motor\"]})" = '''{'construir': ['lavagem'], 'ler': ['motor'], 'pular': 4}''' }
+[exercicios.pt]
+titulo = "O relatório do CI enxuto"
+pedido = "Junte tudo em `relatorio`. `construir`: os novos e mudados, mais tudo o que vem depois. `ler`: os pais diretos de fora, lidos da produção. `pular`: quantos modelos do pedido não serão construídos. As duas listas em ordem alfabética.\n\nNo dbt: estes números sairiam de `dbt ls`, que lista sem construir."
+dica = "Comece pelos que mudaram. Repita: acrescente quem tem algum pai no conjunto, até nada mais entrar."
+explica = "Este dicionário cabe em um comentário no pedido de mudança, e a revisora vê na hora se o alcance faz sentido. Se `construir` vier vazio em um pedido que mexe em SQL, desconfie do estado guardado. No dbt, o comando equivalente é `dbt build --select state:modified+ --defer --state pasta`."
+[exercicios.en]
+titulo = "The slim CI report"
+pedido = "Bring it all together in `report`. `build`: the new and changed ones, plus everything after them. `read`: the direct parents outside it, read from production. `skip`: how many models in the request won't be built. Both lists in alphabetical order.\n\nIn dbt: these numbers would come from `dbt ls`, which lists without building."
+dica = "Start with those that changed. Repeat: add anyone with a parent in the set, until nothing else goes in."
+explica = "This dictionary fits in a comment on the change request, and the reviewer sees at once whether the reach makes sense. If `build` comes back empty in a request that touches SQL, suspect the stored state. In dbt, the equivalent command is `dbt build --select state:modified+ --defer --state folder`."
+
+[[katas]]
+plataforma = "Kattis"
+titulo = "Build Dependencies"
+url = "https://open.kattis.com/problems/builddeps"
+nivel = 3
+pt = "Um arquivo mudou: diga o que recompilar e em que ordem. É a aula inteira."
+en = "One file changed: say what to recompile and in which order. It is the whole lesson."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Expanding Dependency Chains"
+url = "https://www.codewars.com/kata/56293ae77e20756fc500002e"
+nivel = 3
+pt = "Listar todas as dependências de cada arquivo, em C#."
+en = "List every dependency of each file, in C#."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Dependable Jobs Schedule"
+url = "https://www.codewars.com/kata/64cf5ba625e2160051ad8b71"
+nivel = 3
+pt = "Ver se os trabalhos podem ser feitos sem dependência circular."
+en = "See whether the jobs can be done without a circular dependency."
+
+[[katas]]
+plataforma = "Codewars"
+titulo = "Array.diff"
+url = "https://www.codewars.com/kata/523f5d21c841566fde000009"
+nivel = 1
+pt = "O que está em uma lista e não está na outra, como no exercício 3."
+en = "What is in one list and not in the other, as in exercise 3."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2215. Find the Difference of Two Arrays"
+url = "https://leetcode.com/problems/find-the-difference-of-two-arrays/"
+nivel = 1
+pt = "Comparar dois lados e dizer o que só existe em cada um."
+en = "Compare two sides and say what exists only in each."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "3310. Remove Methods From Project"
+url = "https://leetcode.com/problems/remove-methods-from-project/"
+nivel = 2
+pt = "Achar tudo o que um método com defeito alcança."
+en = "Find everything a faulty method reaches."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2192. All Ancestors of a Node in a Directed Acyclic Graph"
+url = "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/"
+nivel = 2
+pt = "Tudo o que vem antes de cada ponto do grafo."
+en = "Everything that comes before each point in the graph."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "1462. Course Schedule IV"
+url = "https://leetcode.com/problems/course-schedule-iv/"
+nivel = 2
+pt = "Responder muitas vezes se um item depende de outro, mesmo de longe."
+en = "Answer many times whether one item depends on another, even at a distance."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "210. Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+nivel = 2
+pt = "Uma ordem que respeita as dependências, ou vazio se houver ciclo."
+en = "An order that respects dependencies, or empty if there is a cycle."
+
+[[katas]]
+plataforma = "LeetCode"
+titulo = "2115. Find All Possible Recipes from Given Supplies"
+url = "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/"
+nivel = 2
+pt = "Uma receita pode ser ingrediente de outra. O que dá para fazer?"
+en = "A recipe can be an ingredient of another. What can be made?"
+
+[[katas]]
+plataforma = "CSES"
+titulo = "Course Schedule"
+url = "https://cses.fi/problemset/task/1679"
+nivel = 2
+pt = "A ordem de construção com cem mil itens."
+en = "The build order with a hundred thousand items."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2020, day 7: Handy Haversacks"
+url = "https://adventofcode.com/2020/day/7"
+nivel = 2
+pt = "Quais bolsas podem conter a sua, direta ou indiretamente."
+en = "Which bags can hold yours, directly or indirectly."
+
+[[katas]]
+plataforma = "Advent of Code"
+titulo = "2018, day 7: The Sum of Its Parts"
+url = "https://adventofcode.com/2018/day/7"
+nivel = 3
+pt = "Ordenar passos e depois dividi-los entre várias pessoas."
+en = "Order the steps and then share them between several workers."
