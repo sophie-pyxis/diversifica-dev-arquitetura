@@ -116,7 +116,7 @@ Quem estuda sobrevivência conhece o caso. Um paciente que saiu do estudo vivo n
 | Previsão | O que se encontrou |
 |---|---|
 | "Quem esconde é desonesto" | Pesquisadores também escondem. Em 221 estudos sociais de uma mesma origem, resultado forte teve 60 pontos percentuais a mais de chance de ser **escrito** do que resultado nulo. As próprias autorias não os escreveram [@franco2014]. Em projetos posteriores do mesmo programa, o hábito diminuiu e continua: 28% dos nulos não foram escritos, contra 8% dos outros [@moniz2025, p. 9] |
-| "A pessoa aprende com o próprio erro" | Em cinco estudos com 1.674 participantes, quem ouvia "você errou" aprendeu **menos** do que quem ouvia "você acertou", embora a informação fosse a mesma. Com o erro dos outros, a diferença sumia [@eskreis2019] |
+| "A pessoa aprende com o próprio erro" | Em cinco estudos com 1.674 participantes, quem ouvia "você errou" aprendeu **menos** do que quem ouvia "você acertou", embora a informação fosse a mesma. Com o erro dos outros, a diferença sumia [@eskreis2019]. O achado é disputado: em uma repetição, o efeito sumiu quando o "errado" vinha com a correção [@keith2022], e um comentário aponta falha na medida [@spiller2025]. A discussão está em [aula:feedbackdificil] |
 | "Chefe que mostra fracasso perde respeito" | Revelar fracassos junto com o sucesso reduziu a inveja ruim de quem ouvia, sem sinal de que fosse por perda de status. Vale para quem **já é visto como bem-sucedido** [@brooks2019, p. 22] |
 | "Se fosse grave, o topo saberia" | Diretores atrasam a notícia ruim para o mercado, em média [@kothari2009]. Quem está embaixo atrasa para eles |
 | "O problema some quando a chefe é boa" | O medo é sobre leitores futuros. A chefe boa pode mudar de área em março, e a planilha fica |
