@@ -418,7 +418,7 @@ The most useful comparison is between two programming environments with a simila
 
 Modularising **was not free**. With more data, listing sources became ten times slower with no network in between, because each crossing creates copies of the objects. On two screens with little data, the modular version beat the original, thanks to indexes created for looking things up by identifier. The authors conclude that, inside the process, what weighed was the amount of data crossing, and not the number of calls; between services, both weighed [@faustino2022, p. 10].
 
-**Ghemawat and others** wrote a demonstration application of eleven services as a single program divided into components. With the components still apart, usage fell from 78 to 28 cores, thanks to a leaner data format and transport. With all eleven in the same process, it was 9 cores, and median latency went from 5.47 to 0.38 milliseconds [@ghemawat2023, p. 5-6].
+**Ghemawat and others** wrote a demonstration application of eleven services as a single program divided into components. With the components still apart, usage fell from 78 to 28 cores, and median latency from 5.47 to 2.66 milliseconds, thanks to a leaner data format and transport. With all eleven in the same process, it was 9 cores and 0.38 milliseconds. Joining them explains only the second gain [@ghemawat2023, p. 5-6].
 
 **Katole** compared a monolith and three services for a shop, and the result was the opposite: with 100 simultaneous users, the services had 25% lower average latency and no errors in the median, while the monolith failed 0.69% of the checks [@katole2026, p. 3].
 

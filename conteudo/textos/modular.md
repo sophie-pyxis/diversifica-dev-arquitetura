@@ -415,7 +415,7 @@ A comparação mais útil é entre dois ambientes de programação com função 
 
 Modularizar **não saiu de graça**. Com mais dados, listar fontes ficou dez vezes mais lento sem nenhuma rede no meio, porque cada travessia cria cópias dos objetos. Em duas telas com poucos dados, o modular ganhou do original, graças a índices criados para buscar por identificador. Os autores concluem que, dentro do processo, o que pesou foi a quantidade de dados atravessando, e não o número de chamadas; entre serviços, pesaram os dois [@faustino2022, p. 10].
 
-**Ghemawat e outros** escreveram uma aplicação de demonstração, de onze serviços, como um programa só dividido em componentes. Com os componentes ainda separados, o consumo caiu de 78 para 28 núcleos, graças a um formato de dados e a um transporte mais enxutos. Com os onze no mesmo processo, foram 9 núcleos, e a latência mediana passou de 5,47 para 0,38 milissegundo [@ghemawat2023, p. 5-6].
+**Ghemawat e outros** escreveram uma aplicação de demonstração, de onze serviços, como um programa só dividido em componentes. Com os componentes ainda separados, o consumo caiu de 78 para 28 núcleos, e a latência mediana, de 5,47 para 2,66 milissegundos, graças a um formato de dados e a um transporte mais enxutos. Com os onze no mesmo processo, foram 9 núcleos e 0,38 milissegundo. Juntar explica só o segundo ganho [@ghemawat2023, p. 5-6].
 
 **Katole** comparou um monólito e três serviços de uma loja, e o resultado foi o oposto: com 100 usuários simultâneos, os serviços tiveram latência média 25% menor e nenhum erro na mediana, enquanto o monólito falhou em 0,69% das verificações [@katole2026, p. 3].
 
