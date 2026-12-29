@@ -72,7 +72,7 @@ Use it as an **entry test**. If the team cannot finish "and neglected", there is
 
 None of these rules says "three". The number is a practical agreement for a small decision: the current situation, the preferred idea and one serious rival. It is the minimum that stops a "yes or no?" question from dressing up as a choice.
 
-And do more options help? There are clues, of varying quality. Paul Nutt studied 358 decisions in medium and large organisations in the United States and Canada. He reported that half of them failed, and linked the failures to managers who imposed a solution, limited the search for alternatives and used power to carry it through [@nutt1999]. John Ruple and Mark Capone analysed impact statements for oil and gas fields in four American states: those that considered more alternatives ended with larger reductions in environmental impact [@ruple2016].
+And do more options help? There are clues, of varying quality. Paul Nutt studied 356 decisions in medium and large organisations in the United States and Canada. He reported that half of them failed, and linked the failures to managers who imposed a solution, limited the search for alternatives and used power to carry it through [@nutt1999]. John Ruple and Mark Capone analysed impact statements for oil and gas fields in four American states: those that considered more alternatives ended with larger reductions in environmental impact [@ruple2016].
 
 Both studies show an association. A team with time, money and openness probably studies more options **and** decides better for other reasons. We read the abstracts of these two works, not the full texts. The section "Watch it unfold" offers an argument that does not depend on them.
 

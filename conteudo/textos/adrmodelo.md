@@ -72,7 +72,7 @@ Use-a como **teste de entrada**. Se a equipe não consegue completar "e deixamos
 
 Nenhuma dessas regras diz "três". O número é um acordo prático para uma decisão pequena: a situação atual, a ideia preferida e uma rival séria. É o mínimo que impede a pergunta "sim ou não?" de se disfarçar de escolha.
 
-E mais opções ajudam? Há pistas, de qualidades diferentes. Paul Nutt estudou 358 decisões em organizações de médio e grande porte nos Estados Unidos e no Canadá. Relatou que metade fracassou, e ligou os fracassos a gestores que impunham a solução, limitavam a busca de alternativas e usavam poder para executá-la [@nutt1999]. John Ruple e Mark Capone analisaram estudos de impacto de campos de petróleo e gás em quatro estados americanos: os que consideraram mais alternativas terminaram com reduções maiores do impacto ambiental [@ruple2016].
+E mais opções ajudam? Há pistas, de qualidades diferentes. Paul Nutt estudou 356 decisões em organizações de médio e grande porte nos Estados Unidos e no Canadá. Relatou que metade fracassou, e ligou os fracassos a gestores que impunham a solução, limitavam a busca de alternativas e usavam poder para executá-la [@nutt1999]. John Ruple e Mark Capone analisaram estudos de impacto de campos de petróleo e gás em quatro estados americanos: os que consideraram mais alternativas terminaram com reduções maiores do impacto ambiental [@ruple2016].
 
 Os dois estudos mostram associação. Uma equipe com tempo, dinheiro e abertura provavelmente estuda mais opções **e** decide melhor por outros motivos. Lemos os resumos desses dois trabalhos, e não os textos completos. A seção "Veja acontecer" traz um argumento que não depende deles.
 
