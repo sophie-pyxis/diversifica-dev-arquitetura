@@ -418,6 +418,8 @@ A ordem importa. Comece pela penúltima linha. Uma objeção de conteúdo tratad
 
 Mais argumentos ajudam em uma linha só, a de conteúdo, e só quando a pessoa ainda não conhece o fato. Nas outras quatro, um argumento a mais é ouvido como pressão. Quem recebe cinco razões para fazer algo que não cabe na semana conclui que não foi ouvida.
 
+Por isso Lia prepara perguntas, e deixa a opinião para depois. Will Larson, que escreve a partir da prática, recomenda fazer três boas perguntas antes de dar a sua posição em uma reunião que promete atrito. Uma pergunta feita para aprender abre espaço, e ninguém precisa se defender [@larson2020, cap. "Learn to never be wrong"]. Na véspera da conversa com Transporte, ela escreve as três: "o que acontece quando a lista de sexta atrasa?", "em que caso o cadastro quebraria aí?", "o que você perderia com a mudança?". É experiência de um autor, sem estudo que a meça, e tem um limite: se Lia não estiver disposta a mudar nada com as respostas, volta a ser a encenação da seção anterior.
+
 ## Aumentar o ganho ou diminuir o esforço?
 Na regra $g + s\,n \ge e$, somar uma hora ao ganho ou tirar uma hora do esforço dá o mesmo resultado. Fora do modelo, há três diferenças.
 

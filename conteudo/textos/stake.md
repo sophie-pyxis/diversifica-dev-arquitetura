@@ -258,6 +258,10 @@ Ordens diferentes geram ordens diferentes, porque refazer a troca devolve a orig
 
 O índice é do artigo de 1954; o enunciado e a demonstração desta página foram escritos para a aula. Duas consequências ajudam na segunda-feira. Todas as pessoas com veto têm o mesmo índice, já que a desigualdade vale nos dois sentidos. E cada veto novo dilui os anteriores: sem o encarregado, a Secretária teria 9/20, e com ele, 19/60.
 
+Bruce Bueno de Mesquita e Alastair Smith fazem a mesma pergunta sem fórmula, para governos e empresas: de quem quem lidera não pode perder o apoio? Eles separam uma multidão que em tese participa, um grupo menor que influencia e os **essenciais**. Uma companhia aberta pode ter milhões de acionistas e, com frequência, não mais de dez a quinze essenciais [@buenosmith2011, cap. 3]. O livro é provocador. Trata a vontade de ficar no cargo como a explicação principal de quem lidera, e, para empresas, ali se apoia sobretudo em um caso, o da Hewlett-Packard. Tome a pergunta e deixe a visão de mundo em aberto.
+
+Antes de apresentar a troca, Neide escreve quem precisa mesmo dizer sim: Dalva, Otávio, Ícaro e uma das três chefes. A lista serve para **ouvir cedo** essas pessoas, com a proposta ainda aberta. Não serve para agradar quatro e cercar o resto. Iracema não está nela, e a obrigação com Iracema continua igual: é a leitura normativa do começo da aula, que nenhuma contagem de votos apaga.
+
 ::: limite O que o índice não vê
 Ele supõe que todas as ordens são igualmente prováveis, que as pessoas dizem sim ou não e que ninguém negocia por fora. Mede a regra, e não a política. Uma presidente que pode demitir o encarregado tem um poder que a conta ignora. Um parecer que ninguém ousa contrariar pesa mais do que o papel diz. Use o índice para achar vetos esquecidos, e nunca como nota de importância de alguém.
 :::

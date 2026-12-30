@@ -253,6 +253,8 @@ When the exit is a service, the relationship comes to live in a document. A good
 
 The second line is the most valuable. A service without a written limit invites everyone to bring the odd case, and each odd case is a collaboration in disguise. The line sends the case to the right mode. The fifth line recognises something field research has found: even with an automatic platform, teams talk in order to solve incidents, ask for new things and clear up doubts. Leonardo Leite observed this in his thesis at the University of São Paulo and concluded that decoupling the teams does not mean an absence of collaboration [@leite2022, p. 56]. How to write the promise in numbers is in [aula:slo].
 
+The contract describes the service. Skelton and Pais extend the idea to the whole team and call the result a team API: what it owns, how it announces a change, where to ask a question, how it prefers to work, what it is working on now and what comes next [@skelton2019, ch. 3]. The plot service has documentation. Does the Maps team? One page will do, and the test is cheap: Zuleica asks Works to use the page for a week without ringing anyone in Maps. Each call that happens all the same is a missing line. It is a proposal by the authors of the book, not a measured result.
+
 ## The law has already seen that the contract explains only part
 The word contract comes from law, and law has a surprise about it. In 1963 Stewart Macaulay went to ask companies how they really used contracts. He found people who described well **what** would be delivered and planned little for what to do if something went wrong. He also found that companies seldom turned to the law to adjust the relationship or settle disputes [@macaulay1963].
 
@@ -354,6 +356,8 @@ Texts on the subject tend to draw a single path: collaborate, then serve. In pra
 | Collaboration | A single team | Two renewals for the same reason | Two teams paying for a wrong boundary |
 
 The numbers in the table are the lesson's starting points, and not measurements from a study. Replace them with your own after watching for a quarter.
+
+For the first row of the table, the book gives a short criterion: collaborating is expensive, and collaboration that continues has to justify itself by what it discovers, the capability it builds or the gap it covers [@skelton2019, ch. 8]. Take that to the calendar. For each weekly meeting between two teams, ask: what are we still discovering here?
 
 Going back from service to collaboration meets resistance, because it looks like a step backwards. A model by Sendil Ethiraj and Daniel Levinthal helps to defend it. They simulated the adaptation of systems divided into parts. Dividing too little makes the search slow and may lock the system into a poor solution. Dividing **too much** is worse: the parts ignore the links that still exist, change in cycles and stop improving [@ethiraj2004]. It is a simulation, and other results in the same article change when whole parts can be swapped. Even so, the message fits what teams live through: a contract published over a link nobody has understood hides the problem instead of solving it.
 

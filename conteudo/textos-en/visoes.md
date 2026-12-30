@@ -60,6 +60,10 @@ What that separation achieved and what it did not appears in the section on what
 - **Frequently asked questions.** Answers what people have already asked. A view answers what the person ought to ask before deciding.
 - **One sheet for everybody.** This is a serious alternative, not a mistake. Some artefacts work because each group reads something different in them, as [aula:catalogos] discusses. The choice between the two paths returns in the last part.
 
+The best-known example of this other path comes from enterprise architecture. Jeanne Ross, Peter Weill and David Robertson call a core diagram a **one-page** picture with the main processes, the shared data, the technologies that link everything and the most important customers [@ross2006, p. 50-51]. The value they report is not in informing. The picture gives managers something concrete to debate: at Delta Air Lines, negotiating it helped management and IT staff to reach a common understanding [@ross2006, p. 52]. These are cases told by the researchers themselves, with no companies for comparison.
+
+At Linha Azul Buses, that page would have selling a ticket, running the route and closing the day's accounts; the data on cards, buses and journeys; and the card readers that link them. It does not replace the D-12 sheet, because it carries neither price nor rollback time. It lets Renan ask Sônia: "what is missing here?".
+
 # imagine
 ## What the roadworks show and what they hide
 **Where it works.** The three sheets say different things and none of them lies. The passenger does not need to know about the hill, and the workshop does not need to know where the stop is.

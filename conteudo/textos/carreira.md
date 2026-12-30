@@ -323,6 +323,10 @@ Com Zuleica, Inês pode chegar com uma dúvida. Com Rute, convém chegar com um 
 
 A quarta frase é a que menos gente diz. A resposta pode ser desagradável, e é a informação mais valiosa da conversa. Se Rute não souber, o próximo passo é dela: descobrir e contar até uma data.
 
+Há uma pergunta menor, que não precisa esperar a conversa grande: "que partes do meu trabalho mais importam para você agora?". Jeffrey Pfeffer, de Stanford, reúne estudos sobre promoção e conclui que bom desempenho, sozinho, não garante a subida. Em um deles, na fabricante holandesa de aviões Fokker, quem recebia "muito bom" tinha só 12% mais chance de promoção do que quem recebia "bom". O conselho dele é perguntar com regularidade, em vez de adivinhar [@pfeffer2010, cap. 1].
+
+Leia o livro com um pé atrás. As pesquisas ali são correlações, misturadas a histórias escolhidas pelo autor. E ele recomenda a pergunta também como modo de agradar a quem manda. Esta aula fica com a informação e dispensa o agrado: Inês pergunta, anota a resposta ao lado da linha "direção" e diz com calma onde discorda. Com quinze minutos por mês, as duas descobrem cedo se estavam olhando para trabalhos diferentes.
+
 Repare no que não está ali: "mereço". A palavra pede um julgamento sobre a pessoa, e a conversa trava. "O que faltou?" pede um fato.
 
 A conversa muda quando Inês já faz o trabalho do outro nível há meses. Aí ela não pede uma chance. Pede que o cargo reflita o trabalho. Na prática da autora, que é experiência e não pesquisa, ela leva quatro evidências: decisões aprovadas, com o alcance de cada uma; um padrão em uso; um ganho medido; e o roteiro do que vem depois. E uma frase: "Aqui está o que entreguei. Pelo alcance das decisões, parece o trabalho de outro nível. Qual é o processo para formalizar?". A comparação com colegas fica de fora, porque transforma o pedido em disputa.

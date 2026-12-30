@@ -491,6 +491,8 @@ The conflict that helps is about the task, and it happens before the decision. Y
 
 **Whoever has more power speaks last.** If the director opens the meeting with her opinion, every disagreement becomes a disagreement **with her**. Writing opinions down in silence, for five minutes, and only then reading them solves the same problem in remote teams.
 
+One way to do this without seeming absent is to take the notes. Will Larson recommends it to people in senior technical roles: it shows that the task is not beneath anyone, it frees another person to take part and it gives the note-taker something to do other than speak [@larson2020, ch. "Create space for others"]. In the morning meeting, that would be Helena with the notebook, and Rui with his hands free. It is advice from practice, untested. And it works in one direction only: when the notes always fall to the person with least power, that person spends the meeting writing down what the others said.
+
 **The objection has a place on the agenda.** "What would make us give up this choice?" is an item, with time set aside, not an act of courage. Whoever answers is following the agenda. The technique of imagining failure beforehand is in [aula:premortem].
 
 **Every disagreement gets a destination.** Accepted, turned down with a reason, or postponed with a date. The destination is written beside the name of whoever decided. It is the answer that was missing from Boeing's portal.

@@ -113,6 +113,10 @@ Security gives the opposite example. Every security theme found was one of omiss
 
 The two observations ask for the same care. Before trusting a list, ask what the experience of the person who led it is made of. If it was someone from networks, the absence of network risks is good news, and the absence of data risks still says nothing. This holds for the lesson too: whoever wrote it chose four families, and your own choice may be better for your case.
 
+The memory of the house also chooses where people look. Mark Richards and Neal Ford tell of an organisation that once lost contact with its stores in Italy. Years later, its architects still met each new design with the same question: what if we lose Italy? The chance of it happening again was very small [@richardsford2020, p. 30]. On another page the same case looks different: there, surviving that failure is a demand from the client, and the team treats it as a requirement [@richardsford2020, p. 60]. It is the recollection of a colleague of one of the authors, not a study. The two versions teach more together than apart: a fright may become a requirement, as long as someone decides so with open eyes.
+
+Every team has an Italy. Imagine that the bookshop's is a Christmas Eve when the site went down. Yara would make two lists: the risks someone has measured, and the risks the team only remembers. Whatever is only on the second is not deleted. It gains two questions: how many times has it happened, and what has changed since?
+
 ## "If it were serious, someone would have said"
 This is the most expensive prediction. The 1993 method starts from the opposite assumption: risks are generally known to the technical staff and poorly communicated to those who decide [@carr1993, p. 7]. The authors describe the unspoken risk as an uneasy feeling, a doubt that the person keeps to themselves [@carr1993, p. 3].
 

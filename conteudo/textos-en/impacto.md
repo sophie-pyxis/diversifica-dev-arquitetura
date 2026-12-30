@@ -348,6 +348,10 @@ The template below is the lesson's own. It fits on one screen, and each line has
 
 When December comes, the request takes an hour to write, and the hard part will be choosing what does **not** go in.
 
+The record also shows the month with nothing to write down. Will Larson uses a word from Hunter Walk for one of the reasons, *snacking*: tasks that ask for little effort and have little effect. When the ones that are both light **and** important run out, the small ones are pleasant to finish and change very little. He does not forbid it. Snacking between two large pieces of work helps to keep spirits up; the danger is not noticing how much of the time went there [@larson2020, ch. "Work on what matters"]. A test: open last week's calendar and mark what will still matter in a year.
+
+Do the marking with the table of the four ways beside you. A calm on-call shift and the conversation that got a colleague moving look small in a calendar, and they are not snacks: they are **sustaining** and **unblocking**. This proviso is the lesson's own, and it keeps the test from punishing those who look after what already works.
+
 ## The proof can be yours without the secret being yours
 The record stays with you, and the proof belongs to the company. Brazil's Consolidation of Labour Laws lists breach of company secrets among the grounds for dismissal for cause [@clt, art. 482, g]. Taking home a spreadsheet with customers, contracts or people's data, even to prove your own merit, can cost far more than a promotion.
 

@@ -253,6 +253,8 @@ Quando a saída é um serviço, a relação passa a morar em um documento. Um bo
 
 A segunda linha é a mais valiosa. Um serviço sem limite escrito convida todo mundo a trazer o caso estranho, e cada caso estranho é uma colaboração disfarçada. A linha manda o caso para o modo certo. A quinta linha reconhece algo que a pesquisa de campo encontrou: mesmo com uma plataforma automática, os times se falam para resolver incidentes, pedir novidades e tirar dúvidas. Leonardo Leite observou isso em sua tese na USP e concluiu que o desacoplamento entre os times não significa ausência de colaboração [@leite2022, p. 56]. Como escrever a promessa em números está em [aula:slo].
 
+O contrato descreve o serviço. Skelton e Pais estendem a ideia ao time inteiro e chamam o resultado de API do time: o que ele possui, como avisa uma mudança, onde se pergunta, como prefere trabalhar, no que está trabalhando agora e no que vem depois [@skelton2019, cap. 3]. O serviço de lotes tem documentação. O time de Mapas tem? Uma página resolve, e o teste é barato: Zuleica pede a Obras que use a página por uma semana sem telefonar para ninguém de Mapas. Cada ligação que acontecer mesmo assim é uma linha que falta. É proposta de quem escreveu o livro, e não resultado medido.
+
 ## O direito já viu que o contrato explica só uma parte
 A palavra contrato vem do direito, e o direito tem uma surpresa sobre ela. Em 1963, Stewart Macaulay foi perguntar a empresas como usavam contratos de verdade. Encontrou gente que descrevia bem **o que** seria entregue e planejava pouco o que fazer se algo desse errado. Encontrou também que as empresas raramente recorriam à lei para ajustar a relação ou resolver disputas [@macaulay1963].
 
@@ -354,6 +356,8 @@ Os textos sobre o tema costumam desenhar um caminho só: colaborar, depois servi
 | Colaboração | Um time só | Duas renovações com o mesmo motivo | Dois times pagando por uma fronteira errada |
 
 Os números da tabela são pontos de partida da aula, e não medidas de estudo. Troque pelos seus depois de observar um trimestre.
+
+Para a primeira linha da tabela, o livro dá um critério curto: colaborar custa caro, e a colaboração que continua precisa se justificar pelo que descobre, pela capacidade que cria ou pela lacuna que cobre [@skelton2019, cap. 8]. Leve isso à agenda. Diante de cada reunião semanal entre dois times, pergunte: o que ainda estamos descobrindo aqui?
 
 A volta do serviço para a colaboração encontra resistência, porque parece retrocesso. Um modelo de Sendil Ethiraj e Daniel Levinthal ajuda a defendê-la. Eles simularam a adaptação de sistemas divididos em partes. Dividir de menos torna a busca lenta e pode prender o sistema a uma solução ruim. Dividir **demais** é pior: as partes ignoram as ligações que ainda existem, mudam em ciclos e param de melhorar [@ethiraj2004]. É uma simulação, e outros resultados do mesmo artigo mudam quando se permite trocar partes inteiras. Mesmo assim, o recado combina com o que os times vivem: um contrato publicado sobre uma ligação que ninguém entendeu esconde o problema em vez de resolvê-lo.
 

@@ -259,6 +259,10 @@ One caution about reading this. The study's "reference value" is a third model, 
 
 From the same shape, Karwowski and colleagues drew a remedy: if the fall comes after a certain point, **stopping before it** is a strategy, and a safe point can be calculated when you know how wrong the measure may be [@karwowski2023, p. 1]. In management language: a target may say "up to 85%, and after that stop chasing it". Targets with a ceiling are rare. By the reasoning of this section, they should be less so.
 
+People who study these machines have long warned about what to reward. Richard Sutton and Andrew Barto, in the standard textbook of the field, imagine a chess program paid for each piece it captures: it may learn to capture many and lose the game. Their rule is to reward what you want achieved, not the way of getting there [@sutton2018, p. 54]. It is a thought example, not a measurement. At New Spring, a closed call is a captured piece, and a street with no water at the door is the game.
+
+The rule does not carry over whole to people. The program plays millions of games and can wait for the result; Lorena is paid at the end of the month, and the rain does not depend on her. That is the risk in the section "Distortion and risk pull in opposite directions", further on. What serves already is the question: of your team's targets, which is the game and which is only a piece?
+
 ::: experimento Look for your turning point
 Choose a number that rose over a year and a second record that it ought to follow, and that nobody rewards. For example: calls closed and repeat calls from the same address. Put the twelve months on a chart, one on each axis, joined in time order. If the line climbs diagonally, the two move together. If it goes to the right and then bends, the point where it bends is the month to investigate. Twelve points do not prove a cause. They tell you in which month to ask questions.
 :::

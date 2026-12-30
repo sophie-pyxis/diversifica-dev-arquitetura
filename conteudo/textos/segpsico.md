@@ -491,6 +491,8 @@ O conflito que ajuda é sobre a tarefa, e acontece antes da decisão. Dá para m
 
 **Quem tem mais poder fala por último.** Se a diretora abre a reunião com a opinião dela, toda discordância vira discordância **dela**. Escrever as opiniões em silêncio, por cinco minutos, e só depois ler, resolve o mesmo problema em times remotos.
 
+Uma forma de cumprir isso sem parecer ausente é tomar as notas da reunião. Will Larson recomenda a quem tem um cargo técnico alto: mostra que a tarefa não rebaixa ninguém, libera outra pessoa para participar e dá a quem anota algo a fazer além de falar [@larson2020, cap. "Create space for others"]. Na reunião da manhã, seria Helena com o caderno, e Rui com as mãos livres. É conselho de prática, sem teste. E vale em um sentido só: quando a ata cai sempre na pessoa com menos poder, ela passa a reunião escrevendo o que os outros disseram.
+
 **A objeção tem um lugar na pauta.** "O que nos faria desistir desta escolha?" é um item, com tempo marcado, e não um ato de coragem. Quem responde está cumprindo a pauta. A técnica de imaginar o fracasso antes está em [aula:premortem].
 
 **Toda discordância recebe um destino.** Aceita, recusada com motivo, ou adiada com data. O destino fica escrito ao lado do nome de quem decidiu. É a resposta que faltava no portal da Boeing.

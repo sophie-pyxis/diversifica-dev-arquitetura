@@ -144,9 +144,9 @@ def conferir(
         return [{"da": {}, "passou": False, "erro": f"SyntaxError: {erro.msg} (:{erro.lineno})"}]
     try:
         r = subprocess.run([sys.executable, "-I", "-c", CONFERE], input=json.dumps({"codigo": codigo, "casos": casos}),
-                           capture_output=True, text=True, timeout=20, check=False, encoding="utf-8")  # fmt: skip
+                           capture_output=True, text=True, timeout=pratica_outras.LIMITE, check=False, encoding="utf-8")  # fmt: skip
     except subprocess.TimeoutExpired:
-        return [{"da": {}, "passou": False, "erro": "20 s"}]
+        return [{"da": {}, "passou": False, "erro": f"{pratica_outras.LIMITE} s"}]
     return (
         json.loads(r.stdout) if r.stdout else [{"da": {}, "passou": False, "erro": r.stderr[-300:]}]
     )

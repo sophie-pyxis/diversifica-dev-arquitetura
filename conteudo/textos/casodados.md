@@ -220,6 +220,10 @@ O teste ganha no meio da tabela, onde há dúvida de verdade. Quem tem 90% de co
 
 Com só a decisão do lote, o teste mal se paga em 50%. Se a previsão também servir ao frete e à contratação, somando mais 5 por verão, cada verão bom passa a render 7,8. O teste vale $-6 + 0{,}5 \times 39 = 13{,}5$. **As outras mesas não aumentam só o valor do projeto. Aumentam o valor de testar.**
 
+Um banco pequeno levou essa conta bem mais longe. Por volta de 1990, o Signet, da Virgínia, queria prever quais clientes de cartão dariam lucro em condições diferentes. Não tinha como: só conhecia o resultado das condições que já oferecia, para o tipo de cliente que já aceitava. Passou então a sortear condições. A parte dos saldos que ninguém pagava subiu de 2,9% para quase 6%, e o prejuízo durou alguns anos. A direção tratou a perda como o preço do dado. A operação deu a volta, foi separada do banco e virou o Capital One [@provost2013, p. 9-11].
+
+A história pede três cuidados, que são da aula. É um caso só, contado depois de dar certo; quem perdeu dinheiro do mesmo jeito e fechou não aparece em livro. Os autores defendem a ideia que o caso ilustra. E parte da conta caiu sobre pessoas que receberam um crédito que não conseguiram pagar, custo que não está nos 6%. O que Nélio pode copiar é a ordem das perguntas, feitas **antes** de começar: quanto aceitamos perder, por quanto tempo, quem mais paga e que resultado nos faz parar.
+
 ::: limite O que esta conta esconde
 Ela supõe um teste que não erra, cinco verões iguais e nenhum desconto pelo tempo. Um teste real erra. A próxima seção mostra que, em uma leitura descuidada, este teste poderia não dizer quase nada.
 :::

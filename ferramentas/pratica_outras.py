@@ -20,6 +20,9 @@ from pathlib import Path
 
 from isolar import ambiente
 
+# Segundos por exercício. Uma máquina ocupada pode pedir mais, pela variável de ambiente.
+LIMITE = int(os.environ.get("LIMITE_EXERCICIO", "20"))
+
 AQUI = Path(__file__).resolve().parent
 VAZIAS = {"img", "br", "hr", "input", "meta", "link", "source", "area", "base", "col", "wbr"}
 
@@ -33,9 +36,9 @@ def _rodar(comando: list[str], pasta: Path) -> subprocess.CompletedProcess:
         raise Parou(f"{comando[0]}?")
     try:
         return subprocess.run(comando, cwd=pasta, env=ambiente(str(pasta)) | {"NO_COLOR": "1"}, text=True,
-                              capture_output=True, timeout=20, check=False, encoding="utf-8")  # fmt: skip
+                              capture_output=True, timeout=LIMITE, check=False, encoding="utf-8")  # fmt: skip
     except subprocess.TimeoutExpired:
-        raise Parou("20 s") from None
+        raise Parou(f"{LIMITE} s") from None
 
 
 def _trocar_dados(codigo: str, da: dict[str, str], padrao: str, novo: str) -> str:

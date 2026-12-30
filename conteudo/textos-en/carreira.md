@@ -323,6 +323,10 @@ With Zuleica, Inês can arrive with a doubt. With Rute, it is better to arrive w
 
 The fourth sentence is the one fewest people say. The answer may be unpleasant, and it is the most valuable information in the conversation. If Rute does not know, the next step is hers: find out and report back by a date.
 
+There is a smaller question, which need not wait for the big conversation: "which parts of my work matter most to you at the moment?". Jeffrey Pfeffer, of Stanford, gathers studies on promotion and concludes that good performance alone does not secure one. In one of them, at the Dutch aircraft maker Fokker, people rated "very good" were only 12% more likely to be promoted than people rated "good". His advice is to ask, often, instead of guessing [@pfeffer2010, ch. 1].
+
+Read the book with some distance. The research in it is correlation, mixed with stories the author chose. And he recommends the question also as a way of flattering those in charge. This lesson keeps the information and leaves the flattery: Inês asks, writes the answer next to the "direction" row and says calmly where she disagrees. Fifteen minutes a month are enough to find out early that the two of them were looking at different work.
+
 Notice what is not there: "I deserve". The phrase asks for a judgement on the person, and the conversation jams. "What was missing?" asks for a fact.
 
 The conversation changes when Inês has already been doing the work of the other level for months. Then she is not asking for a chance. She is asking for the post to reflect the work. In the author's practice, which is experience and not research, she brings four pieces of evidence: decisions approved, with the reach of each; a standard in use; a measured gain; and the plan for what comes next. And one sentence: "Here is what I have delivered. Judging by the reach of the decisions, it looks like the work of another level. What is the process for making it formal?". Comparison with colleagues stays out, because it turns the request into a contest.

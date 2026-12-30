@@ -444,12 +444,14 @@ The pizza case seems to contradict the review. Tim Althoff and colleagues studie
 
 In percentage points, the gains in the review of trials are modest. Giving a deadline multiplied the **relative odds** of a reply by 1.18, and personalising, by 1.24 [@edwards2023]. If 30% would reply without it, a factor of 1.18 takes that to about 34%. No formula of wording turns an unfair request into one that is met.
 
-## Four ways to spoil a correct request
+## Five ways to spoil a correct request
 **Inventing urgency.** A false deadline works until the first time the person delivers on Friday and finds that you opened it only on Wednesday. From then on, they discount all your deadlines, the real one included. If the date has slack, say so: "I use it on Wednesday; I asked for Monday to have time to adjust".
 
 **Chasing in public what was asked in private.** The reply comes fast, as in the third option of the first pass. The cost appears later, in requests that stop being answered and delays that stop being reported. The rule: the reminder goes through the same channel as the request or a more private one, never a more open one. Escalation, when it has to happen, is announced beforehand. See [aula:escalar2].
 
 **Accepting "yes" too quickly.** "I can!" at 11 pm, from someone who already has three things due that same Thursday, is a poor piece of data. Ask what they will give up. An impossible "yes" is a "no" that arrives on the day of the deadline.
+
+**Sweetening it with praise so that the "yes" comes out.** Jeffrey Pfeffer, in a book about power, starts from the same finding that [aula:influencia] discusses: the person asking thinks of the cost to the other and forgets that saying no is uncomfortable too. From it he draws one useful piece of advice, ask more, and another that this lesson turns down: wrap the request in flattery, because it works [@pfeffer2010, ch. 4]. If saying "no" already has a cost, calculated praise raises it, and the "yes" that comes out tells you even less. Keep the first part. Ask for one specific thing, small, and with the refusal written into the message itself.
 
 **Asking three people for the same thing to be safe.** All three start, or none does. When they find out, each replies less the next time. If you need a reserve, say so: "I have asked Davi; if he cannot by 3 pm, may I count on you?".
 

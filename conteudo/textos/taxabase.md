@@ -205,6 +205,8 @@ O papel acerta $1-p$. O alerta acerta $ps + (1-p)(1-f)$. A diferença, alerta me
 
 Duas conclusões, e a segunda costuma faltar. A primeira: "95% de acerto" é uma frase sem conteúdo quando 99,9% dos casos são iguais. A segunda: perder para o papel **não** torna o alerta inútil. O papel nunca acha uma fraude. O total de acertos conta uma fraude perdida e um cliente incomodado como erros do mesmo tamanho, e ninguém no banco acha isso.
 
+Foster Provost e Tom Fawcett transformam o papel em rotina: a regra que sempre responde a classe mais comum é a linha de base contra a qual um modelo deve ser comparado [@provost2013, p. 115, 205]. Cuidado com a palavra ao ler o livro: "taxa-base" é a parte dos casos em um trecho, como nesta aula, e o acerto dessa regra em outro [@provost2013, p. 115, 190]. Quando alguém trouxer "99% de acerto", pergunte quanto acertaria o modelo mais preguiçoso possível.
+
 ## Quanto uma fraude precisa valer para justificar o bloqueio
 Dê nome aos danos. Seja $D$ o dano de uma fraude que passa e $C$ o dano de uma compra legítima bloqueada. Bloquear em todo alerta vale a pena quando o dano evitado supera o causado: $9D > 499{,}5\,C$, ou $D > 55{,}5\,C$.
 

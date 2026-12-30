@@ -23,6 +23,7 @@ Dizer "não faça" funciona pouco com hábitos que resolvem um problema. Antes d
 | sem dono | evita uma conversa desagradável | quem precisa de resposta em um incidente |
 | sem condição de revisão | a sensação de assunto encerrado | quem herda uma regra vencida |
 | escrito depois, sem dizer | a pasta em ordem para a auditoria | quem confia na data |
+| nível errado | a fila evitada, ou a culpa dividida | o time que descobre a mudança pronta, ou o que espera sem precisar |
 
 A tabela é leitura da aula. Ela muda a conversa de correção. Em vez de "falta a alternativa", a pergunta vira: "você teve receio de que a discussão reabrisse?". Às vezes a resposta é sim, e com razão.
 
@@ -363,7 +364,31 @@ Zimmermann descreve os exageros de tamanho: o mega-registro, que guarda a especi
 
 O avesso também existe: registrar tudo. Uma pasta com um ADR para cada biblioteca esconde os cinco que importam.
 
+E existe a decisão que não chegou à pasta: mora em um e-mail. Richards e Ford a listam entre os antipadrões. As pessoas perdem a mensagem, esquecem ou nunca souberam, e a discussão recomeça. A regra deles tem duas partes. A mensagem diz o assunto e leva o link, enquanto a decisão fica em um lugar só. E ela vai para quem é afetado, e não para a empresa inteira [@richardsford2020, p. 283-284]. Copiar a decisão no corpo do e-mail cria uma segunda versão, que ninguém corrige quando a primeira muda. Para o ADR 5, Noé escreveria: "Marta, decidimos como guardar as provas antes da correção, e isso muda o seu dia de prova. Está aqui: link". Se tivesse escrito, Marta conheceria o papel. É experiência dos autores, sem contagem. O teste cabe em um minuto: onde uma colega nova acharia as suas três últimas decisões?
+
 **O teste.** Para cada parágrafo, pergunte: *se isto mudar, a decisão muda?* Se não, ele pertence ao documento de desenho, assunto de [aula:docdesenho], ou ao código.
+
+## Nível errado: a decisão na mesa de quem não devia decidir
+O curso classifica cada decisão em um de cinco níveis, do operacional ao princípio, pelo número de pessoas que mudam junto. O modelo é da autora, e [aula:adr] o apresenta. O nível diz quem assina e o que a página precisa trazer. Quando ele está errado, todo o resto pode estar certo, e a decisão vai parar na mesa errada.
+
+**Tudo no 5.** Quem escreve pede a assinatura da diretoria e do jurídico para trocar uma biblioteca. Parece cuidado. Muitas vezes é medo de responder sozinho. Com doze assinaturas, ninguém se sente dono, e as decisões que eram mesmo de princípio esperam na mesma fila.
+
+**Tudo na arquitetura.** Cada escolha vira nível 3 "por garantia". A arquitetura passa a semana aprovando nomes de tabela, e os times aprendem a decidir antes e registrar depois. Aqui o defeito costuma ser de quem recebe: uma arquitetura que gosta de ser consultada em tudo não devolve nada.
+
+**Nível baixo para fugir da aprovação.** O ADR 4 chegou à revisão com uma linha que ninguém tinha comentado: "nível 1, operacional". Celina perguntou:
+
+- "Quem fica sem o relatório antigo por três dias em outubro?"
+- "A secretaria", disse Noé.
+- "E quem mais consulta o histórico?"
+- "A matrícula. Mas se eu puser nível 3, isso só anda em setembro."
+
+Noé não estava escondendo nada. Estava dizendo que a fila era longa, e tinha razão. Saíram dali duas correções: o registro foi para o nível 3, e o colegiado passou a responder os de nível 3 por escrito, em cinco dias úteis. **Um nível rebaixado conta algo sobre quem escreveu e algo sobre a fila.** Conserte os dois.
+
+Há evidência de que as pessoas ajustam o pedido ao limite. Em compras públicas brasileiras, havia 17 vezes mais compras logo abaixo do valor que dispensava a disputa do que logo acima [@fazio2023, p. 14]. Na República Tcheca, pela conta de uma tese, 11% dos contratos feitos pelo caminho mais livre tinham sido ajustados para caber nele [@palguta2016, p. 65]. São compras, e não registros. O segundo número traz o equilíbrio: a maioria usou a regra como ela foi pensada. A aula [aula:alcada] conta os dois casos inteiros.
+
+**Como se acha.** Conte os registros por nível. Uma pasta com quase tudo em um nível só, seja qual for, tem uma régua que não separa nada. Depois sorteie cinco do nível 1 e pergunte a dois times vizinhos: "isto mudou o seu trabalho?".
+
+**Como se conserta.** O nível vem com o motivo na mesma linha: "nível 3, porque a secretaria e a matrícula mudam junto". Quem propõe indica, e outra pessoa confirma. Confirmar vale nas duas direções: **baixar um nível também é revisar bem**. No projeto publicado da autora, o [adr_hub](https://github.com/sophie-pyxis/adr_hub), o programa cobra os campos do nível que foi escrito. Se o nível estiver errado, ele cobra os campos errados, com toda a correção.
 
 ## Uma tabela para levar à revisão
 | família | sinal rápido | pergunta que conserta | quem acha |
@@ -378,8 +403,9 @@ O avesso também existe: registrar tudo. Uma pasta com um ADR para cada bibliote
 | consenso fabricado | "por unanimidade" | o que quase fez alguém dizer não? | quem estava lá |
 | escrito depois | texto seguro demais | em que dia isto foi escrito? | histórico do arquivo |
 | fora do lugar | mais de três páginas | se isto mudar, a decisão muda? | leitor atento |
+| nível errado | nível sem motivo escrito | quem muda junto, e essa pessoa assinou? | quem conhece os times vizinhos |
 
-A coluna da direita é a que mais ajuda a planejar. Só três das dez linhas são da máquina.
+A coluna da direita é a que mais ajuda a planejar. Só três das onze linhas são da máquina.
 
 # quebre
 ## O título dizia o contrário do rodapé
@@ -512,7 +538,7 @@ A segunda coluna pede uma informação que a pessoa **tem**. A primeira pede que
 
 **ADR 4: mover o histórico de notas para um banco gerenciado**
 
-**Situação.** Proposto em 12 de agosto de 2026. Dono: equipe de sistemas acadêmicos, hoje Noé. Responde ao colegiado de tecnologia.
+**Situação.** Nível 3, plataforma: a secretaria e a matrícula mudam junto. Proposto em 12 de agosto de 2026. Dono: equipe de sistemas acadêmicos, hoje Noé. Quem aprova é o colegiado de tecnologia, que faz ali o papel da arquitetura.
 
 **Contexto.** A consulta do histórico completo de uma turma leva 40 segundos no horário de matrícula. São cerca de 300 consultas por dia nas duas semanas de pico. O banco atual fica em uma máquina que só Noé sabe restaurar.
 

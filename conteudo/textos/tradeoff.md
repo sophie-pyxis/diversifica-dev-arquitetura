@@ -46,6 +46,8 @@ Duas leituras. A primeira: a dor mais comum é "complexidade", uma palavra que n
 
 A segunda é a última linha. Ninguém relatou dor em juntar cargas. Isso quase certamente fala da amostra, de cinco pessoas, e não do padrão: cargas na mesma máquina disputam recursos. **Uma opção sem preço na sua tabela é uma opção que ninguém investigou.** Esta interpretação é da aula.
 
+Richards e Ford chegam ao mesmo lugar pela experiência. Tratam como primeira lei do ofício que tudo em arquitetura é troca, e acrescentam: quem acha que encontrou uma exceção, provavelmente, ainda não achou o preço [@richardsford2020, p. 19]. "Lei" ali é jeito de falar. Entre duas opções dadas, uma pode dominar a outra, como a fila já mostrou. O conselho resiste assim mesmo, porque fala da opção recomendada contra tudo o que ficou de fora. Na próxima revisão, peça o preço dela antes de pedir os benefícios.
+
 ## Restrição não entra na soma
 Alguns requisitos não se trocam. Se a lei exige meia-entrada, uma opção que não consegue vendê-la está fora, ainda que seja barata e fique pronta amanhã. Eric Smith, em uma tese da Universidade do Arizona dedicada aos estudos de troca em engenharia, separa os requisitos obrigatórios dos que podem ser negociados: os primeiros precisam ser atendidos, ou a alternativa não é viável [@smith2006, p. 27].
 

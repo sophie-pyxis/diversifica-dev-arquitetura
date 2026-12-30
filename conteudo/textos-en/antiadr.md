@@ -23,6 +23,7 @@ Saying "don't do it" has little effect on habits that solve a problem. Before co
 | no owner | avoids an awkward conversation | whoever needs an answer during an incident |
 | no review condition | the feeling of a closed matter | whoever inherits a rule that has expired |
 | written afterwards, without saying so | a tidy folder for the audit | whoever trusts the date |
+| wrong level | the queue avoided, or the blame shared out | the team that finds the change already made, or the one that waits for nothing |
 
 The table is this lesson's reading. It changes the conversation about repairs. Instead of "the alternative is missing", the question becomes: "were you worried that the discussion would reopen?". Sometimes the answer is yes, and with good reason.
 
@@ -363,7 +364,31 @@ Zimmermann describes the excesses of size: the mega-record, which holds the enti
 
 The reverse exists too: recording everything. A folder with an ADR for every library hides the five that matter.
 
+And there is the decision that never reached the folder: it lives in an email. Richards and Ford list it among the anti-patterns. People lose the message, forget it or never heard about it, and the discussion starts again. Their rule has two parts. The message names the subject and carries the link, while the decision stays in one place. And it goes to those affected, not to the whole company [@richardsford2020, p. 283-284]. Copying the decision into the body of the email creates a second version, which nobody corrects when the first one changes. For ADR 5, Noah would write: "Marta, we have decided how to keep exams before marking, and it changes your exam day. Here it is: link". Had he written it, Marta would have known the document. It is the authors' experience, with no count behind it. The test fits into a minute: where would a new colleague find your last three decisions?
+
 **The test.** For each paragraph, ask: *if this changes, does the decision change?* If not, it belongs in the design document, the subject of [aula:docdesenho], or next to the system itself.
+
+## Wrong level: the decision on the desk of someone who should not decide
+The course places each decision on one of five levels, from operational to principle, by how many people change together. The model is the author's own, and [aula:adr] presents it. The level says who signs and what the page has to contain. When it is wrong, everything else may be right, and the decision ends up on the wrong desk.
+
+**Everything at 5.** The writer asks for the signatures of the board and the legal team to replace a library. It looks like care. Often it is fear of answering alone. With twelve signatures nobody feels like the owner, and the decisions that really were about principle wait in the same queue.
+
+**Everything to architecture.** Every choice becomes level 3 "to be safe". Architecture spends the week approving table names, and teams learn to decide first and record later. Here the flaw usually belongs to the receiving side: an architecture group that likes to be consulted on everything hands nothing back.
+
+**A low level to escape approval.** ADR 4 reached the review with a line nobody had commented on: "level 1, operational". Celina asked:
+
+- "Who goes without the old report for three days in October?"
+- "The registry," said Noah.
+- "And who else consults the history?"
+- "Enrolment. But if I put level 3, this won't move until September."
+
+Noah was not hiding anything. He was saying that the queue was long, and he was right. Two repairs came out of it: the record went to level 3, and the board began to answer level 3 records in writing, within five working days. **A lowered level says something about the writer and something about the queue.** Repair both.
+
+There is evidence that people fit the request to the limit. In Brazilian public purchasing, there were 17 times more purchases slightly below the value that waived competition than slightly above it [@fazio2023, p. 14]. In the Czech Republic, by one thesis's estimate, 11% of the contracts made by the freer route had been adjusted to fit it [@palguta2016, p. 65]. These are purchases, not records. The second number brings the balance: most people used the rule as it was meant. The lesson [aula:alcada] tells both cases in full.
+
+**How to find it.** Count the records per level. A folder with nearly everything on one level, whichever it is, has a yardstick that separates nothing. Then draw five from level 1 and ask two neighbouring teams: "did this change your work?".
+
+**How to repair it.** The level comes with its reason on the same line: "level 3, because the registry and enrolment change together". Whoever proposes states it, and someone else confirms. Confirming works in both directions: **lowering a level is good reviewing too**. In the author's published project, [adr_hub](https://github.com/sophie-pyxis/adr_hub), the program demands the fields of the level that was written. If the level is wrong, it demands the wrong fields, with perfect correctness.
 
 ## A table to take to the review
 | family | quick sign | question that repairs it | who finds it |
@@ -378,8 +403,9 @@ The reverse exists too: recording everything. A folder with an ADR for every lib
 | manufactured consensus | "unanimously" | what almost made someone say no? | someone who was there |
 | written afterwards | text too sure of itself | on what day was this written? | the file's history |
 | out of place | more than three pages | if this changes, does the decision change? | careful reader |
+| wrong level | a level with no written reason | who changes together, and did that person sign? | someone who knows the neighbouring teams |
 
-The right-hand column is the one that helps most with planning. Only three of the ten rows belong to the machine.
+The right-hand column is the one that helps most with planning. Only three of the eleven rows belong to the machine.
 
 # quebre
 ## The title said the opposite of the last line
@@ -512,7 +538,7 @@ The second column asks for information the person **has**. The first asks them t
 
 **ADR 4: move the history of marks to a managed database**
 
-**Status.** Proposed on 12 August 2026. Owner: the academic systems team, currently Noah. Answers to the technology board.
+**Status.** Level 3, platform: the registry and enrolment change together. Proposed on 12 August 2026. Owner: the academic systems team, currently Noah. Approval belongs to the technology board, which plays the part of architecture there.
 
 **Context.** Consulting the full history of a class takes 40 seconds during enrolment hours. There are about 300 such queries a day in the two peak weeks. The current database sits on a machine that only Noah knows how to restore.
 

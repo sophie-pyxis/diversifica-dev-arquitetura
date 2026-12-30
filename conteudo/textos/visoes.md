@@ -60,6 +60,10 @@ O que essa separação conseguiu e o que não conseguiu aparece na parte sobre o
 - **Perguntas frequentes.** Responde ao que já perguntaram. A visão responde ao que a pessoa deveria perguntar antes de decidir.
 - **Uma folha só para todos.** É uma alternativa séria, e não um erro. Alguns artefatos funcionam porque cada grupo lê neles uma coisa, como discute [aula:catalogos]. A escolha entre os dois caminhos volta na última parte.
 
+O exemplo mais conhecido desse outro caminho vem da arquitetura corporativa. Jeanne Ross, Peter Weill e David Robertson chamam de diagrama central uma figura de **uma página** com os processos principais, os dados compartilhados, as tecnologias que ligam tudo e os clientes mais importantes [@ross2006, p. 50-51]. O valor que eles relatam não está em informar. A figura dá às gerências algo concreto para discutir: na companhia aérea Delta, negociá-la ajudou a direção e a área de TI a chegar a um entendimento comum [@ross2006, p. 52]. São casos contados pelos próprios pesquisadores, sem empresas de comparação.
+
+Na Viação Linha Azul, essa página teria vender passagem, rodar a linha e fechar o caixa; os dados de cartão, ônibus e viagem; e os validadores que ligam uns aos outros. Ela não substitui a folha da D-12, porque não traz preço nem hora de voltar atrás. Serve para Renan perguntar a Sônia: "o que falta aqui?".
+
 # imagine
 ## O que a obra na rua mostra e o que ela esconde
 **Onde acerta.** Os três papéis dizem coisas diferentes e nenhum mente. A passageira não precisa saber da ladeira, e a oficina não precisa saber onde fica o ponto.

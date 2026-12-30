@@ -259,6 +259,10 @@ Há um cuidado de leitura. O "valor de referência" do estudo é um terceiro mod
 
 Karwowski e colegas tiraram do mesmo formato um remédio: se a queda vem depois de um certo ponto, **parar antes** é uma estratégia, e dá para calcular um ponto seguro quando se sabe o quanto a medida pode estar errada [@karwowski2023, p. 1]. Em linguagem de gestão: uma meta pode dizer "até 85%, e depois disso pare de perseguir". Metas com teto são raras. Pelo raciocínio desta seção, deveriam ser menos.
 
+Quem estuda essas máquinas avisa há tempo sobre o que premiar. Richard Sutton e Andrew Barto, no livro de base da área, imaginam um programa de xadrez pago por peça capturada: ele pode aprender a capturar muitas e perder a partida. A regra deles é premiar o que se quer alcançar, e não o jeito de chegar lá [@sutton2018, p. 54]. É um exemplo pensado, e não uma medição. Na Fonte Nova, chamado fechado é peça capturada, e rua sem água na porta é a partida.
+
+A regra não se transporta inteira para pessoas. O programa joga milhões de partidas e pode esperar pelo resultado; Lorena recebe no fim do mês, e a chuva não depende dela. É o risco da seção "Distorção e risco puxam para lados opostos", mais adiante. O que serve já é a pergunta: das metas do seu time, qual é a partida e qual é só uma peça?
+
 ::: experimento Procure o seu ponto de virada
 Escolha um número que subiu durante um ano e um segundo registro que ele deveria acompanhar, e que ninguém premia. Por exemplo: chamados fechados e ligações repetidas do mesmo endereço. Ponha os doze meses em um gráfico, um em cada eixo, ligados na ordem do tempo. Se a linha sobe na diagonal, os dois andam juntos. Se ela vai para a direita e depois dobra, o ponto da dobra é o mês a investigar. Doze pontos não provam causa. Dizem em que mês fazer perguntas.
 :::

@@ -215,6 +215,10 @@ The test wins in the middle of the table, where there is real doubt. Someone who
 
 With the batch decision alone, the test barely pays at 50%. If the forecast also helps with freight and hiring, adding another 5 a summer, each good summer brings in 7.8. The test is worth $-6 + 0.5 \times 39 = 13.5$. **The other desks do not only raise the value of the project. They raise the value of testing.**
 
+A small bank took this sum much further. Around 1990, Signet, in Virginia, wanted to predict which card customers would be profitable on different terms. It had no way to: it only knew the results of the terms it already offered, to the kind of customer it already accepted. So it began to give out terms at random. The share of balances nobody repaid rose from 2.9% to almost 6%, and the losses went on for a few years. The bank treated the loss as the price of the data. The card business turned round, was separated from the bank and became Capital One [@provost2013, p. 9-11].
+
+The story calls for three cautions, which are the lesson's own. It is a single case, told after it worked; those who lost money in the same way and closed do not make it into books. The authors champion the idea the case illustrates. And part of the bill fell on people who were given credit they could not repay, a cost that is not in the 6%. What Nélio can copy is the order of the questions, asked **before** starting: how much are we willing to lose, for how long, who else pays, and which result makes us stop.
+
 ::: limite What this sum hides
 It assumes a test that never errs, five identical summers and no discount for time. A real test errs. The next section shows that, on a careless reading, this test might say almost nothing.
 :::

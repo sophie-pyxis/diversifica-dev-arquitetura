@@ -258,6 +258,10 @@ Different orders give different orders, because swapping again returns the origi
 
 The index comes from the 1954 paper; the statement and proof on this page were written for the lesson. Two consequences help on Monday morning. Everyone with a veto has the same index, since the inequality holds both ways. And each new veto dilutes the earlier ones: without the data protection officer, the Head of Culture would have 9/20, and with him, 19/60.
 
+Bruce Bueno de Mesquita and Alastair Smith ask the same question without a formula, about governments and companies: whose support can a leader not afford to lose? They separate a crowd that takes part in theory, a smaller group that influences and the **essentials**. A listed company may have millions of shareholders and, often, no more than ten to fifteen essentials [@buenosmith2011, ch. 3]. The book sets out to provoke. It treats the wish to stay in office as the main explanation of what leaders do and, on companies, that chapter leans mostly on one case, Hewlett-Packard. Take the question and leave the view of the world open.
+
+Before presenting the change, Neide writes down who really has to say yes: Dalva, Otávio, Ícaro and one of the three branch heads. The list is for **hearing** those people early, with the proposal still open. It is not for pleasing four and surrounding the rest. Iracema is not on it, and the obligation to Iracema stays the same: it is the normative reading from the start of the lesson, which no count of votes erases.
+
 ::: limite What the index does not see
 It assumes that every order is equally likely, that people say yes or no and that nobody bargains on the side. It measures the rule, not the politics. A chief executive who can dismiss the data protection officer has a power that the calculation ignores. An opinion that nobody dares to contradict weighs more than the paper says. Use the index to find forgotten vetoes, and never as a score of anyone's importance.
 :::

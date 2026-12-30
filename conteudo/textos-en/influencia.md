@@ -417,6 +417,8 @@ The order matters. Start with the row before last. An objection about content tr
 
 More arguments help in one row only, that of content, and only when the person does not yet know the fact. In the other four, one more argument is heard as pressure. Someone who receives five reasons to do something that does not fit into the week concludes that they were not listened to.
 
+So Lia prepares questions, and her opinion waits. Will Larson, who writes from practice, recommends asking three good questions before giving your own position in a meeting likely to be tense. A question asked to learn something gives other people room to speak, and nobody has to defend a position [@larson2020, ch. "Learn to never be wrong"]. On the eve of the conversation with Transport, she writes down her three: "what happens when Friday's list is late?", "in which case would the template break for you?", "what would you lose with the change?". It is one author's experience, with no study to measure it, and it has a limit: if Lia is not willing to change anything because of the answers, it goes back to being the staging in the previous section.
+
 ## Raise the gain or lower the effort?
 In the rule $g + s\,n \ge e$, adding an hour to the gain or taking an hour off the effort gives the same result. Outside the model there are three differences.
 

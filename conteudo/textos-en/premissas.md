@@ -193,6 +193,8 @@ What should replace the zero when there are no data? The same guide cites an Ame
 
 See what this does to the reserve. A museum that budgets 18 thousand and wants to be covered in nine cases out of ten has to set aside 7.4 thousand if the assumptions are independent. If they all move together, 11.6 thousand. That is a difference of 4 thousand pounds, and none of the three ranges changed. Whoever presents the reserve without saying what they supposed about the relation between assumptions has hidden the fourth assumption on the sheet. What proportion of cases to cover is another decision, with a sum of its own, dealt with in [aula:faixa].
 
+How do you say this to the board in one line? Peter Bruce and Andrew Bruce observe that analysts and managers trust an estimate too much when it arrives as a single number, and recommend showing a range [@bruce2017, ch. 2]. Their advice comes from another case, the confidence interval drawn from a sample; here the range comes from the assumptions, and what carries over is the way of showing it, not the sum. Firmino would take three values, those in the first row of the program: 14.4 thousand, 19.1 thousand and 25.4 thousand. And the sentence that goes with them: "in eight cases out of ten, between the first and the last, **if** the assumptions do not move together".
+
 ## The drains of Porto Alegre give the size of the effect
 Daniel Allasia and Adolfo Villanueva studied an assumption with a technical name: the CN parameter, which sums up how much of the rain runs off instead of soaking into the ground. Those who design drainage in Brazilian cities almost never measure it. They take it from a table.
 

@@ -46,6 +46,8 @@ Two readings. The first: the most common pain is "complexity", a word that does 
 
 The second is the last row. Nobody reported any pain from consolidating workloads. That almost certainly says something about the sample, five people, and not about the pattern: workloads on the same machine compete for resources. **An option with no price in your table is an option nobody has investigated.** This interpretation is the lesson's own.
 
+Richards and Ford reach the same place from experience. They treat it as the first law of the craft that everything in architecture is a trade-off, and add that whoever thinks they have found an exception has probably not found the price yet [@richardsford2020, p. 19]. "Law" there is a manner of speaking. Between two given options, one may dominate the other, as the queue has shown. The advice holds all the same, because it is about the recommended option against everything left out. In your next design review, ask for its price before you ask for its benefits.
+
 ## A constraint does not go into the sum
 Some requirements are not for trading. If the law requires concession tickets, an option that cannot sell them is out, even if it is cheap and ready tomorrow. Eric Smith, in a University of Arizona thesis devoted to tradeoff studies in engineering, separates mandatory requirements from those that can be negotiated: the former must be met, or the alternative is not viable [@smith2006, p. 27].
 

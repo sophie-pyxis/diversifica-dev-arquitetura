@@ -193,6 +193,8 @@ O que pôr no lugar do zero quando não há dado? O mesmo guia cita um manual am
 
 Veja o que isso faz com a reserva. Um museu que orça 18 mil e quer ficar coberto em nove de cada dez casos precisa separar 7,4 mil se as premissas forem independentes. Se andarem todas juntas, 11,6 mil. São 4 mil reais de diferença, e nenhuma das três faixas mudou. Quem apresenta a reserva sem dizer o que supôs sobre a relação entre as premissas escondeu a quarta premissa da folha. Que proporção de casos cobrir é outra decisão, com a sua própria conta, tratada em [aula:faixa].
 
+Como dizer isso à diretoria em uma linha? Peter Bruce e Andrew Bruce observam que analistas e gestores confiam demais em uma estimativa quando ela chega como um número só, e recomendam mostrar uma faixa [@bruce2017, cap. 2]. O conselho deles nasce de outro caso, o intervalo de confiança tirado de uma amostra; aqui a faixa vem das premissas, e o que se aproveita é o modo de mostrar, e não a conta. Firmino levaria três valores, os da primeira linha do programa: 14,4 mil, 19,1 mil e 25,4 mil. E a frase que os acompanha: "em oito de cada dez casos, entre o primeiro e o último, **se** as premissas não andarem juntas".
+
 ## A Porto Alegre dos canos dá o tamanho do efeito
 Daniel Allasia e Adolfo Villanueva estudaram uma premissa de nome técnico: o parâmetro CN, que resume quanto da chuva escorre em vez de entrar no solo. Quem projeta drenagem em cidade brasileira quase nunca o mede. Tira de tabela.
 

@@ -205,6 +205,8 @@ The paper is right $1-p$ of the time. The alert is right $ps + (1-p)(1-f)$ of th
 
 Two conclusions, and the second tends to be missing. The first: "95% accurate" is an empty sentence when 99.9% of the cases are alike. The second: losing to the slip of paper does **not** make the alert useless. The paper never finds a fraud. The overall share counts a missed fraud and a bothered customer as mistakes of the same size, and nobody at the bank thinks that.
 
+Foster Provost and Tom Fawcett turn the slip of paper into a routine: the rule that always answers the most common class is the baseline against which a model should be compared [@provost2013, p. 115, 205]. Mind the word when you read the book: "base rate" is the share of cases in one passage, as in this lesson, and the accuracy of that rule in another [@provost2013, p. 115, 190]. When someone shows you "99% accuracy", ask what the laziest possible model would score.
+
 ## How much must a fraud be worth to justify the block?
 Give the harms a name. Let $D$ be the harm of a fraud that goes through and $C$ the harm of a legitimate purchase that is blocked. Blocking on every alert pays when the harm avoided exceeds the harm caused: $9D > 499.5\,C$, or $D > 55.5\,C$.
 

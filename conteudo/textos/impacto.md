@@ -348,6 +348,10 @@ O modelo abaixo é da aula. Cabe em uma tela, e cada linha tem o seu motivo.
 
 Quando dezembro chegar, o texto do pedido se escreve em uma hora, e a parte difícil será escolher o que **não** entra.
 
+O registro mostra também o mês em que não há o que escrever. Will Larson usa uma palavra de Hunter Walk para um dos motivos, *snacking*, beliscar: tarefas de pouco esforço e pouco efeito. Quando acabam as que são leves **e** importantes, sobram as pequenas, que dão gosto de terminar e mudam quase nada. Ele não proíbe. Beliscar entre dois trabalhos grandes ajuda a manter o ânimo; o perigo é não perceber quanto do tempo foi para isso [@larson2020, cap. "Work on what matters"]. Um teste: abra a agenda da semana passada e marque o que ainda vai importar daqui a um ano.
+
+Marque com a tabela dos quatro jeitos ao lado. Um plantão calmo e a conversa que destravou um colega parecem pequenos na agenda, e não são beliscos: são **sustentar** e **destravar**. Essa ressalva é da aula, e evita que o teste castigue quem cuida do que já funciona.
+
 ## A prova pode ser sua sem que o segredo seja
 O registro fica com você, e as provas são da empresa. A Consolidação das Leis do Trabalho lista a violação de segredo da empresa entre os motivos de demissão por justa causa [@clt, art. 482, g]. Levar para casa uma planilha com clientes, contratos ou dados de pessoas, mesmo com a intenção de provar o próprio mérito, pode custar muito mais do que uma promoção.
 

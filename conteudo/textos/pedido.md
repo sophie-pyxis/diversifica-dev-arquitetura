@@ -444,12 +444,14 @@ O caso da pizza parece contradizer a revisão. Tim Althoff e colegas estudaram 5
 
 Em pontos percentuais, os ganhos da revisão de ensaios são modestos. Dar um prazo multiplicou a **chance relativa** de resposta por 1,18, e personalizar, por 1,24 [@edwards2023]. Se 30% responderiam sem isso, um fator de 1,18 leva a cerca de 34%. Nenhuma fórmula de redação transforma um pedido injusto em um pedido atendido.
 
-## Quatro jeitos de estragar um pedido correto
+## Cinco jeitos de estragar um pedido correto
 **Inventar urgência.** O prazo falso funciona até a primeira vez em que a pessoa entrega na sexta e descobre que você só abriu na quarta. Daí em diante, ela desconta todos os seus prazos, inclusive o verdadeiro. Se a data tem folga, diga: "uso na quarta; pedi segunda para ter tempo de ajustar".
 
 **Cobrar em público o que se pediu em particular.** A resposta vem depressa, como na terceira opção da primeira passada. O custo aparece depois, em pedidos que deixam de ser respondidos e em atrasos que deixam de ser contados. A regra: o lembrete vai pelo mesmo canal do pedido ou por um mais reservado, nunca por um mais aberto. A subida, quando precisa acontecer, é avisada antes. Veja [aula:escalar2].
 
 **Aceitar o "sim" rápido demais.** "Consigo!" às 23h, de alguém que já tem três entregas na mesma quinta, é um dado ruim. Pergunte do que ela vai abrir mão. Um "sim" impossível é um "não" que chega no dia do prazo.
+
+**Adoçar com elogio para o "sim" sair.** Jeffrey Pfeffer, em um livro sobre poder, parte do mesmo achado que [aula:influencia] discute: quem pede pensa no custo para o outro e esquece que recusar também incomoda. Daí ele tira um conselho útil, peça mais, e outro que esta aula recusa: embrulhe o pedido em lisonja, porque funciona [@pfeffer2010, cap. 4]. Se dizer "não" já custa, o elogio calculado aumenta esse custo, e o "sim" que sai informa menos ainda. Fique com a primeira parte. Peça uma coisa específica, pequena, e com a recusa escrita na própria mensagem.
 
 **Pedir a mesma coisa a três pessoas para garantir.** As três começam, ou nenhuma. Quando descobrem, cada uma responde menos na vez seguinte. Se precisa de reserva, diga: "pedi ao Davi; se ele não puder até as 15h, posso contar com você?".
 

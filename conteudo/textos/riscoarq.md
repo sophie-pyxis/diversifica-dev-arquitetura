@@ -113,6 +113,10 @@ A segurança dá o exemplo contrário. Todos os temas de segurança encontrados 
 
 As duas observações pedem o mesmo cuidado. Antes de confiar em uma lista, pergunte de que é feita a experiência de quem a conduziu. Se foi alguém de redes, a falta de riscos de rede é uma boa notícia, e a falta de riscos de dados ainda não diz nada. Vale também para esta aula: quem a escreveu escolheu quatro famílias, e a sua escolha pode ser melhor para o seu caso.
 
+A memória da casa também escolhe para onde se olha. Mark Richards e Neal Ford contam o caso de uma organização que perdeu, uma vez, o contato com as lojas da Itália. Anos depois, os arquitetos dela ainda recebiam cada desenho novo com a mesma pergunta: e se perdermos a Itália? A chance de repetição era muito pequena [@richardsford2020, p. 30]. Em outra página, o mesmo caso aparece com outra cara: ali, resistir àquela falha é exigência do cliente, e a equipe a trata como requisito [@richardsford2020, p. 60]. É a lembrança de uma colega de um dos autores, e não um estudo. As duas versões juntas ensinam mais do que cada uma: um susto pode virar requisito, desde que alguém decida isso de olhos abertos.
+
+Toda equipe tem uma Itália. Imagine que a da livraria seja uma véspera de Natal em que o site caiu. Yara faria duas listas: os riscos que alguém mediu e os que a equipe só lembra. O que está só na segunda não é apagado. Ganha duas perguntas: quantas vezes aconteceu, e o que mudou desde então?
+
 ## "Se fosse grave, alguém teria dito"
 É a previsão mais cara. O método de 1993 parte da suposição oposta: os riscos costumam ser conhecidos pela equipe técnica e mal comunicados a quem decide [@carr1993, p. 7]. Os autores descrevem o risco não dito como uma sensação de desconforto, uma dúvida que a pessoa guarda [@carr1993, p. 3].
 
