@@ -315,6 +315,55 @@ PYTHONIOENCODING=ascii python3 -c 'print("Café")'
 
 The message says that the character at position 3 (counting from zero) does not fit in the table, which goes up to 127. It calls it `\xe9`: that is our 233, written in base 16. The line of the program is perfect. The defect is in the environment. This kind of problem has become rarer: since version 3.15 Python uses UTF-8 by default on every system, a change that mostly affects Windows [@pep686].
 
+## The mistake went up on the display, in front of everyone
+Tainá is in her second week at a neighbourhood cinema. The cinema, the people and the numbers in this scene are fictional. She wrote the program that puts the times on the display at the entrance. On her computer, the line came out perfectly. At 6.40 pm, the display showed this:
+
+```python rodar
+print("Café opens at 7 pm".encode("utf-8").decode("latin-1"))
+```
+
+Gil, from the box office, took a photo and sent it to the group chat of the fourteen people who work there, with a laughing face. Tainá felt her cheeks burn and wrote: "it works on my computer".
+
+The sentence is true. So is the photo. You already know why: the right bytes went out, and the display used another table to read them. Nobody lied, and the conversation still started badly. "It works on mine" answers an accusation nobody made. What was missing was a piece of information: **on which screen** it went wrong.
+
+Look at what each person wanted at that moment. Gil has a queue in front of him and found the word funny. He did not even know who had written the program. Otávio looks after the equipment, knows the display and has ten minutes before he starts the projector. Tainá wants to fix it, and wants nobody to think they hired the wrong person.
+
+She had three ways out:
+
+| Way out | What it gains | What it costs |
+|---|---|---|
+| Take the accents out of the text | the display is readable in a minute | "Cafe" becomes the house style, the film "Amélie" turns into "Amelie", and the cause is still there |
+| Fix it alone, in silence | nobody sees her ask | she does not know the display, and could spend the evening on it |
+| Tell the group and ask Otávio | the answer comes from someone who knows | she asks in front of people who have been laughing, and the display waits |
+
+Tainá chose the third. To the group she wrote one line: "That was me. I'm sorting it out with Otávio, and the café does open at 7". Look at the second half. People in the queue do not need to hear about bytes. They need to know whether they can get a coffee.
+
+To Otávio she sent another: "The text is right on my computer and wrong on the display. It shows `CafÃ©` instead of `Café`. Which table of letters does the display use?"
+
+He answered quickly: "Latin-1, it's old. Change the encoding on the way out". She did not understand, and said so: "I didn't understand the second part. What do I change, and where?". That cost Otávio forty seconds. Pretending to understand would have cost Tainá her evening, and perhaps another message at 10 pm.
+
+The choice had a price. The display stayed wrong until 7.10 pm, and people arriving for the first film saw it. Taking out the accents would have been quicker. For a safety notice, readable and ugly now is worth more than handsome in half an hour.
+
+### How many people really noticed
+That evening, Tainá thought all fourteen people were talking about her. Thomas Gilovich, Victoria Medvec and Kenneth Savitsky studied that feeling. They asked people to put on a T-shirt with a potentially embarrassing picture and walk into a room. The wearers thought more people would remember the picture than really did. The same happened with what each person said in a group discussion [@gilovich2000]. It feels as if there were a spotlight on us, and it is weaker than it feels.
+
+One result pulls the other way. When people **do not notice** something about themselves, they err in reverse and think nobody else has noticed. Ceylan Ozdem-Mertens and colleagues saw this with smells. People warned beforehand that there might be something they were missing were less far off [@ozdem2022]. This work has not yet been peer reviewed.
+
+We read the abstract of both. Neither is about work or programming, and the link is ours. Together they suggest two precautions. If you have already seen your mistake, it probably takes up more room in your head than in anyone else's. And if the mistake is on a screen you cannot see, ask for a photo. Gil's photo, laughing face and all, was what showed the fault.
+
+If the laughing is repeated and turns into a nickname, that is another conversation. Tell Gil, and only Gil, that you would rather get the photo directly. If it goes on, speak to whoever runs the team.
+
+::: exercicio Ask for help from someone with ten minutes
+Your program shows `Crème` on your screen and `CrÃ¨me` on the display of a snack bar. Rosa looks after the display and is leaving for lunch. Write to her in up to four sentences.
+:::
+::: solucao
+One version: "Rosa, the display shows `CrÃ¨me` instead of `Crème`. On my screen the same program looks right, so I think the display reads with another table of letters. Do you know which one it uses? After lunch is fine: until then I'll put up a card with the price."
+
+**Marking, from 0 to 5.** Shows what appeared and what should have appeared (2). Says where it is right and where it is wrong (1). Asks a question that can be answered in one line (1). Says whether it is urgent, and what you will do while you wait (1). "It doesn't work, can you help?" scores zero, polite as it is: Rosa would have to ask all the questions for you.
+:::
+
+**One step up.** A principal notices that the program had never been seen on the display before it went live, and asks for a test line with every accent, on the real screen. A director looks at the photo. If a newcomer's first mistake becomes a joke, the second will be hidden, and a wrong display that nobody mentions costs more than a laugh.
+
 ## The text that print wrote and nobody saw
 If the queue leaves only at the end, what happens when there is no end? The program below is shut down by force, with no chance to say goodbye:
 

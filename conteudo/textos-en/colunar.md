@@ -718,6 +718,51 @@ The usual way out is the one C-Store already proposed: a small area that accepts
 
 The first half of the output shows another failure. The footer grows with the number of columns, about 200 bytes per column in each group, even if the query asks for one. Zeng and colleagues measured the time to read ten columns from tables with up to ten thousand. The time to interpret the footer grew almost in a straight line with the width of the table, because the footer has to be read from start to finish [@zeng2023, p. 157]. Tables that wide exist: they hold the features used to train models. For them, the phrase "columns read only what you ask for" stops being true of the metadata.
 
+## Whoever writes pays, and whoever reads gains
+The process that moves data from one area to the other looks like a detail. In practice it is where two teams tend to quarrel, because the work falls on one and the benefit on the other. The scene is composite and fictional, with made-up numbers.
+
+A company runs 64 wind turbines. The program on each one, maintained by Adauto's team, writes one line of JSON per second. That is 5,529,600 lines a day, close to 1.66 GB. Keiko, who studies how the wind farm performs, uses 3 of the 40 fields. Her monthly report reads 49.8 GB to use a small part of it. In Parquet, the three columns would add up to about 2 GB.
+
+She writes to Adauto: "you need to write Parquet". He answers: "the file is fine, it's your report that is heavy". Three weeks go by.
+
+### What each of them is protecting
+Adauto thinks about the small hours. When a turbine stops at 3 am, the person on call opens the file in any editor and reads the last line. If the power fails, one second is lost. With Parquet, the program would have to gather rows in memory before writing. One file per hour risks losing up to an hour, the very one that would explain the stop. One file per minute gives 92,160 files a day, and undoes Keiko's gain.
+
+Keiko thinks about the end of the month. The report takes the whole morning, and she is the one the board chases. She has already asked twice and was told that something else came first.
+
+Neither is wrong about the format: each chose for **their own** reading. And Keiko's sentence has a flaw she doesn't notice. "You need to" describes a gain that is hers alone.
+
+### What is known about one person's work and another's gain
+Leysia Palen and Jonathan Grudin studied why shared electronic calendars failed in companies in the 1980s and caught on in the 1990s. The first obstacle was this one: each person worked more to keep the calendar up to date, and the gain went to whoever arranged the meetings [@palen2003, p. 21 of the PDF].
+
+Many people thought that only an order from above would solve it. In the two companies studied, use reached at least 75% without an order. What changed, according to the study, was that the extra work shrank and the program gained features that also served the person filling it in, such as appointment reminders [@palen2003, p. 10, 20 and 21 of the PDF].
+
+These are two technology companies, with interviews and questionnaires answered by those who chose to, and the study itself warns that other tools may not follow the pattern. The bridge between a calendar and a turbine's file is made by this lesson. It suggests two questions before any format: **how does the extra work shrink, and what does the person who writes start to gain?**
+
+### The conversion needs an owner
+| Design | Who works more | What is lost |
+|---|---|---|
+| The turbine writes Parquet | Adauto's team | up to an hour of records in a power cut |
+| Everything stays in JSON | Keiko, every month | the morning of the report, and the chance to ask new questions |
+| The turbine writes JSON; every hour, a program converts it | whoever looks after the program | two copies, and up to an hour of delay |
+
+The third is the familiar technical route. The question that stalls the meeting comes afterwards: who looks after the program? Adauto says he never asked for any of this. Keiko says she doesn't know how to run a service. Their manager suggests "we'll look at that later", which is how programs with no owner are born.
+
+Keiko changes the proposal. The program stays with her team, since her team is the one that gains. It also sends an alert when a turbine goes ten minutes without a line, something Adauto's team finds out today by opening 64 files. In return she asks for one thing only: two weeks' notice before a field changes its name or its unit.
+
+The cost is in plain view. The JSON is kept for 15 days, about 25 GB, so that a failed conversion loses nothing. That is why nobody is woken when it fails: the report is late until 10 am, and Keiko has accepted that in writing. And her team, three people, now has a service to maintain, which will cost some study she would have liked to do.
+
+::: exercicio Ask for work whose gain is yours
+A team that doesn't report to you needs to change what it writes, and you are the one who gains. Write the request in up to seven sentences.
+:::
+::: solucao
+One version: "Hi, Adauto. I read 49.8 GB a month to use three fields, and it takes my morning. The gain from this change is mine, so the conversion stays with my team, and the turbine goes on writing as it does today. I understood that the last readable line at 3 am is what you can't lose; is that right? The program can alert you when a turbine goes silent for ten minutes. What I need from you is two weeks' notice before a field changes. Does that fit, or does it weigh on something I am not seeing?"
+
+**Marking, from 0 to 5.** Says whose gain it is (1). Shows an understanding of what the other person protects, and asks whether it is right (1). Takes on part of the work (1). Offers something that serves the other person, not any old favour (1). Asks for one small, checkable thing, with room for a no (1).
+:::
+
+**One step up.** Faced with "the wrong format", a principal asks who reads, who writes and who pays for the passage from one to the other. A director notices that Adauto is measured by stopped turbines and Keiko by delivered reports. Nobody is measured by the data that crosses the two areas, and that is why the conversion went three weeks without an owner.
+
 ## Compressing twice does not always help
 After the light codes, formats usually apply a general compressor, such as Snappy or Zstd. The habit dates from when the disk was the bottleneck. Three recent studies show that the effect depends on who waits for whom.
 

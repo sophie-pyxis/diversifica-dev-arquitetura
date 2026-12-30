@@ -676,6 +676,67 @@ We do not know which query produced that number, and the letter does not mention
 
 Notice that the word "test" did not change. The grain did. Someone reading the total had no way of knowing.
 
+## The repeated row had already gone to the board
+The British case shows the effect from a distance. Up close, the same defect has a morning, a telephone and a signature in the diary. The haulage cooperative, the people and the numbers in this scene are fictional.
+
+Heitor, the commercial manager, presented March's revenue to the board: £1.84 million, a record. On that number Dalva, the director, approved the hire of two lorries, and the contract was to be signed on Friday. On Wednesday Samara went to find out why one customer appeared twice. The delivery had two invoices, and the query joined deliveries to invoices.
+
+```sql rodar
+CREATE TABLE deliveries AS SELECT * FROM
+  (VALUES (1, 9000), (2, 7000), (3, 4000)) AS t(id, amount);
+CREATE TABLE invoices AS SELECT * FROM
+  (VALUES (1, 'A-10'), (1, 'A-11'), (2, 'A-12'), (3, 'A-13'))
+    AS t(delivery_id, invoice);
+
+SELECT sum(d.amount) AS reported,
+       (SELECT sum(amount) FROM deliveries) AS correct
+FROM deliveries AS d JOIN invoices AS n ON n.delivery_id = d.id;
+
+SELECT d.id, count(*) AS invoices,
+       (count(*) - 1) * d.amount AS excess
+FROM deliveries AS d JOIN invoices AS n ON n.delivery_id = d.id
+GROUP BY d.id, d.amount HAVING count(*) > 1;
+```
+
+In the full table, 46 deliveries had two invoices, and the excess was £320,000. March had closed at £1.52 million: an ordinary month. The query was Breno's, was two years old and had worked, because until February each delivery went out with a single invoice. One customer's tax rule changed, and the grain changed with it.
+
+Look for a culprit and you will not find a good one. Breno wrote something correct for the data that existed. Heitor trusted a report that had never failed. Samara, who found the defect, had approved the dashboard in January. And a record is the kind of news nobody checks, which is the subject of the scene in [aula:join].
+
+### Who hears first, and by what time
+| Path | In favour | The price |
+|---|---|---|
+| Correct it at the April close, with a note | one adjustment, no alarm | on Friday the cooperative signs a contract resting on a number Samara knows is wrong |
+| Write to Dalva straight away | she decides, and there is a deadline | Heitor learns from the director that he presented a wrong figure |
+| Talk to Heitor now and tell him the text goes to Dalva at 3 pm | he comes to the conversation knowing, and the deadline does not depend on him | four hours in which someone may ask to "wait a bit" |
+
+Samara chose the third because the signing was on Friday. Had it been at noon on Wednesday, the second would have been right.
+
+Heitor did ask her to wait: "let me understand it first, or it will look as if I made it up". It was a human request. She replied: "At 3 pm goes what we already know, with your name among those who checked. Whatever you find later goes in the second message". He thought it harsh. At 2 pm, he was the one who sent the list of the 46 deliveries.
+
+The message to Dalva had five lines:
+
+"**March revenue was £1.52 million, and not 1.84.** The query counted twice 46 deliveries that went out with two invoices. It started in March; before that, I checked three months and the totals match. The lorry contract, on Friday, used the wrong number: the decision may still be a good one, but the sums need redoing. I don't yet know whether March commission was paid on it. I'll answer by 11 am tomorrow. Samara, with Heitor and Breno."
+
+Dalva postponed the signing and hired one lorry instead of two. The booking fee for the second was £6,000, which did not come back. Commission had indeed been overpaid, to four people. Deciding whether they pay it back was not Samara's sum to do, and she said so: it went to finance and legal.
+
+### Error and bad faith do not cost the same
+Karen Hennes, Andrew Leone and Brian Miller studied companies that had to restate accounts already published. They separated the cases of error from those with signs of intent. When the announcement came out, shares fell 2% for errors and 14% for the others [@hennes2008]. We read the abstract.
+
+Those are investors facing companies in the United States, and not a director facing an analyst. The bridge is ours, and it is a modest one: people who hear a correction try to work out which kind it is. The cause, the start date and what is still unknown are what let them answer. A number that changes in silence leaves the question open, and each person fills it in as they like. The two per cent counts as well: honest error is cheaper, and it is not free.
+
+::: exercicio The first paragraph
+A cinema chain announced 210,000 tickets in July to its board. You found that people who bought popcorn at the same time appear twice, and that the right number is 176,000. The director speaks to the sponsor tomorrow at 9 am, and it is 4 pm. Write the first paragraph of the message and say whom you telephone first.
+:::
+::: solucao
+First, telephone whoever presented the number, and tell them the time at which the message goes out, for example 4.30 pm. With the meeting at 9 am, there is no whole afternoon to wait.
+
+One version: "There were **176,000 tickets in July, and not 210,000**. The report counted twice those who bought a ticket and popcorn in the same purchase. The wrong number is in the material for the meeting with the sponsor, tomorrow at 9 am; the corrected page is attached. I have not checked June yet, and will say by 8 pm whether it changes too."
+
+**Marking, from 0 to 5.** The right and the wrong number are in the first sentence (1). The cause fits in one sentence, without naming a culprit (1). Says which decision uses the number, and when (1). Says what is not known and when it will be (1). Whoever presented it is told first, with no power to hold the message back (1).
+:::
+
+**One step up.** A principal turns the excess, the one in the second query, into a test that runs before the dashboard updates, and asks how many other reports join deliveries to invoices. A director notices her own part: she approved two lorries on a record month and a single source. She starts asking, alongside any number that supports a contract, for the second number that ought to match it. The same day, she thanks Samara in front of Heitor, and Heitor in front of the others.
+
 ## Patches that swap one error for another
 The `DISTINCT` in the lesson is the most common patch. There is a family of them.
 

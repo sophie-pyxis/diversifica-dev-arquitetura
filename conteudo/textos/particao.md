@@ -345,6 +345,49 @@ O piso supõe colunas independentes, em que todas as combinações existem. Colu
 
 A documentação da Databricks descreve o mesmo efeito sem a fórmula. Ela aceita até quatro chaves de agrupamento, avisa que, em tabelas menores que 10 TB, quatro chaves podem render menos que duas quando o filtro usa uma só, e diz que a diferença some conforme a tabela cresce [@databrickscluster2026]. O piso explica o fim da frase: a **parte** da tabela que se lê é $n^{-1/d}$, que encolhe quando há mais arquivos.
 
+## Alguém paga pelo arranjo, e costuma ser quem ninguém ouviu
+O piso diz que duas perguntas independentes não ficam baratas ao mesmo tempo. Ele não diz **qual** delas deve pagar. Essa parte é decidida por gente, às vezes sem que ninguém perceba que decidiu. A cena é composta e fictícia, com números inventados.
+
+Uma transportadora guarda as encomendas em 1.024 arquivos, agrupados por **cliente**. Há dois usos. Todo dia, às 6h, a diretora Graziela abre o relatório do maior cliente. E as agências perguntam, 1.500 vezes por dia, "o que chega para mim?", que filtra por **agência de destino**. Clientes mandam para toda parte, e as duas colunas são quase independentes.
+
+O modelo desta aula dá a conta. Suponha um pedido de 16 MiB por arquivo, 0,35 segundo cada, com 8 pedidos ao mesmo tempo.
+
+| Arranjo | Relatório da diretora | Uma busca de agência | Espera das agências por dia | Arquivos por dia |
+|---|---|---|---|---|
+| Por cliente (hoje) | 0,35 s | 44,8 s | 18 h 40 min | 1.536.001 |
+| Curva das duas | 1,4 s | 1,4 s | 35 min | 48.032 |
+| Por agência | 44,8 s | 0,35 s | 8 min 45 s | 2.524 |
+
+### Como se chegou a isso sem vilão
+Moacir, que cuida da tabela, herdou o arranjo. A nota de dois anos atrás diz: "cliente primeiro, a diretora abre às 6h". Ele já pensou em mudar e desistiu. "Não vou ser eu a deixar o relatório da Graziela lento."
+
+Ondina coordena as agências e mandou três mensagens: "o sistema está lento". Sem número e sem exemplo, foram para a fila geral. Do lado dela, a resposta soa como descaso. Do lado de quem recebe, a mensagem é igual a outras vinte.
+
+E Graziela não sabe de nada. Ninguém lhe perguntou se 45 segundos às 6h seriam um problema. O arranjo protege uma vontade que ela **nunca disse** ter.
+
+James Detert e Amy Edmondson estudaram essas regras não escritas sobre quando é arriscado falar com quem manda. Elas ajudam a explicar o silêncio no trabalho além do que outros fatores já explicavam [@detert2011]. Lemos o resumo. Ele autoriza levar a sério o medo de Moacir, e não diz quantas vezes esse medo tem fundamento.
+
+### Somar tudo também não é neutro
+A tabela parece encerrar o caso: são 1.500 buscas contra uma. Cuidado. Kunjir e colegas estudaram um problema próximo, a divisão de uma memória rápida entre equipes, e abrem o artigo com um exemplo inventado em que quem perde é a direção. Escolher pelo total deixa de fora os relatórios de quem manda, e continua deixando quando se dá a eles peso 50% maior [@kunjir2015, p. 1 e 2]. Nos testes com cargas misturadas, a política que só olhava o total rendeu muito e teve índice de justiça muito baixo, e as que buscavam equilíbrio ficaram com um saldo bem melhor. Com um tipo só de carga, estas renderam quase o mesmo que ela [@kunjir2015, p. 11]. São cargas geradas por programa, e memória não é arquivo.
+
+A lição serve para os dois lados. O critério "quem manda primeiro" esconde o custo das agências. O critério "o maior total" esconderia para sempre quem pergunta pouco e precisa muito, como a pessoa que investiga uma fraude uma vez por mês. Escreva o critério antes de olhar quem ganha com ele.
+
+### A conversa que ninguém teve
+Moacir leva a tabela a Graziela, com uma recomendação: agrupar por agência e deixar o relatório das 6h pronto às 5h30, em uma tabela pequena. Ela responde: "às 6h eu quero o número certo. Pode ser o das 5h30, se isso estiver escrito nele. Mas, em reunião com cliente, eu abro outro na hora".
+
+A última frase muda a proposta. Fora do relatório pronto, abrir um cliente qualquer custará 44,8 segundos. Moacir diz isso ali, e não depois. Graziela aceita, com uma condição: rever em três meses, com a contagem de quantas vezes ela esperou. A tabela pequena ganha dono, que é ele, e mais uma carga para vigiar de madrugada.
+
+::: exercicio Pergunte a quem manda
+Um arranjo caro para muita gente existe por causa de uma pessoa importante, e você desconfia que ela não sabe. Escreva a mensagem a ela, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Graziela, o seu relatório das 6h abre em menos de um segundo porque a tabela foi organizada para ele. O efeito é que cada busca das agências leva 45 segundos, 1.500 vezes por dia. Recomendo inverter: as buscas caem para menos de um segundo, e o seu relatório chega pronto, com os números das 5h30. O que piora para você: abrir outro cliente na hora levará uns 45 segundos. Isso atrapalha alguma situação que eu não conheço?"
+
+**Correção, de 0 a 5.** Mostra os dois lados com número (1). Recomenda, em vez de só relatar (1). Diz o que piora para ela, sem esconder no fim (2). Faz uma pergunta cuja resposta pode mudar o plano (1). Perde ponto quem acusa ("por sua causa") e quem pede desculpa por perguntar.
+:::
+
+**Um degrau acima.** Uma principal procura, em cada chave de partição, a frase "porque fulana usa", e vai conferir com a fulana. Uma diretora aprende algo menos confortável: quanto mais alto o cargo, mais gente organiza o trabalho em torno do que imagina que você quer. Vale perguntar, uma vez por trimestre, "o que está mais difícil para vocês por minha causa?".
+
 ## Qual curva, e com que pesos
 A curva entrelaçada é a mais usada nos produtos, e não é a melhor em todo caso. Uma medida clássica é o número de trechos contínuos em que a curva quebra uma área pedida. A curva de Hilbert foi por muito tempo a referência nessa medida. Xu, Nguyen e Tirthapura provaram em 2018 que ela pode ficar longe do ótimo: em duas dimensões, para áreas quadradas, a distância pode crescer com $\sqrt{N}$, em que $N$ é o número de células. Eles propõem outra curva, que fica perto do ótimo para quadrados de qualquer tamanho [@xu2018, seção I].
 

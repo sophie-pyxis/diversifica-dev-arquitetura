@@ -619,6 +619,69 @@ O problema é comum. No Azure SQL, em outubro de 2018, o serviço automático ti
 ### Retirar também quebra
 "Ninguém usa, então apague" parece seguro e não é. O mesmo artigo lista três armadilhas. Um relatório mensal pode depender do índice e não aparecer na semana medida. Uma consulta pode citar o índice pelo nome, e então ela para de funcionar. E entre duplicados nem sempre é indiferente qual fica [@das2019, p. 8]. Antes de retirar, cubra um ciclo completo do negócio, inclusive o fechamento, e guarde o comando que recria o índice.
 
+## O índice que ajuda a auditoria e atrasa a cancela
+Criar e retirar índice têm mais uma dificuldade, que não aparece em plano nenhum: quem ganha com a leitura quase nunca é quem paga a gravação. A concessionária de pedágio, as pessoas e os números desta cena são fictícios.
+
+Olga coordena a auditoria. Três vezes por dia, a equipe dela procura passagens cobradas errado, e cada busca varre a tabela por 40 minutos. Ela pediu três índices: por dia, por praça e por situação. Ramiro cuida das cancelas. No pico, passam 40 carros por segundo, e cada passagem precisa ser gravada antes de a cancela subir. Hoje isso leva 180 milissegundos no pior caso comum. A partir de 250, o carro freia, e a fila começa.
+
+Benício administra o banco. Mediu em uma cópia, com carga de pico: com os três índices, 290 milissegundos. Ramiro disse não. Olga respondeu que o "não" custa duas horas por dia de três pessoas, e que os erros que ela acha são dinheiro devolvido a motoristas. Os dois estavam certos, e a reunião tinha virado um cabo de guerra sobre a palavra "índice".
+
+Benício trocou a pergunta. Em vez de "pode ou não pode?", quis ver **as consultas**. Eram três, e duas delas sempre diziam a praça ou a situação.
+
+```python rodar
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.executescript("""
+CREATE TABLE passagem (id INTEGER, praca INTEGER, dia TEXT,
+                       situacao TEXT, valor INTEGER);
+CREATE INDEX praca_dia ON passagem (praca, dia);
+CREATE INDEX contestadas ON passagem (dia)
+  WHERE situacao = 'contestada';
+""")
+for filtro in (
+    "praca = 3 AND dia = '2026-12-01'",
+    "situacao = 'contestada' AND dia = '2026-12-01'",
+    "dia = '2026-12-01'",
+):
+    linhas = banco.execute("EXPLAIN QUERY PLAN SELECT id, valor FROM passagem WHERE " + filtro)
+    busca = "SEARCH" in linhas.fetchone()[3]
+    print("busca " if busca else "varre ", filtro)
+
+for nome, por_carro in [("hoje", 2), ("três a mais", 5), ("um e um parcial", 3 + 0.004)]:
+    print(f"{nome:<16}{40 * por_carro:4.0f} folhas por segundo")
+```
+
+A segunda parte é uma conta grosseira: uma folha por índice em cada passagem, com dois índices já existentes e 4 contestadas a cada mil. O índice parcial quase não pesa, porque quase nenhuma passagem entra nele. Com esse par, a medida na cópia foi de 215 milissegundos.
+
+### O acordo tem data para acabar
+| Caminho | Quem ganha | Quem paga |
+|---|---|---|
+| Os três índices | auditoria, nas três buscas | quem está na fila do pedágio |
+| Nenhum | cancelas | três pessoas, duas horas por dia, e motoristas cobrados errado |
+| O composto e o parcial | auditoria, em duas das três | cancelas, 35 milissegundos; e Olga, com a terceira busca igual |
+| Uma cópia só para a auditoria | as duas áreas | o orçamento, e alguém para manter a cópia |
+
+Ficou o terceiro caminho, com um papel de uma página. Ele diz para que serve cada índice, quem pediu, o limite de 250 milissegundos que faz Benício retirá-lo sem reunião, o comando que o recria e a data da revisão: 60 dias, para pegar dois fechamentos de mês. Sem o papel, em um ano ninguém saberia por que aquele índice existe, e ele viraria um dos que "sobram".
+
+Olga perdeu a busca por dia em todas as praças, que continua em 40 minutos. Ela a passou para as cinco da manhã. Ramiro cedeu parte da folga que guardava para o feriado, e disse isso em voz alta. Benício ficou com uma promessa cara: olhar a medida toda semana. A saída da cópia não foi recusada. Volta à mesa se a revisão mostrar que as duas cargas seguem crescendo, assunto de [aula:oltp].
+
+### Quem trabalha e quem se beneficia
+Em 1994, Jonathan Grudin listou oito motivos de fracasso de programas feitos para grupos. O primeiro da lista é este descompasso: o programa pede trabalho a mais de gente que não vê ganho para si [@grudin1994, p. 97]. Ele falava de agendas e sistemas de reunião, e a passagem para índices é nossa. O que se transporta é a previsão: quem só paga vai resistir, e a resistência não é atraso nem má vontade.
+
+Duas ressalvas. A conta de Ramiro também tem ganho escondido: cobrança errada que a auditoria acha cedo é briga a menos na cabine. E medir antes não garante o depois. No serviço do Azure que você viu na parte "Preveja", uma em cada nove mudanças automáticas foi desfeita por piorar o que devia melhorar [@das2019, p. 10]. É por isso que o acordo tem limite e data, e não só a assinatura das duas áreas.
+
+::: exercicio O pedido chega na sua mesa
+A equipe de marketing de uma loja virtual pede um índice na tabela de pedidos, para uma lista que roda uma vez por semana e leva 25 minutos. A equipe de pagamentos grava nessa tabela o dia todo. Escreva a resposta ao marketing em até seis frases. Você ainda não mediu nada.
+:::
+::: solucao
+Uma versão: "Oi, Tomé. Antes de criar o índice, me manda a consulta e a hora em que a lista precisa estar pronta. Cada índice novo é gravado a cada pedido, então quem paga por ele é a finalização da compra. Para algo semanal, talvez rodar às 4h resolva, sem custo para ninguém. Se não resolver, meço em uma cópia o efeito sobre os pagamentos e levo o número a vocês dois. Respondo até quinta."
+
+**Correção, de 0 a 5.** Pede a consulta em vez de discutir o índice (1). Diz quem paga pela gravação (1). Oferece uma saída mais barata, ligada à frequência do uso (1). Promete medir antes de decidir, sem adiantar o resultado (1). Põe a outra equipe na conversa e dá uma data (1).
+:::
+
+**Um degrau acima.** Uma principal cria a regra que faltava: índice em tabela quente entra com dono, limite e data, e o orçamento de 250 milissegundos é público, para que cada área saiba quanto da folga está gastando. Uma diretora nota que a auditoria só conseguiu ser ouvida quando pediu algo que ameaçava a cancela. Se achar cobrança errada importa, ela paga a cópia, em vez de deixar duas gerências dividirem 70 milissegundos.
+
 ## O caso em que o índice parcial some do plano
 Muitas tabelas têm uma fatia pequena e quente: pedidos abertos, tarefas pendentes. Um **índice parcial** guarda só essa fatia e fica minúsculo.
 

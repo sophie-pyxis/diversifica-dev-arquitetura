@@ -351,6 +351,46 @@ Bento and Otávio split the system into pieces and discussed them one at a time.
 
 The decision to buy still stands, and now everyone knows where the team of two belongs: on the link to stock. Klotz describes the same movement on a larger scale. Instead of replacing the whole platform, a company keeps the base it bought and builds the modules in which it is different [@klotz2026, p. 12]. The risk of this design is pretending there is a boundary where there is none. If the counter screen has to ask the stock system ten questions per exchange, the crossing is thick, and the cut is in the wrong place.
 
+## The smallest piece needs an origin too: the purchasing report
+In Caminho's table, the last row says "build small". Small pieces get little discussion, and they are the ones that stay live for years without an owner. This one is worth opening up.
+
+Lara looks after purchasing. She wants to know **why returns are rising**: the size came out wrong, the seam split, the photo misled. The product they bought already has a dashboard, which shows totals per shop and per week. It does not separate causes or let anyone write a comment. Bento offers an app of their own, with the causes worked out and a comment field. The amounts are invented.
+
+| Option | Cost per month | Gains | Loses |
+|---|---|---|---|
+| Only the product's dashboard | 0 | It is live today | Lara sees the rise and does not know the reason |
+| App on all the time | 310 | Causes and comments at any hour | Pays for 720 hours a month for a Monday reading |
+| App open on Mondays and Tuesdays, in working hours; dashboard the rest of the time | 35 | Causes at the time of the decision | Two screens to maintain, one of them sometimes closed |
+| Both, each with its own calculation | 310 | Each area keeps its own | Two totals of returns for the same week |
+
+The fourth option is seldom proposed aloud. It happens, when the two screens are born in different months. So Bento and Lara's first decision is not about the screen: **one calculation, published in one place, and the screens read from there**. With it, the choice of screen becomes cheap to undo. The same device, in another scene, appears in [aula:reversivel].
+
+They chose the third. The rhythm of the decision set the hosting: purchases close on Tuesday, and on Thursday nobody needs the causes. For the days when the app is closed, a five-line summary goes out by message.
+
+### What Bento left unsaid, and what Lara noticed
+Bento lost the argument over the whole system. This app is what was left for him to build, and the team has two people. He defends the idea with good arguments and speaks a little too fast. Lara notices, and she has an interest of her own: if she praises it too much, she becomes the only user of a tool she cannot maintain. Otávio, who pays for the hosting, hears "app" and thinks of one more system for ever.
+
+The conversation changes when Lara asks: "how will we know that we can switch it off?". They write it down there and then:
+
+- **It stays** if, in four months, at least three orders to suppliers have changed because of a cause shown there.
+- **It goes** if people look only at the total. In that case, the product's dashboard answers.
+- **Who counts:** Lara notes the orders. **Who decides:** Otávio, in May, and not Bento.
+
+The author's practice is to write the **retirement criterion on the day the piece is born**. Agreeing beforehand on a minimum to reach was among the three most effective techniques in an experiment on letting go of projects that go badly [@simonson1992]. And the last line has support of another kind. Mark Keil and Daniel Robey interviewed 42 systems auditors about projects in trouble. In most cases, what made the organisation change course was somebody such as a senior manager, internal audit or an outside consultant. No factor always turned things around [@keil1999]. We read both abstracts. The second heard only auditors, who tend to remember the part played by audit, and deals with large projects. For a small app, the lesson that remains is modest: do not ask whoever built it to be the only person deciding its end.
+
+The arrangement has a human cost. Bento will work for four months on something that may finish. Otávio tells him so beforehand, and not in May: "if it goes, the work was not wasted. We will know which causes matter, and that goes into the request to the product's supplier".
+
+::: exercicio Give a small piece an origin and an end
+A company canteen wants to let people know when the queue is short. The options: a poster with the quietest times, an app with a camera, a form filled in at the till. Choose the origin, say at what hours it has to work, and write the retirement criterion.
+:::
+::: solucao
+A defensible answer starts with the poster, based on two weeks of counting. It costs an afternoon, and the queue matters only from 11.30 am to 2 pm. If the poster does not shift the times within a month, the form comes in for one more, only in that interval. The camera stays out: it records people to answer a question that a count settles. Retirement: "it goes if the midday wait does not fall from 12 to 8 minutes in two months. The till measures; the canteen manager decides".
+
+**Marking, from 0 to 5.** The origin follows the size of the question (1). The hours come from the decision (1). The criterion has a number and a date (2). Whoever decides the end is not whoever built it (1).
+:::
+
+**One step up.** A principal keeps a list of the small pieces, with the date on which each one should have gone. A director reads something else in that list: why does a good person need an app of his own to have something that is his? Perhaps Bento lacks a part of the system where his contribution shows, and that is settled in another conversation.
+
 ## The right origin today may be the wrong one in three years
 The choice has an age. Toyota developed and made practically all its engines, designed its transmissions and outsourced 70% of their production, and depended on suppliers for the whole of its electronics. As electronics grew in value and importance in the car, it began to bring that knowledge inside [@fine1996, p. 15-16]. NAV made the opposite move with part of its portfolio: core systems tied to old technology, or near the end of their lives, stayed with the suppliers, because learning to look after them was not worthwhile [@lassenius2025, p. 22].
 

@@ -370,6 +370,46 @@ Look at the third row. This supplier is down for 30 minutes a month on average, 
 
 This also explains why the contractual target sits so far below what the service usually delivers. The distance is a margin against chance. When a supplier proposes a target equal to its own average, either it has not done the sum or it has already put the penalty in the price.
 
+## The agreement's clock stops on Friday, and the customer's does not
+A time target has a part that is hardly ever read aloud: **during which hours the clock runs**. "Within 3 hours" can mean three hours on the wall or three working hours. On a Tuesday afternoon, the two are the same. The difference lives at the weekend.
+
+Maré promises on its site: "refund started within 3 hours". On the inside, Ester's area processes requests in cycles, on working days, at 8 am, 10 am, noon, 2 pm, 4 pm and 6 pm. Each cycle takes half an hour. The case and the numbers are invented.
+
+| When the person asks | When the cycle ends | Wait |
+|---|---|---|
+| Tuesday, 1 pm | Tuesday, 2.30 pm | 1 h 30 |
+| Tuesday, shortly after 8 am | Tuesday, 10.30 am | 2 h 30 |
+| Friday, shortly after 6 pm | Monday, 8.30 am | 62 h 30 |
+
+The internal agreement between finance and customer service, the OLA, was met for 99% of requests. Its clock stops at 6 pm and starts again at 8 am. Nádia, in customer service, has 40 messages from people who asked on Saturday. **The report is green, and the promise is broken.** Both use the words "3 hours" with different clocks.
+
+The author's practice is to test a promise about time **at the worst minute of the week**, and not on an ordinary day. If you like the sum in another setting, there is one in [aula:atributos]. What matters here is what to do when two areas have signed papers that do not fit together.
+
+### Who gives up what
+Ester is telling the truth: the team has three people, and nobody agreed to work on Saturdays. If the site's promise holds as it stands, they are the ones who pay for it with their weekend. So is Nádia: she is the one reading "you stole my money". And there is the person who wrote the sentence, during a campaign, with a sales target. She asked nobody, and nobody told her that there was a question.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Cycles every day, day and night | The site's sentence becomes true | A rota for few requests, and three people pay for a campaign |
+| Change the sentence: "Monday to Friday, 8 am to 6 pm, within 3 hours; outside those hours, by 9 am on the next working day" | A promise kept at the worst minute | A longer sentence, and the competitor looks faster |
+| Automate only small, undisputed requests, every day; the others follow the cycle | Most people do not wait for the weekend | Six weeks of work, and a value limit to agree with finance |
+
+They chose the second at once, and the third with a date. The rhythm and the promise are discussed together, at the same table: changing one without the other is what created the problem. And the internal agreement gains a second measure, in hours on the wall, beside the first. Ester agreed on one condition: the new measure is not used to assess her team, because what it shows is the rota, and not the effort.
+
+### Does promising a time help? It depends on keeping it
+Piyush Kumar, Manohar Kalwani and Maqbool Dada studied waiting-time guarantees in laboratory experiments, with animated queues on a screen. A guarantee that was met raised satisfaction at the end of the wait. A broken one left people **less** satisfied than those who waited with no guarantee at all [@kumar1997]. We read the abstract. These are simulated queues, from 1997, and not refunds. The direction still serves as a warning: the site's short sentence may have been making Saturday's wait worse, which without it would have been only a wait.
+
+::: exercicio Which clock?
+A repair service promises "a reply within 8 hours". It is open from Monday to Friday, 9 am to 5 pm. A request arrives on Thursday at 4 pm and gets a reply on Friday at 3 pm. Was it met? Work it out on both clocks, rewrite the promise, and say which measure each side should see.
+:::
+::: solucao
+On the working clock: 1 hour on Thursday and 6 on Friday, 7 in all, within the 8. On the wall clock: 23 hours. The sentence leaves both readings standing, and each reader picks the one that suits them. One version: "we reply by the same time on the next working day, or sooner". It covers the case, because 8 working hours are one whole working day. The team sees the working hours, to look after its own queue. The management also sees the wait on the wall, to decide whether the opening hours serve.
+
+**Marking, from 0 to 5.** Does both sums (2). Rewrites without ambiguity (1). Tests the weekend: a request on Friday at 4 pm is answered by Monday at 4 pm (1). Separates the team's measure from the rota's measure (1).
+:::
+
+**One step up.** A principal asks for one line in every agreement with the worst minute of the week already worked out. A director asks who was allowed to promise on finance's behalf. If a campaign can create an obligation without speaking to those who will have to meet it, there will be another next month, and the next sentence will be short and pretty too.
+
 ## A one-page agreement, filled in
 This model is the lesson's own, for Maré and the payment supplier. The numbers are invented. Use it as a list of questions, and take it to whoever looks after legal matters.
 

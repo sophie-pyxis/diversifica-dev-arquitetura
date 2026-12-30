@@ -445,6 +445,64 @@ Splitting pays off only if the contention exists or if the other two reasons of 
 
 Three signs tell you the moment to split: sales waits rise together with the report, the report needs data that the operational database deletes, or the same question crosses different systems.
 
+## The five o'clock close
+The list above looks technical. In practice, every step on it takes something from someone. The wholesale flower market, the people and the numbers in this scene are fictional.
+
+Sales run from four to seven in the morning, with a peak at five. Zulmira looks after payments: at six, 140 growers have to be paid for what they sold the day before, because by seven they are buying fertiliser and fuel. Her closing report runs at five. Edmar coordinates the sales floor. When the report comes in, the sales screen freezes, and the buyer goes to the next stall, which writes things down on paper. Lígia maintains the database they both use.
+
+Edmar asked: "get that report out of here". Zulmira replied: "then you tell the growers there is no payment today". Both were speaking for the whole market, and each saw in the other a private interest.
+
+Lígia brought a sum, using the formula you have already proved. There are 50 sales a second, of 4 milliseconds each, and 20 seconds of report every ten minutes, whole or in pieces of half a second:
+
+```python rodar
+def wait_ms(tasks):
+    usage = sum(rate * takes for rate, takes in tasks)
+    second = sum(rate * takes**2 for rate, takes in tasks)
+    return usage, 1000 * second / (2 * (1 - usage))
+
+
+sale = (50, 0.004)
+for name, tasks in [
+    ("no report", [sale]),
+    ("whole", [sale, (1 / 600, 20)]),
+    ("in 40 pieces", [sale, (40 / 600, 0.5)]),
+]:
+    usage, wait = wait_ms(tasks)
+    print(f"{name:<14} usage {usage:.0%}  wait {wait:6.1f} ms")
+```
+
+The work is the same in the last two lines. The average wait for sales falls from 435 to 11 milliseconds. It is a single-queue model, with random arrivals, and the real database does better than it. The order of magnitude was enough to change the conversation: the question was no longer "report or sales?".
+
+### Four ways out, four bills
+| Way out | Who is better off | Who pays |
+|---|---|---|
+| Close at three in the morning | the sales floor | the growers who deliver between three and four, paid a day late |
+| A replica for the report | both | £2,400 a month, and Lígia, who now looks after two databases |
+| Split it into pieces | the sales floor, from tomorrow | Zulmira: the close comes out at 5.50, and not at 5.20 |
+| Leave it as it is | nobody | the sales floor, every morning |
+
+They did the third, with an agreement about the second. Zulmira was left with ten minutes to check 140 payments, instead of forty. She accepted on one condition, and it was a fair one: if on any day the close is not out by 5.50, the sales floor waits, and she is the one who decides it at 5.45, by telephone, without having to persuade Edmar. A tight deadline without that right would put all the risk on one desk.
+
+The replica would come back to the agenda in ninety days, with three measures: the wait at peak, how many times the telephone rang and how many payments went out wrong because of the rush. Lígia also wrote down what would make her recommend the replica sooner: two calls in the same month. That is what happened, in May, in the week of Brazil's Mother's Day. The cheap way out had bought time, and had not solved the problem. It had been said from the start, and nobody had to feign surprise.
+
+### Each department thinks it is defending the company
+Aukje Nauta and Karin Sanders surveyed 120 people from manufacturing, planning and marketing in 11 manufacturing companies. Each department believed that it pursued the goals that matter to the organisation **more** than the others did. The larger that perceived difference, the more frequent and serious the conflicts between departments. Some of those differences were smaller in companies that aimed at low cost and good customer service at once [@nauta2001]. We read the abstract.
+
+It is an association, measured in manufacturing. Nobody knows whether the perception breeds the quarrel or the quarrel breeds the perception. The scene uses the part that can be applied: Edmar and Zulmira did not disagree about what the market needs. Showing each one the other's deadline, six o'clock and five o'clock, did more than explaining what an analytical database is.
+
+There is the other side. Sometimes the goals really are different, and no conversation brings them together. If the market could save only one of the two times, that would be neither Lígia's decision nor an agreement between colleagues. Someone with authority over both departments would have to choose and sign.
+
+::: exercicio Propose without taking sides
+A group of clinics books appointments in one database. At 8 am, the busiest hour for calls, the quality department runs a report of 90 seconds that the health inspectorate requires by 10 am. Reception wants the report gone. Write the proposal to both departments, in up to eight lines.
+:::
+::: solucao
+One version: "You both need the same database at nearby times: reception between 8 and 9, quality by 10. I propose running the report at 9.15, in short pieces, due to finish at 9.40. That leaves quality 20 minutes to check it, instead of two hours, and that is the price. If it has not finished by 9.45, quality rings me and it goes to the front. For 30 days we measure the wait for bookings and the delays. With two delays, I ask the directors for the money for a separate copy, and I already have the figure worked out."
+
+**Marking, from 0 to 5.** States each department's real deadline (1). Changes the time or shape of the report before asking for a machine (1). Writes down what one of the departments loses (1). Says what happens when it fails, and who decides (1). Sets the measure and the point at which the solution stops serving (1).
+:::
+
+**One step up.** A principal records the profile of both loads and the agreed signal, so that the next department to ask for a report at five finds the rule ready. A director does the sum that was left out of the meeting: £2,400 a month against the sales that went to the next stall for a year. And asks why that sum only reached her in May.
+
 # agora
 ## Exercises, from the counter to the qualifying exam
 ::: exercicio Reading a profile

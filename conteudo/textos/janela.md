@@ -730,6 +730,61 @@ ORDER BY mes;
 
 A tese de Discola Junior, na Universidade Federal de São Carlos, sobre previsão de explosões solares, mostra a disciplina completa. Cada exemplo tem três trechos separados: a **janela atual**, com os dados de entrada; o **salto**, o intervalo entre o último dado e o período previsto; e a **janela futura**, de onde sai a resposta [@discola2019, p. 102]. O salto é o que equipes costumam esquecer. Se o dado de ontem só fica pronto amanhã, a moldura não pode terminar em `1 PRECEDING`: precisa terminar antes.
 
+## `PARTITION BY` escolhe quem compete com quem
+Os defeitos acima são da consulta. Este mora na escolha da partição, e a consulta está certa nos dois casos. A rede de farmácias, as pessoas e os números desta cena são fictícios.
+
+Raul, diretor comercial, quer um ranking das lojas pela venda diária por atendente, em reais, impresso no mural de cada uma. Yara, que cuida dos dados, escreveu a coluna dele e acrescentou outra:
+
+```sql rodar
+CREATE TABLE lojas (loja VARCHAR, porte VARCHAR, venda INTEGER);
+INSERT INTO lojas VALUES ('Central', 'grande', 900),
+  ('Estação', 'grande', 840), ('Shopping', 'grande', 780),
+  ('Vila', 'pequena', 610), ('Morro', 'pequena', 570),
+  ('Ponte', 'pequena', 520);
+
+SELECT loja, porte, venda,
+  rank() OVER (ORDER BY venda DESC) AS geral,
+  rank() OVER (PARTITION BY porte ORDER BY venda DESC) AS no_porte
+FROM lojas ORDER BY geral;
+```
+
+Sidnei gerencia a Vila. Na coluna `geral`, ele é o quarto e nunca passou disso em dois anos. Em `no_porte`, é o primeiro. Perla gerencia a Shopping: terceira de seis em uma coluna, **última do grupo** na outra. Os dois trabalham igual nas duas tabelas. O que mudou foi com quem são comparados.
+
+Sidnei pediu a partição: a loja dele não tem estacionamento nem balcão de cosméticos, e por isso o atendente vende menos. Perla foi contra: "então a Vila vende 610 e é campeã, e eu vendo 780 e sou a pior?". Raul não gosta de duas colunas porque quer uma mensagem que se entenda de longe, e porque desconfia, com alguma razão, de que toda loja vai pedir uma partição em que ganhe. Por bairro, por idade do prédio, por número de vitrines: com seis partições de uma loja, há seis campeãs.
+
+### O critério tem de existir antes do resultado
+Yara propôs a Raul uma pergunta para fechar a partição: **o que a gerente não pode mudar, e que mexe com o número?** O porte passa. O bairro também, talvez, e falta medir. A arrumação da vitrine não passa, porque é trabalho dela.
+
+| Caminho | A favor | O que se perde |
+|---|---|---|
+| Só a coluna geral, no mural | uma mensagem, um primeiro lugar | as três pequenas aprendem que não há o que fazer |
+| Só por porte, no mural | compara quem se parece | some que a rede vende mais nas grandes, e alguém passa a ser a última de três |
+| Cada gerente recebe a sua posição no porte e a distância até a loja de cima; Raul vê tudo | a informação chega a quem pode agir | não há festa no mural, e quem gosta de disputa perde o jogo |
+
+Ficou a terceira, com o porte definido por metragem e escrito antes de rodar o mês. Raul cedeu contrariado. A equipe da Central, que comemorava o primeiro lugar no café, reclamou da perda, e era uma perda de verdade. Yara também mostrou a ele algo que o ranking escondia: a diferença entre Vila e Morro é de 40 reais por atendente, menor do que a variação da própria Vila entre uma semana e outra. A posição troca, e a loja não mudou. A razão está em [aula:groupby], na parte sobre os extremos do ranking.
+
+### Mostrar a posição ajuda? Depende de quem está olhando
+Dois estudos em empresas de verdade apontam para lados opostos.
+
+Jordi Blanes i Vidal e Mareike Nossol acompanharam uma firma que pagava por produção e, a certa altura, passou a contar a cada pessoa a sua posição em salário e produtividade. A produtividade subiu, e a alta durou [@blanes2011]. Lemos o resumo.
+
+Oriana Bandiera, Iwan Barankay e Imran Rasul trabalharam com colhedores de fruta no Reino Unido, em equipes de cinco. Quando a empresa passou a expor o resultado diário de cada equipe, a produtividade média **caiu** 14%, e a queda ficou nas equipes de baixo [@bandiera2013, p. 5 e 7 do PDF]. O ranking mudou com quem as pessoas queriam trabalhar: elas trocaram amigos por gente do mesmo nível, e a ajuda entre amigos se perdeu. Um prêmio em dinheiro, somado ao ranking, elevou a produtividade, e só nas equipes do topo.
+
+Os desenhos diferem. No primeiro, cada pessoa recebia a própria posição. No segundo, um gráfico ficava à vista de todos, e o grupo se refazia toda semana. Não houve sorteio entre grupos no segundo. Nenhum trata de farmácia. O que sustenta a escolha de Yara é a lição em comum: publicar uma posição é mexer no trabalho, e não um modo neutro de mostrar uma coluna. Quando a linha do ranking é uma pessoa, há ainda a lei. Um caso julgado no Brasil está em [aula:goodhart].
+
+::: exercicio A última linha
+Uma escola de idiomas quer publicar as doze professoras por ordem da nota média dada pelos alunos. Uma delas só ensina turmas de iniciantes às seis da manhã. A coordenadora pediu a consulta para hoje. Diga que partição e que coluna a mais você usaria, e escreva o que diria a ela em até quatro frases.
+:::
+::: solucao
+Partição por nível e turno, se houver ao menos algumas turmas em cada casa; com uma professora por casa, a posição não quer dizer nada, e é melhor não numerar. A coluna a mais é `count(*)` de respostas na mesma partição.
+
+Uma versão: "A consulta fica pronta hoje. Sugiro mandar a cada professora a nota dela, o número de respostas e a média do mesmo nível e turno, sem publicar a lista. As seis turmas da manhã têm 9 respostas em média, e com isso duas opiniões mudam três posições. Se a ideia é achar quem precisa de apoio, comece comigo pelas quatro com queda em dois semestres seguidos."
+
+**Correção, de 0 a 5.** A partição usa algo que a professora não controla (1). Reconhece quando o grupo é pequeno demais para numerar (1). Mostra o tamanho ao lado da nota (1). Propõe um destino diferente do mural, com motivo (1). Atende ao que a coordenadora precisa, em vez de só recusar (1).
+:::
+
+**Um degrau acima.** Uma principal exige que toda posição publicada traga a partição no título, "3ª de 3 entre as grandes", e que a regra da partição seja escrita antes do mês. Uma diretora pergunta o que vai fazer com a última linha. Se a resposta é "ajudar", ela não precisa de mural. Se é "cobrar", precisa saber primeiro se a gerente tem como mudar o número.
+
 ## Quando a janela é o plano errado
 A janela virou a recomendação padrão, e por bons motivos. Em 2003, uma equipe da IBM apresentou uma reescrita que troca certas subconsultas correlacionadas por agregação em janela, para eliminar leituras repetidas da mesma tabela [@zuzarte2003]. Durante duas décadas, a literatura caminhou nessa direção.
 

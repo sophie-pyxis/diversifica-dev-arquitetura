@@ -486,6 +486,73 @@ Não passe por isso em segredo. Conte a alguém de confiança *antes*. Procure o
 Se o que acontece com você é assédio, você não precisa provar um limite a ninguém para pedir ajuda. Veja [aula:assedio].
 :::
 
+## Quando a denúncia chega à sua mesa
+Até aqui, a aula ficou ao lado de quem fala. Um dia a cadeira muda. Dois anos depois, Marta dirige a área de tecnologia da clínica. São 17h de uma quinta-feira, e Ilma, analista há quatro meses, fecha a porta.
+
+"O Caetano copia a base de pacientes para o computador dele toda sexta. Diz que é para o fornecedor testar. Eu vi o arquivo. Não sei se pode. Só não queria que ele soubesse que fui eu."
+
+Marta sente três coisas quase juntas. Caetano é a melhor pessoa do time e segurou a migração do ano passado. Foi ela quem assinou o contrato com aquele fornecedor. E a auditoria chega em doze dias.
+
+| Quem | O que pode estar em jogo, dito com generosidade |
+|---|---|
+| Ilma | Fazer o certo sem perder o emprego no período de experiência |
+| Caetano | Um atalho que ele acha autorizado, porque alguém mandou "resolver" |
+| Marta | A própria assinatura no contrato, e não só o cuidado com o time |
+| Os pacientes | Não foram convidados, e são os donos do que está no arquivo |
+
+Repare na terceira linha. *Marta não pode apurar este caso.* Ela tem uma parte nele. Isso não a torna culpada. Torna errado que ela decida o que é verdade.
+
+### Os primeiros dez minutos
+A resposta de quem recebe ensina o que acontece com a próxima pessoa. Em [aula:esteira], Luzia contou às 17h10 que a carga estava ligada por engano, e ouviu: "obrigada por dizer agora". O começo aqui é o mesmo. Depois vêm quatro frases menos conhecidas.
+
+| O que Marta diz | Por quê |
+|---|---|
+| "Obrigada. O que você viu, e em que dia?" | Fato e data, sem pedir que ela prove nada |
+| "Não vou prometer segredo total. Vou dizer o seu nome só a quem precisar para apurar, e aviso você antes." | Prometer o que não controla é a primeira quebra de confiança |
+| "Não mexa no arquivo e não investigue mais. Isso agora é trabalho nosso." | Protege Ilma e protege a prova |
+| "Eu assinei esse contrato, então quem vai apurar não sou eu. Hoje, até as 19h, digo quem é." | O interesse aparece antes que alguém o descubra |
+
+Faltam as frases que ela engole. "Tem certeza?" pede coragem de novo. "O Caetano jamais faria isso" encerra a apuração antes do começo. "Por que você não falou com ele?" transforma o canal em castigo.
+
+### Três caminhos até sexta-feira
+| Caminho | O que protege | O que se perde |
+|---|---|---|
+| Chamar Caetano e perguntar | A relação, e talvez tudo se explique em cinco minutos | Só Ilma sabia. Ele descobre quem contou, e o arquivo pode sumir, até sem má intenção |
+| Levar ao canal e esperar | A distância de Marta | A cópia de amanhã acontece, com ela sabendo |
+| Fechar a porta para todos e entregar a apuração a outra pessoa | Os pacientes hoje, Ilma e a prova | Um teste parado, um fornecedor irritado, e Marta explicando à direção a própria assinatura |
+
+Marta escolhe o terceiro. Às 18h, liga para a encarregada de dados e para o jurídico. Eles bloqueiam a exportação da base **para todo mundo**, inclusive para ela, com uma razão verdadeira: "revisão de permissões antes da auditoria". Os registros de acesso são guardados por alguém fora do time. Na sexta, Caetano reclama do bloqueio em voz alta. Marta responde: "a revisão vale para mim também". Ela não mente, nem conta o que não pode.
+
+O preço continua depois. Se Caetano estiver limpo, terá ficado duas semanas sob uma dúvida que não conhecia. Por isso a apuração precisa de prazo, e ele precisa ser ouvido por quem apura, com o fato na mesa e sem o nome de quem contou.
+
+::: exemplo O que a apuração achou, vinte dias depois
+Havia onze cópias. A primeira tinha uma mensagem de Marta: "resolve com o fornecedor, preciso disso até segunda". Caetano leu como autorização. O contrato proibia dado real em teste. Ele não vendeu nada nem escondeu nada, e onze vezes expôs pessoas que confiaram na clínica.
+
+A direção decidiu quatro coisas. O arquivo foi apagado, com prova, dos dois lados. O jurídico avaliou se era caso de comunicar a autoridade e os pacientes, como a lei pede quando o incidente pode causar risco ou dano relevante [@lgpd, art. 48]. Caetano recebeu uma advertência, e o pedido de Marta entrou no mesmo registro, com o nome dela. E a base de teste ganhou só as colunas necessárias, como em [aula:protecao].
+
+Ilma soube do resultado antes da reunião geral, em cinco minutos, sem detalhes sobre a punição.
+:::
+
+Se o registro trouxesse só o nome de Caetano, o time inteiro entenderia quem a empresa protege.
+
+### O que se sabe sobre canais
+**No papel e na prática.** Eugene Soltes escreveu aos canais de quase 250 empresas, com quatro relatos inventados de má conduta. Em um quinto delas havia algum obstáculo: telefone desligado, mensagem que voltava, endereço errado. Cerca de 10% não responderam em tempo razoável [@soltes2020]. A outra metade da notícia desmente o cinismo: a grande maioria respondeu. Na versão de trabalho, 13% desestimulavam o anonimato, e essas empresas tendiam a ter controles mais fracos [@soltes2020, p. 4 da versão de 2018].
+
+**Muitos relatos não são má notícia.** [aula:mamensageiro] traz o estudo com quase 2 milhões de relatos. [aula:assedio] faz a conta do canal vazio.
+
+**Relatar custa caro.** Os números da parte sobre quem relata, logo acima, são o motivo de a proteção começar no primeiro dia. No Brasil, a lei que protege quem informa contra demissão arbitrária, mudança injustificada de função e corte de benefício fala de crimes e ilícitos contra a administração pública e o interesse público [@lei13608, art. 4º-A a 4º-C]. Para uma clínica particular, não conte com ela sem ouvir o jurídico. Escreva a proteção na política da casa. A referência europeia ajuda a redigir: sete dias para confirmar o recebimento, até três meses para dar um retorno, e proteção também para quem se enganou de boa-fé [@ue2019, art. 9º e considerando 32].
+
+### A represália chega sem barulho
+Ninguém demite Ilma. Em maio, ela deixa de ser chamada para a reunião de sexta. Em junho, a nota do período de experiência vem "dentro do esperado", sem fato. Cada passo tem explicação. Juntos, eles contam uma história que toda a equipe lê.
+
+Quem recebeu a denúncia marca três datas na agenda, em 30, 90 e 180 dias, e confere cinco coisas: tarefas, convites, escala, nota e quem parou de falar com ela. A conferência é feita por alguém que não responde a Marta. E uma decisão sobre o contrato de Ilma, seja qual for, passa por essa pessoa antes de valer. Isso não a torna intocável. Obriga a empresa a mostrar o motivo.
+
+::: limite Quando o relato está errado
+Relatos errados existem, e quem é acusado tem direitos. Um erro honesto se encerra com um agradecimento e com a palavra clara de que nada foi encontrado, dita também a quem foi investigado. Mentira consciente é outra coisa, e precisa de prova própria. Não a deduza do fato de a apuração não ter achado nada: "não confirmado" quer dizer que faltou prova.
+:::
+
+**Um degrau acima.** Quem é principal pergunta por que uma cópia semanal de dados de pacientes passou onze vezes sem que nenhum controle estranhasse, e lembra o aprovador que nunca disse não, em [aula:umpedido]. Quem dirige olha para a frase que começou tudo. "Resolve até segunda" saiu da boca dela. Uma diretora que quer ser avisada precisa também parar de dar ordens que só se cumprem quebrando a regra. E liga uma vez por ano para o próprio canal, para ver se alguém atende.
+
 ## Quando a recusa é que está errada
 O limite também pode ser usado para fazer mal, e a aula deve isso a Marta.
 
@@ -633,6 +700,25 @@ Escreva: o que você faz hoje, o que diz à diretora, o que vai ao conselho e o 
 **O que perde pontos.** Tratar tudo como limite, inclusive o prazo. Aceitar "depois do lançamento". Usar "o jurídico liberou". Pôr a analista na frente do conselho sem perguntar. Esconder o resultado do modelo antigo porque atrapalha o argumento. Decidir sozinha o que é da alçada do conselho.
 
 **O que muda a decisão.** Se a diferença desaparecer comparando pessoas com a mesma renda *e* o mesmo histórico, o risco cai, e o slide continua. Se o jurídico, vendo a análise, disser que há violação, as duas respostas param. Se a diretora mandar tirar o slide por escrito, o caso passa a ter também outra conversa, com outro canal.
+:::
+
+## A denúncia sobre a pessoa de quem você gosta
+::: exercicio 8. O bilhete das 8h
+Você coordena os dados de uma rede de creches fictícia. Às 8h há um bilhete sem assinatura na sua mesa: "A Selma mudou as faltas de março para a creche não perder a verba. Tem mais gente que sabe". Selma é sua amiga há dez anos e entrega o relatório da prefeitura às 14h. Você tem acesso ao histórico das mudanças. Escreva: o que faz até as 14h, em ordem; o que diz a Selma; a mensagem ao time, se houver uma; e quem deve apurar.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**Até as 14h.** (1) Guardar o bilhete e anotar data e hora. (2) Declarar a amizade a quem dirige e sair da apuração. (3) Pedir que alguém fora do time preserve o histórico, sem abri-lo você mesma. (4) Separar o prazo da suspeita: pedir à prefeitura mais dois dias, ou entregar com o aviso de que março está em conferência. Mandar às 14h um número sobre o qual você recebeu uma dúvida concreta, calada, é enganar quem lê.
+
+**A Selma.** "O relatório de hoje vai esperar, porque março está em conferência. Outra pessoa vai falar com você sobre isso. Eu não posso tratar do assunto, por ser sua amiga." É frio, e é a frase que protege as duas. Contar "chegou um bilhete" pode pôr em risco quem escreveu e a própria Selma, que passará a procurar o autor.
+
+**Ao time.** Nada sobre o bilhete. Se perguntarem, "março está em conferência" é verdade e serve.
+
+**Quem apura.** Alguém que não responda a você nem dependa da verba das creches. A pessoa ouve Selma com o fato na mesa: pode ter sido correção legítima de um erro de digitação, com documento.
+
+**Também se sustenta** entregar os outros meses às 14h e segurar só março. **Não se sustenta** abrir o histórico "só para ver", nem jogar fora o bilhete por não ter nome.
+
+**Critérios de correção (10 pontos).** Declara a amizade e se afasta antes de olhar (3). Preserva a prova por mãos alheias (2). Trata o prazo sem passar adiante um número em dúvida (2). Fala com Selma sem acusar nem revelar (2). Admite uma explicação inocente e diz como seria provada (1).
 :::
 
 ## Um projeto de pesquisa que cabe em um semestre

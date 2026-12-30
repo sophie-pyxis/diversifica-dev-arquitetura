@@ -548,6 +548,45 @@ Um argumento frequente contra leis de proteção de dados é que elas matam inov
 
 Os críticos não afirmam que o custo da lei é zero. Afirmam que aquele dado não permite separar a lei da faxina feita pela loja. O texto deles é uma resposta curta, sem revisão por pares, e reproduz a crítica de um dos lados; quem quiser formar juízo precisa ler o estudo original, que eles citam. A lição de método é geral: quando duas coisas mudam no mesmo mês, a data não diz qual delas causou o efeito.
 
+## "Manda tudo, depois a gente vê": a necessidade entre duas áreas
+O mapa da Compasso resolveu a ficha de uma escola. Dois anos depois, na história da aula, ela faz parte de uma rede com outras quatro. Régis, que chegou para planejar a rede, quer responder a uma pergunta aprovada pela direção: **por que os alunos saem no segundo semestre?** Os cadastros das escolas, somados aos controles de presença, têm 90 campos. Ele pede os 90.
+
+Dalva, da secretaria da Compasso, responde que não manda nada sem saber para quê. Os dois ficam uma semana sem se falar. Os números são inventados.
+
+### O que cada um protege
+Régis já esperou dois meses por um campo que não tinha pedido, em outro emprego. "Pedir tudo" é o jeito dele de não depender da agenda de ninguém. Dalva recebe as famílias no balcão e será ela a explicar, se algo vazar. Protege também um lugar: hoje, quem quer saber de um aluno pergunta a ela. Uma cópia central tira isso, e ela diz "privacidade" quando quer dizer as duas coisas. A parte da privacidade continua certa.
+
+M. Lynne Markus comparou, em 1983, três explicações para a resistência a um sistema de informação: o jeito da pessoa, o defeito do sistema e o encontro entre o sistema e a organização em que ele cai. Um estudo de caso favoreceu a terceira [@markus1983]. Lemos o resumo. É um caso, e a autora diz que a comparação está no começo. Ainda assim, a pergunta que ela sugere é melhor do que "por que Dalva é difícil?". É esta: **o que muda de mãos quando o dado muda de lugar?**
+
+### Três maneiras de levar
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Tudo, com acesso restrito | Régis explora à vontade | 90 campos para descrever, proteger e apagar; quase nenhum com leitor |
+| Tudo, menos o sensível | Parece prudente | O campo criado amanhã entra sozinho, e só os riscos já imaginados ficam de fora |
+| Os campos que a pergunta usa, pelo nome | Cada campo tem um motivo e um dono | Régis precisa pedir de novo quando a pergunta mudar |
+
+O terceiro é a prática da autora, e tem um parente antigo na segurança. Em 1975, Jerome Saltzer e Michael Schroeder recomendaram basear o acesso na permissão, e não na exclusão. O argumento é sobre o erro. Quando falha um mecanismo que dá permissão, alguém fica sem acesso e reclama logo. Quando falha um que exclui, o acesso indevido passa, e pode ninguém notar [@saltzer1975]. Eles falavam de proteção em computadores. A passagem para "quais campos copiar" é da aula, e a lista por nome tem uma cena só dela em [aula:menorpriv].
+
+Régis e Dalva montam a lista juntos. Escola, turma, semestre de entrada, semestre de saída, faltas por mês, faixa de idade e mais cinco: **11 campos** de 90. Nome e telefone não entram. Em troca, Régis leva duas garantias por escrito. Um pedido de campo novo tem resposta em três dias úteis, sim ou não, com motivo. E uma segunda leva já tem data, em março, para o que a primeira análise mostrar que falta.
+
+### O que um campo a mais não resolve
+Um dos campos pedidos ficou de fora por outra razão. "Valor pago" existe no financeiro e na secretaria, com números diferentes, porque uma desconta a bolsa e a outra não. Ninguém tinha decidido qual vale. Copiar os dois levaria a disputa para dentro da análise, com aparência de dado. **Falta de definição não se conserta com carga.** Régis levou a pergunta à direção, que é quem pode responder.
+
+Falta ainda uma diferença que confunde equipes boas. Meses depois, o financeiro pede um painel de custo por turma, e alguém sugere usar o código de aluno da análise, "já que está lá". Não. Para saber por que uma pessoa sai, é preciso seguir a mesma pessoa no tempo. Para saber o custo da turma, uma soma responde. A mesma rede pode ter duas regras, cada uma presa à sua finalidade.
+
+O caminho escolhido cobra o seu preço. Uma análise só encontra o que cabe nos campos que alguém imaginou, e uma causa que ninguém suspeitou ficará invisível. Por isso a primeira conclusão de Régis deve dizer: "olhamos 11 campos". E, se três pedidos seguidos forem recusados, a direção olha se a regra protege as famílias ou o balcão.
+
+::: exercicio O pedido que chegou de cima
+A direção da rede manda: "integrem todos os cadastros até o fim do mês". Escreva a resposta de quem cuida da arquitetura, em até sete frases, e as três perguntas que faria a Dalva antes de enviá-la.
+:::
+::: solucao
+Uma versão: "Conseguimos entregar no prazo a parte que responde à pergunta da evasão, com 11 campos. Integrar os 90 levaria mais tempo e deixaria a rede responsável por dados que ninguém vai ler. Recomendo começar pelos 11 e abrir a segunda leva em março. Quais outras decisões a direção quer tomar com os cadastros? Para cada uma, trazemos a lista em uma semana. A pessoa encarregada confirma a base legal antes da carga". A Dalva: que campo as pessoas preenchem errado ou de má vontade? Quem pergunta a você hoje, e o que essa pessoa perderia? O que você precisaria ver para confiar na cópia?
+
+**Correção, de 0 a 5.** Entrega algo no prazo, em vez de só negar (1). Liga cada campo a uma decisão (1). Pede a finalidade a quem mandou (1). Chama a pessoa encarregada (1). Ouve quem perde influência antes de responder (1).
+:::
+
+**Um degrau acima.** Quem é principal percebe que o mapa de campos é também um mapa de poder: mostra quem hoje responde pelas perguntas dos outros. Uma diretora decide o que Dalva ganha com a mudança, e não só o que entrega. Se a secretaria passa a ser dona da definição de "aluno ativo" para as cinco escolas, a cópia central deixa de ser uma perda. Se ela só perde, vai atrasar cada carga com razões corretas.
+
 ## Automatizar a verificação encontra o que tem nome, e perde o que mudou de nome
 Dá para pôr a regra do mapa de campos na esteira de publicação? Denisson Freitas tentou, em dissertação de 2026 na UFS. Ele derivou 17 requisitos da LGPD com apoio de modelos de linguagem e revisão humana, implementou 11 regras de análise de código e testou em uma aplicação feita para conter violações. A ferramenta achou todas [@freitas2026].
 

@@ -499,6 +499,48 @@ Everything this lesson teaches can be used for the opposite purpose. Four uses t
 
 **The assumption that falls on someone who was not heard.** "Full-time dedication of the collection staff is assumed." Noêmia found out from the spreadsheet. Assumptions about other people's time, availability and patience are promises made in their name. Show the person the line before you show it to the board.
 
+## The study ends with the list of what nobody checked
+A written assumption can still mislead, when it looks like the ones that were measured. So, in the author's practice, every study closes with a short table: **what was not verified**, what that could change, and which measurement would replace the projection with a fact.
+
+The museum's test with 500 photos is over, and the time per photo was measured at 5.5 minutes. Ícaro writes the table:
+
+| Not verified | What it could change | What would settle it, and its cost |
+|---|---|---|
+| Glass negatives, which were not in the sample | The time per photo, upwards | Timing 20 pieces: one morning |
+| The pace after the third week | The schedule; the test lasted four days | Counting for ten more working days, on the job |
+| The space on the museum's server | A cost line that stands at zero today | A written question to whoever looks after it |
+
+The third column does the work. "Estimate subject to variation" warns without helping. "One morning with 20 pieces" lets the person deciding buy the missing certainty. **A short, cheap test is worth more than a well-written projection.** A study that carefully projects three weeks of work, when two days would have measured it, spent its effort in the wrong place.
+
+### Firmino wants the page out
+Firmino takes the study to the board on Friday. He reads the table and asks: "take this part out. They will think we can't do sums". Last year the board cut a project after one unanswered question, and he was the one standing at the front. Ícaro hears a request to hide something. He fears being blamed, in six months, for a warning that somebody deleted.
+
+Both have a point. The page opens a door to anyone who wants to cut. Without it, the document promises more than it knows. There is a third interest as well. Noêmia is the one who will spend the morning with the negatives, and nobody asked whether she can.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Take the table out | A shorter meeting | The first surprise falls on whoever signed |
+| Leave it in the annex | The record exists | It warns on paper and hides in practice |
+| Keep it on the first page, with three rows and a request for two weeks | The board decides knowing | Firmino risks hearing "come back when you know" |
+
+Lúcia proposes the third, and changes the opening: "I recommend approving the first stage. We measured what weighs most. Three points have not been measured yet, and two weeks settle two of them." Firmino agrees on a fair condition: the table may hold only what changes the decision. A list of twenty doubts is a shield, as the previous section showed.
+
+### What research says about admitting it
+Admitting is rare, even where it is a duty. John Ioannidis examined 400 papers from eight prominent scientific journals. Only 17% used any word that pointed to limitations of their own work, and no abstract mentioned a limitation that affected the conclusions [@ioannidis2007]. The papers are from 2005, and the custom may have changed.
+
+And Firmino's fear? Abel Gustafson and Ronald Rice reviewed 48 experiments. Uncertainty shown as a range or a probability had a positive effect or none. What most often brought credibility down was uncertainty shown as **disagreement** between experts [@gustafson2020]. We read both abstracts. The experiments are about the public and science, and not about a board with a budget in its hands. The translation is ours: bring what is missing with a number and a deadline, and settle the quarrel between Ícaro and Firmino beforehand, in private. Two people from the same project contradicting each other in front of the board is the costly part.
+
+::: exercicio Close a study with what is missing
+A bus route was measured from Monday to Friday, for two weeks, outside the holidays. The study projects crowding for the year. Write the table of what was not verified, with two or three rows, and the sentence for a manager who asks you to take it out.
+:::
+::: solucao
+**Sundays and bank holidays** were not measured; they change the number of buses on those days; one weekend of counting settles most of it. **School holidays** were not measured; they change two or three months of the year; last January's ticket sales give a first idea. To the manager: "With these two rows the request is stronger: we show that working days are measured and that the rest costs one weekend. I would rather the question came from us".
+
+**Marking, from 0 to 5.** Each row says what would change in the decision (2). The test is short and has a size (1). There are no more than four rows (1). The sentence to the manager shows what she gains, without a sermon (1).
+:::
+
+**One step up.** A principal reads the last page of a study first, and is wary when there isn't one. A director pays attention to her own reaction. If she cuts the project at every "we did not measure", the next studies will come without that sentence, and she will decide worse without knowing why.
+
 ## Whoever chooses the assumption chooses part of the result
 London's tax, Belo Monte's output and sight in the health study have something in common: in each case, a decision about where the boundary lies, taken early and by few people, weighed more than all the calculation that followed. Those left out of that room received the result ready-made.
 

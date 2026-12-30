@@ -493,6 +493,48 @@ This lesson suggests four steps, based on that warning and on common sense, with
 3. **Put a conversation in the place of the chart**, in the same week. A manager who spent a year looking at the screen has forgotten how to ask.
 4. **Agree on the signal that would reopen the subject.** For example, the queue growing for four weeks. Without that, the first late delivery brings the dashboard back to life.
 
+## Counting different people without knowing who they are
+Some questions about usage can only be answered by telling one person from another. Banco Alameda's customer-service manual has 80 pages on the internal network, and somebody has to maintain them. Heitor wants to know which ones help. The log says that the page "account for a minor" was opened 140 times in the month. Is that 40 people, or a single lost one coming back to the same text? The two answers call for opposite actions.
+
+The team had written a rule: no names on a dashboard. Counting openings respects it and gives no answer. Storing the name gives an answer and breaks the agreement. There is a middle way: a **code per person**, changed every month, which serves for counting and does not appear on the screen.
+
+| What the screen shows | Openings | Different people |
+|---|---|---|
+| Account for a minor | 140 | 38 |
+| Change of holder | 96 | 7 |
+| Account for a foundation | 31 | fewer than 5 |
+
+The second row is the one worth a meeting. Seven people went back to the same page 14 times on average. The text is not serving those who need it most. The third hides the number, because a group that small nearly has a face.
+
+**The code is still personal data.** Whoever holds the key can get back to the name, and Brazil's data protection law treats information that somebody can link back to the person in that way [@lgpd, art. 13, § 4]. Changing the code every month shortens the trail, and rules out the question "did this month's people also come last month?". It is an accepted loss.
+
+### What people type into the search box stays out
+The internal network also stores what each person **searched for**. "How to fix a mistake I have already sent" says a lot about somebody's afternoon. Rosie Jones and colleagues studied web search logs. With ordinary classifiers, working from the sequence of searches, they reached a set of candidates 300 to 600 times smaller than chance would give, even after names and numbers were removed. An acquaintance of the person could find them too [@jones2007]. We read the abstract, and a web log is far richer than that of a manual. The route, though, is the same. The lesson's rule: if no approved question needs the searched text, it is not copied. What stays is the count of "searches with no result", per week.
+
+### Two questions, two rules
+In the same week, Heitor asks for the cost of the manual's system "broken down by person, since the code exists". Bia refuses, and he is puzzled: "it's allowed on one screen and not on the other?". It is. The usage screen has to tell people apart to answer its question. The cost screen answers with the total per area. **The rule follows the question, and not the system.** It is the author's practice, and it has a price: two rules are harder to explain than one, and somebody will always ask to level them down to the looser one.
+
+Heitor does not want to spy on anyone. He has to cut spending by 10% and is looking for where. Júlio, who recognised his own afternoons in the "7 people" row, fears that the next version will carry names. Bia answers both in the same text:
+
+| Path | Gains | Loses |
+|---|---|---|
+| Openings only, no code | No risk to anybody | The bad page looks like the most useful one in the manual |
+| Names in view | A complete and immediate answer | Whoever has a doubt stops looking it up, and gets it wrong with the customer |
+| Monthly code, small group hidden, search text left out | The question has an answer | Somebody keeps a key, and rare pages go without a number |
+
+The team chooses the third, with two lines in the charter of measures: the key stays with the data protection area, and the screen **does not sort by person or let anyone download the codes**. If the ordering exists, the ranking is born, even without names. And the page "change of holder" is rewritten by Tainá with two volunteers, without anybody asking who the seven were.
+
+::: exercicio How many people use the room?
+A school wants to know whether it is worth keeping the study room open in the evening. The turnstile records the badge. Propose what to store, what to show and one question the school will have to leave unanswered. Write as well the reply to the head who asks for "the list of who comes".
+:::
+::: solucao
+Store a code per person, valid for a month, and the evening, without the minute. Show different people per week and per evening, with "fewer than 5" where it applies. What goes unanswered: "do the same pupils come all year?". To the head: "the list answers who, and the decision is whether the room stays open. For that, we have 60 different people a week, with hardly anyone on Fridays. If the worry is about somebody in particular, that conversation belongs with the school's pastoral staff".
+
+**Marking, from 0 to 5.** The stored data fits the question (2). Hides a small group (1). Admits what is lost (1). Hands the request for the list back to the decision it should serve (1).
+:::
+
+**One step up.** A principal writes beside each screen the question it answers, and refuses any use that is not there. A director notices the effect of the 10% cut: under pressure on spending, every piece of usage data will be read as a list of who is surplus. She says in writing that it will not be, and the sentence holds only while she keeps to it herself.
+
 ## Who loses when nothing is measured
 There is a risk on the other side, and those who defend privacy tend to skip this part.
 

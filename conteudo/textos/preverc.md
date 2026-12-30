@@ -467,6 +467,48 @@ O resultado tem dois lados, e os dois importam. As cinco melhores equipes foram 
 
 A tradução para a nuvem: **a regra de Caíque é o adversário a bater**. Se a ferramenta comprada não supera "o mesmo dia da semana passada" nos seus dados, em meses que ela não viu, você está pagando por um gráfico.
 
+## O horizonte do contrato precisa caber no horizonte da previsão
+Uma previsão boa para o mês que vem pode não valer nada para daqui a três anos. Isso fica sério quando alguém quer assinar um contrato em cima dela.
+
+O fornecedor de nuvem da Caju oferece 25% de desconto. Em troca, a loja se compromete a pagar por 1.800 de uso ao mês, usando ou não, durante três anos. A conta de hoje está em 2.100. Renata, de finanças, pede a Caíque "a projeção de três anos". A loja tem 14 meses de histórico. Os números são inventados.
+
+Antes de projetar, Caíque testa os métodos no passado. Ele finge estar em cada mês antigo, prevê com o que se sabia ali e compara com o que veio.
+
+| Distância da previsão | Erro típico, repetindo o último mês | Erro típico, modelo estatístico |
+|---|---|---|
+| 1 mês | 8% | 7% |
+| 6 meses | 19% | 18% |
+| 12 meses | 31% | 34% |
+| 36 meses | não dá para medir | não dá para medir |
+
+A prática da autora tira três regras dessa tabela. **O método simples precisa perder antes de sair**, e um ponto de diferença não paga a perda de clareza. O horizonte vai só até onde o erro foi medido. E o número anda com a faixa e com as palavras "ordem de grandeza" coladas nele, porque a tela viaja sem quem a explicou.
+
+A pesquisa apoia a primeira regra com força. Kesten Green e Scott Armstrong reuniram 97 comparações, de 32 artigos. Nenhum trazia um balanço de provas a favor da complexidade, e, nos 25 com comparação em números, ela aumentou o erro em 27%, em média [@green2015]. Lemos o resumo. Os dois autores defendem a simplicidade há décadas, e a competição M5, contada acima, mostra o outro lado: as melhores equipes ganharam por mais de 20% [@makridakis2022]. As duas coisas cabem juntas. O complexo pode vencer, e quem o propõe é que deve a prova.
+
+### "Se eu disser que não sei, compram de quem diz que sabe"
+Caíque teme a reunião. O vendedor mostrou uma curva lisa de 36 meses. Renata não é ingênua: tem um corte de gastos para entregar até junho, e 450 por mês de economia resolvem metade dele. O vendedor também faz o seu trabalho, e tem meta para contratos longos. O próprio artigo de Green e Armstrong sugere que métodos difíceis de entender podem tranquilizar quem compra a previsão [@green2015].
+
+Caíque troca a pergunta. Em vez de "quanto vamos gastar em três anos?", calcula "abaixo de que uso o contrato dá prejuízo?". Com 25% de desconto, a loja paga $0{,}75 \times 1.800 = 1.350$ por mês. Se o uso, a preço cheio, cair abaixo de 1.350, ela paga mais do que pagaria sem contrato. O menor mês do histórico foi 1.400. Está perto.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Três anos, 1.800 por mês | 450 por mês | Se o uso cair, a loja paga por máquina vazia até o fim |
+| Nada, até haver previsão melhor | Liberdade para mudar | O desconto inteiro |
+| Um ano, 1.200 por mês, com 15% | 180 por mês; o limite de prejuízo desce para 1.020 | 270 por mês em relação à primeira |
+
+Escolheram a terceira, e a perda foi escrita no papel: 270 por mês é o preço de não saber. Renata leva à direção uma economia menor e uma data. Em doze meses haverá 26 meses de histórico, e o erro de 12 meses será medido com mais do que dois casos. O critério para um contrato mais longo ficou pronto: o menor mês precisa ficar 30% acima do ponto de prejuízo. Quem decide é Renata. A outra metade desta história, a de tirar da parede um quadro que ia longe demais, está em [aula:naoescopo].
+
+::: exercicio Um compromisso de dois anos
+Uma escola de dança pode alugar um segundo salão por dois anos, com 20% de desconto, ou mês a mês. O preço cheio é 1.000. Ela existe há dez meses. Calcule o ponto de prejuízo em fração do tempo de uso, diga o que não dá para prever e proponha um caminho.
+:::
+::: solucao
+Com desconto, paga 800 por mês durante 24 meses, ou 19.200. Mês a mês, pagaria 1.000 só nos meses em que usasse. O contrato perde se ela usar o salão em menos de $19.200/1.000 = 19{,}2$ meses, isto é, 80% do período. Dez meses de vida não mostram nem uma volta completa das férias. Um caminho: seis meses sem contrato, contando as turmas que não couberam no primeiro salão, e o contrato entra se faltar vaga em cinco dos seis.
+
+**Correção, de 0 a 5.** Acha os 80% (2). Diz que o histórico não cobre o horizonte (1). O caminho tem número e data (1). Reconhece o que se perde em desconto (1).
+:::
+
+**Um degrau acima.** Quem é principal separa a pergunta que tem resposta, a do ponto de prejuízo, da que não tem, a dos três anos. Uma diretora olha quem carrega o erro: o vendedor ganha na assinatura, Renata ganha em junho, e a conta de máquina vazia cai no ano seguinte, talvez no colo de outra pessoa. Ela pede que o nome de quem assinou continue ao lado da linha até o fim do contrato.
+
 ## A pesquisa sobre detecção tem um problema de medida
 Quem procura o melhor detector encontra artigos com notas altas. Renjie Wu e Eamonn Keogh examinaram as bases de teste mais usadas e acusaram quatro defeitos: problemas triviais, anomalias em densidade irreal, rótulos errados e anomalias amontoadas no fim da série. Em uma das coleções mais citadas, 316 de 367 séries se resolviam com **uma linha de código** [@wu2021]. Os autores concluem que boa parte do progresso anunciado pode ser ilusória.
 

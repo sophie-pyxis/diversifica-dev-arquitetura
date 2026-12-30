@@ -502,6 +502,48 @@ A fonte científica da parte curta descreve um serviço que põe em prática o l
 
 O próprio autor aponta a fraqueza entre os trabalhos futuros: a reação é fixa, e seria melhor distinguir um serviço crítico, para o qual caberia avisar ou reduzir o que não é essencial [@deochake2025]. É a tabela de certeza exigida da parte "Veja acontecer". Um estouro de orçamento é um fato sobre dinheiro. Ele não informa nada sobre qual recurso pode parar.
 
+## O painel de custo também tem uma fatura
+A conta de Bento incluiu o trabalho de revisar. Falta uma linha: quanto custa a própria ferramenta que vigia. Na prática da autora, essa linha fica **no painel**, ao lado do que ele ajudou a economizar.
+
+Bento soma, com números inventados. O painel relê o gasto inteiro todo dia: 120 por mês. Um resumo vai por mensagem toda manhã a doze pessoas: 60. Ele gasta quatro horas por mês arrumando gráficos: 160. São 340. No trimestre, o que a equipe desligou por causa do painel valia 420 por mês. Sobram 80.
+
+A ideia de limitar o controle pelo que ele protege é antiga. No Brasil, um decreto-lei de 1967 manda suprimir, na administração federal, os controles que forem puramente formais ou cujo custo seja evidentemente superior ao risco [@dl200, art. 14]. Repare em "evidentemente". A norma não pede uma conta fina, e deixa em aberto quem estima o risco.
+
+Nilo não gosta do que vê. O painel nasceu do susto dele com a fatura, e cortar parece baixar a guarda. Bento também hesita, porque montou os gráficos e tem orgulho deles. Carmem faz uma pergunta para cada peça: **que decisão mudou por causa disto nos últimos três meses?**
+
+| Peça | Decisão que mudou | Destino |
+|---|---|---|
+| Conferência automática diária, 30 por mês, fora desta conta | Sete recursos parados | Fica como está |
+| Atualização diária dos gráficos | Nenhuma; a conversa é na terça | Passa a semanal: de 120 para 20 |
+| Mensagem de toda manhã | Nenhuma; três pessoas a abrem | Passa a semanal: de 60 para 8 |
+| Doze gráficos | Quatro foram usados | Ficam quatro; de 160 para 120 |
+
+O painel passa a custar 148. A regra não é "menos controle": o que age depressa ficou diário, e o que só informa ganhou o ritmo da conversa. O que se perdeu existe. Se algo estranho aparecer na quarta, os gráficos só o mostram na terça seguinte, e Nilo pediu que isso ficasse escrito.
+
+::: limite Quando a economia não aparece
+Um controle que evita um desastre raro parece inútil todos os meses em que nada acontece. A pergunta de Carmem serve para telas e relatórios. Para cota de emergência, cópia de segurança ou exigência de lei, pergunte outra coisa: quanto custaria o dia em que ele faltasse?
+:::
+
+### A lista do que pode ficar ligado
+Duas regras curtas acham boa parte do desperdício: o que ficou ligado quase a semana toda e o que **ninguém reconhece**. Elas têm um defeito. Acusam todo dia, com a mesma força, o que está ligado por um bom motivo.
+
+O medidor da câmara fria da Trigal roda 168 horas por semana, e deve rodar: se a massa descongela, a padaria perde o dia. Aline cuida dele. Ela recebeu o aviso por onze semanas e, a partir da sexta semana, parou de abrir a mensagem. Na décima primeira semana, a mesma mensagem trazia um segundo item no nome dela, um ambiente de teste de verdade esquecido.
+
+"Vocês me avisam de uma coisa que eu já respondi", diz Aline. "Eu preciso que a lista seja completa", responde Nilo. A saída é uma segunda lista, curta: **os aceitos**. Cada linha tem motivo, quem responde, um teto de gasto e uma data. O medidor entra com teto de 45 por dia. Enquanto respeitar o teto, some dos avisos e continua no total. Se passar de 45, volta, porque um motivo antigo não explica um gasto novo.
+
+O recurso que ninguém reconhece segue outro caminho. Bento pergunta no canal comum, espera uma semana, para sem apagar e espera mais duas. Ele escreve "sem dono conhecido", e não "abandonado": às vezes a dona está de licença. Uma lista de aceitos também tem preço. Se crescer sem que ninguém a releia, vira o esconderijo do desperdício. O teto e a data são a defesa.
+
+::: exercicio Corte um controle sem desligar a vigilância
+Uma biblioteca confere, item por item, a mochila de todo mundo na saída. São duas pessoas por turno. No ano passado, os livros perdidos somaram o equivalente a três dias desse trabalho. Diga o que você cortaria, o que manteria e o que diria a quem criou a regra depois de um furto.
+:::
+::: solucao
+O controle custa muito mais do que os livros perdidos, e ainda trata todos como suspeitos. Mantenha uma proteção para o acervo raro, que não se compra de novo, e conte as perdas a cada mês. Troque a revista por um contador na porta ou pelo registro no balcão. A quem criou a regra: "ela respondeu a um furto real. Vou deixar escrito o número que nos faria voltar a ela. Que número você poria?".
+
+**Correção, de 0 a 5.** Compara os dois custos (1). Separa a perda pequena da que não tem volta (2). Define o sinal que traria o controle de volta (1). Reconhece o motivo de quem criou (1).
+:::
+
+**Um degrau acima.** Quem é principal põe um custo e uma data de saída em todo controle que propõe, a começar pelos seus. Uma diretora sabe que controles nascem de sustos e que ninguém ganha crédito por retirá-los. Ela assume a retirada em nome próprio, para que Bento não responda sozinho se o susto voltar.
+
 ## Quem perde com a rotina
 **Quem trabalha fora do horário padrão.** "Desligar às 20h" supõe que ninguém estude, cuide de filhos à tarde ou more em outro fuso. A pessoa que rende melhor à noite encontra o ambiente apagado e a obrigação de pedir. Deixe cada dono escolher a janela, e desligue por falta de uso, e não por relógio.
 

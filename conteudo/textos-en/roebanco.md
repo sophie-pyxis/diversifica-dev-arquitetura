@@ -438,6 +438,60 @@ A credit co-operative that returns surpluses to its members or charges them less
 
 The opposite is also abuse. "We have a social mission" does not explain losses from poor credit analysis. One criterion separates the two: did the institution declare **beforehand** how much it was willing to give up, for whom and within what limit? If it did, the lower ROE is the price of a choice. If the mission appears only after the loss, it is an excuse.
 
+## The same ROE, read by those who were not in the room
+Two years after Samuel's sheet, the co-operative bought shares in Banco Alameda. Now it is on the outside, with thousands of other people, waiting for the year's result. On the inside, the day before, four people argue about one sentence. The company is fictional, and the numbers are invented, in millions.
+
+Profit was 19, and average equity 118. ROE comes to **16.1%**. Last year it was 17.5%, and the directors had spoken of 18%. Inside the profit there are 4 that came from selling a building. Without them, 15 over 118 gives **12.7%**. (The sum ignores tax on the sale.) On top of that, the replacement of the accounts system is nine months late.
+
+Valdir, the finance director, brings the text ready: "Resilient ROE of 16.1%, in a year of strong investment in technology". Each word can be defended.
+
+| Who | What they want | What they fear |
+|---|---|---|
+| Valdir | To get through the day without a shock | That 12.7% becomes the only headline |
+| Renata, who talks to investors | To be believed next quarter | Having to explain in May what she did not say in February |
+| Iara, the principal, who owns the replacement schedule | That the delay appears as it is, and not as the team's fault | That "strong investment in technology" becomes the name of the delay |
+| Helena, a board member of the co-operative, on the outside | To know whether the members' savings are well kept | Finding out late |
+
+### Each reader looks for something else on the same page
+| Who reads | The question | Where they look |
+|---|---|---|
+| Whoever controls | Am I still in charge, and do I get a dividend? | Profit, equity, distribution policy |
+| Whoever holds a little for a long time | Does the business alone earn more than it costs? | The result without what will not be repeated, five years side by side |
+| Whoever buys and sells within weeks | Did it come above or below what was expected? | The quarter's number, against the forecast |
+| Whoever lent to the bank | Will I be paid? | Capital, arrears, cash available |
+| Whoever works there | What does this mean for us? | The sentence about "efficiency" |
+
+The table is this lesson's. It has a consequence for whoever writes: **there is no such person as "the investor"**. Valdir's text was made for the third row. Helena is in the second, and she will find the 4 million in the explanatory note, at 11 pm, alone. From then on she reads all the rest with suspicion.
+
+### The rule asks for more than the sentence gives
+Brazilian texts read on 30 December 2026. Deciding what is mandatory in each case belongs to the legal and investor relations teams.
+
+- Information must be true, complete and consistent, may not mislead, and has to be written in clear language. It reaches the whole market at the same time [@cvm80, art. 15 to 17]. Telling a friendly fund about the 12.7% by phone is forbidden, however kind it may seem.
+- Whoever uses a measure of their own, such as an "adjusted profit", shows the value, reconciles it with the audited statements and explains why it helps [@cvm80, Annex C, item 2.5]. [aula:saas] shows how such a measure misleads.
+- Whoever published a projection later compares what was forecast with what happened and gives the reasons for the difference [@cvm80, Annex C, item 3.2]. The 18% comes back, whether Valdir likes it or not.
+- Risks are described without generic statements [@cvm80, Annex C, item 4.1 and note 70]. "We may suffer delays in projects" is generic. "The replacement of the accounts system is nine months late" is a risk.
+- A fact that could change the decision to buy or sell is announced at once. If disclosure would endanger a legitimate interest of the company, there is a way to keep the secret for a time [@lei6404, art. 157, § 4 and 5].
+
+### Why honest people write "resilient"
+John Graham, Campbell Harvey and Shiva Rajgopal heard 401 finance executives. For the sake of smooth earnings, 78% would give up economic value. And 55% would avoid starting a very good project if it made them miss the quarter's target [@graham2005]. These are answers to a questionnaire in the United States, from twenty years ago. They help us to read Valdir without bad faith: he fears a reaction he has already seen.
+
+On the other side, some try to hear the lie in the voice. David Larcker and Anastasia Zakolyukina trained models on the words used in conversations with analysts, separating the companies that later had to correct their accounts. The models did 6% to 16% better than a random guess. In the speech linked to problems there was more extreme positive emotion and more reference to what "everybody knows" [@larcker2012]. We read the abstract. **The gain is far too small to accuse anyone over an adjective.** It serves the other way round: before publishing, count the adjectives in your own text and put a number in place of each one.
+
+### What Iara takes into the room
+| Path | In favour | What you pay |
+|---|---|---|
+| Leave Valdir's sentence | Nothing changes today | In May the delay shows up in the costs, and two pieces of bad news arrive together |
+| Publish both numbers and the delay, with cause, cost and date | A reader such as Helena can do the sum | The share may fall on the day, and Iara becomes a topic |
+| Put it all in note 27 | It is true, and it is there | A hidden truth costs almost as much as an omission, once someone finds it |
+
+Iara does not decide what is published. She can bring three lines nobody else has: what is late, how much it costs next year (3 million) and which sign, in June, will tell whether the new date holds. She asks for one thing in return: that the sentence not say "investment" where the fact is "delay". The rule from [aula:doisdesenhos] applies: the short sheet carries no statement that does not exist in the source document. The 4 million, in turn, is the case in [aula:join] with the sign reversed: a total that pleases is the one people check least.
+
+The text that goes out: *"Profit of 19 million, of which 4 from the sale of a property. ROE of 16.1%; without the sale, 12.7%. We had projected 18%. The difference comes from a lower margin and from the nine-month delay in replacing the accounts system, which will cost a further 3 million next year. In June we will report whether the new date still holds."*
+
+The share fell 6% that day. In May there was no second piece of news. The case is invented, and it does not always end this way: there are years in which candour costs and nobody gives it back.
+
+**One step up.** A principal knows that "technology risk" in the public report is a paragraph of hers, and writes it before someone writes it for her. A director looks at last year's 18% and at who promised it. A number said in public becomes an internal target the next day, with the effects shown in the part on HBOS. Before the next projection, the question is: are we ready to come back here and explain the miss?
+
 ## Six ways to raise ROE without improving anything
 A list for those who read other people's reports, or their own:
 
@@ -535,6 +589,23 @@ Deal with these points: (1) what happened to ROE and why; (2) what explains the 
 | Funding | Does not mention it | Notes the fall in current accounts | Links the source to ROA and to interest rate risk |
 | People | Ignores the union | Mentions job cuts | Shows that the target can be met by cutting what protects the bank |
 | Decision | "It depends" | Recommends with a condition | Gives a price, a review and a defensible alternative |
+
+## From the sheet to the microphone
+::: exercicio 7. The three questions on the call
+You are Iara, and you have been called into the conversation with analysts. Answer, in up to three sentences each: (a) "is the delay the technology area's fault?"; (b) "is the new date guaranteed?"; (c) an analyst writes to you alone: "off the record, will it go past ten months?". Then rewrite without adjectives: "we continue the robust execution of our innovative digital journey".
+:::
+
+::: solucao A defensible answer, with comments
+**(a)** "We underestimated the number of rules in the old system, and the decision to go ahead with that deadline was the directors'. We have changed how we measure: we now count tested rules, and not finished screens." No name, no area handed over.
+
+**(b)** "No. It is our best estimate, with 60% of the rules tested. In June you will have the number again, and what we will do if it is below 85%."
+
+**(c)** "I do not discuss that separately. What we have to say was published for everyone today." And tell Renata about the message the same day. Answering "no, do not worry" would already be giving information to him alone.
+
+**The sentence.** "We have completed 3 of the 5 stages of replacing the accounts system. The fourth is nine months late."
+
+**Marking criteria (10 points).** Takes responsibility without pointing at a culprit (3). Gives an estimate with what supports it and what would bring it down (3). Declines to give reserved information and tells whoever looks after it (3). Swaps each adjective for a fact (1).
+:::
 
 ## A research project that fits into one term
 **Question.** In Brazil, does a bank's ROE before a period of stress help to predict its fall during the stress, after allowing for leverage?

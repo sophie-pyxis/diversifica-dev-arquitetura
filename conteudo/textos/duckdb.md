@@ -512,6 +512,57 @@ A própria documentação limita a promessa: essas opções são uma camada a ma
 
 Arquivos soltos trazem ainda um risco sem ataque nenhum: a cópia. Um CSV com dados pessoais na máquina de cinco analistas são cinco tratamentos, com cinco prazos de guarda. A aula [aula:lgpd] trata disso.
 
+## Cinco minutos no laptop, três semanas na fila
+O mesmo poder que assusta quem cuida da segurança é o que deixa alguém responder a uma pergunta antes do almoço. Uma rede de museus viveu os dois lados na mesma semana. A rede, as pessoas e os números desta cena são fictícios.
+
+Ícaro planeja as visitas escolares e precisava saber em que dia o museu enche. Pediu o dado à equipe de Marlene, que cuida do banco oficial com mais duas pessoas. A resposta: três semanas. Um colega da portaria lhe passou o CSV das catracas. Em cinco minutos, no próprio laptop, Ícaro tinha a contagem, e a mandou para a direção: 1.240 entradas na terça. O painel oficial dizia 1.180.
+
+```sql rodar
+COPY (SELECT i AS passagem,
+             CASE WHEN i <= 60 THEN 'equipe'
+                  ELSE 'publico' END AS cracha
+      FROM range(1, 1241) AS r(i)) TO 'catraca.csv';
+
+SELECT count(*) AS todas,
+       count(*) FILTER (WHERE cracha = 'publico') AS publico
+FROM 'catraca.csv';
+```
+
+Os dois números saem do mesmo arquivo. Sessenta passagens eram de quem trabalha lá. Marlene sabia dessa regra, e ela não estava escrita no arquivo nem no painel. O DuckDB somou certo o que lhe deram.
+
+A direção perguntou qual dos dois valia, e a conversa azedou. Marlene disse que "qualquer um com um arquivo acha que é analista". Ícaro disse que ela "senta em cima do dado". Olhe de novo com a explicação mais simples. Marlene atende onze áreas, e no ano anterior um número provisório foi parar no jornal com o nome dela. Ícaro tinha o ônibus de quarenta crianças para marcar até sexta. Cada um chamou de defeito do outro o que era falta de tempo.
+
+Faltava a terceira pessoa. Túlio, que cuida da proteção de dados, perguntou o que mais havia no CSV. Havia o nome de quem comprou pela internet. Estava no laptop de Ícaro, no e-mail do colega e na pasta de rascunhos. Ninguém tinha feito por mal, e isso não diminui o problema. Túlio não discutiu contagem: pediu para apagar as cópias naquele dia e registrou o ocorrido, como manda o seu trabalho.
+
+### Nem proibir, nem fingir que não viu
+| Caminho | A favor | O preço |
+|---|---|---|
+| Proibir consulta fora do banco oficial | uma fonte só, e o dado pessoal protegido | as onze áreas voltam para a fila, e parte delas continua escondida |
+| Deixar cada um com o seu arquivo | respostas rápidas | três contagens por reunião e nomes de visitantes em vários laptops |
+| A equipe de Marlene publica toda noite um Parquet sem nomes, com a coluna `cracha` explicada; o que sai dele leva "rascunho" até alguém dela conferir | a pergunta rápida anda, e a regra vai junto do dado | duas horas por semana de quem já não tem tempo, e Ícaro perde o detalhe por pessoa |
+
+Escolheram o terceiro. Para achar as duas horas, a direção tirou da equipe um relatório mensal que ninguém abria desde março. Sem essa troca, o acordo seria mais um pedido em cima de Marlene, e duraria um mês. Ícaro refez a conta, corrigiu o e-mail que tinha mandado e pôs embaixo de onde veio o arquivo e a regra da equipe. Uma diferença de 60 entradas não mudava o dia mais cheio. Ele também disse isso, porque era o que a direção precisava saber.
+
+A palavra "rascunho" tem limite. Ela protege o número enquanto as pessoas a leem. Se a direção decidir com rascunhos toda semana, a conferência virou enfeite, e é hora de rever o combinado.
+
+### Quem analisa depende de quem guarda
+Sean Kandel e colegas entrevistaram 35 analistas de 25 organizações. Para 17, achar o dado certo consumia muito tempo, e eles acabavam perguntando a colegas, porque a documentação estava velha ou não existia. Em algumas casas era preciso que alguém desse a permissão, e às vezes essa pessoa já tinha saído [@kandel2012, p. 2921]. Doze dependiam da equipe de tecnologia para escrever a consulta e lhes entregar o arquivo [@kandel2012, p. 2919]. E o que menos se compartilhava eram os programas com que cada um tratava os dados [@kandel2012, p. 2920].
+
+A cena tem tudo isso: a fila, o conhecimento que mora em uma pessoa e a conta que ninguém mais vê. O estudo é de 2012, e a maioria das pessoas ouvidas era do norte da Califórnia. Ele descreve um padrão, e não mede quantas organizações o têm. Também não prova que publicar arquivos resolve. Essa aposta é da cena.
+
+::: exercicio Dois números na mesma reunião
+Você analisou um CSV no seu computador e achou 860 atendimentos em maio. O painel oficial da clínica diz 790, e a responsável por ele está na reunião. A gerente pergunta: "qual está certo?". Escreva o que você responde na hora, em até quatro frases, e o que faz antes do fim do dia.
+:::
+::: solucao
+Na hora: "Ainda não sei. O meu vem do arquivo da recepção, com todas as linhas de maio; o oficial pode ter uma regra que eu não conheço, como tirar os retornos. Sugiro usar o 790 hoje, e eu e a Cleide trazemos a diferença explicada até amanhã às 10h. Cleide, você sabe de algum caso que o painel deixa de fora?"
+
+Antes do fim do dia: comparar as duas listas por identificador, achar os 70, escrever a regra ao lado do número e apagar a cópia local se houver dado de paciente.
+
+**Correção, de 0 a 5.** Admite que não sabe, sem recuar nem atacar (1). Diz de onde vem o próprio número (1). Escolhe um para usar agora, com motivo e prazo (1). Trata a responsável como quem pode conhecer a regra (1). Cuida do dado pessoal na sua máquina (1).
+:::
+
+**Um degrau acima.** Uma principal desenha o caminho pronto: um lugar de onde se lê, sem dado pessoal, com a regra escrita, para que o jeito rápido seja também o jeito certo. Uma diretora lê a fila de três semanas como a notícia principal. Se onze áreas dependem de três pessoas, os arquivos soltos são o sintoma, e proibi-los só esconde quanta gente está esperando.
+
 ## Dois processos, um arquivo de banco
 Se você guardar tabelas em um arquivo `.db`, só um processo por vez pode abri-lo para gravar.
 

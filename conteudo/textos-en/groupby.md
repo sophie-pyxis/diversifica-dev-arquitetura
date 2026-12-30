@@ -352,6 +352,68 @@ The message about `donor` is the good kind of error: it stops the query. The wor
 
 Another common mistake is adding what does not add. Monday's stock balance plus Tuesday's is nothing. Simon and colleagues give the example of population: you can add cities within the same year, and you cannot add years of the same city. Rates, such as unemployment, do not add up in any direction. They call this mismatch between the measure and the grouping column a problem of **summarisability**, and propose that tools detect it with properties declared per column [@simon2021, p. 1 to 3]. Until yours does, write next to each measure in which directions it can be added. The lesson [aula:fato] classifies measures by this criterion.
 
+## Three departments count "active members" and all three are right
+A summary can be correct, over the correct table, and still start a quarrel. What sets it off is the word that names the column. The chain of gyms, the people and the numbers in this scene are fictional.
+
+Leandro, who runs the chain, asked in a meeting: "how many active members do we have?". Quitéria, from marketing, said 9,400. Abel, from finance, 7,100. Noêmia, who organises the classes, 5,200. There was a silence, and then each explained why the others' number was wrong.
+
+The extract below has eight members and the same shape. Bento trains at two branches.
+
+```sql rodar
+CREATE TABLE members (name VARCHAR, paid_this_month BOOLEAN);
+INSERT INTO members VALUES ('Alba', true), ('Bento', true),
+  ('Cira', true), ('Dario', true), ('Elza', true),
+  ('Fabio', false), ('Gal', false), ('Hugo', false);
+CREATE TABLE visits (name VARCHAR, branch VARCHAR);
+INSERT INTO visits VALUES ('Alba', 'North'), ('Alba', 'North'),
+  ('Bento', 'North'), ('Bento', 'South'), ('Fabio', 'South');
+
+SELECT count(*) AS enrolled,
+       count(*) FILTER (WHERE paid_this_month) AS paying,
+       (SELECT count(DISTINCT name) FROM visits) AS attending
+FROM members;
+
+SELECT branch, count(DISTINCT name) AS attending
+FROM visits GROUP BY branch ORDER BY branch;
+```
+
+They are 8, 5 and 3. And a fourth number is waiting its turn: add up the branches and attending becomes 4, because Bento counts in each one.
+
+Notice that the groups do not even fit inside one another. Fabio trains and has not paid. Dario pays and does not turn up. No query decides which of them is "active", because the answer depends on what will be done with it. Quitéria needs to know whom to write to. Abel, how much comes in. Noêmia, how many treadmills and how many instructors at seven in the evening: on 9,400 she would hire people for empty rooms.
+
+There is also what was left unsaid. Quitéria's annual target is "9,500 active". Abel has already presented 7,100 to the bank that lent money for the new branch. Changing the definition touches one person's bonus and another's word. That does not contaminate the discussion. It is part of it, and needs to be on the table.
+
+### The word came off the dashboard
+Benedita, who maintains the dashboard, brought three paths.
+
+| Path | In favour | What is lost |
+|---|---|---|
+| Choose one of the three and call it "active" | a single number, handy to repeat | two departments start working out their own on the side, telling nobody |
+| Leave all three, each in its own report | nobody quarrels | Leandro hears three answers again in March |
+| Three columns with three names, and "active" ceases to exist | each number says what it counts | the historical series breaks, and Quitéria's target has to be rewritten |
+
+The third won: **enrolled**, **paying**, **attending**. Under each name, one sentence with the rule and the name of the person who answers for it. Leandro chose which of the three opens the meeting. He chose attending, because people who disappear tend to cancel, and that is a bet of his, not a fact in the table.
+
+The bill came to Quitéria, and Benedita did not pretend otherwise. The target was converted with the same yardstick applied to the previous year, with both versions side by side for three months. Even so, she began the quarter explaining why her number had "fallen" from 9,400 to 5,200 without a single member leaving. The dashboard carried that sentence at the top.
+
+### To count is to decide who gets in
+Aryn Martin and Michael Lynch studied counting in different places: chromosomes in the laboratory, people in a crowd, votes in an election. They show that counting looks elementary and becomes hard in the particular case, because before the number somebody judges **what counts as a case**, and that judgement can be disputed [@martin2009]. We read the abstract. In a query, `WHERE` and `DISTINCT` are where that judgement lives.
+
+In companies it tends to stay hidden. Sean Kandel and colleagues interviewed 35 analysts, and 17 complained of reports that did not document their assumptions. There were some who made up their own definition when a concept came without one. One said that his boss looked at the charts without reading the fine print [@kandel2012, p. 2923]. The study is from 2012 and describes what people reported. It supports Benedita's choice on one point: the rule went into the name of the column, and not into the asterisk.
+
+The opposite can also be defended. Three numbers are tiring, and a small chain may live well with one. Publishing a single definition, with an owner, is the subject of [aula:semantica]. The test is the use: if the three departments make different decisions, a single word will hide two of them.
+
+::: exercicio One word, two owners
+In a bookshop, the stockroom says there are 12,000 "available" books, and sales says 10,900. The stockroom counts what is in the building. Sales takes off what is reserved. The website needs to show one number. Write the proposal you would take to both departments, in up to eight lines.
+:::
+::: solucao
+One version: "Both numbers are right and answer different questions. I propose two names: **in the building** (12,000, the stockroom's rule) and **for sale** (10,900, the sales rule, which is the first minus reservations). The website shows **for sale**, because that is what a person can buy. The stocktake uses **in the building**. The word 'available' leaves both screens on 1 March. The price: the old stockroom report changes its name, and its readers must be told first. The difference of 1,100 becomes a daily check: if it does not equal the reservations, someone investigates."
+
+**Marking, from 0 to 5.** Gives each rule a name, without calling either wrong (1). Chooses the website's number by its use (1). Writes each rule in a sentence both departments would sign (1). Says what the change costs and to whom (1). Turns the difference into a check (1).
+:::
+
+**One step up.** A principal looks for other places where the word decides money: in the contract with the bank, "active" still had no definition. A director remembers that the question came from the director's chair. "How many active?" asked for a number. "How many might cancel this month?" would have asked for a decision, and would have reached the right column without a meeting.
+
 ## The total may say the opposite of every part
 A cooperative compares on-time deliveries by bicycle and by motorbike. The numbers are made up.
 

@@ -20,7 +20,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**528 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
+**536 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por nível, na altura de principal e de doutorado.
 
@@ -34,10 +34,10 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 | [6. Front-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Construir páginas acessíveis que conversam com um serviço. | 46 | – |
 | [7. Back-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Oferecer um serviço confiável, seguro e observável. | 54 | 2 |
 | [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 114 | 17 |
-| [9. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Processar dados que não cabem em uma máquina e explicar cada segundo e cada real. | 51 | – |
-| [10. AWS, Azure e Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Entender os conceitos uma vez e reconhecê-los em três nuvens. | 79 | – |
-| [11. Kubernetes, IaC, CI/CD, observabilidade e SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Levar mudança à produção com segurança e saber o que acontece lá. | 86 | 2 |
-| [12. MLOps, LLMOps, RAG, MCP e agentes](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Colocar IA em produção com medida, limite e pessoa responsável. | 106 | – |
+| [9. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Processar dados que não cabem em uma máquina e explicar cada segundo e cada real. | 51 | 1 |
+| [10. AWS, Azure e Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Entender os conceitos uma vez e reconhecê-los em três nuvens. | 79 | 1 |
+| [11. Kubernetes, IaC, CI/CD, observabilidade e SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Levar mudança à produção com segurança e saber o que acontece lá. | 86 | 4 |
+| [12. MLOps, LLMOps, RAG, MCP e agentes](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Colocar IA em produção com medida, limite e pessoa responsável. | 106 | 4 |
 | [13. Desenho de código](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Organizar o código para que a próxima mudança seja barata. | 31 | 31 |
 | [14. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
 | [15. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 32 | – |

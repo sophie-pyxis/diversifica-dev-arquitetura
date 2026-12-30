@@ -544,6 +544,55 @@ The layer does not remove that choice. It makes the choice happen **once, in a v
 It guarantees that the numbers **agree**. It does not guarantee that they are right. Agreement becomes evidence only when there is a comparison with something outside, such as the source system's total or the bank statement.
 :::
 
+## The test passed every day, and nobody wanted to sign for silver
+What is missing is who answers when silver's choice was a bad one. The scene is composite and fictional, with made-up numbers.
+
+A dairy cooperative pays 340 farmers by the volume they deliver. The lorry weighs the milk at the farm, and each weighing goes to bronze. Silver promises "one row per farmer per day". Gold adds up the month, and finance pays.
+
+August was very hot, and 27 farmers had **two** collections on the same day. Silver kept the last one and threw the other away as a repeat. That left out 41,300 litres, or £16,520 at £0.40 a litre. The single-row test passed every day. It was the promise that was wrong.
+
+In the meeting, all three tell the truth:
+
+- **Zuleide, from collection:** "we sent everything. It's in bronze, have a look".
+- **Bento, from data:** "we applied the rule we were given. Nobody mentioned a second collection".
+- **Eneida, from finance:** "we paid what gold told us".
+
+Bronze has an owner and gold has an owner. When Eneida asks who answers for silver, nobody speaks.
+
+### Silence is information too
+Zuleide knows about the second collection, which happens every summer. Nobody showed her the rule. She is afraid of signing something she can't read, and rightly so.
+
+Bento knows how to change the program and doesn't know what a normal day on a farm looks like. He fears that "owner of silver" means "culprit for silver", because that is how it went last time.
+
+Eneida takes the call from whoever went without the money. She wants a name, and her hurry to have one is what makes the other two step back.
+
+### Who should be the owner, according to research
+Van Alstyne, Brynjolfsson and Madnick treated data ownership as an **incentive**. Whoever maintains data and gains nothing from it tends to take less care; the authors compare it with a rental car [@vanalstyne1995, p. 4 of the manuscript]. It is an economic theory with cases, and the comparison is an argument, with no measurement. The most useful part for the cooperative is the one that complicates things: when more than one group is indispensable and the data is only worth something together, **no** division of ownership gives everyone the ideal incentive [@vanalstyne1995, p. 26 of the manuscript]. Zuleide holds the rule, and Bento holds the program. Looking for "the right owner" is looking for something that doesn't exist there. What remains is choosing which cost to accept.
+
+And the fear of answering for the result? Chang and colleagues followed more than a thousand people who made forecasts for ten months. Some answered for the result, some for the process, some for both. Those who answered for the result were wrong by less than those who answered for the process, which goes against much earlier advice. The process group shared what it knew better, and the mixed group came between the two in accuracy [@chang2017, p. 610, 618 and 622]. There, the right answer was clear and came back soon. In silver, an error may take a month to show. The authors themselves leave open whether the finding holds with less feedback.
+
+### Three small signatures instead of one large one
+| Design | What it gains | What it costs |
+|---|---|---|
+| Bento owns everything | a single person to call | the rule goes back to being written by someone who doesn't know the farm |
+| Zuleide owns everything | the rule stays with whoever knows | she answers for a program she can't change |
+| Zuleide signs the rule; Bento, the running and the alert; Eneida, the difference that stops the payment | each answers for what they can change | changing the rule goes from one day to one week, and the payment may stop on a Friday |
+
+They choose the third and write two more sentences. The first says what signing **means**: "whoever signs gives warning and repairs; the loss belongs to the cooperative". Without it, nobody would have signed. The second is a test that was missing: litres in bronze minus litres in silver, per farmer, with the reason for each difference. In August, it would have shown names on the first hot day.
+
+Before any of this, they pay the 27 farmers and tell them what happened. Silver's owner can wait a week. Their money can't.
+
+::: exercicio Write down what the signature means
+You need a colleague to sign the rule of a layer, and she has said: "if it goes wrong, I'll be the one to blame". Write the answer in up to six sentences.
+:::
+::: solucao
+One version: "I understand, and last time it did go that way. What I am asking is that you sign the rule 'every collection counts, even on the same day', because you are the one who knows what happens at the farm. If the rule turns out to be wrong, your part is to say what the right one is; mending the program is Bento's. The loss belongs to the cooperative, and management has already written that on the sheet, here. Every month you get the list of differences per farmer. What is missing from this sheet for you to feel safe signing it?"
+
+**Marking, from 0 to 5.** Recognises the worry as reasonable (1). Says precisely what she signs and what she doesn't (2). Shows who guaranteed the protection, in writing (1). Asks what is missing (1). If management has guaranteed nothing, don't promise: go and get the guarantee first.
+:::
+
+**One step up.** A principal recognises a layer with no owner by the silence in the meeting, and distrusts a green test that nobody from the business area has read. A director asks herself why "owner" sounds like a threat in her company. If the last person to sign was punished for giving warning, no table of responsibilities will be filled in sincerely.
+
 ## Cleaning can make things worse
 "Cleaner is better" seems to need no proof. It has been tested. Li and colleagues trained seven kinds of model on 14 real datasets, with and without cleaning, and counted in how many experiments cleaning helped, made no difference or did harm [@li2021, p. 1, 7-9]:
 

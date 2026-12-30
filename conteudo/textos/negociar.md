@@ -463,6 +463,50 @@ Quando o acordo ganhou um incentivo material, quem via o assunto como negociáve
 
 Uma empresa tem versões pequenas disso. Oferecer bônus para alguém trabalhar no dia santo da sua religião. Oferecer dinheiro a uma família para que não registre queixa. Trocar o nome social de uma pessoa por "qualquer outra coisa que ela queira". Se a sua melhor oferta provoca raiva, pare de aumentar a oferta. Você talvez tenha posto preço em algo que a pessoa não vende, e o que cabe ali é reconhecimento, pedido de desculpa ou respeito à regra.
 
+## Quando o ganho é seu e o risco é do outro
+Algumas negociações não têm dois lados querendo coisas. Têm um lado que quer uma mudança e outro que só vê perigo nela. Perguntar "o que você ganharia?" não leva longe, porque a resposta é "nada".
+
+O coral comprou uma mesa de som. No primeiro ensaio com ela, a luz do salão caiu. Josué concluiu que o quadro elétrico do prédio precisa ser trocado e pediu isso à associação que administra o salão. Zeferino, o zelador, respondeu: "o quadro funciona há vinte anos, e eu não mexo".
+
+Marta, que agora negocia ao lado do coral, faz a pergunta de sempre: por quê? Zeferino conta. Na última obra, o elevador parou, e uma moradora ficou presa por duas horas. Foi o nome dele que apareceu no livro de reclamações. Se a troca der certo, o coral canta. Se der errado, ele atende. A recusa protege algo concreto.
+
+### O que se sabe sobre recusar uma mudança
+Ilana Ritov e Jonathan Baron perguntaram a pessoas se vacinariam uma criança, em um caso hipotético. Muitas hesitavam quando a própria vacina podia matar, mesmo com uma chance bem menor do que a da doença [@ritov1990]. O dano que vem de um ato nosso pesa mais do que o que vem de deixar estar. Uma metanálise com 21 amostras confirma a direção, com efeito médio de 0,45 e intervalo largo, de 0,14 a 0,77. O efeito foi maior quando se julgavam culpa e moral do que quando se escolhia [@yeung2022]. Lemos os dois resumos.
+
+Cuidado ao usar isso contra Zeferino. Chamar de viés uma recusa sensata é um jeito de não ouvi-la. No caso dele, a culpa por agir cairia mesmo sobre ele, e quem deixa o quadro velho em paz não vai para o livro. O problema está na regra do prédio, e não na cabeça do zelador.
+
+### Prove antes de pedir
+Marta volta a Josué. "O que caiu, exatamente?" Ele não olhou. "O manual da mesa pede um quadro novo?" Não pede; diz a potência e a tomada. A certeza de Josué nasceu de uma noite só, sem anotação. Uma falha que ninguém registrou vira lenda, e a lenda chega à reunião vestida de exigência.
+
+| Proposta à associação | Ganha | Perde |
+|---|---|---|
+| Trocar o quadro inteiro | A dúvida acaba | Obra cara, e o risco todo com quem não ganha nada |
+| Ligar a mesa em outra tomada e torcer | Nada a pedir | Se cair em dia de concerto, a associação proíbe a mesa |
+| Um ensaio de prova, com uma eletricista, em horário sem uso do elevador | Mostra se há caminho sem obra | Pagar a visita, e talvez descobrir que a obra é necessária |
+
+A prática da autora é a terceira: **antes de pedir que outra pessoa corra um risco, mostre que procurou o caminho sem ele**. O quadro com as linhas desse pedido, no caso de um projeto técnico, está em [aula:partesplano]. Aqui interessa a mesa. Uma prova também se negocia, e o que se oferece nela é carregar parte do peso:
+
+- **o custo** da visita é do coral, qualquer que seja o resultado;
+- **a hora** é Zeferino quem escolhe;
+- **a presença**: Josué fica até tudo voltar ao normal, e não só até o fim do teste;
+- **o registro** diz "teste pedido pelo coral, autorizado pela associação", para que o livro não traga só um nome;
+- **o limite**: se cair de novo, a mesa sai da tomada, e a conversa sobre a obra começa com um laudo.
+
+Zeferino acrescentou uma linha: avisar a moradora do quarto andar, que usa um aparelho ligado à tomada para respirar. Ninguém do coral sabia dela. A pessoa que recusa costuma ser a que conhece o que pode quebrar.
+
+O resultado da prova ainda não existe quando o acordo é assinado, e está certo assim. As partes combinaram os dois finais. O preço é um mês de espera, com o coral ensaiando sem a mesa que já pagou.
+
+::: exercicio Escreva o pedido que divide o peso
+A equipe de vendas quer que a equipe de cadastro atualize a versão do banco de dados, porque uma ferramenta nova "não conecta". A resposta foi "agora não". Escreva três perguntas, uma prova menor do que a atualização e duas partes do peso que vendas pode carregar.
+:::
+::: solucao
+Perguntas: que mensagem apareceu, e quando? O que a documentação da ferramenta exige? O que parou, da última vez que vocês atualizaram? A prova: repetir a conexão em uma cópia, com o fornecedor na chamada, e guardar a mensagem. O peso: vendas paga as horas da prova e aceita que a semana da atualização, se ela vier, seja escolhida pelo cadastro, com alguém de vendas de plantão junto.
+
+**Correção, de 0 a 5.** Pergunta pelo dia ruim do outro (1). Procura a exigência na fonte (1). A prova é menor e pode dar "não" (1). O peso oferecido é real, e não simbólico (2).
+:::
+
+**Um degrau acima.** Quem é principal lê um "não" de operação como informação sobre risco, e pergunta antes de rebater. Uma diretora olha o livro de reclamações: se ele só registra o dano de quem agiu, e nunca o de quem deixou como estava, o prédio inteiro vai aprender a recusar. Ela muda o que o livro registra.
+
 ## O ganha-ganha que alguém de fora paga
 A definição de eficiência olha para **duas** pessoas. Um acordo pode ser ótimo para as duas e ruim no total. Um exemplo com números inventados: a escola e o coral decidem encerrar as atividades às 23h e deixar a limpeza para a madrugada. Cada um ganha 3 pontos. Cida, que limpa, perde o último ônibus e gasta duas horas a mais por dia. Se o custo dela vale mais do que 6 na mesma régua, o acordo celebrado no quadro destruiu valor.
 

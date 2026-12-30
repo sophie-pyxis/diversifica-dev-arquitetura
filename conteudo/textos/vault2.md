@@ -539,6 +539,46 @@ Uma equipe resolve passar de MD5 para SHA-256. Todas as chaves mudam: as dos hub
 
 Há um caminho intermediário, desde que o hub guarde o código original. Ele permite calcular a chave nova ao lado da antiga e trocar as demais tabelas por junção, uma por vez. É mais um motivo para nunca apagar a chave de negócio do hub.
 
+## Na troca da chave, some a regra que só uma pessoa conhecia
+Existe outra migração com o mesmo desenho: sair da sequência da primeira versão do método e passar para o hash. Ela mexe também com quem cuidou das cargas até aqui. A cena é composta e fictícia, e os números são inventados.
+
+Um terminal de contêineres carrega o vault por sequência há nove anos. Dalva montou essas cargas e atende quando elas param. São três etapas em fila: hubs em 1h20, links em 1h50 e satélites em 2h. A fila leva 5h10, e a operação do porto precisa dos dados às 6h. Caíque chegou em março e propõe o hash. Sem consultar o hub, as três etapas correm juntas, e a noite cai para cerca de 2h.
+
+Na reunião, Dalva diz: "isso vai dar errado". Ruth, a gerente, pergunta por quê. Dalva responde que conhece aquelas cargas. Caíque anota "resistência".
+
+Os dois estão certos, cada um em uma parte. A conta de Caíque é boa. E Dalva sabe de algo que não disse, porque para ela é óbvio demais: antes de procurar o número no hub, a carga dela consulta uma lista de 312 pares de códigos que são **o mesmo contêiner**. Com o hash, cada sistema calcula a chave sozinho, e a lista fica sem lugar. Na primeira noite, 312 contêineres virariam 624.
+
+Também há o que ninguém pôs na mesa. Caíque foi contratado para encurtar a noite e tem três meses para mostrar serviço. Dalva levou anos para dominar aquilo, e a proposta parece dizer que não valeu nada. Ela também está cansada de ser a única que o telefone acorda. Ruth prometeu uma data.
+
+### O que se sabe sobre quem domina um método
+Bilalić, McLeod e Gobet deram a enxadristas uma posição com duas saídas: uma muito conhecida e outra mais curta, menos familiar. A tarefa era achar a mais curta. Os seis grandes mestres acharam. Entre os 11 mestres, dois. Entre os 11 candidatos a mestre, nenhum. Quando a saída conhecida foi retirada do tabuleiro, todos eles acharam a curta [@bilalic2008, p. 16 a 18 do manuscrito].
+
+Dois detalhes corrigem a leitura apressada. Quem não achou procurou por tanto tempo quanto quem achou, e os autores concluem que a causa **não é falta de vontade** [@bilalic2008, p. 18, 32 do manuscrito]. E quem sabia mais ficou menos preso, e não mais. "Especialista resiste ao novo" sai mal desse estudo. Ele tem limites claros: é xadrez, em segundos, sem emprego em jogo. Levar isso a uma equipe de dados é inferência desta aula.
+
+Daí sai uma pergunta melhor do que "por que você é contra?". Tire do tabuleiro a solução conhecida: "se a busca no hub deixasse de existir amanhã, o que ela faz hoje que ficaria sem ninguém fazendo?". Dalva responde em um minuto: a lista. A mesma pergunta serve para Caíque, que também tem a sua saída conhecida, o hash.
+
+### Três caminhos, e o preço de cada um
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Trocar tudo em um fim de semana | a data de Ruth | os 312 pares, e a confiança de quem achar o erro |
+| Deixar como está | nenhuma surpresa | a noite continua no limite, e o segredo continua em uma pessoa |
+| Rodar as duas cargas por seis semanas e comparar todo dia | as diferenças aparecem antes da troca | seis semanas de máquina em dobro, e a data |
+
+Eles escolhem o terceiro, e a lista de Dalva vira parte do desenho. Em 222 pares, alguém digitou a letra O no lugar do zero. Isso se resolve ao padronizar, só nos sete últimos caracteres, porque o começo do código é feito de letras. Nos outros 90, o contêiner foi recadastrado com outro código. Nenhuma função descobre isso: eles viram link de equivalência, com data.
+
+O preço maior é de Dalva, e convém dizê-lo a ela com clareza. Escrever a regra tira dela a exclusividade. O que ela recebe em troca precisa estar no mesmo papel: a autoria da regra, o plantão dividido por três e tempo pago para aprender o método novo. Se a troca for só "obrigada pela colaboração", o silêncio dela na próxima reunião terá sido ensinado.
+
+::: exercicio Escreva antes da reunião
+Você vai propor a troca de um processo que uma colega mantém há anos. Escreva a mensagem que manda a ela **antes** de apresentar a ideia ao grupo, em até seis frases.
+:::
+::: solucao
+Uma versão: "Oi, Dalva. Quero propor que a carga use chave por hash, porque a noite está terminando às 5h40 e o porto abre às 6h. Antes de levar ao grupo, preciso saber o que a sua carga resolve e eu não estou vendo. Se a busca no hub deixasse de existir, o que ficaria sem ninguém fazendo? Posso sentar com você na quinta, e o que sair dali entra no desenho com o seu nome. Se aparecer um motivo para não trocar, eu levo o motivo à Ruth."
+
+**Correção, de 0 a 5.** Diz o problema com um número, sem culpar o processo atual (1). Faz uma pergunta que só ela pode responder (2). Diz o que acontece com a resposta, inclusive se ela derrubar a ideia (1). Não elogia por estratégia nem esconde que a proposta já existe (1). Se a troca já foi decidida acima de você, "levo o motivo" precisa ser verdade; senão, diga o que ainda está aberto.
+:::
+
+**Um degrau acima.** Uma principal lê "vai dar errado" como um requisito sem redação, e pergunta até ele virar uma linha testável. Uma diretora vê outra coisa: por nove anos, a empresa aceitou que 312 decisões de negócio morassem na cabeça de uma pessoa. A proposta de Caíque só tornou isso visível.
+
 ## Quando alguém quer que haja colisão
 A conta do aniversário supõe acaso. Para MD5, há métodos que constroem colisões de propósito: a RFC 6151 cita um ataque de cerca de um minuto em um computador portátil da época e conclui que a função não serve onde resistência a colisão é exigida [@rfc6151]. A tese de Stevens desenvolve a versão mais forte, em que os dois textos começam como o atacante quiser [@stevens2012, p. 43-50]. Ela cita até o caso dos sistemas que usam o hash do conteúdo como endereço, parente próximo da chave de um vault [@stevens2012, p. 47].
 

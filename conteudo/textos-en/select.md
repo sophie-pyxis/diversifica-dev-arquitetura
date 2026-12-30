@@ -640,6 +640,60 @@ Sorting requires every preference to fit in one queue. "I want a short and recen
 
 There is a line of research that puts preferences inside the query. Pereira, at the Federal University of Uberlândia in Brazil, implemented in the core of PostgreSQL an extension where you write conditional preferences, such as "if it is a novel, I prefer the short one", and the query returns the rows that no other row beats [@pereira2011, p. 15 and 17 of the PDF]. The idea did not enter the common use of SQL. It serves as a reminder: before `LIMIT 1`, ask whether there really is a first place.
 
+## The director's list and the query's list
+Changing one column in `ORDER BY` changes who comes first. Sometimes it also changes a promise that someone has already made. The water company, the people and the numbers in this scene are fictional.
+
+Renato is the director of operations. At a residents' assembly he said that the three streets in the worst state would get new pipes, and that all three were in Vila Nova. On Monday he asked Jussara, who looks after the data: "pull me the list so I can attach it". She wrote two queries, because "worst state" fitted two columns.
+
+```sql rodar
+CREATE TABLE streets (street VARCHAR, district VARCHAR,
+  complaints INTEGER, loss_m3 INTEGER);
+INSERT INTO streets VALUES
+  ('Acacia', 'Vila Nova', 41, 120), ('Elm', 'Vila Nova', 38, 95),
+  ('Jasmine', 'Vila Nova', 35, 110), ('Quay', 'Porto Velho', 6, 640),
+  ('Pottery', 'Porto Velho', 4, 580), ('Railway', 'Engenho', 9, 510),
+  ('Lookout', 'Engenho', 12, 130);
+
+SELECT street, district, complaints FROM streets
+ORDER BY complaints DESC, street LIMIT 3;
+
+SELECT street, district, loss_m3 FROM streets
+ORDER BY loss_m3 DESC, street LIMIT 3;
+```
+
+The two lists have no street in common. The first confirms Renato. The second says his streets lose 325 cubic metres a week, and three others lose 1,730.
+
+The poorest reading of this scene is "the boss was wrong, and the data proved it". Renato has listened to people who turn on the tap and get no water, and 41 complaints are real people. He also knows something the table does not say: Vila Nova has already agreed to close its streets for the works, and the other districts have not been consulted yet. Jussara, for her part, knows that complaints measure two things, the pipe and the habit of complaining. Vila Nova has an association and an app. In Porto Velho, the telephone at the service point has been broken since May. Four complaints there may mean "all is well" or "nobody answers".
+
+### Three ways to deliver the answer
+| Path | In favour | The price |
+|---|---|---|
+| Send only the list requested | it is what was asked for, and it arrives on time | Jussara knows something that changes the decision and has not said so |
+| Show both at Thursday's meeting | everyone sees them at once | Renato finds out in public that he promised on half the story, and will defend the promise |
+| Take both to him beforehand, with a proposal | he can change his mind without an audience | if he tells her to put the second list away, Jussara has a bigger problem |
+
+She chose the third and asked for ten minutes. She began with what he had right: "By number of complaints, the three are in Vila Nova, as you said. By water lost, they are three others, and they lose five times as much. I need to know which of the two questions the attachment answers. If it helps, we could do Acacia now, because the promise was public, and swap the other two for Quay and Pottery".
+
+Renato did not thank her. He asked why she had not said so before the assembly. It was a fair question, and so was the answer: nobody had asked for the list. In the end he accepted the swap and went back to Vila Nova to explain. Work on Quay would start a month later, waiting for the residents there, and two streets in Vila Nova would wait six. Jussara went along and heard the complaint from Jasmine, which had 35 complaints and a point. The best way out took works away from people who were counting on them.
+
+And if he had said "send only the first"? Then the attachment would carry its true title: "three streets with the most complaints". Writing the criterion into the name of the list accuses nobody, and stops it from answering another question.
+
+### What research helps us to see
+Samir Passi and Steven Jackson spent six months with a company's data team. In one presentation, the data leadership asked whether the results matched the business people's intuition. They did, and that weighed more than the accuracy measure, mentioned once in an hour of meeting [@passi2018, p. 11]. For the authors, intuition works as a reality check and can also hide what nobody expected to find [@passi2018, p. 13]. Here it cuts both ways: Renato's caught the politics of the works; Jussara's caught the broken telephone.
+
+And why would someone in charge take useful information badly? Nathanael Fast, Ethan Burris and Caroline Bartel compared managers. Those who felt less able to do what the post demands asked for less input. In an experiment, provoking that feeling led people to rate those who spoke up more harshly [@fast2014]. We read the abstract. The study compares groups, and does not entitle anyone to diagnose their own boss. What it suggests is some care over form: a list that arrives as "you were wrong" is a threat, and the same list with a way out attached gives people something to do. The fact stays whole in both.
+
+::: exercicio The second list
+A head teacher asked for "the five classes with the most absences", to call the families in. You saw that, as a **proportion** of pupils, they are five others, and that two on her list are there because the classes are large. Write what you would say before the meeting, in up to five sentences.
+:::
+::: solucao
+One version: "Here are the five classes with the most absences in total. Two of them are the largest in the school, and as a proportion they are absent less than average. If the idea is to call families in, I suggest the list by proportion, which is attached, with the number of pupils alongside. Class 7B is on both, and I would start there. What have you seen in the others that the table doesn't show?"
+
+**Marking, from 0 to 5.** Delivers what was asked for (1). States the difference with a fact, without adjectives (1). Links each list to the use it will have (1). Offers a next step she can accept now (1). Asks what she knows and the table does not (1). Swapping the list on your own account and mentioning it in a footnote loses two points: the choice was hers.
+:::
+
+**One step up.** A principal stops arguing about the list and argues about the rule: a criterion written before each round of works, with complaints and losses side by side, and the number of contact channels in each district. A director notices that Renato promised first and asked for the data afterwards. If that is always the order, the query can only confirm or annoy, and people who work with data soon learn which of the two is welcome.
+
 # agora
 ## Exercises from the basics to qualifying level
 The first three can be solved on paper. Try them before you open the solution.

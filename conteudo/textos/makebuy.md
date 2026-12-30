@@ -351,6 +351,46 @@ Bento e Otávio separaram o sistema em peças e discutiram uma por uma.
 
 A decisão de comprar continua de pé, e agora se sabe onde fica a equipe de duas pessoas: na ligação com o estoque. Klotz descreve o mesmo movimento em escala maior. Em vez de trocar a plataforma inteira, a empresa mantém a base comprada e constrói os módulos em que é diferente [@klotz2026, p. 12]. O risco desse desenho é fingir fronteira onde não há. Se a tela do balcão precisa perguntar ao estoque dez vezes por troca, a passagem é grossa, e o corte está no lugar errado.
 
+## A menor peça também pede uma origem: o relatório das compras
+Na tabela da Caminho, a última linha diz "construir pequeno". Peças pequenas recebem pouca discussão, e são elas que ficam anos no ar sem dona. Vale abrir esta.
+
+Lara cuida das compras. Ela quer saber **por que as devoluções sobem**: o tamanho veio errado, a costura abriu, a foto enganou. O produto comprado já traz um painel, que mostra totais por loja e por semana. Não separa causas nem deixa escrever uma observação. Bento oferece um aplicativo próprio, com as causas calculadas e um campo de comentário. Os valores são inventados.
+
+| Opção | Custo por mês | Ganha | Perde |
+|---|---|---|---|
+| Só o painel do produto | 0 | Está no ar hoje | Lara vê a subida e não sabe o motivo |
+| Aplicativo ligado o tempo todo | 310 | Causas e comentários a qualquer hora | Paga 720 horas por mês para uma leitura de segunda-feira |
+| Aplicativo aberto na segunda e na terça, em horário de trabalho; painel no resto do tempo | 35 | Causas na hora em que se decide | Duas telas para manter, e uma delas às vezes fechada |
+| Os dois, cada um com o seu cálculo | 310 | Cada área fica com a sua | Dois totais de devolução para a mesma semana |
+
+A quarta opção raramente é proposta em voz alta. Ela acontece, quando as duas telas nascem em meses diferentes. Por isso a primeira decisão de Bento e Lara não é sobre a tela: **uma conta só, publicada em um lugar, e as telas leem dali**. Com ela, a escolha da tela fica barata de desfazer. O mesmo recurso, com outra cena, aparece em [aula:reversivel].
+
+Escolheram a terceira. O ritmo da decisão definiu a hospedagem: as compras são fechadas na terça, e na quinta ninguém precisa das causas. Para os dias em que o aplicativo está fechado, um resumo de cinco linhas sai por mensagem.
+
+### O que Bento não disse, e o que Lara notou
+Bento perdeu a disputa pelo sistema inteiro. Este aplicativo é o que sobrou para ele construir, e a equipe tem duas pessoas. Ele defende a ideia com argumentos bons e fala um pouco rápido demais. Lara percebe, e tem o próprio interesse: se elogiar demais, vira a única usuária de uma ferramenta que não sabe manter. Otávio, que paga a hospedagem, ouve "aplicativo" e pensa em mais um sistema para sempre.
+
+A conversa muda quando Lara pergunta: "como a gente vai saber que pode desligar?". Escrevem na mesma hora:
+
+- **Fica** se, em quatro meses, pelo menos três pedidos a fornecedores tiverem mudado por causa de uma causa mostrada ali.
+- **Sai** se as pessoas só olharem o total. Nesse caso, o painel do produto responde.
+- **Quem conta:** Lara anota os pedidos. **Quem decide:** Otávio, em maio, e não Bento.
+
+A prática da autora é escrever o **critério de aposentadoria no dia em que a peça nasce**. Combinar antes um mínimo a atingir ficou entre as três técnicas mais eficazes de um experimento sobre largar projetos que vão mal [@simonson1992]. E a última linha tem outro apoio. Mark Keil e Daniel Robey entrevistaram 42 auditores de sistemas sobre projetos em apuros. Na maioria dos casos, quem fez a organização mudar de rumo foi alguém como uma gerente sênior, a auditoria interna ou uma consultoria de fora. Nenhum fator virava o jogo sempre [@keil1999]. Lemos os dois resumos. O segundo ouviu só auditores, que tendem a lembrar do papel da auditoria, e trata de projetos grandes. Para um aplicativo pequeno, a lição que sobra é modesta: não peça a quem construiu que seja a única pessoa a decidir o fim.
+
+O arranjo tem um custo humano. Bento trabalhará quatro meses em algo que pode acabar. Otávio diz isso a ele antes, e não em maio: "se sair, não foi trabalho perdido. Vamos saber quais causas importam, e isso entra no pedido ao fornecedor do produto".
+
+::: exercicio Dê uma origem e um fim a uma peça pequena
+O refeitório de uma empresa quer avisar quando a fila está curta. As opções: um cartaz com os horários mais vazios, um aplicativo com câmera, um formulário que o caixa preenche. Escolha a origem, diga em que horas ela precisa funcionar e escreva o critério de aposentadoria.
+:::
+::: solucao
+Uma resposta defensável começa pelo cartaz, com a contagem de duas semanas. Custa uma tarde, e a fila só importa das 11h30 às 14h. Se o cartaz não mudar os horários em um mês, o formulário entra por mais um, só nesse intervalo. A câmera fica de fora: grava pessoas para responder a uma pergunta que uma contagem resolve. Aposentadoria: "sai se a espera do meio-dia não cair de 12 para 8 minutos em dois meses. Quem mede é o caixa; quem decide é a gerente do refeitório".
+
+**Correção, de 0 a 5.** A origem segue o tamanho da pergunta (1). O horário vem da decisão (1). O critério tem número e data (2). Quem decide o fim não é quem construiu (1).
+:::
+
+**Um degrau acima.** Quem é principal mantém uma lista das peças pequenas, com a data em que cada uma deveria ter saído. Uma diretora lê nessa lista outra coisa: por que uma pessoa boa precisa de um aplicativo próprio para ter algo seu? Talvez falte a Bento um pedaço do sistema em que a contribuição dele apareça, e isso se resolve em outra conversa.
+
 ## A origem certa de hoje pode ser a errada em três anos
 A escolha tem idade. A Toyota desenvolvia e fabricava praticamente todos os seus motores, projetava os câmbios e terceirizava 70% da produção deles, e dependia de fornecedores para a eletrônica inteira. Quando a eletrônica cresceu em valor e em importância no carro, ela começou a trazer esse saber para dentro [@fine1996, p. 15-16]. A NAV fez o movimento oposto em uma parte da carteira: sistemas centrais presos a tecnologia antiga ou perto do fim ficaram com os fornecedores, porque não compensava aprender a cuidar deles [@lassenius2025, p. 22].
 

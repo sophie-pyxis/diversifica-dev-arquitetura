@@ -399,6 +399,13 @@ It is the pair "as it was" and "as it is" from the lesson on owners, in [aula:al
 
 There is a danger in the plumbing. The specification recognises three styles of delivery: **replace** the whole file, **append** only the difference, or **reverse and post again** [@focuscorrecao]. If the supplier replaces and your routine appends, a month of 500 corrected to 520 becomes 1,020. If the supplier appends and your routine replaces, the month becomes 20. Both mistakes come from a perfect file. Before the first load, ask in writing for the style of each table. The supplier is obliged to document it.
 
+## Reread the last few weeks, and show what changed
+February can change in May, and last week changes more often still. AWS documentation says that the cost report is updated at least once a day until it is finalised, that different services deliver usage at different times, and that even after it is finalised the month may be updated with refunds, credits or support fees [@awsrelatorio]. This is one provider's rule, read on 30 December 2026.
+
+Whoever loads each day only once keeps its first version for ever. The author's practice is different: each run **rereads a few weeks**, replaces the values and notes what changed. The size of the window comes from your own history. If the oldest of the recent corrections was 40 days old, rereading 14 does not solve it. Whatever arrives older than the window comes in through a requested reload, which is the subject of [aula:backfill].
+
+Rereading without saying so creates another problem. Nara closed March's presentation at 1,400 and, on Friday, the dashboard shows 1,370. "Somebody touched my number." Nobody did: a credit arrived. The line that prevents the quarrel sits at the top of the dashboard: "since the last reading, March changed by −30, from a Cloud A credit". For Nara, who needs a value that does not move, the version from closing day is kept, with its date. There are two numbers for March, and both have a name.
+
 ## The same word read twice: the case of language models
 AI services charge by piece of processed text, the token. When a passage repeats, many charge less for the part already stored. The total of a made-up request: 1,000 thousand input tokens, of which 400 thousand came from what was stored.
 
@@ -549,6 +556,54 @@ Bianca closes Tide's month on one sheet. The numbers are still those of the less
 Steps 2 to 5 serve Nara. Step 6 serves Téo and Olívia. The order matters: effective cost can be trusted only after billed, in the same file, has matched something from outside. A handsome effective cost on top of an incomplete file is the hardest mistake to find, because no invoice contradicts it.
 
 If step 4 fails, look in this order: repeated rows from the last load, a correction to a closed month, a currency mixed in, a type of charge your query forgot. Each is tested with one query. The order is this lesson's suggestion, not the result of a study.
+
+## Why the bill went up: four parts and a list beside them
+The columns allow more than adding up. They let you split the difference between two months into parts that close.
+
+A year later, Maré has grown. Effective cost went from 1,500 in April to 1,830 in May. The numbers are invented.
+
+| Item | April | May |
+|---|---|---|
+| Compute | 1,000 hours at 1.00 = 1,000 | 1,200 hours at 1.10 = 1,320 |
+| Files | 440 | 440 |
+| Old search service | 60 | gone |
+| New search service | did not exist | 70 |
+
+The rise of 330 splits like this: **price**, $0.10 \times 1{,}000 = 100$; **quantity**, $200 \times 1.10 = 220$; **new item**, 70; **item that disappeared**, −60. The sum is $100 + 220 + 70 - 60 = 330$. Nothing is left over. There is a hidden convention: the 200 extra hours also cost the extra 0.10, and those 20 could go to price. Pick a side, write down which, and do not change it the following month.
+
+The choice of columns decides the sum. `ServiceName` and the charge category separate what counts as an item. The price comes from cost divided by consumed quantity, in the same unit. If the new version split one category into two, you will see an "item that disappeared" and a "new item" that are the same thing under another name.
+
+### "It was Téo's search"
+Téo's team released the new search on 8 May. The curve rises in the same week. Nara opens the meeting with the two things on a single slide, and the sentence comes ready made: "the search cost us 330".
+
+Nara is right to look for a cause, because she has to explain the overrun on Thursday. Téo is right to defend himself: last year he rolled back a good release over a coincidence like this one. What neither of them says is that the contract renewal, which raised the price, was signed by Nara's area.
+
+Bianca shows the table. Swapping the search cost 10, net: 70 minus 60. That leaves 220 of quantity, and the decomposition does not say **why** there were more hours. It points to where to ask. Beside the table sits another part, headed "in the same week":
+
+- new search released, on the 8th;
+- new compute price, since the 1st;
+- 9 thousand old covers converted to a new format, from the 6th to the 15th.
+
+The author's practice keeps the two firmly apart: **the cause in money is calculated; the coincidence is listed**, and a person says whether it explains anything. Bianca asks production. Converting the covers used about 190 of the 200 hours. Nobody had mentioned it, because nobody knew that it showed up in a bill.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Roll the search back | An answer for Thursday | June's bill stays high for another reason, and the team hides the next release |
+| Wait for the end of the investigation | More certainty | Nara gets to Thursday with nothing |
+| Take the four parts, the list and what is still to be confirmed | An explanation that closes, with the doubt stated | A sheet that is harder to read than a culprit |
+
+They went with the third. Olívia asks who approved the conversion. Bianca answers with the useful part: "it finished on the 15th; June should come back to about 1,600. I propose that large jobs go on the list before they start". What a coincidence allows you to conclude, and what it does not, is in [aula:causa].
+
+::: exercicio Four parts and a suspect
+A club's water bill went from 800, with 400 m³ at 2.00, to 990, with 450 m³ at 2.20. In the same week, the gardener changed. Split the difference, say how much the change could explain at most, and write the sentence for the meeting.
+:::
+::: solucao
+Price: $0.20 \times 400 = 80$. Quantity: $50 \times 2.20 = 110$. Sum: 190. The gardener does not change the tariff, and so cannot explain more than 110. The sentence: "of the 190, 80 came from the tariff. The other 110 are 50 extra m³, and we do not know yet where from. In the same week the person looking after the garden changed. What else happened in those days? While we ask, let us read the garden meter for seven days".
+
+**Marking, from 0 to 5.** The parts close at 190 (2). Limits what the coincidence could explain (1). The sentence points to no culprit (1). Proposes a short measurement (1).
+:::
+
+**One step up.** A principal makes sure that the decomposition comes ready from the same place every month, before anyone has a suspect. A director notices that the price signed by finance was the last thing to enter the room. Whoever presents the numbers chooses the order in which causes appear, and she asks for her own area to come first.
 
 ## A core of twelve columns to start with
 Nobody needs all 69 for the first meeting. The choice below is this lesson's, and answers the questions of Nara, Téo and Olívia.

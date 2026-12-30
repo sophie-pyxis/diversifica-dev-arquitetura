@@ -604,6 +604,54 @@ Camila Bezerra da Silva estudou esse problema em seu doutorado na Universidade F
 
 A ideia é forte: achar a contradição antes de haver ontologia, quando corrigir custa uma conversa. A evidência é inicial. O questionário de avaliação teve 8 participantes, cinco deles alunos de uma turma, e mediu opinião [@bezerra2019, p. 102]. A própria autora lista entre as ameaças a amostra pequena e a sua presença durante o experimento [@bezerra2019, p. 99].
 
+## Duas áreas, uma palavra, e ninguém quer soltá-la
+Bezerra trata de respostas que se contradizem dentro da lógica. Em uma empresa, a contradição costuma vir com crachá. A cena é composta e fictícia, com números inventados.
+
+O conselho de uma editora pergunta: "quantos **títulos** novos lançamos no ano?". Yolanda, dos direitos autorais, responde 17. Cassiano, do comercial, responde 43. O conselho pede "o número certo" até quinta, e Inaê, que desenha a ontologia, ganha o problema.
+
+Inaê pede a cada um um caso, e não uma definição. O mesmo romance saiu em capa dura, em bolso e em formato digital. Para Yolanda, é um título: houve um contrato com a autora. Para Cassiano, são três: há três preços e três códigos de venda. No total, a casa tem 812 obras contratadas e 1.946 itens à venda. E há uma caixa com três romances: um item só, com três obras dentro.
+
+As duas contas estão certas. São duas coisas com o mesmo nome.
+
+### O que cada um perde se a palavra mudar
+**Cassiano** tem meta de 40 títulos novos por ano, e 43 a cumprem. Se "título" passar a ser a obra, ele termina o ano com 17, sem ter vendido um livro a menos. A equipe dele também é avaliada por isso.
+
+**Yolanda** tem 812 contratos assinados com a palavra "título". Se ela passar a ser o item, cada autora pode perguntar, com razão, se a caixa de três conta uma vez ou três.
+
+Nenhum dos dois diz isso na reunião. Cassiano fala em "linguagem do mercado", e Yolanda, em "rigor". Inaê percebe quando pergunta: "o que deixa de funcionar para você se a palavra for do outro?". É uma pergunta de competência também, feita sobre a palavra.
+
+### Como outra equipe saiu desse lugar
+David Ribes e Geoffrey Bowker acompanharam por três anos cientistas da Terra que montavam ontologias comuns. Em uma das reuniões, a disputa era entre dois nomes para um período geológico. Um era o mais usado na instituição maior, e o outro, na especialidade que faria a pesquisa. Decidir a palavra era decidir **de quem** era o conhecimento que o modelo guardaria [@ribes2009, p. 11 e 12 do manuscrito].
+
+Os autores descrevem quatro saídas que os modeladores propunham [@ribes2009, p. 12 do manuscrito]. Os exemplos da editora são nossos.
+
+| Saída | Na editora | O que custa |
+|---|---|---|
+| Subir para um termo mais geral | "publicação" serve aos dois | não responde ao conselho: 17 ou 43? |
+| Acordo de trabalho, válido para uma pergunta | "neste relatório, título é obra" | a próxima pergunta reabre a briga |
+| Deixar para depois | quinta-feira chega sem número | o conselho escolhe por eles |
+| Representar a divergência no modelo | os dois sentidos entram, com nomes diferentes | mais tipos, e uma tradução para manter |
+
+A quarta era uma promessa que os pesquisadores **não viram em uso** ali. Em outra disputa, sobre cores de mapa, o grupo guardou as duas convenções e deixou cada pessoa escolher [@ribes2009, p. 11 e 12 do manuscrito]. E nem sempre houve saída: em uma reunião que eles não presenciaram, o encontro teria acabado sem acordo [@ribes2009, p. 11 do manuscrito]. É um projeto só, de cientistas, observado de perto. Ninguém ali tinha meta de vendas, e em uma empresa a parte do dinheiro pesa mais.
+
+### A palavra sai do modelo e fica na tela
+Inaê propõe dois tipos, `Obra` e `Edição`, com `Edição contém Obra`. A caixa de três romances deixa de ser exceção. "Título" **não entra** no modelo comum. Nas telas de cada área, ele continua, com uma nota: "título, em Direitos, é Obra; no Comercial, é Edição".
+
+O relatório do conselho passa a trazer dois números com nome próprio: 17 obras novas e 43 edições novas. E a proposta tem uma condição que não é técnica. A meta de Cassiano precisa ser reescrita como "40 edições" **antes** de a ontologia entrar no ar, e quem assina a meta é a direção. Sem isso, pedir que ele aceite o modelo é pedir que aceite um corte.
+
+O preço: a editora perde a frase curta, "quantos títulos?", e quem chega precisa aprender três palavras em vez de uma. Alguém mantém a tradução. E o conselho, que queria um número, recebe dois e uma explicação.
+
+::: exercicio Escreva a definição que os dois assinam
+Em um hospital-escola, o Ensino conta como "aluno" quem está matriculado, e a Segurança, quem tem crachá válido. Há 640 matrículas e 705 crachás. A diretoria pede "o número de alunos". Escreva uma resposta de até seis frases que as duas áreas assinariam.
+:::
+::: solucao
+Uma versão: "Temos 640 pessoas matriculadas e 705 com crachá de estudante válido. Os números respondem a perguntas diferentes: quem estuda aqui e quem pode entrar. A diferença mínima é de 65 crachás sem matrícula, e pode ser maior, se houver matriculados sem crachá. No modelo, usaremos 'matrícula' e 'autorização de acesso', e cada área mantém a sua tela. Para vagas de estágio, use o primeiro; para lotação do prédio, o segundo. Ensino e Segurança vão conferir as duas listas até o dia 20, e respondem juntos por essa conta."
+
+**Correção, de 0 a 5.** Dá os dois números com nomes diferentes (1). Diz a que decisão cada um serve (1). Não chama nenhum de errado (1). Percebe que 65 é o mínimo de crachás sem matrícula, e não o total de diferenças (1). Diz quem confere e até quando (1).
+:::
+
+**Um degrau acima.** Uma principal, ao ver duas áreas brigando por uma palavra, procura o que está pendurado nela: uma meta, um contrato, um orçamento. Uma diretora percebe que a briga foi criada por uma meta escrita com uma palavra que ninguém definiu, e que quem assinou a meta é quem pode encerrá-la.
+
 ## Papel não é tipo, e trocar os dois apaga pessoas
 Um erro resiste a todos os testes acima. Alguém escreve "Instrutora é subtipo de Pessoa", o que está certo, e guarda as pessoas em `Instrutora`. Em julho, Nara deixa de dar aulas. O registro sai de `Instrutora`. Nara deixou de existir?
 

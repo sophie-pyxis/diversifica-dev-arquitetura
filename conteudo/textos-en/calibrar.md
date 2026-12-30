@@ -546,6 +546,60 @@ The author recommends what you already know: a fixed set of cases with a human v
 
 And an essay has everything in view. A person's work over a year does not. A program fed on messages and records sees whoever writes a lot, and the rest vanishes. If it is to help, let it help **find facts** from April, with the manager checking each one. The conclusion still has a name and a face.
 
+## After the score comes the money, and it does not follow the same ruler
+The scores are closed. On Thursday, Márcia receives another spreadsheet: 4% of the payroll for merit rises, to be decided by Monday. There are six analysts in the same role. The band for the post runs from 8,000 to 12,000 reais a month. Everything is invented.
+
+| Person | Salary | Score | Came into the post from |
+|---|---|---|---|
+| Rui | 11,600 | 4 | Another company, with a negotiated salary |
+| Tomás | 10,900 | 3 | Another company |
+| Ivan | 10,400 | 3 | Another company |
+| Leila | 9,000 | 4 | Internal promotion |
+| Lúcia | 8,700 | 3 | Internal promotion |
+| Dora | 8,400 | 4 | Internal promotion |
+
+The payroll adds up to 59,000, and the budget to 2,360 a month. Otávio, from finance, already has a proposal: 5.5% for a score of 4 and 2.5% for a score of 3. That makes 2,345. It fits, it is equal for everyone and it takes one line to explain.
+
+Márcia does the sum nobody asked for. Rui and Dora have the same score. Today he earns 3,200 more. Under the proposal he earns 3,376 more, and also goes over the top of the band. **An equal percentage on unequal pay widens the distance.** The three women receive on average 79.3% of what the three men receive; after the rise, 80.1%.
+
+| Path | What changes | What it costs |
+|---|---|---|
+| Otávio's proposal | The score turns into money at once, and everyone understands | The gap between Rui and Dora grows, and its cause is the door they came in by |
+| Look at the score **and** the place in the band: 9% for Leila and Dora, 5% for Lúcia, 1% for the other three | The distance falls to 2,560, and the women's average goes to 84.6% | Rui scored 4 and receives 116 reais. He may leave |
+| Separate the budgets: merit on one side, correction on the other | Rui does not pay for a mistake he did not make | It means asking for money, with evidence, from people who have only now closed the budget |
+
+The second path spends 2,330 and fits. The third shows the size of the problem: making the averages equal would cost 6,800 a month, 11.5% of the payroll. *No single year of merit rises pays for that.* Treating the correction as a "generous rise" hides the debt and sends the bill to Rui.
+
+Márcia takes the second now and asks for the third in writing, over three years. She tells Rui the price in person: "your score was 4, and the rise was small because you are high in the band. The next step in pay depends on changing post, and I want to talk about that in April". It is a bad conversation. Dora's, had nothing changed, would have been worse, and nobody would have put it in the diary.
+
+::: limite Averages of three people
+Six salaries do not prove discrimination. Experience, time and the market may explain part of it. What the table allows is a question with a date: *what reason, written beforehand, explains each difference?* If the only answer is "it is what she accepted when she joined", the company has found the cause and has not yet found the justification.
+:::
+
+### What the law asks
+Texts read on 30 December 2026. Reading a particular case belongs to people who work with the law.
+
+- **Equal work, equal pay.** For an identical role and work of equal value, in the same establishment, Brazilian labour law asks for equal pay. "Equal value" is defined: the same productivity and technical quality, with up to four years' difference in the company and up to two in the role. A career structure or a job and salary plan changes how the rule applies [@clt1943, art. 461, § 1 and 2]. Where there is discrimination by sex, race, ethnicity, origin or age, paying the difference does not rule out damages, and the fine is ten times the new salary [@clt1943, art. 461, § 6 and 7].
+- **A public report.** Companies with a hundred or more employees publish, every six months, anonymous data comparing the pay and the management posts of women and men. If inequality appears, they need a plan with targets and deadlines, with the trade union and employees' representatives taking part [@lei14611, art. 5, § 1 and 2].
+- **The rule has been tested.** On 14 May 2026, Brazil's Supreme Court declared the law constitutional, unanimously [@stf7612, p. 1-3].
+
+### Does showing the salaries solve it?
+In 2006, Denmark began to require pay statistics by gender. Morten Bennedsen and colleagues saw the gap fall by two points, 13% of what it had been. How? Mostly because **men's pay rose more slowly**. Productivity fell a little, and profit did not change [@bennedsen2022]. Zoë Cullen gathered the research in the field. Showing what colleagues in the same role earn narrows differences, and it also provokes harmful comparisons and makes the company tougher in negotiation, with lower average pay. Showing what people earn **on the step above** seems to motivate more [@cullen2024]. We read the abstracts.
+
+In Brazil, the government's own evaluation compared companies slightly above and slightly below a hundred employees. The report did not change the pay gap [@mpo2025, p. 3]. The result holds for that size of company and for the first years. It suggests that publishing the average is a beginning. Someone needs a budget, a deadline and a name to act on it.
+
+### The people budget fits on four lines
+Those who direct hear the question another way: "how much will your team cost next year?". Four lines answer it, and the second catches almost everyone.
+
+1. **Who is already here**, for the whole year, with charges and benefits.
+2. **What changes, and when.** A 4% rise given in April costs 3% this year, because it covers nine months, and 4% the next. Whoever shows only the first part leaves a surprise for January.
+3. **What is compulsory**, apart from what is a choice: the rise in the collective agreement is not merit. Mixing the two makes a person say thank you for a right.
+4. **Who leaves, who joins and the correction.** A vacancy looks like a saving until its work turns up in someone else's hours.
+
+The first draft of the budget tends to come out with a pleasing total, like the one in [aula:join], where spending fell because an item had no price. Look for the person without a row: the one coming back from leave, the one promoted in October, the contractor the legal team said to employ. Whatever has no value yet carries the label from [aula:null], "not yet measured", and not a zero.
+
+**One step up.** A principal would ask for the entry rule to be the same for those who come from outside and those who are promoted, because that is where the difference is born. A director would look at herself too. Companies with shares on the Brazilian exchange tell the public the ratio between the highest pay and the employees' median [@cvm80, Annex C, item 10.3.d]. Whoever is going to ask Rui and Dora for patience should know that number by heart.
+
 ## A company with two managers
 Half of this lesson assumes a committee. Many people work in places with two managers, or one. What changes?
 
@@ -654,6 +708,25 @@ Write: (1) what the data do and do not allow you to conclude about Vera and Davi
 **Passes:** separates ruler from performance, does the sum for the cap, sets a process with written facts.
 **Does well:** notices that the external result has a rival explanation and that Davi's people are the least protected.
 **Excellent:** separates the limit on money from the limit on recognition, treats the border as indistinguishable instead of feigning precision, and owns the promise the managers broke.
+:::
+
+## The budget that does not stretch
+::: exercicio 9. The one-page sheet for the directors
+Use the six salaries from the part "Break it on purpose". The director says: "I have 2,360 a month, and not a penny more this year. I want a one-page recommendation". Write: your distribution, with the sum; what you say to Rui and to Dora, one sentence each; what you ask for the following year; and what would make you change your mind.
+:::
+
+::: solucao A defensible answer, with comments
+**Distribution.** Leila +810, Dora +756, Lúcia +435, Rui +116, Tomás +109, Ivan +104. A total of 2,330, with 30 left over. The rule, in one sentence: "the same score yields more to those lower in the band". It has to hold for every team, or it becomes Márcia's preference.
+
+**To Rui.** "The score is 4 and stays 4. Your pay is close to the top of the post, so the rise is 116 reais. In April, I want to discuss with you what is missing for the next post." **To Dora.** "You earn less than colleagues who do the same work. We have corrected part of it now. I have asked for the rest, and I will tell you the answer in March, whatever it is."
+
+**The following year.** A correction budget outside merit, 6,800 a month in three stages, after HR and the legal team check which reasons explain each difference. And an entry rule: whoever is promoted does not come in below the middle of the band without a written justification.
+
+**What would change it.** If Tomás and Ivan have a specialism the job title does not show, perhaps these are two posts. If the difference in time in the role explains most of it, the correction is smaller.
+
+**Also defensible:** Otávio's proposal, with the correction asked for separately and a six-month deadline. It preserves the signal of merit and leaves Dora waiting. **Not defensible:** lowering Rui's score to make the sum fit. The score describes the year. It is the money that has a limit.
+
+**Marking criteria (10 points).** The sum adds up and is in view (2). Shows that an equal percentage widens the distance (2). Does not touch a score because of the budget (2). Tells Rui and Dora the truth, with a date (2). Separates merit, compulsory rises and correction (2). Lose 2 for claiming that six salaries show there was discrimination, or that there certainly was none.
 :::
 
 ## A research project that fits in one semester

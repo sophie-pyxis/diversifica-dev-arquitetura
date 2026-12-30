@@ -370,6 +370,46 @@ Olhe a terceira linha. Esse fornecedor fica parado 30 minutos por mês em média
 
 Isso explica também por que a meta contratual fica tão abaixo do que o serviço costuma entregar. A distância é margem contra o acaso. Quando um fornecedor propõe uma meta igual à média dele, ou não fez a conta, ou já pôs a multa no preço.
 
+## O relógio do acordo para na sexta, e o do cliente não
+Uma meta de prazo tem uma peça que quase nunca é lida em voz alta: **em que horas o relógio anda**. "Em até 3 horas" pode querer dizer três horas de parede ou três horas de expediente. No meio da tarde de terça, as duas são iguais. A diferença mora no fim de semana.
+
+A Maré promete no site: "devolução do dinheiro iniciada em até 3 horas". Por dentro, a área de Ester processa os pedidos em ciclos, nos dias úteis, às 8h, 10h, 12h, 14h, 16h e 18h. Cada ciclo leva meia hora. O caso e os números são inventados.
+
+| Quando a pessoa pede | Quando o ciclo termina | Espera |
+|---|---|---|
+| Terça, 13h | Terça, 14h30 | 1 h 30 |
+| Terça, logo depois das 8h | Terça, 10h30 | 2 h 30 |
+| Sexta, logo depois das 18h | Segunda, 8h30 | 62 h 30 |
+
+O acordo interno entre finanças e atendimento, o OLA, foi cumprido em 99% dos pedidos. O relógio dele para às 18h e volta às 8h. Nádia, no atendimento, tem 40 mensagens de quem pediu no sábado. **O relatório está verde, e a promessa está quebrada.** Os dois usam a palavra "3 horas" com relógios diferentes.
+
+A prática da autora é testar uma promessa de tempo **no pior minuto da semana**, e não em um dia comum. Quem gosta da conta em outra cena encontra uma em [aula:atributos]. Aqui interessa o que se faz quando duas áreas assinaram papéis que não se encaixam.
+
+### Quem abre mão de quê
+Ester diz a verdade: a equipe tem três pessoas, e ninguém combinou trabalho no sábado. Se a promessa do site valer como está, são elas que pagam com o fim de semana. Nádia também: é ela quem lê "vocês roubaram meu dinheiro". E há a pessoa que escreveu a frase, em campanha, com uma meta de vendas. Ela não perguntou a ninguém, e ninguém lhe disse que havia uma pergunta.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Ciclos todos os dias, dia e noite | A frase do site vira verdade | Plantão para poucos pedidos, e três pessoas pagam por uma campanha |
+| Trocar a frase: "de segunda a sexta, das 8h às 18h, em até 3 horas; fora disso, até as 9h do próximo dia útil" | Promessa que se cumpre no pior minuto | Uma frase mais longa, e a concorrente parece mais rápida |
+| Automatizar só os pedidos pequenos e sem dúvida, todos os dias; os outros seguem o ciclo | A maioria não espera o fim de semana | Seis semanas de trabalho, e um limite de valor para combinar com finanças |
+
+Escolheram a segunda já, e a terceira com data. O ritmo e a promessa se discutem juntos, na mesma mesa: mudar um sem o outro foi o que criou o problema. E o acordo interno ganha uma segunda medida, em horas de parede, ao lado da primeira. Ester aceitou com uma condição: a medida nova não vale para avaliar a equipe dela, porque o que ela mostra é a escala, e não o esforço.
+
+### Prometer um prazo ajuda? Depende de cumprir
+Piyush Kumar, Manohar Kalwani e Maqbool Dada estudaram garantias de tempo de espera em experimentos de laboratório, com filas animadas na tela. Garantia cumprida aumentou a satisfação no fim da espera. Garantia quebrada deixou as pessoas **menos** satisfeitas do que as que esperaram sem garantia nenhuma [@kumar1997]. Lemos o resumo. São filas simuladas, de 1997, e não devolução de dinheiro. A direção, porém, serve de aviso: a frase curta do site podia estar piorando a espera de sábado, que sem ela seria só uma espera.
+
+::: exercicio Qual relógio?
+Uma assistência técnica promete "resposta em 8 horas". Ela atende de segunda a sexta, das 9h às 17h. Um pedido chega na quinta, às 16h, e recebe resposta na sexta, às 15h. Foi cumprido? Calcule nos dois relógios, reescreva a promessa e diga que medida cada lado deveria ver.
+:::
+::: solucao
+No relógio de expediente: 1 hora na quinta e 6 na sexta, 7 ao todo, dentro das 8. No de parede: 23 horas. A frase deixa as duas leituras de pé, e quem lê escolhe a mais favorável a si. Uma versão: "respondemos no mesmo horário do dia útil seguinte, ou antes". Ela cobre o caso, porque 8 horas de expediente são um dia útil inteiro. A equipe vê as horas de expediente, para cuidar da própria fila. A direção vê também a espera de parede, para decidir se o horário de atendimento serve.
+
+**Correção, de 0 a 5.** Faz as duas contas (2). Reescreve sem ambiguidade (1). Testa o fim de semana: pedido de sexta às 16h sai até segunda às 16h (1). Separa a medida da equipe da medida da escala (1).
+:::
+
+**Um degrau acima.** Quem é principal pede, em todo acordo, uma linha com o pior minuto da semana já calculado. Uma diretora pergunta quem podia prometer em nome de finanças. Se uma campanha pode criar uma obrigação sem falar com quem vai cumpri-la, haverá outra no mês que vem, e a próxima frase também estará curta e bonita.
+
 ## Um acordo de uma página, preenchido
 Este modelo é da aula, para a Maré e o fornecedor de pagamento. Os números são inventados. Use como lista de perguntas, e leve à pessoa que cuida do jurídico.
 

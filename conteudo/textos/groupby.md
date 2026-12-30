@@ -352,6 +352,68 @@ A mensagem sobre `doador` é o erro bom: ele para a consulta. O pior vem de ante
 
 Outro engano comum é somar o que não se soma. O saldo de estoque de segunda mais o de terça não é nada. Simon e colegas dão o exemplo da população: dá para somar cidades de um mesmo ano, e não dá para somar anos de uma mesma cidade. Taxas, como a de desemprego, não se somam em direção nenhuma. Eles chamam de problema de **sumarização** esse descompasso entre a medida e a coluna do agrupamento, e propõem que as ferramentas o detectem com propriedades declaradas por coluna [@simon2021, p. 1 a 3]. Enquanto a sua não faz isso, escreva ao lado de cada medida em que direções ela pode ser somada. A aula [aula:fato] classifica as medidas por esse critério.
 
+## Três áreas contam "aluno ativo" e as três acertam
+Um resumo pode estar certo, sobre a tabela certa, e ainda assim começar uma briga. O que a provoca é a palavra que dá nome à coluna. A rede de academias, as pessoas e os números desta cena são fictícios.
+
+Leandro, que dirige a rede, perguntou em uma reunião: "quantos alunos ativos temos?". Quitéria, do marketing, disse 9.400. Abel, do financeiro, 7.100. Noêmia, que organiza as aulas, 5.200. Houve um silêncio, e depois cada um explicou por que o dos outros estava errado.
+
+O recorte abaixo tem oito alunos e a mesma forma. Bento treina em duas unidades.
+
+```sql rodar
+CREATE TABLE alunos (nome VARCHAR, pagou_no_mes BOOLEAN);
+INSERT INTO alunos VALUES ('Alba', true), ('Bento', true),
+  ('Cira', true), ('Dário', true), ('Elza', true),
+  ('Fábio', false), ('Gal', false), ('Hugo', false);
+CREATE TABLE visitas (nome VARCHAR, unidade VARCHAR);
+INSERT INTO visitas VALUES ('Alba', 'Norte'), ('Alba', 'Norte'),
+  ('Bento', 'Norte'), ('Bento', 'Sul'), ('Fábio', 'Sul');
+
+SELECT count(*) AS matriculados,
+       count(*) FILTER (WHERE pagou_no_mes) AS pagantes,
+       (SELECT count(DISTINCT nome) FROM visitas) AS frequentes
+FROM alunos;
+
+SELECT unidade, count(DISTINCT nome) AS frequentes
+FROM visitas GROUP BY unidade ORDER BY unidade;
+```
+
+São 8, 5 e 3. E um quarto número espera a vez: somando as unidades, os frequentes viram 4, porque Bento conta em cada uma.
+
+Repare que os grupos nem cabem um dentro do outro. Fábio treina e não pagou. Dário paga e não aparece. Nenhuma consulta decide qual deles é "ativo", porque a resposta depende do que se vai fazer. Quitéria precisa saber a quem escrever. Abel, quanto entra. Noêmia, quantas esteiras e quantos professores às sete da noite: se usasse 9.400, contrataria gente para salas vazias.
+
+Há também o que não foi dito. A meta anual de Quitéria é "9.500 ativos". Abel já apresentou 7.100 ao banco que emprestou para a unidade nova. Trocar a definição mexe com o bônus de uma e com a palavra do outro. Isso não é sujeira na discussão, é parte dela, e precisa ir para a mesa.
+
+### A palavra saiu do painel
+Benedita, que mantém o painel, levou três caminhos.
+
+| Caminho | A favor | O que se perde |
+|---|---|---|
+| Escolher uma das três e chamar de "ativo" | um número só, fácil de repetir | duas áreas passam a calcular o seu por fora, sem contar a ninguém |
+| Deixar as três, cada uma no seu relatório | ninguém briga | Leandro ouve três respostas de novo em março |
+| Três colunas com três nomes, e "ativo" deixa de existir | cada número diz o que conta | a série histórica se quebra, e a meta de Quitéria precisa ser reescrita |
+
+Ficou a terceira: **matriculados**, **pagantes**, **frequentes**. Abaixo de cada nome, uma frase com a regra e o nome de quem responde por ela. Leandro escolheu qual das três abre a reunião. Escolheu frequentes, porque quem some costuma cancelar, e essa é uma aposta dele, não um fato da tabela.
+
+A conta chegou para Quitéria, e Benedita não fingiu que não. A meta foi convertida pela mesma régua do ano anterior, com as duas versões lado a lado por três meses. Mesmo assim, ela começou o trimestre explicando por que o número dela "caiu" de 9.400 para 5.200, sem que um único aluno tivesse saído. O painel levou essa frase escrita no topo.
+
+### Contar é decidir quem entra
+Aryn Martin e Michael Lynch estudaram contagens em lugares diferentes: cromossomos no laboratório, pessoas em uma multidão, votos em uma eleição. Mostram que contar parece elementar e fica difícil no caso concreto, porque antes do número alguém julga **o que vale como um caso**, e esse julgamento pode ser disputado [@martin2009]. Lemos o resumo. O `WHERE` e o `DISTINCT` são o lugar em que esse julgamento mora em uma consulta.
+
+Em empresas, ele costuma ficar escondido. Sean Kandel e colegas entrevistaram 35 analistas, e 17 reclamaram de relatórios que não documentavam as suposições. Havia quem criasse a própria definição quando o conceito não vinha definido. Um deles contou que o chefe olhava os gráficos sem ler a letra miúda [@kandel2012, p. 2923]. O estudo é de 2012 e descreve o que as pessoas contaram. Ele apoia a escolha de Benedita em um ponto: a regra foi para o nome da coluna, e não para o asterisco.
+
+O contrário também tem defesa. Três números cansam, e uma rede pequena pode viver bem com um. Publicar uma definição só, com dono, é o assunto de [aula:semantica]. O teste é o uso: se as três áreas tomam decisões diferentes, uma palavra só vai esconder duas delas.
+
+::: exercicio Uma palavra, dois donos
+Em uma livraria, o estoque diz que há 12.000 livros "disponíveis", e as vendas dizem 10.900. O estoque conta o que está no prédio. As vendas descontam o que está reservado. O site precisa mostrar um número. Escreva a proposta que você levaria às duas áreas, em até oito linhas.
+:::
+::: solucao
+Uma versão: "Os dois números estão certos e respondem a perguntas diferentes. Proponho dois nomes: **no prédio** (12.000, regra do estoque) e **à venda** (10.900, regra das vendas, que é o primeiro menos as reservas). O site mostra **à venda**, porque é o que a pessoa pode comprar. O inventário usa **no prédio**. A palavra 'disponível' sai das duas telas em 1º de março. O preço: o relatório antigo do estoque muda de nome, e quem o lê precisa ser avisado antes. A diferença de 1.100 vira uma conferência diária: se não for igual às reservas, alguém investiga."
+
+**Correção, de 0 a 5.** Dá um nome a cada regra, sem chamar uma de errada (1). Escolhe o número do site pelo uso (1). Escreve a regra em uma frase que as duas áreas assinariam (1). Diz o que a mudança custa e a quem (1). Transforma a diferença em conferência (1).
+:::
+
+**Um degrau acima.** Uma principal procura onde mais a palavra decide dinheiro: no contrato com o banco, "ativo" continuava sem definição. Quem dirige lembra que a pergunta saiu da sua cadeira. "Quantos ativos?" pedia um número. "Quantos podem cancelar neste mês?" teria pedido uma decisão, e teria chegado à coluna certa sem reunião.
+
 ## O total pode dizer o contrário de todas as partes
 Uma cooperativa compara entregas no prazo, de bicicleta e de moto. Os números são inventados.
 

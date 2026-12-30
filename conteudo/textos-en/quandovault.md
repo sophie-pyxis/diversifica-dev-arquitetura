@@ -314,6 +314,52 @@ Whoever has inherited a vault that doesn't pay for itself has three ways out, in
 
 The step you can't skip is checking whether the raw archive covers the vault's period. In many projects, the vault was created before there was a raw archive, and it is the only copy of the past. In that case, the satellites **are** the archive, and deleting them is the mistake with no way back.
 
+## Whoever announced the vault needs a door to leave by
+The three exits above are technical. There is nearly always a fourth difficulty: someone promised the vault in public. The scene is composite and fictional, with made-up numbers.
+
+A company runs four toll roads under a concession. Fourteen months ago, at the annual meeting, Gilberto, a director, announced "a vault that will answer any question about any day". There were three sources. There are still three. Nobody has yet asked what was known on a given date. Nilo, who looks after the dashboards, has waited five months for the traffic numbers from the toll plazas.
+
+Anahí led the build. She does the sum again, as the table instructs, **only with what is left to spend**:
+
+| Path | Hours left | When Nilo gets his numbers |
+|---|---|---|
+| Finish the vault and build the star on top | 900 | in seven months |
+| Freeze the vault (120) and build the star from the raw data (260) | 380 | in three months |
+
+The 2,900 hours already spent are not in the table, and that is the first thing Gilberto notices. "So we threw away 14 months?"
+
+### All three have something to lose
+**Gilberto** gave his word. If the vault stops, his next promise will be worth less, including the budget he defends for the team. **Anahí** learned the method at night, on her own account, and the project is the proof that she knows it. She is the one who brought the sum that ends it, which takes courage and is hardly ever noticed. **Nilo** is right about the deadline, and talks about it with an irony that shuts the conversation down.
+
+Look at Gilberto's objection after the pause: "and if they buy another concession?". It may be a technical argument, and the part "Line by line" teaches how to treat it: with what chance, and how many sources? It may also be a way of not saying "I promised". There is no need to guess. Answer the technical question seriously and make room for the other one.
+
+### The research isn't all on one side
+Roth, Robbert and Straus gathered 98 measurements and concluded that the effect of past spending exists, with a size that depends on the type of decision [@roth2014]. We read the abstract.
+
+"Take it to the committee" doesn't solve it alone either. In Brazil, Paraboni and colleagues gave five situations to 190 students, who answered alone, in pairs or in threes. One of them: put 3 million reais more into a project that has already cost 15, when another company is already advertising a more modern model. Those who would continue were 76.5% of the people alone, 90% of the pairs and almost all the threes. The tests as a whole did not allow the authors to say that groups decide better or worse [@paraboni2019, sections 4 and 5]. These are students, imaginary money and small groups, limits the authors declare.
+
+On the other side, McAfee, Mialon and Mialon argue that taking past spending into account can be **rational**, for three reasons: spending brings information, giving up affects reputation, and there are limits of time and money [@mcafee2010]. Again we read only the abstract. It is a theoretical argument, and it helps here. Gilberto's reputation is a real cost. The mistake would be to let it act in hiding, dressed up as "and if they buy another concession?".
+
+### One more line in the table
+Anahí adds the missing line: "cost of turning back in public". And she proposes freezing, with three written conditions:
+
+1. the vault reopens if a fourth source is contracted, or if two audits ask what was known on a date;
+2. the current loads stay alive, because the raw data has existed for only eight months, and the vault is the only copy of the six months before that;
+3. Gilberto announces the change at the next meeting, with what was learned.
+
+There is a price. Two ways of working live side by side for more than a year, and the frozen vault still asks for 18 hours a month. If the purchase happens in January, they will have lost time. Anahí no longer has the project she was known for, and someone needs to talk to her about the next one.
+
+::: exercicio Write the speech of the person who promised
+Write what Gilberto will say at the meeting, in up to six sentences. He can't pretend the plan was always this one, or turn the speech into an apology with no content.
+:::
+::: solucao
+One version: "Last year I announced a vault to answer any question about any day. I expected more sources and more audits, and they didn't come. Carrying on would cost 900 hours; stopping here and publishing the dashboards costs 380. We will stop extending the vault, keep what it holds and deliver the plaza traffic in three months. Anahí did the sum that changed my decision. If a fourth source comes in, I will bring this subject back."
+
+**Marking, from 0 to 5.** Says what was promised and that the decision has changed (1). Says what was expected and did not happen, without blaming the team (1). Shows the sum with what is left, not with what has gone (1). Gives credit to the person who brought the bad news (1). States the sign that reopens the subject (1). Writing "as we always planned" loses a mark.
+:::
+
+**One step up.** A principal would have written the exit condition on the day of the announcement, when it cost nobody any pride. A director looks at what the annual meeting itself rewards. If only promises with no review date appear there, every review will look like a retreat, and the next Anahí will keep the sum in a drawer.
+
 ## The raw archive fails too
 The alternative recommended in this lesson has its own ways of failing, and it would be dishonest to keep quiet about them.
 

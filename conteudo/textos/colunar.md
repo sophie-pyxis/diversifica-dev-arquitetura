@@ -715,6 +715,51 @@ A saída usual é a que o C-Store já propunha: uma área pequena que aceita gra
 
 A primeira metade da saída mostra outra falha. O rodapé cresce com o número de colunas, cerca de 200 bytes por coluna em cada grupo, mesmo que a consulta peça uma só. Zeng e colegas mediram o tempo de ler dez colunas de tabelas de até dez mil. O tempo de interpretar o rodapé cresceu quase em linha reta com a largura da tabela, porque o rodapé precisa ser lido do começo ao fim [@zeng2023, p. 157]. Tabelas tão largas existem: são as de atributos para treinar modelos. Nelas, a frase "coluna lê só o que você pede" deixa de valer para os metadados.
 
+## Quem grava paga, e quem lê ganha
+O processo que move os dados de uma área para a outra parece um detalhe. Na prática, é onde duas equipes costumam brigar, porque o trabalho cai em uma e o benefício, na outra. A cena é composta e fictícia, com números inventados.
+
+Uma empresa opera 64 turbinas de vento. O programa de cada uma, mantido pela equipe de Adauto, grava uma linha de JSON por segundo. São 5.529.600 linhas por dia, perto de 1,66 GB. Keiko, que estuda o desempenho do parque, usa 3 dos 40 campos. O relatório mensal dela lê 49,8 GB para aproveitar uma parte pequena. Em Parquet, as três colunas somariam cerca de 2 GB.
+
+Ela escreve a Adauto: "vocês precisam gravar em Parquet". Ele responde: "o arquivo está certo, o seu relatório é que é pesado". Passam três semanas.
+
+### O que cada um está protegendo
+Adauto pensa na madrugada. Quando uma turbina para às 3h, a pessoa de plantão abre o arquivo em qualquer editor e lê a última linha. Se faltar energia, perde-se um segundo. Com Parquet, o programa teria de juntar linhas na memória antes de gravar. Um arquivo por hora arrisca perder até uma hora, a que explicaria a parada. Um arquivo por minuto dá 92.160 arquivos por dia, e desfaz o ganho de Keiko.
+
+Keiko pensa no fim do mês. O relatório leva a manhã inteira, e é dela que a diretoria cobra. Ela já pediu duas vezes e ouviu que a prioridade era outra.
+
+Nenhum dos dois está errado sobre o formato: cada um escolheu pela **sua** leitura. E a frase de Keiko tem um defeito que ela não percebe. "Vocês precisam" descreve um ganho que é só dela.
+
+### O que se sabe sobre trabalho de um e ganho de outro
+Leysia Palen e Jonathan Grudin estudaram por que as agendas eletrônicas de grupo fracassaram nas empresas nos anos 1980 e pegaram nos anos 1990. O obstáculo inicial era este: cada pessoa trabalhava mais para manter a agenda em dia, e quem marcava reunião é que ganhava [@palen2003, p. 21 do PDF].
+
+Muita gente achava que só uma ordem de cima resolveria. Nas duas empresas estudadas, o uso chegou a pelo menos 75% sem ordem. O que mudou, segundo o estudo, foi o trabalho extra ter diminuído e o programa ter ganhado recursos que serviam também a quem preenchia, como o lembrete de compromisso [@palen2003, p. 10, 20 e 21 do PDF].
+
+São duas empresas de tecnologia, com entrevistas e questionários respondidos por quem quis, e o próprio estudo avisa que outras ferramentas podem não seguir o padrão. A ponte entre uma agenda e um arquivo de turbina é desta aula. Ela sugere duas perguntas antes de qualquer formato: **como o trabalho extra diminui, e o que quem grava passa a ganhar?**
+
+### A conversão precisa de dono
+| Desenho | Quem trabalha mais | O que se perde |
+|---|---|---|
+| A turbina grava Parquet | equipe de Adauto | até uma hora de registro em uma queda de energia |
+| Tudo continua em JSON | Keiko, todo mês | a manhã do relatório, e a chance de fazer perguntas novas |
+| A turbina grava JSON; de hora em hora, um programa converte | quem cuidar do programa | duas cópias, e até uma hora de atraso |
+
+O terceiro é o caminho técnico conhecido. A pergunta que trava a reunião vem depois: quem cuida do programa? Adauto diz que não pediu nada disso. Keiko diz que não sabe operar serviço. O chefe dos dois sugere "a gente vê isso depois", e assim nascem os programas sem dono.
+
+Keiko muda a proposta. O programa fica com a equipe dela, que é quem ganha. Ele também avisa quando uma turbina passa dez minutos sem mandar linha, coisa que hoje a equipe de Adauto descobre abrindo 64 arquivos. Em troca, ela pede uma coisa só: aviso de duas semanas antes de um campo mudar de nome ou de unidade.
+
+O custo fica à vista. O JSON é guardado por 15 dias, cerca de 25 GB, para que uma falha na conversão não perca nada. Por isso ninguém acorda quando ela falha: o relatório atrasa até as 10h, e Keiko aceitou isso por escrito. E a equipe dela, de três pessoas, passa a ter um serviço para manter, o que vai custar algum estudo que ela gostaria de fazer.
+
+::: exercicio Peça um trabalho cujo ganho é seu
+Uma equipe que não responde a você precisa mudar o que grava, e quem ganha é você. Escreva o pedido em até sete frases.
+:::
+::: solucao
+Uma versão: "Oi, Adauto. Leio 49,8 GB por mês para usar três campos, e isso leva a minha manhã. O ganho dessa mudança é meu, então a conversão fica com a minha equipe, e a turbina continua gravando como hoje. Entendi que a última linha legível às 3h é o que vocês não podem perder; confere? O programa pode avisar vocês quando uma turbina ficar muda por dez minutos. O que eu preciso de vocês é um aviso de duas semanas antes de mudar um campo. Isso cabe, ou pesa em algum lugar que eu não estou vendo?"
+
+**Correção, de 0 a 5.** Diz de quem é o ganho (1). Mostra que entendeu o que o outro protege, e pergunta se entendeu certo (1). Assume parte do trabalho (1). Oferece algo que serve ao outro, e não um favor qualquer (1). Pede uma coisa pequena e verificável, com espaço para o não (1).
+:::
+
+**Um degrau acima.** Uma principal, diante de "formato errado", pergunta quem lê, quem grava e quem paga a passagem de um para o outro. Uma diretora nota que Adauto é medido por turbina parada e Keiko, por relatório entregue. Ninguém é medido pelo dado que atravessa as duas áreas, e por isso a conversão ficou três semanas sem dono.
+
 ## Compressão em dobro nem sempre ajuda
 Depois dos códigos leves, os formatos costumam aplicar um compressor geral, como Snappy ou Zstd. O hábito vem de quando o disco era o gargalo. Três estudos recentes mostram que o efeito depende de quem espera por quem.
 

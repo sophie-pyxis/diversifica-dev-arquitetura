@@ -424,6 +424,59 @@ Empresas têm muitos termostatos. A gerência põe mais gente nas lojas com mais
 
 O sinal de alerta é este: **a ação é decidida olhando para o resultado que ela deveria mudar?** Quando a resposta é sim, os dados do dia a dia escondem o efeito, às vezes invertem o sinal, e só uma variação que não venha da decisão, como uma falta inesperada ou um sorteio, consegue mostrá-lo.
 
+## A conta põe um teto no que a coincidência pode explicar
+Nem toda pergunta sobre causa pede um experimento. Quando o número é feito de parcelas conhecidas, uma parte da resposta sai de uma conta. A outra parte é uma lista de coisas que aconteceram perto, e ela não prova nada.
+
+No atacado de Anselmo, as horas extras custaram 69.300 no mês, contra 60.000 no anterior. Na mesma semana em que a curva subiu, Caio publicou em algumas lojas um programa novo de escala. O diretor já escreveu o aviso: "suspender o programa". Os números são inventados.
+
+Anselmo pega dois pares de números. Antes, 2.000 horas a 30. Agora, 2.100 horas a 33, porque o reajuste anual começou naquele mês.
+
+- **Preço da hora:** $3 \times 2.000 = 6.000$.
+- **Quantidade de horas:** $100 \times 33 = 3.300$.
+- **Soma:** 9.300, a diferença inteira.
+
+O programa de escala não muda o valor da hora. Então, mesmo que tudo o que se diz dele seja verdade, ele explica no máximo 3.300, ou 35% da alta. **A conta não achou a causa. Ela pôs um teto na acusação.** Os outros 65% vieram de um reajuste que todos naquela sala tinham aprovado.
+
+A prática da autora separa as duas coisas na folha. Em cima, a causa que se calcula: preço, quantidade, item novo, item que saiu. Embaixo, com o título "mesma semana", o que se lista: a escala nova, um feriado, duas lojas em obra. Uma pessoa, com nome, diz se algum item da lista explica a parcela, e como conferiu. Como separar as parcelas de uma fatura está em [aula:focus].
+
+### Dos 3.300, quanto é do programa?
+Aqui voltam as ferramentas desta aula. O programa entrou em 12 das 40 lojas.
+
+| Lojas | Horas antes | Horas depois | Variação |
+|---|---|---|---|
+| Com o programa novo | 600 | 606 | +1% |
+| Sem o programa | 1.400 | 1.494 | +7% |
+
+As horas subiram quase só onde o programa **não** estava. A tabela não prova que ele ajuda. As 12 lojas foram escolhidas por Caio, que pode ter começado pelas mais organizadas, e um mês é pouco. Ela mostra que suspender o programa seria uma aposta contra o que se vê.
+
+::: limite A parcela também não é a causa última
+"Subiu porque houve 100 horas a mais" é aritmética. Fica sem resposta por que houve mais horas. A decomposição diz **onde** procurar, com que tamanho, e quem chamar para a conversa. E ela supõe que as parcelas não se mexem juntas. Se o reajuste tiver levado alguém a pedir mais horas, uma parte da quantidade nasceu do preço.
+:::
+
+### Por que a coincidência convence, e quando ouvi-la
+A proximidade no tempo não é uma pista tola. Benjamin Treynor Sloss, que fundou no Google a área que cuida dos serviços no ar, escreveu que cerca de 70% das paradas vêm de mudanças em um sistema em uso [@sloss2016]. É a experiência de uma empresa, com falhas técnicas, sem o método da contagem. Ela justifica **olhar a lista primeiro**. Não justifica pular a conferência, porque quem procura só mudanças recentes sempre achará uma. Em qualquer semana de uma empresa viva, algo foi publicado.
+
+Os interesses ajudam a entender a pressa. O diretor quer mostrar que agiu. Suspender um programa é visível e custa pouco a ele. A gerente de pessoas sabe do reajuste e ficou calada, porque ninguém perguntou e a conta parecia ser contra a área dela. Caio sabe que a tabela o favorece e teme parecer que inventou a defesa. Por isso foi Anselmo quem a levou.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Suspender já | Um gesto rápido | As 12 lojas voltam à planilha, e a próxima publicação será anunciada mais tarde e mais baixo |
+| Manter e não falar no assunto | Paz por um mês | A suspeita fica, sem ter sido examinada |
+| Manter, sortear as próximas 14 lojas entre as 28 e olhar de novo em dois meses | Uma comparação justa | Dois meses de dúvida, e metade das lojas espera |
+
+O diretor aceita a terceira e pede uma frase para o aviso. Anselmo escreve: "das horas extras a mais, dois terços vêm do reajuste. O restante está nas lojas sem a escala nova. Vamos comparar por sorteio e voltamos em maio".
+
+::: exercicio Ponha o teto
+A conta de telefone de uma clínica subiu de 1.000 para 1.260. O plano por linha passou de 50 para 60, e as linhas foram de 20 para 21. Na mesma semana, chegou uma recepcionista nova, e há quem diga que ela "liga demais". Calcule as parcelas, diga qual é o teto do que ela explica e escreva o que você diria a quem fez o comentário.
+:::
+::: solucao
+Preço: $10 \times 20 = 200$. Quantidade: $1 \times 60 = 60$. Soma: 260. O plano é por linha, e não por ligação: ligar mais não muda a conta. O teto dela é zero, ou 60, se a linha nova foi aberta para ela, e essa foi uma decisão da clínica. A frase: "a conta subiu por causa do plano e de uma linha a mais. Ela não teve parte nisso. Já que o nome dela circulou, quero que a correção circule também".
+
+**Correção, de 0 a 5.** As parcelas fecham em 260 (1). Percebe que a conta não depende do número de ligações (2). Atribui a linha nova a quem decidiu (1). Repara a reputação, e não só o número (1).
+:::
+
+**Um degrau acima.** Quem é principal traz a conta antes que a história se forme, porque desfazer uma acusação custa mais do que evitá-la. Uma diretora repara em quem ficou calado: se a gerente que sabia do reajuste não falou, o problema da reunião não era estatístico. Ela abre a próxima perguntando "o que nós aprovamos que mexe neste número?".
+
 ## Quando a causa vira culpado
 Resta o erro mais humano. "O que causou a queda?" vira "quem causou a queda?" em uma respiração. As contas desta aula são sobre médias de grupos. Um curso pode aumentar em 10 pontos a chance de promoção e não ter sido a razão da promoção de Renata. A pergunta sobre **uma** pessoa é mais difícil do que a pergunta sobre cem, porque o caminho não tomado dela não tem substituta. Quem precisa investigar um caso único deve reconstruir a sequência, como em [aula:a3], e não apontar para uma média.
 

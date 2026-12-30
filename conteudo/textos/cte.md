@@ -713,6 +713,72 @@ SELECT * FROM por_linha ORDER BY linha;
 
 O comentário é verificável: `SELECT count(*), count(DISTINCT id) FROM com_avisos` tem de dar dois números iguais. Um teste que nasce de um comentário vale mais do que os dois separados.
 
+## O nome da etapa conta o que a consulta fazia calada
+Dividir em etapas obriga a dar nome a cada uma. Às vezes o nome mostra uma regra que ninguém tinha dito em voz alta. A fundação de bolsas de música, as pessoas e os números desta cena são fictícios.
+
+Otília recebeu uma consulta de 140 linhas, toda aninhada, que gera a lista de candidatos para a banca. Pediram que ela deixasse aquilo legível. Este é o miolo do que ela escreveu, com oito inscrições no lugar de 1.180:
+
+```sql rodar
+CREATE TABLE inscricoes AS SELECT * FROM (VALUES
+  (1, 'violino', true), (2, 'canto', true), (3, 'flauta', false),
+  (4, 'viola', true), (5, 'canto', false), (6, 'trompa', true),
+  (7, 'harpa', false), (8, 'canto', true))
+  AS t(id, instrumento, tem_comprovante);
+
+WITH
+-- uma linha por inscrição que chegou no prazo
+no_prazo AS (SELECT * FROM inscricoes),
+-- uma linha por inscrição sem comprovante de renda
+sem_comprovante AS (
+    SELECT * FROM no_prazo WHERE NOT tem_comprovante
+),
+-- uma linha por inscrição que vai à banca
+para_banca AS (
+    SELECT * FROM no_prazo WHERE tem_comprovante
+)
+SELECT (SELECT count(*) FROM no_prazo) AS no_prazo,
+       (SELECT count(*) FROM sem_comprovante) AS sem_comprovante,
+       (SELECT count(*) FROM para_banca) AS para_banca;
+```
+
+Na base real, a etapa do meio tinha 212 pessoas. O edital não diz que falta de comprovante elimina. Diz que o documento "poderá ser solicitado". Ninguém tinha pedido nada às 212.
+
+Otília tinha dado à etapa o primeiro nome que veio: `invalidas`. Leu de novo e parou. A palavra era um julgamento, e era ela quem o estava fazendo.
+
+### Três pessoas, uma condição
+Valdir coordena o edital. A regra é dele, de 2023: "não dá para ligar para duzentas pessoas com duas na secretaria, tira quem veio incompleto". Era uma solução para um ano difícil, e ninguém a revogou. Kauê escreveu a consulta original e pôs a condição na linha 97, sem comentário, porque a ordem veio em uma conversa. Marta preside a banca e assina a ata dizendo que avaliou "todos os inscritos no prazo". Ela não sabia.
+
+Quando Otília mostrou a tabela, Valdir pediu: "não dá para juntar essa etapa com a de cima? A consulta fica mais curta". Ficaria. O resultado seria o mesmo, como prova a igualdade das etapas. Ele não estava tramando nada. Tinha medo de que, com nome e número, a regra parecesse uma escolha dele contra as pessoas, quando para ele tinha sido falta de gente.
+
+| Nome da etapa | O que faz com quem lê |
+|---|---|
+| `invalidas` | dá por decidido que a inscrição não vale |
+| `filtro_2` | esconde que há uma decisão |
+| `sem_comprovante` | diz o fato, e deixa a decisão para quem deve tomá-la |
+| `removidas_por_ordem_de_valdir` | transforma uma consulta em acusação |
+
+Otília ficou com `sem_comprovante` e não juntou as etapas. Explicou a Valdir: "Se eu juntar, daqui a um ano outra pessoa acha a condição e pensa que foi escondida. Com o nome, dá para ver que faltou braço". E combinaram levar a Marta a contagem, com duas saídas.
+
+A primeira era pedir o documento às 212, com dez dias de prazo. O resultado sairia depois da data anunciada, e os 968 completos esperariam por algo que não fizeram. A segunda era manter o calendário, publicar a regra e o número, e abrir prazo de recurso. Marta escolheu a primeira. Vieram 131 comprovantes. A aula inaugural mudou de data, dois professores não puderam ir, e a secretaria trabalhou no sábado. O defeito era velho, e quem pagou por ele foi a edição que o achou.
+
+### Quem escolhe o nome escolhe um ponto de vista
+Dror Feitelson e colegas pediram a 334 pessoas que dessem nomes a variáveis e funções nas mesmas situações. A chance de duas escolherem o mesmo nome teve mediana de 6,9%. Mas, dado um nome, a maioria costumava entender o que ele queria dizer [@feitelson2022]. Outra equipe com um autor em comum refez partes do estudo e chegou ao mesmo quadro. Ela separa os conceitos do nome em três: os que todos incluem, os que mostram visões diferentes e os opcionais [@alpern2024, p. 1].
+
+Junte as duas metades. O nome não é forçado pela situação, então alguém o escolheu. E quem lê aceita o que ele diz sem estranhar. É por isso que `invalidas` passaria pela revisão. Os experimentos tratam de código, e não de editais. O peso político da escolha é leitura desta aula. Também é dela o limite: um nome honesto mostrou a regra, e quem a mudou foi Marta, que tinha autoridade para isso.
+
+::: exercicio Batize a etapa
+Uma consulta de uma cooperativa de crédito tira da campanha de empréstimo quem mora em três bairros. O comentário diz "alto risco". Você está dividindo a consulta em etapas. Dê nome à etapa e escreva, em até cinco frases, o que você pergunta e a quem.
+:::
+::: solucao
+Nome: `fora_por_bairro`. Ele diz o critério que a consulta usa. `alto_risco` repete uma conclusão que a consulta não demonstra.
+
+Uma versão: "Patrícia, ao organizar a consulta da campanha, vi que ela tira 1.900 pessoas pelo bairro onde moram. O comentário diz 'alto risco', e não achei de onde vem. Quem definiu a regra, e com que dado? Enquanto isso, deixo a etapa separada e com a contagem à vista, sem mudar o resultado. Como bairro pode estar no lugar de renda ou de cor, quero ouvir também a área de conformidade antes da próxima campanha."
+
+**Correção, de 0 a 5.** O nome descreve o critério, sem julgar nem esconder (1). Traz o número de pessoas atingidas (1). Pergunta a origem da regra sem supor má intenção (1). Não muda o resultado por conta própria, nem deixa tudo como estava em silêncio (1). Leva o risco de discriminação ao canal certo (1).
+:::
+
+**Um degrau acima.** Uma principal pede que toda etapa que tira gente mostre a contagem no resultado, e que o comentário diga quem decidiu e quando a regra vence. Uma diretora ouve outra coisa: "não dá para ligar para duzentas pessoas" era um pedido de verba, feito em 2023 e respondido por um `WHERE`. Ela procura quantos outros pedidos assim estão sendo atendidos em silêncio por uma consulta.
+
 ## Quando a divisão em etapas atrapalha
 Dividir demais também é defeito, e tem sinais.
 

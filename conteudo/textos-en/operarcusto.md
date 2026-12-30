@@ -502,6 +502,48 @@ The scientific source of the short part describes a service that puts the automa
 
 The author himself points out the weakness among future work: the response is fixed, and it would be better to distinguish a critical service, for which it would be right to warn or to cut back what is not essential [@deochake2025]. It is the table of required certainty in "Watch it unfold". Going over budget is a fact about money. It says nothing about which resource may stop.
 
+## The cost dashboard has a bill too
+Bento's sum included the work of reviewing. One line is missing: what the tool that keeps watch costs. In the author's practice, that line sits **on the dashboard**, beside what it has helped to save.
+
+Bento adds it up, with invented numbers. The dashboard rereads all the spending every day: 120 a month. A summary goes out by message to twelve people every morning: 60. He spends four hours a month tidying charts: 160. That is 340. Over the quarter, what the team switched off because of the dashboard was worth 420 a month. That leaves 80.
+
+The idea of limiting a control by what it protects is an old one. In Brazil, a decree-law of 1967 tells the federal administration to remove controls that are purely formal or whose cost is evidently greater than the risk [@dl200, art. 14]. Notice "evidently". The rule does not ask for a fine calculation, and it leaves open who estimates the risk.
+
+Nilo does not like what he sees. The dashboard was born of his shock at the bill, and cutting feels like lowering the guard. Bento hesitates too, because he built the charts and is proud of them. Carmem asks one question of each part: **which decision changed because of this in the last three months?**
+
+| Part | Decision that changed | What happens to it |
+|---|---|---|
+| Automatic daily check, 30 a month, outside this sum | Seven resources stopped | Stays as it is |
+| Daily refresh of the charts | None; the conversation is on Tuesday | Becomes weekly: from 120 to 20 |
+| Message every morning | None; three people open it | Becomes weekly: from 60 to 8 |
+| Twelve charts | Four were used | Four stay; from 160 to 120 |
+
+The dashboard now costs 148. The rule is not "less control": what acts fast stayed daily, and what only informs took on the rhythm of the conversation. Something was lost. If anything odd appears on a Wednesday, the charts show it only on the following Tuesday, and Nilo asked for that to be written down.
+
+::: limite When the saving does not show
+A control that prevents a rare disaster looks useless in every month when nothing happens. Carmem's question suits screens and reports. For an emergency quota, a backup or a legal duty, ask something else: what would the day it was missing cost?
+:::
+
+### The list of what may stay on
+Two short rules find a good part of the waste: what stayed on for nearly the whole week, and what **nobody recognises**. They have a flaw. Every day, and with the same force, they accuse whatever is on for a good reason.
+
+The sensor in Trigal's cold room runs 168 hours a week, and it should: if the dough thaws, the bakery loses the day. Aline looks after it. She received the warning for eleven weeks and, by the sixth, stopped opening the message. In the eleventh week, the same message carried a second item in her name, a test environment that really had been forgotten.
+
+"You keep warning me about something I have already answered," says Aline. "I need the list to be complete," replies Nilo. The way out is a second list, a short one: **the accepted**. Each row has a reason, somebody who answers for it, a spending ceiling and a date. The sensor goes in with a ceiling of 45 a day. While it respects the ceiling, it disappears from the warnings and stays in the total. If it goes over 45, it comes back, because an old reason does not explain new spending.
+
+The resource that nobody recognises takes another path. Bento asks in the common channel, waits a week, stops it without deleting it, and waits two more. He writes "no known owner", and not "abandoned": sometimes the owner is on leave. A list of the accepted has a price too. If it grows without anybody rereading it, it becomes the hiding place of waste. The ceiling and the date are the defence.
+
+::: exercicio Cut a control without switching off the watch
+A library checks everybody's bag, item by item, on the way out. That takes two people per shift. Last year, the lost books added up to the equivalent of three days of that work. Say what you would cut, what you would keep, and what you would tell the person who created the rule after a theft.
+:::
+::: solucao
+The control costs far more than the lost books, and it treats everybody as a suspect. Keep some protection for the rare collection, which cannot be bought again, and count the losses each month. Replace the search with a counter at the door or with the record at the desk. To the person who created the rule: "it answered a real theft. I will write down the number that would make us go back to it. What number would you put?".
+
+**Marking, from 0 to 5.** Compares the two costs (1). Separates the small loss from the one that cannot be undone (2). Sets the signal that would bring the control back (1). Recognises the reason of whoever created it (1).
+:::
+
+**One step up.** A principal puts a cost and an exit date on every control she proposes, starting with her own. A director knows that controls are born of shocks and that nobody gets credit for removing them. She takes the removal on in her own name, so that Bento does not answer alone if the shock comes back.
+
 ## Who loses with the routine
 **Those who work outside standard hours.** "Stop at 8 pm" assumes that nobody studies, looks after children in the afternoon or lives in another time zone. The person who works best at night finds the environment switched off and has to ask. Let each owner choose the window, and stop for lack of use, and not by the clock.
 

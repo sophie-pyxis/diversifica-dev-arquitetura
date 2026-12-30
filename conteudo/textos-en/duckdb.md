@@ -512,6 +512,57 @@ The documentation itself limits the promise: these options are one more layer, a
 
 Loose files also carry a risk with no attack at all: the copy. A CSV with personal data on five analysts' machines is five processing activities, with five retention periods. The lesson [aula:lgpd] covers this.
 
+## Five minutes on a laptop, three weeks in the queue
+The same power that worries those who look after security is what lets someone answer a question before lunch. A network of museums lived through both sides in one week. The network, the people and the numbers in this scene are fictional.
+
+Ícaro plans school visits and needed to know on which day the museum fills up. He asked Marlene's team, who look after the official database with two other people. The answer: three weeks. A colleague at the door passed him the CSV from the turnstiles. In five minutes, on his own laptop, Ícaro had the count, and sent it to the directors: 1,240 entries on Tuesday. The official dashboard said 1,180.
+
+```sql rodar
+COPY (SELECT i AS entry,
+             CASE WHEN i <= 60 THEN 'staff'
+                  ELSE 'public' END AS badge
+      FROM range(1, 1241) AS r(i)) TO 'turnstile.csv';
+
+SELECT count(*) AS all_entries,
+       count(*) FILTER (WHERE badge = 'public') AS public
+FROM 'turnstile.csv';
+```
+
+Both numbers come out of the same file. Sixty entries were people who work there. Marlene knew that rule, and it was written neither in the file nor on the dashboard. DuckDB added up correctly what it was given.
+
+The directors asked which of the two counted, and the conversation turned sour. Marlene said that "anyone with a file thinks they're an analyst". Ícaro said that she "sits on the data". Look again with the simplest explanation. Marlene serves eleven departments, and the year before a provisional number ended up in the newspaper with her name on it. Ícaro had a coach for forty children to book by Friday. Each called the other's lack of time a fault of character.
+
+The third person was missing. Túlio, who looks after data protection, asked what else was in the CSV. It had the names of people who bought online. It was on Ícaro's laptop, in the colleague's email and in the drafts folder. Nobody had meant any harm, and that does not make the problem smaller. Túlio did not argue about counting: he asked for the copies to be deleted that day and recorded what had happened, as his job requires.
+
+### Neither ban it nor pretend not to have seen
+| Path | In favour | The price |
+|---|---|---|
+| Ban queries outside the official database | a single source, and personal data protected | eleven departments go back to the queue, and some of them carry on in hiding |
+| Let everyone keep their own file | quick answers | three counts per meeting and visitors' names on several laptops |
+| Marlene's team publishes a Parquet file every night, without names, with the `badge` column explained; whatever comes out of it is marked "draft" until one of them checks it | the quick question moves, and the rule travels with the data | two hours a week from people who already have no time, and Ícaro loses the detail by person |
+
+They chose the third. To find the two hours, the directors took away from the team a monthly report nobody had opened since March. Without that trade, the agreement would be one more request on top of Marlene, and would last a month. Ícaro redid the sum, corrected the email he had sent and wrote underneath where the file came from and the rule about staff. A difference of 60 entries did not change the busiest day. He said that too, because it was what the directors needed to know.
+
+The word "draft" has a limit. It protects the number for as long as people read it. If the directors decide on drafts every week, the check has become decoration, and it is time to revisit the agreement.
+
+### People who analyse depend on people who keep
+Sean Kandel and colleagues interviewed 35 analysts from 25 organisations. For 17, finding the right data took a great deal of time, and they ended up asking colleagues, because the documentation was stale or missing. In some places someone had to grant permission, and at times that person had already left [@kandel2012, p. 2921]. Twelve depended on the IT team to write the query and hand them the file [@kandel2012, p. 2919]. And what people shared least were the programs with which each one processed the data [@kandel2012, p. 2920].
+
+The scene has all of this: the queue, the knowledge that lives in one person and the sum nobody else sees. The study is from 2012, and most of the people interviewed were based in Northern California. It describes a pattern, and does not measure how many organisations have it. Nor does it prove that publishing files solves the problem. That bet belongs to the scene.
+
+::: exercicio Two numbers in the same meeting
+You analysed a CSV on your computer and found 860 appointments in May. The clinic's official dashboard says 790, and the person responsible for it is in the meeting. The manager asks: "which one is right?". Write what you answer on the spot, in up to four sentences, and what you do before the end of the day.
+:::
+::: solucao
+On the spot: "I don't know yet. Mine comes from the reception file, with every row for May; the official one may have a rule I don't know about, such as leaving out follow-up visits. I suggest using 790 today, and Cleide and I will bring the difference, explained, by 10 am tomorrow. Cleide, do you know of any case the dashboard leaves out?"
+
+Before the end of the day: compare the two lists by identifier, find the 70, write the rule next to the number and delete the local copy if it holds patient data.
+
+**Marking, from 0 to 5.** Admits not knowing, without backing down or attacking (1). Says where your own number comes from (1). Chooses one to use now, with a reason and a deadline (1). Treats the person responsible as someone who may know the rule (1). Takes care of the personal data on your machine (1).
+:::
+
+**One step up.** A principal designs the paved path: one place to read from, without personal data, with the rule written down, so that the quick way is also the right way. A director reads the three-week queue as the main piece of news. If eleven departments depend on three people, the loose files are the symptom, and banning them only hides how many are waiting.
+
 ## Two processes, one database file
 If you store tables in a `.db` file, only one process at a time can open it for writing.
 

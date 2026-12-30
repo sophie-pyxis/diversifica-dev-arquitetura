@@ -445,6 +445,64 @@ Separar só compensa se a disputa existir ou se as outras duas razões de Chaudh
 
 Dá para reconhecer a hora de separar por três sinais: a espera das vendas sobe junto com o relatório, o relatório precisa de dados que o banco operacional apaga, ou a mesma pergunta cruza sistemas diferentes.
 
+## O fechamento das cinco da manhã
+A lista acima parece técnica. Na prática, cada passo dela tira algo de alguém. O mercado atacadista de flores, as pessoas e os números desta cena são fictícios.
+
+As vendas vão das quatro às sete, com pico às cinco. Zulmira cuida dos pagamentos: às seis, 140 produtores precisam receber o que venderam na véspera, porque às sete já compram adubo e combustível. O relatório de fechamento dela roda às cinco. Edmar coordena o salão. Quando o relatório entra, a tela da venda trava, e o comprador vai para a banca ao lado, que anota em papel. Lígia mantém o banco que os dois usam.
+
+Edmar pediu: "tira esse relatório daqui". Zulmira respondeu: "então avise aos produtores que hoje não tem pagamento". Os dois falavam pelo mercado inteiro, e cada um via no outro um interesse particular.
+
+Lígia levou uma conta, com a fórmula que você já provou. São 50 vendas por segundo, de 4 milissegundos cada, e 20 segundos de relatório a cada dez minutos, inteiros ou em pedaços de meio segundo:
+
+```python rodar
+def espera_ms(tarefas):
+    uso = sum(taxa * dura for taxa, dura in tarefas)
+    segundo = sum(taxa * dura**2 for taxa, dura in tarefas)
+    return uso, 1000 * segundo / (2 * (1 - uso))
+
+
+venda = (50, 0.004)
+for nome, tarefas in [
+    ("sem relatório", [venda]),
+    ("inteiro", [venda, (1 / 600, 20)]),
+    ("em 40 pedaços", [venda, (40 / 600, 0.5)]),
+]:
+    uso, espera = espera_ms(tarefas)
+    print(f"{nome:<14} uso {uso:.0%}  espera {espera:6.1f} ms")
+```
+
+O trabalho é o mesmo nas duas últimas linhas. A espera média das vendas cai de 435 para 11 milissegundos. É um modelo de fila única, com chegadas ao acaso, e o banco real se sai melhor do que ele. A ordem de grandeza foi suficiente para mudar a conversa: a pergunta deixou de ser "relatório ou venda?".
+
+### Quatro saídas, quatro contas
+| Saída | Quem fica melhor | Quem paga |
+|---|---|---|
+| Fechar às três da manhã | o salão | os produtores que entregam entre três e quatro, pagos com um dia de atraso |
+| Uma réplica para o relatório | os dois | R\$ 2.400 por mês, e Lígia, que passa a cuidar de dois bancos |
+| Partir em pedaços | o salão, já amanhã | Zulmira: o fechamento sai às 5h50, e não às 5h20 |
+| Deixar como está | ninguém | o salão, toda madrugada |
+
+Fizeram a terceira, com um combinado para a segunda. Zulmira ficou com dez minutos para conferir 140 pagamentos, em vez de quarenta. Ela aceitou com uma condição, que era justa: se em algum dia o fechamento não sair até as 5h50, o salão espera, e quem decide isso às 5h45 é ela, por telefone, sem precisar convencer Edmar. Um prazo apertado sem esse direito jogaria todo o risco em uma mesa só.
+
+A réplica voltaria à pauta em noventa dias, com três medidas: a espera no pico, quantas vezes o telefone tocou e quantos pagamentos saíram errados pela pressa. Lígia escreveu também o que a faria recomendar a réplica antes disso: dois telefonemas no mesmo mês. Foi o que aconteceu, em maio, na semana do Dia das Mães. A saída barata tinha comprado tempo, e não resolvido o problema. Isso estava dito desde o começo, e ninguém precisou fingir surpresa.
+
+### Cada área acha que defende a empresa
+Aukje Nauta e Karin Sanders ouviram 120 pessoas de produção, planejamento e marketing em 11 indústrias. Cada área acreditava buscar os objetivos importantes para a organização **mais** do que as outras. Quanto maior essa diferença percebida, mais frequentes e sérios eram os conflitos entre áreas. Algumas dessas diferenças eram menores nas empresas que perseguiam ao mesmo tempo custo baixo e bom atendimento [@nauta2001]. Lemos o resumo.
+
+É uma associação medida em indústrias. Não se sabe se a percepção gera a briga ou se a briga gera a percepção. A cena usa a parte que dá para aplicar: Edmar e Zulmira não discordavam sobre o que o mercado precisa. Mostrar a cada um o prazo do outro, às seis e às cinco, fez mais do que explicar o que é um banco analítico.
+
+Há o outro lado. Às vezes os objetivos são diferentes de verdade, e nenhuma conversa os junta. Se o mercado só pudesse salvar um dos dois horários, isso não seria decisão de Lígia nem acordo entre colegas. Alguém com autoridade sobre as duas áreas teria de escolher e assinar.
+
+::: exercicio Proponha sem escolher um lado
+Uma rede de clínicas agenda consultas em um banco. Às 8h, hora de mais ligações, a área de qualidade roda um relatório de 90 segundos que a vigilância sanitária exige até as 10h. A recepção quer o relatório fora dali. Escreva a proposta às duas áreas, em até oito linhas.
+:::
+::: solucao
+Uma versão: "As duas precisam do mesmo banco em horas próximas: a recepção entre 8h e 9h, a qualidade até as 10h. Proponho rodar o relatório às 9h15, em pedaços curtos, com término previsto às 9h40. Isso deixa à qualidade 20 minutos para conferir, em vez de duas horas, e esse é o preço. Se às 9h45 não tiver terminado, a qualidade me liga e ele passa na frente. Medimos por 30 dias a espera da agenda e os atrasos. Com dois atrasos, peço à direção o dinheiro de uma cópia separada, e já deixo o valor calculado."
+
+**Correção, de 0 a 5.** Diz o prazo real de cada área (1). Muda hora ou forma do relatório antes de pedir máquina (1). Escreve o que uma das áreas perde (1). Diz o que acontece quando falhar, e quem decide (1). Marca a medida e o ponto em que a solução deixa de servir (1).
+:::
+
+**Um degrau acima.** Uma principal registra o perfil das duas cargas e o sinal combinado, para que a próxima área que pedir um relatório às cinco encontre a regra pronta. Uma diretora faz a conta que ficou de fora da reunião: R\$ 2.400 por mês contra as vendas que foram para a banca do lado durante um ano. E pergunta por que essa conta só chegou a ela em maio.
+
 # agora
 ## Exercícios, do balcão à prova de qualificação
 ::: exercicio Ler um perfil

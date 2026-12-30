@@ -619,6 +619,69 @@ The problem is common. In Azure SQL, in October 2018, the automatic service had 
 ### Removing breaks things too
 "Nobody uses it, so delete it" looks safe and is not. The same paper lists three traps. A monthly report may depend on the index and not show up in the week measured. A query may mention the index by name, and then it stops working. And among duplicates it does not always make no difference which one stays [@das2019, p. 8]. Before removing, cover a full business cycle, including the closing of the accounts, and keep the command that recreates the index.
 
+## The index that helps the auditors and slows the barrier
+Creating and removing indexes has one more difficulty, and it shows in no plan: those who gain from the read are hardly ever those who pay for the write. The toll road company, the people and the numbers in this scene are fictional.
+
+Olga coordinates the audit. Three times a day her team looks for wrongly charged passages, and each search scans the table for 40 minutes. She asked for three indexes: by day, by plaza and by status. Ramiro looks after the barriers. At peak, 40 cars a second go through, and each passage must be written before the barrier lifts. Today that takes 180 milliseconds in the ordinary worst case. From 250 on, the car brakes, and the queue begins.
+
+Benício administers the database. He measured on a copy, under peak load: with the three indexes, 290 milliseconds. Ramiro said no. Olga replied that the "no" costs three people two hours a day, and that the errors she finds are money returned to drivers. Both were right, and the meeting had turned into a tug of war over the word "index".
+
+Benício changed the question. Instead of "yes or no?", he asked to see **the queries**. There were three, and two of them always named the plaza or the status.
+
+```python rodar
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE passage (id INTEGER, plaza INTEGER, day TEXT,
+                      status TEXT, amount INTEGER);
+CREATE INDEX plaza_day ON passage (plaza, day);
+CREATE INDEX disputed ON passage (day)
+  WHERE status = 'disputed';
+""")
+for condition in (
+    "plaza = 3 AND day = '2026-12-01'",
+    "status = 'disputed' AND day = '2026-12-01'",
+    "day = '2026-12-01'",
+):
+    rows = db.execute("EXPLAIN QUERY PLAN SELECT id, amount FROM passage WHERE " + condition)
+    seeks = "SEARCH" in rows.fetchone()[3]
+    print("seeks " if seeks else "scans ", condition)
+
+for name, per_car in [("today", 2), ("three more", 5), ("one and a partial", 3 + 0.004)]:
+    print(f"{name:<18}{40 * per_car:4.0f} leaves a second")
+```
+
+The second part is a rough sum: one leaf per index for each passage, with two indexes already there and 4 disputed in every thousand. The partial index weighs next to nothing, because almost no passage enters it. With that pair, the measurement on the copy was 215 milliseconds.
+
+### The agreement has an end date
+| Path | Who gains | Who pays |
+|---|---|---|
+| All three indexes | the auditors, in all three searches | the people queuing at the toll |
+| None | the barriers | three people, two hours a day, and drivers charged wrongly |
+| The composite and the partial | the auditors, in two of the three | the barriers, 35 milliseconds; and Olga, whose third search stays the same |
+| A copy for the auditors alone | both departments | the budget, and someone to maintain the copy |
+
+The third path won, with a sheet of one page. It says what each index is for, who asked for it, the limit of 250 milliseconds at which Benício removes it without a meeting, the command that recreates it and the review date: 60 days, so as to catch two month ends. Without the sheet, in a year nobody would know why that index exists, and it would join the ones "left over".
+
+Olga lost the search by day across every plaza, which still takes 40 minutes. She moved it to five in the morning. Ramiro gave up part of the slack he was keeping for the holidays, and said so out loud. Benício kept an expensive promise: to look at the measurement every week. The copy was not refused. It comes back to the table if the review shows that both loads keep growing, the subject of [aula:oltp].
+
+### Who does the work and who gets the benefit
+In 1994, Jonathan Grudin listed eight reasons why software made for groups fails. The first on the list is this mismatch: the program asks for extra work from people who see no gain in it for themselves [@grudin1994, p. 97]. He was talking about diaries and meeting systems, and the step to indexes is ours. What carries over is the prediction: those who only pay will resist, and the resistance is neither backwardness nor ill will.
+
+Two caveats. Ramiro's side has a hidden gain too: a wrong charge the auditors find early is one argument fewer at the booth. And measuring beforehand does not guarantee what comes after. In the Azure service you saw in "Predict", one in nine automatic changes was undone for making worse what it was meant to improve [@das2019, p. 10]. That is why the agreement has a limit and a date, and not only the signature of both departments.
+
+::: exercicio The request lands on your desk
+The marketing team at an online shop asks for an index on the orders table, for a list that runs once a week and takes 25 minutes. The payments team writes to that table all day. Write the reply to marketing in up to six sentences. You have not measured anything yet.
+:::
+::: solucao
+One version: "Hi, Tomé. Before we create the index, send me the query and the time by which the list has to be ready. Every new index is written on every order, so the one who pays for it is the checkout. For something weekly, running it at 4 am may solve it, at no cost to anyone. If it doesn't, I'll measure the effect on payments on a copy and bring the number to both of you. I'll answer by Thursday."
+
+**Marking, from 0 to 5.** Asks for the query instead of debating the index (1). Says who pays for the write (1). Offers a cheaper way out, linked to how often it is used (1). Promises to measure before deciding, without announcing the result (1). Brings the other team into the conversation and gives a date (1).
+:::
+
+**One step up.** A principal creates the missing rule: an index on a hot table goes in with an owner, a limit and a date, and the budget of 250 milliseconds is public, so that each department knows how much of the slack it is spending. A director notices that the auditors were only heard when they asked for something that threatened the barrier. If finding wrong charges matters, she pays for the copy, instead of leaving two managers to share out 70 milliseconds.
+
 ## The case in which the partial index vanishes from the plan
 Many tables have a small, hot slice: open orders, pending tasks. A **partial index** stores only that slice and becomes tiny.
 

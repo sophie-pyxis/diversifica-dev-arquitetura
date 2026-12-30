@@ -251,6 +251,53 @@ O conserto simples é dividir pelo que costuma ter chegado até ali. Nas semanas
 
 O problema existe onde houver dinheiro emprestado. Em tese defendida na Universidade Federal de São Carlos, João Flávio Silva trata o atraso da notificação de doenças e o da inadimplência como o mesmo problema: o resultado de um crédito concedido ontem só se conhece meses depois. No choque de 2021, segundo o resumo, o método corrigiu a taxa de inadimplência projetada de 12% para 15% com oito meses de antecedência em relação aos modelos tradicionais [@silva2026].
 
+## A sua fatia cresce quando a contagem dos outros fura
+O dado incompleto quase sempre imita uma queda. Em uma proporção, ele pode imitar uma vitória, e aí ninguém procura o defeito.
+
+A empresa de Olívia também atende chamados de emergência, depois de chuva forte. A cidade publica um boletim por distrito com todos os chamados do dia. Rui junta os seis boletins em uma planilha e calcula a fatia da empresa. Os números são inventados.
+
+| | Mês passado | Este mês |
+|---|---|---|
+| Chamados da empresa, da agenda própria | 90 | 90 |
+| Chamados da cidade, dos boletins | 600 | 450 |
+| Fatia | 15% | 20% |
+
+"Crescemos cinco pontos", diz Rui. Ele quer pôr o número na proposta que sai na quinta-feira. Jonas olha o total da cidade e estranha: choveu igual. Abre a pasta e acha quatro boletins. Dois distritos não publicaram. O trabalho da empresa foi o mesmo. O que encolheu foi o mundo com que ela se compara.
+
+O numerador vem de uma fonte e o denominador, de outra. Quando a segunda falha, a fatia sobe. As agências de estatística conhecem o mecanismo. O manual europeu diz que, em sistemas alimentados por avisos, o atraso ou a falta de uma instituição local causa **subcobertura**, e que dá para vigiar isso contando os relatos de cada uma [@ess2020, p. 101].
+
+### Por que a boa notícia passa sem revista
+Rui não quis enganar. Ele fez uma conta certa com um arquivo que parecia inteiro. Precisa de uma boa frase para a proposta, e há meses ouve que a escala dele é o problema. Jonas também tem o que perder: foi ele quem ficou de baixar os boletins, e avisar agora é dizer que não conferiu.
+
+Peter Ditto e David Lopez mostraram, em três experimentos, que as pessoas examinam com menos rigor a informação que combina com a conclusão desejada, e precisam de menos dela para se convencer [@ditto1992]. Lemos o resumo. Eram julgamentos sobre pessoas e sobre um exame de saúde, e não planilhas. A passagem para um painel é nossa, e combina com o que se vê: uma queda de cinco pontos teria gerado uma busca no mesmo dia.
+
+### Três saídas para quinta-feira
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Publicar 20% e corrigir depois | A frase forte entra na proposta | Se alguém refizer a conta, a empresa perde mais do que cinco pontos |
+| Não publicar nada | Nenhum erro | Rui chega sem número, e aprende a não mostrar o próximo |
+| Publicar os quatro distritos completos, nos dois meses, e dizer que faltam dois | Um número que se defende | Uma frase mais longa e menos festiva |
+
+Olívia escolhe a terceira. Refeita só com os quatro distritos presentes, nas duas metades da conta, a comparação volta a ser de igual com igual. E a linha de baixo do quadro passa a ser fixa: "boletins recebidos: 4 de 6; dias recebidos: 30 de 30". É a prática da autora: **a cobertura da coleta aparece ao lado de toda proporção**, no mesmo tamanho de letra. O preço é real. Em alguns meses a cobertura vai ocupar a conversa inteira, e a empresa ficará sem fatia para mostrar.
+
+A primeira frase de Olívia também conta. "Jonas, foi você que achou isto antes do cliente." Se a conversa começasse por "quem esqueceu os boletins?", o próximo furo seria achado por alguém de fora.
+
+### Duas telas para o mesmo dado
+Às 14h, o painel de Olívia marca 22 consertos, contra 40 em um dia comum. "Queda de 45%", e o dia ainda tem quatro horas. A prática da autora separa dois usos. O **painel de acompanhamento** termina no último dia completo, porque serve para comparar. A **lista de trabalho** mostra o agora, porque serve para agir: quais visitas estão abertas e quem precisa de ajuda.
+
+As ferramentas já trazem essa distinção. O Grafana, um programa de painéis, oferece "ontem" e "hoje até agora" como períodos diferentes [@grafanaperiodo]. Escolher entre os dois é da pessoa que desenha, e o segundo costuma entrar por descuido. O custo da separação aparece no dia ruim: quem só abre o painel de acompanhamento descobre o problema na manhã seguinte. Por isso Rui fica com a lista, e Olívia, com o painel.
+
+::: exercicio A fatia que subiu
+Uma rede de escolas de idiomas mede a sua parte nas matrículas da região. O total vem de um cadastro que cada escola preenche. A fatia foi de 12% para 16% em um mês, com o mesmo número de matrículas. Diga o que conferir primeiro, escreva a linha que ficará ao lado do número e a frase para a colega que já preparou o anúncio.
+:::
+::: solucao
+Com as mesmas matrículas, o total caiu para três quartos do anterior: $12/16 = 0{,}75$. Antes de falar em crescimento, conte quantas escolas preencheram o cadastro em cada mês. A linha: "total de 24 das 31 escolas; no mês passado, 31 de 31". À colega: "o seu texto pode estar certo. Sete escolas ainda não preencheram. Se a fatia continuar maior só entre as 24, eu assino com você".
+
+**Correção, de 0 a 5.** Percebe que mudou o total, e não a escola (2). Confere a cobertura antes de procurar causa (1). Compara o mesmo conjunto nos dois meses (1). A frase não acusa e diz o que faria o anúncio valer (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta de onde vem cada metade de uma proporção, e o que acontece com o resultado se uma das duas falhar. Uma diretora olha para o incentivo: se só as quedas são investigadas, a casa está pagando por erros otimistas. Ela pede que toda alta fora do vaivém passe pela mesma conferência.
+
 ## Uma reunião inteira, lida pelas cinco perguntas
 Junte as peças em um caso. A cooperativa de entregas Rota Viva é fictícia, e os números são inventados. Na terça-feira, o painel amanhece vermelho: **entregas no prazo caíram de 91% para 84%** em uma semana. O grupo de mensagens já tem um culpado, o aplicativo novo.
 

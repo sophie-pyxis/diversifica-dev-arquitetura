@@ -424,6 +424,59 @@ Companies have many thermostats. Management puts more people in the shops with l
 
 The warning sign is this: **is the action decided by looking at the result it is meant to change?** When the answer is yes, everyday data hide the effect, sometimes reverse its sign, and only a variation that does not come from the decision, such as an unexpected absence or a random draw, can show it.
 
+## The sum puts a ceiling on what the coincidence can explain
+Not every question about cause calls for an experiment. When the number is made of known parts, some of the answer comes out of a sum. The rest is a list of things that happened nearby, and it proves nothing.
+
+At Anselmo's wholesaler, overtime cost 69,300 this month, against 60,000 the month before. In the same week that the curve rose, Caio released a new rota program in some of the shops. The director has already written the notice: "suspend the program". The numbers are invented.
+
+Anselmo takes two pairs of numbers. Before, 2,000 hours at 30. Now, 2,100 hours at 33, because the annual pay rise started that month.
+
+- **Price of the hour:** $3 \times 2{,}000 = 6{,}000$.
+- **Quantity of hours:** $100 \times 33 = 3{,}300$.
+- **Sum:** 9,300, the whole difference.
+
+The rota program does not change the value of the hour. So even if everything said about it is true, it explains 3,300 at most, or 35% of the rise. **The sum did not find the cause. It put a ceiling on the accusation.** The other 65% came from a pay rise that everyone in that room had approved.
+
+The author's practice keeps the two things apart on the sheet. On top, the cause that is calculated: price, quantity, new item, item that left. Below, headed "same week", what is listed: the new rota, a bank holiday, two shops under repair. A named person says whether any item on the list explains the part, and how they checked. How to split the parts of a bill is in [aula:focus].
+
+### Of the 3,300, how much belongs to the program?
+This is where the tools of this lesson come back. The program went into 12 of the 40 shops.
+
+| Shops | Hours before | Hours after | Change |
+|---|---|---|---|
+| With the new program | 600 | 606 | +1% |
+| Without the program | 1,400 | 1,494 | +7% |
+
+Hours rose almost only where the program was **not** in use. The table does not prove that it helps. The 12 shops were chosen by Caio, who may have started with the best organised ones, and one month is little. It shows that suspending the program would be a bet against what can be seen.
+
+::: limite The part is not the ultimate cause either
+"It rose because there were 100 extra hours" is arithmetic. Why there were more hours is left unanswered. The decomposition says **where** to look, how large it is, and whom to call into the conversation. It also assumes that the parts do not move together. If the pay rise led somebody to ask for more hours, some of the quantity was born of the price.
+:::
+
+### Why coincidence convinces, and when to listen to it
+Closeness in time is not a foolish clue. Benjamin Treynor Sloss, who founded the area at Google that looks after live services, wrote that roughly 70% of outages come from changes in a running system [@sloss2016]. That is one company's experience, with technical failures, and without the method behind the count. It justifies **looking at the list first**. It does not justify skipping the check, because whoever looks only for recent changes will always find one. In any week of a living company, something was released.
+
+Interests help to explain the hurry. The director wants to show that he acted. Suspending a program is visible and costs him little. The people manager knows about the pay rise and kept quiet, because nobody asked and the sum seemed to go against her area. Caio knows that the table favours him, and fears looking as if he had made up a defence. That is why Anselmo was the one who brought it.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Suspend now | A quick gesture | The 12 shops go back to the spreadsheet, and the next release will be announced later and more quietly |
+| Keep it and say nothing | Peace for a month | The suspicion stays, unexamined |
+| Keep it, draw lots for the next 14 shops among the 28, and look again in two months | A fair comparison | Two months of doubt, and half of the shops wait |
+
+The director accepts the third and asks for a sentence for the notice. Anselmo writes: "of the extra overtime cost, two thirds come from the pay rise. The rest is in the shops without the new rota. We will compare by drawing lots and come back in May".
+
+::: exercicio Set the ceiling
+A clinic's telephone bill rose from 1,000 to 1,260. The plan went from 50 to 60 per line, and the lines from 20 to 21. In the same week a new receptionist arrived, and some say that she "is always on the phone". Work out the parts, say what the ceiling is on what she explains, and write what you would tell the person who made the comment.
+:::
+::: solucao
+Price: $10 \times 20 = 200$. Quantity: $1 \times 60 = 60$. Sum: 260. The plan is per line, and not per call: calling more does not change the bill. Her ceiling is zero, or 60 if the new line was opened for her, and that was the clinic's decision. The sentence: "the bill went up because of the plan and one extra line. She had no part in it. Since her name went round, I want the correction to go round too".
+
+**Marking, from 0 to 5.** The parts close at 260 (1). Sees that the bill does not depend on the number of calls (2). Attributes the new line to whoever decided on it (1). Repairs the reputation, and not only the number (1).
+:::
+
+**One step up.** A principal brings the sum before the story takes shape, because undoing an accusation costs more than avoiding one. A director notices who kept quiet: if the manager who knew about the pay rise did not speak, the meeting's problem was not statistical. She opens the next one by asking "what did we approve that moves this number?".
+
 ## When the cause becomes a culprit
 The most human mistake is left. "What caused the fall?" becomes "who caused the fall?" in one breath. The sums in this lesson are about averages of groups. A course may raise the chance of promotion by 10 points and not have been the reason for Renata's promotion. The question about **one** person is harder than the question about a hundred, because her path not taken has no stand-in. If you have to investigate a single case, reconstruct the sequence, as in [aula:a3], and do not point to an average.
 

@@ -486,6 +486,73 @@ Do not go through it in secret. Tell somebody you trust *beforehand*. In Brazil,
 If what is happening to you is harassment, you do not need to prove a limit to anybody in order to ask for help. See [aula:assedio].
 :::
 
+## When the report arrives at your desk
+Until now the lesson has stood beside the person who speaks. One day the chair changes. Two years later, Marta directs the clinic's technology area. It is 5 pm on a Thursday, and Ilma, an analyst for four months, closes the door.
+
+"Caetano copies the patient database to his own computer every Friday. He says it is for the supplier to test. I saw the file. I do not know whether it is allowed. I only wanted him not to know it was me."
+
+Marta feels three things almost together. Caetano is the best person on the team and held last year's migration together. She was the one who signed the contract with that supplier. And the audit arrives in twelve days.
+
+| Who | What may be at stake, said generously |
+|---|---|
+| Ilma | Doing the right thing without losing her job during probation |
+| Caetano | A short cut he believes is authorised, because someone told him to "sort it out" |
+| Marta | Her own signature on the contract, and not only care for the team |
+| The patients | They were not invited, and what is in the file belongs to them |
+
+Look at the third row. *Marta cannot investigate this case.* She has a part in it. That does not make her guilty. It makes it wrong for her to decide what is true.
+
+### The first ten minutes
+The answer of the person who receives a report teaches what happens to the next one. In [aula:esteira], Luzia said at 5.10 pm that the change had been switched on by mistake, and heard: "Thank you for saying so now". The start is the same here. Then come four less familiar sentences.
+
+| What Marta says | Why |
+|---|---|
+| "Thank you. What did you see, and on what day?" | Fact and date, without asking her to prove anything |
+| "I will not promise complete secrecy. I will give your name only to those who need it to investigate, and I will tell you first." | Promising what you do not control is the first breach of trust |
+| "Do not touch the file and do not investigate further. This is our work now." | It protects Ilma and it protects the evidence |
+| "I signed that contract, so I will not be the one investigating. Today, by 7 pm, I will tell you who is." | The interest appears before someone discovers it |
+
+There remain the sentences she swallows. "Are you sure?" asks for courage all over again. "Caetano would never do that" closes the investigation before it opens. "Why did you not talk to him?" turns the channel into a punishment.
+
+### Three paths until Friday
+| Path | What it protects | What is lost |
+|---|---|---|
+| Call Caetano in and ask | The relationship, and perhaps it is all explained in five minutes | Only Ilma knew. He finds out who told, and the file may vanish, even without ill intent |
+| Take it to the channel and wait | Marta's distance | Tomorrow's copy happens, with her knowing |
+| Close the door to everyone and hand the investigation to someone else | The patients today, Ilma and the evidence | A test on hold, an annoyed supplier, and Marta explaining her own signature to the directors |
+
+Marta chooses the third. At 6 pm she calls the data protection officer and the legal team. They block the export of the database **for everybody**, herself included, with a true reason: "a review of permissions before the audit". Someone outside the team stores the access logs. On Friday, Caetano complains loudly about the block. Marta answers: "the review applies to me too". She does not lie, nor does she tell what she cannot.
+
+The price goes on afterwards. If Caetano turns out to be in the clear, he will have spent two weeks under a doubt he did not know about. So the investigation needs a deadline, and the person investigating needs to hear him, with the fact on the table and without the name of whoever told.
+
+::: exemplo What the investigation found, twenty days later
+There were eleven copies. The first had a message from Marta: "sort it out with the supplier, I need this by Monday". Caetano read it as permission. The contract forbade real data in tests. He sold nothing and hid nothing, and eleven times he exposed people who had trusted the clinic.
+
+The directors decided four things. The file was erased, with proof, on both sides. The legal team assessed whether the authority and the patients had to be told, as Brazil's data protection law requires when the incident may bring relevant risk or harm [@lgpd, art. 48]. Caetano received a warning, and Marta's request went into the same record, with her name on it. And the test database kept only the columns it needed, as in [aula:protecao].
+
+Ilma heard the outcome before the general meeting, in five minutes, without details of the penalty.
+:::
+
+If the record carried only Caetano's name, the whole team would understand whom the company protects.
+
+### What is known about channels
+**On paper and in practice.** Eugene Soltes wrote to the channels of nearly 250 companies, with four invented reports of misconduct. A fifth of them had some obstacle: a disconnected telephone, a message that bounced, a wrong address. About 10% did not answer in reasonable time [@soltes2020]. The other half of the news contradicts the cynics: the great majority did answer. In the working paper, 13% discouraged anonymity, and those companies tended to have weaker controls [@soltes2020, p. 4 of the 2018 version].
+
+**Many reports are not bad news.** [aula:mamensageiro] has the study of nearly 2 million reports. [aula:assedio] does the sum of the empty channel.
+
+**Reporting is costly.** The numbers in the part on those who report, a little above, are the reason why protection starts on the first day. In Brazil, the law that protects informants against arbitrary dismissal, unjustified changes of role and loss of benefits speaks of crimes and wrongdoing against public administration and the public interest [@lei13608, art. 4-A to 4-C]. For a private clinic, do not count on it without asking the legal team. Write the protection into the house policy. The European reference helps with the wording: seven days to acknowledge receipt, up to three months to give feedback, and protection also for those who were wrong in good faith [@ue2019, art. 9 and recital 32].
+
+### Retaliation arrives quietly
+Nobody dismisses Ilma. In May, she stops being invited to the Friday meeting. In June, her probation score comes back "as expected", with no fact attached. Each step has an explanation. Together, they tell a story the whole team can read.
+
+Whoever received the report marks three dates in the diary, at 30, 90 and 180 days, and checks five things: tasks, invitations, rota, score, and who stopped talking to her. The check is done by someone who does not report to Marta. And any decision about Ilma's contract, whatever it is, goes through that person before it takes effect. This does not make her untouchable. It obliges the company to show the reason.
+
+::: limite When the report is wrong
+Mistaken reports exist, and the person accused has rights. An honest mistake ends with thanks and with the clear word that nothing was found, said also to the person who was investigated. A conscious lie is another matter, and it needs evidence of its own. Do not infer it from an investigation that found nothing: "not confirmed" means that proof was missing.
+:::
+
+**One step up.** A principal asks why a weekly copy of patient data went through eleven times without any control finding it odd, and remembers the approver who never said no, in [aula:umpedido]. A director looks at the sentence that started it all. "Sort it out by Monday" came from her own mouth. A director who wants to be warned must also stop giving orders that can only be carried out by breaking the rule. And once a year she rings her own channel, to see whether anyone answers.
+
 ## When it is the refusal that is wrong
 A limit can also be used to do harm, and the lesson owes Marta this.
 
@@ -633,6 +700,25 @@ Write: what you do today, what you say to the director, what goes to the board a
 **What loses marks.** Treating everything as a limit, including the deadline. Accepting "after the launch". Using "the lawyers have cleared it". Putting the analyst in front of the board without asking. Hiding the old model's result because it gets in the way of the argument. Deciding alone what belongs to the board.
 
 **What changes the decision.** If the difference disappears when comparing people with the same income *and* the same history, the risk falls, and the slide stays. If the legal team, having seen the analysis, says that there is a violation, both answers stop. If the director orders the slide out in writing, the case comes to include another conversation, through another channel.
+:::
+
+## A report about someone you are fond of
+::: exercicio 8. The 8 am note
+You coordinate the data of a fictional network of nurseries. At 8 am there is an unsigned note on your desk: "Selma changed March's absences so the nursery would not lose its funding. Other people know". Selma has been your friend for ten years and hands in the city council's report at 2 pm. You have access to the history of changes. Write: what you do until 2 pm, in order; what you say to Selma; the message to the team, if there is one; and who should investigate.
+:::
+
+::: solucao A defensible answer, with comments
+**Until 2 pm.** (1) Keep the note and write down date and time. (2) Declare the friendship to whoever directs you and step out of the investigation. (3) Ask someone outside the team to preserve the history, without opening it yourself. (4) Separate the deadline from the suspicion: ask the council for two more days, or hand it in with the notice that March is being checked. Sending, at 2 pm and in silence, a number about which you have received a concrete doubt is deceiving whoever reads it.
+
+**To Selma.** "Today's report will wait, because March is being checked. Someone else will talk to you about it. I cannot deal with this, because I am your friend." It is cold, and it is the sentence that protects you both. Saying "a note arrived" may endanger whoever wrote it, and Selma herself, who will start looking for the author.
+
+**To the team.** Nothing about the note. If they ask, "March is being checked" is true and it will do.
+
+**Who investigates.** Someone who neither reports to you nor depends on the nurseries' funding. That person hears Selma with the fact on the table: it may have been a legitimate correction of a typing error, with a document behind it.
+
+**Also defensible:** handing in the other months at 2 pm and holding back only March. **Not defensible:** opening the history "to have a look", or throwing the note away because it has no name.
+
+**Marking criteria (10 points).** Declares the friendship and steps aside before looking (3). Preserves the evidence through other hands (2). Deals with the deadline without passing on a doubtful number (2). Speaks to Selma without accusing or revealing (2). Admits an innocent explanation and says how it would be proved (1).
 :::
 
 ## A research project that fits into a term

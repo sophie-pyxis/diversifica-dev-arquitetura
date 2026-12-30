@@ -730,6 +730,61 @@ ORDER BY month;
 
 The thesis by Discola Junior, at the Federal University of São Carlos in Brazil, on forecasting solar flares, shows the full discipline. Each example has three separate stretches: the **current window**, with the input data; the **jump**, the interval between the last data and the period being forecast; and the **future window**, which supplies the answer [@discola2019, p. 102]. The jump is the one teams tend to forget. If yesterday's data is only ready tomorrow, the frame cannot end at `1 PRECEDING`: it has to end earlier.
 
+## `PARTITION BY` chooses who competes with whom
+The defects above belong to the query. This one lives in the choice of partition, and the query is right in both cases. The chain of pharmacies, the people and the numbers in this scene are fictional.
+
+Raul, the commercial director, wants a ranking of the shops by daily sales per assistant, in pounds, printed on the wall of each one. Yara, who looks after the data, wrote his column and added another:
+
+```sql rodar
+CREATE TABLE shops (shop VARCHAR, size VARCHAR, sales INTEGER);
+INSERT INTO shops VALUES ('Central', 'large', 900),
+  ('Station', 'large', 840), ('Mall', 'large', 780),
+  ('Village', 'small', 610), ('Hill', 'small', 570),
+  ('Bridge', 'small', 520);
+
+SELECT shop, size, sales,
+  rank() OVER (ORDER BY sales DESC) AS overall,
+  rank() OVER (PARTITION BY size ORDER BY sales DESC) AS in_size
+FROM shops ORDER BY overall;
+```
+
+Sidnei manages Village. In the `overall` column he is fourth, and has never done better in two years. In `in_size` he is first. Perla manages Mall: third of six in one column, **last in her group** in the other. Both do the same work in both tables. What changed is whom they are compared with.
+
+Sidnei asked for the partition: his shop has no car park and no cosmetics counter, and so an assistant sells less. Perla was against it: "so Village sells 610 and is the champion, and I sell 780 and I'm the worst?". Raul dislikes two columns because he wants a message that can be read from across the room, and because he suspects, with some reason, that every shop will ask for a partition it can win. By district, by age of the building, by number of shop windows: with six partitions of one shop, there are six champions.
+
+### The criterion has to exist before the result
+Yara offered Raul a question to settle the partition: **what can the manager not change, that moves the number?** Size passes. So does the district, perhaps, and it has yet to be measured. The window display does not pass, because it is the manager's own work.
+
+| Path | In favour | What is lost |
+|---|---|---|
+| The overall column alone, on the wall | one message, one first place | the three small shops learn that there is nothing to be done |
+| By size alone, on the wall | compares like with like | it hides that the chain sells more in the large ones, and someone becomes last of three |
+| Each manager receives their position within size and the distance to the shop above; Raul sees everything | the information reaches the person who can act | there is no celebration on the wall, and people who like a contest lose the game |
+
+The third won, with size defined by floor area and written down before the month was run. Raul gave way reluctantly. The team at Central, who used to celebrate first place in the staff room, complained about the loss, and it was a real one. Yara also showed him something the ranking hid: the gap between Village and Hill is £40 per assistant, smaller than Village's own variation from one week to the next. The position changes, and the shop has not. The reason is in [aula:groupby], in the part about the extremes of a ranking.
+
+### Does showing the position help? It depends on who is looking
+Two studies in real companies point in opposite directions.
+
+Jordi Blanes i Vidal and Mareike Nossol followed a firm that paid by output and, at a certain point, began to tell each person their position in pay and productivity. Productivity rose, and the rise lasted [@blanes2011]. We read the abstract.
+
+Oriana Bandiera, Iwan Barankay and Imran Rasul worked with fruit pickers in the United Kingdom, in teams of five. When the company began to display each team's daily result, average productivity **fell** by 14%, and the fall was in the teams at the bottom [@bandiera2013, p. 5 and 7 of the PDF]. The ranking changed whom people wanted to work with: they swapped friends for people of the same ability, and the help between friends was lost. A cash prize, added to the ranking, raised productivity, and only in the teams at the top.
+
+The designs differ. In the first, each person was told their own position. In the second, a chart was in everyone's sight, and the group was remade every week. The second did not draw lots between groups. Neither is about pharmacies. What supports Yara's choice is the lesson they share: to publish a position is to act on the work, and not a neutral way of showing a column. When the row in the ranking is a person, there is also the law. A case decided in Brazil is in [aula:goodhart].
+
+::: exercicio The last row
+A language school wants to publish its twelve teachers in order of the average mark given by students. One of them teaches only beginners at six in the morning. The coordinator has asked for the query today. Say which partition and which extra column you would use, and write what you would tell her in up to four sentences.
+:::
+::: solucao
+Partition by level and time of day, if there are at least a few classes in each cell; with one teacher per cell the position means nothing, and it is better not to number them. The extra column is `count(*)` of answers in the same partition.
+
+One version: "The query will be ready today. I suggest sending each teacher her mark, the number of answers and the average for the same level and time of day, without publishing the list. The six morning classes have 9 answers on average, and at that size two opinions move three positions. If the idea is to find who needs support, start with me on the four whose marks fell two terms running."
+
+**Marking, from 0 to 5.** The partition uses something the teacher does not control (1). Recognises when the group is too small to number (1). Shows the size next to the mark (1). Proposes a destination other than the wall, with a reason (1). Meets what the coordinator needs, instead of only refusing (1).
+:::
+
+**One step up.** A principal requires every published position to carry the partition in its title, "3rd of 3 among the large ones", and the partition rule to be written before the month. A director asks what will be done with the last row. If the answer is "help", there is no need for a wall. If it is "hold to account", the first thing to find out is whether the manager is able to change the number.
+
 ## When the window is the wrong plan
 The window became the default recommendation, and for good reasons. In 2003, a team at IBM presented a rewrite that swaps certain correlated subqueries for window aggregation, to remove repeated reads of the same table [@zuzarte2003]. For two decades, the literature moved in that direction.
 

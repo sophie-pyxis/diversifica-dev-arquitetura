@@ -676,6 +676,67 @@ Não sabemos que consulta produziu aquele número, e a carta não fala em junç�
 
 Repare que a palavra "teste" não mudou. Mudou o grão. Quem lia o total não tinha como saber.
 
+## A linha repetida já tinha ido à diretoria
+O caso britânico mostra o efeito de longe. De perto, o mesmo defeito tem uma manhã, um telefone e uma assinatura marcada. A cooperativa de fretes, as pessoas e os números desta cena são fictícios.
+
+Heitor, gerente comercial, apresentou à diretoria o faturamento de março: R\$ 1,84 milhão, recorde. Com esse número, Dalva, a diretora, aprovou o aluguel de dois caminhões, e o contrato seria assinado na sexta. Na quarta, Samara foi conferir por que um cliente aparecia dobrado. O frete tinha duas notas fiscais, e a consulta juntava fretes com notas.
+
+```sql rodar
+CREATE TABLE fretes AS SELECT * FROM
+  (VALUES (1, 9000), (2, 7000), (3, 4000)) AS t(id, valor);
+CREATE TABLE notas AS SELECT * FROM
+  (VALUES (1, 'A-10'), (1, 'A-11'), (2, 'A-12'), (3, 'A-13'))
+    AS t(frete_id, nota);
+
+SELECT sum(f.valor) AS relatado,
+       (SELECT sum(valor) FROM fretes) AS certo
+FROM fretes AS f JOIN notas AS n ON n.frete_id = f.id;
+
+SELECT f.id, count(*) AS notas,
+       (count(*) - 1) * f.valor AS sobra
+FROM fretes AS f JOIN notas AS n ON n.frete_id = f.id
+GROUP BY f.id, f.valor HAVING count(*) > 1;
+```
+
+Na tabela inteira, 46 fretes tinham duas notas, e a sobra era de R\$ 320 mil. Março tinha fechado em R\$ 1,52 milhão: um mês comum. A consulta era de Breno, tinha dois anos e tinha funcionado, porque até fevereiro cada frete saía com uma nota só. A regra fiscal de um cliente mudou, e o grão mudou junto.
+
+Procure o culpado e não vai achar um bom. Breno escreveu algo certo para os dados que existiam. Heitor confiou em um relatório que nunca tinha falhado. Samara, que achou o defeito, tinha aprovado o painel em janeiro. E um recorde é o tipo de notícia que ninguém confere, assunto da cena de [aula:join].
+
+### Quem ouve primeiro, e até que horas
+| Caminho | A favor | O preço |
+|---|---|---|
+| Corrigir no fechamento de abril, com uma nota | um só ajuste, sem alarme | na sexta, a cooperativa assina um contrato apoiada em um número que Samara sabe errado |
+| Escrever já para Dalva | é quem decide, e há prazo | Heitor fica sabendo pela diretora que apresentou um dado errado |
+| Falar com Heitor agora e avisar que o texto vai a Dalva às 15h | ele chega à conversa sabendo, e o prazo não depende dele | quatro horas em que alguém pode pedir "espera um pouco" |
+
+Samara escolheu a terceira porque a assinatura era na sexta. Se a assinatura fosse ao meio-dia de quarta, a segunda seria a certa.
+
+Heitor pediu mesmo para esperar: "deixa eu entender antes, senão parece que inventei". Era um pedido humano. Ela respondeu: "Às 15h vai o que já sabemos, com o seu nome entre quem conferiu. O que você descobrir depois entra na segunda mensagem". Ele achou duro. Às 14h, foi ele quem mandou a lista dos 46 fretes.
+
+A mensagem para Dalva tinha cinco linhas:
+
+"**O faturamento de março foi R\$ 1,52 milhão, e não 1,84.** A consulta contou duas vezes 46 fretes que saíram com duas notas. Isso começou em março; antes disso, conferi três meses e os totais batem. O contrato dos caminhões, na sexta, usou o número errado: a decisão pode continuar boa, mas a conta precisa ser refeita. Ainda não sei se a comissão de março foi paga sobre ele. Respondo até amanhã às 11h. Samara, com Heitor e Breno."
+
+Dalva adiou a assinatura e alugou um caminhão em vez de dois. A reserva do segundo custou R\$ 6 mil, que não voltaram. A comissão, sim, tinha sido paga a mais para quatro pessoas. Decidir se elas devolvem não era conta de Samara, e ela disse isso: foi para o financeiro e o jurídico.
+
+### Erro e má-fé não custam o mesmo
+Karen Hennes, Andrew Leone e Brian Miller estudaram empresas que precisaram refazer balanços já publicados. Separaram os casos de engano dos casos com sinal de intenção. Quando o anúncio saía, as ações caíam 2% nos enganos e 14% nos outros [@hennes2008]. Lemos o resumo.
+
+São investidores diante de empresas dos Estados Unidos, e não uma diretora diante de uma analista. A ponte é nossa, e é modesta: quem ouve uma correção tenta descobrir de qual tipo ela é. Causa, data de início e o que ainda não se sabe são o que permite responder. Um número que muda em silêncio deixa essa pergunta sem resposta, e cada um completa como quiser. Os dois por cento também contam: o engano honesto sai mais barato, e não de graça.
+
+::: exercicio O primeiro parágrafo
+Uma rede de cinemas anunciou à diretoria 210 mil ingressos em julho. Você descobriu que quem comprou pipoca junto aparece duas vezes, e que o certo é 176 mil. A diretora fala com o patrocinador amanhã às 9h, e são 16h. Escreva o primeiro parágrafo da mensagem e diga a quem você telefona antes.
+:::
+::: solucao
+Antes, telefone a quem apresentou o número, e diga a hora em que a mensagem sai, por exemplo 16h30. Com a reunião às 9h, não há tarde inteira para esperar.
+
+Uma versão: "Foram **176 mil ingressos em julho, e não 210 mil**. O relatório contou duas vezes quem comprou ingresso e pipoca na mesma compra. O número errado está no material da reunião com o patrocinador, amanhã às 9h; a página corrigida vai em anexo. Ainda não conferi junho, e digo até as 20h se ele também muda."
+
+**Correção, de 0 a 5.** O certo e o errado estão na primeira frase (1). A causa cabe em uma frase, sem nome de culpado (1). Diz qual decisão usa o número, com a hora (1). Diz o que não sabe e quando saberá (1). Quem apresentou é avisado antes, sem poder de segurar a mensagem (1).
+:::
+
+**Um degrau acima.** Uma principal põe a conta de sobra, aquela da segunda consulta, como teste que roda antes de o painel atualizar, e pergunta quantos outros relatórios juntam fretes com notas. Uma diretora repara no próprio gesto: aprovou dois caminhões com um mês recorde e uma fonte só. Ela passa a pedir, junto do número que sustenta um contrato, o segundo número que deveria bater com ele. No mesmo dia, agradece a Samara diante de Heitor, e a Heitor diante dos outros.
+
 ## Remendos que trocam um erro por outro
 O `DISTINCT` da aula é o remendo mais comum. Há uma família deles.
 

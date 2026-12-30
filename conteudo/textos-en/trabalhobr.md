@@ -310,6 +310,56 @@ The manager classifies nobody. She asks HR, person by person, *"who in my team f
 
 **A former employee who comes back as a company.** The outsourcing law sets a waiting period: the contracted company may not have as owner or partner anyone who worked for the client in the last 18 months, as an employee or without employment, except for retired people. And someone who was dismissed may not return as an employee of the contractor before 18 months [@lei6019, art. 5-C and 5-D]. "We'll let you go and hire you back as a company next week" is a sentence to take to legal *before* saying it aloud.
 
+## The trade union before the crisis: the conversation nobody schedules
+Almost every lesson on leadership introduces the union on a day of strike or dismissal. It is like meeting the neighbour on the day of the fire. [aula:desligar] deals with that day. Here the Ponte school is doing well, and that is why the conversation can be good.
+
+Three years after Fábio's case, Vera is a director. Ponte has grown to 230 employees and is about to replace the system that allocates classes. The new one, bought by Rute's team, builds the week by itself. It merges groups, cuts down empty gaps and stores the time each teacher enters and leaves the room. It is due to start in February.
+
+Neide teaches in the evenings and holds office in the union. She learned about the system from a photo of the training session.
+
+| Who | What they want | What the other side tends to assume |
+|---|---|---|
+| Vera | Fewer holes in the timetable and no surprise in February | "She wants to time our toilet breaks" |
+| Rute, from technology | To finish a project well, on time | "She did not think about people" |
+| Neide | That her colleagues' week still fits into a life, and not to be the last to know | "She is against technology" |
+| Otto, from finance | To save 40 paid hours a week (invented number) | "He wants to cut people" |
+
+Each assumption on the right has a possible grain of truth. Nobody asked.
+
+### Three paths, and none of them free
+| Path | In favour | What you pay |
+|---|---|---|
+| Launch and answer the complaints | The date stands, and nothing leaks | The first conversation with Neide will be about something already done, with anger and perhaps a lawsuit |
+| Give notice the day before, "as a courtesy" | It looks like respect | She confirms that she is treated as an obstacle. Notice without a choice is worse than silence |
+| Open the table in November, while the system can still be adjusted | Rota mistakes show up on paper | Three weeks, information that may circulate and the duty to change something for real |
+
+Vera chooses the third and writes down, beforehand, **what is open** and **what is not**. The purchase is decided. Open are the rule on gaps, the minimum notice for a change of shift, who sees the entry record, and for what. A table where nothing can change is theatre, and the second meeting is empty.
+
+In the first hour, Neide asks the question Rute had not asked: "does the system know who cannot stay until 10 pm because the buses stop?". It did not. It is the same kind of find as the ramp only Ivo knew about, in [aula:docdesenho]: whoever will live with the design sees the missing line. Neide also asks for something Vera refuses, that empty gaps go back to being paid double. They leave without agreement on that point, with a date to continue. *A good relationship with the union is not the absence of disagreement.* It is being able to disagree in November.
+
+### The rules of the game, on one sheet
+Brazilian texts read on 30 December 2026. Each case needs the legal team, and the sector may have rules of its own.
+
+- **Who negotiates.** The union's participation in collective bargaining is mandatory [@cf1988, art. 8, VI]. When called upon, the company may not refuse to negotiate [@clt1943, art. 616].
+- **What the agreement can change.** On subjects such as working hours, time banks, remote work and how hours are recorded, what was negotiated prevails over the statute [@clt1943, art. 611-A]. There is a list of what may not be reduced: minimum wage, holidays, maternity leave, health and safety rules, among others [@clt1943, art. 611-B].
+- **How long it lasts.** Two years at most, and clauses do not go on holding by themselves after the end [@clt1943, art. 614, § 3]. Whoever leaves the conversation to the last month negotiates with the clock on the other side.
+- **Why this year is different.** October's constitutional amendment lowered the weekly limit, and incompatible clauses on hours and rest lost effect in December [@ec141, art. 3 and 6]. Rute's system was configured with the old timetable.
+- **The employees' committee.** With more than two hundred employees, Ponte becomes entitled to an elected committee of three for direct understanding with the company. The election allows no interference from the company or the union, and members may not be arbitrarily dismissed from candidacy until a year after the mandate [@clt1943, art. 510-A to 510-D]. The committee does not make collective agreements. Using it to go around Neide is the quickest way to lose both.
+- **What managers do not do.** They do not ask who is a member, do not hand out model letters against the contribution, do not reward those who object. On 26 November 2025, the Supreme Court decided that neither employer nor union may interfere with each person's right to object to the bargaining contribution [@stf935, p. 2, 3]. And union officers may not be transferred to a place that hinders their mandate [@clt1943, art. 543].
+
+### What research has found, in Brazil as well
+**A stronger union did not mean fewer jobs.** Lorenzo Lagos studied the country's collective agreements around a court decision of 2012, which kept clauses in force after their term and gave unions strength. Pay and benefits rose, and employment did not fall. About 45% of the gain came from things that are not pay [@lagos2026]. In company agreements, the part on rises and wage floors takes up 5.5% of the text on average. Working hours take up 12.2% [@lagos2026, p. 2 of the 2024 version]. Whoever comes to the table with only a percentage has prepared the smaller part of the conversation. That 2012 rule no longer holds: it is the one labour law now forbids.
+
+**The agenda depends on who is at the table.** From 2015, the country's largest union federation put women at the centre of bargaining. Viola Corradini, Lagos and Garima Sharma saw the clauses women value grow, on paper and in practice. Absences and departures fell, with no measured loss of pay, jobs or profit [@corradini2025]. The gain was larger precisely where there were fewer women among the workers or in the union's leadership. The lesson is uncomfortable for both sides: before that, affordable benefits were being neither asked for nor offered.
+
+**And the limit to enthusiasm.** In Finland, a 1991 law gave employees of companies with 150 people or more the right to have representatives on boards. Productivity rose. Voluntary departures did not change, and the improvement in job quality was small, where there was any [@harju2025]. Having a voice helps information to travel. It does not replace pay or repair a bad rota. All three studies look at averages over many companies, and we read the abstracts and parts of the working papers.
+
+::: exemplo The calendar of a relationship without a crisis
+**Every month**, twenty minutes between Vera and Neide, with three lines: what changes in the next sixty days, what hurts, what is still owed an answer. **Every six months**, the rota data, without names. **Six months before** the agreement expires, the list of what each side wants to revisit. **Always in writing**, with a copy for both. What is a trade secret is called a secret: "there is a matter I cannot open until March". The calendar is this lesson's proposal. We did not find, in this search, a study that has tested it.
+:::
+
+**One step up.** A principal puts Neide's question into the design: which rule of real life does this system not know, and who does? A director looks at Otto and his 40 hours. If the promised saving exists only with people working in fragments, the conflict was already in the business case. She can find that out in November, with Neide, or in April, with the judge.
+
 ## Periods in which a person is better protected
 Some moments change what the company may do, and the manager is almost always the first to know about them.
 
@@ -559,6 +609,23 @@ Write a *management* opinion, and not a legal one, of up to two pages: what is f
 *What to say.* The truth each one can hear today, with no legal opinion, no promise, and with the information that they can look for advice of their own.
 
 **Marking criteria (20 points).** Separates fact from legal conclusion (4). Sees all three cases, and not only Caio's (4). Asks questions that would change the decision (4). Distinguishes what depends on the Supreme Court and what does not (3). Treats the people as having wills of their own (3). Recognises the manager's limit and says whom to take it to (2). Anyone who declares that there is or is not employment loses 4 points.
+:::
+
+## The first meeting with Neide
+::: exercicio 7. One page for one hour
+You are Vera. Write the invitation to Neide, in up to five lines, and the sheet for the meeting: what is decided, what is open, three questions of yours and one thing you will not concede, with the reason. Halfway through the meeting, Neide says: "Rute told me the system will flag whoever takes too long on a break". Answer.
+:::
+
+::: solucao A defensible answer, with comments
+**Invitation.** "Neide, we have bought a system that builds the timetable from February. The purchase is decided. Its rules are not. I would like an hour with you on 12 November, before we configure it. I will send the sheet two days ahead. Bring whoever you think knows the evening shift best."
+
+**Sheet.** *Decided:* the system, and the end of swaps by message. *Open:* maximum length of a gap, minimum notice of a change, who sees the times and for how long they are kept. *Questions:* which situation does today's timetable solve informally? Who is worse off with fewer gaps? What would make you say in June that it had worked? *I do not concede:* double pay for gaps, because it uses up the whole saving; I am willing to discuss a limit on gaps per week.
+
+**The answer halfway through.** "The system stores the time of entering and leaving the room. I have not approved measuring breaks. I will confirm today what it records and write to you by 6 pm tomorrow. If it does measure them, I will propose switching that off." Do not blame Rute in front of Neide, and do not deny it without knowing.
+
+**Also defensible:** bringing HR and the legal team to the table the first time, if an agreement is about to expire. **Not defensible:** inviting only the employees' committee "because they are quieter".
+
+**Marking criteria (10 points).** Separates decided from open, and something is truly open (3). Asks questions only Neide can answer (2). Says no with a reason and an alternative (2). Handles the rumour with a deadline, neither denying it nor exposing the colleague (2). Does not ask about membership or try to go around the union (1).
 :::
 
 ## A research project that fits in one term

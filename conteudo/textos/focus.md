@@ -399,6 +399,13 @@ As linhas de fevereiro parecem encerradas. Em maio, o fornecedor descobre que es
 
 Há um perigo de encanamento. A especificação reconhece três estilos de entrega: **substituir** o arquivo inteiro, **acrescentar** só a diferença, ou **estornar e lançar de novo** [@focuscorrecao]. Se o fornecedor substitui e a sua rotina acrescenta, um mês de 500 corrigido para 520 vira 1.020. Se ele acrescenta e a sua rotina substitui, o mês vira 20. Os dois erros vêm de um arquivo perfeito. Antes da primeira carga, peça por escrito o estilo de cada tabela. O fornecedor é obrigado a documentar.
 
+## Releia as últimas semanas, e mostre o que mudou
+Fevereiro pode mudar em maio, e a semana passada muda com mais frequência ainda. A documentação da AWS diz que o relatório de custo é atualizado ao menos uma vez por dia até o fechamento, que serviços diferentes entregam o uso em horas diferentes e que, mesmo depois de fechado, o mês pode ser atualizado com estornos, créditos ou taxas de suporte [@awsrelatorio]. É a regra de um fornecedor, lida em 30/12/2026.
+
+Quem carrega cada dia uma vez só guarda para sempre a primeira versão dele. A prática da autora é outra: cada execução **relê algumas semanas**, troca os valores e anota o que mudou. O tamanho da janela sai do seu histórico. Se nas últimas correções a mais antiga tinha 40 dias, reler 14 não resolve. O que chegar com mais idade do que a janela entra por uma recarga pedida, que é assunto de [aula:backfill].
+
+Reler sem avisar cria outro problema. Nara fechou a apresentação de março com 1.400 e, na sexta, o painel mostra 1.370. "Alguém mexeu no meu número." Ninguém mexeu: chegou um crédito. A linha que evita a briga fica no alto do painel: "desde a última leitura, março mudou −30, por crédito da Nuvem A". Para Nara, que precisa de um valor que não se mova, guarda-se a versão do dia do fechamento, com a data. São dois números para março, os dois com nome.
+
 ## A mesma palavra lida duas vezes: o caso dos modelos de linguagem
 Serviços de IA cobram por pedaço de texto processado, o token. Quando um trecho se repete, muitos cobram menos pela parte já guardada. O total de um pedido inventado: 1.000 mil tokens de entrada, dos quais 400 mil vieram do que estava guardado.
 
@@ -549,6 +556,54 @@ Bianca fecha o mês da Maré em uma folha. Os números continuam os da lição, 
 Os passos 2 a 5 servem a Nara. O 6 serve a Téo e a Olívia. A ordem importa: o efetivo só é confiável depois que o faturado do mesmo arquivo bateu com alguma coisa de fora. Um efetivo bonito em cima de um arquivo incompleto é o erro mais difícil de achar, porque nenhuma nota o contradiz.
 
 Se o passo 4 falhar, procure nesta ordem: linhas repetidas da última carga, uma correção de mês fechado, uma moeda misturada, um tipo de cobrança que a sua consulta esqueceu. Cada uma se testa com uma consulta. A ordem é sugestão desta aula, e não resultado de um estudo.
+
+## Por que a conta subiu: quatro parcelas e uma lista ao lado
+As colunas permitem mais do que somar. Elas deixam repartir a diferença entre dois meses em parcelas que fecham.
+
+Um ano depois, a Maré cresceu. O custo efetivo passou de 1.500 em abril para 1.830 em maio. Os números são inventados.
+
+| Item | Abril | Maio |
+|---|---|---|
+| Computação | 1.000 horas a 1,00 = 1.000 | 1.200 horas a 1,10 = 1.320 |
+| Arquivos | 440 | 440 |
+| Serviço antigo de busca | 60 | saiu |
+| Serviço novo de busca | não havia | 70 |
+
+A alta de 330 se divide assim: **preço**, $0{,}10 \times 1.000 = 100$; **quantidade**, $200 \times 1{,}10 = 220$; **item novo**, 70; **item que sumiu**, −60. A soma dá $100 + 220 + 70 - 60 = 330$. Nada sobrou. Há uma convenção escondida: as 200 horas a mais custaram também os 0,10 a mais, e esses 20 poderiam ir para o preço. Escolha um lado, escreva qual e não mude no mês seguinte.
+
+A escolha das colunas decide a conta. `ServiceName` e a categoria da cobrança separam o que é item. O preço sai do custo dividido pela quantidade consumida, na mesma unidade. Se a nova versão dividiu uma categoria em duas, aparecerão um "item que sumiu" e um "item novo" que são a mesma coisa com outro nome.
+
+### "Foi a busca do Téo"
+A equipe de Téo publicou a busca nova no dia 8 de maio. A curva sobe na mesma semana. Nara abre a reunião com as duas coisas em um slide só, e a frase já vem pronta: "a busca nos custou 330".
+
+Nara tem razão em procurar uma causa, porque precisa explicar o estouro na quinta. Téo tem razão em se defender: já desfez uma entrega boa, no ano passado, por uma coincidência assim. O que nenhum dos dois diz é que a renovação do contrato, que subiu o preço, foi assinada pela área de Nara.
+
+Bianca mostra a tabela. A troca da busca custou 10, líquidos: 70 menos 60. Restam 220 de quantidade, e a decomposição não diz **por que** houve mais horas. Ela aponta onde perguntar. Do lado da tabela fica outra peça, com o título "na mesma semana":
+
+- busca nova publicada, dia 8;
+- novo preço da computação, desde o dia 1º;
+- 9 mil capas antigas convertidas para um formato novo, dias 6 a 15.
+
+A prática da autora separa as duas com firmeza: **a causa em dinheiro se calcula; a coincidência se lista**, e uma pessoa diz se ela explica. Bianca pergunta à produção. A conversão das capas usou perto de 190 das 200 horas. Ninguém tinha avisado, porque ninguém sabia que isso aparecia em uma conta.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Desfazer a busca | Uma resposta para quinta | A conta de junho continua alta por outro motivo, e o time esconde a próxima entrega |
+| Esperar o fim da investigação | Certeza maior | Nara chega à quinta sem nada |
+| Levar as quatro parcelas, a lista e o que falta confirmar | Uma explicação que fecha, com a dúvida dita | Uma folha mais difícil de ler do que um culpado |
+
+Foram com a terceira. Olívia pergunta quem aprovou a conversão. Bianca responde com a parte útil: "ela acabou no dia 15; junho deve voltar para perto de 1.600. Proponho que trabalhos grandes entrem na lista antes de começar". O que uma coincidência permite concluir, e o que não permite, está em [aula:causa].
+
+::: exercicio Quatro parcelas e um suspeito
+A conta de água de um clube foi de 800, com 400 m³ a 2,00, para 990, com 450 m³ a 2,20. Na mesma semana, trocaram a jardineira. Divida a diferença, diga quanto a troca poderia explicar no máximo e escreva a frase para a reunião.
+:::
+::: solucao
+Preço: $0{,}20 \times 400 = 80$. Quantidade: $50 \times 2{,}20 = 110$. Soma: 190. A jardineira não muda a tarifa, e por isso não explica mais do que 110. A frase: "dos 190, 80 vieram da tarifa. Os outros 110 são 50 m³ a mais, e ainda não sabemos de onde. Na mesma semana, mudou a pessoa que cuida do jardim. O que mais houve naqueles dias? Enquanto perguntamos, vamos ler o medidor do jardim por sete dias".
+
+**Correção, de 0 a 5.** As parcelas fecham em 190 (2). Limita o que a coincidência pode explicar (1). A frase não aponta culpado (1). Propõe uma medida curta (1).
+:::
+
+**Um degrau acima.** Quem é principal garante que a decomposição saia pronta do mesmo lugar todo mês, antes de alguém ter um suspeito. Uma diretora percebe que o preço assinado por finanças entrou na sala por último. Quem apresenta os números escolhe a ordem em que as causas aparecem, e ela pede que a própria área venha primeiro.
 
 ## Um núcleo de doze colunas para começar
 Ninguém precisa das 69 para a primeira reunião. A escolha abaixo é desta aula, e responde às perguntas de Nara, Téo e Olívia.

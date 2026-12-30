@@ -535,6 +535,55 @@ A camada não elimina essa escolha. Ela faz a escolha acontecer **uma vez, em um
 Ela garante que os números **concordem**. Não garante que estejam certos. A concordância só vira evidência quando existe uma comparação com algo de fora, como o total do sistema de origem ou o extrato do banco.
 :::
 
+## O teste passou todo dia, e ninguém quis assinar a silver
+Falta dizer quem responde quando a escolha da silver foi ruim. A cena é composta e fictícia, com números inventados.
+
+Uma cooperativa de leite paga 340 produtores pelo volume entregue. O caminhão pesa na fazenda, e cada pesagem vai para a bronze. A silver promete "uma linha por produtor e por dia". A gold soma o mês, e o financeiro paga.
+
+Em março fez muito calor, e 27 produtores tiveram **duas** coletas no mesmo dia. A silver guardou a última e descartou a outra como repetida. Faltaram 41.300 litros, ou R\$ 99.120 a R\$ 2,40 o litro. O teste de linha única passou todos os dias. A promessa é que estava errada.
+
+Na reunião, os três falam a verdade:
+
+- **Zuleide, da coleta:** "mandamos tudo. Está na bronze, pode olhar".
+- **Bento, dos dados:** "aplicamos a regra que nos deram. Ninguém falou em segunda coleta".
+- **Eneida, do financeiro:** "pagamos o que a gold mandou".
+
+A bronze tem dono e a gold tem dono. Quando Eneida pergunta quem responde pela silver, ninguém fala.
+
+### O silêncio também é informação
+Zuleide conhece a segunda coleta, que acontece todo verão. Ninguém lhe mostrou a regra. Ela teme assinar algo que não sabe ler, e com razão.
+
+Bento sabe mudar o programa e não sabe o que é um dia normal na fazenda. Teme que "dono da silver" queira dizer "culpado da silver", porque foi assim da última vez.
+
+Eneida recebe a ligação de quem ficou sem o dinheiro. Ela quer um nome, e a pressa dela em ter um é o que faz os outros dois recuarem.
+
+### Quem deveria ser dono, segundo a pesquisa
+Van Alstyne, Brynjolfsson e Madnick trataram a posse de dados como **incentivo**. Quem mantém um dado e não ganha nada com isso tende a cuidar menos; os autores comparam com o carro alugado [@vanalstyne1995, p. 4 do manuscrito]. É uma teoria econômica com casos, e a comparação é argumento, sem medida. A parte mais útil para a cooperativa é a que complica: quando mais de um grupo é indispensável e os dados só valem juntos, **nenhuma** divisão da posse dá a todos o incentivo ideal [@vanalstyne1995, p. 26 do manuscrito]. Zuleide tem a regra, e Bento, o programa. Procurar "o dono certo" é procurar algo que ali não existe. Resta escolher qual custo aceitar.
+
+E o medo de responder pelo resultado? Chang e colegas acompanharam mais de mil pessoas que faziam previsões por dez meses. Umas respondiam pelo resultado, outras pelo processo, outras pelos dois. Quem respondia pelo resultado errou menos do que quem respondia pelo processo, o que contraria muita recomendação anterior. O grupo do processo compartilhou melhor o que sabia, e o misto ficou entre os dois na precisão [@chang2017, p. 610, 618 e 622]. Ali o acerto era claro e voltava logo. Na silver, o erro pode levar um mês para aparecer. Os próprios autores deixam em aberto se o achado vale com menos retorno.
+
+### Três assinaturas pequenas em vez de uma grande
+| Desenho | O que ganha | O que custa |
+|---|---|---|
+| Bento é dono de tudo | uma pessoa só para chamar | a regra volta a ser escrita por quem não conhece a fazenda |
+| Zuleide é dona de tudo | a regra fica com quem sabe | ela responde por um programa que não consegue mudar |
+| Zuleide assina a regra; Bento, a execução e o alerta; Eneida, a diferença que faz parar o pagamento | cada um responde pelo que pode mudar | mudar a regra passa de um dia para uma semana, e o pagamento pode parar em uma sexta-feira |
+
+Eles escolhem o terceiro e escrevem duas frases a mais. A primeira diz o que assinar **significa**: "quem assina avisa e conserta; o prejuízo é da cooperativa". Sem ela, ninguém teria assinado. A segunda é um teste que faltava: litros da bronze menos litros da silver, por produtor, com o motivo de cada diferença. Em março, ele teria mostrado os primeiros nomes no primeiro dia quente.
+
+Antes de tudo isso, pagam os 27 produtores e contam a eles o que houve. O dono da silver pode esperar uma semana. O dinheiro deles, não.
+
+::: exercicio Escreva o que a assinatura quer dizer
+Você precisa que uma colega assine a regra de uma camada, e ela disse: "se der errado, a culpa vai ser minha". Escreva a resposta em até seis frases.
+:::
+::: solucao
+Uma versão: "Entendo, e da última vez foi assim. O que peço é que você assine a regra 'cada coleta conta, mesmo no mesmo dia', porque é você quem sabe o que acontece na fazenda. Se a regra se mostrar errada, o seu papel é dizer qual é a certa; o conserto do programa é do Bento. O prejuízo é da cooperativa, e a gerência já escreveu isso na folha, aqui. Todo mês você recebe a lista das diferenças por produtor. O que falta nessa folha para você se sentir segura em assinar?"
+
+**Correção, de 0 a 5.** Reconhece o receio como razoável (1). Diz com precisão o que ela assina e o que não assina (2). Mostra quem garantiu a proteção, por escrito (1). Pergunta o que falta (1). Se a gerência não garantiu nada, não prometa: vá buscar a garantia antes.
+:::
+
+**Um degrau acima.** Uma principal reconhece uma camada sem dono pelo silêncio na reunião, e desconfia do teste verde que ninguém da área leu. Uma diretora se pergunta por que "dono" soa como ameaça na empresa dela. Se o último a assinar foi punido por avisar, nenhum quadro de responsabilidades vai ser preenchido com sinceridade.
+
 ## Limpar pode piorar
 "Mais limpo é melhor" parece dispensar prova. Foi testado. Li e colegas treinaram sete tipos de modelo sobre 14 bases reais, com e sem limpeza, e contaram em quantos experimentos a limpeza ajudou, não mudou ou atrapalhou [@li2021, p. 1, 7-9]:
 

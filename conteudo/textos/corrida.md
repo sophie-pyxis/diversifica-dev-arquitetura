@@ -299,6 +299,56 @@ Compare com o sorteio ingênuo, que joga uma moeda a cada passo para escolher en
 
 A garantia tem preço. Para a lousa, com $d=2$, duas threads e um teste de mil passos, a chance mínima por rodada é 1 em 2 mil. São cerca de 6 mil rodadas para 95%. O artigo relata que, na prática, a chance costuma ser bem maior que o mínimo, porque há várias posições boas para a troca.
 
+## "Aqui não acontece": duas pessoas certas sobre o mesmo defeito
+Essa conta explica uma briga comum. A empresa de balsas, as pessoas e os números desta cena são fictícios. Cada travessia leva 30 carros, e a vaga é vendida pelo celular. Josué organiza o embarque às seis da manhã. Duas vezes neste mês ele teve 31 carros na rampa, os dois últimos com comprovante válido, e foi ele quem escolheu quem ficava.
+
+Mirela mantém o serviço de reservas. Rodou o teste cem vezes e nada. Respondeu no chamado: "não reproduzido aqui; pode ter sido clique duplo". Josué leu aquilo como "você está inventando".
+
+Suponha que o defeito apareça em 1 de cada 300 disputas pela última vaga, e que haja 600 travessias cheias por mês.
+
+```python rodar
+p = 1 / 300
+for onde, vezes in [("teste de Mirela", 100), ("um mês na rampa", 600)]:
+    viu = 1 - (1 - p) ** vezes
+    print(f"{onde}: {vezes} disputas, {viu:.0%} de ver o defeito")
+print(f"carros sobrando por mês, em média: {600 * p:.0f}")
+```
+
+A mesma chance dá duas experiências opostas. Mirela tinha mais de 70% de probabilidade de não ver nada. Josué tinha quase 90% de ver. **O relato dele é um teste mais longo do que o dela.** E a hipótese de clique duplo também se confere: os dois comprovantes eram de pessoas diferentes.
+
+### O que se promete até sexta
+Anselmo cuida das vendas. Na sexta abre o feriado, e ele já anunciou. Cada um defende algo justo. Anselmo responde pela receita do trimestre. Mirela não quer mexer às pressas na parte que recebe dinheiro. Josué quer parar de dar a má notícia a uma família dentro do carro, sem poder resolver.
+
+| Caminho | O que resolve | O que custa |
+|---|---|---|
+| Uma trava em volta da venda inteira, inclusive o pagamento | o carro a mais | cada compra espera o cartão da anterior; na abertura do feriado, a fila chega a minutos |
+| Baixar a vaga em um só comando, com a condição junto, e testar com a ordem forçada | o defeito, sem fila | três dias; não chega até sexta |
+| Vender 29 vagas até o conserto entrar | quase toda sobra cabe na balsa | até 600 vagas por mês sem vender; a R\$ 38, no máximo R\$ 22.800 |
+
+Mirela disse a Anselmo: "Não consigo prometer o conserto para sexta. Consigo abrir na sexta com 29 vagas e entregar o conserto na quarta. Se três pessoas disputarem a última no mesmo instante, ainda pode sobrar um carro. Quer que eu siga assim?".
+
+É um "não" com três partes: o que não cabe, o que cabe e o que ainda pode falhar. Anselmo perdeu vendas no fim de semana mais caro do ano, e reclamou com motivo. O feriado ocupa cinco dias; a vaga guardada custou uma fração daquele teto. Já a primeira linha da tabela parecia a mais segura, e trocaria um carro a mais por uma rampa vazia.
+
+Faltava Josué, que não estava na conversa. Mirela ligou para ele: "O defeito existe, e eu errei ao fechar o seu chamado. Até quarta, se sobrar carro, ligue para mim, e não para o atendimento. A empresa paga a próxima travessia". Quem aguenta a falha na rampa precisa de alguém que atenda e de algo a oferecer.
+
+### O que se sabe sobre o "não reproduzido"
+Mona Erfani Joorabchi e colegas juntaram 32 mil relatos marcados assim em seis repositórios, um deles de uma empresa. Eram 17% de todos os relatos, em média, e ficavam abertos três meses a mais. Dos que acabaram consertados, os autores examinaram 120: em 66%, o defeito tinha sido, sim, reproduzido [@joorabchi2014]. Lemos o resumo.
+
+Mohammad Masudur Rahman, Foutse Khomh e Marco Castelluccio olharam 576 desses relatos no Firefox e no Eclipse. No Firefox, até 26% falavam de defeito que vai e volta [@rahman2021, p. 6]. Pessoas que programam contaram o que fazem com eles: a prioridade é baixa e, se o defeito some por um período, por exemplo doze semanas, o relato é fechado [@rahman2021, p. 8].
+
+Isso não é preguiça. O mesmo estudo põe entre as causas o relato que não era defeito. Quem mantém um sistema não consegue perseguir todos. O problema é o critério: "não vi de novo" mede a sorte, como a conta mostrou, e não o tamanho do estrago. São projetos de código aberto em sua maioria, e ninguém ali estava na rampa. Essa leitura é da aula.
+
+::: exercicio Responda ao chamado
+Uma recepcionista de clínica escreve: "duas pessoas marcaram o mesmo horário de novo". Você rodou o teste 50 vezes e não viu nada. Escreva a resposta, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Obrigada, Lúcia. Rodei 50 vezes e não vi, mas um defeito raro passa por 50 tentativas, então o chamado fica aberto. Me mande o horário e os dois nomes de agendamento, que eu procuro os dois pedidos no registro. Até sexta, o sistema segura a última vaga de cada turno para você liberar à mão. Se acontecer antes, ligue para o plantão, que sou eu nesta semana."
+
+**Correção, de 0 a 5.** Não trata a falta de prova como prova de engano (1). Pede o dado que falta, e só ele (1). Oferece uma contenção para já e diz o que ela custa a quem está no balcão (2: um para cada). Diz quem atende se repetir (1). Prometer "está resolvido" depois de 50 rodadas verdes zera a questão. A versão acima perde um ponto: não reconhece que liberar vaga à mão dá trabalho a Lúcia.
+:::
+
+**Um degrau acima.** Uma principal muda a regra do chamado: antes de fechar, estime quantas vezes a situação ocorre em produção e compare com o tamanho do teste. Uma diretora pergunta quem pagou pelo defeito até ali. Eram Josué e as famílias, e o custo não aparecia em painel nenhum. Enquanto a falha só dói em quem não tem como priorizar o conserto, ela continuará com prioridade baixa.
+
 ## Experimento para a sua máquina: o detector também depende da sorte
 ::: experimento Duas gravações sem ordem e um detector de corridas
 Copie o programa em C da parte A ideia. Faça uma segunda versão em que `casacos` é um `int` comum, lido e gravado sem função atômica. Compile as duas com o ThreadSanitizer, o detector que vem no Clang e no GCC, e rode cada uma 200 vezes:

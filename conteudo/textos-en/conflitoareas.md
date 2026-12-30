@@ -432,6 +432,57 @@ What goes up is a sheet written **by both areas**: the decision, the joint sum, 
 **Signed:** Nara and Dalva.
 :::
 
+## When the quarrel reaches the directors, it becomes a vote
+Nara and Dalva had Cícero above them both. One day the matter goes past Cícero. The co-operative, which has grown, has a team of five directors, and large decisions are taken in a meeting. Nobody there commands anybody, and the two areas' sheet no longer closes the conversation: someone will count votes.
+
+Counting votes has a bad name. It is worth separating what is work from what is damage.
+
+**A coalition** is a group that agrees to act together on a decision. It exists in every team of directors, with or without that name. The useful question is what it is made of. Kathleen Eisenhardt and Jay Bourgeois followed the top teams of eight microcomputer companies. Alliances were expected to change with the subject. They found stable groups, resting on things such as age. And politics, in the sense of acting covertly to gain power, grew where power was concentrated in the chief executive, and went together with poorer performance [@eisenhardt1988]. These are eight companies in a nervous industry, and we saw only excerpts of the abstract and of the first page. It leaves a test for the next minutes: *do the same people vote together on subjects that have nothing in common?* Then the vote speaks of the group, and not of the subject.
+
+### Trading votes can help or cost dearly, and the sum says which
+Jurema directs the shops; Hélio, logistics; Sônia, finance. There are two projects: self-service tills, good for the shops, and a new warehouse, good for logistics. The numbers are the effect on each area, in hundreds of thousands of reais a year. They are invented.
+
+| Project | Jurema | Hélio | Sônia | The house |
+|---|---|---|---|---|
+| Tills | +5 | −2 | −5 | −2 |
+| Warehouse | −2 | +5 | −5 | −2 |
+
+Voted on one at a time, both lose by 2 to 1. The day before, Hélio tells Jurema: "I vote for yours, you vote for mine". Both pass by 2 to 1. Each of the two gains 3. Sônia loses 10. The house loses 4.
+
+Now replace Sônia's −5 with −2. The same deal, between the same people, approves two projects that add +2 for the house and would die without it. **The agreement is identical in both cases. What changes is the size of the bill for the person who was not in the conversation.**
+
+```svg alt="Two panels. In the first, with Sônia losing 10, Jurema and Hélio gain 3 each and the house loses 4. In the second, with Sônia losing 4, the two gain 3 and the house gains 2" legenda="Compare the third row of the two panels. The exchange of votes is the same. The result for the house depends on who was left out of the conversation. Invented numbers."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="14" width="182" height="222" rx="10" fill="#17202c"/><rect x="206" y="14" width="182" height="222" rx="10" fill="#17202c"/><text x="103" y="42" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Sônia pays a lot</text><text x="297" y="42" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Sônia pays little</text><text x="28" y="80" font-size="15" fill="#a9b7c6">Jurema</text><text x="178" y="80" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="28" y="112" font-size="15" fill="#a9b7c6">Hélio</text><text x="178" y="112" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="28" y="144" font-size="15" fill="#a9b7c6">Sônia</text><text x="178" y="144" font-size="17" text-anchor="end" fill="#fb8b8b">−10</text><path d="M28 162H178" stroke="#475569" stroke-width="2"/><text x="28" y="198" font-size="16" fill="#e6edf3" font-weight="700">The house</text><text x="178" y="199" font-size="22" text-anchor="end" fill="#fb8b8b" font-weight="700">−4</text><text x="222" y="80" font-size="15" fill="#a9b7c6">Jurema</text><text x="372" y="80" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="222" y="112" font-size="15" fill="#a9b7c6">Hélio</text><text x="372" y="112" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="222" y="144" font-size="15" fill="#a9b7c6">Sônia</text><text x="372" y="144" font-size="17" text-anchor="end" fill="#facc15">−4</text><path d="M222 162H372" stroke="#475569" stroke-width="2"/><text x="222" y="198" font-size="16" fill="#e6edf3" font-weight="700">The house</text><text x="372" y="199" font-size="22" text-anchor="end" fill="#34d399" font-weight="700">+2</text></svg>
+```
+
+The review of vote trading by Alessandra Casella and Antonin Macé concludes that it is typically inefficient, and that better results appear when each person can concentrate their **own** votes on what matters most to them [@casella2021]. We read the abstract. Among directors, this has a home-made version: before voting, each one says which of the day's subjects matters most to their area, and why, in front of everyone.
+
+Jurema has three paths when she receives Hélio's offer.
+
+| Path | What she gains | What it costs |
+|---|---|---|
+| Accept in silence | The shops' project | A debt Hélio will call in, and Sônia finding out in the budget |
+| Refuse on principle | A quiet conscience | Both projects, even when together they are good |
+| "Only if we take the two together, with Sônia's bill on the same sheet" | The agreement can be said out loud | Sônia may bring both down, and Hélio may end up with nothing because of her frankness |
+
+The third passes a test that fits on one line: **does the agreement still stand if it is read aloud in the meeting?** It is the same ruler as Célia's offer, in [aula:projeto18]. Before that, a visit to Sônia with the question from [aula:docdesenho], "which number?", tends to yield more than three conversations about her.
+
+### Whoever writes the agenda has already voted once
+In the 1970s, Michael Levine and Charles Plott belonged to a flying club that was about to choose its new fleet. One of them was put in charge of the agenda. The two decided to write it so as to arrive at the fleet they preferred, with reasonable questions, in a chosen order. The vote gave five four-seat aircraft and two larger ones, and tied between two models of the larger. The club bought the one the two wanted. The option that would have beaten any other in a direct vote lost [@levine1977, p. 572-573, 578, 581]. Later, in the laboratory, groups with the same interests and different agendas chose different things. In three out of four sessions, the result was exactly what the agenda had been designed to produce. In the fourth, a straw vote halfway through revealed the preferences and changed the ending [@levine1977, p. 585].
+
+The club's chairman tried three times to change the order in his favour, and was stopped because the agenda had already been adopted [@levine1977, p. 581]. The authors say they were criticised for testing the idea on people who did not know. The criticism is fair, and the lesson remains: **the order of the questions is part of the decision**, even when nobody meant anything by it. [aula:board] shows the extreme case, in which the majority goes round in a circle.
+
+Four habits bring the agenda out of the shadows. It circulates a week ahead, with the name of whoever wrote it. Anyone may ask for another order, in writing. "Do something?" and "do which?" go together, with the option of doing nothing on the same list. And whoever chairs does not defend a proposal of their own.
+
+### The losing vote has a place in the minutes
+Unanimity on a difficult subject deserves a question. In the case of Brazilian joint-stock companies, the articles may require certain decisions to be taken in a directors' meeting. And whoever disagrees with an irregular act has a legal reason to put it on record: the law releases from liability those who have their dissent written in the minutes or, if that is not possible, give notice at once and in writing [@lei6404, art. 143, § 2, and 158, § 1]. The text was read on 30 December 2026. Co-operatives and limited companies have rules of their own. Ask your own legal team.
+
+And what does voting against cost? Wei Jiang and colleagues used a rule in China that obliges companies to publish the vote of each independent board member. Dissent is rare: about 4% of companies in a year. Those in their first term, who depended on management to be reappointed, dissented less than colleagues in their second. In the long run, those who dissented gained more seats on other boards [@jiang2016]. We read the authors' presentation. A board is not a team of directors, and China is not Brazil. Even so, the design helps to explain the silence of someone who has recently arrived.
+
+Voting against and losing opens a second obligation: to carry it out well. Recording the vote is no licence to drag your feet, a subject for [aula:discordar]. One sentence covers both parts: "I voted against, the reason is in the minutes, and my area delivers on the 10th".
+
+**One step up.** A principal takes the sum with all three columns to the table, including the one for the person who was not in the conversation. A chief executive reads something else in two votes in a row of 3 to 2 with the same names: the directors have stopped discussing subjects and begun discussing who is with whom. The remedy then is not another agenda. It is to ask each person on both sides, alone, which decision they think already arrives made.
+
 # quebre
 ## A bank where the overseer gained from the sale
 HBOS was one of the largest banks in the United Kingdom, and it failed in the crisis of 2008. Seven years later, the two British regulators published an investigation of more than 400 pages. Part of it is a study of badly shared targets.
@@ -627,6 +678,25 @@ You have one page and 15 minutes with the board. What do you recommend? Say what
 **Another good answer** could begin by separating the applications: small ones follow an automatic rule, set and reviewed by Credit, and only large ones go through analysis. It is a change of design, it settles the timing and does not touch the bonus. The cost is a model risk that someone has to watch.
 
 **How to mark it.** Two points for seeing that Credit oversees and cannot share the volume bonus. Two for treating the pairs of areas in different ways. Two for doubting the "one in four" and saying how to measure it. Two for writing a review date and the sign that reopens the decision. Two for saying who loses from the proposal: for example, the small business that is refused faster. Take off two for proposing to "align the areas" without saying which decision changes.
+:::
+
+## The order of the questions
+::: exercicio 9. Two agendas, two results
+There are five directors and three options: warehouse (W), app (A) or nothing (N). Two prefer W, then A, then N. One prefers W, then N, then A. Two prefer N, then A, then W.
+
+(a) In a direct vote on each pair, who wins? (b) Agenda 1 asks "W or A?", and the winner faces N. Agenda 2 asks "W or N?", and the winner faces A. What comes out of each? (c) Now suppose the person in the middle prefers N, then W, then A, and that the agenda is "do we build anything?" and, afterwards, "which?". The first two vote yes. The one in the middle votes yes too, because she feels pressed not to "hold the co-operative back". What comes out, and why is that strange? (d) Write, in up to four lines, what you say if you notice this halfway through the meeting.
+:::
+
+::: solucao
+**(a)** W beats A by 3 to 2. W beats N by 3 to 2. A against N: the first two want A, the other three want N, and N wins by 3 to 2.
+
+**(b)** Agenda 1: W beats A and then N. Agenda 2: W beats N and then A. It is W in both. When one option beats all the others, and each person votes for what they prefer, this order of duels does not change the ending.
+
+**(c)** W comes out. In a direct vote, N would beat W by 3 to 2, with the person in the middle and the last two. The open question "do we build anything?" hid the fact that neither project, on its own, has a majority against doing nothing. The pressure did the rest.
+
+**(d)** "Before we go on, I propose a vote that is missing: the warehouse against doing nothing. We have approved the idea of building, and we have not yet seen whether *this* project has a majority. If it has, I support it and we start tomorrow."
+
+**Marking criteria (10 points).** Gets the three duels right (3). Sees that the agendas in (b) agree and says why (2). Finds the hidden majority in (c) (3). Steps in through the rule, without accusing whoever wrote the agenda (2).
 :::
 
 ## A research project that fits in one term

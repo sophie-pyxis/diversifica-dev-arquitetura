@@ -259,6 +259,53 @@ As autorias não condenam a intuição. Condenam escondê-la. Quem encontra uma 
 
 A consequência prática é escrever, antes da oficina, o palpite de cada pessoa sobre os destinos. Se depois das notas ninguém mudou de ideia sobre nada, ou a equipe já sabia tudo, ou as notas foram ajustadas para chegar onde ela queria. As duas hipóteses merecem uma conversa.
 
+## O critério vem antes da lista
+O Banco Alameda vai aposentar o servidor que alimenta os relatórios internos. Ele guarda 740 tabelas. A equipe de Nádia seguiu o código dos relatórios e chegou a 96. Depois contou as leituras de um trimestre e chegou a 41. As 41 estavam todas entre as 96.
+
+Esse encaixe diz algo útil, e menos do que parece. Nenhuma tabela lida no trimestre escapou ao rastreio do código. Se as 41 fossem uma amostra ao acaso das tabelas em uso, zero falhas em 41 ainda permitiria que o rastreio perdesse até 7% delas, com 95% de confiança. E a amostra não é ao acaso: faltam as leituras anuais e as consultas à mão feitas fora do trimestre. Como cruzar listas que **não** se encaixam está em [aula:setecaminhos].
+
+Das 96, oito não tinham origem em lugar nenhum. Eram calculadas dentro do próprio servidor, para o fechamento do ano, e por isso estavam paradas no trimestre. Levá-las seria copiar o resultado de uma conta sem levar a conta. Elas saíram da lista de tabelas e entraram na lista de **cálculos a refazer**, com o dono de cada regra. Restaram 88.
+
+Até aqui é método. A disputa começou com o tamanho da lista. Breno, de finanças, queria as 41: "O resto ninguém lê, está medido". Celina, da controladoria, queria as 88, e mais algumas que lembrava de outros anos. Os dois tinham razão no que defendiam. Breno responde por uma economia já prometida ao conselho. Celina responde por um balanço que, se faltar um número em janeiro, sai com a assinatura dela. Cada um procurou Nádia em particular, e cada um saiu achando que ela concordava.
+
+Nádia é a principal. Não chefia nenhum dos dois, e o cargo dela só vale enquanto os dois lados aceitarem a mesma régua. Neutralidade, na prática da autora, que é experiência e não pesquisa, não é ficar sem opinião. É ter o critério **escrito antes** e igual para todos.
+
+Há um experimento que mostra o risco do contrário, em outro assunto. Eric Uhlmann e Geoffrey Cohen pediram a pessoas que avaliassem candidaturas para chefe de polícia. Quando o critério era definido depois de ver a pessoa, os homens que avaliavam favoreceram o candidato homem, e o critério se ajustava ao que ele tinha. No terceiro estudo, com 117 pessoas abordadas em uma praia e em uma feira, parte delas declarou antes o que importava para o cargo. Nesse grupo, a diferença desapareceu [@uhlmann2005, p. 477-479]. O estudo trata de discriminação, um dano muito mais grave do que uma lista de tabelas, e são poucas pessoas. O mecanismo é o que nos serve: **quem escreve a régua depois de ver o resultado tende a desenhá-la em volta do que já queria**, e sai convencido de que foi objetivo. No primeiro estudo, quem mais ajustou o critério foi também quem mais confiou na própria objetividade [@uhlmann2005, p. 479].
+
+Vale para Breno, para Celina e para Nádia.
+
+Ela parou a lista por dois dias e levou à mesa, primeiro, uma folha sem nenhum nome de tabela.
+
+| Regra | Quem decide |
+|---|---|
+| Lida no trimestre: vai | Ninguém precisa decidir |
+| Citada no código e não lida: vai, com data para sair em 14 meses se continuar parada | A dona do relatório |
+| Fora das duas listas: não vai; volta em três dias úteis se alguém precisar | A equipe de Nádia |
+| Exceção a qualquer linha acima | Breno e Celina, juntos, por escrito |
+| Impasse entre os dois | A diretora que patrocina o projeto, em até cinco dias |
+
+A coluna da direita é a **alçada**, e é ela que tira o peso da conversa particular. Nádia não ficou com o poder de decidir por ninguém. Ficou com a obrigação de dizer o que cada opção custa. A quarta linha põe os dois lados na mesma assinatura, e a quinta impede que o silêncio vire veto.
+
+Breno e Celina discutiram a segunda regra por uma hora. Quatorze meses pareciam muito para ele e pouco para ela, que lembrou de um laudo pedido a cada dois anos. Ficou em 14, com uma lista curta de exceções de ciclo longo, assinada por ela. Só então a lista de tabelas foi aberta. Das 88, foram 88. Breno perdeu a economia imediata, e a folha diz de quanto: o custo de guardar 47 tabelas paradas por pouco mais de um ano. Em troca, ganhou uma data de saída que não depende de nova discussão.
+
+Dois custos ficaram com Nádia. O projeto perdeu dois dias em uma semana apertada, e ela ouviu de Breno que "a arquitetura inventou mais um processo". Parte da crítica era justa: para doze tabelas, essa folha seria exagero. E um critério escrito antes pode estar errado. Quando estiver, muda-se a régua **para a próxima rodada**, com data e motivo, e não no meio da lista por causa de uma linha.
+
+Havia uma última conversa, a do corredor. Nádia escreveu a mesma mensagem aos dois: "Conversei com cada um em separado e percebi que posso ter dado a impressão de concordar com os dois. A minha posição está na folha anexa. Se eu estiver errada em alguma linha, me digam nela, para o outro ver".
+
+::: exercicio Convite de um lado só
+Breno escreve: "Vou fechar a lista com a diretora na quinta. Quer vir? A Celina complica tudo". Responda em até quatro linhas e diga o que você faz antes de quinta.
+:::
+
+::: solucao
+"Obrigada pelo convite. A lista passa por uma regra que vocês dois combinaram, então prefiro que a conversa com a diretora tenha os dois. Se a Celina não puder na quinta, levo por escrito a posição dela, lida por ela antes. O custo de guardar as 47 tabelas entra na primeira página: é o seu argumento, e ele é bom."
+
+**Antes de quinta.** Avisar a quem você responde que a reunião existe. Falar com Celina sobre a lista, e não sobre a frase de Breno. Pôr as duas opções na mesma folha, com o preço de cada uma.
+
+**Critérios.** Recusou o lado sem recusar a pessoa? Levou o argumento de Breno com a mesma força que ele daria? Deixou a frase sobre Celina parada onde estava? Aceitar o convite pode ser certo, se houver um motivo técnico, desde que os dois saibam. Quem foi à reunião "para ajudar a acalmar" e não contou a Celina perdeu a neutralidade no caminho.
+:::
+
+Quem dirige lê a cena pelo começo. A economia foi prometida ao conselho antes de alguém contar as tabelas, e Breno passou meses defendendo um número que não escolheu. A régua resolve a disputa desta lista. A próxima se evita com uma pergunta feita mais cedo, na sala em que se promete: "com base em que medida?".
+
 ## Três bancos, três maneiras de ordenar a fila
 H. Emre Hayretci acompanhou, para o mestrado na Universidade do Bósforo, a migração de sistemas antigos em três bancos grandes de varejo na Turquia, entre 2014 e 2020. Foram 19 reuniões individuais, 8 delas com a alta direção, e mais de 260 horas de oficinas [@hayretci2021, p. 17].
 
@@ -336,6 +383,64 @@ Três maneiras de fazer isso, da mais barata à mais cara:
 3. **Uma equipe que faz a mudança para as outras.** É a escolha descrita no Google para desligamentos obrigatórios: um time especializado leva os usuários embora, porque exigir o trabalho sem dar gente é visto como ordem sem recurso [@wright2020].
 
 O dinheiro existe para isso. A saída conjunta libera 360 e custa 25 mais 30 às duas áreas. Qualquer divisão que devolva a cada uma pelo menos o que ela gasta deixa todo mundo igual ou melhor, e ainda sobra. O fundo raramente é criado porque a economia aparece no orçamento de quem não teve o trabalho. Antes de discutir notas, combine essa regra com finanças.
+
+## Quando duas empresas se juntam, a lista de sistemas é lida como lista de pessoas
+O Banco Alameda comprou a Financeira Ipê. Na primeira segunda-feira, Nádia, a principal, abre a planilha de sistemas repetidos. São duas contas, dois cálculos de tarifas, dois cadastros. Ela fala de peças. Do outro lado da mesa, as 25 pessoas da tecnologia da Ipê fazem outra leitura: *se fica o cálculo de tarifas do Alameda, fica a chefia que cuida dele*.
+
+As duas leituras estão certas. Um sistema antigo vive na cabeça de quem o mantém. Escolher a peça escolhe também quem sabe, quem ensina e quem passa a perguntar. Quem apresenta a lista como assunto técnico não mente, e perde a sala do mesmo jeito.
+
+| Quem | O que quer | O medo que raramente diz |
+|---|---|---|
+| Ivo, diretor de tecnologia do Alameda | Um banco só, com um custo só | Pagar dois times por anos e ouvir que "a compra não rendeu" |
+| Lorena, diretora de tecnologia da Ipê | Que o trabalho bom da equipe sobreviva | Virar gerente de quem era seu par, ou nem isso |
+| Jonas, que mantém as tarifas da Ipê | Saber se tem futuro ali | Ser o último a entender que não tem |
+| Nádia, que recomenda | Uma escolha por critério | Emprestar o nome a uma decisão já tomada |
+
+O cálculo de Jonas é o mais saudável da lista: nota 4, contra 2 do Alameda. E só ele o conhece. Ele recebeu uma proposta de fora na sexta.
+
+**O que se sabe sobre quem foi comprado.** J. Daniel Kim comparou, com registros do censo dos Estados Unidos, pessoas que chegaram a uma empresa porque ela comprou a sua com pessoas parecidas que a mesma empresa contratou no mesmo ano. No primeiro ano, saíram 34% das primeiras e 12% das segundas [@kim2020, p. 21]. A explicação dele é a falta de escolha: quem é contratado decidiu ir; quem é comprado acordou em outro lugar. Entre as pessoas compradas, quem ganhava mais saiu mais, só que depois de dois anos [@kim2020, p. 24]. São empresas jovens de tecnologia, de 1990 a 2011. Aplicar a taxa à Ipê é um exercício, e não uma previsão: de 25 pessoas, 34% são oito ou nove; 12% são três.
+
+**E o que contraria.** No Brasil, Thaís Guelfi comparou os valores de trabalho de 535 pessoas de um banco depois de uma compra. Quem veio do banco comprado e quem já estava no comprador não diferiam de forma significativa. Ela lê isso como sinal de uma integração bem feita [@guelfi2014]. Há outra leitura possível, que é desta aula: a pesquisa ouviu quem **ficou**. Quem não se reconhecia pode já ter saído. Lemos o resumo.
+
+**Quanto juntar?** Julia Bodner e Laurence Capron revisaram a pesquisa sobre o que acontece depois de uma compra. O dilema central tem dois lados. Integrar permite coordenar, com sistemas e áreas comuns. Integrar também tira autonomia de quem foi comprado, com possível dano à inovação, à motivação e à permanência das pessoas [@bodner2018, p. 5]. Não existe um grau certo para todas as áreas.
+
+| Caminho para a Ipê | O que se ganha | O que se perde |
+|---|---|---|
+| Absorver tudo em seis meses | Um custo, uma regra, uma resposta à diretoria | A chance de aprender o que a Ipê fazia melhor, e boa parte de quem sabia |
+| Deixar separada | Gente e ritmo preservados | A economia prometida, e dois números para a mesma cliente |
+| Separar as decisões: primeiro as pessoas, depois os sistemas, área por área | Quem escolhe a peça já sabe quem vai cuidar dela | Dois meses sem economia nenhuma, e Ivo explicando isso |
+
+Nádia recomenda o terceiro, com três datas na mesma página. **Em 30 dias**, cada pessoa da Ipê sabe a quem responde e até quando o emprego está garantido, ou ouve com honestidade que ainda não há resposta e em que dia haverá. **Em 60**, saem os destinos dos sistemas, com o critério escrito antes e gente das duas casas avaliando as duas listas. **Em 90**, começa a primeira migração. Pelo critério, o cálculo que fica pode ser o da Ipê. Se em nenhuma linha vence a empresa comprada, a planilha está contando quem mandou preenchê-la.
+
+O preço é real. Em dois meses, o banco paga os dois servidores. E Ivo terá de dizer a uma gestora do Alameda que o sistema dela é o que sai. Kim oferece um consolo modesto a quem compra pela segunda vez: a experiência anterior apareceu ligada a perder menos gente nos casos em que as empresas combinavam mal [@kim2020, p. 26].
+
+::: exemplo Três cenas que o curso já mostrou, agora com duas empresas
+**Dois cadastros iguais podem ser um só.** Em [aula:fonteverdade], a nota de relacionamento batia em dois sistemas porque um copiava o outro. Entre Alameda e Ipê é o contrário: "cliente ativo" tem o mesmo nome e duas contas diferentes. É a conversa das três definições de [aula:projeto4], com a diferença de que agora uma das partes acha que perdeu a guerra antes de falar.
+
+**A data que se lê no cronograma.** Em [aula:doislagos], o lago antigo tinha dia para acabar, e quem cuidava dele merecia saber antes de ler. Aqui, 25 pessoas procuram o próprio nome em cada arquivo que vaza.
+
+**A caixa que sai do desenho.** Nilo, de [aula:umponto], aceitou ficar de fora da figura porque alguém conversou com ele na véspera. Lorena também aceita perder uma linha. O que ela não aceita é descobrir na reunião.
+:::
+
+### O que a lei já decidiu por vocês
+Duas regras chegam antes de qualquer opinião de arquitetura. Os textos foram lidos em 30 de dezembro de 2026, e a aplicação ao caso é trabalho do jurídico.
+
+**Os contratos continuam.** Mudar a propriedade ou a estrutura jurídica da empresa não afeta os contratos de trabalho nem os direitos já adquiridos, e quem sucede responde pelas obrigações trabalhistas, inclusive as antigas [@clt1943, art. 10, 448 e 448-A]. "Agora vocês seguem a nossa regra" pode ser falso.
+
+**Antes da aprovação, ainda são concorrentes.** Certas compras precisam passar pelo Cade, conforme o faturamento dos grupos. Nesses casos, é proibido consumar o negócio antes da decisão, e as condições de concorrência devem ser mantidas até lá, sob pena de nulidade e multa [@lei12529, art. 88, § 3º e 4º]. O guia do órgão lista o que pede cuidado: preços, principais clientes, planos e também **salários de funcionários**. Ele sugere dados agregados e uma equipe separada, com sigilo, para o que precisar ser visto [@cade2015, p. 7, 8, 11]. A planilha que Nádia adoraria preencher em outubro talvez só possa ser aberta em março.
+
+## Separar também é integrar, ao contrário
+Dois anos depois, o Alameda decide vender a área de seguros. A pergunta se inverte: o que ela usa hoje sem saber que é dos outros? O acesso, a folha, o cadastro, o contrato com o fornecedor, a pessoa que atende às 22h. Tudo isso estava na coluna "já existe". Agora tem preço e prazo.
+
+Kevin Corley e Dennis Gioia acompanharam uma unidade de sucesso que virou empresa independente. O que encontraram no centro da mudança foi uma ambiguidade partilhada sobre **quem somos agora**, junto com a sensação de mudanças demais ao mesmo tempo [@corley2004]. É um caso, e lemos o resumo. Ele avisa que a festa da independência e a perda do nome acontecem na mesma semana, com as mesmas pessoas.
+
+Três perguntas servem para empresas e também para duas áreas da mesma casa que vão se juntar ou se dividir.
+
+1. **O que cada lado usa do outro sem pagar?** Vire a resposta em um serviço de transição, com preço, responsável e data de fim. Sem data, a separação dura para sempre.
+2. **Quem atende os dois lados e vai ter de escolher um?** Converse com essa pessoa antes de desenhar a caixa.
+3. **Que conversa vai ficar longe?** Toda divisão afasta alguém. [aula:gestor] traz a tabela, e [aula:conway], o efeito nos sistemas.
+
+**Um degrau acima.** Uma principal cuida para que o critério das peças seja o mesmo para as duas casas. Uma diretora lê a cena pelo relógio: a economia foi prometida ao conselho com data, e a data das pessoas ninguém prometeu. Ela põe as duas no mesmo papel e aceita ser cobrada pela segunda. O anúncio a quem vai mudar de equipe, a chefia que some e a despedida estão em [aula:mudar].
 
 ## Por onde começar quando a equipe é uma só
 Decididos os destinos, falta a ordem. Suponha três desligamentos que a mesma equipe faz um de cada vez, com os números do caso que aparece no fim desta aula: Cobrança leva 2 meses e libera 150 mil por ano; Tarifas, 4 meses e 180 mil; Conta, 8 meses e 250 mil. A tentação é começar pelo maior.
@@ -597,6 +702,25 @@ Datas: em outubro, avisar o fornecedor da conta da Ipê e pedir extensão de sei
 | Uso raro | "Ninguém usa" | Cita fevereiro | Relaciona com o tamanho da janela e muda a data |
 | Pessoas | Não aparecem | Cita as 11 e a advogada | Questiona como a nota de valor foi feita e cuida de quem pode sair |
 | Decisão | Cumpre ou recusa os 30% | Propõe os pares repetidos | Dá à diretoria uma saída honrosa e uma alternativa com preço |
+
+## O critério, a banca e a dona do sistema que perde
+::: exercicio 8. Quatro votos contra um
+Ivo monta o grupo que escolherá o cálculo de tarifas: quatro pessoas do Alameda e Jonas. Vilma, que cuida há nove anos do cálculo do Alameda, está entre as quatro. Fatos: saúde 2 no Alameda e 4 na Ipê; três pessoas conhecem o do Alameda, e só Jonas conhece o outro; o do Alameda atende 60 pessoas por mês, e o da Ipê, 25. Ivo escreve: "são cinco técnicos, eles se entendem". Escreva: (a) a sua resposta a Ivo, em até seis linhas; (b) o critério, em até cinco linhas, para circular antes de qualquer nota; (c) o que você diz a Vilma se o sistema dela perder.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**(a)** "O grupo tem quatro votos de um lado e um do outro, e duas pessoas avaliando o próprio trabalho. Se o Alameda vencer, a Ipê não vai acreditar, mesmo que a escolha esteja certa. Proponho duas pessoas de cada casa e uma de fora, das finanças. Vilma e Jonas explicam os sistemas, respondem a perguntas e não dão nota. Custa uma semana."
+
+**(b)** *1. O cálculo acerta os mesmos cem casos, escolhidos pelas duas casas? Se errar, sai. 2. Quanto custa mudar uma regra, em dias, medido na última mudança real? 3. Quantas pessoas saberão mantê-lo em seis meses, com treino? 4. Quanto deixa de sair do caixa quando o outro acabar? 5. Empate: fica o que obriga menos clientes a mudar.* O tamanho de cada casa não entra. A terceira linha pesa contra o da Ipê, e é honesto que pese.
+
+**(c)** "O cálculo da Ipê ganhou nas linhas 1 e 2. O seu segurou o banco por nove anos, e isso vai escrito no relatório. Você está fora da lista de cortes desta migração: Ivo confirmou hoje. Preciso de você para achar as regras que ninguém documentou, e quero que escolha o que fazer depois." Diga a terceira frase só se Ivo confirmou de verdade.
+
+**O que se perde.** Uma semana, e parte da boa vontade de Ivo, que vai ouvir que o grupo dele era torto. Se os dois cálculos empatarem no caro e no lento, a semana terá comprado só confiança.
+
+**Também se sustenta** manter as cinco pessoas, com notas dadas em separado e publicadas com o motivo. **Não se sustenta** escolher o da Ipê "para dar um sinal": é o mesmo erro, com a simpatia do outro lado.
+
+**Critérios de correção (10 pontos).** Mostra o conflito de interesse sem acusar ninguém (3). O critério pode ser conferido por quem não estava lá (3). Trata o risco de uma pessoa só como fato, e não como argumento de ocasião (2). Dá a Vilma a verdade, o motivo e um lugar confirmado (2).
+:::
 
 ## Um projeto de pesquisa que cabe em um semestre
 **Pergunta.** De cada tamanho de janela de observação, quantos sistemas declarados sem uso voltam a ser usados dentro de um ano?

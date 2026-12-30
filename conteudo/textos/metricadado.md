@@ -465,6 +465,47 @@ Olhe o outro lado da mesma porcentagem. São **89.223 registros** de tuberculose
 
 Outra dissertação, de Laianny Pereira, na Universidade Federal do Rio Grande do Norte, mostra o que acontece quando o prazo perde para a rotina. Em Caicó, entre 2010 e 2015, 45,3% das mortes de bebês e fetos foram investigadas, a maioria muito depois dos 120 dias previstos [@pereira2016]. O prazo existia, estava em norma e tinha motivo nobre. São 55 óbitos em um município, e o estudo não pretende falar pelo país. Ele lembra que escrever o prazo é a parte barata.
 
+## Loja sem encomenda e loja que não mandou parecem iguais
+Uma linha que não chegou não deixa buraco visível. A lista fica mais curta, e o total, menor. Quem soma não tem como saber se a loja do porto não vendeu nada ou se não enviou nada.
+
+A saúde pública resolveu isso com um gesto pequeno. No Brasil, uma portaria de 2016 define a **notificação compulsória negativa**: toda semana, o estabelecimento informa que **não** identificou nenhuma das doenças da lista [@portaria204, art. 2º]. O "nada aqui" vira um registro. Assim o silêncio passa a ter um só sentido, o de que o aviso falhou. A norma mudou de lugar ao longo dos anos; citamos a definição, e não o que vigora hoje.
+
+Na prática da autora, a cobertura de quem coleta é uma medida à parte, com três partes escritas:
+
+- **quem deveria mandar**, uma lista com nome, mantida por alguém;
+- **quem mandou**, incluindo quem mandou zero;
+- **quantos dias** do período foram coletados.
+
+A primeira parte é a que costuma faltar, e ela é a única que não sai do próprio dado. Um processo que confere só o que recebeu dirá "100% das linhas válidas" no dia em que recebeu uma loja.
+
+### "Então agora eu apareço em vermelho?"
+Priscila monta a lista: 20 lojas esperadas, 17 enviaram, uma enviou zero, duas calaram. Uma delas é a do porto, de Denise, que cala uma vez por semana. O quadro vai para a parede da central com a loja em vermelho.
+
+Denise liga. "Eu mando a lista às cinco e meia, sozinha, com a primeira cliente batendo na porta. Agora sou a atrasada da rede?" Priscila ouve má vontade. Genaro, que assa os pães, lembra o outro lado: na terça sobraram 60 pães da loja do porto, e ninguém soube explicar.
+
+Os interesses são todos legítimos. Priscila precisa de um total em que se possa confiar. Genaro precisa saber quais lojas estão no escuro antes das 6h. Denise não quer que uma medida da coleta vire nota da pessoa. E há algo que ela só conta quando perguntam: o tablet da loja perde o sinal perto do forno, e a tela não avisa que o envio falhou.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Quadro com as lojas em vermelho | A falta aparece hoje | Quem tem medo da cor manda qualquer número |
+| Só a central sabe, e liga para quem faltou | Ninguém é exposto | Uma pessoa vira cobradora, todo dia às 5h45 |
+| Botão "hoje não há encomenda", confirmação na tela e o quadro mostra só "18 de 20" | O silêncio ganha sentido e a falha aparece para quem envia | Desenvolver o botão, e um toque a mais para Denise |
+
+Ficaram com a terceira. Sai mais cara nas primeiras semanas, e o nome da loja que falta vai para Genaro, que age, e não para a parede. O segundo caminho continua como plano para os dias em que faltar mais de uma.
+
+Há um risco que a escolha não elimina. O botão pode virar reflexo: Denise aperta "não há" para se livrar da tela. Uma conferência por mês, comparando os zeros com a venda do caixa, mostra se o zero é verdadeiro.
+
+::: exercicio O zero e o silêncio
+Uma rede de hortas comunitárias soma a colheita semanal de 12 hortas. Nesta semana, o total caiu 30%. Chegaram nove relatos, um deles com zero. Escreva a linha de cobertura, diga se o total pode ser comparado com o da semana passada e redija a mensagem para as três que não responderam.
+:::
+::: solucao
+"Hortas que relataram: 9 de 12, uma delas com colheita zero." O total não pode ser comparado inteiro. Compare as nove com elas mesmas na semana anterior, e mostre as três à parte. A mensagem: "Não recebemos o relato desta semana. Se a colheita foi zero, responda 'zero': isso também nos ajuda. Se algo atrapalhou o envio, conte, porque talvez seja igual nas outras duas".
+
+**Correção, de 0 a 5.** Distingue zero de falta (2). Compara o mesmo grupo (1). A mensagem aceita zero como resposta (1). Pergunta pelo obstáculo em vez de cobrar (1).
+:::
+
+**Um degrau acima.** Quem é principal pede a lista de quem deveria mandar antes de discutir a qualidade do que chegou, e pergunta quem a mantém. Uma diretora nota quem carrega o custo: a loja digita, a central colhe o benefício. Se quer dado completo, ela paga por ele, com um tablet que funciona e cinco minutos na escala de Denise.
+
 ## O painel que quase ninguém abriu
 A rede de saúde MetroHealth, em Cleveland, deu a cada profissional de atenção primária um painel com os seus pacientes e as pendências de cada um. Estava a um clique, dentro do prontuário. Houve treinamento presencial e lembrete mensal. O sistema também contava quantas vezes cada pessoa o abria.
 

@@ -310,6 +310,56 @@ A gestora não enquadra ninguém. Ela pergunta ao RH, pessoa por pessoa, *"quem 
 
 **Ex-empregado que volta como empresa.** A lei da terceirização põe uma espera: a empresa contratada não pode ter como titular ou sócio quem trabalhou para a contratante nos últimos 18 meses, como empregado ou sem vínculo, salvo aposentados. E quem foi demitido não pode voltar como empregado da prestadora antes de 18 meses [@lei6019, art. 5º-C e 5º-D]. "A gente desliga e recontrata como PJ na semana que vem" é uma frase para levar ao jurídico *antes* de dizer em voz alta.
 
+## O sindicato antes da crise: a conversa que ninguém marca
+Quase toda aula de liderança apresenta o sindicato em dia de greve ou de demissão. É como conhecer a vizinha no dia do incêndio. [aula:desligar] trata desse dia. Aqui a escola Ponte está bem, e é por isso que a conversa pode ser boa.
+
+Três anos depois do caso de Fábio, Vera é diretora. A Ponte cresceu para 230 empregados e vai trocar o sistema que distribui as aulas. O novo, comprado pela equipe de Rute, monta a semana sozinho. Ele junta turmas, reduz janelas vazias e guarda a hora em que cada professora entra e sai da sala. A estreia está marcada para fevereiro.
+
+Neide dá aulas à noite e é dirigente do sindicato. Ela soube do sistema por uma foto do treinamento.
+
+| Quem | O que quer | O que o outro lado costuma supor |
+|---|---|---|
+| Vera | Menos buracos na grade e nenhuma surpresa em fevereiro | "Quer controlar o banheiro" |
+| Rute, da tecnologia | Terminar um projeto bem feito, no prazo | "Não pensou em gente" |
+| Neide | Que a semana das colegas continue cabendo na vida, e não ser a última a saber | "É contra tecnologia" |
+| Otto, do financeiro | Economizar 40 horas pagas por semana (número inventado) | "Quer cortar gente" |
+
+Cada suposição da direita tem um grão possível de verdade. Ninguém perguntou.
+
+### Três caminhos, e nenhum de graça
+| Caminho | A favor | O que se paga |
+|---|---|---|
+| Lançar e responder às queixas | A data fica de pé, e nada vaza | A primeira conversa com Neide será sobre um fato consumado, com raiva e talvez com processo |
+| Avisar na véspera, "por cortesia" | Parece respeito | Ela confirma que é tratada como obstáculo. O aviso sem escolha é pior que o silêncio |
+| Abrir a mesa em novembro, com o sistema ainda ajustável | Os erros de escala aparecem no papel | Três semanas, informação que pode circular e a obrigação de mudar alguma coisa de verdade |
+
+Vera escolhe o terceiro e põe no papel, antes, **o que está aberto** e **o que não está**. A compra está decidida. Estão abertos a regra das janelas, o aviso mínimo de mudança de turno, quem vê o registro de entrada, e para quê. Mesa em que nada pode mudar é teatro, e a segunda reunião fica vazia.
+
+Na primeira hora, Neide faz a pergunta que Rute não tinha feito: "o sistema sabe quem não pode ficar até as 22h porque o ônibus acaba?". Não sabia. É o mesmo tipo de achado da rampa que só Ivo conhecia, em [aula:docdesenho]: quem vai viver com o desenho enxerga a linha que falta. Neide também pede algo que Vera recusa, que as janelas vazias voltem a ser pagas em dobro. As duas saem sem acordo nesse ponto, com data para continuar. *Uma boa relação com o sindicato não é a ausência de discordância.* É poder discordar em novembro.
+
+### As regras do jogo, em uma folha
+Textos lidos em 30 de dezembro de 2026. Cada caso pede o jurídico, e a categoria pode ter regra própria.
+
+- **Quem negocia.** A participação do sindicato é obrigatória nas negociações coletivas [@cf1988, art. 8º, VI]. Provocada, a empresa não pode se recusar a negociar [@clt1943, art. 616].
+- **O que o acordo pode mudar.** Em temas como jornada, banco de horas, teletrabalho e forma de registrar a jornada, o que foi negociado prevalece sobre a lei [@clt1943, art. 611-A]. Há uma lista do que não se pode reduzir: salário mínimo, férias, licença-maternidade, normas de saúde e segurança, entre outros [@clt1943, art. 611-B].
+- **Quanto dura.** No máximo dois anos, e as cláusulas não continuam valendo sozinhas depois do fim [@clt1943, art. 614, § 3º]. Quem deixa para conversar no último mês negocia com o relógio do outro lado.
+- **Por que este ano é diferente.** A emenda de outubro baixou o limite da semana, e cláusulas incompatíveis sobre duração e descanso perderam efeito em dezembro [@ec141, art. 3º e 6º]. O sistema de Rute foi configurado com a grade antiga.
+- **A comissão de empregados.** Com mais de duzentos empregados, a Ponte passa a ter direito a uma comissão eleita, de três pessoas, para o entendimento direto com a empresa. A eleição não admite interferência da empresa nem do sindicato, e quem é membro não pode sofrer dispensa arbitrária da candidatura até um ano depois do mandato [@clt1943, art. 510-A a 510-D]. A comissão não faz acordo coletivo. Usá-la para contornar Neide é a maneira mais rápida de perder as duas.
+- **O que a chefia não faz.** Não pergunta quem é filiado, não dá modelo de carta contra a contribuição, não premia quem se opõe. O Supremo decidiu, em 26 de novembro de 2025, que nem empregador nem sindicato podem interferir no direito de cada pessoa se opor à contribuição assistencial [@stf935, p. 2, 3]. E quem dirige o sindicato não pode ser transferido para um lugar que atrapalhe o mandato [@clt1943, art. 543].
+
+### O que a pesquisa encontrou, inclusive no Brasil
+**Sindicato mais forte não quis dizer menos emprego.** Lorenzo Lagos estudou os acordos coletivos do país em torno de uma decisão judicial de 2012, que manteve cláusulas valendo depois do prazo e deu força aos sindicatos. Salários e benefícios subiram, e o emprego não caiu. Cerca de 45% do ganho veio de coisas que não são salário [@lagos2026]. Nos acordos de empresa, a parte de reajuste e piso ocupa em média 5,5% do texto. Jornada ocupa 12,2% [@lagos2026, p. 2 da versão de 2024]. Quem chega à mesa só com um percentual preparou a menor parte da conversa. Essa regra de 2012 não vale mais: é a que a CLT hoje proíbe.
+
+**A pauta depende de quem está na mesa.** A partir de 2015, a maior central sindical do país pôs as mulheres no centro da negociação. Viola Corradini, Lagos e Garima Sharma viram crescer as cláusulas que elas valorizam, no papel e na prática. Faltas e saídas diminuíram, sem perda medida de salário, emprego ou lucro [@corradini2025]. O ganho foi maior justamente onde havia menos mulheres entre os trabalhadores ou na direção do sindicato. A lição incomoda os dois lados: antes disso, benefícios que cabiam no bolso não estavam sendo pedidos nem oferecidos.
+
+**E o limite do entusiasmo.** Na Finlândia, uma lei de 1991 deu a empregados de empresas com 150 pessoas ou mais o direito de ter representantes em conselhos. A produtividade subiu. As demissões a pedido não mudaram, e a melhora na qualidade do trabalho foi pequena, quando houve [@harju2025]. Ter voz ajuda a informação a circular. Não substitui salário nem corrige escala ruim. Os três estudos olham médias de muitas empresas, e lemos os resumos e partes das versões de trabalho.
+
+::: exemplo O calendário de uma relação sem crise
+**Todo mês**, vinte minutos entre Vera e Neide, com três linhas: o que muda nos próximos sessenta dias, o que está doendo, o que ficou de responder. **A cada semestre**, os dados da escala, sem nomes. **Seis meses antes** de o acordo vencer, a lista do que cada lado quer rever. **Sempre por escrito**, com cópia para as duas. O que é segredo comercial é dito como segredo: "há um assunto que não posso abrir até março". O calendário é proposta da aula. Não encontramos, nesta busca, estudo que o tenha testado.
+:::
+
+**Um degrau acima.** Uma principal põe a pergunta de Neide no desenho: que regra da vida real este sistema não conhece, e quem sabe? Uma diretora olha para Otto e para as 40 horas. Se a economia prometida só existe com gente trabalhando em pedaços, o conflito já estava no caso de negócio. Ela pode descobrir isso em novembro, com Neide, ou em abril, com o juiz.
+
 ## Períodos em que a pessoa está mais protegida
 Alguns momentos mudam o que a empresa pode fazer, e a gestora quase sempre é a primeira a saber deles.
 
@@ -559,6 +609,23 @@ Escreva um parecer de *gestão*, e não jurídico, de até duas páginas: o que 
 *O que dizer.* A verdade que cada uma pode ouvir hoje, sem parecer jurídico, sem promessa e com a informação de que podem buscar orientação própria.
 
 **Critérios de correção (20 pontos).** Separa fato de conclusão jurídica (4). Vê os três casos, e não só o de Caio (4). Formula perguntas que mudariam a decisão (4). Distingue o que depende e o que não depende do Supremo (3). Trata as pessoas como quem tem vontade própria (3). Reconhece o limite da gestora e indica a quem levar (2). Perde 4 pontos quem declara que há ou não há vínculo.
+:::
+
+## A primeira reunião com Neide
+::: exercicio 7. Uma página para uma hora
+Você é Vera. Escreva o convite a Neide, em até cinco linhas, e a folha da reunião: o que está decidido, o que está aberto, três perguntas suas e uma coisa que você não vai conceder, com o motivo. No meio da reunião, Neide diz: "a Rute contou que o sistema vai marcar quem demora no intervalo". Responda.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**Convite.** "Neide, compramos um sistema que monta a grade a partir de fevereiro. A compra está decidida. As regras dele, ainda não. Queria uma hora com você em 12 de novembro, antes de configurar. Mando a folha dois dias antes. Traga quem você achar que conhece melhor o turno da noite."
+
+**Folha.** *Decidido:* o sistema e o fim das trocas por mensagem. *Aberto:* tamanho máximo da janela, aviso mínimo de mudança, quem vê os horários e por quanto tempo ficam guardados. *Perguntas:* que situação a grade de hoje resolve no jeitinho? Quem fica pior com menos janelas? O que faria você dizer que deu certo em junho? *Não concedo:* pagamento em dobro da janela, porque consome toda a economia; aceito discutir um limite de janelas por semana.
+
+**Resposta no meio.** "O sistema guarda a hora de entrada e de saída da sala. Medir intervalo não foi aprovado por mim. Vou confirmar hoje o que ele registra e te escrevo até amanhã às 18h. Se ele mede, a proposta que levo é desligar." Não culpe Rute na frente de Neide, nem negue sem saber.
+
+**Também se sustenta** chamar o RH e o jurídico para a mesa já na primeira vez, se houver acordo perto de vencer. **Não se sustenta** convidar só a comissão de empregados "porque é mais tranquila".
+
+**Critérios de correção (10 pontos).** Separa decidido de aberto, e há algo de verdade aberto (3). Faz perguntas que só Neide responde (2). Diz o não com motivo e alternativa (2). Trata o boato com prazo, sem negar nem expor a colega (2). Não pergunta sobre filiação nem tenta contornar o sindicato (1).
 :::
 
 ## Um projeto de pesquisa que cabe em um semestre

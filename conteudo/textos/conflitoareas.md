@@ -432,6 +432,57 @@ O que sobe é uma folha escrita **pelas duas áreas**: a decisão, a conta conju
 **Assinam:** Nara e Dalva.
 :::
 
+## Quando a briga chega à diretoria, ela vira voto
+Nara e Dalva tinham Cícero acima das duas. Um dia o assunto passa de Cícero. A cooperativa, que cresceu, tem uma diretoria de cinco pessoas, e as decisões grandes são tomadas em reunião. Ali ninguém manda em ninguém, e a folha das duas áreas já não encerra a conversa: alguém vai contar votos.
+
+Contar votos tem má fama. Vale separar o que é trabalho do que é estrago.
+
+**Coalizão** é um grupo que combina agir junto em uma decisão. Existe em toda diretoria, com ou sem esse nome. A pergunta útil é do que ela é feita. Kathleen Eisenhardt e Jay Bourgeois acompanharam a direção de oito empresas de microcomputadores. Esperava-se que as alianças mudassem conforme o assunto. Encontraram grupos estáveis, apoiados em coisas como a idade. E a política, no sentido de agir às escondidas para ganhar poder, crescia onde o poder estava concentrado na presidência, e andava junto com desempenho pior [@eisenhardt1988]. São oito empresas de um setor nervoso, e só vimos trechos do resumo e da primeira página. Fica um teste para a próxima ata: *as mesmas pessoas votam juntas em assuntos que não têm nada em comum?* Então o voto fala do grupo, e não do assunto.
+
+### Trocar votos pode ajudar ou custar caro, e a conta diz qual
+Jurema dirige as lojas; Hélio, a logística; Sônia, as finanças. Há dois projetos: caixas de autoatendimento, bom para as lojas, e um galpão novo, bom para a logística. Os números são o efeito em cada área, em centenas de milhares de reais por ano. São inventados.
+
+| Projeto | Jurema | Hélio | Sônia | Casa |
+|---|---|---|---|---|
+| Caixas | +5 | −2 | −5 | −2 |
+| Galpão | −2 | +5 | −5 | −2 |
+
+Votados um a um, os dois perdem por 2 a 1. Na véspera, Hélio diz a Jurema: "voto no seu, você vota no meu". Os dois passam por 2 a 1. Cada um dos dois ganha 3. Sônia perde 10. A casa perde 4.
+
+Agora troque o −5 de Sônia por −2. O mesmo acerto, com as mesmas pessoas, aprova dois projetos que somam +2 para a casa e que sem ele morreriam. **O acordo é igual nos dois casos. O que muda é o tamanho da conta de quem não estava na conversa.**
+
+```svg alt="Dois quadros. No primeiro, com Sônia perdendo 10, Jurema e Hélio ganham 3 cada um e a casa perde 4. No segundo, com Sônia perdendo 4, os dois ganham 3 e a casa ganha 2" legenda="Compare a terceira linha dos dois quadros. A troca de votos é a mesma. O resultado da casa depende de quem ficou fora da conversa. Números inventados."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="14" width="182" height="222" rx="10" fill="#17202c"/><rect x="206" y="14" width="182" height="222" rx="10" fill="#17202c"/><text x="103" y="42" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Sônia paga caro</text><text x="297" y="42" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Sônia paga pouco</text><text x="28" y="80" font-size="15" fill="#a9b7c6">Jurema</text><text x="178" y="80" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="28" y="112" font-size="15" fill="#a9b7c6">Hélio</text><text x="178" y="112" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="28" y="144" font-size="15" fill="#a9b7c6">Sônia</text><text x="178" y="144" font-size="17" text-anchor="end" fill="#fb8b8b">−10</text><path d="M28 162H178" stroke="#475569" stroke-width="2"/><text x="28" y="198" font-size="16" fill="#e6edf3" font-weight="700">A casa</text><text x="178" y="199" font-size="22" text-anchor="end" fill="#fb8b8b" font-weight="700">−4</text><text x="222" y="80" font-size="15" fill="#a9b7c6">Jurema</text><text x="372" y="80" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="222" y="112" font-size="15" fill="#a9b7c6">Hélio</text><text x="372" y="112" font-size="17" text-anchor="end" fill="#34d399">+3</text><text x="222" y="144" font-size="15" fill="#a9b7c6">Sônia</text><text x="372" y="144" font-size="17" text-anchor="end" fill="#facc15">−4</text><path d="M222 162H372" stroke="#475569" stroke-width="2"/><text x="222" y="198" font-size="16" fill="#e6edf3" font-weight="700">A casa</text><text x="372" y="199" font-size="22" text-anchor="end" fill="#34d399" font-weight="700">+2</text></svg>
+```
+
+A revisão de Alessandra Casella e Antonin Macé sobre troca de votos conclui que ela costuma ser ineficiente, e que resultados melhores aparecem quando cada pessoa pode concentrar os **próprios** votos no que mais lhe importa [@casella2021]. Lemos o resumo. Em uma diretoria, isso tem uma versão caseira: antes de votar, cada uma diz qual dos assuntos do dia é o mais importante para a sua área, e por quê, na frente de todas.
+
+Jurema tem três caminhos quando recebe a oferta de Hélio.
+
+| Caminho | O que ganha | O que custa |
+|---|---|---|
+| Aceitar em silêncio | O projeto das lojas | Uma dívida que Hélio vai cobrar, e Sônia descobrindo no orçamento |
+| Recusar por princípio | A consciência em paz | Os dois projetos, mesmo quando somados são bons |
+| "Só se a gente levar os dois juntos, com a conta de Sônia na mesma folha" | O acordo pode ser dito em voz alta | Sônia pode derrubar os dois, e Hélio pode ficar sem nada por causa da franqueza dela |
+
+A terceira passa em um teste que cabe em uma linha: **o acordo continua de pé se for lido em voz alta na reunião?** É a mesma régua da oferta de Célia, em [aula:projeto18]. Antes disso, uma ida a Sônia com a pergunta de [aula:docdesenho], "qual número?", costuma render mais que três conversas sobre ela.
+
+### Quem escreve a pauta já votou uma vez
+Nos anos 1970, Michael Levine e Charles Plott faziam parte de um clube de aviação que ia escolher a frota nova. Um deles ficou encarregado da pauta. Os dois decidiram escrevê-la de modo a chegar à frota que preferiam, com perguntas razoáveis, em uma ordem escolhida. A votação deu cinco aviões de quatro lugares e dois maiores, e empatou entre dois modelos do maior. O clube comprou o que os dois queriam. A opção que venceria qualquer outra em votação direta perdeu [@levine1977, p. 572-573, 578, 581]. Depois, em laboratório, grupos com os mesmos interesses e pautas diferentes escolheram coisas diferentes. Em três de quatro sessões, saiu exatamente o que a pauta tinha sido desenhada para produzir. Na quarta, uma consulta informal no meio da reunião revelou as preferências e mudou o final [@levine1977, p. 585].
+
+O presidente do clube tentou três vezes mudar a ordem a seu favor, e foi barrado porque a pauta já estava aprovada [@levine1977, p. 581]. Os autores contam que foram criticados por testar a ideia em gente que não sabia. A crítica é justa, e a lição fica: **a ordem das perguntas é parte da decisão**, mesmo quando ninguém quis nada com ela. [aula:board] mostra o caso extremo, em que a maioria anda em círculo.
+
+Quatro hábitos tiram a pauta da sombra. Ela circula uma semana antes, com o nome de quem a escreveu. Qualquer pessoa pode pedir outra ordem, por escrito. "Fazer algo?" e "fazer qual?" vão juntas, com a opção de não fazer nada na mesma lista. E quem conduz não defende proposta própria.
+
+### O voto vencido tem lugar na ata
+Unanimidade em assunto difícil merece uma pergunta. No caso brasileiro das sociedades por ações, o estatuto pode mandar que certas decisões sejam tomadas em reunião da diretoria. E quem discorda de um ato irregular tem motivo legal para registrar: a lei exime de responsabilidade quem faz constar a sua divergência na ata ou, se não for possível, avisa logo e por escrito [@lei6404, art. 143, § 2º, e 158, § 1º]. O texto foi lido em 30 de dezembro de 2026. Cooperativas e limitadas têm regras próprias. Pergunte ao jurídico da sua casa.
+
+E quanto custa votar contra? Wei Jiang e colegas usaram uma regra da China que obriga a publicar o voto de cada membro independente dos conselhos. Divergir é raro: cerca de 4% das empresas em um ano. Quem estava no primeiro mandato, e dependia da direção para ser reconduzido, divergiu menos que colegas no segundo. A longo prazo, quem divergiu conseguiu mais assentos em outros conselhos [@jiang2016]. Lemos a apresentação dos autores. Conselho não é diretoria, e a China não é aqui. Ainda assim o desenho ajuda a entender o silêncio de quem acabou de chegar.
+
+Votar contra e perder abre uma segunda obrigação: executar bem. O registro do voto não é licença para fazer corpo mole, assunto de [aula:discordar]. Uma frase dá conta das duas partes: "votei contra, o motivo está na ata, e a minha área entrega no dia 10".
+
+**Um degrau acima.** Uma principal leva a conta das três colunas para a mesa, inclusive a de quem não estava na conversa. Uma presidente lê outra coisa em duas votações seguidas de 3 a 2 com os mesmos nomes: a diretoria deixou de discutir assuntos e passou a discutir quem está com quem. Aí o remédio não é outra pauta. É perguntar, a sós, a cada pessoa dos dois lados, que decisão ela acha que já chega pronta.
+
 # quebre
 ## Um banco em que o fiscal ganhava com a venda
 O HBOS era um dos maiores bancos do Reino Unido e quebrou na crise de 2008. Sete anos depois, os dois reguladores britânicos publicaram uma investigação de mais de 400 páginas. Uma parte dela é um estudo sobre metas mal divididas.
@@ -627,6 +678,25 @@ Você tem uma página e 15 minutos com a diretoria. O que recomenda? Diga o que 
 **Outra boa resposta** poderia começar por separar os pedidos: os pequenos seguem uma regra automática, definida e revisada por Crédito, e só os grandes passam por análise. É mudança de desenho, resolve o prazo e não mexe em bônus. O custo é um risco de modelo que alguém precisa vigiar.
 
 **Como corrigir.** Dois pontos para quem identifica que Crédito fiscaliza e não pode dividir o bônus de volume. Dois para quem trata os pares de áreas de modos diferentes. Dois para quem duvida do "um em cada quatro" e diz como medir. Dois para quem escreve data de revisão e o sinal que reabre a decisão. Dois para quem diz quem perde com a proposta: por exemplo, o pequeno negócio recusado mais depressa. Tire dois de quem propõe "alinhar as áreas" sem dizer qual decisão muda.
+:::
+
+## A ordem das perguntas
+::: exercicio 9. Duas pautas, dois resultados
+A diretoria tem cinco pessoas e três opções: galpão (G), aplicativo (A) ou nada (N). Duas preferem G, depois A, depois N. Uma prefere G, depois N, depois A. Duas preferem N, depois A, depois G.
+
+(a) Em votação direta de cada par, quem vence? (b) A pauta 1 pergunta "G ou A?", e o vencedor enfrenta N. A pauta 2 pergunta "G ou N?", e o vencedor enfrenta A. O que sai em cada uma? (c) Agora suponha que a pessoa do meio prefira N, depois G, depois A, e que a pauta seja "fazemos alguma obra?" e, depois, "qual?". As duas primeiras votam sim. A do meio também vota sim, porque se sente pressionada a não "travar a cooperativa". O que sai, e por que isso é estranho? (d) Escreva, em até quatro linhas, o que você diz se notar isso no meio da reunião.
+:::
+
+::: solucao
+**(a)** G vence A por 3 a 2. G vence N por 3 a 2. A contra N: as duas primeiras querem A, as outras três querem N, e N vence por 3 a 2.
+
+**(b)** Pauta 1: G vence A e depois N. Pauta 2: G vence N e depois A. Dá G nas duas. Quando uma opção vence todas as outras, e cada pessoa vota no que prefere, essa ordem de duelos não muda o final.
+
+**(c)** Sai G. Na votação direta, N venceria G por 3 a 2, com a pessoa do meio e as duas últimas. A pergunta aberta "alguma obra?" escondeu que nenhuma das obras, sozinha, tem maioria contra não fazer nada. A pressão fez o resto.
+
+**(d)** "Antes de seguir, proponho uma votação que falta: o galpão contra não fazer nada. Aprovamos a ideia de uma obra, e ainda não vimos se *esta* tem maioria. Se tiver, eu apoio e começamos amanhã."
+
+**Critérios de correção (10 pontos).** Acerta os três duelos (3). Percebe que as pautas de (b) empatam e diz o motivo (2). Encontra a maioria escondida em (c) (3). Intervém pela regra, sem acusar quem escreveu a pauta (2).
 :::
 
 ## Um projeto de pesquisa que cabe em um semestre

@@ -467,6 +467,48 @@ The result has two sides, and both matter. The five best teams were more than 20
 
 The translation for the cloud: **Caíque's rule is the opponent to beat**. If the tool you bought does not outdo "the same day last week" on your data, in months it did not see, you are paying for a chart.
 
+## The contract's horizon has to fit inside the forecast's horizon
+A good forecast for next month may be worth nothing for three years from now. That becomes serious when somebody wants to sign a contract on top of it.
+
+Caju's cloud provider offers a 25% discount. In return, the shop commits to paying for 1,800 of usage a month, used or not, for three years. Today's bill is 2,100. Renata, from finance, asks Caíque for "the three-year projection". The shop has 14 months of history. The numbers are invented.
+
+Before projecting, Caíque tests the methods on the past. He pretends to be in each old month, forecasts with what was known then, and compares it with what came.
+
+| Distance of the forecast | Typical error, repeating the last month | Typical error, statistical model |
+|---|---|---|
+| 1 month | 8% | 7% |
+| 6 months | 19% | 18% |
+| 12 months | 31% | 34% |
+| 36 months | cannot be measured | cannot be measured |
+
+The author's practice draws three rules from this table. **The simple method has to lose before it leaves**, and one point of difference does not pay for the lost clarity. The horizon goes only as far as the error has been measured. And the number travels with its range and with the words "order of magnitude" attached, because the screen goes places without the person who explained it.
+
+Research supports the first rule strongly. Kesten Green and Scott Armstrong gathered 97 comparisons from 32 papers. None offered a balance of evidence in favour of complexity, and in the 25 with comparisons in numbers it raised the error by 27% on average [@green2015]. We read the abstract. Both authors have defended simplicity for decades, and the M5 competition, told above, shows the other side: the best teams won by more than 20% [@makridakis2022]. The two fit together. The complex method can win, and whoever proposes it owes the proof.
+
+### "If I say I don't know, they will buy from someone who says they do"
+Caíque dreads the meeting. The salesperson showed a smooth 36-month curve. Renata is not naive: she has a spending cut to deliver by June, and 450 a month in savings covers half of it. The salesperson is doing a job too, with a target for long contracts. Green and Armstrong's own paper suggests that methods that are hard to understand may reassure whoever buys the forecast [@green2015].
+
+Caíque changes the question. Instead of "how much will we spend in three years?", he works out "below what usage does the contract lose money?". With a 25% discount, the shop pays $0.75 \times 1{,}800 = 1{,}350$ a month. If usage, at full price, falls below 1,350, it pays more than it would without a contract. The lowest month on record was 1,400. That is close.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Three years, 1,800 a month | 450 a month | If usage falls, the shop pays for idle machines to the end |
+| Nothing, until there is a better forecast | Freedom to change | The whole discount |
+| One year, 1,200 a month, at 15% | 180 a month; the loss point drops to 1,020 | 270 a month compared with the first |
+
+They chose the third, and the loss was put on paper: 270 a month is the price of not knowing. Renata takes a smaller saving and a date to the board. In twelve months there will be 26 months of history, and the 12-month error will be measured on more than two cases. The criterion for a longer contract is ready: the lowest month has to sit 30% above the loss point. Renata decides. The other half of this story, about taking down a chart that reached too far, is in [aula:naoescopo].
+
+::: exercicio A two-year commitment
+A dance school can rent a second room for two years, with a 20% discount, or month by month. The full price is 1,000. The school is ten months old. Work out the loss point as a fraction of the time in use, say what cannot be forecast, and propose a path.
+:::
+::: solucao
+With the discount, it pays 800 a month for 24 months, or 19,200. Month by month, it would pay 1,000 only in the months it used the room. The contract loses if the school uses the room for fewer than $19{,}200/1{,}000 = 19.2$ months, that is, 80% of the period. Ten months of life do not show even one full round of holidays. One path: six months without a contract, counting the classes that did not fit in the first room, and the contract comes in if places run short in five of the six.
+
+**Marking, from 0 to 5.** Finds the 80% (2). Says that the history does not cover the horizon (1). The path has a number and a date (1). Admits what is lost in discount (1).
+:::
+
+**One step up.** A principal separates the question that has an answer, the loss point, from the one that has none, the three years. A director looks at who carries the error: the salesperson gains on signing, Renata gains in June, and the bill for idle machines falls in the following year, perhaps in somebody else's lap. She asks for the name of whoever signed to stay beside the line until the contract ends.
+
 ## Research on detection has a measurement problem
 Anyone looking for the best detector finds papers with high scores. Renjie Wu and Eamonn Keogh examined the most used test datasets and charged them with four flaws: trivial problems, an unrealistic density of anomalies, wrong labels and anomalies crowded at the end of the series. In one of the most cited collections, 316 of 367 series could be solved with **one line of code** [@wu2021]. The authors conclude that much of the advertised progress may be illusory.
 

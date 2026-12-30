@@ -539,6 +539,46 @@ A team decides to move from MD5 to SHA-256. Every key changes: those of the hubs
 
 There is a middle way, as long as the hub stores the original code. It lets you calculate the new key next to the old one and switch the other tables by joining, one at a time. It is one more reason never to delete the business key from the hub.
 
+## When the key changes, the rule only one person knew disappears
+There is another migration with the same shape: leaving the sequence of the method's first version and moving to the hash. It also touches whoever has looked after the loads until now. The scene is composite and fictional, and the numbers are made up.
+
+A container terminal has loaded its vault by sequence for nine years. Dalva built those loads and answers when they stop. There are three stages in a queue: hubs in 1h20, links in 1h50 and satellites in 2h. The queue takes 5h10, and port operations need the data at 6 am. Caíque arrived in March and proposes the hash. With no lookup in the hub, the three stages run together, and the night falls to about 2h.
+
+In the meeting, Dalva says: "this will go wrong". Ruth, the manager, asks why. Dalva answers that she knows those loads. Caíque writes down "resistance".
+
+Both are right, each about one part. Caíque's sum is good. And Dalva knows something she hasn't said, because to her it goes without saying: before looking up the number in the hub, her load checks a list of 312 pairs of codes that are **the same container**. With the hash, each system works out the key alone, and the list has nowhere to live. On the first night, 312 containers would become 624.
+
+There is also what nobody has put on the table. Caíque was hired to shorten the night and has three months to show results. Dalva took years to master all this, and the proposal seems to say it was worth nothing. She is also tired of being the only one the phone wakes. Ruth has promised a date.
+
+### What is known about people who master a method
+Bilalić, McLeod and Gobet gave chess players a position with two ways out: a very well-known one and a shorter, less familiar one. The task was to find the shorter. All six grandmasters did. Among the 11 masters, two did. Among the 11 candidate masters, none. When the well-known way out was removed from the board, every one of them found the short one [@bilalic2008, p. 16 to 18 of the manuscript].
+
+Two details correct the hasty reading. Those who failed searched for as long as those who succeeded, and the authors conclude that the cause **is not a lack of will** [@bilalic2008, p. 18, 32 of the manuscript]. And those who knew more were less trapped, not more. "Experts resist the new" comes out of this study badly. It has clear limits: it is chess, in seconds, with nobody's job at stake. Carrying it over to a data team is this lesson's inference.
+
+It suggests a better question than "why are you against it?". Take the familiar solution off the board: "if the lookup in the hub stopped existing tomorrow, what does it do today that nobody would be doing?". Dalva answers within a minute: the list. The same question works for Caíque, who has a familiar way out of his own, the hash.
+
+### Three paths, and the price of each
+| Path | Gains | Loses |
+|---|---|---|
+| Switch everything in one weekend | Ruth's date | the 312 pairs, and the trust of whoever finds the error |
+| Leave it as it is | no surprises | the night stays at its limit, and the secret stays with one person |
+| Run both loads for six weeks and compare every day | the differences show up before the switch | six weeks of double machine time, and the date |
+
+They choose the third, and Dalva's list becomes part of the design. In 222 pairs, someone typed the letter O instead of a zero. That is solved when standardising, only in the last seven characters, because the start of the code is made of letters. In the other 90, the container was registered again under another code. No function can discover that: they become an equivalence link, with a date.
+
+The largest price is Dalva's, and she should be told so plainly. Writing the rule down takes away her exclusivity. What she receives in return has to be on the same sheet: authorship of the rule, an on-call rota shared by three, and paid time to learn the new method. If all she gets is "thank you for your help", her silence at the next meeting will have been taught.
+
+::: exercicio Write before the meeting
+You are going to propose replacing a process that a colleague has maintained for years. Write the message you send her **before** presenting the idea to the group, in up to six sentences.
+:::
+::: solucao
+One version: "Hi, Dalva. I want to propose that the load use hash keys, because the night is finishing at 5.40 and the port opens at 6. Before I take it to the group, I need to know what your load solves that I am not seeing. If the lookup in the hub stopped existing, what would nobody be doing? I can sit with you on Thursday, and whatever comes out of it goes into the design under your name. If a reason not to switch turns up, I will take that reason to Ruth."
+
+**Marking, from 0 to 5.** States the problem with a number, without blaming the current process (1). Asks a question that only she can answer (2). Says what happens to the answer, even if it brings the idea down (1). Doesn't flatter as a tactic or hide that the proposal already exists (1). If the switch has already been decided above you, "I will take that reason" has to be true; if it isn't, say what is still open.
+:::
+
+**One step up.** A principal reads "this will go wrong" as a requirement nobody has worded yet, and keeps asking until it becomes a line that can be tested. A director sees something else: for nine years, the company accepted that 312 business decisions lived in one person's head. Caíque's proposal only made that visible.
+
 ## When someone wants there to be a collision
 The birthday sum assumes chance. For MD5, there are methods that build collisions on purpose: RFC 6151 cites an attack taking about a minute on a laptop of the time and concludes that the function won't do where collision resistance is required [@rfc6151]. Stevens's thesis develops the stronger version, in which the two texts begin however the attacker likes [@stevens2012, p. 43-50]. It even mentions systems that use the hash of the content as its address, a close relative of a vault's key [@stevens2012, p. 47].
 

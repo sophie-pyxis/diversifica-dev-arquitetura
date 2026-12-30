@@ -315,6 +315,55 @@ PYTHONIOENCODING=ascii python3 -c 'print("Sábado")'
 
 A mensagem diz que o caractere na posição 1 (contando do zero) não cabe na tabela, que vai até 127. Ela o chama de `\xe1`: é o nosso 225, escrito na base 16. A linha do programa está perfeita. O defeito está no ambiente. Esse tipo de problema diminuiu: desde a versão 3.15 o Python usa UTF-8 por padrão em todos os sistemas, uma mudança que afeta sobretudo o Windows [@pep686].
 
+## O erro saiu no painel, na frente de todo mundo
+Tainá está na segunda semana em um cinema de bairro. O cinema, as pessoas e os números desta cena são fictícios. Ela escreveu o programa que põe os horários no painel da entrada. No computador dela, a frase saiu perfeita. Às 18h40, o painel mostrava isto:
+
+```python rodar
+print("Sessão das 19h".encode("utf-8").decode("latin-1"))
+```
+
+Gil, da bilheteria, tirou uma foto e mandou no grupo das catorze pessoas da casa, com uma carinha rindo. Tainá sentiu o rosto esquentar e escreveu: "no meu computador funciona".
+
+A frase é verdadeira. A foto também. Você já sabe o motivo: os bytes saíram certos, e o painel usou outra tabela para ler. Ninguém mentiu, e mesmo assim a conversa começou torta. "No meu funciona" responde a uma acusação que ninguém fez. O que faltava era uma informação: **em qual das telas** deu errado.
+
+Olhe o que cada um queria naquela hora. Gil tem uma fila na frente dele e achou a palavra engraçada. Ele nem sabia quem tinha escrito o programa. Otávio cuida dos equipamentos, conhece o painel e tem dez minutos antes de ligar o projetor. Tainá quer consertar, e quer que ninguém pense que contrataram a pessoa errada.
+
+Ela tinha três saídas:
+
+| Saída | O que ganha | O que custa |
+|---|---|---|
+| Tirar os acentos do texto | o painel fica legível em um minuto | "Sessao" passa a ser o jeito da casa, o filme "Avó" vira "Avo", e a causa continua lá |
+| Consertar sozinha, calada | ninguém a vê perguntar | ela não conhece o painel, e pode gastar a noite nisso |
+| Avisar no grupo e perguntar a Otávio | a resposta vem de quem sabe | ela pergunta diante de quem acabou de rir, e o painel espera |
+
+Tainá escolheu a terceira. No grupo, escreveu uma linha: "Fui eu que fiz. Vou acertar com o Otávio, e a sessão das 19h está confirmada". Repare na segunda metade. Quem está na fila não precisa saber de bytes. Precisa saber se tem filme.
+
+Para Otávio, mandou outra: "O texto está certo no meu computador e errado no painel. Lá aparece `SessÃ£o` no lugar de `Sessão`. Que tabela de letras o painel usa?"
+
+Ele respondeu depressa: "Latin-1, é antigo. Troca o encoding na saída". Ela não entendeu, e disse: "Não entendi a segunda parte. O que eu mudo, e em que lugar?". Isso custou quarenta segundos a Otávio. Fingir que entendeu custaria a noite de Tainá, e talvez outra mensagem às 22h.
+
+A escolha teve preço. O painel ficou errado até as 19h10, e quem chegou para a primeira sessão viu. Tirar os acentos teria sido mais rápido. Em um aviso de segurança, como "saída de emergência", legível e feio agora vale mais do que bonito daqui a meia hora.
+
+### Quanta gente reparou, de verdade
+Naquela noite, Tainá achou que as catorze pessoas falavam dela. Thomas Gilovich, Victoria Medvec e Kenneth Savitsky estudaram essa sensação. Pediram a pessoas que vestissem uma camiseta com uma estampa que podia dar vergonha e entrassem em uma sala. Elas acharam que mais gente lembraria da estampa do que de fato lembrou. O mesmo aconteceu com o que cada um disse em uma discussão em grupo [@gilovich2000]. Parece que há um holofote em cima da gente, e ele é mais fraco do que se sente.
+
+Há um resultado que puxa para o outro lado. Quando a pessoa **não percebe** algo em si, ela erra ao contrário e acha que ninguém notou. Ceylan Ozdem-Mertens e colegas viram isso com cheiros. Quem foi avisado antes de que podia haver algo que não percebia errou menos [@ozdem2022]. É um trabalho ainda sem revisão por pares.
+
+Lemos o resumo dos dois. Nenhum trata de trabalho nem de programação, e a ligação é nossa. Juntos, eles sugerem dois cuidados. Se você já viu o seu erro, ele provavelmente ocupa mais espaço na sua cabeça do que na dos outros. E, se o erro está em uma tela que você não vê, peça uma foto. A foto de Gil, com carinha e tudo, foi o que mostrou o defeito.
+
+Se a risada se repetir e virar apelido, a conversa é outra. Diga a Gil, só a ele, que prefere receber a foto direto. Se continuar, fale com quem coordena a equipe.
+
+::: exercicio Peça ajuda a quem tem dez minutos
+O seu programa mostra `Pão de queijo` na sua tela e `PÃ£o de queijo` no visor de uma lanchonete. Rosa cuida do visor e está saindo para o almoço. Escreva a ela em até quatro frases.
+:::
+::: solucao
+Uma versão: "Rosa, no visor aparece `PÃ£o de queijo` no lugar de `Pão de queijo`. Na minha tela, o mesmo programa mostra certo, então acho que o visor lê com outra tabela de letras. Você sabe qual é a dele? Pode responder depois do almoço: até lá, ponho um cartaz com o preço."
+
+**Correção, de 0 a 5.** Mostra o que apareceu e o que devia aparecer (2). Diz onde está certo e onde está errado (1). Faz uma pergunta que se responde em uma linha (1). Diz se há pressa, e o que você faz enquanto espera (1). "Não funciona, me ajuda?" ganha zero, mesmo sendo educado: Rosa teria de fazer todas as perguntas por você.
+:::
+
+**Um degrau acima.** Quem é principal nota que o programa nunca tinha sido visto no painel antes de valer, e pede uma linha de teste com todos os acentos, na tela de verdade. Quem dirige olha para a foto. Se o primeiro erro de quem chega vira piada, o segundo será escondido, e um painel errado que ninguém conta custa mais do que uma risada.
+
 ## O texto que o print escreveu e ninguém viu
 Se a fila só parte no fim, o que acontece quando não há fim? O programa abaixo é encerrado à força, sem direito a despedida:
 

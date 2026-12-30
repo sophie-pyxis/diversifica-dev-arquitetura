@@ -603,6 +603,54 @@ Camila Bezerra da Silva studied this problem in her doctorate at the Federal Uni
 
 The idea is a strong one: find the contradiction before there is an ontology, when putting it right costs a conversation. The evidence is early. The evaluation questionnaire had 8 participants, five of them students in one class, and measured opinion [@bezerra2019, p. 102]. The author herself lists the small sample and her own presence during the experiment among the threats [@bezerra2019, p. 99].
 
+## Two areas, one word, and nobody wants to let go of it
+Bezerra deals with answers that contradict one another inside the logic. In a company, the contradiction tends to arrive wearing a staff badge. The scene is composite and fictional, with made-up numbers.
+
+The board of a publishing house asks: "how many new **titles** did we launch this year?". Yolanda, from author rights, answers 17. Cassiano, from sales, answers 43. The board wants "the right number" by Thursday, and Inaê, who designs the ontology, inherits the problem.
+
+Inaê asks each of them for a case, not a definition. The same novel came out in hardback, in paperback and in digital form. For Yolanda, that is one title: there was one contract with the author. For Cassiano, it is three: there are three prices and three sales codes. In all, the house has 812 works under contract and 1,946 items on sale. And there is a box set with three novels: a single item, with three works inside.
+
+Both counts are right. They are two things with the same name.
+
+### What each of them loses if the word changes
+**Cassiano** has a target of 40 new titles a year, and 43 meets it. If "title" comes to mean the work, he ends the year on 17, without having sold one book fewer. His team is assessed by it too.
+
+**Yolanda** has 812 contracts signed with the word "title". If it comes to mean the item, every author may ask, quite fairly, whether the box of three counts once or three times.
+
+Neither says so in the meeting. Cassiano talks about "the language of the market", and Yolanda about "rigour". Inaê notices when she asks: "what stops working for you if the word belongs to the other side?". That is a competency question too, asked about the word.
+
+### How another team got out of this place
+David Ribes and Geoffrey Bowker spent three years following earth scientists who were building shared ontologies. In one of the meetings, the dispute was between two names for a geological period. One was the most used in the larger institution, and the other in the speciality that would do the research. Deciding the word meant deciding **whose** knowledge the model would keep [@ribes2009, p. 11 and 12 of the manuscript].
+
+The authors describe four ways out that the modellers proposed [@ribes2009, p. 12 of the manuscript]. The publishing examples are ours.
+
+| Way out | In the publishing house | What it costs |
+|---|---|---|
+| Move up to a more general term | "publication" suits both | it doesn't answer the board: 17 or 43? |
+| A working agreement, valid for one question | "in this report, a title is a work" | the next question reopens the quarrel |
+| Leave it for later | Thursday arrives with no number | the board chooses for them |
+| Represent the disagreement in the model | both senses go in, under different names | more types, and a translation to maintain |
+
+The fourth was a promise that the researchers **did not see in use** there. In another dispute, about map colours, the group kept both conventions and let each person choose [@ribes2009, p. 11 and 12 of the manuscript]. And there wasn't always a way out: in one meeting they did not attend, the session is said to have ended with no agreement [@ribes2009, p. 11 of the manuscript]. It is a single project, of scientists, watched closely. Nobody there had a sales target, and in a company the money weighs more.
+
+### The word leaves the model and stays on the screen
+Inaê proposes two types, `Work` and `Edition`, with `Edition contains Work`. The box of three novels stops being an exception. "Title" **does not enter** the shared model. On each area's screens it carries on, with a note: "title, in Rights, is a Work; in Sales, it is an Edition".
+
+The board's report now carries two numbers, each with its own name: 17 new works and 43 new editions. And the proposal has one condition that isn't technical. Cassiano's target has to be rewritten as "40 editions" **before** the ontology goes live, and it is senior management that signs the target. Without that, asking him to accept the model is asking him to accept a cut.
+
+The price: the publisher loses the short phrase, "how many titles?", and newcomers have to learn three words instead of one. Someone maintains the translation. And the board, which wanted one number, gets two and an explanation.
+
+::: exercicio Write the definition both would sign
+In a teaching hospital, Education counts as a "student" anyone enrolled, and Security anyone with a valid badge. There are 640 enrolments and 705 badges. Senior management asks for "the number of students". Write an answer of up to six sentences that both areas would sign.
+:::
+::: solucao
+One version: "We have 640 people enrolled and 705 with a valid student badge. The numbers answer different questions: who studies here and who may come in. The smallest possible difference is 65 badges with no enrolment, and it may be larger if some enrolled people have no badge. In the model we will use 'enrolment' and 'access permit', and each area keeps its own screen. For placement places, use the first; for the building's capacity, the second. Education and Security will check both lists by the 20th, and answer for that sum together."
+
+**Marking, from 0 to 5.** Gives both numbers under different names (1). Says which decision each one serves (1). Calls neither of them wrong (1). Notices that 65 is the minimum number of badges with no enrolment, not the total of differences (1). Says who checks and by when (1).
+:::
+
+**One step up.** When a principal sees two areas fighting over a word, she looks for what is hanging from it: a target, a contract, a budget. A director realises that the fight was created by a target written with a word nobody defined, and that whoever signed the target is the one who can end it.
+
 ## A role is not a type, and swapping them erases people
 One error survives all the tests above. Someone writes "Instructor is a subtype of Person", which is right, and stores the people in `Instructor`. In July, Nara stops teaching. The record leaves `Instructor`. Has Nara ceased to exist?
 

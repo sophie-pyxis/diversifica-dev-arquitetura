@@ -715,6 +715,72 @@ SELECT * FROM by_route ORDER BY route;
 
 The comment can be verified: `SELECT count(*), count(DISTINCT id) FROM with_notices` has to give two equal numbers. A test born of a comment is worth more than the two apart.
 
+## The name of the step says what the query was doing in silence
+Splitting into steps forces you to give each one a name. Sometimes the name reveals a rule nobody had said out loud. The music scholarship foundation, the people and the numbers in this scene are fictional.
+
+Otília was handed a query of 140 lines, all nested, that produces the list of candidates for the panel. She was asked to make it readable. This is the core of what she wrote, with eight applications in place of 1,180:
+
+```sql rodar
+CREATE TABLE applications AS SELECT * FROM (VALUES
+  (1, 'violin', true), (2, 'voice', true), (3, 'flute', false),
+  (4, 'viola', true), (5, 'voice', false), (6, 'horn', true),
+  (7, 'harp', false), (8, 'voice', true))
+  AS t(id, instrument, has_proof);
+
+WITH
+-- one row per application that arrived in time
+in_time AS (SELECT * FROM applications),
+-- one row per application without proof of income
+without_proof AS (
+    SELECT * FROM in_time WHERE NOT has_proof
+),
+-- one row per application that goes to the panel
+for_panel AS (
+    SELECT * FROM in_time WHERE has_proof
+)
+SELECT (SELECT count(*) FROM in_time) AS in_time,
+       (SELECT count(*) FROM without_proof) AS without_proof,
+       (SELECT count(*) FROM for_panel) AS for_panel;
+```
+
+In the real data, the middle step held 212 people. The published rules do not say that a missing proof of income rules anyone out. They say the document "may be requested". Nobody had requested anything from the 212.
+
+Otília had given the step the first name that came to her: `invalid`. She read it again and stopped. The word was a judgement, and she was the one making it.
+
+### Three people, one condition
+Valdir coordinates the scholarships. The rule is his, from 2023: "we can't ring two hundred people with two in the office, take out the incomplete ones". It was a solution for a difficult year, and nobody revoked it. Kauê wrote the original query and put the condition on line 97, without a comment, because the instruction came in a conversation. Marta chairs the panel and signs the minutes saying that it assessed "all who applied in time". She did not know.
+
+When Otília showed the table, Valdir asked: "can't you merge that step with the one above? The query would be shorter". It would. The result would be the same, as the equality between steps proves. He was not plotting anything. He was afraid that, with a name and a number, the rule would look like a choice of his against those people, when to him it had been a shortage of staff.
+
+| Name of the step | What it does to the reader |
+|---|---|
+| `invalid` | takes it as decided that the application does not count |
+| `filter_2` | hides that there is a decision |
+| `without_proof` | states the fact, and leaves the decision to whoever should make it |
+| `removed_on_valdirs_orders` | turns a query into an accusation |
+
+Otília kept `without_proof` and did not merge the steps. She explained to Valdir: "If I merge them, a year from now someone else finds the condition and thinks it was hidden. With the name, they can see you were short of hands". And they agreed to take the count to Marta, with two ways out.
+
+The first was to ask the 212 for the document, with ten days to send it. The result would come out after the announced date, and the 968 complete applicants would wait for something they had not done. The second was to keep the calendar, publish the rule and the number, and open a period for appeals. Marta chose the first. A hundred and thirty-one documents came in. The opening class changed date, two teachers could not make it, and the office worked on the Saturday. The defect was old, and the year that found it was the year that paid.
+
+### Whoever chooses the name chooses a point of view
+Dror Feitelson and colleagues asked 334 people to name variables and functions in the same situations. The chance of two choosing the same name had a median of 6.9%. Yet, given a name, most understood what it meant [@feitelson2022]. Another team with an author in common redid parts of the study and reached the same picture. It sorts the concepts in a name into three: those everyone includes, those that show different views and the optional ones [@alpern2024, p. 1].
+
+Put the two halves together. The situation does not force the name, so somebody chose it. And the reader accepts what it says without a second look. That is why `invalid` would have passed review. The experiments are about code, and not about scholarship rules. The political weight of the choice is this lesson's reading. So is the limit: an honest name showed the rule, and the person who changed it was Marta, who had the authority to do so.
+
+::: exercicio Name the step
+A query at a credit union takes people who live in three districts out of a loan campaign. The comment says "high risk". You are splitting the query into steps. Name the step and write, in up to five sentences, what you ask and whom.
+:::
+::: solucao
+Name: `excluded_by_district`. It states the criterion the query uses. `high_risk` repeats a conclusion the query does not demonstrate.
+
+One version: "Patrícia, while tidying up the campaign query I saw that it takes out 1,900 people because of the district they live in. The comment says 'high risk', and I couldn't find where that comes from. Who set the rule, and on what data? Meanwhile I'm keeping the step separate, with the count in view, without changing the result. Since a district can stand in for income or ethnicity, I'd also like to hear from compliance before the next campaign."
+
+**Marking, from 0 to 5.** The name describes the criterion, without judging or hiding (1). Brings the number of people affected (1). Asks where the rule comes from without assuming bad intent (1). Neither changes the result alone nor leaves everything as it was in silence (1). Takes the risk of discrimination to the right channel (1).
+:::
+
+**One step up.** A principal asks that every step that takes people out should show its count in the result, and that the comment should say who decided and when the rule expires. A director hears something else: "we can't ring two hundred people" was a request for money, made in 2023 and answered by a `WHERE`. She goes looking for how many other requests of that kind are being met in silence by a query.
+
 ## When splitting into steps gets in the way
 Splitting too much is a defect too, and it has signs.
 

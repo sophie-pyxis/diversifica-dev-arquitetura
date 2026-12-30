@@ -463,6 +463,50 @@ When a material incentive was added to the deal, those who saw the issue as nego
 
 A company has small versions of this. Offering a bonus for someone to work on a holy day of their religion. Offering money to a family so that they will not file a complaint. Trading a person's chosen name for "anything else they want". If your best offer provokes anger, stop raising the offer. You may have put a price on something the person does not sell, and what belongs there is recognition, an apology or respect for the rule.
 
+## When the gain is yours and the risk is theirs
+Some negotiations do not have two sides wanting things. They have one side that wants a change and another that sees only danger in it. Asking "what would you gain?" does not go far, because the answer is "nothing".
+
+The choir bought a sound desk. At the first rehearsal with it, the lights in the hall went out. Josué concluded that the building's electrical panel has to be replaced, and asked the association that runs the hall to do it. Zeferino, the caretaker, answered: "the panel has worked for twenty years, and I'm not touching it".
+
+Marta, who now negotiates on the choir's side, asks the usual question: why? Zeferino tells her. During the last works, the lift stopped, and a resident was trapped for two hours. His was the name that appeared in the complaints book. If the replacement goes well, the choir sings. If it goes badly, he takes the call. The refusal protects something concrete.
+
+### What is known about refusing a change
+Ilana Ritov and Jonathan Baron asked people whether they would vaccinate a child, in a hypothetical case. Many hesitated when the vaccine itself could kill, even with a chance far smaller than that of the disease [@ritov1990]. Harm that comes from our own act weighs more than harm that comes from letting things be. A meta-analysis with 21 samples confirms the direction, with an average effect of 0.45 and a wide interval, from 0.14 to 0.77. The effect was larger when people judged blame and morality than when they chose [@yeung2022]. We read both abstracts.
+
+Take care before using this against Zeferino. Calling a sensible refusal a bias is a way of not hearing it. In his case, the blame for acting really would fall on him, and whoever leaves the old panel in peace does not go into the book. The problem is in the building's rule, and not in the caretaker's head.
+
+### Prove it before you ask
+Marta goes back to Josué. "What went out, exactly?" He did not look. "Does the desk's manual ask for a new panel?" It does not; it gives the power and the socket. Josué's certainty was born of a single evening, with nothing written down. A failure that nobody recorded becomes a legend, and the legend arrives at the meeting dressed as a requirement.
+
+| Proposal to the association | Gains | Loses |
+|---|---|---|
+| Replace the whole panel | The doubt is over | Expensive works, and all the risk with someone who gains nothing |
+| Plug the desk in elsewhere and hope | Nothing to ask for | If the lights go out on a concert day, the association bans the desk |
+| A test rehearsal, with an electrician, at a time when the lift is not in use | Shows whether there is a way without works | Paying for the visit, and perhaps finding that the works are needed |
+
+The author's practice is the third: **before asking somebody else to run a risk, show that you looked for the way without it**. The table with the lines of that request, for a technical project, is in [aula:partesplano]. What matters here is the negotiation. A test is negotiated too, and what you offer in it is to carry part of the weight:
+
+- **the cost** of the visit is the choir's, whatever the result;
+- **the time** is chosen by Zeferino;
+- **being there**: Josué stays until everything is back to normal, and not only until the end of the test;
+- **the record** says "test requested by the choir, authorised by the association", so that the book does not carry one name alone;
+- **the limit**: if the lights go out again, the desk is unplugged, and the conversation about the works starts with a report.
+
+Zeferino added a line: warn the resident on the fourth floor, who uses a plugged-in device to breathe. Nobody in the choir knew about her. The person who refuses is often the one who knows what can break.
+
+The result of the test does not exist yet when the agreement is signed, and that is as it should be. The parties agreed on both endings. The price is a month of waiting, with the choir rehearsing without the desk it has already paid for.
+
+::: exercicio Write the request that shares the weight
+The sales team wants the customer records team to upgrade its database version, because a new tool "won't connect". The answer was "not now". Write three questions, a test smaller than the upgrade, and two parts of the weight that sales can carry.
+:::
+::: solucao
+Questions: what message appeared, and when? What does the tool's documentation require? What stopped, the last time you upgraded? The test: repeat the connection on a copy, with the supplier on the call, and keep the message. The weight: sales pays for the hours of the test, and accepts that the week of the upgrade, if it comes, is chosen by the records team, with somebody from sales on call alongside them.
+
+**Marking, from 0 to 5.** Asks about the other side's bad day (1). Looks for the requirement at the source (1). The test is smaller and may come out as "no" (1). The weight offered is real, and not symbolic (2).
+:::
+
+**One step up.** A principal reads a "no" from operations as information about risk, and asks before arguing back. A director looks at the complaints book: if it records only the harm done by those who acted, and never by those who left things as they were, the whole building will learn to refuse. She changes what the book records.
+
 ## The win-win that someone outside pays for
 The definition of efficiency looks at **two** people. An agreement can be excellent for both and bad overall. An example with invented numbers: the school and the choir decide to close at 11 pm and leave the cleaning for the small hours. Each gains 3 points. Cida, who cleans, misses the last bus and spends two more hours a day. If her cost is worth more than 6 on the same yardstick, the agreement celebrated on the board has destroyed value.
 

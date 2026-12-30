@@ -299,6 +299,56 @@ Compare it with the naive draw, which tosses a coin at each step to choose betwe
 
 The guarantee has a price. For the board, with $d=2$, two threads and a test of a thousand steps, the minimum chance per run is 1 in 2,000. That is about 6,000 runs for 95%. The paper reports that in practice the chance is usually much higher than the minimum, because there are several good places for the switch.
 
+## "It doesn't happen here": two people, both right about the same defect
+That sum explains a common quarrel. The ferry company, the people and the numbers in this scene are fictional. Each crossing carries 30 cars, and spaces are sold by phone app. Josué organises boarding at six in the morning. Twice this month he had 31 cars on the ramp, the last two with valid receipts, and he was the one who chose who stayed behind.
+
+Mirela maintains the booking service. She ran the test a hundred times and saw nothing. She replied on the ticket: "not reproduced here; may have been a double click". Josué read that as "you are making it up".
+
+Suppose the defect shows up in 1 out of every 300 contests for the last space, and there are 600 full crossings a month.
+
+```python rodar
+p = 1 / 300
+for where, times in [("Mirela's test", 100), ("a month on the ramp", 600)]:
+    saw = 1 - (1 - p) ** times
+    print(f"{where}: {times} contests, {saw:.0%} chance of seeing it")
+print(f"extra cars a month, on average: {600 * p:.0f}")
+```
+
+The same chance gives two opposite experiences. Mirela had more than a 70% probability of seeing nothing. Josué had almost 90% of seeing it. **His report is a longer test than hers.** And the double click hypothesis can be checked too: the two receipts belonged to different people.
+
+### What gets promised by Friday
+Anselmo looks after sales. Bookings for the bank holiday open on Friday, and he has already announced it. Each of them defends something fair. Anselmo answers for the quarter's revenue. Mirela does not want to rush a change to the part that takes money. Josué wants to stop breaking bad news to a family sitting in a car, with no power to put it right.
+
+| Path | What it solves | What it costs |
+|---|---|---|
+| One lock around the whole sale, payment included | the extra car | each purchase waits for the previous card; when holiday sales open, the queue stretches to minutes |
+| Take the space in a single command, with the condition inside it, and test with a forced order | the defect, with no queue | three days; it will not make Friday |
+| Sell 29 spaces until the fix goes in | almost every extra car fits on the ferry | up to 600 unsold spaces a month; at £38, £22,800 at most |
+
+Mirela told Anselmo: "I can't promise the fix for Friday. I can open on Friday with 29 spaces and deliver the fix on Wednesday. If three people go for the last one at the same instant, there could still be a car left over. Shall I go ahead?".
+
+It is a "no" in three parts: what does not fit, what does, and what can still fail. Anselmo lost sales on the most expensive weekend of the year, and had reason to complain. The holiday lasts five days; the space held back cost a fraction of that ceiling. As for the first row of the table, it looked the safest, and would have traded one extra car for an empty ramp.
+
+That left Josué, who was not in the conversation. Mirela rang him: "The defect is real, and I was wrong to close your ticket. Until Wednesday, if there is a car too many, ring me, and not the help desk. The company pays for their next crossing". Whoever bears the failure on the ramp needs someone who picks up and something to offer.
+
+### What is known about "not reproduced"
+Mona Erfani Joorabchi and colleagues gathered 32 thousand reports with that label in six repositories, one of them from a company. They were 17% of all reports, on average, and stayed open three months longer. Among those that ended up fixed, the authors examined 120: in 66%, the defect had in fact been reproduced [@joorabchi2014]. We read the abstract.
+
+Mohammad Masudur Rahman, Foutse Khomh and Marco Castelluccio looked at 576 such reports in Firefox and Eclipse. In Firefox, up to 26% were about defects that come and go [@rahman2021, p. 6]. Developers described what they do with them: the priority is low and, if the defect stays away for a period, for example twelve weeks, the report is closed [@rahman2021, p. 8].
+
+That is not laziness. The same study lists among the causes the report that was never a defect. Nobody who maintains a system can chase them all. The trouble is the criterion: "I haven't seen it again" measures luck, as the sum showed, and not the size of the damage. These are mostly open source projects, and nobody in them was standing on the ramp. This reading is the lesson's.
+
+::: exercicio Answer the ticket
+A receptionist at a clinic writes: "two people booked the same slot again". You ran the test 50 times and saw nothing. Write the reply, in up to five sentences.
+:::
+::: solucao
+One version: "Thank you, Lúcia. I ran it 50 times and did not see it, but a rare defect slips past 50 attempts, so the ticket stays open. Send me the time and the two booking names, and I will look for both requests in the log. Until Friday, the system will hold back the last slot of each session for you to release by hand. If it happens before then, ring the on-call number, which is me this week."
+
+**Marking, from 0 to 5.** Does not treat lack of proof as proof of a mistake (1). Asks for the missing data, and only that (1). Offers containment for now and says what it costs the person at the desk (2: one for each). Says who answers if it happens again (1). Promising "it's fixed" after 50 green runs scores zero for the whole question. The version above loses a point: it does not recognise that releasing slots by hand makes work for Lúcia.
+:::
+
+**One step up.** A principal changes the rule for tickets: before closing one, estimate how often the situation occurs in production and compare that with the size of the test. A director asks who had been paying for the defect until then. It was Josué and the families, and the cost was on no dashboard. While a failure hurts only people who have no say in what gets fixed, it will keep its low priority.
+
 ## An experiment for your computer: the detector depends on luck too
 ::: experimento Two unordered writes and a race detector
 Copy the C program from the Idea part. Make a second version in which `coats` is an ordinary `int`, read and written without an atomic function. Compile both with ThreadSanitizer, the detector that comes with Clang and GCC, and run each one 200 times:

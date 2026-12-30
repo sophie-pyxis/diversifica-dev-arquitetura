@@ -465,6 +465,47 @@ Look at the other side of the same percentage. That is **89,223 records** of tub
 
 Another dissertation, by Laianny Pereira at the Federal University of Rio Grande do Norte, shows what happens when the deadline loses to routine. In Caicó, between 2010 and 2015, 45.3% of infant and foetal deaths were investigated, most of them long after the 120 days laid down [@pereira2016]. The deadline existed, was written in a regulation and had a noble purpose. These are 55 deaths in one municipality, and the study does not claim to speak for the country. It is a reminder that writing the deadline is the cheap part.
 
+## A shop with no orders and a shop that did not send look the same
+A row that never arrived leaves no visible hole. The list gets shorter, and the total smaller. Whoever adds it up cannot tell whether the harbour shop sold nothing or sent nothing.
+
+Public health solved this with a small gesture. In Brazil, a 2016 ministerial order defines **negative compulsory notification**: every week, the establishment reports that it did **not** find any of the diseases on the list [@portaria204, art. 2]. "Nothing here" becomes a record. Silence is then left with a single meaning, that the notice failed. The rule has changed place over the years; we cite the definition, and not what is in force today.
+
+In the author's practice, the coverage of whoever collects is a measure of its own, with three written parts:
+
+- **who should send**, a list of names that somebody maintains;
+- **who sent**, including those who sent zero;
+- **how many days** of the period were collected.
+
+The first part is the one usually missing, and it is the only one that cannot be drawn from the data itself. A process that checks only what it received will say "100% of rows valid" on the day it received one shop.
+
+### "So now I show up in red?"
+Priscila draws up the list: 20 shops expected, 17 sent, one sent zero, two were silent. One of them is the harbour shop, run by Denise, which goes silent once a week. The board goes up on the head-office wall with the shop in red.
+
+Denise rings. "I send the list at half past five, on my own, with the first customer knocking on the door. Now I am the late one of the chain?" Priscila hears unwillingness. Genaro, who bakes the bread, recalls the other side: on Tuesday 60 loaves were left over at the harbour shop, and nobody could explain it.
+
+Every interest here is legitimate. Priscila needs a total that can be trusted. Genaro needs to know which shops are in the dark before 6 am. Denise does not want a measure of the collection to become a mark on a person. And there is something she only tells when asked: the shop's tablet loses its signal near the oven, and the screen does not say that the sending failed.
+
+| Path | Gains | Loses |
+|---|---|---|
+| A board with the shops in red | The gap shows today | Whoever fears the colour sends any number |
+| Only head office knows, and rings those missing | Nobody is exposed | One person becomes a debt collector, every day at 5.45 am |
+| A "no orders today" button, a confirmation on screen, and the board shows only "18 of 20" | Silence gains a meaning, and the failure shows to the sender | Building the button, and one more tap for Denise |
+
+They went with the third. It costs more in the first weeks, and the name of the missing shop goes to Genaro, who acts, and not to the wall. The second path stays as the plan for days when more than one is missing.
+
+There is a risk the choice does not remove. The button can become a reflex: Denise presses "none" to get rid of the screen. One check a month, comparing the zeros with the till, shows whether the zero is true.
+
+::: exercicio Zero and silence
+A network of community gardens adds up the weekly harvest of 12 gardens. This week the total fell by 30%. Nine reports arrived, one of them with zero. Write the coverage line, say whether the total can be compared with last week's, and draft the message to the three that did not reply.
+:::
+::: solucao
+"Gardens that reported: 9 of 12, one of them with a harvest of zero." The total cannot be compared as a whole. Compare the nine with themselves in the week before, and show the three separately. The message: "We did not receive this week's report. If the harvest was zero, reply 'zero': that helps us too. If something got in the way of sending, tell us, because it may be the same for the other two".
+
+**Marking, from 0 to 5.** Tells zero from missing (2). Compares the same group (1). The message accepts zero as an answer (1). Asks about the obstacle instead of chasing (1).
+:::
+
+**One step up.** A principal asks for the list of who should send before discussing the quality of what arrived, and asks who maintains it. A director notices who carries the cost: the shop types, and head office reaps the benefit. If she wants complete data, she pays for it, with a tablet that works and five minutes in Denise's rota.
+
 ## The dashboard hardly anyone opened
 The MetroHealth network, in Cleveland, gave each primary care clinician a dashboard with their patients and each one's outstanding needs. It was one click away, inside the medical record. There was training in person and a monthly reminder. The system also counted how often each person opened it.
 

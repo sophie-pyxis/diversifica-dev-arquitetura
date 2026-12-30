@@ -259,6 +259,53 @@ The authors do not condemn intuition. They condemn hiding it. Someone who finds 
 
 The practical consequence is to write down, before the workshop, each person's hunch about the futures. If nobody has changed their mind about anything after the scoring, either the team already knew everything or the scores were adjusted to arrive where it wanted. Both possibilities deserve a conversation.
 
+## The criterion comes before the list
+Banco Alameda is going to retire the server that feeds its internal reports. It holds 740 tables. Nádia's team followed the code of the reports and arrived at 96. Then it counted a quarter's reads and arrived at 41. All 41 were among the 96.
+
+That fit says something useful, and less than it seems. No table read during the quarter escaped the tracing of the code. If the 41 were a random sample of the tables in use, zero misses in 41 would still allow the tracing to lose up to 7% of them, with 95% confidence. And the sample is not random: yearly reads are missing, and so are queries made by hand outside the quarter. How to cross lists that do **not** fit is in [aula:setecaminhos].
+
+Of the 96, eight had no source anywhere. They were calculated inside the server itself, for the year-end close, which is why they sat idle during the quarter. Taking them would mean copying the result of a sum without taking the sum. They left the list of tables and joined the list of **calculations to redo**, with the owner of each rule. That left 88.
+
+So far it is method. The dispute began with the size of the list. Breno, from finance, wanted the 41: "Nobody reads the rest, it has been measured". Celina, from the controller's office, wanted the 88, plus a few she remembered from other years. Both were right about what they were defending. Breno answers for a saving already promised to the board. Celina answers for a balance sheet that, if a number is missing in January, goes out with her signature. Each went to see Nádia privately, and each left believing that she agreed.
+
+Nádia is the principal. She manages neither of them, and her position is worth something only as long as both sides accept the same ruler. Neutrality, in the author's practice, which is experience and not research, is not a matter of having no opinion. It is having the criterion **written beforehand** and equal for everyone.
+
+An experiment shows the risk of the opposite, on another subject. Eric Uhlmann and Geoffrey Cohen asked people to assess applications for police chief. When the criterion was defined after seeing the person, the men doing the assessing favoured the male candidate, and the criterion adjusted itself to what he had. In the third study, with 117 people approached at a beach and a fair, some of them stated beforehand what mattered for the job. In that group, the difference disappeared [@uhlmann2005, p. 477-479]. The study is about discrimination, a far more serious harm than a list of tables, and the numbers are small. The mechanism is what serves us: **whoever writes the ruler after seeing the result tends to draw it around what they already wanted**, and comes away convinced of having been objective. In the first study, those who adjusted the criterion most were also those most confident of their own objectivity [@uhlmann2005, p. 479].
+
+That goes for Breno, for Celina and for Nádia.
+
+She stopped the list for two days and brought to the table, first, a sheet without a single table name on it.
+
+| Rule | Who decides |
+|---|---|
+| Read during the quarter: it goes | Nobody needs to decide |
+| Cited in the code and not read: it goes, with a date to leave in 14 months if still idle | The owner of the report |
+| Outside both lists: it does not go; it comes back in three working days if somebody needs it | Nádia's team |
+| Exception to any line above | Breno and Celina, together, in writing |
+| Deadlock between the two | The director who sponsors the project, within five days |
+
+The right-hand column is the **decision authority**, and it is what takes the weight off the private conversation. Nádia did not get the power to decide for anyone. She got the duty to say what each option costs. The fourth line puts both sides on the same signature, and the fifth prevents silence from becoming a veto.
+
+Breno and Celina argued over the second rule for an hour. Fourteen months seemed long to him and short to her, who recalled a report requested every two years. It stayed at 14, with a short list of long-cycle exceptions, signed by her. Only then was the list of tables opened. Of the 88, all 88 went. Breno lost the immediate saving, and the sheet says how much: the cost of keeping 47 idle tables for a little over a year. In exchange, he gained an exit date that needs no new argument.
+
+Two costs stayed with Nádia. The project lost two days in a tight week, and she heard from Breno that "architecture has invented one more process". Part of the criticism was fair: for twelve tables, that sheet would be too much. And a criterion written beforehand may be wrong. When it is, you change the ruler **for the next round**, with a date and a reason, and not in the middle of the list because of one line.
+
+One last conversation remained, the one in the corridor. Nádia wrote the same message to both: "I spoke to each of you separately, and I realise I may have given the impression of agreeing with both. My position is on the attached sheet. If I am wrong on any line, tell me on it, so that the other can see".
+
+::: exercicio An invitation from one side only
+Breno writes: "I am going to settle the list with the director on Thursday. Want to come? Celina complicates everything". Answer in up to four lines and say what you do before Thursday.
+:::
+
+::: solucao
+"Thank you for the invitation. The list goes through a rule you both agreed, so I would rather the conversation with the director had both of you in it. If Celina cannot make Thursday, I will bring her position in writing, read by her beforehand. The cost of keeping the 47 tables goes on the first page: it is your argument, and it is a good one."
+
+**Before Thursday.** Tell the person you report to that the meeting exists. Talk to Celina about the list, and not about Breno's sentence. Put both options on the same sheet, with the price of each.
+
+**Criteria.** Did you decline the side without declining the person? Did you carry Breno's argument with the same force he would give it? Did you leave the sentence about Celina where it was? Accepting the invitation may be right, if there is a technical reason, as long as both know. Anyone who went to the meeting "to help calm things down" and did not tell Celina lost their neutrality on the way.
+:::
+
+A director reads the scene from the beginning. The saving was promised to the board before anyone counted the tables, and Breno spent months defending a number he had not chosen. The ruler settles the dispute over this list. The next one is avoided with a question asked earlier, in the room where promises are made: "based on what measurement?".
+
 ## Three banks, three ways of ordering the queue
 For a master's degree at Boğaziçi University, H. Emre Hayretci followed the migration of old systems at three large retail banks in Turkey between 2014 and 2020. There were 19 individual meetings, 8 of them with top management, and more than 260 hours of workshops [@hayretci2021, p. 17].
 
@@ -336,6 +383,64 @@ Three ways to do that, from the cheapest to the dearest:
 3. **A team that does the move for the others.** This is the choice described at Google for compulsory switch-offs: a specialised team takes the users away, because demanding the work without providing people is seen as an order with no resources [@wright2020].
 
 The money for this exists. The joint departure frees £360 thousand and costs the two areas 25 plus 30. Any split that returns to each at least what it spends leaves everyone the same or better off, with some to spare. The fund is rarely created because the saving appears in the budget of someone who did none of the work. Agree that rule with finance before you discuss scores.
+
+## When two companies join, the list of systems is read as a list of people
+Banco Alameda has bought Financeira Ipê. On the first Monday, Nádia, the principal, opens the spreadsheet of duplicated systems. There are two current accounts, two fee calculations, two customer registers. She talks about parts. Across the table, the 25 people in Ipê's technology team read something else: *if Alameda's fee calculation stays, so does the manager who looks after it*.
+
+Both readings are right. An old system lives in the heads of those who maintain it. Choosing the part also chooses who knows, who teaches and who now has to ask. Whoever presents the list as a technical matter is not lying, and loses the room all the same.
+
+| Who | What they want | The fear they rarely say |
+|---|---|---|
+| Ivo, Alameda's technology director | One bank, with one cost | Paying for two teams for years and hearing that "the purchase did not pay" |
+| Lorena, Ipê's technology director | That her team's good work survives | Reporting to someone who was her peer, or not even that |
+| Jonas, who maintains Ipê's fees | To know whether he has a future there | Being the last to understand that he has none |
+| Nádia, who recommends | A choice by criterion | Lending her name to a decision already taken |
+
+Jonas's calculation is the healthiest on the list: a score of 4, against Alameda's 2. And he is the only one who knows it. He had an offer from outside on Friday.
+
+**What is known about people who were bought.** Using United States census records, J. Daniel Kim compared people who arrived at a company because it had bought theirs with similar people the same company hired in the same year. In the first year, 34% of the former left and 12% of the latter [@kim2020, p. 21]. His explanation is the lack of choice: whoever is hired decided to go; whoever is bought woke up somewhere else. Among the people bought, those who earned more left more, though only after two years [@kim2020, p. 24]. These are young technology firms, from 1990 to 2011. Applying the rate to Ipê is an exercise, and not a forecast: of 25 people, 34% is eight or nine; 12% is three.
+
+**And what points the other way.** In Brazil, Thaís Guelfi compared the work values of 535 people at a bank after an acquisition. Those who came from the bank that was bought and those already at the buyer did not differ significantly. She reads this as a sign of an integration well done [@guelfi2014]. There is another possible reading, which is this lesson's: the survey heard those who **stayed**. Those who did not recognise themselves there may already have left. We read the abstract.
+
+**How much to join?** Julia Bodner and Laurence Capron reviewed the research on what happens after a purchase. The central dilemma has two sides. Integrating allows coordination, through shared systems and departments. Integrating also takes autonomy from the company that was bought, with possible harm to innovation, motivation and people staying [@bodner2018, p. 5]. No single degree is right for every area.
+
+| Path for Ipê | What is gained | What is lost |
+|---|---|---|
+| Absorb everything in six months | One cost, one rule, one answer for the directors | The chance to learn what Ipê did better, and a good share of those who knew |
+| Leave it separate | People and pace preserved | The promised saving, and two numbers for the same customer |
+| Separate the decisions: first the people, then the systems, area by area | Whoever chooses the part already knows who will look after it | Two months with no saving at all, and Ivo explaining that |
+
+Nádia recommends the third, with three dates on the same page. **Within 30 days**, each person at Ipê knows whom they report to and until when their job is guaranteed, or hears honestly that there is no answer yet and on what day there will be. **Within 60**, the destinations of the systems come out, with the criterion written first and people from both houses assessing both lists. **Within 90**, the first migration begins. By the criterion, the calculation that stays may be Ipê's. If the company that was bought wins on no row at all, the spreadsheet is measuring who ordered it filled in.
+
+The price is real. For two months, the bank pays for both servers. And Ivo will have to tell a manager at Alameda that hers is the system that goes. Kim offers modest comfort to those who buy a second time: earlier experience went together with losing fewer people in the cases where the two firms matched badly [@kim2020, p. 26].
+
+::: exemplo Three scenes the course has already shown, now with two companies
+**Two equal registers may be one.** In [aula:fonteverdade], the relationship score matched in two systems because one copied the other. Between Alameda and Ipê it is the reverse: "active customer" has the same name and two different sums. It is the conversation about three definitions in [aula:projeto4], with the difference that one side now thinks it lost the war before speaking.
+
+**The date people read in a schedule.** In [aula:doislagos], the old lake had a day to end, and those who looked after it deserved to know before reading it. Here, 25 people look for their own name in every file that leaks.
+
+**The box that leaves the drawing.** Nilo, in [aula:umponto], accepted staying out of the figure because someone talked to him the day before. Lorena can also accept losing a row. What she does not accept is finding out in the meeting.
+:::
+
+### What the law has already decided for you
+Two rules come before any architectural opinion. The texts were read on 30 December 2026, and applying them to the case is work for the legal team.
+
+**The contracts continue.** Under Brazilian labour law, changing the ownership or the legal structure of a company does not affect employment contracts or rights already acquired, and the successor answers for the labour obligations, including old ones [@clt1943, art. 10, 448 and 448-A]. "From now on you follow our rule" may be false.
+
+**Before approval, you are still competitors.** Certain purchases must go through Cade, the Brazilian competition authority, depending on the groups' turnover. In those cases, completing the deal before the decision is forbidden, and competitive conditions must be kept until then, on pain of nullity and a fine [@lei12529, art. 88, § 3 and 4]. The authority's guide lists what calls for care: prices, main customers, plans and also **employees' salaries**. It suggests aggregated data and a separate team, bound to secrecy, for whatever does need to be seen [@cade2015, p. 7, 8, 11]. The spreadsheet Nádia would love to fill in October can perhaps be opened only in March.
+
+## Separating is integrating too, the other way round
+Two years later, Alameda decides to sell its insurance area. The question is reversed: what does that area use today without knowing it belongs to others? Access, payroll, the customer register, the supplier contract, the person who answers at 10 pm. All of it sat in the "already exists" column. Now it has a price and a deadline.
+
+Kevin Corley and Dennis Gioia followed a successful unit that became an independent company. What they found at the centre of the change was a shared ambiguity about **who we are now**, along with the feeling of too much change at once [@corley2004]. It is one case, and we read the abstract. It warns that the independence party and the loss of the name happen in the same week, to the same people.
+
+Three questions serve companies, and also two areas of the same house about to be joined or divided.
+
+1. **What does each side use from the other without paying?** Turn the answer into a transition service, with a price, someone responsible and an end date. Without a date, the separation lasts for ever.
+2. **Who serves both sides and will have to choose one?** Talk to that person before drawing the box.
+3. **Which conversation will end up far away?** Every division moves someone apart. [aula:gestor] has the table, and [aula:conway], the effect on systems.
+
+**One step up.** A principal makes sure that the criterion for the parts is the same for both houses. A director reads the scene by the clock: the saving was promised to the board with a date, and nobody promised a date for the people. She puts both on the same sheet and accepts being held to the second. The announcement to those who change teams, the manager whose post disappears and the farewell are in [aula:mudar].
 
 ## Where to start when there is only one team
 Once the futures are decided, the order is missing. Suppose three switch-offs that the same team does one at a time, with the numbers of the case at the end of this lesson: Collections takes 2 months and frees £150 thousand a year; Fees, 4 months and £180 thousand; Accounts, 8 months and £250 thousand. The temptation is to begin with the biggest.
@@ -597,6 +702,25 @@ Dates: in October, notify the supplier of Ipê's accounts system and ask for a s
 | Rare use | "Nobody uses it" | Mentions February | Relates it to the size of the window and changes the date |
 | People | Do not appear | Mentions the 11 and the lawyer | Questions how the value score was made and looks after the person who may leave |
 | Decision | Meets or refuses the 30% | Proposes the duplicated pairs | Gives the board an honourable way out and an alternative with its price |
+
+## The criterion, the panel and the owner of the system that loses
+::: exercicio 8. Four votes against one
+Ivo puts together the group that will choose the fee calculation: four people from Alameda, and Jonas. Vilma, who has looked after Alameda's calculation for nine years, is one of the four. Facts: health 2 at Alameda and 4 at Ipê; three people know Alameda's, and only Jonas knows the other; Alameda's serves 60 people a month, and Ipê's, 25. Ivo writes: "they are five technical people, they will sort it out". Write: (a) your reply to Ivo, in up to six lines; (b) the criterion, in up to five lines, to circulate before any score; (c) what you say to Vilma if her system loses.
+:::
+
+::: solucao A defensible answer, with comments
+**(a)** "The group has four votes on one side and one on the other, and two people assessing their own work. If Alameda wins, Ipê will not believe it, even if the choice is right. I propose two people from each house and one from outside, from finance. Vilma and Jonas explain the systems, answer questions and give no score. It costs a week."
+
+**(b)** *1. Does the calculation get the same hundred cases right, chosen by both houses? If it fails, it goes. 2. How much does it cost to change a rule, in days, measured on the last real change? 3. How many people will be able to maintain it in six months, with training? 4. How much stops leaving the bank when the other one ends? 5. Tie: the one that makes fewer customers change stays.* The size of each house does not come in. The third line weighs against Ipê's, and it is honest that it should.
+
+**(c)** "Ipê's calculation won on lines 1 and 2. Yours held the bank up for nine years, and that goes into the report in writing. You are not on the list of cuts for this migration: Ivo confirmed it today. I need you to find the rules nobody documented, and I want you to choose what you do next." Say the third sentence only if Ivo really has confirmed it.
+
+**What is lost.** A week, and some of Ivo's goodwill, since he will hear that his group was lopsided. If the two calculations tie on being costly and slow, the week will have bought only trust.
+
+**Also defensible:** keeping the five people, with scores given separately and published with the reason. **Not defensible:** choosing Ipê's "to send a signal": it is the same mistake, with the sympathy on the other side.
+
+**Marking criteria (10 points).** Shows the conflict of interest without accusing anyone (3). The criterion can be checked by someone who was not there (3). Treats the risk of a single person as a fact, and not as a convenient argument (2). Gives Vilma the truth, the reason and a confirmed place (2).
+:::
 
 ## A research project that fits in a term
 **Question.** For each size of observation window, how many systems declared unused come back into use within a year?

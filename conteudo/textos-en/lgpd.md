@@ -548,6 +548,45 @@ A frequent argument against data protection laws is that they kill innovation. I
 
 The critics do not claim that the cost of the law is zero. They claim that this data cannot separate the law from the clean-up carried out by the store. Their text is a short response, not peer reviewed, and gives one side's criticism; anyone who wants to form a view needs to read the original study, which they cite. The lesson in method is general: when two things change in the same month, the date does not tell you which of them caused the effect.
 
+## "Send everything, we'll see later": necessity between two areas
+Compasso's map settled the form of one school. Two years on, in this lesson's story, it belongs to a network with four others. Régis, who has arrived to do the network's planning, wants to answer a question approved by the management: **why do pupils leave in the second half of the year?** The schools' registers, together with the attendance records, have 90 fields. He asks for all 90.
+
+Dalva, from Compasso's office, answers that she sends nothing without knowing what for. The two go a week without speaking. The numbers are invented.
+
+### What each of them is protecting
+Régis once waited two months for a field he had not asked for, in another job. "Ask for everything" is his way of not depending on anybody's diary. Dalva meets the families at the desk, and she will be the one explaining if something leaks. She is also protecting a place: today, whoever wants to know about a pupil asks her. A central copy takes that away, and she says "privacy" when she means both things. The part about privacy is still right.
+
+In 1983, M. Lynne Markus compared three explanations for resistance to an information system: the person's own ways, the system's defects, and the meeting between the system and the organisation it lands in. A case study favoured the third [@markus1983]. We read the abstract. It is one case, and the author says the comparison is only beginning. Even so, the question it suggests is better than "why is Dalva difficult?". It is this: **what changes hands when the data changes place?**
+
+### Three ways to move it
+| Path | Gains | Loses |
+|---|---|---|
+| Everything, with restricted access | Régis explores as he likes | 90 fields to describe, protect and delete; hardly any with a reader |
+| Everything except the sensitive | It looks prudent | The field created tomorrow gets in by itself, and only the risks already imagined stay out |
+| The fields the question uses, by name | Each field has a reason and an owner | Régis has to ask again when the question changes |
+
+The third is the author's practice, and it has an old relative in security. In 1975, Jerome Saltzer and Michael Schroeder recommended basing access on permission, and not on exclusion. The argument is about error. When a mechanism that gives permission fails, somebody is left without access and soon complains. When one that excludes fails, improper access goes through, and perhaps nobody notices [@saltzer1975]. They were writing about protection in computers. Carrying it over to "which fields to copy" is this lesson's step, and the list by name has a scene of its own in [aula:menorpriv].
+
+Régis and Dalva draw up the list together. School, class, term of entry, term of leaving, absences per month, age band and five more: **11 fields** out of 90. Name and telephone stay out. In return, Régis takes away two written guarantees. A request for a new field gets an answer within three working days, yes or no, with a reason. And a second batch already has a date, in March, for whatever the first analysis shows to be missing.
+
+### What one more field does not solve
+One of the requested fields stayed out for another reason. "Amount paid" exists in finance and in the office, with different numbers, because one deducts the bursary and the other does not. Nobody had decided which one holds. Copying both would carry the dispute into the analysis, dressed as data. **A missing definition is not repaired by a load.** Régis took the question to the management, who are the ones able to answer it.
+
+One more difference confuses good teams. Months later, finance asks for a dashboard of cost per class, and somebody suggests using the pupil code from the analysis, "since it is there". No. To learn why a person leaves, you have to follow the same person over time. To learn what the class costs, a sum answers. The same network may have two rules, each tied to its own purpose.
+
+The chosen path charges its price. An analysis finds only what fits in the fields somebody imagined, and a cause that nobody suspected will stay invisible. So Régis's first conclusion must say: "we looked at 11 fields". And if three requests in a row are refused, the management checks whether the rule is protecting the families or the desk.
+
+::: exercicio The request that came from above
+The network's management orders: "integrate every register by the end of the month". Write the reply of the person who looks after architecture, in up to seven sentences, and the three questions you would ask Dalva before sending it.
+:::
+::: solucao
+One version: "We can deliver on time the part that answers the question about leavers, with 11 fields. Integrating all 90 would take longer and would leave the network responsible for data that nobody will read. I recommend starting with the 11 and opening the second batch in March. Which other decisions does the management want to take with the registers? For each one, we will bring the list within a week. The data protection officer confirms the legal basis before the load". To Dalva: which field do people fill in wrongly or grudgingly? Who asks you today, and what would that person lose? What would you need to see in order to trust the copy?
+
+**Marking, from 0 to 5.** Delivers something on time, instead of only refusing (1). Ties each field to a decision (1). Asks whoever gave the order for the purpose (1). Brings in the data protection officer (1). Listens to the person losing influence before replying (1).
+:::
+
+**One step up.** A principal notices that the map of fields is also a map of power: it shows who answers other people's questions today. A director decides what Dalva gains from the change, and not only what she hands over. If the office becomes the owner of the definition of "active pupil" for the five schools, the central copy stops being a loss. If she only loses, she will delay every load with correct reasons.
+
 ## Automating the check finds what has a name, and misses what changed its name
 Can the field map's rule be placed in the release pipeline? Denisson Freitas tried, in a 2026 master's dissertation at UFS. He derived 17 requirements from the LGPD with the help of language models and human review, implemented 11 code analysis rules and tested them on an application built to contain violations. The tool found them all [@freitas2026].
 

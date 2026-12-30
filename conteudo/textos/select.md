@@ -643,6 +643,60 @@ Ordenar exige que toda preferência caiba em uma fila. "Quero um livro curto e r
 
 Há uma linha de pesquisa que põe preferências dentro da consulta. Pereira, na Universidade Federal de Uberlândia, implementou no núcleo do PostgreSQL uma extensão em que se escrevem preferências condicionais, do tipo "se for romance, prefiro o curto", e a consulta devolve as linhas que nenhuma outra supera [@pereira2011, p. 15 e 17 do PDF]. A ideia não entrou no uso comum do SQL. Ela serve como lembrete: antes do `LIMIT 1`, pergunte se existe mesmo um primeiro lugar.
 
+## A lista do diretor e a lista da consulta
+Trocar uma coluna no `ORDER BY` muda quem fica em primeiro. Às vezes, muda também uma promessa que alguém já fez. A companhia de água, as pessoas e os números desta cena são fictícios.
+
+Renato dirige a operação. Em uma assembleia de moradores, disse que as três ruas em pior estado ganhariam cano novo, e que as três ficavam na Vila Nova. Na segunda-feira, pediu a Jussara, que cuida dos dados: "me tira a lista para eu anexar". Ela escreveu duas consultas, porque "pior estado" cabia em duas colunas.
+
+```sql rodar
+CREATE TABLE ruas (rua VARCHAR, bairro VARCHAR,
+  queixas INTEGER, perda_m3 INTEGER);
+INSERT INTO ruas VALUES
+  ('Acácias', 'Vila Nova', 41, 120), ('Ipês', 'Vila Nova', 38, 95),
+  ('Jasmins', 'Vila Nova', 35, 110), ('Cais', 'Porto Velho', 6, 640),
+  ('Olaria', 'Porto Velho', 4, 580), ('Trilhos', 'Engenho', 9, 510),
+  ('Mirante', 'Engenho', 12, 130);
+
+SELECT rua, bairro, queixas FROM ruas
+ORDER BY queixas DESC, rua LIMIT 3;
+
+SELECT rua, bairro, perda_m3 FROM ruas
+ORDER BY perda_m3 DESC, rua LIMIT 3;
+```
+
+As duas listas não têm uma rua em comum. A primeira confirma Renato. A segunda diz que as ruas dele perdem 325 metros cúbicos por semana, e que outras três perdem 1.730.
+
+A leitura mais pobre desta cena é "o chefe errou, e o dado provou". Renato ouviu gente que abre a torneira e não tem água, e 41 queixas são pessoas reais. Ele também sabe algo que a tabela não diz: a Vila Nova já aceitou fechar as ruas para a obra, e os outros bairros ainda não foram consultados. Já Jussara sabe que queixa mede duas coisas, o cano e o hábito de reclamar. A Vila Nova tem associação e aplicativo. No Porto Velho, o telefone do posto está quebrado desde maio. Quatro queixas ali podem querer dizer "está tudo bem" ou "ninguém atende".
+
+### Três modos de entregar a resposta
+| Caminho | A favor | O preço |
+|---|---|---|
+| Mandar só a lista pedida | é o que foi pedido, e chega na hora | Jussara sabe de algo que muda a decisão e não contou |
+| Mostrar as duas na reunião de quinta | todos veem ao mesmo tempo | Renato descobre em público que prometeu sobre metade da história, e vai defender a promessa |
+| Levar as duas a ele antes, com uma proposta | ele pode mudar de ideia sem plateia | se ele mandar guardar a segunda lista, Jussara terá um problema maior |
+
+Ela escolheu a terceira e pediu dez minutos. Começou pelo que ele tinha certo: "Pela contagem de queixas, as três são da Vila Nova, como o senhor disse. Pela água perdida, são outras três, e perdem cinco vezes mais. Preciso saber qual das duas perguntas o anexo responde. Se ajudar, dá para fazer as Acácias agora, porque a promessa foi pública, e trocar as outras duas por Cais e Olaria".
+
+Renato não agradeceu. Perguntou por que ela não tinha dito antes da assembleia. A pergunta era justa, e a resposta também: ninguém tinha pedido a lista. No fim, ele aceitou a troca e voltou à Vila Nova para explicar. A obra do Cais começaria um mês mais tarde, à espera dos moradores de lá, e duas ruas da Vila Nova esperariam seis. Jussara foi junto e ouviu a reclamação das Jasmins, que tinha 35 queixas e razão. A melhor saída tirou obra de quem contava com ela.
+
+E se ele tivesse dito "manda só a primeira"? O anexo levaria, então, o título verdadeiro: "três ruas com mais queixas". Escrever o critério no nome da lista não acusa ninguém, e impede que ela responda a outra pergunta.
+
+### O que a pesquisa ajuda a enxergar
+Samir Passi e Steven Jackson acompanharam por seis meses a equipe de dados de uma empresa. Em uma apresentação, a diretoria de dados perguntou se os resultados batiam com a intuição do pessoal do negócio. Batiam, e isso pesou mais do que a medida de acerto, citada uma vez em uma hora de reunião [@passi2018, p. 11]. Para os autores, a intuição serve de teste de realidade e também pode esconder o que não se esperava achar [@passi2018, p. 13]. Vale nos dois sentidos aqui: a de Renato pegou a política da obra; a de Jussara, o telefone quebrado.
+
+E por que alguém que manda recebe mal uma informação útil? Nathanael Fast, Ethan Burris e Caroline Bartel compararam gestores. Os que se sentiam menos capazes de cumprir o que o cargo pede solicitavam menos opinião. Em um experimento, provocar essa sensação fez as pessoas avaliarem pior quem falava [@fast2014]. Lemos o resumo. O estudo compara grupos, e não autoriza ninguém a diagnosticar o próprio chefe. O que ele sugere é um cuidado de forma: uma lista que chega como "o senhor errou" ameaça, e a mesma lista com uma saída pronta dá o que fazer. O fato continua inteiro nas duas.
+
+::: exercicio A segunda lista
+Uma diretora de escola pediu "as cinco turmas com mais faltas", para chamar as famílias. Você viu que, em **proporção** de alunos, são outras cinco, e que duas da lista dela estão lá por serem turmas grandes. Escreva o que dizer antes da reunião, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Diretora, aqui estão as cinco turmas com mais faltas no total. Duas delas são as maiores da escola, e em proporção faltam menos que a média. Se a ideia é chamar as famílias, sugiro a lista por proporção, que vai junto, com o número de alunos ao lado. O 7º B está nas duas, e eu começaria por ele. O que a senhora viu nas outras que a tabela não mostra?"
+
+**Correção, de 0 a 5.** Entrega o que foi pedido (1). Diz a diferença com um fato, sem adjetivo (1). Liga cada lista ao uso que terá (1). Oferece um próximo passo que ela pode aceitar já (1). Pergunta o que ela sabe e a tabela não sabe (1). Trocar a lista por conta própria e avisar no rodapé perde dois pontos: a escolha era dela.
+:::
+
+**Um degrau acima.** Uma principal deixa de discutir a lista e discute a regra: critério escrito antes de cada rodada de obras, com queixa e perda lado a lado, e o número de canais de atendimento de cada bairro. Uma diretora repara que Renato prometeu primeiro e pediu o dado depois. Se a ordem for sempre essa, a consulta só pode confirmar ou incomodar, e quem trabalha com dados aprende depressa qual das duas é bem recebida.
+
 # agora
 ## Exercícios do básico ao de qualificação
 Os três primeiros se resolvem com papel. Tente antes de abrir a solução.

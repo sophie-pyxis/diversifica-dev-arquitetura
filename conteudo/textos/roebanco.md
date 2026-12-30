@@ -438,6 +438,60 @@ Uma cooperativa de crédito que devolve sobras aos associados ou cobra menos del
 
 O contrário também é abuso. "Temos missão social" não explica perda por má análise de crédito. Um critério que separa as duas coisas: a instituição declarou **antes** quanto aceitava abrir mão, para quem e com que limite? Se declarou, o ROE menor é o preço de uma escolha. Se a missão só aparece depois do prejuízo, é desculpa.
 
+## O mesmo ROE, lido por quem não estava na sala
+Dois anos depois da folha de Samuel, a cooperativa comprou ações do Banco Alameda. Agora ela está do lado de fora, com milhares de outras pessoas, esperando o resultado do ano. Do lado de dentro, na véspera, quatro pessoas discutem uma frase. A companhia é fictícia, e os números são inventados, em milhões.
+
+O lucro foi de 19, e o patrimônio médio, de 118. O ROE dá **16,1%**. No ano passado foram 17,5%, e a direção tinha falado em 18%. Dentro do lucro há 4 que vieram da venda de um prédio. Sem eles, 15 sobre 118 dá **12,7%**. (A conta ignora o imposto sobre a venda.) Além disso, a troca do sistema de contas atrasou nove meses.
+
+Valdir, diretor financeiro, traz o texto pronto: "ROE resiliente de 16,1%, em ano de forte investimento em tecnologia". Cada palavra pode ser defendida.
+
+| Quem | O que quer | O que teme |
+|---|---|---|
+| Valdir | Atravessar o dia sem susto | Que 12,7% vire a única manchete |
+| Renata, que fala com investidores | Que acreditem nela no próximo trimestre | Ter de explicar em maio o que não disse em fevereiro |
+| Iara, principal, dona do cronograma da troca | Que o atraso apareça como é, e não como culpa do time | Que "forte investimento em tecnologia" vire o nome do atraso |
+| Helena, conselheira da cooperativa, do lado de fora | Saber se a reserva dos associados está bem guardada | Descobrir tarde |
+
+### Cada leitora procura outra coisa no mesmo papel
+| Quem lê | A pergunta | Onde procura |
+|---|---|---|
+| Quem controla | Continuo mandando, e recebo dividendo? | Lucro, patrimônio, política de distribuição |
+| Quem tem pouco e por muito tempo | O negócio sozinho rende mais do que custa? | Resultado sem o que não se repete, cinco anos lado a lado |
+| Quem compra e vende em semanas | Veio acima ou abaixo do que se esperava? | O número do trimestre, contra a previsão |
+| Quem emprestou ao banco | Vou receber? | Capital, atrasos, dinheiro disponível |
+| Quem trabalha lá | O que isto quer dizer para nós? | A frase sobre "eficiência" |
+
+A tabela é da aula. Ela tem uma consequência para quem escreve: **não existe "o investidor"**. O texto de Valdir foi feito para a terceira linha. Helena está na segunda, e vai achar os 4 milhões na nota explicativa, às 23h, sozinha. A partir daí ela lê todo o resto com desconfiança.
+
+### A regra é mais exigente que a frase
+Textos lidos em 30 de dezembro de 2026. Decidir o que é obrigatório em cada caso cabe ao jurídico e à área de relações com investidores.
+
+- A informação deve ser verdadeira, completa e consistente, não pode induzir a erro, e precisa ser escrita em linguagem clara. Chega a todo o mercado ao mesmo tempo [@cvm80, art. 15 a 17]. Contar os 12,7% por telefone a um fundo amigo é proibido, por mais gentil que pareça.
+- Quem usa uma medida própria, como um "lucro ajustado", mostra o valor, faz a conciliação com as demonstrações auditadas e explica por que ela ajuda [@cvm80, Anexo C, item 2.5]. [aula:saas] mostra como uma medida dessas engana.
+- Quem divulgou projeção compara, depois, o previsto com o que aconteceu e diz os motivos do desvio [@cvm80, Anexo C, item 3.2]. Os 18% voltam, queira Valdir ou não.
+- Os riscos são descritos sem declaração genérica [@cvm80, Anexo C, item 4.1 e nota 70]. "Podemos sofrer atrasos em projetos" é genérico. "A troca do sistema de contas está nove meses atrasada" é um risco.
+- Fato que possa mudar a decisão de comprar ou vender é comunicado de imediato. Se a divulgação puser em perigo um interesse legítimo da companhia, há um caminho para guardar o segredo por um tempo [@lei6404, art. 157, § 4º e 5º].
+
+### Por que gente honesta escreve "resiliente"
+John Graham, Campbell Harvey e Shiva Rajgopal ouviram 401 executivos de finanças. Para ter um lucro sem sobressaltos, 78% abririam mão de valor econômico. E 55% evitariam começar um projeto muito bom se ele fizesse perder a meta do trimestre [@graham2005]. São respostas a um questionário nos Estados Unidos, de vinte anos atrás. Ajudam a ler Valdir sem má-fé: ele tem medo de uma reação que já viu.
+
+Do outro lado, há quem tente ouvir a mentira na voz. David Larcker e Anastasia Zakolyukina treinaram modelos com as palavras usadas em conversas com analistas, separando as empresas que depois tiveram de corrigir o balanço. Os modelos foram de 6% a 16% melhores que um palpite ao acaso. Nas falas ligadas a problemas havia mais emoção positiva extrema e mais referências ao que "todo mundo sabe" [@larcker2012]. Lemos o resumo. **O ganho é pequeno demais para acusar alguém por um adjetivo.** Serve para o contrário: antes de publicar, conte os adjetivos do seu texto e ponha um número no lugar de cada um.
+
+### O que Iara leva à sala
+| Caminho | A favor | O que se paga |
+|---|---|---|
+| Deixar a frase de Valdir | Nada muda hoje | Em maio, o atraso aparece no custo, e duas notícias ruins chegam juntas |
+| Publicar os dois números e o atraso, com causa, custo e data | Uma leitora como Helena consegue fazer a conta | A ação pode cair no dia, e Iara vira assunto |
+| Pôr tudo na nota 27 | É verdade, e está lá | A verdade escondida custa quase o mesmo que a omissão, quando alguém acha |
+
+Iara não decide o que se publica. Ela pode levar três linhas que ninguém mais tem: o que atrasou, quanto custa no ano que vem (3 milhões) e que sinal, em junho, dirá se a nova data vale. Ela pede uma coisa em troca: que a frase não diga "investimento" onde o fato é "atraso". Vale a regra de [aula:doisdesenhos]: a folha curta não traz nenhuma afirmação que não exista no documento de origem. Os 4 milhões, por sua vez, são o caso de [aula:join] com o sinal trocado: um total que agrada é o que menos se confere.
+
+O texto que sai: *"Lucro de 19 milhões, dos quais 4 da venda de um imóvel. ROE de 16,1%; sem a venda, 12,7%. Havíamos projetado 18%. A diferença vem da margem menor e do atraso de nove meses na troca do sistema de contas, que custará 3 milhões a mais no próximo ano. Em junho informaremos se a nova data se mantém."*
+
+A ação caiu 6% naquele dia. Em maio não houve segunda notícia. O caso é inventado, e nem sempre termina assim: há anos em que a franqueza custa e ninguém devolve.
+
+**Um degrau acima.** Uma principal sabe que "risco de tecnologia" no relatório público é um parágrafo dela, e o escreve antes que alguém o escreva por ela. Uma diretora olha para os 18% do ano passado e para quem os prometeu. Número dito em público vira meta por dentro no dia seguinte, com os efeitos que a parte sobre o HBOS mostrou. Antes da próxima projeção, a pergunta é: estamos prontas para voltar aqui e explicar o erro?
+
 ## Seis maneiras de subir o ROE sem melhorar nada
 Uma lista para quem lê o relatório dos outros, ou o próprio:
 
@@ -535,6 +589,23 @@ Trate destes pontos: (1) o que aconteceu com o ROE e por quê; (2) o que explica
 | Captação | Não menciona | Nota a queda da conta-corrente | Liga a fonte ao ROA e ao risco de juro |
 | Pessoas | Ignora o sindicato | Cita cortes | Mostra que a meta pode ser batida cortando o que protege o banco |
 | Decisão | "Depende" | Recomenda com condição | Dá preço, revisão e alternativa defensável |
+
+## Da folha ao microfone
+::: exercicio 7. As três perguntas da ligação
+Você é Iara e foi chamada para a conversa com analistas. Responda, em até três frases cada: (a) "o atraso é culpa da área de tecnologia?"; (b) "a data nova é garantida?"; (c) um analista escreve só para você: "extraoficialmente, passa de dez meses?". Depois, reescreva sem adjetivos: "seguimos com robusta execução da nossa inovadora jornada digital".
+:::
+
+::: solucao Uma resposta defensável, comentada
+**(a)** "Subestimamos o número de regras do sistema antigo, e a decisão de seguir com aquele prazo foi da direção. Mudamos a forma de medir: agora contamos regras testadas, e não telas prontas." Nenhum nome, nenhuma área entregue.
+
+**(b)** "Não. É a melhor estimativa, com 60% das regras testadas. Em junho vocês terão o número de novo, e o que faremos se ele estiver abaixo de 85%."
+
+**(c)** "Não trato disso em separado. O que temos a dizer foi publicado para todos hoje." E avise Renata da mensagem, no mesmo dia. Responder "não, fique tranquilo" já seria dar uma informação só a ele.
+
+**A frase.** "Concluímos 3 das 5 etapas da troca do sistema de contas. A quarta está nove meses atrasada."
+
+**Critérios de correção (10 pontos).** Assume sem apontar um culpado (3). Dá uma estimativa com o que a sustenta e o que a derrubaria (3). Recusa a informação reservada e avisa quem cuida disso (3). Troca cada adjetivo por um fato (1).
+:::
 
 ## Um projeto de pesquisa que cabe em um semestre
 **Pergunta.** No Brasil, o ROE de um banco antes de um período de estresse ajuda a prever a queda dele durante o estresse, depois de descontar a alavancagem?

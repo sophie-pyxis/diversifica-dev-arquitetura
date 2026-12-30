@@ -499,6 +499,48 @@ Tudo o que esta aula ensina pode ser usado para o contrário. Quatro usos que me
 
 **A premissa que recai sobre quem não foi ouvido.** "Supõe-se dedicação integral da equipe do acervo." Noêmia soube disso pela planilha. Premissas sobre o tempo, a disponibilidade e a paciência dos outros são promessas feitas em nome deles. Mostre a linha à pessoa antes de mostrá-la à diretoria.
 
+## O estudo termina com a lista do que ninguém conferiu
+Uma premissa escrita ainda pode enganar, quando fica parecida com as que foram medidas. Por isso, na prática da autora, todo estudo fecha com um quadro curto: **o que não foi verificado**, o que isso pode mudar e qual medida trocaria a projeção por um fato.
+
+O teste das 500 fotos do museu terminou, e o tempo por foto foi medido em 5,5 minutos. Ícaro escreve o quadro:
+
+| Não verificado | O que pode mudar | O que resolveria, e quanto custa |
+|---|---|---|
+| Fotos em negativo de vidro, que não entraram na amostra | O tempo por foto, para mais | Cronometrar 20 peças: uma manhã |
+| O ritmo depois da terceira semana | O prazo; o teste durou quatro dias | Contar por mais dez dias úteis, já trabalhando |
+| O espaço no servidor do museu | Uma linha de custo que hoje está em zero | Uma pergunta por escrito a quem cuida dele |
+
+A terceira coluna é a que faz trabalhar. "Estimativa sujeita a variação" avisa sem ajudar. "Uma manhã com 20 peças" deixa a pessoa que decide comprar a certeza que faltou. **Uma prova curta e barata vale mais do que uma projeção bem escrita.** Um estudo que projeta com cuidado três semanas de trabalho, quando dois dias mediriam, gastou o esforço no lugar errado.
+
+### Firmino quer tirar a página
+Firmino leva o estudo à diretoria na sexta. Lê o quadro e pede: "tira esta parte. Vão achar que não sabemos fazer conta". No ano passado, a diretoria cortou um projeto depois de uma pergunta sem resposta, e ele estava em pé na frente. Ícaro ouve um pedido para esconder. Teme ser cobrado, em seis meses, por um aviso que alguém apagou.
+
+Os dois têm um ponto. A página abre uma porta para quem quer cortar. Sem ela, o documento promete mais do que sabe. Há ainda um terceiro interesse. Noêmia é quem vai passar a manhã com os negativos, e ninguém perguntou se ela pode.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Tirar o quadro | Uma reunião mais curta | A primeira surpresa cai sobre quem assinou |
+| Deixar no anexo | O registro existe | Avisa no papel e esconde na prática |
+| Deixar na primeira página, com três linhas e o pedido de duas semanas | A diretoria decide sabendo | Firmino corre o risco de ouvir "voltem quando souberem" |
+
+Lúcia propõe a terceira, e muda a abertura: "Recomendo aprovar a primeira etapa. Medimos o que mais pesa. Três pontos ainda não foram medidos, e duas semanas resolvem dois deles." Firmino aceita com uma condição justa: o quadro só pode ter o que muda a decisão. Uma lista de vinte dúvidas é um escudo, como a seção anterior mostrou.
+
+### O que a pesquisa diz sobre admitir
+Admitir é raro, até onde é obrigação. John Ioannidis examinou 400 artigos de oito revistas científicas de destaque. Só 17% usavam alguma palavra que indicasse limitações do próprio trabalho, e nenhum resumo apontava uma limitação que afetasse as conclusões [@ioannidis2007]. Os artigos são de 2005, e o costume pode ter mudado.
+
+E o medo de Firmino? Abel Gustafson e Ronald Rice revisaram 48 experimentos. A incerteza em forma de faixa ou de probabilidade teve efeito positivo ou nulo. O que mais derrubou a credibilidade foi a incerteza mostrada como **desacordo** entre especialistas [@gustafson2020]. Lemos os dois resumos. Os experimentos tratam de público e ciência, e não de uma diretoria com o orçamento na mão. A tradução é nossa: leve o que falta com número e prazo, e resolva antes, em particular, a briga entre Ícaro e Firmino. Duas pessoas do mesmo projeto se contradizendo na frente da diretoria é o que custa caro.
+
+::: exercicio Feche um estudo com o que falta
+Uma linha de ônibus foi medida de segunda a sexta, por duas semanas, fora das férias. O estudo projeta a lotação do ano. Escreva o quadro do que não foi verificado, com duas ou três linhas, e a frase para uma chefia que pede para tirá-lo.
+:::
+::: solucao
+**Domingo e feriado** não foram medidos; mudam o número de carros nesses dias; um fim de semana de contagem resolve a maior parte. **Férias escolares** não foram medidas; mudam dois ou três meses do ano; a venda de passagens de janeiro passado dá uma primeira ideia. À chefia: "Com estas duas linhas, o pedido fica mais forte: mostramos que os dias úteis estão medidos e que o resto custa um fim de semana. Prefiro que a pergunta venha de nós".
+
+**Correção, de 0 a 5.** Cada linha diz o que mudaria na decisão (2). A prova é curta e tem tamanho (1). Não há mais de quatro linhas (1). A frase à chefia mostra o ganho dela, sem sermão (1).
+:::
+
+**Um degrau acima.** Quem é principal lê primeiro a última página de um estudo, e desconfia quando ela não existe. Uma diretora presta atenção à própria reação. Se a cada "não medimos" ela corta o projeto, os próximos estudos virão sem essa frase, e ela passará a decidir pior sem saber por quê.
+
 ## Quem escolhe a premissa escolhe parte do resultado
 O imposto de Londres, a geração de Belo Monte e a visão no estudo do SUS têm algo em comum: em cada caso, uma decisão de fronteira, tomada cedo e por poucas pessoas, pesou mais do que todo o cálculo posterior. Quem ficou de fora daquela sala recebeu o resultado pronto.
 

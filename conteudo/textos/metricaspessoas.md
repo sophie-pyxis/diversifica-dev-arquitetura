@@ -493,6 +493,48 @@ A aula sugere quatro passos, com base nesse aviso e em bom senso, sem teste que 
 3. **Ponha uma conversa no lugar do gráfico**, na mesma semana. A chefia que passou um ano olhando a tela desaprendeu a perguntar.
 4. **Combine o sinal que faria voltar ao assunto.** Por exemplo, a fila crescer por quatro semanas. Sem isso, a primeira entrega atrasada ressuscita o painel.
 
+## Contar pessoas diferentes sem saber quem são
+Algumas perguntas sobre uso só se respondem distinguindo uma pessoa da outra. O manual de atendimento do Banco Alameda tem 80 páginas na rede interna, e alguém precisa mantê-las. Heitor quer saber quais ajudam. O registro diz que a página "conta de menor de idade" teve 140 aberturas no mês. São 40 pessoas ou uma só, perdida, voltando ao mesmo texto? As duas respostas pedem ações opostas.
+
+O time tinha escrito uma regra: nenhum nome em painel. Contar aberturas a respeita e não responde. Guardar o nome responde e quebra o combinado. Existe um meio: um **código por pessoa**, trocado todo mês, que serve para contar e não aparece na tela.
+
+| O que a tela mostra | Aberturas | Pessoas diferentes |
+|---|---|---|
+| Conta de menor de idade | 140 | 38 |
+| Troca de titular | 96 | 7 |
+| Conta de fundação | 31 | menos de 5 |
+
+A segunda linha é a que vale a reunião. Sete pessoas voltaram, em média, 14 vezes à mesma página. O texto não está servindo a quem mais precisa dele. A terceira esconde o número, porque um grupo tão pequeno quase tem rosto.
+
+**O código continua sendo dado pessoal.** Quem tem a chave volta ao nome, e a LGPD trata assim a informação que alguém consegue religar à pessoa [@lgpd, art. 13, § 4º]. Trocar o código todo mês encurta o rastro, e impede a pergunta "quem voltou neste mês também veio no passado?". É uma perda aceita.
+
+### O que se digita na busca fica de fora
+A rede interna também guarda o que cada um **pesquisou**. "Como corrigir erro que já enviei" diz muito sobre a tarde de alguém. Rosie Jones e colegas estudaram registros de busca na internet. Com classificadores comuns, a partir da sequência de buscas, chegavam a um conjunto de candidatos de 300 a 600 vezes menor do que o acaso daria, mesmo depois de tirar nomes e números. Um conhecido da pessoa também conseguia achá-la [@jones2007]. Lemos o resumo, e um registro da internet é bem mais rico do que o de um manual. O caminho, porém, é o mesmo. A regra da aula: se nenhuma pergunta aprovada precisa do texto pesquisado, ele não é copiado. Fica a contagem de "busca sem resultado", por semana.
+
+### Duas perguntas, duas regras
+Na mesma semana, Heitor pede o custo do sistema do manual "aberto por pessoa, já que o código existe". Bia recusa, e ele estranha: "numa tela pode e na outra não?". Pode. A tela de uso precisa distinguir pessoas para responder à sua pergunta. A de custo responde com o total por área. **A regra acompanha a pergunta, e não o sistema.** É a prática da autora, e tem um preço: duas regras são mais difíceis de explicar do que uma, e alguém sempre vai pedir para igualar pela mais frouxa.
+
+Heitor não quer vigiar. Ele tem de cortar 10% do gasto e procura onde. Júlio, que reconheceu as próprias tardes na linha "7 pessoas", teme que a próxima versão tenha nome. Bia responde aos dois no mesmo texto:
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Só aberturas, sem código | Nenhum risco para ninguém | A página ruim parece a mais útil do manual |
+| Nome à vista | Resposta completa e imediata | Quem tem dúvida para de consultar, e erra com o cliente |
+| Código mensal, grupo pequeno escondido, texto da busca fora | A pergunta tem resposta | Alguém guarda uma chave, e páginas raras ficam sem número |
+
+O time escolhe a terceira, com duas linhas na carta de medidas: a chave fica com a área de proteção de dados, e a tela **não ordena por pessoa nem deixa baixar os códigos**. Se a ordem existir, o ranking nasce, mesmo sem nome. E a página "troca de titular" é reescrita por Tainá com dois voluntários, sem que ninguém pergunte quem eram os sete.
+
+::: exercicio Quantas pessoas usam a sala?
+Uma escola quer saber se vale manter a sala de estudos aberta à noite. A catraca registra o crachá. Proponha o que guardar, o que mostrar e uma pergunta que a escola terá de deixar sem resposta. Escreva também a resposta à direção que pede "a lista de quem vem".
+:::
+::: solucao
+Guarde um código por pessoa, válido por um mês, e a noite, sem o minuto. Mostre pessoas diferentes por semana e por noite, com "menos de 5" quando for o caso. Fica sem resposta: "os mesmos alunos vêm o ano inteiro?". À direção: "a lista responde quem, e a decisão é se a sala fica aberta. Para isso, temos 60 pessoas diferentes por semana, com quase ninguém na sexta. Se a preocupação é com alguém em particular, a conversa é com a orientação da escola".
+
+**Correção, de 0 a 5.** O dado guardado cabe na pergunta (2). Esconde grupo pequeno (1). Admite o que se perde (1). Devolve ao pedido da lista a decisão que ele deveria servir (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve ao lado de cada tela a pergunta que ela responde, e recusa o uso que não estiver ali. Uma diretora repara no efeito do corte de 10%: sob pressão de gasto, todo dado de uso será lido como lista de quem sobra. Ela diz por escrito que não será, e a frase só vale enquanto ela mesma a cumprir.
+
 ## Quem perde quando não se mede nada
 Há um risco do outro lado, e quem defende a privacidade costuma pular essa parte.
 

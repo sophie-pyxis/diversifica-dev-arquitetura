@@ -546,6 +546,60 @@ O autor recomenda o que você já conhece: um conjunto fixo de casos com valor h
 
 E uma redação tem tudo à vista. O trabalho de uma pessoa ao longo de um ano, não. Um programa alimentado com mensagens e registros vê quem escreve muito, e o resto some. Se ele ajudar, que ajude a **procurar fatos** de abril, com a gestora conferindo cada um. A conclusão continua tendo nome e rosto.
 
+## Depois da nota vem o dinheiro, e ele não segue a mesma régua
+As notas estão fechadas. Na quinta-feira, Márcia recebe outra planilha: 4% da folha para aumentos por mérito, a decidir até segunda. São seis analistas na mesma função. A faixa do cargo vai de 8.000 a 12.000 reais. Tudo é inventado.
+
+| Pessoa | Salário | Nota | Entrou no cargo vindo de |
+|---|---|---|---|
+| Rui | 11.600 | 4 | Outra empresa, com salário negociado |
+| Tomás | 10.900 | 3 | Outra empresa |
+| Ivan | 10.400 | 3 | Outra empresa |
+| Leila | 9.000 | 4 | Promoção interna |
+| Lúcia | 8.700 | 3 | Promoção interna |
+| Dora | 8.400 | 4 | Promoção interna |
+
+A folha soma 59.000, e a verba, 2.360 por mês. Otávio, das finanças, já traz a proposta pronta: 5,5% para nota 4 e 2,5% para nota 3. Dá 2.345. Cabe, é igual para todos e leva uma linha para explicar.
+
+Márcia faz a conta que ninguém pediu. Rui e Dora têm a mesma nota. Hoje, ele ganha 3.200 a mais. Com a proposta, passa a ganhar 3.376 a mais, e ainda sai pelo teto da faixa. **Porcentagem igual sobre salário desigual aumenta a distância.** As três mulheres recebem em média 79,3% do que recebem os três homens; depois do aumento, 80,1%.
+
+| Caminho | O que muda | O que custa |
+|---|---|---|
+| A proposta de Otávio | A nota vira dinheiro na hora, e todos entendem | A diferença entre Rui e Dora cresce, e o motivo dela é a porta de entrada |
+| Olhar nota **e** lugar na faixa: 9% para Leila e Dora, 5% para Lúcia, 1% para os outros três | A distância cai para 2.560, e a média das mulheres vai a 84,6% | Rui tirou nota 4 e recebe 116 reais. Ele pode ir embora |
+| Separar as verbas: mérito de um lado, correção do outro | Rui não paga pelo erro que não cometeu | Exige pedir dinheiro, com prova, a quem acabou de fechar o orçamento |
+
+O segundo caminho gasta 2.330 e cabe na verba. O terceiro mostra o tamanho do problema: igualar as médias custaria 6.800 por mês, 11,5% da folha. *Nenhum ano de mérito paga isso.* Tratar a correção como "aumento caprichado" esconde a dívida e põe a conta em Rui.
+
+Márcia fica com o segundo agora e pede o terceiro por escrito, em três anos. O preço ela diz a Rui pessoalmente: "a sua nota foi 4, e o aumento foi pequeno porque você está no alto da faixa. O próximo passo de salário depende de mudar de cargo, e quero falar disso em abril". É uma conversa ruim. A de Dora, se nada mudasse, seria pior, e ninguém a teria marcado.
+
+::: limite Médias de três pessoas
+Seis salários não provam discriminação. Experiência, tempo e mercado podem explicar parte. O que a tabela permite é uma pergunta com data: *que motivo, escrito antes, explica cada diferença?* Se a única resposta é "foi o que ela aceitou quando entrou", a empresa achou a causa e ainda não achou a justificativa.
+:::
+
+### O que a lei pede
+Textos lidos em 30 de dezembro de 2026. A leitura de um caso é de quem trabalha com direito.
+
+- **Trabalho igual, salário igual.** Para função idêntica e trabalho de igual valor, no mesmo estabelecimento, a CLT pede igual salário. "Igual valor" tem definição: mesma produtividade e perfeição técnica, com até quatro anos de diferença na empresa e até dois na função. Um quadro de carreira ou plano de cargos muda a aplicação da regra [@clt1943, art. 461, § 1º e 2º]. Havendo discriminação por sexo, raça, etnia, origem ou idade, pagar a diferença não afasta a indenização, e a multa é de dez vezes o novo salário [@clt1943, art. 461, § 6º e 7º].
+- **Relatório público.** Empresas com cem ou mais empregados publicam, a cada semestre, dados anônimos que comparam salários e cargos de chefia de mulheres e homens. Se aparecer desigualdade, precisam de um plano com metas e prazos, com participação de sindicato e de representantes dos empregados [@lei14611, art. 5º, § 1º e 2º].
+- **A regra foi testada.** Em 14 de maio de 2026, o Supremo Tribunal Federal declarou a lei constitucional, por unanimidade [@stf7612, p. 1-3].
+
+### Mostrar os salários resolve?
+A Dinamarca passou a exigir, em 2006, estatísticas de salário por gênero. Morten Bennedsen e colegas viram a diferença cair dois pontos, 13% do que era. Como? Sobretudo porque o salário dos **homens subiu mais devagar**. A produtividade caiu um pouco, e o lucro não mudou [@bennedsen2022]. Zoë Cullen reuniu a pesquisa do campo. Mostrar quanto ganham colegas da mesma função diminui diferenças, e também provoca comparações ruins e deixa a empresa mais dura na negociação, com salário médio menor. Mostrar quanto se ganha **no degrau de cima** parece motivar mais [@cullen2024]. Lemos os resumos.
+
+No Brasil, a avaliação do próprio governo comparou empresas logo acima e logo abaixo de cem empregados. O relatório não mudou a diferença salarial [@mpo2025, p. 3]. O resultado vale para aquele tamanho de empresa e para os primeiros anos. Ele sugere que publicar a média é o começo. Alguém precisa ter verba, prazo e nome para mexer nela.
+
+### O orçamento de gente cabe em quatro linhas
+Quem dirige recebe a pergunta de outro jeito: "quanto custa o seu time no ano que vem?". Quatro linhas respondem, e a segunda pega quase todo mundo.
+
+1. **Quem já está**, pelo ano inteiro, com encargos e benefícios.
+2. **O que muda e quando.** Um aumento de 4% dado em abril custa 3% neste ano, porque são nove meses, e 4% no próximo. Quem mostra só a primeira parte deixa uma surpresa para janeiro.
+3. **O que é obrigatório**, separado do que é escolha: o reajuste do acordo coletivo não é mérito. Misturar os dois faz a pessoa agradecer por um direito.
+4. **Quem sai, quem entra e a correção.** Vaga aberta parece economia até o trabalho dela aparecer nas horas de alguém.
+
+O primeiro desenho do orçamento costuma sair com um total bonito, como o de [aula:join], em que o gasto caiu porque um item estava sem preço. Procure a pessoa sem linha: a que volta de licença, a promovida em outubro, a prestadora que o jurídico mandou contratar. O que ainda não tem valor leva a etiqueta de [aula:null], "ainda não medido", e não um zero.
+
+**Um degrau acima.** Uma principal pediria que a regra de entrada fosse a mesma para quem vem de fora e para quem é promovida, porque é ali que a diferença nasce. Uma diretora olharia também para si. Companhias com ações na bolsa informam ao público a razão entre a maior remuneração e a mediana dos empregados [@cvm80, Anexo C, item 10.3.d]. Quem vai pedir paciência a Rui e Dora deveria saber esse número de cor.
+
 ## Uma empresa com duas gestoras
 Metade desta aula supõe comitê. Muita gente trabalha em lugares com duas chefias, ou uma. O que muda?
 
@@ -654,6 +708,25 @@ Escreva: (1) o que os dados permitem e não permitem concluir sobre Vera e Davi;
 **Passa:** separa régua de desempenho, faz a conta do teto, define processo com fato escrito.
 **Vai bem:** percebe que o resultado externo tem explicação rival e que as pessoas de Davi são as menos protegidas.
 **Excelente:** separa o limite do dinheiro do limite do reconhecimento, trata a fronteira como indistinguível em vez de fingir precisão, e assume a promessa que as gestoras quebraram.
+:::
+
+## A verba que não fecha
+::: exercicio 9. A folha de uma página para a diretoria
+Use os seis salários da parte "Quebre de propósito". A diretora diz: "tenho 2.360 por mês, e nenhum centavo a mais neste ano. Quero uma recomendação de uma página". Escreva: a sua distribuição, com a conta; o que você diz a Rui e a Dora, uma frase para cada; o que você pede para o ano seguinte; e o que faria você mudar de ideia.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**Distribuição.** Leila +810, Dora +756, Lúcia +435, Rui +116, Tomás +109, Ivan +104. Total de 2.330, sobram 30. A regra, em uma frase: "a mesma nota rende mais para quem está mais embaixo na faixa". Ela precisa valer para todos os times, ou vira a preferência de Márcia.
+
+**A Rui.** "A nota é 4 e continua 4. O salário está perto do teto do cargo, e por isso o aumento é de 116 reais. Em abril, quero discutir com você o que falta para o próximo cargo." **A Dora.** "Você ganha menos do que colegas com o mesmo trabalho. Corrigimos uma parte agora. Pedi o resto, e conto a resposta em março, seja qual for."
+
+**Ano seguinte.** Uma verba de correção fora do mérito, 6.800 por mês em três etapas, depois de o RH e o jurídico conferirem que motivos explicam cada diferença. E uma regra de entrada: quem é promovida não entra abaixo do meio da faixa sem justificativa escrita.
+
+**O que faria mudar.** Se Tomás e Ivan tiverem uma especialidade que o cargo não mostra, talvez sejam dois cargos. Se a diferença de tempo na função explicar a maior parte, a correção é menor.
+
+**Também se sustenta** a proposta de Otávio, com a correção pedida em separado e prazo de seis meses: preserva o sinal do mérito e deixa Dora esperando. **Não se sustenta** baixar a nota de Rui para caber na conta. A nota descreve o ano. O dinheiro é que tem limite.
+
+**Critérios de correção (10 pontos).** A conta fecha e está à vista (2). Mostra que porcentagem igual aumenta a distância (2). Não mexe em nota por causa de verba (2). Diz a verdade a Rui e a Dora, com data (2). Separa mérito, reajuste obrigatório e correção (2). Perde 2 quem afirma que houve discriminação com seis salários, ou que com certeza não houve.
 :::
 
 ## Um projeto de pesquisa que cabe em um semestre

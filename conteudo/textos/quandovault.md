@@ -314,6 +314,52 @@ Quem herdou um vault que não se paga tem três saídas, em ordem crescente de c
 
 O passo que não se pode pular é verificar se o bruto cobre o período do vault. Em muitos projetos, o vault foi criado antes de haver bruto, e ele é a única cópia do passado. Nesse caso, os satélites **são** o arquivo, e apagá-los é o erro sem volta.
 
+## Quem anunciou o vault precisa de uma porta para sair
+As três saídas acima são técnicas. Quase sempre há uma quarta dificuldade: alguém prometeu o vault em público. A cena é composta e fictícia, com números inventados.
+
+Uma concessionária administra quatro rodovias com pedágio. Há 14 meses, na reunião anual, o diretor Gilberto anunciou "um vault que vai responder a qualquer pergunta sobre qualquer dia". Eram três fontes. Continuam sendo três. Ninguém perguntou ainda o que se sabia em uma data. Nilo, que cuida dos painéis, espera há cinco meses pelos números de fluxo das praças.
+
+Anahí liderou a construção. Ela refaz a conta, como manda a tabela, **só com o que falta gastar**:
+
+| Caminho | Horas que faltam | Quando Nilo recebe |
+|---|---|---|
+| Terminar o vault e fazer a estrela em cima | 900 | em sete meses |
+| Congelar o vault (120) e fazer a estrela a partir do bruto (260) | 380 | em três meses |
+
+As 2.900 horas já gastas não estão na tabela, e é a primeira coisa que Gilberto nota. "Então jogamos fora 14 meses?"
+
+### Os três têm o que perder
+**Gilberto** deu a palavra. Se o vault parar, a próxima promessa dele valerá menos, inclusive a verba que ele defende para a equipe. **Anahí** aprendeu o método à noite, por conta própria, e o projeto é a prova de que sabe. Foi ela quem trouxe a conta que o encerra, o que pede coragem e quase nunca é notado. **Nilo** tem razão no prazo, e fala dele com uma ironia que fecha a conversa.
+
+Repare na objeção de Gilberto depois da pausa: "e se comprarem outra concessionária?". Pode ser um argumento técnico, e a parte "Linha a linha" ensina a tratá-lo: com que chance, e quantas fontes? Pode ser também um jeito de não dizer "eu prometi". Não é preciso adivinhar. Responda à pergunta técnica com seriedade e abra espaço para a outra.
+
+### A pesquisa não está toda do mesmo lado
+Roth, Robbert e Straus reuniram 98 medidas e concluíram que o efeito do gasto passado existe, com tamanho que depende do tipo de decisão [@roth2014]. Lemos o resumo.
+
+"Leve ao comitê" também não resolve sozinho. No Brasil, Paraboni e colegas deram cinco situações a 190 estudantes, que responderam sozinhos, em duplas ou em trios. Uma delas: pôr mais 3 milhões de reais em um projeto que já custou 15, quando outra empresa já anuncia um modelo mais moderno. Continuariam 76,5% das pessoas sozinhas, 90% das duplas e quase todos os trios. O conjunto dos testes não permitiu dizer que grupos decidem melhor nem pior [@paraboni2019, seções 4 e 5]. São estudantes, dinheiro imaginário e grupos pequenos, limites que os autores declaram.
+
+Do outro lado, McAfee, Mialon e Mialon sustentam que levar em conta o que já se gastou pode ser **racional**, por três motivos: o gasto traz informação, desistir afeta a reputação, e há limites de tempo e de dinheiro [@mcafee2010]. Também lemos só o resumo. É um argumento teórico, e ajuda aqui. A reputação de Gilberto é um custo real. O erro seria deixá-la agir escondida, vestida de "e se comprarem outra concessionária?".
+
+### Uma linha a mais na tabela
+Anahí acrescenta a linha que faltava: "custo de voltar atrás em público". E propõe congelar, com três condições escritas:
+
+1. o vault reabre se uma quarta fonte for contratada ou se duas auditorias pedirem o que se sabia em uma data;
+2. as cargas atuais seguem vivas, porque o bruto só existe há oito meses, e o vault é a única cópia dos seis meses anteriores;
+3. Gilberto conta a mudança na próxima reunião, com o que se aprendeu.
+
+O preço existe. Dois jeitos de fazer convivem por mais de um ano, e o vault parado ainda pede 18 horas por mês. Se a compra acontecer em janeiro, terão perdido tempo. Anahí deixa de ter o projeto pelo qual era conhecida, e alguém precisa conversar com ela sobre o próximo.
+
+::: exercicio Escreva a fala de quem prometeu
+Escreva o que Gilberto dirá na reunião, em até seis frases. Ele não pode fingir que o plano sempre foi este, nem transformar a fala em um pedido de desculpas sem conteúdo.
+:::
+::: solucao
+Uma versão: "No ano passado, anunciei um vault para responder a qualquer pergunta sobre qualquer dia. Eu esperava mais fontes e mais auditorias, e elas não vieram. Continuar custaria 900 horas; parar aqui e publicar os painéis custa 380. Vamos parar de ampliar o vault, manter o que ele guarda e entregar o fluxo das praças em três meses. A Anahí fez a conta que mudou a minha decisão. Se uma quarta fonte entrar, eu trago este assunto de volta."
+
+**Correção, de 0 a 5.** Diz o que foi prometido e que a decisão mudou (1). Diz o que era esperado e não aconteceu, sem culpar a equipe (1). Mostra a conta com o que falta, e não com o que já foi (1). Dá crédito a quem trouxe a má notícia (1). Diz o sinal que reabre o assunto (1). Perde ponto quem escreve "como sempre planejamos".
+:::
+
+**Um degrau acima.** Uma principal teria escrito a condição de saída no dia do anúncio, quando ela não custava orgulho a ninguém. Uma diretora repara no que a própria reunião anual premia. Se só aparecem ali promessas sem data de revisão, toda revisão parecerá recuo, e a próxima Anahí guardará a conta na gaveta.
+
 ## O bruto também falha
 A alternativa recomendada nesta aula tem os seus modos de falhar, e seria desonesto calar.
 

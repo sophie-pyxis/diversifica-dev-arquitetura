@@ -251,6 +251,53 @@ The simple repair is to divide by what has usually arrived by then. In the compl
 
 The problem exists wherever money is lent. In a thesis defended at the Federal University of São Carlos, João Flávio Silva treats the delay in reporting disease and the delay in loan defaults as the same problem: the outcome of a loan granted yesterday is known only months later. In the 2021 shock, according to the abstract, the method corrected the projected default rate from 12% to 15% eight months ahead of traditional models [@silva2026].
 
+## Your share grows when the count of everyone else leaks
+Incomplete data nearly always imitates a fall. In a proportion, it can imitate a win, and then nobody looks for the fault.
+
+Olívia's company also takes emergency calls after heavy rain. The city publishes one bulletin per district with every call of the day. Rui puts the six bulletins into a spreadsheet and works out the company's share. The numbers are invented.
+
+| | Last month | This month |
+|---|---|---|
+| The company's calls, from its own diary | 90 | 90 |
+| The city's calls, from the bulletins | 600 | 450 |
+| Share | 15% | 20% |
+
+"We grew by five points," says Rui. He wants the number in the proposal that goes out on Thursday. Jonas looks at the city total and is puzzled: it rained as much as before. He opens the folder and finds four bulletins. Two districts did not publish. The company did the same work. What shrank was the world it compares itself with.
+
+The numerator comes from one source and the denominator from another. When the second one fails, the share goes up. Statistical agencies know the mechanism. The European handbook says that, in systems fed by reports of events, a local institution that is late or does not report causes **undercoverage**, and that you can watch for it by counting the reports from each one [@ess2020, p. 101].
+
+### Why good news gets through unsearched
+Rui did not mean to mislead. He did a correct sum with a file that looked whole. He needs a good sentence for the proposal, and for months he has heard that his rota is the problem. Jonas has something to lose too: he was the one meant to download the bulletins, and speaking up now means saying he did not check.
+
+Peter Ditto and David Lopez showed, in three experiments, that people examine information less strictly when it fits the conclusion they want, and need less of it to be convinced [@ditto1992]. We read the abstract. The judgements were about people and about a medical test, and not about spreadsheets. Carrying it over to a dashboard is our step, and it matches what one sees: a fall of five points would have set off a search the same day.
+
+### Three ways out before Thursday
+| Path | Gains | Loses |
+|---|---|---|
+| Publish 20% and correct it later | The strong sentence goes into the proposal | If somebody redoes the sum, the company loses more than five points |
+| Publish nothing | No error | Rui arrives without a number, and learns not to show the next one |
+| Publish the four complete districts, in both months, and say two are missing | A number that can be defended | A longer and less festive sentence |
+
+Olívia chooses the third. Redone with only the four districts that are present, in both halves of the sum, the comparison is like with like again. And the bottom row of the board becomes permanent: "bulletins received: 4 of 6; days received: 30 of 30". This is the author's practice: **the coverage of the collection appears beside every proportion**, in the same size of type. The price is real. In some months coverage will take up the whole conversation, and the company will have no share to show.
+
+Olívia's first sentence matters as well. "Jonas, you found this before the client did." If the conversation had opened with "who forgot the bulletins?", the next gap would be found by an outsider.
+
+### Two screens for the same data
+At 2 pm, Olívia's dashboard shows 22 repairs, against 40 on an ordinary day. "Down 45%", and the day still has four hours to go. The author's practice separates two uses. The **tracking dashboard** ends on the last complete day, because it exists to compare. The **work list** shows the present, because it exists to act: which visits are open and who needs help.
+
+The tools already carry this distinction. Grafana, a dashboard program, offers "yesterday" and "today so far" as different periods [@grafanaperiodo]. Choosing between them falls to the person who designs the screen, and the second often gets in through carelessness. The cost of the separation shows on a bad day: whoever opens only the tracking dashboard learns of the problem the next morning. So Rui keeps the list, and Olívia keeps the dashboard.
+
+::: exercicio The share that went up
+A chain of language schools measures its part of the enrolments in the region. The total comes from a register that each school fills in. The share went from 12% to 16% in a month, with the same number of enrolments. Say what to check first, write the line that will sit beside the number, and the sentence for the colleague who has already prepared the announcement.
+:::
+::: solucao
+With the same enrolments, the total fell to three quarters of what it was: $12/16 = 0.75$. Before talking about growth, count how many schools filled in the register each month. The line: "total from 24 of the 31 schools; last month, 31 of 31". To the colleague: "your text may be right. Seven schools have not filled it in yet. If the share is still larger among the 24 alone, I will sign it with you".
+
+**Marking, from 0 to 5.** Sees that the total changed, and not the school (2). Checks coverage before looking for a cause (1). Compares the same set in both months (1). The sentence does not accuse, and says what would make the announcement hold (1).
+:::
+
+**One step up.** A principal asks where each half of a proportion comes from, and what happens to the result if one of the two fails. A director looks at the incentive: if only falls are investigated, the house is paying for optimistic errors. She asks for every rise outside the usual wobble to go through the same check.
+
 ## A whole meeting, read through the five questions
 Put the pieces together in one case. The delivery cooperative Rota Viva is fictional, and the numbers are invented. On Tuesday, the dashboard wakes up red: **deliveries on time fell from 91% to 84%** in a week. The group chat already has a culprit, the new app.
 
