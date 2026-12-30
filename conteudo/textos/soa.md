@@ -518,6 +518,44 @@ A lei brasileira dá a ela dois pontos de apoio. A LGPD garante o direito de ped
 
 Há também uma redistribuição de poder entre equipes. Quem opera o meio ganha visão de tudo e passa a ser consultado sobre tudo. Quem conhece a regra perde a palavra final sem ter sido avisado. No segundo caso de Delft, o pessoal técnico resistia por medo de que seu conhecimento deixasse de ser necessário [@nasr2011, p. 25]. Chamar isso de resistência a mudanças é preguiça. Era uma leitura correta do risco, e melhorou quando alguém explicou o que aconteceria com cada um.
 
+## O favor de dois dias que virou regra no meio do caminho
+Ninguém decide pôr regra de negócio no barramento. Alguém ajuda alguém. Esta história é inventada e se passa em uma federação de 22 campings, com reservas em um sistema comum.
+
+**Setembro.** Cleide coordena os campings do litoral e pede à equipe de Reservas uma exigência nova: em feriado, mínimo de duas noites. Adauto, dono do serviço de disponibilidade, responde com sinceridade: "entra na fila, seis semanas". O feriado é em quatro.
+
+**Dois dias depois.** Wanda, que opera o barramento, escuta a queixa no almoço. Ela consegue fazer aquilo no próprio barramento: se o camping é do litoral e a data é feriado, recusar uma noite. Fica pronto na mesma semana. Cleide manda flores.
+
+**Até janeiro.** São nove favores. Cada um pede umas quatro horas de cuidado por mês, 36 ao todo, que Wanda faz depois do expediente.
+
+**Carnaval.** Adauto publica no serviço uma regra oficial: na semana do feriado, a vaga que sobrou pode ser vendida por uma noite só. Avisa os canais. Não avisa Wanda, porque não sabe que deveria. Durante três dias, 132 famílias recebem duas respostas: o serviço diz que há vaga, e o meio do caminho recusa, com uma condição antiga que ninguém mais lembrava.
+
+### Quem ganhou com cada favor
+Procure a pessoa que agiu mal. Cleide tinha quatro semanas e uma fila de seis. Adauto atende os pedidos na ordem, porque foi cobrado por atender amigos primeiro. Wanda viu um problema que sabia resolver.
+
+Mas todo mundo recebeu algo por não falar. Cleide recebeu a regra sem negociar prioridade. Adauto recebeu uma fila menor, e chegou a mostrá-la como melhoria. Wanda recebeu o que o cargo dela não dá: o barramento só é notado quando cai, e os favores a tornaram querida. A avaliação do ano dizia "indispensável".
+
+Kan Ouyang e colegas mediram esse retorno. Em 89 grupos de uma empresa de telecomunicações e de dois jardins de infância na China, com 362 pessoas, quem dava mais favores do que recebia tinha **mais** prestígio entre os colegas três meses depois, em parte porque parecia mais competente [@ouyang2018, p. 18 a 20 e 24 a 26 do manuscrito]. Os autores avisam que não dá para firmar causa, e que não mediram o tamanho dos favores [@ouyang2018, p. 31 do manuscrito]. Também não mediram o que nos interessa aqui: o que o favor faz com o sistema de quem **não** estava na conversa. Essa parte é leitura da aula.
+
+O estudo muda o tom do conselho. Dizer a Wanda "pare de ajudar" é pedir que ela abra mão da única coisa que a tornava visível.
+
+### Três jeitos de sair, e quem perde em cada um
+Arrancar as nove regras no mesmo dia limparia o desenho e quebraria nove acordos que os campings consideram seus. Deixar como está é esperar o próximo feriado. Devolver uma por mês, a pior primeiro, levaria nove meses, e só funciona se a causa também mudar: a fila de seis semanas.
+
+Fizeram a terceira saída, com uma condição. Adauto separou um dia por semana para pedidos de fora, com um limite: o que cabe em um dia entra na semana seguinte. O preço é aritmético. Um projeto dele, de dez semanas, passa a levar 12,5. Ele perguntou à direção da federação se isso era aceitável **antes** de prometer, e a resposta demorou. O dia dos pedidos também não cobre tudo: um favor de três semanas de trabalho continua na fila, e Cleide foi avisada disso.
+
+Wanda pediu que a retirada não fosse contada como limpeza de erro. A nota aos campings dizia: "a regra que Wanda criou em setembro salvou o feriado. Agora ela passa a morar em Reservas, com a mesma equipe que cuida das datas". Ela virou a pessoa que lê todo pedido novo e diz de quem ele é. Ainda recebe agradecimentos, em menor número. Disse que sente falta.
+
+::: exercicio Ajude sem guardar a regra
+Você cuida das integrações de uma rede de bibliotecas. Um colega pede: "põe no meio do caminho que leitor com multa não reserva? São dez linhas. O time de Empréstimos só pode em um mês, e o festival é na semana que vem." Escreva a resposta, em até seis frases.
+:::
+::: solucao
+Uma versão: "Consigo fazer as dez linhas, e o problema delas é depois: quando Empréstimos mudar a multa, a minha cópia vai recusar gente errada. Vou agora com você falar com a Sílvia, de Empréstimos. A pergunta é se cabe uma versão pequena antes do festival. Se não couber, faço no meio com a autorização dela por escrito, um aviso a cada recusa e o dia de sair, 30 de junho. Se ela disser que a regra está errada, eu não ponho. Quem conta ao pessoal do festival, você ou eu?"
+
+**Correção, de 0 a 5.** Diz o que acontece quando a dona mudar a regra (1). Leva o pedido à dona, em vez de só recusar (1). Tem uma saída para a urgência verdadeira (1). A saída tem autorização da dona, sinal e data de fim (1). Aceita que a dona pode dizer não (1).
+:::
+
+**Um degrau acima.** Uma principal conta quantas regras moram no meio e trata cada uma como um pedido que a dona não conseguiu atender: é um mapa das filas. Uma diretora revê os seus próprios elogios. Ela premiou Adauto pela fila curta e Wanda por ser indispensável, no mesmo ano, sem perceber que eram a mesma história.
+
 # agora
 ## Um roteiro para a segunda-feira
 Escolha **uma** informação que já deu briga entre duas áreas. Não comece pelo catálogo inteiro.

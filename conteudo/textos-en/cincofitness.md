@@ -805,6 +805,52 @@ An exception record for the blood centre, with the fields this lesson recommends
 
 The last row does the work. An exception with no expiry is a change of rule that nobody owned up to. And there is one number worth following every month: **how many exceptions exist and how many come from the same place**. Many, scattered, suggest a team without the support to follow the rule. Many, at the same point, suggest a rule written too broadly.
 
+## Friday, 16:40: the rule stopped someone who had not opened the port
+The cable car in this scene is fictional, and so are the numbers. Over the weekend, 4,200 people are expected to go up the mountain. On Friday, at 16:40, Iara sends a change of text: the ticket office screen will say when wind has stopped the cabins. Last Saturday, three hundred people bought tickets while the cable car was standing still.
+
+The pipeline answers: **blocked. Port 8443 open to any origin.**
+
+Iara has not touched any port. It takes her twenty minutes to find out that the radio supplier did it, on Tuesday, during a repair. The rule examines the whole state of the network at each delivery, and hers was the first since then.
+
+Now stop and answer: **if Iara's delivery waits until Monday, what happens to the port?** Nothing. It stays open. The block hit the person passing by and did not touch the risk.
+
+### Three reasonable people at five in the afternoon
+Iara wants nobody to buy a useless ticket tomorrow. She also promised this to the ticket office, and the name on the red screen is hers.
+
+Breno wrote the rule. Last year he granted two exceptions "until Monday", and both lived for eight months. For him, Friday afternoon is the hour when security turns into a favour. If he gives way today, he thinks he loses the rule.
+
+Janaína, who can approve exceptions, is on a flight until 21:00. Nobody was named in her place, because it had never been needed.
+
+### Whom the screen accuses
+Taher Ghaleb and colleagues examined 350,246 builds from 153 open projects. Among those that failed, 33% had a cause in the environment, such as an error on the server, and 29% repeated an unfixed defect from an earlier build. The categories overlap in part, so they do not add up. The next finding matters to anyone who judges people: without cleaning out these cases, the analysis linked failures to features of the development work, such as the role of the person who sent the change. After the cleaning, those links disappeared [@ghaleb2019].
+
+We read the abstract. These are build failures in open source, and not security rules in a company. The parallel is ours: **an inherited defect appears under the name of whoever arrived next**. Anyone who counts blocks per person, without separating the cause, is measuring who delivers most.
+
+Breno made that separation the following week. In twelve weeks there were 31 blocks. In 19 of them, the person stopped had not touched the item accused: 61%.
+
+### What could be done that Friday
+- **Switch the rule off for an hour.** It solves the warning, opens the way for everything, and the next person will learn the path.
+- **Close the port now.** It attacks the risk. But the supplier listens to the radio of both stations through it, and testing that with full cabins swaps one danger for another.
+- **Wait until Monday.** It follows the rule to the letter. The price falls on those buying a ticket on Saturday, who do not know that a rule exists.
+- **An exception for Iara's change alone**, with the port treated as a separate matter.
+
+Breno and Iara called the operations coordinator, the most senior person who picked up. He authorised the fourth way out. The change went in at 17:50. The port was narrowed to the supplier's address, once the supplier had confirmed by telephone which one it was, and the radio was tested with empty cabins at 19:00. The record said who authorised it, why, and that the exception expired on Monday at 12:00.
+
+There was a cost. Breno worked until 20:00. The decision was taken by someone with no written authority for it, and Janaína could have disagreed on landing. And the way out existed only because the supplier answered. Had it not, the honest reply would have been a poster at the ticket office.
+
+The rule changed in two places. A **new** defect stops the delivery that brings it. An **inherited** defect calls the owner of the item, with one day to act, and lets the others through. Breno resisted the second: "nobody reads warnings". He is right, and so he accepted it with a catch: an inherited defect older than one day goes back to stopping everyone.
+
+::: exercicio Rewrite the red screen
+Today's message says: "FAILED. Table without an owner: `coupons`. Delivery refused." The person stopped did not create the table. Rewrite the message in up to five lines and say, in two more, who can grant an exception when the person responsible is away.
+:::
+::: solucao
+Message: "The table `coupons` has had no owner since 3 March. Your change did not cause this. The Sales team has been told and has until 10:00 tomorrow. Your delivery can go ahead. If you need someone urgently: the on-call channel." Exception: "When Marta does not reply within 30 minutes, whoever is on call for operations decides. The exception covers one change, expires within three days, and Marta reviews it when she returns."
+
+**Marking, from 0 to 5.** Says whether the person caused the problem or inherited it (2). Points to who acts and by when (1). Names a substitute for the exception (1). The exception has a scope and an end (1). Take off 1 mark for solving the case by removing the rule.
+:::
+
+**One step up.** A principal treats the second name on the approval list as part of the rule, because a rule with a single approver has opening hours. A director finds out something about herself: the target she gave Breno's team was "zero exceptions". Under that target, Iara's Friday was Iara's problem. A target about **how long the risk stays open** would have put the two of them on the same side.
+
 ## The limit that becomes a target
 The first pass warned: if the team writes "to be defined" in order to pass, the rule measures form-filling. David Manheim and Scott Garrabrant organised the ways in which a measure stops standing for the goal when pressure is put on it [@manheim2018]. The whole subject is in [aula:goodhart]. In the five rules, it looks like this:
 

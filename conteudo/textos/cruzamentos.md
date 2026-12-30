@@ -553,6 +553,54 @@ A gerência queria os serviços na ordem do organograma. Parece um capricho est�
 
 A regra da média tem aqui um efeito político que convém dizer em voz alta: ela tira da hierarquia o direito de decidir a ordem e o entrega às ligações. Uma área pode descobrir, pela figura, que está no fim da fila. Antes de publicar, mostre o desenho a quem mudou de lugar e explique o critério. "A ordem segue quem fala com quem" é uma frase que se aceita. Um lugar no rodapé sem explicação vira reunião.
 
+## Dezesseis empates e uma escolha que ninguém assinou
+"Foi a conta que pôs você aí embaixo." Heitor disse isso a Valdete achando que ajudava.
+
+O aquário desta cena é fictício. Cinco áreas usam cinco sistemas, com nove ligações. Valdete dirige a Visitação, e a caixa dela abria a folha. Heitor, que cuida do desenho, aplicou a regra desta aula. O mapa caiu de 3 cruzamentos para 1, e a Visitação foi do primeiro para o quarto lugar. No alto ficaram os Tanques, de Ciro. Na quinta-feira, a mesma folha abriria a reunião que divide o orçamento do ano.
+
+Valdete não discutiu a conta. Pediu para vê-la. Eis as duas versões, com as áreas de cima para baixo:
+
+| Versão | Ordem das áreas | Ordem dos sistemas | Cruzamentos |
+|---|---|---|---|
+| De Heitor | Tanques, Quarentena, Cozinha, Visitação, Educação | Sensores, Fichas, Ração, Bilheteria, Agenda | 1 |
+| De Valdete, feita à mão | Visitação, Educação, Tanques, Quarentena, Cozinha | Bilheteria, Agenda, Sensores, Fichas, Ração | 1 |
+
+Empate. Um programa testou as 14.400 combinações de ordem: dezesseis têm um cruzamento, e nenhuma tem zero. Em quatro dessas dezesseis, a Visitação abre a folha.
+
+A regra da média é honesta e não é completa. Ela descarta quase tudo e devolve um grupo de folhas igualmente limpas. Entre elas, alguém escolhe. Heitor escolheu sem notar, porque o programa mostrou aquela primeiro. A frase "a ordem segue quem fala com quem", que a seção anterior recomenda, só é verdadeira se vier com o resto: **"e, entre as que empataram, eu escolhi esta por tal motivo"**.
+
+### O que cada pessoa defendia
+Valdete tem 60 pessoas na equipe e já perdeu verba em um ano em que a Visitação apareceu no fim de um relatório. Pode ter sido coincidência. Ela não quer pagar para descobrir.
+
+Ciro cuida da água. Se o oxigênio cai, há quarenta minutos para agir. Ele nunca pediu para ficar no alto. Mas gostou, e disse a Heitor, no corredor: "finalmente entenderam".
+
+Heitor queria uma folha limpa e uma semana tranquila. Também queria não ser visto como alguém que toma partido, e por isso atribuiu à conta uma decisão que era dele.
+
+E faltava alguém. O último cruzamento vem da Quarentena, que lê os sensores de água. Alguém sugeriu: "tira essa seta, é só uma consulta, e fica zero". Iolanda, que cuida da Quarentena, não estava na conversa. Sem a seta, a folha do orçamento diria que os sensores servem a uma área, quando servem a duas.
+
+### O tamanho do medo de Valdete
+Steffen Giessner e Thomas Schubert mostraram a estudantes o organograma de uma empresa inventada. Para metade, a linha entre a chefia e a equipe tinha 2 centímetros. Para a outra metade, 7. Com a linha longa, o gerente pareceu mais poderoso: 5,01 contra 4,62, em uma escala de 1 a 7, com 64 participantes [@giessner2007, p. 9 a 11 do manuscrito]. Alongar a folha para os lados não teve efeito [@giessner2007, p. 14 do manuscrito].
+
+Então ela tem razão? Em parte. A diferença é de quatro décimos, medida em quem não sabia mais nada sobre o gerente. Os autores avisam que os estudos são artificiais e que talvez seja cedo para levá-los a situações reais [@giessner2007, p. 31 do manuscrito]. No aquário, todo mundo conhece Valdete. O estudo não diz que a posição na folha muda um orçamento. Diz que ela não é neutra para quem conhece pouco, como um conselheiro novo.
+
+### O que fizeram, e o que custou
+Havia três caminhos com algum mérito. Voltar à folha antiga agradaria a Valdete e levaria o plantão de volta aos três cruzamentos. Publicar a de Heitor pouparia tempo e deixaria a dúvida no ar. Adotar a de Valdete seria tão limpo quanto, e Ciro leria como derrota.
+
+Heitor levou o empate às três pessoas, Iolanda incluída, com uma pergunta: "para que serve esta folha?". Serve ao plantão. No plantão, a primeira pergunta é sobre a água. Ficou a versão com os Tanques no alto, a seta de Iolanda permaneceu, e o rodapé ganhou duas linhas: *Ordem escolhida entre dezesseis de mesmo resultado, pela urgência no plantão. Não indica importância nem prioridade de verba.*
+
+A reunião de orçamento passou a abrir com uma tabela em ordem alfabética. Heitor perdeu dois dias e a comodidade de dizer que foi a conta. Valdete perdeu o alto da folha, e soube disso por ele, antes de quinta. Ela não ficou contente. Ficou informada, e apontou um erro em outra seta.
+
+::: exercicio Avise quem desceu
+Você redesenhou um mapa. A área de uma colega foi do primeiro para o último lugar, e havia outras ordens com o mesmo número de cruzamentos. Escreva a mensagem a ela, em até seis frases, antes de publicar.
+:::
+::: solucao
+Uma versão: "Rosa, no mapa novo o Atendimento passou para o fim da coluna. Os cruzamentos caíram de 9 para 2. Outras ordens dariam o mesmo resultado, e eu escolhi esta porque a folha é usada para seguir pedidos, que terminam aí. Ela não mede importância, e isso está escrito no rodapé. Você vê algum uso em que essa posição atrapalhe? Publico na sexta, e até lá dá para mudar."
+
+**Correção, de 0 a 5.** Conta a mudança de lugar na primeira frase (1). Admite o empate e assume a escolha (2). Liga a escolha ao uso da folha (1). Pergunta algo que ainda pode mudar o resultado, com data (1). Perde 1 ponto quem escreve "o algoritmo decidiu".
+:::
+
+**Um degrau acima.** Uma principal desconfia de todo resultado que chega como único e pergunta quantos empataram. Uma diretora olha para a própria mesa. Foi ela quem pôs um mapa de plantão para abrir a divisão do dinheiro, e com isso ensinou cinco áreas a brigar por um lugar na folha.
+
 ## Quem fica de fora quando a figura é a única resposta
 Nenhum estudo desta parte, até aqui, incluiu quem não vê a folha. Yalong Yang e colegas compararam quatro formas de apresentar redes a oito pessoas cegas ou com baixa visão. Desenhos em relevo com nós e linhas foram melhores para seguir caminhos e achar grupos. Tabela e lista em braille foram melhores para perguntas de vizinhança [@yang2020, p. 1].
 
@@ -576,7 +624,7 @@ Leia as chegadas na ordem de saída: 3, 4, 1, 3, 2. Os pares fora de ordem são 
 :::
 
 ::: exercicio 2. Aplique a média
-Use as ligações do exercício 1, mantendo as telas fixas. Reordene os serviços pela média e conte de novo.
+Use as ligações do exercício anterior, mantendo as telas fixas. Reordene os serviços pela média e conte de novo.
 :::
 
 ::: solucao

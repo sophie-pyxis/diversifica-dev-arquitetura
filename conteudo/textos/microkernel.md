@@ -475,6 +475,63 @@ Três perguntas mostram se o acordo é justo. **Quanto aviso** quem depende do c
 
 Há quem não apareça em nenhuma dessas contas: a pessoa que mantém sozinha um plug-in gratuito do qual muitos dependem. Os 873 dias de atraso do WordPress também são o retrato de gente sem tempo nem pagamento. Um plano de mudança que só sabe cobrar essas pessoas vai falhar, e será injusto antes disso.
 
+## O extra de um cliente que 118 outros carregam
+Até aqui, o poder estava com quem define o encaixe. Às vezes ele está com quem paga. A empresa, as pessoas e os números desta cena são fictícios.
+
+Um programa de bilheteria atende 119 clientes. Um deles é a Rede Ribalta, com cinemas em nove cidades. Os outros 118 são salas independentes, quase todas de uma tela.
+
+| | Clientes | Pagam por mês, somados | Parte da receita |
+|---|---|---|---|
+| Rede Ribalta | 1 | R\$ 82.000 | 41% |
+| Salas independentes | 118 | R\$ 118.000 | 59% |
+
+A Ribalta quer pontos de fidelidade no próprio balcão, em três semanas. Dentro do núcleo, cabe no prazo. Como peça separada, são sete semanas, porque o encaixe ainda não existe.
+
+Décio, de vendas, resume: "quem paga 41% não espera". Tainá, que cuida do núcleo, responde: "e quem paga 59% nem sabe que esta reunião existe".
+
+### O que cada um tem a perder
+Marina, da Ribalta, assinou com uma bandeira de cartão. Se os pontos não começarem no dia 12, há multa de R\$ 30 mil. Ela não pediu "no núcleo". Pediu uma data.
+
+Décio perde comissão se a Ribalta sair, e não só isso. Foi ele que segurou esse cliente no ano em que a empresa quase fechou. Tainá lembra do ano seguinte, em que cada versão atrasava por causa de regras de um cliente só.
+
+Nonato tem um cinema de 90 lugares e paga em dia há nove anos. Ele não está na reunião e ninguém fala por ele. Se os pontos entrarem no núcleo, a próxima versão pedirá a cada sala uma hora e meia de teste no balcão: 177 horas somadas, por um recurso que nenhuma das 118 vai usar. E cada versão ganha dois dias de validação. Com dez versões por ano, são vinte dias em que o conserto que Nonato espera fica na fila.
+
+### Seguir o cliente grande faz mal?
+A resposta honesta tem três partes, e elas não combinam entre si.
+
+**Pode fazer.** Clayton Christensen e Joseph Bower estudaram a indústria de discos rígidos. As empresas líderes desenvolviam até tecnologias radicais, quando os clientes que já tinham as pediam. Falhavam nas mais simples, úteis no começo só para mercados novos, porque verba e energia iam para os projetos dos clientes poderosos [@christensenbower1996].
+
+**Pode render.** Panos Patatoukas reuniu dados de três décadas de fornecedores e encontrou o contrário do que se costuma supor: receita mais concentrada em poucos clientes andou junto com rentabilidade **maior** no mesmo período, com menos despesa por venda [@patatoukas2011].
+
+**Depende da idade da relação.** Paul Irvine e colegas acharam ligação negativa nos primeiros anos, quando o fornecedor investe em algo que só serve àquele cliente, e positiva quando a relação amadurece [@irvine2013].
+
+Lemos os três resumos. Tratam de fabricantes de discos e de fornecedores com ações em bolsa, e não de um programa com 119 clientes. Nenhum mede o que acontece com os clientes **pequenos**, que é a pergunta de Nonato. Juntos, eles derrubam duas frases prontas: "o cliente grande sempre afunda você" e "quem paga mais decide".
+
+### A pergunta que abriu uma quarta saída
+Tainá perguntou a Marina: "o contrato exige que os pontos apareçam na hora?". Ela foi ler. Exigia em até 48 horas.
+
+| Saída | A Ribalta | As 118 salas | A empresa |
+|---|---|---|---|
+| No núcleo, em 3 semanas | tudo na data | 177 horas de teste, versões mais lentas | vinte dias por ano |
+| Peça, em 7 semanas | multa de R\$ 30 mil | nada muda | um cliente zangado |
+| Recusar | procura outro programa | nada muda agora | risco sobre 41% da receita |
+| Peça em 7 semanas, com ponte de 4 | pontos no dia seguinte, por um mês | nada muda | duas semanas de uma pessoa, jogadas fora |
+
+A ponte é um arquivo noturno com as vendas, calculado fora do produto. É feio e tem dia para morrer. Marina aceitou, contrariada: o balcão dela vai ouvir "cadê meus pontos?" durante um mês. Décio teve de dizer isso a ela antes de Tainá começar, e não depois. E Tainá perdeu duas semanas que já tinha prometido a um conserto das salas pequenas. Ela escreveu às 118 dizendo qual conserto atrasou, e por quê, sem citar a cliente.
+
+O encaixe de pontos ficou público. Se uma associação de salas quiser um cartão comum, já há onde encaixar. Talvez nunca queira. Aí a empresa terá pago por uma porta que serve a uma visita só, e convém que o preço da peça diga isso à Ribalta.
+
+::: exercicio Responda ao pedido que pesa 35%
+Um programa para oficinas mecânicas tem um cliente com 35% da receita. Ele quer, em um mês, um relatório próprio dentro do núcleo. As outras 80 oficinas não vão usá-lo. Escreva a resposta à pessoa de vendas, em até sete frases, e termine com uma pergunta ao cliente.
+:::
+::: solucao
+Uma versão: "Quero que esse cliente receba o relatório na data dele. No núcleo, as outras 80 testariam algo que não usam, e toda versão ficaria mais lenta, inclusive para ele. Proponho uma peça separada, que leva seis semanas. Para as duas semanas de diferença, mando o relatório pronto por arquivo, toda manhã. Isso custa três dias de uma pessoa e atrasa a tela de peças, e eu aviso as oficinas. O preço da peça sai no contrato dele. Pergunta para ele: o que acontece no dia em que o relatório não chega, e quem o lê?"
+
+**Correção, de 0 a 5.** Trata a data como legítima (1). Diz quem carrega o custo e não está na conversa (1). Oferece um caminho com o preço dito (1). Diz quem paga a peça (1). A pergunta busca a necessidade por trás do pedido (1). Perde 1 ponto quem trata vendas como adversário.
+:::
+
+**Um degrau acima.** Uma principal leva às reuniões uma cadeira para quem não veio: "o que Nonato diria disto?", com o número dele. Uma diretora olha para a comissão de Décio, que ela aprovou. O prêmio dele conta o contrato fechado e ignora os vinte dias por ano que ele pode custar. Enquanto for assim, Tainá será sempre a pessoa que atrapalha.
+
 ## Quando a separação volta atrás
 Nem toda separação deve durar. A equipe do HongMeng juntou o sistema de arquivos e o gerente de memória nos telefones, porque a divisão custava caro e as duas peças eram da mesma casa e de igual confiança. Nos carros e na área protegida, manteve tudo separado [@chen2024, p. 476-477]. O código é o mesmo, e a montagem é diferente.
 

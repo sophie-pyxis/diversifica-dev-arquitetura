@@ -491,6 +491,65 @@ At the bakery, the single unit charges those who wait their turn to release, and
 
 Notice who speaks at the meeting. Davi, who proposed splitting, gains experience in a valued technique. That is legitimate and ought to be said. Noor, who proposed staying, knows the current system better than anyone, and changing it reduces that advantage. That is legitimate too, and ought to be said too. Marlene gains nothing from either and is the one who writes orders in a notebook when things go wrong. **Ask her first.** Her line in the case, about not wanting to promise a loaf that does not exist, was the most precise specification the team had.
 
+## Whoever knows the whole piece defends the whole piece
+At the bakery, the interests on each side fitted in a paragraph. In a larger team, they can hide behind a diagram. The scene is fictional, set in a crane hire company with nine people in technology.
+
+The system is a single piece and handles contracts, maintenance and the diary. One rule cuts across everything: a crane cannot be on two sites on the same day. Odila helped to write it and has looked after it for fourteen years. Suemi arrived four months ago.
+
+Suemi's first change took 23 days to go live. She programmed for 4 and waited 19 for the review. At the next meeting, she proposed moving the diary into a service of its own. Odila replied: "this system has never left a site without a crane. You want to swap what works for a fad".
+
+Each of them brought a fact. Neither brought the other's.
+
+### The bottleneck had a name, and it was not the system's
+Wagner, who leads the group, opened the history instead of the debate. In the last 12 weeks, 60 changes went live. Odila reviewed 46.
+
+```python rodar
+weeks, changes, by_odila = 12, 60, 46
+print(f"go through Odila: {by_odila / changes:.0%}")
+
+leave = 3
+stopped = by_odila / weeks * leave
+print(f"stop during {leave} weeks of leave: about {stopped:.1f}")
+
+programming, waiting = 4, 19
+queue = waiting / (programming + waiting)
+print(f"queue in Suemi's 23 days: {queue:.0%}")
+```
+
+The pipeline does not appear in those lines. It runs in twelve minutes and is nearly always free. Separating the diary would create two pieces with the same reviewer, and it would also put the crane rule between two databases. Suemi was right about the pain and wrong about the wall.
+
+Odila was wrong about something too. "It works" was true for those who need nobody's permission to touch it.
+
+### What each of them did not say
+Odila did not say that she had interrupted her last three holidays to release changes. Nor that, if the diary leaves, she does not know what her job will be. Fourteen years of knowledge were being called backwardness by someone who did not yet know the crane rule.
+
+Suemi did not say that her probation ended in a month, with one delivery to show. An architecture proposal is more visible than a review queue.
+
+Wagner had known about the queue for a year. He said nothing because Odila might hear an accusation, and because the dependence was comfortable: any question had an answer in ten minutes.
+
+### Research supports both of them
+Audris Mockus studied a large software project and linked changes in the organisation to defects reported by customers. Recent departures came with **more** defects [@mockus2010]. Those who say "she is irreplaceable" have an argument there in Odila's favour. And those who read to the end find the opposite argument: knowledge that lives only in her leaves with her.
+
+Sharing is not free either. In Windows Vista and Windows 7, Christian Bird and colleagues found a relationship between failures and the number of low-expertise people changing a component [@bird2011]. We read both abstracts. These are associations, in enormous companies, and neither tested what happens when someone is taught on purpose. But the direction is a warning: spreading reviews without teaching swaps a queue for defects.
+
+### Eight slower weeks, on purpose
+Wagner proposed keeping the piece and sharing the key. Odila first chose the three parts that only she would review, the crane rule among them. The others gained two reviewers each. For eight weeks she would review **beside** someone, and no large change would be accepted.
+
+The sales director lost a screen promised for March, and complained with good reason. Suemi did not get the service she wanted to present: she got the care of the diary module, with her name in the owners file. Odila lost the last word on two thirds of the system. In exchange, she asked in writing for two things: holidays without a telephone, and teaching as part of her job description. Wagner obtained the first at once. The second took four months, and he had said from the start that it did not depend on him alone.
+
+The agreed signal was the queue. If within eight weeks the median wait did not fall from six days to two, separating the diary would return to the table, and Odila would help to design it.
+
+::: exercicio Answer both of them
+At a printing company, Neide has maintained the system for eleven years and reviews nearly everything. Pedro, who is new, proposes rewriting it as five services. You lead them both. Write what you would say to Neide and what you would say to Pedro, in separate conversations, in up to three sentences each.
+:::
+::: solucao
+To Neide: "Forty of the last fifty changes waited for you, and that is a fault in how I organised the work. I want you to choose the parts that stay yours alone and to teach the others. What needs to leave your desk so that you have time to teach?" To Pedro: "The delay you felt is real, and I measured it: it is in the review, and not in the system. Five services would keep the same queue. I want you as second reviewer of the quotes module, and the proposal comes back if the queue does not fall within two months."
+
+**Marking, from 0 to 5.** Uses the same number with both (1). Does not blame Neide for the queue (1). Does not call Pedro's proposal a fad (1). Gives each of them something concrete, with the price stated (1). Sets what would reopen the decision (1). Take off a mark for telling one of them something you would deny to the other.
+:::
+
+**One step up.** Faced with "let us split it", a principal asks for two histories: the pipeline's and that of who approves. A director faces a sum that is hers. For fourteen years, the company's continuity plan was Odila answering the telephone. It never appeared as a risk in any report, and it did appear as a compliment at the end-of-year party.
+
 # agora
 ## A certificate that fits on one page
 This document records why the system is a single unit, and when it stops being one. It has been filled in for the bakery. It works the other way round as well: if you cannot fill in the first three rows, the single unit is there out of habit.

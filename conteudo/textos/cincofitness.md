@@ -800,6 +800,52 @@ Um registro de exceção para o hemocentro, com os campos que a aula recomenda:
 
 A última linha faz o trabalho. Exceção sem vencimento é uma mudança de regra que ninguém assumiu. E há um número que vale acompanhar todo mês: **quantas exceções existem e quantas vêm do mesmo lugar**. Muitas, espalhadas, sugerem uma equipe sem apoio para cumprir a regra. Muitas, no mesmo ponto, sugerem uma regra escrita larga demais.
 
+## Sexta, 16h40: a regra barrou quem não abriu a porta
+O teleférico desta cena é fictício, e os números também. No fim de semana, 4.200 pessoas devem subir a serra. Na sexta, às 16h40, Iara envia uma mudança de texto: a tela da bilheteria passará a avisar quando o vento parar as cabines. No sábado passado, trezentas pessoas compraram bilhete com o teleférico parado.
+
+A esteira responde: **bloqueado. Porta 8443 aberta para qualquer origem.**
+
+Iara não mexeu em porta nenhuma. Leva vinte minutos para descobrir que foi a fornecedora do rádio, na terça, durante um reparo. A regra examina o estado inteiro da rede a cada entrega, e a dela foi a primeira depois disso.
+
+Agora pare e responda: **se a entrega de Iara esperar até segunda, o que acontece com a porta?** Nada. Ela continua aberta. O bloqueio atingiu quem passava e não tocou no risco.
+
+### Três pessoas razoáveis às cinco da tarde
+Iara quer que ninguém compre bilhete à toa amanhã. Ela também prometeu isso à bilheteria, e o nome que a tela vermelha mostra é o dela.
+
+Breno escreveu a regra. No ano passado, concedeu duas exceções "até segunda", e as duas viveram oito meses. Para ele, a sexta à tarde é o horário em que segurança vira favor. Se ceder hoje, acha que perde a regra.
+
+Janaína, que pode aprovar exceções, está em um voo até as 21h. Ninguém foi nomeado no lugar dela, porque isso nunca tinha feito falta.
+
+### Quem a tela acusa
+Taher Ghaleb e colegas examinaram 350.246 execuções de 153 projetos abertos. Entre as que falharam, 33% tinham causa no ambiente, como erro no servidor, e 29% repetiam um defeito não corrigido de uma execução anterior. As categorias se sobrepõem em parte, e por isso não se somam. O achado seguinte interessa a quem julga pessoas: sem limpar esses casos, a análise ligava as falhas a características do desenvolvimento, como o papel de quem enviou a mudança. Depois da limpeza, essas ligações sumiam [@ghaleb2019].
+
+Lemos o resumo. São falhas de construção em código aberto, e não regras de segurança em uma empresa. O paralelo é nosso: **um defeito herdado aparece com o nome de quem chegou depois**. Quem conta bloqueios por pessoa, sem separar a causa, mede quem entrega mais.
+
+Breno fez essa separação na semana seguinte. Em doze semanas, houve 31 bloqueios. Em 19, a pessoa barrada não tinha tocado no item acusado: 61%.
+
+### O que dava para fazer naquela sexta
+- **Desligar a regra por uma hora.** Resolve o aviso, abre a passagem para tudo, e a próxima pessoa aprenderá o caminho.
+- **Fechar a porta já.** Ataca o risco. Mas é por ela que a fornecedora ouve o rádio das duas estações, e testar isso com cabines cheias troca um perigo por outro.
+- **Esperar segunda.** Cumpre a regra ao pé da letra. O preço cai em quem vai comprar bilhete no sábado, que não sabe que existe uma regra.
+- **Exceção só para a mudança de Iara**, com a porta tratada como assunto separado.
+
+Breno e Iara ligaram para o coordenador de operação, a pessoa de maior responsabilidade que atendeu. Ele autorizou a quarta saída. A mudança entrou às 17h50. A porta passou a aceitar só o endereço da fornecedora, depois que ela confirmou por telefone qual era, e o rádio foi testado com as cabines vazias, às 19h. O registro dizia quem autorizou, por quê, e que a exceção vencia na segunda, às 12h.
+
+Houve custo. Breno trabalhou até as 20h. A decisão foi tomada por alguém sem alçada escrita, e Janaína poderia ter discordado ao pousar. E a saída só existiu porque a fornecedora atendeu. Se não atendesse, a resposta honesta seria um cartaz na bilheteria.
+
+A regra mudou em dois pontos. Defeito **novo** barra a entrega que o traz. Defeito **herdado** chama o dono do item, com prazo de um dia, e deixa os outros passarem. Breno resistiu ao segundo: "aviso ninguém lê". Ele tem razão, e por isso aceitou com uma trava: herdado com mais de um dia volta a barrar todo mundo.
+
+::: exercicio Reescreva a tela vermelha
+A mensagem de hoje diz: "FALHA. Tabela sem dono: `cupons`. Entrega recusada." A pessoa barrada não criou a tabela. Reescreva a mensagem em até cinco linhas e diga, em mais duas, quem pode abrir exceção quando a responsável não estiver.
+:::
+::: solucao
+Mensagem: "A tabela `cupons` está sem dono desde 3 de março. Sua mudança não causou isso. O time de Vendas foi avisado e tem até amanhã, às 10h. Sua entrega pode seguir. Se for urgente falar com alguém: canal do plantão." Exceção: "Quando Marta não responder em 30 minutos, decide quem estiver no plantão da operação. A exceção vale para uma mudança, vence em até três dias, e Marta a revê ao voltar."
+
+**Correção, de 0 a 5.** Diz se a pessoa causou o problema ou o herdou (2). Aponta quem age e até quando (1). Nomeia substituta ou substituto para a exceção (1). A exceção tem alcance e fim (1). Perde 1 ponto quem resolve o caso tirando a regra.
+:::
+
+**Um degrau acima.** Uma principal trata o segundo nome na lista de aprovação como parte da regra, porque regra com uma aprovadora só tem horário de funcionamento. Uma diretora descobre algo sobre si: a meta que ela pôs para o time de Breno era "zero exceções". Com essa meta, a sexta de Iara era um problema de Iara. Uma meta sobre **quanto tempo o risco fica aberto** teria posto os dois do mesmo lado.
+
 ## O limite que vira meta
 A primeira passada avisou: se a equipe escreve "a definir" para passar, a regra mede formulário. David Manheim e Scott Garrabrant organizaram os modos pelos quais uma medida deixa de representar o objetivo quando se faz pressão sobre ela [@manheim2018]. O assunto inteiro está em [aula:goodhart]. Nas cinco regras, ele aparece assim:
 

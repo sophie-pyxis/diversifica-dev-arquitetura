@@ -630,6 +630,66 @@ What has been measured is about the pipe between people. In nine hospitals, a sc
 
 The rest of this section is the lesson's own argument. The practical consequence is short: measure the stage, not the person in it; teach every person at least two stages; and make clear to all of them what happens to the letter at the end.
 
+## When holding the queue makes someone look idle
+The previous section said that a pile in front of a person is pressure. It remains to look at whoever is behind the pile. The scene is invented, in a dubbing studio.
+
+An episode goes through four stages: translation, adaptation of the line to the movement of the mouth, recording and mixing. Benício adapts 620 lines a day. Noêmia, who directs the recording, manages 400. Both are good at what they do.
+
+Benício gets £0.50 for each line above 400. That is £110 a day. Noêmia gets questions about the delay.
+
+For a machine, this lesson has already shown the remedy: a limit between the stages, which makes the earlier one wait. See what it does over ten days, with room for 800 lines between the two of them.
+
+```python rodar
+def ten_days(limit):
+    pile = recorded = not_done = 0
+    for day in range(10):
+        fits = limit - pile + 400
+        came_in = min(620, fits)
+        not_done += 620 - came_in
+        pile += came_in - 400
+        recorded += 400
+    return pile, recorded, not_done
+
+
+for name, limit in [("no limit", 10**9), ("limit of 800", 800)]:
+    pile, recorded, not_done = ten_days(limit)
+    print(f"{name:<14} recorded {recorded}  pile {pile}  not adapted {not_done}")
+```
+
+The recorded lines are the same. The pile falls from 2,200 to 800. And a new number appears: 1,400 lines that Benício could have adapted and did not. **The limit did not create that slack. It took it out of the pile and put it on top of a person.**
+
+### Why the pile was comfortable
+The pile hid the difference between the two of them, and that suited nearly everyone. Benício had the bonus. The executive producer, Rosane, saw "adaptation 55% above target" on the dashboard and showed it to the client. Only Noêmia lost, and her complaint sounded like an excuse.
+
+The comfort ended when the client changed a character's name. Of the lines in the pile, 900 had to be redone. Benício redid them, unpaid, and was furious with good reason: he had done exactly what he was paid to do.
+
+### The factory that tried this with people
+Kenneth Doerr and colleagues examined a manual production line with two ways of passing the work along. In the one that **pushes**, each person works at their own pace and passes it on. In the one that **pulls**, they pass it only when the next stage needs it. The study crossed this with goals: none, individual or for the group. Pulling with a group goal produced about 25% more than pushing with no goal [@doerr1996].
+
+Before copying it, read what came along. The goals were mixed with money and with feedback on results, and the number compares two whole packages. Nobody can say that the limit alone is worth 25%. We read the abstract. What it lets us say is that the way of passing work and the way of paying were designed **together**. At the studio, someone was about to change the first and forget the second.
+
+### Three arrangements, none of them free
+**Set the limit and keep the bonus.** Benício loses £110 a day through a decision he did not take, and he will find a way round the limit.
+
+**Keep everything and press Noêmia.** She can record faster. The audience's ear notices before the dashboard does.
+
+**Set the limit and pay all four of them per finished episode.** It is the package closest to the one in the study. Benício stops depending on himself alone, and that weighs on someone who is fast. In the first week he said: "now I earn according to how much of a hurry other people are in".
+
+They took the third, with two guarantees: for the first three months nobody would receive less than their own previous average, and Benício's free time would not be filled in a rush. Half of it went into the recording studio, adjusting lines that the actress could not fit in. Recording rose to 450 a day. The other half stayed empty on purpose, and that was the hardest part to explain to Rosane.
+
+Three months of guarantee cost money, and her dashboard lost its prettiest number.
+
+::: exercicio Explain the person standing still
+A kitchen that makes packed lunches put a limit of 60 dishes between assembly and packing. Now Dário, in assembly, stops for twenty minutes a shift. The owner walks past and asks: "am I paying him to watch?". Write the reply, in up to five sentences, with Dário listening.
+:::
+::: solucao
+One version: "Dário stops because the limit is working: packing closes 60 dishes at a time, and anything more he assembled would go cold on the counter. The stop shows that packing is the point that holds the shift back. The same number of dishes goes out as before, and yesterday we threw none away. I have agreed with him that part of that time goes into learning the sealing machine, and the rest stays free for when a large order arrives. If you want more dishes per shift, the conversation is about a second sealing machine."
+
+**Marking, from 0 to 5.** Attributes the stop to the design, and not to the person (1). Points to the limiting stage without accusing whoever is in it (1). Shows the result of the whole (1). Says what is done with the time, without inventing work (1). Points to the decision that belongs to the owner (1).
+:::
+
+**One step up.** Before proposing a limit between teams, a principal asks how each one is paid and assessed, because the limit will show up there. A director asks herself Rosane's question. If she praises only full dashboards, nobody will ever show her any slack, and the piles will come back under another name.
+
 # agora
 ## Exercises with solutions
 

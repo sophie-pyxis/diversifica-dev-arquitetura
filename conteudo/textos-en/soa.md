@@ -518,6 +518,44 @@ Brazilian law gives her two points of support. The LGPD, the data protection law
 
 There is also a redistribution of power between teams. Whoever runs the middle gains sight of everything and starts to be consulted about everything. Whoever knows the rule loses the final word without being told. In the second Delft case, technical staff resisted for fear that their knowledge would no longer be needed [@nasr2011, p. 25]. Calling that resistance to change is lazy. It was a correct reading of the risk, and it improved when someone explained what would happen to each person.
 
+## The two-day favour that became a rule in the middle
+Nobody decides to put a business rule in the bus. Somebody helps somebody. This story is invented and takes place in a federation of 22 campsites, with bookings in a shared system.
+
+**September.** Cleide coordinates the coastal campsites and asks the Bookings team for a new requirement: on public holidays, a minimum of two nights. Adauto, who owns the availability service, answers sincerely: "it goes in the queue, six weeks". The holiday is in four.
+
+**Two days later.** Wanda, who runs the bus, hears the complaint over lunch. She can do that in the bus itself: if the campsite is on the coast and the date is a public holiday, refuse a single night. It is ready the same week. Cleide sends flowers.
+
+**By January.** There are nine favours. Each needs about four hours of care a month, 36 in all, which Wanda does after hours.
+
+**Carnival.** Adauto publishes an official rule in the service: in the week of a holiday, pitches left over may be sold for a single night. He tells the channels. He does not tell Wanda, because he does not know that he should. For three days, 132 families receive two answers: the service says there is room, and the middle refuses, on an old condition that nobody remembered any more.
+
+### Who gained from each favour
+Look for the person who behaved badly. Cleide had four weeks and a queue of six. Adauto takes requests in order, because he had been criticised for serving friends first. Wanda saw a problem she knew how to solve.
+
+But everyone received something for not speaking. Cleide received the rule without negotiating priority. Adauto received a shorter queue, and even presented it as an improvement. Wanda received what her job does not give: the bus is noticed only when it falls over, and the favours made her well liked. Her review that year said "indispensable".
+
+Kan Ouyang and colleagues measured that return. In 89 groups from a telecommunications company and two kindergartens in China, with 362 people, those who gave more favours than they received had **more** status among colleagues three months later, in part because they seemed more competent [@ouyang2018, p. 18 to 20 and 24 to 26 of the manuscript]. The authors warn that cause cannot be settled, and that they did not measure the size of the favours [@ouyang2018, p. 31 of the manuscript]. Nor did they measure what concerns us here: what a favour does to the system of someone who was **not** in the conversation. That part is this lesson's reading.
+
+The study changes the tone of the advice. Telling Wanda "stop helping" means asking her to give up the only thing that made her visible.
+
+### Three ways out, and who loses in each
+Pulling out all nine rules on one day would clean up the design and break nine agreements that the campsites consider theirs. Leaving things alone means waiting for the next holiday. Returning one a month, the worst first, would take nine months, and it only works if the cause changes too: the six-week queue.
+
+They took the third way out, with a condition. Adauto set aside one day a week for requests from outside, with a limit: whatever fits in a day goes in the following week. The price is arithmetic. A project of his that needs ten weeks now takes 12.5. He asked the federation's management whether that was acceptable **before** promising it, and the reply took a while. The request day does not cover everything either: a favour worth three weeks of work stays in the queue, and Cleide was told so.
+
+Wanda asked that the removal should not be described as cleaning up a mistake. The note to the campsites said: "the rule that Wanda created in September saved the holiday. It now moves to Bookings, with the team that looks after the dates". She became the person who reads every new request and says whose it is. She still gets thanked, less often. She said she misses it.
+
+::: exercicio Help without keeping the rule
+You look after integrations for a library network. A colleague asks: "can you put it in the middle that a reader with a fine cannot reserve? It is ten lines. The Loans team can only do it in a month, and the festival is next week." Write the reply, in up to six sentences.
+:::
+::: solucao
+One version: "I can write the ten lines, and the problem with them comes later: when Loans changes the fine, my copy will refuse the wrong people. Let us go and talk to Sílvia, from Loans, now. The question is whether a small version fits before the festival. If it does not, I will do it in the middle with her written authorisation, an alert at each refusal and a day to leave, 30 June. If she says the rule is wrong, I will not put it in. Who tells the festival people, you or me?"
+
+**Marking, from 0 to 5.** Says what happens when the owner changes the rule (1). Takes the request to the owner, rather than only refusing (1). Has a way out for real urgency (1). That way out has the owner's authorisation, a signal and an end date (1). Accepts that the owner may say no (1).
+:::
+
+**One step up.** A principal counts how many rules live in the middle and treats each one as a request the owner could not meet: it is a map of the queues. A director reviews her own praise. In the same year she rewarded Adauto for a short queue and Wanda for being indispensable, without noticing that they were the same story.
+
 # agora
 ## A script for Monday
 Choose **one** piece of information that has already caused an argument between two areas. Do not start with the whole catalogue.

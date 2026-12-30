@@ -438,6 +438,53 @@ Nour Ali and colleagues interviewed 19 experienced professionals from 17 compani
 
 The first barrier is partly solved by the sheet for the set. "Our diagrams are inconsistent" does not get a budget. "Otto asks where the members' register runs, and two drawings give different answers" gets an afternoon. The question with an owner turns a defect in a document into somebody's problem.
 
+## The wrong view was right on paper
+Sometimes the team knows, and the person who knows has a good reason not to say so. The scene is composite and fictional, set in a yard that repairs fishing boats.
+
+The set has three views, approved in July. Rosaura maintains the Sequence. In it, the tablet in the dry dock sends each finished job straight to the central system. Abel maintains the Deployment. In it, the shed holds nothing apart from the tablets and the aerial.
+
+At the December check, somebody asks why the record for one hull reached the system three hours late. Rosaura says: "impossible, the tablet writes at once". Abel looks at the table. Then he says: "there is a small server in the shed. I put it there. In August".
+
+### Five months in one sentence
+The network in the shed had gone down 11 times in six months, for 2 hours and 20 minutes on average. That is 25 hours and 40 minutes of welders standing still, because the next job is not released without the record. Abel installed a machine that keeps the records and sends them when the network returns. It worked. He told the dock foreman, out loud, and meant to correct the drawing "later".
+
+Later became expensive. Changing the Deployment meant changing the Sequence, which is Rosaura's, and admitting that a piece had gone in without approval. Each month, the sentence he had not said grew longer.
+
+Rosaura has something to lose too. The Sequence carries her name, and the insurer uses it: the time between the weld and the record is the proof that the inspection happened in the right order. Her view is the approved one. It is reality that disagrees.
+
+Notice how the word "mistake" moves depending on who is speaking. For Rosaura, Abel broke the design. For Abel, the design broke first, the first time the network fell, and nobody noticed because he fixed it.
+
+### Who may cross out the drawing
+Beth Bechky observed engineers, technicians and assemblers in a factory around their drawings and machines. The objects helped the groups to solve problems together. And **authority** over them reinforced or redistributed each group's territory, and supported beliefs about whose work was legitimate [@bechky2003obj]. We read the abstract. It is a single company, watched closely, and no figure says how often this happens.
+
+The study suggests a question for the sheet that describes the set, and the application is ours: besides who maintains each view, **who may correct it without asking permission?** At the yard the answer was "nobody knows". Abel thought he could not, and kept quiet. There is a less friendly reading, and it fits as well: he preferred not to ask, because the answer might be no.
+
+### Three repairs, three messages
+**Correct the drawing** and put the server in it. This is quick and true. It also teaches that a piece goes in first and is approved for having stayed.
+
+**Correct reality** and switch the server off. The approved drawing holds again. At the next failure the welders stop again, and whoever defended the paper will not be in the dock.
+
+**Write the contradiction down** and set the day to resolve it. That is the third drawer in this lesson's triage.
+
+They chose the third, for three weeks, and the text went into both views:
+
+*Known divergence on 9 December: there has been a server in the shed since August, without approval. When the network is down, the record arrives late, and the time kept is the tablet's. Decision by 30 December. Owners: Rosaura and Abel.*
+
+The price appeared on the 14th. The insurer's inspector read the sentence and asked for five months of records. That took two days of work, and management asked why the document "gave itself away". Rosaura replied that he would have found the delay in the data anyway, and that she preferred to have written it first. Whether the policy allows that interval is another question, and the lawyers are the ones to answer it.
+
+In the end the server was approved, with a backup and an alarm. Abel redrew his part. And he asked for a new column on the sheet: *emergency repair: tell us within one day, draw it within ten*.
+
+::: exercicio Write the divergence
+In a school, the approved design says that marks only enter through the system. For two terms the office has accepted a spreadsheet from four teachers with no network access. Write the known divergence note, in up to five lines, and the first sentence you would say to the school secretary.
+:::
+::: solucao
+Note: "Known divergence on 3 August: four teachers have sent marks by spreadsheet since February, for lack of network access in block B. Risk: a mark typed twice, with no record of who changed it. Until this is resolved, the office keeps each spreadsheet it receives. Decision by 20 August. Owners: school office and technology." To the secretary: "The spreadsheet saved four classes from having no marks. I want to put it in the design so that the network problem becomes ours, and not only yours."
+
+**Marking, from 0 to 5.** States the fact and since when, without blame (1). Gives the cause (1). Names the risk (1). Has a date and owners on both sides (1). The sentence recognises what the workaround solved, without promising that it will be approved (1).
+:::
+
+**One step up.** A principal measures how long a correction takes to enter the set. If it takes more than weeks, the views will lie out of politeness. A director notices her own question: she said that a document "gave itself away" when it told the truth. Those who heard it already know what to do with the next server.
+
 ## The tool finds the absence and does not find the meaning
 If checking is tiring, a program can check. Part of that already works.
 

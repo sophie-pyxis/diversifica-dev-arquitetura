@@ -555,6 +555,54 @@ Management wanted the services in the order of the organisation chart. It looks 
 
 The mean rule has a political effect here that is worth saying aloud: it takes from the hierarchy the right to decide the order and hands it to the links. A department may discover, from the figure, that it is at the end of the queue. Before publishing, show the drawing to those who changed places and explain the criterion. "The order follows who talks to whom" is a sentence people accept. A place at the bottom with no explanation turns into a meeting.
 
+## Sixteen ties and a choice nobody signed
+"The sums put you down there." Heitor said this to Valdete and thought it would help.
+
+The aquarium in this scene is fictional. Five departments use five systems, with nine links. Valdete runs Visitor Services, and her box used to open the sheet. Heitor, who looks after the drawing, applied the rule from this lesson. The map went from 3 crossings to 1, and Visitor Services went from first place to fourth. At the top came Tanks, which is Ciro's. On Thursday the same sheet would open the meeting that divides the year's budget.
+
+Valdete did not dispute the sums. She asked to see them. Here are the two versions, with departments listed from top to bottom:
+
+| Version | Order of departments | Order of systems | Crossings |
+|---|---|---|---|
+| Heitor's | Tanks, Quarantine, Kitchen, Visitor Services, Education | Sensors, Records, Feed, Box office, Diary | 1 |
+| Valdete's, done by hand | Visitor Services, Education, Tanks, Quarantine, Kitchen | Box office, Diary, Sensors, Records, Feed | 1 |
+
+A tie. A program tried all 14,400 combinations of order: sixteen have one crossing, and none has zero. In four of those sixteen, Visitor Services opens the sheet.
+
+The mean rule is honest and it is not complete. It discards almost everything and hands back a group of sheets that are equally clean. Among those, somebody chooses. Heitor chose without noticing, because the program showed that one first. The sentence "the order follows who talks to whom", which the previous section recommends, is only true if the rest comes with it: **"and, among those that tied, I chose this one for this reason"**.
+
+### What each person was defending
+Valdete has 60 people on her team, and she once lost money in a year when Visitor Services appeared at the end of a report. It may have been coincidence. She does not want to pay to find out.
+
+Ciro looks after the water. If the oxygen drops, there are forty minutes to act. He never asked to be at the top. But he liked it, and told Heitor in the corridor: "they finally understand".
+
+Heitor wanted a clean sheet and a quiet week. He also wanted not to be seen as taking sides, and so he credited the sums with a decision that was his.
+
+And somebody was missing. The last crossing comes from Quarantine, which reads the water sensors. Someone suggested: "take that arrow out, it is only a lookup, and we get to zero". Iolanda, who runs Quarantine, was not in the conversation. Without the arrow, the budget sheet would say that the sensors serve one department, when they serve two.
+
+### How large Valdete's fear should be
+Steffen Giessner and Thomas Schubert showed students the organisation chart of an invented company. For half of them, the line between the manager and the team was 2 centimetres long. For the other half, 7. With the long line, the manager seemed more powerful: 5.01 against 4.62, on a scale from 1 to 7, with 64 participants [@giessner2007, p. 9 to 11 of the manuscript]. Stretching the sheet sideways had no effect [@giessner2007, p. 14 of the manuscript].
+
+So is she right? In part. The difference is four tenths of a point, measured in people who knew nothing else about the manager. The authors warn that the studies are artificial and that it may be too early to carry them over to real settings [@giessner2007, p. 31 of the manuscript]. At the aquarium, everyone knows Valdete. The study does not say that a place on the sheet changes a budget. It says the place is not neutral for someone who knows little, such as a new board member.
+
+### What they did, and what it cost
+Three routes had some merit. Going back to the old sheet would please Valdete and take the duty team back to three crossings. Publishing Heitor's would save time and leave the doubt hanging. Adopting Valdete's would be equally clean, and Ciro would read it as a defeat.
+
+Heitor took the tie to all three of them, Iolanda included, with one question: "what is this sheet for?". It is for the duty team. On duty, the first question is about the water. The version with Tanks at the top stayed, Iolanda's arrow stayed, and the footer gained two lines: *Order chosen from sixteen with the same result, by urgency on duty. It does not show importance or budget priority.*
+
+The budget meeting now opens with a table in alphabetical order. Heitor lost two days and the comfort of blaming the sums. Valdete lost the top of the sheet, and heard it from him, before Thursday. She was not pleased. She was informed, and she pointed out a mistake in another arrow.
+
+::: exercicio Tell the person who moved down
+You have redrawn a map. A colleague's department went from first place to last, and other orders had the same number of crossings. Write the message to her, in up to six sentences, before you publish.
+:::
+::: solucao
+One version: "Rosa, in the new map Customer Support has moved to the end of the column. The crossings fell from 9 to 2. Other orders would give the same result, and I chose this one because the sheet is used to follow requests, and they end there. It does not measure importance, and the footer says so. Can you see a use in which that position gets in the way? I publish on Friday, and it can change until then."
+
+**Marking, from 0 to 5.** Mentions the change of place in the first sentence (1). Admits the tie and owns the choice (2). Links the choice to what the sheet is for (1). Asks something that can still change the result, with a date (1). Take off 1 mark for "the algorithm decided".
+:::
+
+**One step up.** A principal distrusts any result that arrives as the only one, and asks how many tied. A director looks at her own table. She was the one who used a duty map to open the division of the money, and in doing so she taught five departments to fight for a place on the sheet.
+
 ## Who is left out when the figure is the only answer
 No study in this part, so far, has included people who do not see the sheet. Yalong Yang and colleagues compared four ways of presenting networks to eight blind or low-vision people. Raised drawings with nodes and lines were better for following paths and finding groups. A table and a list in braille were better for questions about neighbours [@yang2020, p. 1].
 
@@ -578,7 +626,7 @@ Read the arrivals in order of departure: 3, 4, 1, 3, 2. The pairs out of order a
 :::
 
 ::: exercicio 2. Apply the mean
-Use the links of exercise 1, keeping the screens fixed. Reorder the services by the mean and count again.
+Use the links of the previous exercise, keeping the screens fixed. Reorder the services by the mean and count again.
 :::
 
 ::: solucao

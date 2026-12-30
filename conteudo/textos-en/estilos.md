@@ -527,6 +527,55 @@ People who are not at the table usually pay first. The person in customer servic
 
 One more line solves half the problem: **who is woken, who waits and who looks at more screens if we choose this one**. It is Alexander's question, in a size for Monday morning.
 
+## The style that had already been announced
+There is a more delicate case than choosing by name: finding out that the name has already been promised in public. The scene is fictional, set in a cooperative that makes wine from the grapes of 340 families.
+
+At the November assembly, Renan, the technology manager, said into the microphone: "we are going to be the first winery in the region with an event-driven architecture". There was applause. The chair repeated the sentence to a newspaper. On Monday, the team of five found out from the newspaper.
+
+Today's system is layered, in a single unit. At harvest, the lorries arrive, the weighbridge weighs, the laboratory measures the sugar, and payment goes out on the 10th. The harvest starts in seven weeks.
+
+### What the word bought, in truth
+It would be comfortable to laugh at Renan. First look at his inbox. In March, the vacancy for "system maintenance" had 3 applications. The same vacancy in December, with the new word, had 19. Two people on the team had been talking to other companies, and one of them decided to stay. The name is already paying, and not one line of the system has changed.
+
+Barry Staw and Lisa Epstein studied something similar in large companies, with fashionable management techniques such as total quality and teams. The companies associated with them did **not** have better economic performance. Even so, they were more admired, seen as more innovative and better managed, and their chief executives were paid more [@stawepstein2000]. We read the abstract. These are management techniques, and not software styles, and the link does not prove that the fashion caused the admiration. It is a reason to take Renan seriously: looking modern has a return, and it does not land in the same pocket as the on-call rota.
+
+### Seven weeks fit in one sum
+Gil, who leads the team, did not reply "that is a fad". He did the sum:
+
+| Item | Weeks of one person |
+|---|---|
+| Available until harvest: 5 people for 7 weeks | 35 |
+| Harvest preparation that must happen | 14 |
+| **Left over** | **21** |
+| Moving the whole system to events | 26 |
+| Moving only the stretch from weighbridge to grower's notice | 8 |
+
+The whole system does not fit. The stretch does, and leaves 13 weeks to spare. It also has a reason that does not depend on the newspaper: today, when the laboratory stops, the weighbridge stops with it, and the queue of lorries reaches the road. Weighing and notifying without waiting for the laboratory is an honest use of the style.
+
+One question separates the two cases: **if nobody could ever know the name of what we did, would we still do this?** For the weighbridge, the team said yes. For payment, which has to balance to the penny on the 10th, it said no.
+
+### The sentence, in three versions
+Gil took Renan the table and three ways of telling it.
+
+1. *"The event-driven architecture will wait until after the harvest."* It is true, and it leaves Renan alone with the promise.
+2. *"We are already event-driven"*, said after plugging in any old queue. Everyone looks good until the first technical visit.
+3. *"This harvest, weighing will run on events: the lorry no longer waits for the laboratory. Payment stays as it is, because it has to balance exactly. In May, with the harvest data, we decide the next stretch."*
+
+Renan took the third, after a long silence. It costs him a correction in front of the people who applauded. It costs the team the upkeep of two styles at once, with one more kind of defect to know at five in the morning. And it costs those who came through the vacancy: 19 people read a promise larger than the job. Gil changed the advertisement before the first interview.
+
+Gil gave way too. He thought that not even the weighbridge needed to change this year, and said so in writing. He lost the argument and took on the deadline.
+
+::: exercicio Correct the announcement without contradicting anyone
+The director of a chain of nurseries told parents that "the system now runs on microservices". The team has three people, and only the photo module will be separated, because it fills the disk. Write the corrected announcement, in up to three sentences, for the same parents.
+:::
+::: solucao
+One version: "The children's photos will now live in a separate service, so that sending them no longer slows the diary down. The diary, enrolment and messages stay where they are, because they work well together. In June we will tell you whether the slowness has gone."
+
+**Marking, from 0 to 5.** Says what changes for the reader (2). Says what does not change and why (1). Does not use a name that the system fails to live up to (1). Sets a date for reporting the result (1). Parents do not need the name of the style; if it appears, it has to be true.
+:::
+
+**One step up.** A principal gets there before the assembly: she offers management a sentence that is good to say **and** that the system can keep. A director pays attention to what she applauds. That night the cooperative applauded the name of a style. In March nobody had applauded the harvest that closed without a queue on the road, and Renan was there to hear the difference.
+
 # agora
 ## A card you can fill in within twenty minutes
 Use this card for each style that reaches the table, including today's. It has been filled in for Tomás's proposal, with four units.

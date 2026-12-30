@@ -475,6 +475,63 @@ Three questions show whether the arrangement is fair. **How much notice** do tho
 
 Someone does not appear in any of these sums: the person who maintains, alone, a free plug-in on which many depend. WordPress's 873 days of delay are also a portrait of people with no time and no pay. A plan for change that only knows how to press these people will fail, and will be unfair before that.
 
+## One customer's extra, carried by 118 others
+So far, power has been with whoever defines the fitting. Sometimes it is with whoever pays. The company, the people and the numbers in this scene are fictional.
+
+A box office program serves 119 customers. One of them is the Ribalta Group, with cinemas in nine cities. The other 118 are independent cinemas, nearly all with a single screen.
+
+| | Customers | Pay per month, added up | Share of revenue |
+|---|---|---|---|
+| Ribalta Group | 1 | £82,000 | 41% |
+| Independent cinemas | 118 | £118,000 | 59% |
+
+Ribalta wants loyalty points at the counter itself, in three weeks. Inside the core, that fits the date. As a separate piece, it is seven weeks, because the fitting does not exist yet.
+
+Décio, from sales, sums it up: "whoever pays 41% does not wait". Tainá, who looks after the core, replies: "and whoever pays 59% does not even know this meeting exists".
+
+### What each of them stands to lose
+Marina, from Ribalta, has signed with a card company. If the points do not start on the 12th, there is a penalty of £30,000. She did not ask for "in the core". She asked for a date.
+
+Décio loses commission if Ribalta leaves, and not only that. He was the one who held on to this customer in the year the company nearly closed. Tainá remembers the year after, when every release was late because of rules that belonged to one customer.
+
+Nonato has a cinema with 90 seats and has paid on time for nine years. He is not in the meeting and nobody speaks for him. If the points go into the core, the next release will ask each cinema for an hour and a half of testing at the counter: 177 hours added up, for a feature that none of the 118 will use. And each release gains two days of validation. With ten releases a year, that is twenty days in which the fix Nonato is waiting for sits in the queue.
+
+### Does following the large customer do harm?
+The honest answer has three parts, and they do not agree with one another.
+
+**It can.** Clayton Christensen and Joseph Bower studied the disk drive industry. The leading companies developed even radical technologies when their existing customers asked for them. They failed at simpler ones, useful at first only to new markets, because money and energy went to the projects of powerful customers [@christensenbower1996].
+
+**It can pay.** Panos Patatoukas gathered three decades of data on suppliers and found the opposite of what is usually assumed: revenue more concentrated in a few customers went with **higher** profitability in the same period, and less expense per sale [@patatoukas2011].
+
+**It depends on the age of the relationship.** Paul Irvine and colleagues found a negative link in the early years, when the supplier invests in something that serves only that customer, and a positive one as the relationship matures [@irvine2013].
+
+We read the three abstracts. They cover disk drive makers and listed suppliers, and not a program with 119 customers. None measures what happens to the **small** customers, which is Nonato's question. They are enough to bring down two ready-made sentences: "the large customer always sinks you" and "whoever pays most decides".
+
+### The question that opened a fourth way out
+Tainá asked Marina: "does the contract require the points to appear at once?". She went and read it. It required them within 48 hours.
+
+| Way out | Ribalta | The 118 cinemas | The company |
+|---|---|---|---|
+| In the core, in 3 weeks | everything on the date | 177 hours of testing, slower releases | twenty days a year |
+| A piece, in 7 weeks | a penalty of £30,000 | nothing changes | an angry customer |
+| Refuse | looks for another program | nothing changes for now | risk on 41% of revenue |
+| A piece in 7 weeks, with a 4-week bridge | points the next day, for a month | nothing changes | two weeks of one person, thrown away |
+
+The bridge is a nightly file of sales, calculated outside the product. It is ugly and has a day to die. Marina accepted, reluctantly: her counters will hear "where are my points?" for a month. Décio had to tell her that before Tainá started, and not after. And Tainá lost two weeks that she had already promised to a fix for the small cinemas. She wrote to all 118 saying which fix was late, and why, without naming the customer.
+
+The points fitting was made public. If an association of cinemas ever wants a shared card, there is somewhere to attach it. It may never want one. Then the company will have paid for a door that serves a single visitor, and the price of the piece should say so to Ribalta.
+
+::: exercicio Answer the request that weighs 35%
+A program for car repair garages has one customer with 35% of the revenue. That customer wants, within a month, a report of its own inside the core. The other 80 garages will not use it. Write the reply to the salesperson, in up to seven sentences, and end with a question for the customer.
+:::
+::: solucao
+One version: "I want this customer to have the report on their date. In the core, the other 80 would test something they do not use, and every release would be slower, including for them. I propose a separate piece, which takes six weeks. For the two weeks in between, I will send the finished report as a file every morning. That costs three days of one person and delays the parts screen, and I will tell the garages. The price of the piece goes into their contract. The question for them: what happens on the day the report does not arrive, and who reads it?"
+
+**Marking, from 0 to 5.** Treats the date as legitimate (1). Says who carries the cost and is not in the conversation (1). Offers a path with its price stated (1). Says who pays for the piece (1). The question looks for the need behind the request (1). Take off 1 mark for treating sales as an opponent.
+:::
+
+**One step up.** A principal brings to meetings a chair for whoever did not come: "what would Nonato say about this?", with his number. A director looks at Décio's commission, which she approved. His bonus counts the contract signed and ignores the twenty days a year it may cost. While that lasts, Tainá will always be the person who gets in the way.
+
 ## When the separation is undone
 Not every separation should last. The HongMeng team joined the file system and the memory manager on phones, because the division was costly and the two pieces were in-house and equally trusted. In cars and in the protected area, it kept everything apart [@chen2024, p. 476-477]. The code is the same, and the assembly is different.
 

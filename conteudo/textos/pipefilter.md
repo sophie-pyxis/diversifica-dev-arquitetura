@@ -629,6 +629,66 @@ O que há de medido é sobre o cano entre pessoas. Em nove hospitais, um roteiro
 
 O resto desta seção é argumento da aula. A consequência prática é curta: meça a etapa, e não quem está nela; ensine pelo menos duas etapas a cada pessoa; e deixe claro para todas o que acontece com a carta no fim.
 
+## Quando segurar a fila faz alguém parecer parado
+A seção anterior disse que uma pilha, à frente de uma pessoa, é pressão. Falta olhar para quem está atrás da pilha. A cena é inventada, em um estúdio de dublagem.
+
+Um episódio passa por quatro etapas: tradução, adaptação da fala ao movimento da boca, gravação e mixagem. Benício adapta 620 falas por dia. Noêmia, que dirige a gravação, consegue 400. Os dois são bons no que fazem.
+
+Benício recebe R\$ 0,50 por fala acima de 400. São R\$ 110 por dia. Noêmia recebe perguntas sobre o atraso.
+
+Em uma máquina, esta aula já mostrou o remédio: um limite entre as etapas, que faz a de trás esperar. Veja o que ele faz em dez dias, com espaço para 800 falas entre os dois.
+
+```python rodar
+def dez_dias(limite):
+    pilha = gravadas = nao_feitas = 0
+    for dia in range(10):
+        cabe = limite - pilha + 400
+        entrou = min(620, cabe)
+        nao_feitas += 620 - entrou
+        pilha += entrou - 400
+        gravadas += 400
+    return pilha, gravadas, nao_feitas
+
+
+for nome, limite in [("sem limite", 10**9), ("limite de 800", 800)]:
+    pilha, gravadas, nao_feitas = dez_dias(limite)
+    print(f"{nome:<14} gravadas {gravadas}  pilha {pilha}  não adaptadas {nao_feitas}")
+```
+
+As falas gravadas são as mesmas. A pilha cai de 2.200 para 800. E aparece um número novo: 1.400 falas que Benício poderia ter adaptado e não adaptou. **O limite não criou essa folga. Ele a tirou da pilha e a pôs em cima de uma pessoa.**
+
+### Por que a pilha era confortável
+A pilha escondia a diferença entre os dois, e isso servia a quase todos. Benício tinha o bônus. A produtora executiva, Rosane, via "adaptação 55% acima da meta" no painel e mostrava ao cliente. Só Noêmia perdia, e a reclamação dela soava como desculpa.
+
+O conforto acabou quando o cliente trocou o nome de uma personagem. Das falas na pilha, 900 precisaram ser refeitas. Benício refez, sem receber por elas, e ficou furioso com razão: ele tinha feito exatamente o que lhe pagavam para fazer.
+
+### A fábrica que testou isso com gente
+Kenneth Doerr e colegas examinaram uma linha de produção manual com duas formas de passar o trabalho. Na que **empurra**, cada pessoa trabalha no próprio ritmo e passa adiante. Na que **puxa**, só passa quando a etapa seguinte precisa. Cruzaram isso com metas: nenhuma, individual ou do grupo. Puxar com meta do grupo produziu cerca de 25% mais do que empurrar sem meta [@doerr1996].
+
+Antes de copiar, leia o que veio junto. As metas estavam misturadas com dinheiro e com retorno sobre o resultado, e o número compara dois pacotes inteiros. Não dá para dizer que o limite, sozinho, vale 25%. Lemos o resumo. O que ele permite dizer é que a forma de passar o trabalho e a forma de pagar foram pensadas **juntas**. No estúdio, alguém ia mudar a primeira e esquecer a segunda.
+
+### Três combinados, nenhum de graça
+**Pôr o limite e manter o bônus.** Benício perde R\$ 110 por dia por uma decisão que não tomou, e vai descobrir um jeito de contornar o limite.
+
+**Manter tudo e cobrar Noêmia.** Ela pode gravar mais depressa. O ouvido do público nota antes do painel.
+
+**Pôr o limite e pagar por episódio pronto, aos quatro.** É o pacote mais parecido com o do estudo. Benício deixa de depender só de si, e isso pesa para quem é rápido. Na primeira semana ele disse: "agora ganho conforme a pressa dos outros".
+
+Ficaram com o terceiro, com duas garantias: nos três primeiros meses, ninguém receberia menos do que a própria média anterior, e o tempo livre de Benício não seria preenchido às pressas. Metade dele foi para dentro do estúdio de gravação, ajustando falas que a atriz não conseguia encaixar. A gravação subiu para 450 por dia. A outra metade ficou vazia de propósito, e foi essa a parte mais difícil de explicar a Rosane.
+
+Três meses de garantia custaram dinheiro, e o painel dela perdeu o número mais bonito.
+
+::: exercicio Explique a pessoa parada
+Uma cozinha de marmitas pôs um limite de 60 pratos entre a montagem e a embalagem. Agora Dário, da montagem, para vinte minutos por turno. O dono passa e pergunta: "estou pagando para ele olhar?". Escreva a resposta, em até cinco frases, com Dário ouvindo.
+:::
+::: solucao
+Uma versão: "Dário para porque o limite está funcionando: a embalagem fecha 60 pratos por vez, e o que ele montasse a mais esfriaria na bancada. A parada mostra que a embalagem é o ponto que segura o turno. Saem os mesmos pratos de antes, e ontem não jogamos nenhum fora. Combinei com ele que parte desse tempo vai para aprender a seladora, e o resto fica livre para quando chegar um pedido grande. Se o senhor quer mais pratos por turno, a conversa é sobre uma segunda seladora."
+
+**Correção, de 0 a 5.** Atribui a parada ao desenho, e não à pessoa (1). Aponta a etapa que limita, sem acusar quem está nela (1). Mostra o resultado do conjunto (1). Diz o que se faz com o tempo, sem inventar ocupação (1). Aponta a decisão que cabe ao dono (1).
+:::
+
+**Um degrau acima.** Uma principal, antes de propor um limite entre equipes, pergunta como cada uma é paga e avaliada, porque o limite vai aparecer lá. Uma diretora faz a pergunta de Rosane a si mesma. Se ela só elogia painel cheio, ninguém vai lhe mostrar uma folga, e as pilhas voltarão com outro nome.
+
 # agora
 ## Exercícios com solução
 

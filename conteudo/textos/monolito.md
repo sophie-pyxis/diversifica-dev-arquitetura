@@ -491,6 +491,65 @@ Na padaria, a peça única cobra de quem espera a vez de publicar e de Marlene, 
 
 Repare em quem fala na reunião. Davi, que propôs separar, ganha experiência com uma técnica valorizada. Isso é legítimo e deveria ser dito. Noor, que propôs ficar, conhece o sistema atual melhor do que ninguém, e mudar diminui essa vantagem. Também é legítimo e também deveria ser dito. Marlene não ganha nada com nenhuma das duas e é quem escreve encomendas em um caderno quando dá errado. **Pergunte a ela primeiro.** A resposta dela no caso, "eu só não quero prometer um pão que não existe", era a especificação mais precisa que a equipe tinha.
 
+## Quem conhece a peça inteira defende a peça inteira
+Na padaria, o interesse de cada lado coube em um parágrafo. Em uma equipe maior, ele pode ficar escondido atrás de um diagrama. A cena é fictícia, em uma locadora de guindastes com nove pessoas em tecnologia.
+
+O sistema é uma peça só e cuida de contratos, manutenção e agenda. Há uma regra que atravessa tudo: um guindaste não pode estar em duas obras no mesmo dia. Odila ajudou a escrevê-lo e o acompanha há quatorze anos. Suemi chegou há quatro meses.
+
+A primeira mudança de Suemi levou 23 dias para ir ao ar. Ela programou em 4 e esperou 19 pela revisão. Na reunião seguinte, propôs separar a agenda em um serviço próprio. Odila respondeu: "esse sistema nunca deixou uma obra sem guindaste. Vocês querem trocar o que funciona por moda".
+
+As duas trouxeram um fato. Nenhuma trouxe o fato da outra.
+
+### O gargalo tinha nome, e não era o do sistema
+Wagner, que coordena o grupo, abriu o histórico em vez de abrir o debate. Nas últimas 12 semanas foram ao ar 60 mudanças. Odila revisou 46.
+
+```python rodar
+semanas, mudancas, por_odila = 12, 60, 46
+print(f"passam por Odila: {por_odila / mudancas:.0%}")
+
+ferias = 3
+paradas = por_odila / semanas * ferias
+print(f"param em {ferias} semanas de férias: cerca de {paradas:.1f}")
+
+programar, esperar = 4, 19
+fila = esperar / (programar + esperar)
+print(f"fila, nos 23 dias de Suemi: {fila:.0%}")
+```
+
+A esteira não aparece nessas linhas. Ela roda em doze minutos e está quase sempre livre. Separar a agenda criaria duas peças com a mesma revisora, e ainda poria a regra dos guindastes entre dois bancos. Suemi estava certa sobre a dor e errada sobre a parede.
+
+Odila também estava errada em algo. "Funciona" era verdade para quem não precisa pedir licença para mexer.
+
+### O que cada uma não disse
+Odila não disse que interrompeu as últimas três férias para liberar mudanças. Nem que, se a agenda sair, ela não sabe qual será o seu trabalho. Quatorze anos de conhecimento estavam sendo chamados de atraso por alguém que ainda não conhecia a regra dos guindastes.
+
+Suemi não disse que o período de experiência dela terminava em um mês, com uma entrega para mostrar. Uma proposta de arquitetura aparece mais do que uma fila de revisão.
+
+Wagner sabia da fila havia um ano. Não falou porque Odila poderia ouvir como acusação, e porque a dependência era confortável: qualquer dúvida tinha uma resposta em dez minutos.
+
+### A pesquisa dá razão às duas
+Audris Mockus estudou um grande projeto de software e ligou mudanças na organização a defeitos relatados por clientes. Saídas recentes de pessoas vieram com **mais** defeitos [@mockus2010]. Quem diz "ela é insubstituível" tem aí um argumento a favor de Odila. E quem lê até o fim encontra o argumento contrário: o conhecimento que só está nela sai com ela.
+
+Repartir tampouco é de graça. No Windows Vista e no Windows 7, Christian Bird e colegas acharam relação entre falhas e o número de pessoas com pouca experiência que mexiam em um componente [@bird2011]. Lemos os dois resumos. São associações, em empresas enormes, e nenhuma testou o que acontece quando se ensina alguém de propósito. Mas a direção avisa: distribuir revisão sem ensinar troca fila por defeito.
+
+### Oito semanas mais lentas, de propósito
+Wagner propôs manter a peça e dividir a chave. Odila escolheu primeiro as três partes que só ela revisaria, entre elas a regra dos guindastes. As outras ganharam duas revisoras cada. Durante oito semanas, ela revisaria **ao lado** de alguém, e nenhuma mudança grande seria aceita.
+
+O diretor comercial perdeu uma tela prometida para março, e reclamou com razão. Suemi não ganhou o serviço que queria apresentar: ganhou a guarda do módulo de agenda, com o nome no arquivo de donos. Odila perdeu a última palavra em dois terços do sistema. Em troca, pediu por escrito duas coisas: férias sem telefone e o papel de quem ensina na descrição do cargo. Wagner conseguiu a primeira na hora. A segunda levou quatro meses, e ele avisou desde o começo que não dependia só dele.
+
+O sinal combinado foi a fila. Se em oito semanas a espera mediana não caísse de seis dias para dois, a separação da agenda voltaria à mesa, e Odila ajudaria a desenhá-la.
+
+::: exercicio Responda às duas
+Em uma gráfica, Neide mantém o sistema há onze anos e revisa quase tudo. Pedro, novo, propõe reescrevê-lo em cinco serviços. Você coordena os dois. Escreva o que diria a Neide e o que diria a Pedro, em conversas separadas, até três frases para cada um.
+:::
+::: solucao
+A Neide: "Quarenta das últimas cinquenta mudanças esperaram por você, e isso é falha do modo como organizei o trabalho. Quero que você escolha as partes que continuam só suas e ensine as outras. O que precisa sair da sua mesa para ter tempo de ensinar?" A Pedro: "A demora que você sentiu é real, e eu medi: está na revisão, e não no sistema. Cinco serviços manteriam a mesma fila. Quero você como segundo revisor do módulo de orçamento, e a proposta volta se a fila não cair em dois meses."
+
+**Correção, de 0 a 5.** Usa o mesmo número com os dois (1). Não atribui a Neide a culpa da fila (1). Não chama de moda a proposta de Pedro (1). Dá a cada um algo concreto, com o preço dito (1). Marca o que reabriria a decisão (1). Perde ponto quem diz a um algo que negaria ao outro.
+:::
+
+**Um degrau acima.** Uma principal, diante de "vamos separar", pede dois históricos: o da esteira e o de quem aprova. Uma diretora encara uma conta que é dela. Por quatorze anos, o plano de continuidade da empresa foi Odila atender o telefone. Isso nunca apareceu como risco em relatório nenhum, e apareceu como elogio na festa de fim de ano.
+
 # agora
 ## Um atestado que cabe em uma página
 Este documento registra por que o sistema é uma peça só, e quando deixa de ser. Ele foi preenchido para a padaria. Serve também ao contrário: se você não consegue preencher as três primeiras linhas, a peça única está ali por hábito.

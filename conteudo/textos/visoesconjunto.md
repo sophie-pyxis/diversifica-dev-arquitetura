@@ -438,6 +438,53 @@ Nour Ali e colegas entrevistaram 19 profissionais experientes de 17 empresas, a 
 
 A primeira barreira se resolve em parte com a folha do conjunto. "Nossos diagramas estão incoerentes" não consegue orçamento. "O Otto pergunta onde roda o cadastro, e dois desenhos respondem coisas diferentes" consegue uma tarde. A pergunta com dono transforma um defeito de documento em um problema de alguém.
 
+## A visão errada estava certa no papel
+Às vezes a equipe sabe, e quem sabe tem um bom motivo para não dizer. A cena é composta e fictícia, em um estaleiro que conserta barcos de pesca.
+
+O conjunto tem três visões, aprovadas em julho. Rosaura mantém a Sequência. Nela, o tablet do dique manda cada serviço feito direto ao sistema central. Abel mantém a Implantação. Nela, dentro do galpão, não há nada além dos tablets e da antena.
+
+Na conferência de dezembro, alguém pergunta por que o registro de um casco chegou ao sistema com três horas de atraso. Rosaura diz: "impossível, o tablet grava na hora". Abel olha para a mesa. Depois diz: "tem um servidor pequeno no galpão. Fui eu que pus. Em agosto".
+
+### Cinco meses em uma frase
+A rede do galpão tinha caído 11 vezes em um semestre, com 2 horas e 20 minutos em média. São 25 horas e 40 minutos de soldadores parados, porque sem o registro o serviço seguinte não é liberado. Abel pôs uma máquina que guarda os registros e os envia quando a rede volta. Funcionou. Ele avisou o chefe do dique, em voz alta, e pensou em corrigir o desenho "depois".
+
+O depois ficou caro. Mudar a Implantação obrigava a mudar a Sequência, que é de Rosaura, e a contar que uma peça tinha entrado sem aprovação. A cada mês, a frase que faltava dizer ficava maior.
+
+Rosaura também tem o que perder. A Sequência leva o nome dela, e a seguradora a usa: o prazo entre a solda e o registro é a prova de que a inspeção foi feita na ordem certa. A visão dela é a aprovada. É a realidade que está em desacordo.
+
+Repare como a palavra "erro" muda de lugar conforme quem fala. Para Rosaura, Abel quebrou o desenho. Para Abel, o desenho quebrou primeiro, na primeira queda de rede, e ninguém reparou porque ele consertou.
+
+### Quem pode riscar o desenho
+Beth Bechky observou engenheiras, técnicos e montadoras de uma fábrica em torno de desenhos e máquinas. Os objetos ajudavam a resolver problemas entre os grupos. E a **autoridade** sobre eles reforçava ou redistribuía o território de cada um, além de sustentar a ideia de quem fazia um trabalho legítimo [@bechky2003obj]. Lemos o resumo. É uma empresa só, observada de perto, e nenhum número diz com que frequência isso ocorre.
+
+O estudo sugere uma pergunta para a ficha do conjunto, e a aplicação é nossa: além de quem mantém cada visão, **quem pode corrigi-la sem pedir licença?** No estaleiro, a resposta era "ninguém sabe". Abel achou que não podia, e calou. Há uma leitura menos simpática, e ela também cabe: ele preferiu não perguntar, porque a resposta talvez fosse não.
+
+### Três consertos, três mensagens
+**Corrigir o desenho** e pôr o servidor nele. É rápido e verdadeiro. Também ensina que uma peça entra primeiro e é aprovada por ter ficado.
+
+**Corrigir a realidade** e desligar o servidor. O desenho aprovado volta a valer. Na próxima queda, os soldadores param de novo, e quem defendeu o papel não estará no dique.
+
+**Escrever a contradição** e marcar o dia de resolvê-la. É a terceira gaveta da triagem desta aula.
+
+Escolheram a terceira, por três semanas, e o texto ficou nas duas visões:
+
+*Divergência conhecida em 9 de dezembro: há um servidor no galpão desde agosto, sem aprovação. Com a rede fora, o registro chega com atraso, e o horário guardado é o do tablet. Decisão até 30 de dezembro. Donos: Rosaura e Abel.*
+
+O preço apareceu no dia 14. O inspetor da seguradora leu a frase e pediu os registros de cinco meses. Foram dois dias de trabalho, e a direção perguntou por que o documento "se entregava". Rosaura respondeu que ele encontraria o atraso nos dados de qualquer modo, e que preferia ter escrito antes. Se a apólice permite esse intervalo é outra questão, e quem responde a ela é o jurídico.
+
+O servidor acabou aprovado, com cópia de segurança e um alarme. Abel redesenhou a parte dele. E pediu que a ficha ganhasse uma coluna: *conserto de emergência: avise em um dia, desenhe em dez*.
+
+::: exercicio Escreva a divergência
+Em uma escola, o desenho aprovado diz que as notas só entram pelo sistema. A secretaria aceita, há dois bimestres, uma planilha de quatro professores sem acesso à rede. Escreva a nota de divergência conhecida, em até cinco linhas, e a primeira frase que você diria à secretária.
+:::
+::: solucao
+Nota: "Divergência conhecida em 3 de agosto: quatro professores enviam notas por planilha desde fevereiro, por falta de acesso à rede no prédio B. Risco: nota digitada duas vezes, sem registro de quem alterou. Até resolver, a secretaria guarda a planilha recebida. Decisão até 20 de agosto. Donas: secretaria e tecnologia." À secretária: "A planilha evitou que quatro turmas ficassem sem nota. Quero pôr isso no desenho para que o problema da rede vire nosso, e não só seu."
+
+**Correção, de 0 a 5.** Diz o fato e desde quando, sem culpar (1). Dá a causa (1). Nomeia o risco (1). Tem data e donas dos dois lados (1). A frase reconhece o que o desvio resolveu, sem prometer que ele será aprovado (1).
+:::
+
+**Um degrau acima.** Uma principal mede quanto tempo uma correção leva para entrar no conjunto. Se passa de semanas, as visões vão mentir por educação. Uma diretora repara na própria pergunta: chamou de "se entregar" um documento que disse a verdade. Quem ouviu isso já sabe o que fazer com o próximo servidor.
+
 ## A ferramenta acha a ausência e não acha o sentido
 Se conferir cansa, um programa pode conferir. Parte disso já funciona.
 

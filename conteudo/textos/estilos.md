@@ -524,6 +524,55 @@ Quem não está na mesa costuma pagar primeiro. A pessoa do atendimento, que pas
 
 Uma linha a mais resolve metade do problema: **quem acorda, quem espera e quem consulta mais telas se escolhermos este**. É a pergunta de Alexander, em tamanho de segunda-feira.
 
+## O estilo que já tinha sido anunciado
+Há um caso mais delicado do que escolher pelo nome: descobrir que o nome já foi prometido em público. A cena é fictícia, em uma cooperativa que faz vinho com a uva de 340 famílias.
+
+Na assembleia de novembro, Renan, gerente de tecnologia, disse ao microfone: "vamos ser a primeira vinícola da região com arquitetura orientada a eventos". Houve palmas. O presidente repetiu a frase a um jornal. Na segunda-feira, a equipe de cinco pessoas soube pelo jornal.
+
+O sistema de hoje é em camadas, uma unidade só. Na safra, os caminhões chegam, a balança pesa, o laboratório mede o açúcar, e o pagamento sai no dia 10. A safra começa em sete semanas.
+
+### O que a palavra comprou, de verdade
+Seria cômodo rir de Renan. Olhe antes para a caixa de entrada dele. Em março, a vaga aberta para "manutenção de sistema" recebeu 3 candidaturas. A mesma vaga, em dezembro, com a palavra nova, recebeu 19. Duas pessoas da equipe tinham sondado outras empresas, e uma desistiu de sair. O nome já está rendendo, e o sistema ainda não mudou uma linha.
+
+Barry Staw e Lisa Epstein estudaram algo parecido em grandes empresas, com técnicas de gestão da moda, como qualidade total e equipes. As empresas associadas a elas **não** tiveram desempenho econômico melhor. Mesmo assim, eram mais admiradas, vistas como mais inovadoras e mais bem administradas, e quem as presidia ganhava mais [@stawepstein2000]. Lemos o resumo. São técnicas de gestão, e não estilos de software, e a ligação não prova que a moda causou a admiração. Serve para levar Renan a sério: parecer moderno tem retorno, e ele não cai no mesmo bolso de quem fica de plantão.
+
+### As sete semanas cabem em uma conta
+Gil, que coordena a equipe, não respondeu "isso é moda". Fez a conta:
+
+| Item | Semanas de uma pessoa |
+|---|---|
+| Disponível até a safra: 5 pessoas por 7 semanas | 35 |
+| Preparação obrigatória da safra | 14 |
+| **Sobra** | **21** |
+| Passar o sistema inteiro para eventos | 26 |
+| Passar só o trecho da balança ao aviso do produtor | 8 |
+
+O sistema inteiro não cabe. O trecho cabe, e deixa 13 semanas de folga. Além disso, ele tem um motivo que não depende do jornal: hoje, quando o laboratório para, a balança para junto, e a fila de caminhões chega à estrada. Pesar e avisar sem esperar o laboratório é um uso honesto do estilo.
+
+Há uma pergunta que separa os dois casos: **se ninguém pudesse saber o nome do que fizemos, ainda faríamos isto?** Para a balança, a equipe disse sim. Para o pagamento, que precisa fechar centavo por centavo no dia 10, disse não.
+
+### A frase, em três versões
+Gil levou a Renan a tabela e três maneiras de contar.
+
+1. *"A arquitetura orientada a eventos ficará para depois da safra."* É verdadeira, e deixa Renan sozinho com a promessa.
+2. *"Já somos orientados a eventos"*, dita depois de ligar uma fila qualquer. Todos ficam bem até a primeira visita técnica.
+3. *"Nesta safra, a pesagem passa a funcionar por eventos: o caminhão não espera mais o laboratório. O pagamento continua como está, porque precisa fechar exato. Em maio, com os dados da safra, decidimos o próximo trecho."*
+
+Renan ficou com a terceira, depois de um silêncio comprido. Ela custa a ele uma correção diante de quem aplaudiu. Custa à equipe manter dois estilos ao mesmo tempo, com mais um tipo de defeito para conhecer às cinco da manhã. E custa a quem chegou pela vaga: 19 pessoas leram uma promessa maior do que o trabalho. Gil mudou o anúncio antes da primeira entrevista.
+
+Gil também cedeu. Ele achava que nem a balança precisava mudar neste ano, e disse isso por escrito. Perdeu a discussão e assumiu o prazo.
+
+::: exercicio Corrija o anúncio sem desmentir ninguém
+A diretora de uma rede de creches anunciou aos pais que "o sistema agora é em microsserviços". A equipe tem três pessoas, e só o módulo de fotos vai ser separado, porque enche o disco. Escreva o anúncio corrigido, em até três frases, para os mesmos pais.
+:::
+::: solucao
+Uma versão: "As fotos das crianças passam a ficar em um serviço separado, para que o envio delas não deixe mais a agenda lenta. A agenda, a matrícula e os recados continuam onde estão, porque funcionam bem juntos. Em junho contamos se a lentidão acabou."
+
+**Correção, de 0 a 5.** Diz o que muda para quem lê (2). Diz o que não muda e por quê (1). Não usa um nome que o sistema não cumpre (1). Marca quando o resultado será contado (1). O nome do estilo não faz falta aos pais; se aparecer, precisa ser verdadeiro.
+:::
+
+**Um degrau acima.** Uma principal chega antes da assembleia: oferece à gerência uma frase que seja boa de dizer **e** que o sistema cumpra. Uma diretora presta atenção no que aplaude. Naquela noite, a cooperativa aplaudiu o nome de um estilo. Ninguém tinha aplaudido, em março, a safra que fechou sem uma fila na estrada, e Renan estava lá para ouvir a diferença.
+
 # agora
 ## Uma ficha que você preenche em vinte minutos
 Use esta ficha para cada estilo que chegar à mesa, inclusive o de hoje. Ela foi preenchida para a proposta de Tomás, com quatro unidades.
