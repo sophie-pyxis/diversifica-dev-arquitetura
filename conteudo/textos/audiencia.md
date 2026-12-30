@@ -459,6 +459,18 @@ Os dois pedidos brigam. Cada versão específica é mais um texto para atualizar
 
 A folha de fatos reduz o problema sem resolvê-lo. Três hábitos ajudam. Ponha data e dono em cada mensagem. Dê prazo de validade às versões: "vale até a migração terminar". E apague as que venceram, em vez de deixá-las no lugar onde a próxima pessoa vai achá-las.
 
+Antes do prazo de validade há outra pergunta: este documento muda a decisão de quem? O texto certo na hora errada também custa, porque alguém escreve, alguém lê e alguém mantém. O quadro vem da prática da autora, com o caso da recarga.
+
+| Documento | Que decisão muda | Quem lê | Quando rever |
+|---|---|---|---|
+| Pedido de comentários | Como mudar o cadastro, enquanto está em aberto | Engenharia e balcão | Fecha na data marcada |
+| Registro da decisão | Manter ou desfazer a mudança de região | Quem mexer no cadastro daqui a um ano | Quando o motivo mudar |
+| Roteiro | Aprovar as seis semanas | Diretoria | A cada data que muda |
+| Lista de riscos | Quem cuida das duas noites sem recarga | Quem responde por cada risco | Toda semana, até a migração terminar |
+| Painel de custo | Seguir, cortar ou pedir mais que os 90 mil | Diretoria | Todo mês |
+
+Se a segunda coluna ficar vazia, ainda não escreva. Se ninguém da terceira abriu o documento desde a última revisão, pergunte o que a pessoa usou no lugar dele. Como escrever cada um está em [aula:docdesenho], [aula:adr] e [aula:riscoarq].
+
 ## Quem fica fora da lista
 Toda ficha de público tem colunas que faltam. As pessoas esquecidas costumam ser as mesmas: quem trabalha à noite, quem é contratada por outra empresa, quem não usa e-mail, quem lê em outra língua, quem usa leitor de tela.
 

@@ -354,6 +354,19 @@ Entrando 3 times por mês, sobram 9 horas, que cobrem 18 times antigos. No séti
 
 Por isso a validade da decisão desta aula fala em formar mais duas pessoas. Com três pessoas dedicando 12 horas cada uma, o mesmo ritmo cobre $(36-3)/0{,}5 = 66$ times antigos. Formar gente no terceiro mês, quando a agenda ainda tem folga, é mais barato do que no oitavo.
 
+Antes de o número estourar, o dia a dia avisa. Os sinais abaixo são prática da autora, contados com Lia. A coluna do meio traz hipóteses, para perguntar e não para concluir.
+
+| O que Lia nota | O que pode ser | O que ela faz |
+|---|---|---|
+| A mesma dúvida chega toda semana | O modelo não responde a ela | Põe a resposta no próprio modelo, ao lado do campo |
+| A semana foi só de chamados | Ninguém mais sabe ajudar | Reserva uma hora para formar a segunda pessoa |
+| Ninguém cita o que ela escreveu | O texto não serve na hora do trabalho | Pergunta a Inês o que ela abriu da última vez, e encurta |
+| Um time criou outro cadastro sem avisar | Há uma dor que o modelo não resolve | Visita e resolve essa dor antes de falar de padrão |
+| Rute deixou de defender o modelo | Algo falhou para ela, ou a prioridade mudou | Conversa direta, na mesma semana |
+| Circula que "a Lia disse que é obrigatório" | Mal-entendido, ou pressa de alguém | Corrige por escrito, hoje |
+
+A última linha não espera, porque muda o acordo: quem entrou podendo recusar passa a achar que não podia. A correção é gentil e não procura quem falou. "Vi circular que o modelo é obrigatório. Eu não disse isso, e pode ter sido um mal-entendido. A escolha continua de cada time, e 'agora não' também serve."
+
 # linhas
 ## O pedido de uma página, frase por frase
 A parte curta comenta as seis frases do caso. Aqui está a frase que Lia *escreve*, com o motivo de cada parte. O exemplo é fictício.

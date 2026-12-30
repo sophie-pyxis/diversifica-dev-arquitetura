@@ -265,6 +265,16 @@ Noventa dias corridos são cerca de treze semanas, ou perto de 62 dias úteis qu
 
 Duas escolhas merecem explicação. A regra vem **antes** da tela, porque uma regra escrita sobrevive mesmo que tudo o mais seja jogado fora. E o acesso é resolvido antes de a construção começar, quando ainda não existe painel. Deixá-lo para o fim cria a pior das dívidas, como explica [aula:govminima].
 
+Entre uma porta e outra passam trinta dias. Se nada circula, a direção preenche o silêncio com o que imagina. Um relato semanal de três linhas, da prática da autora, custa cinco minutos.
+
+::: exemplo Relato da terceira semana, de Nilo para Marta
+**Observei:** os dez casos estão prontos, e o comercial discorda de dois, os de devolução.
+**Risco:** sem acordo até o dia 30, Davi começa a construir com uma regra em disputa.
+**Próximo passo:** Yara e o comercial fecham os dois casos na quinta. Marta não precisa fazer nada agora.
+:::
+
+A primeira linha traz um fato que outra pessoa pode conferir, e não uma cor. A segunda diz o que acontece e quando. A terceira tem nome e diz também se Marta precisa agir, porque quem recebe um risco sem pedido fica adivinhando. O relato avisa e não substitui a porta, onde se decide. Dois sinais pedem atenção: Marta repetir a mesma pergunta por duas semanas, e a linha do risco ficar vazia por três. No segundo caso, desconfie do relato antes de comemorar. Quando usar cores com critério é assunto de [aula:status].
+
 ## Os dez casos de Yara valem mais que a tela
 A regra de desconto parece uma frase: "livraria com mais de cem exemplares ganha 45%". Aí aparecem as perguntas. Cem exemplares do mesmo título ou somados? No pedido ou no mês? E a devolução? Cada resposta que ninguém deu vira uma decisão que Davi toma sozinho, às dez da noite, dentro do painel.
 

@@ -289,6 +289,21 @@ As cinco linhas da folha do comitê já vinham separadas. Na sua mesa, elas cheg
 
 A terceira pergunta é a mais útil e a menos feita. Ela separa Samuel, que aceitaria uma compensação, da colega de Segurança, que não aceitaria nenhuma.
 
+As cinco perguntas pedem tempo de preparo. Quando a frase aparece no meio da reunião, esta tabela, tirada da prática da autora, ajuda a não responder por reflexo. A segunda coluna traz **hipóteses**.
+
+| O que se ouve | O que pode estar por trás | A armadilha | Um movimento |
+|---|---|---|---|
+| "A opção A não serve para nós" | Medo de perder autonomia | Debater só a opção A | Duas opções escritas, com o efeito de cada uma na autonomia da área |
+| "O nosso projeto vem primeiro" | Disputa de prioridade | Aceitar ou recusar na hora | Pôr o critério à vista, com o que fica para trás |
+| "O comitê nos atrasa" | Um custo real do processo | Defender o comitê | "Qual parte atrasa?", e tirar essa parte se ela não protege nada |
+| "Isso é culpa da arquitetura" | Falta de dono | Defender-se | Risco de hoje, próximo passo e dono |
+
+Volte à primeira linha. Redes pode temer perder autonomia, e pode também ter visto a opção A falhar. A objeção técnica às vezes é só técnica, e está certa. Por isso a primeira pergunta é sobre o fato: "o que vocês viram que faz a A não servir?". Se vier algo observável, a linha é T, e o teste vem antes de qualquer conversa sobre motivos.
+
+A hipótese também não se anuncia como diagnóstico. "Vocês têm medo de perder autonomia" fecha a conversa até quando acerta. "O que mudaria no dia de vocês com a A?" deixa a pessoa contar, ou dizer que não é nada disso.
+
+Na última linha, a crítica pode ser justa. Então o movimento começa por reconhecê-la: "essa parte foi nossa. O risco hoje é a madrugada de sexta ficar sem plantão. Proponho uma escala provisória. Quem pode responder por ela até a diretora decidir?". Entender o que aconteceu merece hora própria, como mostra [aula:aposincidente].
+
 ::: exemplo Uma linha de pauta, desmontada
 **Chegou assim:** "Aprovar a troca do banco de dados."
 

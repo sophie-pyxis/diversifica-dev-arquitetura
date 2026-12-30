@@ -316,6 +316,14 @@ A leitura honesta: o roteiro ajuda a não esquecer partes, e é barato. Ele não
 
 Recomendar tem três funções. Mostra que alguém pensou até o fim. Dá a quem decide algo contra o que reagir, porque é mais rápido corrigir do que criar. E revela a premissa: "sugerimos A *porque* adiar os postos afeta mais gente" pode ser contestado, e "sugerimos A" não.
 
+Um molde de quatro frases, da prática da autora, ajuda quando a mão trava. Rute o preencheria assim.
+
+::: exemplo Recomendar em quatro frases
+"Recomendo o acesso provisório por 30 dias. O motivo principal é que ele afeta menos gente do que adiar os postos. O risco de não decidir agora é abrir os três sem agenda no dia 19. Preciso da sua aprovação até quinta, dia 18."
+:::
+
+A terceira frase conta o que custa **esperar**, com data. Escreva o que de fato acontece, e não o pior que dá para imaginar. Se nada piora até o mês que vem, diga isso: talvez ainda não seja hora de subir. E o molde tem uma falta: não pede o ponto fraco. Acrescente uma quinta frase, "o ponto fraco é o acesso ficar sem revisão".
+
 Quando os dois não concordam na recomendação, escrevam isso. "Rute sugere A, pela agenda dos postos. Hélio sugere B, pelo risco de acesso sem revisão." É uma escalada melhor do que uma concordância fingida, e Sílvia aprende onde está a dúvida real. A agência espacial dos Estados Unidos pede algo assim nos dissensos formais: havendo tempo, as duas partes escrevem *juntas* os fatos em que concordam, as posições, os motivos, os efeitos e as recomendações, e o texto vai ao nível de cima com aviso ao seguinte [@nasa2021, seções 3.4.2 e 3.4.3].
 
 ## Palavras que acusam sem querer
@@ -363,6 +371,8 @@ A decisão saiu. Falta a parte que quase ninguém escreve. No dia 18, para as du
 *"Decisão de hoje, da Sílvia: acesso provisório por 30 dias, para os três postos abrirem com agenda no dia 19. Motivo: adiar afetaria mais gente do que o risco do acesso, que Hélio revisa toda semana. Termina em 18 de abril, a menos que seja renovado. A ideia foi do Hélio, no meio da urgência do hospital. Dúvidas, comigo ou com ele."*
 
 São cinco informações: o que foi decidido, por quem, por quê, até quando e quem cuida. Mais uma, que não é enfeite: de quem foi a ideia. Quem costuma ser citado em escalada como "o bloqueio" aparece ali como quem achou a saída. Da próxima vez, Hélio vai atender o telefone.
+
+A mensagem trabalha ainda meses depois, quando a história volta encurtada: "Redes bloqueou os postos". Hélio não precisa se defender de memória. Pode dizer: "O registro mostra as opções, o risco e quem decidiu. Podemos rever se algo mudou." A primeira frase troca a culpa por um texto que qualquer pessoa abre. A segunda deixa a decisão aberta a um fato novo, e só vale se for sincera. As duas dependem de um registro que conte também o que saiu mal. Se ele só tem a parte que favorece quem escreveu, a acusação tem razão de continuar.
 
 ## O que Sílvia faz com o que recebe
 Metade desta aula depende de quem está em cima. Quatro movimentos, com a base de cada um.

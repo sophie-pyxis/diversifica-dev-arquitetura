@@ -277,6 +277,14 @@ With invented numbers: the conversation costs 2 hours, dealing with it early cos
 
 The second row is the most useful. A presentation meeting, where nobody asks anything, has a low $s$. Replacing "any questions?" with "what would make you refuse this in June?" raises $s$ without costing one more hour. This calculation looks only at the cost to the team. Those who are affected and cannot block anything are outside it, and that is why it cannot decide who deserves to be heard.
 
+There is another way to raise $s$: do not arrive as a surprise. It comes from the author's practice, and not from a study. The day before, Neide sends three points, and the other person chooses the order.
+
+::: exemplo The message of the day before
+"Otávio, we have 30 minutes tomorrow. I am bringing three points: the new spending and the month it falls in; what would make you refuse the purchase in June; who else in your area I should listen to. Which would you like to start with? If one is missing, swap it in."
+:::
+
+The hard question goes in writing, and is not kept back for the room. Otávio can arrive with the figure in hand, or ask his own team first. The order he chooses is a clue to what weighs on him, and only a clue: he may have started with the shortest point.
+
 # linhas
 ## Seven steps, and the reason for each one
 Guides differ in the number of steps and agree on the order. The script below joins the stakeholder analysis guide published in 2026 by the Thinking and Working Politically community [@piron2026, p. 3-10], the snowball method tested at University College London [@lim2010] and the review by Lemke and colleagues on fairness in the identification process [@lemke2024]. The stitching belongs to this lesson.
@@ -325,6 +333,8 @@ Three columns are often missing from ready-made templates, and they prevent the 
 - **Source of the right** turns a guess about power into something that can be checked.
 
 Notice Wesley. He does not decide, gives no opinion, resists, and holds the only knowledge of how to get the data out of the old system. He is the caretaker of the analogy. His power score would be 1.
+
+The date in the position column also helps you notice when support fades. If Dalva was in favour on 3 March and stops replying in April, the team does not fill the silence with a theory. Neide goes to her that same week, with no go-between: "in March you supported the change; has something shifted?". It may be her diary, the budget or a flaw she saw first. The row changes only after the answer, in her words.
 
 ## "Listen and inform" are different promises, and people need to know which one they got
 The bottom right quadrant puts under one label two things that are often confused. In 1969 Sherry Arnstein published a ladder with eight rungs of participation, ordered by the power people actually gain over the result. A review of 69 works that use the ladder, in urban planning, housing, health and education, concludes that it is still useful and records the criticisms [@varwell2022, p. 108, 112]. The main ones: it is too linear, it makes participation an end in itself, and it ignores that more power for one group can cost another [@varwell2022, p. 119, 122].

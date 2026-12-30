@@ -353,6 +353,19 @@ With 3 teams joining each month, 9 hours are left, which cover 18 old teams. In 
 
 That is why the conditions on this lesson's decision mention training two more people. With three people giving 12 hours each, the same pace covers $(36-3)/0.5 = 66$ old teams. Training people in the third month, while the diary still has room, is cheaper than in the eighth.
 
+Before the number breaks, everyday work gives a warning. The signs below come from the author's practice, told through Lia. The middle column holds hypotheses, there to be asked about and not concluded.
+
+| What Lia notices | What it may be | What she does |
+|---|---|---|
+| The same question arrives every week | The template does not answer it | Puts the answer in the template itself, beside the field |
+| The week was nothing but calls for help | Nobody else knows how to help | Sets aside an hour to train the second person |
+| Nobody quotes what she wrote | The text is no use at the moment of work | Asks Inês what she opened last time, and shortens it |
+| A team created another form without telling her | There is a pain the template does not solve | Visits and solves that pain before talking about standards |
+| Rute has stopped defending the template | Something failed for her, or her priority changed | A direct conversation, that same week |
+| Word goes round that "Lia said it is compulsory" | A misunderstanding, or someone in a hurry | Corrects it in writing, today |
+
+The last row does not wait, because it changes the agreement: people who joined while free to refuse start to think they were not. The correction is kind and does not look for who said it. "I have seen it said that the template is compulsory. I did not say that, and it may have been a misunderstanding. The choice still belongs to each team, and 'not now' is a fine answer too."
+
 # linhas
 ## The one-page request, sentence by sentence
 The short part comments on the six sentences of the case. Here is what Lia *writes*, with the reason for each part. The example is fictional.

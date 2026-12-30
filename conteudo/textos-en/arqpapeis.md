@@ -310,6 +310,10 @@ The answer changes completely. The photos go somewhere else, and the record keep
 
 The engineer spent four more minutes writing. What she bought was not a better answer to the same question. **It was another question.**
 
+**When the request is a good one and does not fit into the week.** Teca has three bad answers within reach: accept and delay something else in silence, refuse without explaining, or say “I'll see”. A model sentence, taken from the author's practice, shows the exchange: “I can look at it. What I owe right now is the record rule, for Friday. Would you rather swap it for that, or do this on Monday?”
+
+The first part says that the request counts. The second puts on the table what would be left behind. The third hands the choice back. There is a limit: people can only trade away what is theirs. If another branch is waiting for the record rule, the question goes to both of them, together. And a request that involves danger to someone is not up for exchange. It goes to the front.
+
 ## In Brazil, whoever signs a building project says which part they answer for
 Building has an institution that technology lacks. In Brazil, every contract for construction or engineering services, written or verbal, is subject to a Technical Responsibility Note, the ART (*Anotação de Responsabilidade Técnica*), which defines for legal purposes who is technically responsible for the undertaking [@lei6496, art. 1 and 2]. For architects there has been, since 2010, a Record of Technical Responsibility, the RRT (*Registro de Responsabilidade Técnica*), which starts from the authorship and co-authorship of the services [@lei12378, art. 45 and 46].
 
@@ -405,6 +409,20 @@ It is tempting to read the distance between architecture and teams as arrogance.
 The difference matters, because the remedies are opposite. Against arrogance, you train listening. Against lack of time, training people to listen makes it worse: the person listens better and answers even later. The repair is the one in the first pass, to stop deciding what does not need you.
 
 There is a clue to tell the two cases apart. Ask the architect which requests she **turned down** in the last month. Someone short of time has a list and regrets it. Someone who is distant did not notice there had been requests.
+
+Lack of time is one of several ways in which the role fails without anyone having behaved badly. The list below comes from the author's practice, with no study behind it, and is told through Teca.
+
+| Way of failing | How it shows at the clinic | Cure |
+|---|---|---|
+| Invisible | She maps the five branches for three months, and nothing circulates | One page in the second week: the record rule and its reason |
+| Blocking | The rule becomes a toll, and North opens a spreadsheet of its own | A ready-made path that saves North some work |
+| Picked a side | The teams say “Teca speaks for the directors” | Criteria written before the case, the same for all five |
+| Wrong language | The design is right, and nobody uses it | The same decision told as cost, time and risk |
+| Only reacts | The whole week is other people's meetings | Two fixed hours for her own agenda |
+
+The cures pull against each other. Publishing early solves the first way of failing and can open the second, if what circulates is an order. That is why the first page had better **help** someone do something. The one that forbids comes later, except where there is danger. This weighs more on whoever is first in the job: the custom she creates, good or bad, is the one the next person will inherit.
+
+To find out which one you are in, ask two teams: “what have I written that you used this month?”
 
 ## The agreement can become a ritual too
 Six months later, Teca's sheet is still on the wall. The Monday conversations take place, with the same four questions, and the answers come ready-made. Nothing that is said changes anything. How do you notice?

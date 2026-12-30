@@ -265,6 +265,16 @@ Ninety calendar days are about thirteen weeks, or close to 62 working days once 
 
 Two choices deserve an explanation. The rule comes **before** the screen, because a written rule survives even if everything else is thrown away. And access is settled before building begins, before any dashboard exists. Leaving it to the end creates the worst of debts, as [aula:govminima] explains.
 
+Thirty days pass between one gate and the next. If nothing circulates, the directors fill the silence with what they imagine. A three-line weekly note, from the author's practice, costs five minutes.
+
+::: exemplo Third week's note, from Nilo to Marta
+**I observed:** the ten cases are ready, and sales disagrees with two of them, the ones on returns.
+**Risk:** without agreement by day 30, Davi starts building on a disputed rule.
+**Next step:** Yara and sales settle the two cases on Thursday. Marta does not need to do anything now.
+:::
+
+The first line brings a fact that someone else can check, and not a colour. The second says what happens and when. The third has a name and also says whether Marta needs to act, because someone who receives a risk with no request is left guessing. The note gives warning and does not replace the gate, where the decision is taken. Two signs call for attention: Marta repeating the same question two weeks running, and the risk line staying empty for three. In the second case, doubt the note before celebrating. When to use colours with criteria is the subject of [aula:status].
+
 ## Yara's ten cases are worth more than the screen
 The discount rule sounds like one sentence: "a bookshop with more than a hundred copies gets 45%". Then the questions appear. A hundred copies of the same title, or added up? In the order, or in the month? And what about returns? Every answer nobody gave becomes a decision Davi takes alone, at ten at night, inside the dashboard.
 

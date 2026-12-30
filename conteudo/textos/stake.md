@@ -277,6 +277,14 @@ Com números inventados: a conversa custa 2 horas, tratar cedo custa 10, descobr
 
 A segunda linha é a mais útil. Uma reunião de apresentação, em que ninguém pergunta nada, tem $s$ baixo. Trocar "alguma dúvida?" por "o que faria você recusar isto em junho?" aumenta $s$ sem custar uma hora a mais. Esta conta olha só o custo para a equipe. Quem é afetado e não pode barrar nada fica fora dela, e é por isso que ela não serve para decidir quem merece ser ouvido.
 
+Há outro modo de aumentar $s$: não chegar de surpresa. Ele vem da prática da autora, e não de um estudo. Na véspera, Neide manda três pontos, e a outra pessoa escolhe a ordem.
+
+::: exemplo A mensagem da véspera
+"Otávio, amanhã temos 30 minutos. Trago três pontos: o gasto novo e o mês em que ele cai; o que faria você recusar a compra em junho; quem mais da sua área eu deveria ouvir. Por qual você quer começar? Se faltar um, troque."
+:::
+
+A pergunta difícil vai escrita, e não guardada para a sala. Otávio pode chegar com o número na mão, ou perguntar antes à equipe dele. A ordem que ele escolhe é uma pista do que lhe pesa, e só uma pista: talvez tenha começado pelo ponto mais curto.
+
 # linhas
 ## Sete passos, e o motivo de cada um
 Os guias diferem no número de passos e concordam na ordem. O roteiro abaixo junta o guia de análise de partes interessadas publicado em 2026 pela comunidade Thinking and Working Politically [@piron2026, p. 3-10], o método em bola de neve testado no University College London [@lim2010] e a revisão de Lemke e colegas sobre justiça no processo de identificação [@lemke2024]. A costura é da aula.
@@ -325,6 +333,8 @@ Três colunas costumam faltar em modelos prontos, e são as que mais evitam surp
 - **Fonte do direito** transforma um palpite sobre poder em algo que se confere.
 
 Repare em Wesley. Não decide, não dá parecer, resiste, e detém o único conhecimento de como tirar os dados do sistema antigo. É o zelador da analogia. A nota de poder dele seria 1.
+
+A data na coluna da posição serve também para notar quando um apoio some. Se Dalva apoiava em 3/3 e em abril deixa de responder, a equipe não preenche o silêncio com uma teoria. Neide a procura na mesma semana, sem intermediário: "em março você apoiava a troca; algo mudou?". Pode ser a agenda, a verba ou um defeito que ela viu primeiro. A linha só muda depois da resposta, com as palavras dela.
 
 ## "Ouvir e informar" são promessas diferentes, e a pessoa precisa saber qual recebeu
 O quadrante de baixo, à direita, junta em uma etiqueta duas coisas que se confundem. Sherry Arnstein publicou em 1969 uma escada com oito degraus de participação, ordenados pelo poder que as pessoas de fato ganham sobre o resultado. Uma revisão de 69 trabalhos que usam a escada, em planejamento urbano, habitação, saúde e educação, conclui que ela continua útil e registra as críticas [@varwell2022, p. 108, 112]. As principais: ela é linear demais, faz da participação um fim em si, e ignora que mais poder para um grupo pode custar a outro [@varwell2022, p. 119, 122].

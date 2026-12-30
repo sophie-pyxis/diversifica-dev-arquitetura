@@ -316,6 +316,14 @@ The honest reading: the script helps you not to forget parts, and it is cheap. I
 
 Recommending has three functions. It shows that somebody thought it through to the end. It gives the decision-maker something to react against, because correcting is faster than creating. And it reveals the premise: "we suggest A *because* postponing the centres affects more people" can be challenged, and "we suggest A" cannot.
 
+A four-sentence template, from the author's practice, helps when the hand freezes. Rute would fill it in like this.
+
+::: exemplo Recommending in four sentences
+"I recommend temporary access for 30 days. The main reason is that it affects fewer people than postponing the centres. The risk of not deciding now is that all three open without bookings on the 19th. I need your approval by Thursday the 18th."
+:::
+
+The third sentence says what **waiting** costs, with a date. Write what really happens, and not the worst you can imagine. If nothing gets worse before next month, say so: it may not be time to go up yet. And the template has a gap: it does not ask for the weak point. Add a fifth sentence, "the weak point is the access being left without review".
+
 When the two do not agree on the recommendation, write that. "Rute suggests A, for the centres' bookings. Hélio suggests B, because of the risk of access without review." It is a better escalation than feigned agreement, and Sílvia learns where the real doubt lies. The space agency of the United States asks for something similar in formal dissents: when there is time, the two parties write down *together* the facts they agree on, the positions, the reasons, the effects and the recommendations, and the text goes to the level above with notification to the next [@nasa2021, sections 3.4.2 and 3.4.3].
 
 ## Words that accuse without meaning to
@@ -363,6 +371,8 @@ The decision has come out. What is missing is the part hardly anyone writes. On 
 *"Today's decision, by Sílvia: temporary access for 30 days, so that the three centres open with bookings on the 19th. Reason: postponing would affect more people than the risk of the access, which Hélio reviews every week. It ends on 18 April, unless renewed. The idea came from Hélio, in the middle of the hospital emergency. Questions to me or to him."*
 
 There are five pieces of information: what was decided, by whom, why, until when and who looks after it. And one more, which is not decoration: whose idea it was. The person usually named in an escalation as "the blocker" appears there as the one who found the way out. Next time, Hélio will pick up the phone.
+
+The message is still working months later, when the story comes back shortened: "Networks blocked the centres". Hélio does not have to defend himself from memory. He can say: "The record shows the options, the risk and who decided. We can look at it again if something has changed." The first sentence swaps blame for a text that anyone can open. The second leaves the decision open to a new fact, and is worth something only if it is sincere. Both depend on a record that also tells what went badly. If it holds only the part that favours its writer, the accusation has reason to continue.
 
 ## What Sílvia does with what she receives
 Half of this lesson depends on the person above. Four moves, with the basis for each.

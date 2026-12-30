@@ -310,6 +310,10 @@ A resposta muda inteira. As fotos vão para outro lugar, e a ficha guarda o ende
 
 A engenheira gastou quatro minutos a mais para escrever. O que ela comprou não foi uma resposta melhor à mesma pergunta. **Foi outra pergunta.**
 
+**Quando o pedido é bom e não cabe na semana.** Teca tem três respostas ruins à mão: aceitar e atrasar outra coisa em silêncio, recusar sem explicar ou dizer "vou ver". Um modelo de frase, tirado da prática da autora, mostra a troca: "Consigo olhar. Minha entrega agora é a regra da ficha, para sexta. Prefere trocar por ela ou fazer isto na segunda?"
+
+A primeira parte diz que o pedido conta. A segunda põe na mesa o que ficaria para trás. A terceira devolve a escolha. Há um limite: quem pede só pode trocar o que é seu. Se a regra da ficha é esperada por outra unidade, a pergunta vai às duas, juntas. E pedido que envolve perigo para alguém não entra em troca. Ele passa na frente.
+
 ## No Brasil, quem assina uma obra diz por que parte responde
 A construção tem uma instituição que a tecnologia não tem. Todo contrato de obra ou serviço de engenharia, escrito ou verbal, está sujeito à Anotação de Responsabilidade Técnica, a ART, que define para os efeitos legais quem são os responsáveis técnicos pelo empreendimento [@lei6496, art. 1º e 2º]. Para arquitetas e arquitetos existe desde 2010 o Registro de Responsabilidade Técnica, o RRT, que parte da autoria e da coautoria dos serviços [@lei12378, art. 45 e 46].
 
@@ -405,6 +409,20 @@ A decisão judicial trata do registro profissional de dois engenheiros e da empr
 A diferença importa, porque os remédios são opostos. Contra arrogância, treina-se escuta. Contra falta de tempo, treinar escuta piora: a pessoa escuta melhor e responde ainda mais tarde. O conserto é o da primeira passada, deixar de decidir o que não precisa.
 
 Há uma pista para separar os dois casos. Pergunte à arquiteta quais pedidos ela **recusou** no último mês. Quem está sem tempo tem uma lista e pena dela. Quem está distante não percebeu que houve pedidos.
+
+A falta de tempo é um de vários caminhos pelos quais o papel fracassa sem que ninguém tenha agido mal. A lista abaixo é prática da autora, sem estudo por trás, contada com Teca.
+
+| Modo de fracassar | Como aparece na clínica | Cura |
+|---|---|---|
+| Invisível | Ela mapeia as cinco unidades por três meses, e nada circula | Uma página na segunda semana: a regra da ficha e o seu motivo |
+| Bloqueio | A regra vira pedágio, e a Norte abre uma planilha própria | Um caminho pronto, que poupe trabalho à Norte |
+| Lado escolhido | Os times dizem "a Teca fala pela direção" | Critério escrito antes do caso, igual para as cinco |
+| Linguagem errada | O desenho está certo, e ninguém o usa | A mesma decisão contada em custo, prazo e risco |
+| Só reage | A semana inteira é de convocações | Duas horas fixas para a própria pauta |
+
+As curas puxam umas contra as outras. Publicar cedo resolve o primeiro modo e pode abrir o segundo, se o que circula for uma ordem. Por isso convém que a primeira página **ajude** alguém a fazer algo. A que proíbe vem depois, salvo quando há perigo. Isso pesa mais para quem inaugura a função: o costume que ela cria, bom ou ruim, é o que a próxima pessoa vai herdar.
+
+Para saber em que modo você está, pergunte a dois times: "o que eu escrevi que vocês usaram neste mês?".
 
 ## O acordo também vira ritual
 Seis meses depois, a folha de Teca continua na parede. As conversas de segunda acontecem, com as mesmas quatro perguntas, e as respostas já vêm prontas. Nada do que é dito muda nada. Como perceber?

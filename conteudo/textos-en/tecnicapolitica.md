@@ -289,6 +289,21 @@ The five lines on the committee's sheet came already separated. On your table, t
 
 The third question is the most useful and the least asked. It separates Samuel, who would accept compensation, from the colleague in Security, who would accept none.
 
+The five questions need preparation time. When the sentence turns up in the middle of a meeting, this table, taken from the author's practice, helps you not to answer by reflex. The second column holds **hypotheses**.
+
+| What you hear | What may lie behind it | The trap | One move |
+|---|---|---|---|
+| "Option A is no good for us" | Fear of losing autonomy | Debating option A alone | Two written options, with the effect of each on the department's autonomy |
+| "Our project comes first" | A dispute over priority | Accepting or refusing on the spot | Put the criterion in view, with what gets left behind |
+| "The committee slows us down" | A real cost of the process | Defending the committee | "Which part slows you down?", and remove that part if it protects nothing |
+| "This is the architects' fault" | Nobody owns the problem | Defending yourself | Today's risk, next step and owner |
+
+Go back to the first row. Networks may fear losing autonomy, and may also have seen option A fail. A technical objection is sometimes only technical, and right. So the first question is about the fact: "what have you seen that makes A no good?". If something observable comes back, the line is a T, and the test comes before any conversation about motives.
+
+Nor is the hypothesis announced as a diagnosis. "You are afraid of losing autonomy" closes the conversation even when it is correct. "What would change in your day with A?" lets the person tell you, or say that it is nothing of the kind.
+
+In the last row, the criticism may be fair. Then the move begins by acknowledging it: "that part was ours. Today's risk is that the early hours of Friday have nobody on call. I propose a temporary rota. Who can answer for it until the director decides?". Understanding what happened deserves its own time, as [aula:aposincidente] shows.
+
 ::: exemplo One agenda line, taken apart
 **It arrived like this:** "Approve the change of database."
 

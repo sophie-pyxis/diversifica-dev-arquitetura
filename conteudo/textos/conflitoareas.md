@@ -344,13 +344,17 @@ Dois erros aparecem sempre. O primeiro é pôr no preço o que não muda com a d
 **Juntar a decisão em uma pessoa.** Uma coordenação que responde pela falta **e** pela guarda daquele grupo de produtos. A troca passa a acontecer dentro de uma cabeça. O custo é perder a atenção dedicada que Lawrence e Lorsch mostraram valer a pena.
 
 ## A conversa das premissas, frase por frase
-Somar as colunas é uma conta. Chegar a colunas que as duas aceitem é uma conversa, e ela costuma travar em três pontos. As frases abaixo são sugestões desta aula.
+Somar as colunas é uma conta. Chegar a colunas que as duas aceitem é uma conversa, e ela costuma travar em cinco pontos. As frases abaixo são sugestões desta aula, e as duas últimas vêm da prática da autora.
 
 **Quando o número do outro parece inventado.** Em vez de "de onde você tirou isso?", tente: "o que teria de acontecer para esse número cair pela metade?". A pessoa passa a explicar do que o número depende, e a premissa aparece sem acusação.
 
 **Quando o número é seu e é fraco.** Diga antes que perguntem: "este é o nosso pior dado; eu apostaria entre 1.000 e 2.500". Uma faixa honesta vale mais que um 1.500 defendido com voz firme. Ela também mostra onde medir primeiro.
 
 **Quando alguém diz "isso não tem preço".** Às vezes é verdade. Pergunte se a pessoa está falando de um **limite**, algo que não pode acontecer em hipótese nenhuma, ou de um custo **difícil de medir**. O limite sai da soma e vira condição: "nunca faltar fórmula infantil". O custo difícil entra com faixa larga. Misturar os dois trava a conta ou esconde o que não podia ser trocado.
+
+**Quando alguém diz "o processo de vocês nos atrasa".** Nara reclama da conferência que o depósito faz a cada entrega. O reflexo de Dalva é defender a conferência. Rende mais perguntar: "qual parte atrasa?". As duas seguem uma entrega do começo ao fim. Contar as caixas leva 40 minutos. A segunda assinatura espera até o dia seguinte. (Números inventados.) Antes de cortar, falta uma pergunta: que erro essa parte já pegou? A contagem já evitou pagar por arroz que não chegou. A segunda assinatura, em um ano, repetiu a primeira. Sai a assinatura, e fica a contagem. Se a parte lenta fosse a que protege, ela ficaria, e Nara ouviria o motivo.
+
+**Quando a conversa é sobre quem não está na sala.** Nara diz a Cícero: "a Dalva não colabora". Concordar escolhe um lado, e defender Dalva escolhe o outro. Ele pode dizer: "Essa tensão aparece porque as duas dependem do mesmo corredor. Posso levar o problema para a folha de segunda, com as duas?". A frase troca o caráter pela dependência e pede licença. Se Nara disser não, a fala dela não vai adiante. O limite é sério: se o relato é de humilhação ou ameaça, chamar de "tensão" apaga o que aconteceu. O caminho é o de [aula:assedio].
 
 Há também o que **não** dizer. "Vamos pensar no bem da empresa" soa como acusação a quem está defendendo a meta que a empresa lhe deu. E "todo mundo precisa ceder um pouco" anuncia que a escolha será o meio-termo, e convida cada área a pedir mais na próxima vez.
 

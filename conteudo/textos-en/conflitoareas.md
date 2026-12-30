@@ -344,13 +344,17 @@ Two mistakes always turn up. The first is to put into the price something that d
 **Putting the decision in one person.** A coordinator who answers for the shortage **and** the storage of that group of products. The trade-off now happens inside one head. The cost is losing the dedicated attention that Lawrence and Lorsch showed to be worth having.
 
 ## The conversation about assumptions, sentence by sentence
-Adding up the columns is arithmetic. Reaching columns that both accept is a conversation, and it tends to get stuck at three points. The sentences below are this lesson's suggestions.
+Adding up the columns is arithmetic. Reaching columns that both accept is a conversation, and it tends to get stuck at five points. The sentences below are this lesson's suggestions, and the last two come from the author's practice.
 
 **When the other's number looks made up.** Instead of "where did you get that?", try: "what would have to happen for this number to fall by half?". The person starts explaining what the number depends on, and the assumption appears without an accusation.
 
 **When the number is yours and it is weak.** Say so before they ask: "this is our worst figure; I would bet on somewhere between 1,000 and 2,500". An honest range is worth more than a 1,500 defended in a firm voice. It also shows where to measure first.
 
 **When someone says "you cannot put a price on that".** Sometimes it is true. Ask whether the person means a **limit**, something that must not happen under any circumstances, or a cost that is **hard to measure**. The limit leaves the sum and becomes a condition: "never run out of infant formula". The hard cost goes in with a wide range. Mixing the two blocks the sum or hides what was never up for exchange.
+
+**When someone says "your process slows us down".** Nara complains about the check the warehouse makes on every delivery. Dalva's reflex is to defend the check. It pays more to ask: "which part slows you down?". The two follow one delivery from start to finish. Counting the boxes takes 40 minutes. The second signature waits until the next day. (Invented numbers.) Before cutting, one question is missing: what error has that part ever caught? The count has already avoided paying for rice that never arrived. The second signature, in a year, repeated the first. The signature goes, and the count stays. If the slow part were the one that protects, it would stay, and Nara would hear why.
+
+**When the conversation is about someone who is not in the room.** Nara tells Cícero: "Dalva does not cooperate". Agreeing picks one side, and defending Dalva picks the other. He can say: "This tension appears because you both depend on the same corridor. May I take the problem to Monday's sheet, with the two of you?". The sentence swaps character for dependence and asks permission. If Nara says no, what she said goes no further. The limit is a serious one: if the account is of humiliation or threats, calling it "tension" erases what happened. The path is the one in [aula:assedio].
 
 There are also things **not** to say. "Let us think of the good of the company" sounds like an accusation to someone defending the target the company gave them. And "everyone needs to give a little" announces that the choice will be the compromise, and invites each area to ask for more next time.
 

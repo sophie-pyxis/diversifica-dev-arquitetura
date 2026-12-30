@@ -459,6 +459,18 @@ The two requests fight. Each specific version is one more text to update. Among 
 
 The fact sheet reduces the problem without solving it. Three habits help. Put a date and an owner on each message. Give the versions an expiry: "valid until the migration ends". And delete those that have expired, rather than leaving them where the next person will find them.
 
+Before the expiry date there is another question: whose decision does this document change? The right text at the wrong time has a cost too, because someone writes it, someone reads it and someone maintains it. The table comes from the author's practice, with the top-up case.
+
+| Document | Which decision it changes | Who reads it | When to review |
+|---|---|---|---|
+| Request for comments | How to change the customer records, while it is still open | Engineering and the desk | Closes on the date set |
+| Decision record | Keep or undo the change of region | Whoever works on the records a year from now | When the reason changes |
+| Roadmap | Approve the six weeks | Directors | Each time a date moves |
+| Risk list | Who looks after the two nights without top-ups | Whoever answers for each risk | Every week, until the migration ends |
+| Cost dashboard | Carry on, cut or ask for more than the 90 thousand | Directors | Every month |
+
+If the second column is empty, do not write it yet. If nobody in the third has opened the document since the last review, ask what they used instead. How to write each one is in [aula:docdesenho], [aula:adr] and [aula:riscoarq].
+
 ## Who is left off the list
 Every audience card has columns missing. The people forgotten tend to be the same: those who work at night, those employed by another company, those who do not use email, those who read in another language, those who use a screen reader.
 
