@@ -660,6 +660,49 @@ Notion noticed this and separated the roles: the migration logic and the verific
 
 The separation helps and does not guarantee. People who read the same wrong specification go wrong together, and the evidence is in [aula:sombra]. The complement is to check against something from **outside**: the total the accounts department closed for the month, the statement the customer has at home, the report already delivered to the authority. In Pernambuco, acceptance required the taxpayers' statements to come out equal in both systems for at least 24 closed months [@mendonca2009, p. 83]. That number did not come from the copying program.
 
+## One thousand three hundred and twelve differences, and Bento read his own name
+At 8.02 on a Thursday, fourteen people at Cartório Digital receive the same message: "Overnight check: 1,312 ranges with differences". It was sent by Luísa, who writes the proof. At 8.05 Heloísa, the director, replies to everyone: "Bento, what happened?".
+
+Bento wrote the copy. He learnt of the problem together with the director, with the question already asked.
+
+By 9.30 the two of them know what happened. Of the 1,312 ranges, 1,290 have a space at the end of the document type. The agreed rule said to ignore it, and Luísa's proof missed one column. The other 22 are Bento's mistake: a value cut at the third decimal place. **Both went wrong**, and for an hour and a half only one of them had his name in the conversation.
+
+### Why she did not warn him first
+Bento asks this in the corridor, in the low voice of someone who is angry. Luísa's answer is a good one. The lesson has only now said that whoever copies should not be the one who checks. If she shows Bento the list first, and the difference vanishes before anyone sees it, who will believe next month's zero? It has happened to her, on another project: she gave a kind warning, and the report came out clean.
+
+Bento is right as well. He would have recognised the space in ten minutes. He has been working nights for three weeks and can bear to hear that he was wrong. What hurts is finding out in front of his boss, with no time to look.
+
+The quarrel comes from the design. The separation of roles said **who writes** the proof. It forgot to say who receives the result, at what time and in what words.
+
+Xihui Zhang and colleagues call testing inherently adversarial work, because someone judges what another person has made. In the model they tested, the judgements born of conflict, about the task **and about the people**, weigh against how the quality of the program is seen and against satisfaction with the job [@zhang2013]. We read only the abstract, and the study is about developers and testers, and not about database migration. It helps to choose what to change: the form of the notice, since judging is part of the service.
+
+### Friday's agreement
+They turn down two paths. Carrying on as before protects the proof and teaches Bento to dread eight o'clock. Showing it to him first, in secret, protects Bento and takes away the value of the proof.
+
+A third is left. The result is **recorded at 6 a.m.**, with the time, in a place neither of them can alter. Both receive it in the same minute. At 10 the message goes to everyone, with the overnight number untouched and a new column:
+
+| Where it came from | Ranges | What will be done |
+|---|---|---|
+| The proof | 1,290 | Luísa adds the missing column to the common form |
+| The copy | 22 | Bento corrects the cut and copies the 22 again |
+| The source | 0 | |
+| We do not know yet | 0 | |
+
+Bento may explain a row, and may not delete it. If the two disagree on where a difference belongs, it stays under "we do not know yet". And there is an exception, so that nothing serious is hidden: a difference in a balance or in a holder's name goes to everyone at 6, with or without an explanation.
+
+**The price.** Management now hears four hours after the result, and two later than before. One of those mornings will cost dearly one day. And Luísa had to sign for 1,290 rows in which the mistake was hers, in front of the same fourteen people.
+
+::: exercicio The eight o'clock notice
+You check a colleague's work and have found 40 differences. You do not yet know the cause of any. Write the message to the group, in up to four sentences, and what you agree with the colleague before sending it.
+:::
+::: solucao
+To the colleague: "The result came out at 6 and is recorded: 40 differences. I am sending it to the group at 10, with whatever we have found by then. The number does not change". To the group: "The 6 a.m. check found 40 ranges with differences. We do not yet know whether the cause is in the copy, the proof or the source. None involves a balance. We will be back at 4 p.m. with the cause of each one, or with a list of what is still to be understood".
+
+**Marking, from 0 to 5.** The number goes out whole (1). The cause appears as unknown, with no person's name (1). The proof is on the list of suspects (1). The colleague knows beforehand, and gains no power to alter it (1). There is a time to report back and a limit for what cannot wait (1).
+:::
+
+**One step up.** A principal designs the path of the result together with the separation of roles: authorship, time, recipients and exception. A director looks at her own four words. Heloísa asked "Bento, what happened?" out of habit, naming the first person who came to mind. And she had written "zero differences" as the project's target, which turns each of Luísa's findings into bad news. She swaps that target for another: every difference explained within two days.
+
 ## Bring the migration down on purpose
 The theorem speaks of a run with no accidents. Yours will have accidents, and the time to meet them is beforehand. The Facebook team included in its list of tests crashing replicas and primary servers with the new engine on purpose, to check that they recovered [@matsunobu2017]. GitHub's reports that only after preparing and exercising the script did it discover that it fitted into tens of milliseconds [@maurer2021].
 

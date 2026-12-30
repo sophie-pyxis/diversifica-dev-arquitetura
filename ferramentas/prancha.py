@@ -47,6 +47,7 @@ FRASES = {
         "en": "Find the step you are on today. Each one says what you answer for, what changes with people and what you need to show to move up. Titles and order vary between companies; what each step asks for varies much less.",
         "pt": "Ache o degrau em que você está hoje. Cada um diz pelo que você responde, o que muda com as pessoas e o que mostrar para subir. Os nomes e a ordem variam entre empresas; o que cada degrau cobra varia bem menos.",
     },
+    "ou": {"en": "or", "pt": "ou"},
     "niveis_c": {"en": "Levels", "pt": "Níveis"},
     "responde": {"en": "What you answer for", "pt": "Pelo que você responde"},
     "gente": {"en": "People and politics", "pt": "Pessoas e política"},
@@ -232,12 +233,14 @@ def degraus(niveis: list[mapa.Nivel], prontas: dict, idioma: str, pasta: str, pr
     por, passos, paineis = {n.numero: n for n in niveis}, "", ""
     for k, d in enumerate(escada()):
         x = d[idioma]
+        ou = f" {f('ou', idioma)} {e(x['tambem'])}" if "tambem" in x else ""
+        outro = f"<em>{ou.strip()}</em>" if ou else ""
         feitas = " ".join(
             a.chave for n in range(d["arco"][0], d["arco"][1] + 1) for a in por[n].aulas
         )
         passos += (
             f'<li class="d{k}" style="--k:{k}"><button type="button" aria-controls="degrau-{k + 1}" data-degrau="{k}" data-aulas="{feitas}">'
-            f"<b>{e(x['nome'])}</b><small>{f('nivel' if d['arco'][0] == d['arco'][1] else 'niveis_c', idioma)} {'–'.join(str(n) for n in dict.fromkeys(d['arco']))}</small><i></i></button></li>"
+            f"<b>{e(x['nome'])}</b>{outro}<small>{f('nivel' if d['arco'][0] == d['arco'][1] else 'niveis_c', idioma)} {'–'.join(str(n) for n in dict.fromkeys(d['arco']))}</small><i></i></button></li>"
         )
         lista = "".join(
             f'<li><a href="#n{n}"><b>{n}</b><span>{e(por[n].titulo)}</span></a></li>'
@@ -252,12 +255,54 @@ def degraus(niveis: list[mapa.Nivel], prontas: dict, idioma: str, pasta: str, pr
                 f'<a class="btn" href="{pasta}/{projeto.arquivo}">{f("fazer_projeto", idioma)}</a>'
             )
         paineis += (
-            f'<article class="cartao degrau d{k}" id="degrau-{k + 1}"><div><p class="rotulo-m">{e(x["nome"])}</p><h3>{e(x["titulo"])}</h3>'
+            f'<article class="cartao degrau d{k}" id="degrau-{k + 1}"><div><p class="rotulo-m">{e(x["nome"])}{ou}</p><h3>{e(x["titulo"])}</h3>'
             f"<h4>{f('responde', idioma)}</h4><p>{e(x['responde'])}</p><h4>{f('gente', idioma)}</h4><p>{e(x['gente'])}</p><h4>{f('deixa' if k > 6 else 'ainda', idioma)}</h4><p>{e(x['ainda'])}</p></div>"
             f'<div><h4>{f("subir_fim" if k == len(escada()) - 1 else "subir", idioma)}</h4><ul class="sinais">{"".join(f"<li>{e(i)}</li>" for i in x["subir"])}</ul>'
             f'<h4>{f("estuda", idioma)}</h4><ol>{lista}</ol></div><p class="acoes">{ligas}</p></article>'
         )
     return f'<ol class="escada">{passos}</ol><div class="paineis">{paineis}</div>'
+
+
+AVISO = {
+    "en": {
+        "rotulo": "Before you start",
+        "titulo": "What this course is, and what it is not",
+        "itens": (
+            ("There is no certificate", "We do not issue a certificate, diploma or credit, and we are not an accredited institution. Your proof is what you build: projects, written decisions and the way you explain them."),
+            ("Where it comes from", "Academic literature, technical articles, standards, official documentation and a great deal of the author's own experience. Studies have limits, and experience is one person's view. Open the sources and disagree when you have a reason to."),
+            ("It is for information", "Nothing here is legal, tax, accounting, financial, medical or security advice for your case. People, companies and numbers in the scenes are invented; real cases carry their source."),
+            ("Formal study matters", "We always encourage formal degrees: technical courses, bachelor's, master's and doctoral programmes, and official certifications when your field asks for them. This course goes alongside them. It does not replace them."),
+            ("The law depends on the place", "Laws and rules change, and differ between countries, states and cities. Much of what is quoted here is Brazilian and carries the date it was read. Check the text in force where you are, with a qualified professional."),
+            ("Products and brands", "Prices, versions and features change. Check the maker's documentation before you decide. Brands belong to their owners, and naming them does not mean partnership or endorsement."),
+        ),
+        "erro": "Found a mistake?",
+        "erro_ir": "Tell us on GitHub",
+    },
+    "pt": {
+        "rotulo": "Antes de começar",
+        "titulo": "O que este curso é, e o que não é",
+        "itens": (
+            ("Não há certificado", "Não emitimos certificado, diploma nem crédito, e não somos uma instituição credenciada. A sua prova é o que você constrói: projetos, decisões escritas e o jeito como você as explica."),
+            ("De onde vem o conteúdo", "De literatura acadêmica, artigos técnicos, normas, documentação oficial e muita experiência pessoal da autora. Estudos têm limites, e experiência é a visão de uma pessoa. Abra as fontes e discorde quando tiver motivo."),
+            ("O curso é informativo", "Nada aqui é orientação jurídica, tributária, contábil, financeira, médica ou de segurança para o seu caso. Pessoas, empresas e números das cenas são inventados; casos reais trazem a fonte."),
+            ("A formação formal importa", "Incentivamos sempre a formação formal: curso técnico, graduação, especialização, mestrado, doutorado e as certificações oficiais que a sua área pedir. Este curso caminha ao lado delas. Não as substitui."),
+            ("A lei depende do lugar", "Leis e normas mudam e variam entre países, estados e cidades. Muito do que citamos é do Brasil e traz a data da leitura. Confira o texto em vigor onde você está, com uma pessoa habilitada."),
+            ("Produtos e marcas", "Preços, versões e recursos mudam. Confira a documentação do fabricante antes de decidir. As marcas são de quem as possui, e citá-las não quer dizer parceria nem recomendação."),
+        ),
+        "erro": "Achou um erro?",
+        "erro_ir": "Conte para nós no GitHub",
+    },
+}  # fmt: skip
+
+
+def aviso(idioma: str) -> str:
+    """O que o curso não promete: certificado, consultoria e lei de cada lugar."""
+    x = AVISO[idioma]
+    itens = "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in x["itens"])
+    return (
+        f'<section class="sec" id="aviso"><p class="rotulo-m">{e(x["rotulo"])}</p><h2>{e(x["titulo"])}</h2><dl class="aviso">{itens}</dl>'
+        f'<p class="nota">{e(x["erro"])} <a href="https://github.com/sophie-pyxis/sopa-architecture-formation/issues">{e(x["erro_ir"])}</a></p></section>'
+    )
 
 
 def busca(prontas: dict, idioma: str) -> str:

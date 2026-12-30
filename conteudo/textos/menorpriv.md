@@ -655,6 +655,44 @@ Uma escolha difícil ficou de fora do código. Se há um uso sem revisão, a por
 
 Duas coisas o exemplo não mostra. A credencial de emergência precisa funcionar quando o sistema de identidade **está fora do ar**, porque esse é um dos dias em que ela será usada. E ela precisa ser ensaiada, com data marcada. Uma chave guardada há três anos, que ninguém testou, é uma esperança.
 
+## A credencial mais perigosa tem nome: Dalva
+A medida que troca "quantas permissões?" por "quantas credenciais alcançam o pior?" chegou à Folha Viva. Adélia, da segurança, escreveu o pior em uma linha, "apagar os empréstimos e as cópias", e contou quem consegue fazer isso sem pedir ajuda a ninguém. Deu seis: a conta de Dalva, a da diretora Quitéria, uma conta de suporte que várias pessoas usam, a de um fornecedor e as de dois programas.
+
+Ela começou por Dalva, que usa a dela todos os dias. Mandou uma mensagem curta: "Por política de segurança, seu acesso de administradora será removido na sexta".
+
+Dalva montou o sistema de empréstimos há onze anos. Leu duas vezes e foi até a mesa de Adélia. "Onze anos. Nunca perdi um livro. O que foi que eu fiz?"
+
+### A pergunta merecia resposta
+Ela não fez nada, e essa é a parte que a mensagem escondeu. O princípio nunca falou de confiança. Saltzer pensava em acidente e em quanto se investiga depois. Se alguém roubar a senha de Dalva, o ladrão não herda o cuidado dela. Herda o alcance.
+
+Dalva tem um motivo prático, também. No último ano, foi chamada nove vezes entre 22h e 6h, e resolveu quase tudo em dez minutos porque não precisou acordar ninguém. Quem tira o acesso sem falar disso está transferindo as madrugadas para alguém que ainda não sabe.
+
+E há o que ela não disse inteiro. Naquele prédio, o acesso de administradora virou uma espécie de cargo. Perdê-lo por mensagem, em uma lista de seis em que ela foi a primeira, soa como rebaixamento.
+
+Jennifer Marr e Stefan Thau estudaram o que acontece com o desempenho de quem cai de posição. Entre jogadores profissionais de beisebol, quem tinha status alto e o perdeu passou a jogar pior; quem tinha pouco, não. Um experimento em grupo repetiu o padrão. Em outro, pessoas de status alto recuperaram a qualidade depois de reafirmar o que valorizavam em si [@marr2014]. Lemos o resumo. Acesso a sistema não é classificação de atleta, e a passagem é nossa. Ela sugere um cuidado: a perda pode custar mais trabalho justamente em quem mais sabe, e **reconhecer o que a pessoa é, com fatos, faz parte do corte**.
+
+### Abrir exceção para quem merece?
+Foi a primeira ideia de Quitéria: "Deixa a Dalva. Os outros cinco saem". Parece justo e resolve a semana. Em troca, a exceção ensina que o acesso mede apreço, e cada pessoa que perder o seu saberá quanto vale para a casa.
+
+Adélia refaz a ordem. O primeiro acesso a sair é o da **diretora**, que não o usava havia 400 dias. Quitéria conta isso na reunião geral, em duas frases. No mesmo dia saem o do fornecedor e a conta de suporte. Os dois programas são divididos na semana seguinte. Dalva fica por último e desenha a própria parte.
+
+O resultado é a porta de emergência da seção anterior, com a mão dela. No dia a dia, uma conta comum. Quando precisa, ela abre o acesso maior sozinha, por uma hora, sem esperar ninguém. A abertura avisa Adélia, e alguém lê o motivo no dia útil seguinte. Dalva escreve o passo a passo das nove madrugadas e ensina Edilson, que passa a poder abrir também.
+
+**O que custou.** Quatro minutos a mais em cada chamado noturno: com nove por ano, 36 minutos. Isso é pouco. O resto pesou mais. Dalva passou a ter o trabalho lido por quem entende menos do sistema do que ela, falou pouco nas reuniões daquele mês e disse a Adélia que a primeira mensagem ainda doía. As credenciais que alcançavam o pior o tempo todo foram de seis para **zero**.
+
+::: exercicio A mensagem para Dalva
+Reescreva "Por política de segurança, seu acesso de administradora será removido na sexta". Ela precisa caber em seis linhas. Depois diga em que ordem você trataria as seis credenciais e por quê.
+:::
+::: solucao
+"Dalva, posso passar aí às 14h? Seis contas conseguem hoje apagar os empréstimos e as cópias, e a sua é uma delas. Se qualquer uma for roubada, perdemos tudo, e isso não depende do cuidado de quem usa. A primeira a sair é a da Quitéria, na segunda. A sua muda por último, com um jeito de você abrir sozinha de madrugada. Quero desenhar isso com você, porque só você sabe o que aconteceu nas nove chamadas do ano."
+
+Ordem: quem não usa e tem poder, depois as contas de fora e as partilhadas, depois os programas, e por fim quem depende do acesso para trabalhar.
+
+**Correção, de 0 a 5.** Explica o risco pela credencial, e não pela pessoa (1). Mostra que a regra alcança a chefia primeiro (1). Resolve a madrugada antes de cortar (1). Pede algo que só ela sabe (1). A conversa acontece antes da data, e não depois (1).
+:::
+
+**Um degrau acima.** Quem é principal começa a lista pela diretoria, sempre, e traz ao lado de cada credencial o último uso: poder sem uso no alto da casa é o corte mais barato e o que mais ensina. Quem dirige pergunta de onde veio a ideia de que acesso é cargo. Quitéria pediu o dela na primeira semana de trabalho, "para o caso de precisar". Nunca precisou. Todo mundo viu o pedido.
+
 ## Quem paga pela porta fechada
 Sara Sinclair entrevistou e observou 52 pessoas em quatro organizações dos setores financeiro, de software e de saúde. A conclusão do doutorado é seca: a prática do controle de acesso é, na melhor das hipóteses, disfuncional, porque os modelos supõem um mundo que não existe [@sinclair2013]. Do trabalho lemos o resumo.
 

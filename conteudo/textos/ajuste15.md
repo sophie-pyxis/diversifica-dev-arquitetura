@@ -427,6 +427,54 @@ A planilha mensal é uma boa forma leve. Também é o lugar onde o controle morr
 
 O primeiro conserto merece uma palavra. Plantar um erro conhecido é a forma mais barata de testar uma verificação humana, e [aula:antiadr] mostra como estimar o que passou a partir do que foi achado. Faça com aviso prévio de que isso acontece às vezes. Uma armadilha secreta ensina a equipe a desconfiar de você, e não da planilha.
 
+## A linha 14 da planilha é a Jandira
+A primeira das quatro mortes tem uma versão que não cabe na tabela. A lista é lida, permissões saem, e há **uma linha que ninguém lê em voz alta**.
+
+Fevereiro, segunda-feira. As cinco pessoas de tecnologia da Ipê e a gerente geral estão em volta da mesa. Nilo, que chegou por último, lê a planilha.
+
+"Linha 12, Rúbia, consulta de contas, usou ontem." Mantida.
+
+"Linha 13, usuário de teste, sem uso desde agosto." Retirada.
+
+"Linha 14, Jandira. Aprova pagamento a fornecedor. Executa pagamento a fornecedor. Último uso, novembro."
+
+Ninguém fala. Jandira está olhando o celular. Téo diz: "Próxima".
+
+### Cinco pessoas que se gostam
+Por trás do silêncio há uma história boa. Em novembro, duas pessoas estavam de licença, e a conta de luz do centro de dados venceria naquela tarde. Jandira pediu o acesso, aprovou, executou e salvou o dia. Depois esqueceu. Foi também ela quem defendeu, no conselho, as 20 horas de arquitetura por mês. Téo sabe disso e acha feio corrigir quem o protege.
+
+Nilo viu a pausa. Aprendeu em três segundos uma regra que não está escrita: a planilha vale até a linha 13.
+
+Falta dizer o que a linha permite. Aprovar e executar o mesmo pagamento é o que a separação por pedido proíbe a qualquer uma das cinco. Se a senha de Jandira for roubada, o controle inteiro da Ipê cai por ali. E, no dia em que faltar dinheiro, a primeira pergunta será para ela, que não terá como provar que não foi.
+
+Uma casa pequena revisa a si mesma com gente que almoça junta. Yuyan Guan e colegas olharam para um laço bem mais fraco. Na China, compararam auditorias em que quem auditava tinha estudado na mesma universidade que a direção da empresa auditada. Nesses casos, os pareceres favoráveis eram mais frequentes, sobretudo para empresas em dificuldade, e as contas eram corrigidas para baixo mais vezes depois [@guan2016]. Lemos o resumo. É uma associação, em grandes auditorias de outro país, e não fala de cooperativa. Serve de aviso: **se a mesma faculdade já pesa, a mesma mesa pesa mais**, e ninguém precisa mentir para isso.
+
+### Três jeitos de voltar à linha 14
+Nilo poderia ter perguntado na hora. Seria correto e o deixaria sozinho, com a gerente de um lado e o silêncio de quatro colegas do outro.
+
+Téo poderia falar com ela em particular e apagar a permissão à tarde. É gentil, e esconde o conserto. Nilo continuaria achando que a linha 14 é proibida.
+
+O que Téo faz junta as duas coisas. Naquela tarde, vai à sala dela. "Eu pulei a sua linha hoje, e o erro foi meu. Você aprova e executa pagamento desde novembro. Posso pedir uma coisa? Em março, a gente começa por você, e quem lê é você."
+
+Jandira ri, tira o acesso na hora e aceita. Em março, abre a reunião assim: "Linha 1, eu. Tinha uma coisa aqui que não devia, desde novembro. Saiu. Quem é a próxima?". Levou vinte segundos. Nilo riu também.
+
+Falta o mês em que ela não quiser rir. Por isso a Ipê combina com a cooperativa vizinha: a gerente de lá lê as linhas da chefia de cá, e o contrário. São 5 horas por mês no lugar de 4, e o plano passa de 14 para 15 das 20.
+
+**O que se perdeu.** Uma hora de folga, e um pouco de intimidade. Uma pessoa de fora agora sabe quem manda em quê na Ipê, e foi preciso escrever o que ela pode guardar. Téo passou uma tarde ruim antes de bater naquela porta.
+
+::: exercicio Você é Nilo
+Você lê a linha da pessoa mais poderosa da sala, e alguém diz "próxima". Escreva o que diz ali, em até três frases. Depois escreva o que faz se ela mesma responder: "Pode deixar essa".
+:::
+::: solucao
+Na sala: "Só para eu preencher direito: ponho mantida ou retirada? Se for mantida, preciso do nome da tarefa que usa". Se ela responder "pode deixar essa": "Certo. Escrevo 'mantida, a pedido, sem tarefa informada', com a data de hoje, e a gente vê de novo em março".
+
+Depois da reunião, uma palavra com quem conduz o rito, e não com os colegas no café.
+
+**Correção, de 0 a 5.** Pergunta pelo campo da planilha, e não pela honestidade (1). Usa a mesma exigência das outras linhas (1). Não discute com a chefia em público (1). Deixa a decisão registrada como foi (1). Leva o assunto a quem pode mudar a ordem da leitura (1).
+:::
+
+**Um degrau acima.** Quem é principal não mede a revisão pelo que saiu. Presta atenção em **como foi lida a linha de quem manda**: no mesmo tom, ou em uma pausa. Quem dirige pode encontrar ali uma frase antiga sua. No primeiro ano da Ipê, Jandira disse com carinho: "Entre nós, não precisa dessa formalidade". Foi essa frase que Téo obedeceu quando disse "próxima".
+
 ## Contratar tira o trabalho e deixa a responsabilidade
 Quem é pequeno compra pronto. É uma boa escolha, e a que mais produz um engano: achar que o risco foi embora com o trabalho.
 

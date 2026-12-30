@@ -195,6 +195,48 @@ It supposes that waiting hurts nobody. If the postponed function protects people
 
 That is why the ninth function, keeping versions of the rule, has no sum for waiting. Each month without it wipes out a piece of the proof. The price of one day without recording is in [aula:fasec].
 
+## The postponed box had a person inside it
+Go back to the bank's sheet, to the row nobody discussed:
+
+| Function | Destination | Reason | Price |
+|---|---|---|---|
+| Train models | Postpone | Nobody asks for it. Comes back with a question that a query cannot answer | 0 |
+
+Iara reads the row to the room and is about to move on to the next. From the other side of the table, Nádia says: "**I** ask for it".
+
+She was hired four months ago to build models. She left a job to do it. Since October she has been tidying spreadsheets of times with Davi, waiting for the platform. Iara's sheet has now postponed the platform, and with it the work she was promised.
+
+### What the rule sees and what it does not
+Iara has a good rule: a function stays when a signed need uses it. "I would like to work on that" is not a need of the bank's. If the rule gives way for Nádia, tomorrow it gives way for Gustavo. Keeping the box costs 15 thousand a month. In a year, that is 180 thousand to keep a promise Iara did not make.
+
+Nádia is not asking a favour. She has a hypothesis about applications that take too long, and nobody asked her what it was. She is also afraid, and with reason: whoever has no function is the first row of the next cut.
+
+Davi has another interest and admits it: he likes the help. If Nádia goes to the models, he is back to tidying times alone.
+
+And there is Helena, the director, who opened the post after an event at which "every mature bank" had a modelling team. She hired the person before she had the question.
+
+::: exercicio Before you read Iara's way out
+Write how you would open the conversation with Nádia, in up to six lines, knowing that the box is **not** coming back this year. Say what is decided, what is not and what you offer.
+:::
+::: solucao
+"Nádia, the modelling function will not come in this year: it costs 15 thousand a month, and no department has signed a need for it. That is decided. What is not decided is your work, and I should have talked to you before the meeting. I would like to hear your hypothesis about the slow applications. I have a piece with no owner and wondered whether it interests you. And if it does not, I would rather know now, so that we can talk to Helena about the post."
+
+**Marking, from 0 to 5.** Gives the whole bad news in the first sentence (1). Separates the box from the person (1). Owns what was missing, without blaming whoever did the hiring (1). Offers something concrete, and not "new challenges" (1). Leaves the door open for a no (1).
+:::
+
+### Three paths, and none gives the promise back
+**Keep the box so as not to hurt anyone.** Nádia gets the role and, in six months, an unused platform with her name on the invoice.
+
+**Postpone and leave the subject alone.** This is the most common. She stays with the spreadsheets, works it out by herself and leaves at the first offer. The bank will say that the market is competitive.
+
+**Postpone and talk.** This is what Iara did, one day late. She offered the ninth function, the one that exists in no model: keeping the versions of the rule and linking each decision to its own. It is a hard problem, with no owner, and the first one the auditors will look at. With it came one afternoon a week to test her hypothesis on the data that already exists. **Date to decide: 30 June.** If a department signs the question, the box comes back to the table.
+
+Berrin Erdogan and Talya Bauer followed 244 sales staff in 25 shops of a chain in Turkey. Those who felt overqualified for the post tended to be less satisfied and to leave more. Where people had more power over their own work, those effects shrank [@erdogan2009]. We read the abstract. A shop is not a data team, and the study measures what people feel, and not whether the post really was too small. It supports one part of Iara's bet: giving Nádia a piece **to be in charge of**, and not a list of tasks. It does not promise that she will stay.
+
+**The price.** Nádia accepted until June and said, in so many words, that she would look for a job in July if nothing changed. Iara wrote that on the sheet as a risk. Davi lost half of his help. And Helena had to acknowledge, in front of the team, that the post had come before the problem.
+
+**One step up.** A principal adds a column to the deviation register: *who works on this piece, and have we talked to that person?* A postponed function is cheap in the design and may be dear in people. For those who run the organisation, the pattern is also copied in the staff plan. Helena turned down Gustavo's package and had bought, months earlier, one of the eight boxes in the form of a hire.
+
 ## "We follow 75% of the model" says almost nothing
 The supplier proposes an indicator: the bank uses six of the eight functions, so it is 75% compliant. How many different architectures have that score?
 

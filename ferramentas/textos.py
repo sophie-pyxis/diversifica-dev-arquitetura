@@ -256,6 +256,11 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": 'Sopa Architecture Formation. © 2026 <a rel="author" href="https://sophie-pyxis.github.io/">Sophie Pyxis</a>, Principal Data Architect. All rights reserved.',
         "pt": 'Sopa Architecture Formation. © 2026 <a rel="author" href="https://sophie-pyxis.github.io/">Sophie Pyxis</a>, Principal Data Architect. Todos os direitos reservados.',
     },
+    "aviso_curto": {
+        "en": "An informational course with no certificate. It does not replace a formal degree or professional and legal advice where you live.",
+        "pt": "Curso informativo e sem certificado. Não substitui a formação formal nem a consulta a profissionais e às leis do lugar onde você está.",
+    },
+    "aviso_ler": {"en": "Read the full notice", "pt": "Ler o aviso completo"},
     "producao": {"en": "in production", "pt": "em produção"},
     "prontas": {"en": "{feitas} of {total} ready", "pt": "{feitas} de {total} prontas"},
     "promessa": {

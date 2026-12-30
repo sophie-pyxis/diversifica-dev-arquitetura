@@ -648,6 +648,44 @@ One hard choice was left out of the code. If there is a use nobody has reviewed,
 
 Two things the example does not show. The emergency credential has to work when the identity system **is down**, because that is one of the days it will be used. And it has to be rehearsed, on a set date. A key stored three years ago, which nobody has tested, is a hope.
 
+## The most dangerous credential has a name: Dalva
+The measure that swaps "how many permissions?" for "how many credentials reach the worst?" arrived at Folha Viva. Adélia, from security, wrote the worst in one line, "delete the loans and the backups", and counted who can do that without asking anyone for help. There were six: Dalva's account, that of the director, Quitéria, a support account used by several people, a supplier's, and those of two programs.
+
+She started with Dalva, who uses hers every day. She sent a short message: "In line with security policy, your administrator access will be removed on Friday".
+
+Dalva built the loans system eleven years ago. She read it twice and walked over to Adélia's desk. "Eleven years. I have never lost a book. What did I do?"
+
+### The question deserved an answer
+She did nothing, and that is the part the message hid. The principle was never about trust. Saltzer was thinking of accidents, and of how much has to be investigated afterwards. If someone steals Dalva's password, the thief does not inherit her care. The thief inherits her reach.
+
+Dalva has a practical reason too. In the last year she was called nine times between 10 p.m. and 6 a.m., and she solved almost everything in ten minutes because she did not have to wake anyone. Whoever takes the access away without mentioning this is handing those nights to someone who does not yet know how.
+
+And there is what she did not say in full. In that building, administrator access had become a kind of rank. To lose it by message, first on a list of six, sounds like a demotion.
+
+Jennifer Marr and Stefan Thau studied what happens to the performance of people who fall in standing. Among professional baseball players, those who had high status and lost it went on to play worse; those who had little did not. A group experiment repeated the pattern. In another, high-status people recovered their quality after reaffirming what they valued in themselves [@marr2014]. We read the abstract. Access to a system is not an athlete's ranking, and the step across is ours. It suggests one precaution: the loss may cost most work precisely in those who know most, and **recognising what the person is, with facts, is part of the cut**.
+
+### An exception for those who deserve it?
+That was Quitéria's first idea: "Leave Dalva's. The other five go". It seems fair and it settles the week. In exchange, the exception teaches that access measures esteem, and everyone who loses theirs will know what they are worth to the organisation.
+
+Adélia changes the order. The first access to go is the **director's**, which she had not used for 400 days. Quitéria says so at the general meeting, in two sentences. On the same day the supplier's goes, and so does the support account. The two programs are divided the following week. Dalva comes last, and designs her own part.
+
+The result is the emergency door of the previous section, with her hand in it. Day to day, an ordinary account. When she needs it, she opens the larger access herself, for one hour, without waiting for anyone. Opening it alerts Adélia, and somebody reads the reason on the next working day. Dalva writes the steps of those nine nights and teaches Edilson, who can now open it too.
+
+**What it cost.** Four more minutes on each night call: at nine a year, 36 minutes. That is little. The rest weighed more. Dalva's work is now read by someone who understands the system less than she does, she spoke little in meetings that month, and she told Adélia that the first message still hurt. The credentials that could reach the worst at any moment went from six to **zero**.
+
+::: exercicio The message to Dalva
+Rewrite "In line with security policy, your administrator access will be removed on Friday". It has to fit in six lines. Then say in what order you would deal with the six credentials, and why.
+:::
+::: solucao
+"Dalva, may I come by at 2? Six accounts can delete the loans and the backups today, and yours is one of them. If any one of them is stolen, we lose everything, and that does not depend on how careful its user is. The first to go is Quitéria's, on Monday. Yours changes last, with a way for you to open it yourself at night. I would like to design that with you, because only you know what happened in this year's nine calls."
+
+Order: those with power who do not use it, then the outside and shared accounts, then the programs, and lastly whoever depends on the access to do their work.
+
+**Marking, from 0 to 5.** Explains the risk by the credential, and not by the person (1). Shows that the rule reaches the leadership first (1). Settles the nights before cutting (1). Asks for something only she knows (1). The conversation happens before the date, and not after it (1).
+:::
+
+**One step up.** A principal always starts the list with the leadership, and puts the last use beside each credential: unused power at the top of the house is the cheapest cut and the one that teaches most. Those who run the organisation ask where the idea that access is rank came from. Quitéria asked for hers in her first week, "in case I need it". She never did. Everyone saw her ask.
+
 ## Who pays for the closed door
 Sara Sinclair interviewed and observed 52 people in four organisations from the financial, software and health sectors. The conclusion of her doctorate is dry: the practice of access control is, at best, dysfunctional, because the models assume a world that does not exist [@sinclair2013]. Of this work we read the abstract.
 

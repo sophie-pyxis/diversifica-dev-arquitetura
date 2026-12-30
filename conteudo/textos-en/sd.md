@@ -188,6 +188,53 @@ The pair was process and dispute. The bank already had a domain with that pair f
 
 What broke the deadlock was question 4, and not the catalogue. The four teams were right: it belonged to none of them. Saying so out loud, with the person in charge in the room, led to someone being hired. The rules of Brazil's instant payment and what the bank must do are in [aula:pixreal].
 
+## The person who found the empty house nearly ended up living in it
+April's meeting ended well, on paper. The payment dispute domain would have an owner, with a hire approved. Raul, the director, closed his notebook and said the sentence everyone was expecting: "Until the person arrives, Lívia will run it. She was the one who raised it, and nobody knows it better".
+
+The four teams that had said "not ours" agreed at once. Lívia works with Samir, in customer contact. It was she who gathered the calls from people who had been deceived and showed that nobody answered for them. She smiled, because it was a compliment.
+
+There are 35 requests a week, at about 25 minutes each: **14 hours and 35 minutes**, in a week of 40. Her targets stay the same. The hire will take three months, "if all goes well".
+
+### The compliment and the bill
+Raul was sincere. There are people waiting for their money back, and Lívia really is the one who knows most. So were the four teams: none asked for this work, and all are full. Samir loses more than a third of a person and keeps quiet, so as not to seem against helping victims of fraud.
+
+Lívia is proud and frightened, and says only the first part.
+
+Notice what the room learnt, without anyone teaching it. **Whoever points out an empty house is handed the keys.** Next time, people will think twice before answering question 4 on the card.
+
+Mark Bolino and William Turnley studied the other side of initiative, in 98 couples. People who showed more initiative at work, according to the person they lived with, reported more overload, more stress and more conflict between work and family [@bolino2005]. We read the abstract. It is an association in a small sample, and it may be that overloaded people seem to have more initiative. It does not mean that one should keep quiet. It means that goodwill has a price, and that it is often paid at home.
+
+### "I accept, with a boundary sheet"
+Saying no was not possible. The week's 35 requests would be left with nobody, and Lívia had already heard those voices. Saying yes, and nothing more, would turn three months into three years. Sharing it among the five teams, at 2 hours and 55 minutes each, sounded fair. Inês was wary: the person calling would hear five answers, and the domain would once again have no owner.
+
+The next morning, with her help, Lívia takes Raul this lesson's boundary sheet, filled in for a provisional owner.
+
+| Field | Payment dispute, provisional |
+|---|---|
+| Accountable for this | Lívia, until **30 June** |
+| What she stops doing | 15 hours a week of calls, taken on by the other four teams |
+| What she may decide | press the other bank for a reply; refuse with an explanation |
+| What she does not decide | amounts above the agreed limit; they go to Raul the same day |
+| On 1 July, with no hire | the work goes back **to Raul**, and not to Lívia |
+| Who raised the subject | Lívia, in a field separate from who looks after it |
+
+Raul takes issue with the fifth row. "And if it is late?" Inês answers: "Then you will know before everyone else".
+
+It was late. On 1 July there was nobody. Raul handled the requests for nine working days and discovered, on the second, that the vacancy was sitting on his own desk. Had the work stayed with Lívia, the vacancy would be there still.
+
+**What was lost.** The calls were answered by people without practice, and the wait on the telephone grew. Two of the four teams complained until June. And Lívia heard that she had been "not very flexible", from someone who had not been in the room.
+
+::: exercicio "You raised it, you run it"
+You pointed out a piece of work with no owner, and your boss handed it to you, with no date and nothing taken away. Write the reply, in up to six lines. The work matters, and you want it to happen.
+:::
+::: solucao
+"I accept looking after this until 30 June, because there are people waiting. It takes 15 hours a week, and I need my calls to go to someone else from Monday. I propose to decide alone up to the agreed limit and bring the rest to you. If there is no permanent owner on 1 July, the work goes back to your desk, so that we can decide again. May I send this in writing today?"
+
+**Marking, from 0 to 5.** Accepts or refuses clearly, and says why (1). Gives the size in hours (1). Says what goes out (1). Sets a date and what happens at the end of it (1). If nobody comes, it goes to someone who can solve it (1).
+:::
+
+**One step up.** A principal separates two fields on any map: who **found** it and who **looks after** it. When both always carry the same name, the organisation punishes those who see. Raul did that sum in August. Of the last three people who had pointed out a piece of work with no owner, all three had been left with it. Since April, nobody had pointed out anything else. He had been reading that as a sign that the map was finished.
+
 ## The sum Inês took to management
 Goodwill does not separate systems. Inês counted the 40 changes made to the Customer system in six months and asked which parts each had really touched. The numbers are invented for the lesson, and the sum is the one she did.
 

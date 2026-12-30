@@ -494,6 +494,46 @@ The last field protects everyone. It says that control is a task with conditions
 
 **For those who take the calls:** "Until 30 April, if the two screens disagree, credit's one holds. After that, the register's one holds. This paper stays beside the phone."
 
+## Three weeks later, nobody was reading the proof of address any more
+The hearing on the home address went well. The register, which is Vera's, controls the address. Credit requests the change and keeps the proof. Requests are answered in under 10 minutes, as agreed.
+
+In May, Noemi takes 40 changes and looks at the proofs. **Four were no good**: two were more than 90 days old, one belonged to another person and the last was illegible. One in ten. Before the hearing, credit found a problem in 5 out of every 60, and none of those became a recorded address.
+
+She asks Ivo, who had checked the proofs in credit for six years. "It is Vera who is in charge now." She asks Vera. "In ten minutes, I record. Checking is for whoever received the paper."
+
+### Read the minutes before reading the people
+The simplest explanation is in the row "Decision": *credit keeps the proof and requests the change*. There are two verbs, keep and request. **Nobody wrote check.** Ivo and Vera are doing what was signed, and each assumes that the other does the rest.
+
+There is a second layer, best treated as a hypothesis. Until March, Ivo decided. He said "this one is not valid" and telephoned the customer. After the hearing, he began sending papers for someone else to decide, and his team's targets lost the line "proofs checked". Checking was the part of the job he was good at.
+
+Björn Bartling, Ernst Fehr and Holger Herz created an experiment to measure how much the right to decide is worth, leaving out the gain it brings. The large majority of people valued deciding **for its own sake**, beyond the result [@bartling2014]. We read the abstract. It is a laboratory, and it does not say why Ivo stopped. It suggests that taking a decision away from someone has a cost, even when all else stays the same, and that cost did not appear in the minutes.
+
+### Where to put the missing verb
+| Way out | What it solves | What it creates |
+|---|---|---|
+| Give the recording back to credit | Ivo goes back to checking | The second owner, whom the hearing has only now removed |
+| Vera checks everything | One person answers for it all | 60 a week, at 6 minutes: 6 more hours, and goodbye to the 10 minutes |
+| Ivo checks and **signs** | The paper is read by the person who talks to the customer | The request waits when he is away |
+
+Vera fears the third: "If he signs, he is in charge of my record". This lesson's test has the answer. Does Ivo change the state of the address? No. He produces something else: an **opinion** on the proof, with a date, a conclusion and an author. It is a separate record, which ends with a result, and its owner is Ivo. The address still has a single controller, who now refuses a request with no opinion.
+
+There are two records, with two owners. The quarrel was about one of them, and the other had no name.
+
+Noemi takes the proposal to both of them together and starts with Ivo. "At the hearing, we asked what you would lose. You said 'nothing', and I did not press you. I should have."
+
+**The price.** Ivo has his name on every opinion again, and so on every mistake. He has to train a stand-in, because in the week he was away twelve contracts waited. And the three weeks of changes nobody read, 180 in all, have to be reviewed: that is 18 hours.
+
+::: exercicio Which verb is missing?
+A set of minutes says: "Purchasing registers the supplier. Legal receives the contract. Finance pays". Find the verb nobody was given, write the missing line and the question you would ask whoever stopped deciding.
+:::
+::: solucao
+What is missing is **check** that the contract matches the supplier and the account to be paid. Line: "Legal issues an opinion on the contract within two days, with name and date. Finance refuses payment without an opinion. In case of absence, the named stand-in answers". Question: "Before, you used to stop some things. What were they, and who stops them now?".
+
+**Marking, from 0 to 5.** Finds the verb, and not a culprit (1). The line has a person, a deadline and a result (1). Someone refuses when the result is missing (1). There is a way out for absence (1). The question treats what was lost as information (1).
+:::
+
+**One step up.** A principal rereads each set of handover minutes with five verbs in hand: see, check, request, record, notify. Whatever has no person beside it will vanish in silence. A director looks for the same vanishing in the targets. She celebrated "a single owner" in the quarterly report and, in the same month, deleted the checked proofs from credit's targets. Ivo read both and drew the conclusion they allowed.
+
 ## Exercises
 ::: exercicio 1. What is the shape of time?
 For each record, say whether it ends with a result, goes on taking changes or opens and closes in shifts. **a)** The sheet of a card that can be blocked and unblocked. **b)** The request to raise a limit. **c)** The fraud team's duty shift. **d)** The history of a customer's limits. **e)** The answer to "is this document genuine?".

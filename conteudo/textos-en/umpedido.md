@@ -595,6 +595,49 @@ The person on duty learns fast. After fifty false alarms in a row, they look at 
 
 The way out is not to have fewer controls. It is to separate **noting** from **waking someone up**. All nine note everything. Only a combination that is rare among the legitimate wakes someone: twenty ownership refusals in the same session, a service credential used from a new place, a refusal at the database. The deeper the control, the rarer the false alarm, because the ones in front have already filtered. In Singapore, the signal worth its weight in gold came from the deepest layer.
 
+## At 2.40 a.m. Ícaro knows the rule and does not call
+Cais wrote the rule the previous section asks for: twenty ownership refusals in the same session, and the person on duty telephones Tainá. This is the early hours of a Saturday, in an invented case.
+
+- **2.40.** The dashboard shows 22 refusals in one session. Ícaro, on duty, reads the rule and picks up the telephone.
+- **2.41.** He puts it down. He decides to look a little longer, so as to have something better to say.
+- **3.05.** There are 90. He writes a summary and deletes it.
+- **3.30.** There are 140. He calls. Tainá suspends the session in two minutes.
+
+No book was renewed. Every refusal worked. Ícaro lost 50 minutes, and **nothing happened**. That is why the case deserves a section.
+
+### What happened in April
+In April he called at 3 a.m. There were 24 refusals, and it was a school class using one account for a piece of homework. Tainá woke up, called in Marisa, the director, and the cause appeared within half an hour. At Monday's meeting, Marisa opened with a smile: "Saved from Year 6". Everyone laughed, Ícaro included.
+
+Marisa did not mean to reprimand anyone. She had slept three hours and presented the budget to the state at 8. The remark was her way of lightening the tiredness. Ícaro understood something else: next time, be certain.
+
+Bill Shearer and colleagues found the same distance between knowing and calling in a place where it weighs more. In four hospitals of an Australian network, there was a written criterion for calling the emergency team when a patient got worse. On one day, 23 of 570 patient charts met the criterion. In 10 of them, nobody called. In the weeks that followed, the authors interviewed 91 professionals who had taken part in cases like these: 69% recognised that the criterion had been met, and 76% were worried. A frequent barrier was the feeling that they **ought to manage on their own**. Only one person claimed to be too junior to call [@shearer2012].
+
+The study also shows why the habit persists. Of the 23 patients, only one had a serious event. Those who do not call are usually proved right, and learn from it. These are interviews in a single network, held after a bad outcome, and a hospital is not a library. The likeness that matters is at 2.41.
+
+### What does a wrong call cost?
+Ícaro thinks he needs certainty. Do the sum with him. A needless call occupies three people for half an hour: 1.5 hours of work. A real attack that runs 50 minutes longer costs, say, 40 hours of repair and of talking to readers. Calling pays off when the chance of its being real is above
+
+$$ \frac{1.5}{40} = 3.75\% $$
+
+With twenty refusals in the same session, the chance the team estimates is 1 in 8, or 12.5%. Calling is right, **and it will turn out wrong seven times in every eight**. The rule only works if the organisation accepts the seven.
+
+Tainá takes the sum to Marisa, with two options that look better. The first is to let the program make the call by itself. It takes the weight off Ícaro and also takes away his eye, which on other nights has recognised a defect in seconds. The second is to ask a colleague's opinion first. That is one more person to feel embarrassed alongside him.
+
+They keep the rule, and change what happens after it. The first call goes to Tainá alone. She answers with the same sentence, whatever it is: "Thank you, I will take it from here". Nobody asks why he called. And the month's report shows the calls with the expected number beside them: "5 calls, none was an attack; we expected about 7 needless ones for each real one".
+
+The price fell on Tainá: five broken nights in a month. Cais began to give the hours back, and found another person to share the telephone.
+
+::: exercicio The morning after
+Someone on duty called at 4 a.m., following the rule, and it was a false alarm. Write the two sentences you would say at the morning meeting, in front of everyone, and the line you would add to the written rule.
+:::
+::: solucao
+At the meeting: "The person on duty called at 4 with 21 refusals, as the rule says. It was a shared account, and the decision to call was right given what was known". In the rule: "Once the number is reached, call. There is no need to know the cause. Whoever answers takes over, and the call is not judged by what is found out later".
+
+**Marking, from 0 to 5.** Judges the decision by what was known at the time (1). Says so in public, and not only in private (1). The rule does without certainty (1). Responsibility passes to whoever answers (1). Makes no joke and gives no exaggerated praise, which also singles out the caller (1).
+:::
+
+**One step up.** A principal follows two numbers: how many times the criterion was met and how many calls there were. The difference between them is the missing layer, and it appears in no diagram. For a director, the question is shorter: what did I say last time? Marisa paid for a warning system for a year and, with a remark that took four seconds, taught the person on duty to wait.
+
 ## The same supplier in three rows
 Buying everything from the same maker has real advantages: one screen, one contract, one team that knows the tool well. NIST records the opposite argument in an enhancement to the architecture control: require **different** suppliers at chosen points, because products have different strengths and weaknesses and are updated at different times [@nist80053, p. 200].
 

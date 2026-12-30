@@ -595,6 +595,49 @@ A pessoa de plantão aprende depressa. Depois de cinquenta alarmes falsos seguid
 
 A saída não é ter menos controles. É separar **anotar** de **acordar alguém**. Os nove anotam tudo. Só acorda alguém uma combinação rara entre os legítimos: vinte recusas por dono na mesma sessão, uma credencial de serviço usada de um lugar novo, uma recusa no banco. Quanto mais fundo o controle, mais raro o alarme falso, porque os da frente já filtraram. Em Singapura, o sinal que valia ouro veio da camada mais funda.
 
+## Às 2h40, Ícaro sabe a regra e não liga
+A Cais escreveu a regra que a seção anterior pede: vinte recusas por dono na mesma sessão, e o plantão liga para Tainá. Esta é a madrugada de sábado, em um caso inventado.
+
+- **2h40.** O painel mostra 22 recusas em uma sessão. Ícaro, no plantão, lê a regra e pega o telefone.
+- **2h41.** Larga o telefone. Resolve olhar mais um pouco, para ter algo melhor a dizer.
+- **3h05.** São 90. Ele escreve um resumo e apaga.
+- **3h30.** São 140. Liga. Tainá suspende a sessão em dois minutos.
+
+Nenhum livro foi renovado. Todas as recusas funcionaram. Ícaro perdeu 50 minutos, e **não aconteceu nada**. É por isso que o caso merece uma seção.
+
+### O que houve em abril
+Em abril, ele ligou às 3h. Eram 24 recusas, e era uma turma de escola usando a mesma conta para um trabalho. Tainá acordou, chamou a diretora Marisa, e a causa apareceu em meia hora. Na reunião de segunda, Marisa abriu com um sorriso: "Fomos salvas da quinta série". Todo mundo riu, inclusive Ícaro.
+
+Marisa não quis repreender ninguém. Tinha dormido três horas e apresentado o orçamento ao estado às 8h. A frase foi o jeito dela de aliviar o cansaço. Ícaro entendeu outra coisa: da próxima vez, tenha certeza.
+
+Bill Shearer e colegas encontraram a mesma distância entre saber e chamar em um lugar onde ela pesa mais. Em quatro hospitais de uma rede australiana, havia um critério escrito para chamar a equipe de emergência quando um paciente piorava. Em um dia, 23 de 570 prontuários cumpriam o critério. Em 10 deles, ninguém chamou. Nas semanas seguintes, as autoras e os autores entrevistaram 91 profissionais que tinham participado de casos assim: 69% reconheceram que o critério tinha sido atingido, e 76% estavam preocupados. Uma barreira frequente foi achar que **deveriam dar conta sozinhos**. Só uma pessoa se disse júnior demais para chamar [@shearer2012].
+
+O estudo mostra também por que o hábito resiste. Dos 23 pacientes, só um teve um evento grave. Quem não chama costuma ter razão, e aprende com isso. São entrevistas em uma rede só, feitas depois de um desfecho ruim, e um hospital não é uma biblioteca. A semelhança que interessa está nas 2h41.
+
+### Quanto custa uma ligação errada?
+Ícaro acha que precisa de certeza. Faça a conta com ele. Uma ligação à toa ocupa três pessoas por meia hora: 1,5 hora de trabalho. Um ataque verdadeiro que corre 50 minutos a mais custa, digamos, 40 horas de conserto e de conversa com leitoras. Ligar compensa quando a chance de ser verdade passa de
+
+$$ \frac{1{,}5}{40} = 3{,}75\% $$
+
+Com vinte recusas na mesma sessão, a chance estimada pela equipe é de 1 em 8, ou 12,5%. Ligar está certo **e vai dar errado sete vezes em cada oito**. A regra só funciona se a casa aceitar as sete.
+
+Tainá leva a conta a Marisa, com duas opções que parecem melhores. A primeira é deixar o programa ligar sozinho. Tira o peso de Ícaro e tira também o olhar dele, que em outras noites reconheceu um defeito em segundos. A segunda é pedir a opinião de um colega antes. É mais uma pessoa para ter vergonha junto.
+
+Ficam com a regra, e mudam o que acontece depois dela. A primeira ligação vai só para Tainá. Ela responde com a mesma frase, seja o que for: "Obrigada, assumo daqui". Ninguém pergunta por que ligou. E o relatório do mês mostra as ligações com o número esperado ao lado: "5 ligações, nenhuma era ataque; esperávamos cerca de 7 à toa para cada verdadeira".
+
+O preço ficou com Tainá: cinco noites interrompidas em um mês. A Cais passou a compensar as horas e pôs outra pessoa para dividir o telefone.
+
+::: exercicio A manhã seguinte
+Alguém do plantão ligou às 4h, seguindo a regra, e era alarme falso. Escreva as duas frases que você diria na reunião da manhã, na frente de todos, e a linha que acrescentaria à regra escrita.
+:::
+::: solucao
+Na reunião: "O plantão ligou às 4h com 21 recusas, como a regra manda. Era uma conta partilhada, e a decisão de ligar foi certa com o que se sabia". Na regra: "Atingido o número, ligue. Não é preciso saber a causa. Quem atende assume, e a ligação não é avaliada pelo que se descobrir depois".
+
+**Correção, de 0 a 5.** Julga a decisão pelo que se sabia na hora (1). Diz isso em público, e não só em particular (1). A regra dispensa a certeza (1). A responsabilidade passa a quem atende (1). Não faz piada nem elogio exagerado, que também marca quem ligou (1).
+:::
+
+**Um degrau acima.** Quem é principal acompanha dois números: quantas vezes o critério foi atingido e quantas ligações houve. A diferença entre eles é a camada que falta, e não aparece em desenho nenhum. Para uma diretora, a pergunta é mais curta: o que eu disse da última vez? Marisa pagou um sistema de avisos por um ano e, com uma frase de quatro segundos, ensinou o plantão a esperar.
+
 ## O mesmo fornecedor em três linhas
 Comprar tudo do mesmo fabricante tem vantagens reais: uma tela, um contrato, uma equipe que conhece bem a ferramenta. O NIST registra o argumento contrário em um complemento do controle de arquitetura: exigir fornecedores **diferentes** em pontos escolhidos, porque produtos têm forças e fraquezas diferentes e são atualizados em momentos diferentes [@nist80053, p. 200].
 

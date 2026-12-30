@@ -684,7 +684,7 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str, tipo: 
 <main id="conteudo">
 {miolo}
 </main>
-<footer><p>{t("rodape")}</p></footer>
+<footer><p>{t("rodape")}</p><p>{t("aviso_curto")} <a href="{trilha}#aviso">{t("aviso_ler")}</a></p></footer>
 <script src="{raiz}assets/js/curso.js"></script>
 </body>
 </html>
@@ -759,7 +759,8 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
 <p class="achados" aria-live="polite"></p><p class="progresso" data-total="{len(prontas)}"></p></div>
 <div class="sumario">{"".join(blocos)}</div></section>
 <section class="sec tira"><p class="rotulo-m">{diz("galeria")}</p><h2>{diz("galeria_h", n=len(mapa.imagens()))}</h2><ul>{tira}</ul><p class="acoes"><a class="btn" href="{raiz}{t("pagina_galeria")}">{diz("galeria_ver")}</a></p></section>
-<section class="sec" id="treinar"><p class="rotulo-m">{diz("treinar_r")}</p><h2>{diz("treinar")}</h2><div class="sumario">{lista_de_provas()}{lista_de_casos()}</div></section>"""
+<section class="sec" id="treinar"><p class="rotulo-m">{diz("treinar_r")}</p><h2>{diz("treinar")}</h2><div class="sumario">{lista_de_provas()}{lista_de_casos()}</div></section>
+{prancha.aviso(IDIOMA)}"""
     return casca(t("trilha"), t("promessa"), miolo, raiz, OUTRA["trilha"][IDIOMA], "p-inicio")
 
 

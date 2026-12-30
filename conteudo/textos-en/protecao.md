@@ -680,6 +680,44 @@ The form filled in for the fictional race:
 | Who tried to break it | Someone from finance, for an hour, with both tables |
 | Review on | Before the next release, or if the scoreboard changes |
 
+## The person from finance came back with a name
+The race has a second file to publish, with training times by team and age band. The city council will use it to decide which streets to light first. Otto prepared it all in three weeks, tested the minimum group of 10, and it passed. Publication is announced for Friday.
+
+Following the eighth step, Mirela asks Bruna, from finance, to say how she would try. Saying was all she had to do. To explain it better, Bruna opens the file beside two pages that were already online. In 40 minutes, without looking for anyone, she arrives at one single person. And she **knows her**: she is a colleague from the same corridor. One of the columns says something about her that Bruna should not know.
+
+On Thursday, at 4 p.m., she tells Otto that the file cannot go out. He asks: "Who did you find?".
+
+### The proof of the defect is also a leak
+Otto's question is reasonable. With no way of checking, he would have to throw away three weeks because someone said "trust me". And the file serves a good cause: there are people training in the dark.
+
+Bruna is in a worse position than it seems. She is new, she is from another department, and she will appear as the person who delayed the street lights. If she gives the name, she proves everything in five seconds and exposes her colleague a second time. If she does not, it may look like exaggeration.
+
+And Otto? He tested his own work and concluded that it was good. There is research that helps us read this without calling him dishonest. Don Moore, Lloyd Tanlu and Max Bazerman gave five ambiguous accounting cases to 139 professional auditors. Those who imagined they had been hired by the company under examination approved the accounts 29% of the time; those who imagined they were working for an investor, 21% [@moore2010, p. 39]. In another experiment, with ordinary people in roles drawn by lot, the tilt persisted in their **private** estimates, which paid money for being right. People noticed some influence from the role, and underestimated its size [@moore2010, p. 42-43].
+
+The cases were hypothetical, the difference between the auditors is modest, and that study's second measure, the value they themselves gave the accounts, could not be told apart from chance. The reading for the race is this lesson's: Otto looked for the combinations he already had in mind. The gap lives in those he did not imagine. **To ask people to be impartial about their own file is to ask for something they may be unable to do, even if they want to.**
+
+### Show the path, and not the arrival
+Mirela proposes a third way out, between the name and silence. Bruna writes down the **path**: which files she used, which columns she crossed, how many steps she took and how many people were left at the end. One. Nothing about who it is, or about what the column said.
+
+Mirela already has access to the database, because of her work. She retraces the path alone and answers Otto with three words: "It gets there". He does not need the name in order to believe it, because the proof now belongs to someone who was allowed to see.
+
+The file does not go out on Friday. It goes out two weeks later, with three large regions in place of the teams. The price is real: the new table shows that the northern region trains in the dark, and no longer shows **in which street**. The council asked for a site visit, which will take a month.
+
+The colleague is left. To tell her in the corridor would be to relieve one's own conscience and pass the weight along. To keep it for ever will not do either. Mirela takes the fact, without the content, to the data protection officer, whose role includes advising whether she must be told, and how. Bruna deletes her notes, and the record says that she did. The meeting's sheet gains a sentence it lacked: testing on real people's data calls for authorisation and the script in [aula:anonimo].
+
+::: exercicio A report that does not leak
+You were authorised to test a file and arrived at one person. Write the record that goes to the team, in up to five lines. Say what was left out, and who receives what was left out.
+:::
+::: solucao
+"Test of 10 September, 40 minutes, no special tool. I used the new file and two public pages of ours. Crossing three columns in two steps, I reached a unique record, and the remaining column carries sensitive information. I asked Mirela to repeat the path, and she confirmed it. I recommend not publishing in this format."
+
+Left out are the name, the exact combination of values and the content of the column. The columns used go to Mirela, separately. The decision to tell the person goes to the data protection officer.
+
+**Marking, from 0 to 5.** Gives means, time and number of steps (1). Gives no clue to who it is (1). Another person, with legitimate access, confirmed it (1). Makes a recommendation (1). Gives a destination to what was left out, including the notes (1).
+:::
+
+**One step up.** A principal writes down, before the test, what happens if it succeeds: who confirms, who decides, who speaks to the person affected. And they choose as the tester someone who gains nothing from the publication. A director looks at the date. The announcement came before the test, and so Bruna's hour had only one welcome answer. It was that calendar, and not Otto, that put a new person in the position of spoiling the party.
+
 ## Exercises
 ::: exercicio 1. Which technique for which use?
 A fictional recycling cooperative has five uses for its register of families. Give the technique and the risk that remains: (a) a driver confirms the address on a phone; (b) a team works out how many families miss three collections in a row; (c) the council receives the total per neighbourhood; (d) a contractor tests a new system; (e) a university studies the effect of distance on take-up.

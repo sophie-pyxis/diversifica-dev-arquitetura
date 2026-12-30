@@ -494,6 +494,46 @@ O último campo protege a todos. Ele diz que o controle é uma tarefa com condi�
 
 **Para quem atende:** "Até 30 de abril, se as duas telas discordarem, vale a do crédito. Depois, vale a do cadastro. Este papel fica ao lado do telefone."
 
+## Três semanas depois, ninguém mais lia o comprovante
+A audiência sobre a moradia deu certo. O cadastro, de Vera, controla o endereço. O crédito pede a mudança e guarda o comprovante. Os pedidos são respondidos em menos de 10 minutos, dentro do combinado.
+
+Em maio, Noemi separa 40 mudanças e olha os comprovantes. **Quatro não serviam**: dois tinham mais de 90 dias, um era de outra pessoa e o último, ilegível. Uma em cada dez. Antes da audiência, o crédito achava problema em 5 de cada 60, e nenhum desses virava endereço gravado.
+
+Ela pergunta a Ivo, que conferia os comprovantes no crédito havia seis anos. "Agora quem manda é a Vera." Pergunta a Vera. "Em dez minutos eu gravo. Quem confere é quem recebeu o papel."
+
+### Leia a ata antes de ler as pessoas
+A explicação mais simples está na linha "Decisão": *o crédito guarda o comprovante e pede a mudança*. Há dois verbos, guardar e pedir. **Ninguém escreveu conferir.** Ivo e Vera cumprem o que foi assinado, e cada um supõe que o outro faz o resto.
+
+Há uma segunda camada, e convém tratá-la como hipótese. Até março, Ivo decidia. Dizia "este não vale" e ligava para o cliente. Depois da audiência, passou a mandar papéis para outra pessoa decidir, e a meta da equipe dele perdeu a linha "comprovantes conferidos". A conferência era a parte do trabalho em que ele era bom.
+
+Björn Bartling, Ernst Fehr e Holger Herz criaram um experimento para medir quanto vale o direito de decidir, descontado o ganho que ele traz. A grande maioria das pessoas dava valor à decisão **em si**, além do resultado [@bartling2014]. Lemos o resumo. É um laboratório, e ele não diz por que Ivo parou. Sugere que tirar uma decisão de alguém tem um custo, mesmo quando tudo o mais fica igual, e que esse custo não apareceu na ata.
+
+### Onde pôr o verbo que falta
+| Saída | O que resolve | O que cria |
+|---|---|---|
+| Devolver a gravação ao crédito | Ivo volta a conferir | O segundo dono, que a audiência acabou de encerrar |
+| Vera confere tudo | Uma pessoa responde por tudo | 60 por semana, a 6 minutos: 6 horas a mais, e adeus aos 10 minutos |
+| Ivo confere e **assina** | O papel é lido por quem fala com o cliente | O pedido para quando ele falta |
+
+Vera teme a terceira: "Se ele assina, ele manda no meu registro". O teste desta aula responde. Ivo muda o estado do endereço? Não. Ele produz outra coisa: um **parecer** sobre o comprovante, com data, conclusão e autor. É um registro separado, que termina com um resultado, e o dono dele é Ivo. O endereço continua com um só controlador, que agora recusa pedido sem parecer.
+
+São dois registros, com dois donos. A briga era sobre um deles, e o outro não tinha nome.
+
+Noemi leva a proposta aos dois juntos e começa por Ivo. "Na audiência, a gente perguntou o que você perderia. Você disse 'nada', e eu não insisti. Devia ter insistido."
+
+**O preço.** Ivo volta a ter o nome em cada parecer, e portanto em cada erro. Precisa treinar uma substituta, porque na semana em que faltou doze contratos esperaram. E as três semanas de mudanças sem leitura, 180 ao todo, têm de ser revistas: são 18 horas.
+
+::: exercicio Que verbo falta?
+Uma ata diz: "A área de compras cadastra o fornecedor. O jurídico recebe o contrato. O financeiro paga". Ache o verbo que ninguém recebeu, escreva a linha que falta e a pergunta que faria a quem deixou de decidir.
+:::
+::: solucao
+Falta **conferir** que o contrato corresponde ao fornecedor e à conta em que se vai pagar. Linha: "O jurídico emite um parecer sobre o contrato em dois dias, com nome e data. O financeiro recusa pagamento sem parecer. Na ausência, responde a substituta indicada". Pergunta: "Antes, você barrava alguma coisa. O que era, e quem barra agora?".
+
+**Correção, de 0 a 5.** Acha o verbo, e não um culpado (1). A linha tem pessoa, prazo e resultado (1). Alguém recusa quando o resultado falta (1). Há saída para a ausência (1). A pergunta trata o que se perdeu como informação (1).
+:::
+
+**Um degrau acima.** Quem é principal relê cada ata de transferência com cinco verbos na mão: ver, conferir, pedir, gravar, avisar. O que não tiver pessoa ao lado vai sumir em silêncio. Uma diretora procura o mesmo sumiço nas metas. Ela comemorou "um só dono" no relatório do trimestre e, no mesmo mês, apagou da meta do crédito os comprovantes conferidos. Ivo leu as duas coisas e tirou a conclusão que elas permitiam.
+
 ## Exercícios
 ::: exercicio 1. Qual é a forma do tempo?
 Para cada registro, diga se ele termina com um resultado, se continua recebendo mudanças ou se abre e fecha em turnos. **a)** A ficha de um cartão que pode ser bloqueado e desbloqueado. **b)** O pedido de aumento de limite. **c)** O plantão da equipe de fraude. **d)** O histórico de limites de um cliente. **e)** A resposta a "este documento é verdadeiro?".

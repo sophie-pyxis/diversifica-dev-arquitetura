@@ -642,6 +642,50 @@ Duas proteções custam pouco. **Congele as metas ligadas a um número que vai m
 
 Para a conta de água, há um cuidado a mais. Um medidor que passa a registrar o que antes escapava **cobra** o que antes não cobrava. Tecnicamente é mais exato. Para a família, é um aumento. Dizer "não mudou nada, só a medição" seria falso.
 
+## "É só mudar a minha rota no painel"
+Elza cuida da visão da Fonte Clara. Na quarta-feira, recebe este pedido de Telmo, gerente da zona Leste:
+
+*"Elza, os medidores novos da Leste já estão instalados e gravando desde março, em paralelo. Só o atendimento ainda não virou. Você pode pedir à operação que ponha o corte de leitura dos meus clientes em 1º de março? Vocês mesmos dizem que o corte do painel não precisa ser igual ao da operação. É uma linha por cliente, e a reunião é sexta."*
+
+Tecnicamente, ele está certo em tudo. E o pedido pode estragar a visão.
+
+### O que há na sexta-feira
+A reunião compara as quatro zonas pela **perda**: a água que saiu da estação e não apareceu em medidor nenhum. Todas distribuem o mesmo, 1.000, e todas perdem 25% na régua antiga. O medidor novo registra 4% a mais. Os números são inventados.
+
+| Zona | Parte já lida do novo | Consumo medido | Perda no painel |
+|---|---|---|---|
+| Norte | 100% | 780 | 22% |
+| Centro | 100% | 780 | 22% |
+| Sul | 50% | 765 | 23,5% |
+| Leste | 0% | 750 | **25%** |
+
+Quem tem a menor perda recebe o prêmio do trimestre. A Leste é a última onda, por escolha da operação. Telmo vai sentar na sexta como o pior de quatro gerentes iguais.
+
+Ele não pediu para inventar dado. Pediu para ser medido como os outros, e isso é justo. O remédio é que não serve. Se a rota de um grupo muda **por causa do número que ela dá**, a definição do começo da aula cai: a fonte passou a ser escolhida pelo valor. Na semana seguinte, a Sul fará o mesmo pedido. Depois, alguém pedirá a volta ao antigo em um mês ruim. E o teorema continuará valendo, porque nenhuma linha se repete. A conferência das 7 horas dará zero.
+
+### Todo mundo acha que é justiça
+Iracema, da zona Norte, já comemorou os 22% com a equipe. Para ela, a melhora é trabalho: houve três mutirões contra vazamento. Mexer no critério agora seria mudar a regra depois do jogo.
+
+Linda Babcock e George Loewenstein reuniram estudos próprios sobre esse tipo de certeza. As pessoas tendem a achar justo o que as favorece, e o viés vem de olhar para uma parte da informação. Ele atrapalha acordos, inclusive em negociações reais entre sindicatos de professores e distritos escolares da Pensilvânia, e pode ser reduzido [@babcock1997]. Lemos só o resumo da revisão, feita por quem conduziu os experimentos. Telmo e Iracema são sinceros. Por isso perguntar a cada um "o que é justo?" dará duas respostas firmes e nenhuma saída.
+
+Elza leva à diretora Joaquina a mesma tabela **sem os nomes das zonas** e com a coluna do medidor no lugar da perda. "Qual destas quatro administra melhor a água?" Joaquina olha, demora e responde: "Não dá para saber". Só então Elza mostra os nomes.
+
+### A decisão, e quem ficou zangado
+A rota da Leste não muda. O que muda é o painel inteiro: até a data anunciada da troca, as quatro zonas aparecem **na régua antiga**, com o consumo dos medidores novos convertido e marcado como estimado. Todas ficam em 25%, e o prêmio do trimestre é suspenso.
+
+O preço caiu sobre quem não tinha feito nada errado. Iracema explicou à equipe que os três pontos eram do medidor, e perdeu o prêmio que tinha prometido. Ela contestou o fator de 4%, com um bom argumento: a Norte tem mais casas com jardim. Elza teve de refazer a conta por grupo. O número convertido é uma estimativa, e alguém sempre poderá brigar com ele.
+
+::: exercicio Responda a Telmo
+Escreva a resposta ao pedido da quarta-feira, em até seis linhas. Ele precisa saber o que não será feito, por quê, e o que será feito até sexta.
+:::
+::: solucao
+"Telmo, você tem razão: do jeito que está, a tabela de sexta compara medidores, e não zonas. Não vou pedir a mudança da sua rota, porque ela segue o corte da operação ou o conserto de um defeito, e nunca o resultado. Se eu abrir para um, a rota vira negociação. Hoje ainda levo à Joaquina a proposta de mostrar as quatro zonas na régua antiga. Posso dizer que a pergunta partiu de você?"
+
+**Correção, de 0 a 5.** Reconhece a injustiça com o motivo (1). Recusa o meio, e não a pessoa (1). Diz a regra que valeria para qualquer zona (1). Traz uma saída antes da reunião (1). Pede licença para citar quem levantou o problema (1).
+:::
+
+**Um degrau acima.** Quem é principal acrescenta uma linha à ficha da visão, ao lado de "Dona da rota": os dois motivos aceitos para mudar um corte de leitura, e a frase "o valor não é motivo". Uma diretora lê o pedido de Telmo como notícia sobre o prêmio. Joaquina aprovou as ondas em março e o ranking em abril, em duas reuniões diferentes, e ninguém pôs as duas folhas lado a lado. Nem ela.
+
 ## A visão que não morreu
 O último defeito é o sucesso. A migração acabou, a visão funciona, ninguém mexe. Três anos depois, um banco que devia estar desligado continua pagando licença porque a visão ainda lê dele. E alguém, sem saber para que serve a rota, a apaga em uma limpeza.
 

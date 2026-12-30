@@ -656,6 +656,49 @@ O Notion percebeu isso e separou os papéis: a lógica de migração e a de veri
 
 A separação ajuda e não garante. Pessoas que leem a mesma especificação errada erram juntas, e a evidência está em [aula:sombra]. O complemento é conferir contra algo de **fora**: o total que a contabilidade fechou no mês, o extrato que o cliente tem em casa, o relatório já entregue ao órgão. Em Pernambuco, a aceitação exigia que os extratos dos contribuintes saíssem iguais nos dois sistemas em pelo menos 24 meses fechados [@mendonca2009, p. 83]. Esse número não veio do programa de cópia.
 
+## Mil trezentas e doze diferenças, e Bento leu o próprio nome
+Às 8h02 de uma quinta-feira, catorze pessoas do Cartório Digital recebem a mesma mensagem: "Conferência da madrugada: 1.312 faixas com diferença". Quem mandou foi Luísa, que escreve a prova. Às 8h05, Heloísa, a diretora, responde a todos: "Bento, o que houve?".
+
+Bento escreveu a cópia. Ele soube do problema junto com a diretora, com a pergunta já feita.
+
+Às 9h30, os dois sabem o que aconteceu. Das 1.312 faixas, 1.290 têm um espaço no fim do tipo de documento. A regra combinada mandava ignorá-lo, e a prova de Luísa esqueceu uma coluna. As outras 22 são erro de Bento: um valor cortado na terceira casa. **Os dois erraram**, e por uma hora e meia só um deles teve o nome na conversa.
+
+### Por que ela não avisou antes
+Bento pergunta isso no corredor, com a voz baixa de quem está bravo. A resposta de Luísa é boa. A aula acabou de dizer que quem copia não deve ser quem confere. Se ela mostra a lista a Bento primeiro, e a diferença some antes de alguém ver, quem acreditará no zero do mês que vem? Já aconteceu com ela, em outro projeto: avisou por gentileza, e o relatório saiu limpo.
+
+Bento também tem razão. Ele reconheceria o espaço em dez minutos. Trabalha de madrugada há três semanas e aceita ouvir que errou. O que o fere é descobrir na frente da chefe, sem ter tido tempo de olhar.
+
+A briga vem do desenho. A separação de papéis disse **quem escreve** a prova. Esqueceu de dizer quem recebe o resultado, a que horas e com que palavras.
+
+Xihui Zhang e colegas chamam o teste de trabalho de natureza adversária, porque alguém julga o que o outro fez. No modelo que testaram, os julgamentos nascidos do conflito, sobre a tarefa **e sobre as pessoas**, pesam contra a avaliação da qualidade do programa e a satisfação com o trabalho [@zhang2013]. Lemos só o resumo, e o estudo fala de quem programa e de quem testa, e não de migração de banco. Ele ajuda a escolher onde mexer: na forma do aviso, já que o julgamento faz parte do serviço.
+
+### O acordo de sexta-feira
+Eles recusam dois caminhos. Continuar como está protege a prova e ensina Bento a temer as 8 horas. Mostrar a ele primeiro, em segredo, protege Bento e tira o valor da prova.
+
+Fica um terceiro. O resultado é **gravado às 6h**, com hora, em um lugar que nenhum dos dois consegue alterar. Os dois o recebem no mesmo minuto. Às 10h, a mensagem vai para todos, com o número da madrugada intacto e uma coluna nova:
+
+| De onde veio | Faixas | O que se fará |
+|---|---|---|
+| Da prova | 1.290 | Luísa acrescenta a coluna que faltou à forma comum |
+| Da cópia | 22 | Bento corrige o corte e recopia as 22 |
+| Da origem | 0 | |
+| Ainda não sabemos | 0 | |
+
+Bento pode explicar uma linha, e não pode apagá-la. Se os dois discordarem da classificação, fica "ainda não sabemos". E há uma exceção, para não esconder o que é grave: diferença em saldo ou em nome de titular vai para todos às 6h, com ou sem explicação.
+
+**O preço.** A diretoria passa a saber quatro horas depois do resultado, e duas mais tarde do que antes. Um dia, uma dessas manhãs vai custar caro. E Luísa teve de assinar 1.290 linhas em que o erro era dela, diante das mesmas catorze pessoas.
+
+::: exercicio O aviso das 8 horas
+Você confere o trabalho de um colega e achou 40 diferenças. Ainda não sabe a causa de nenhuma. Escreva a mensagem ao grupo, em até quatro frases, e o que combina com o colega antes de mandá-la.
+:::
+::: solucao
+Ao colega: "O resultado saiu às 6h e está gravado: 40 diferenças. Mando ao grupo às 10h, com o que tivermos descoberto até lá. O número não muda". Ao grupo: "A conferência das 6h achou 40 faixas com diferença. Ainda não sabemos se a causa está na cópia, na prova ou na origem. Nenhuma envolve saldo. Voltamos às 16h com a causa de cada uma ou com a lista do que falta entender".
+
+**Correção, de 0 a 5.** O número sai inteiro (1). A causa aparece como desconhecida, sem nome de pessoa (1). A prova entra na lista de suspeitos (1). O colega sabe antes, e não ganha o poder de alterar (1). Há hora para voltar e um limite para o que não espera (1).
+:::
+
+**Um degrau acima.** Quem é principal desenha o caminho do resultado junto com a separação de papéis: autoria, hora, destinatários e exceção. Uma diretora olha para as próprias quatro palavras. Heloísa perguntou "Bento, o que houve?" por hábito, a primeira pessoa que lhe veio à cabeça. E tinha escrito na meta do projeto "zero diferenças", o que faz de cada achado de Luísa uma má notícia. Ela troca a meta por outra: toda diferença explicada em dois dias.
+
 ## Derrube a migração de propósito
 O teorema fala de uma execução sem acidentes. A sua vai ter acidentes, e a hora de conhecê-los é antes. A equipe do Facebook incluiu na lista de testes derrubar de propósito réplicas e servidores principais com o motor novo, para verificar que se recuperavam [@matsunobu2017]. A do GitHub relata que só depois de preparar e exercitar o roteiro descobriu que ele cabia em dezenas de milissegundos [@maurer2021].
 

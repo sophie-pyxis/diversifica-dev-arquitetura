@@ -801,6 +801,50 @@ Quem é principal guarda desse caso uma regra para o desenho seguinte: todo camp
 
 Se a equipe não consegue cumprir o item 5, a regra é "perder em silêncio", qualquer que seja o nome na tela de configuração.
 
+## A lista do que foi descartado chega com o nome de quem perdeu
+O item 5 pede uma lista diária. Esta é a primeira que o Mercado Ipê recebeu, em uma terça-feira, com os números inventados resumidos:
+
+| Quem gravou | Gravações no dia | Descartadas |
+|---|---|---|
+| Balcão, usuária Rosa | 310 | 19 |
+| Balcão, outras pessoas | 190 | 12 |
+| Aplicativo | 640 | 6 |
+
+Ulisses, que cuida do aplicativo, lê e conclui em voz alta: "A Rosa precisa de treinamento". Lourdes, que coordena o balcão, pede que a lista pare de circular.
+
+### Refaça a conta antes de tomar partido
+Rosa perdeu 19 de 310, ou 6,1%. O resto do balcão perdeu 12 de 190, ou 6,3%. Ela aparece mais porque **trabalha mais**. E o balcão inteiro perde 6,2%, contra 0,9% do aplicativo, por um motivo que a tabela não conta: a regra em vigor diz que, no cruzamento, o aplicativo vence. As 31 mudanças de telefone e endereço foram descartadas por uma decisão de projeto. Rosa digitou certo. As 6 do aplicativo perderam para outra gravação do próprio aplicativo.
+
+A lista era verdadeira em cada linha. Faltava a coluna que explicava as outras.
+
+Derek Heraghty, Sidney Dekker e Andrew Rae mostraram como isso muda a decisão de quem lê. Contaram o mesmo acidente de obra de três maneiras a 93 pessoas do setor de construção e pediram três recomendações a cada uma. No relato tradicional, centrado no erro humano, 27,6% das propostas miravam pessoas. No que descrevia o sistema, 8%; no que trazia várias versões, 5,2%. Só leitores do primeiro pediram punição, e foram quatro propostas [@heraghty2018, p. 3 e 5-6]. Há um limite sério: os outros dois relatos traziam também mais informação. Estilo e conteúdo vieram misturados. E responder a um questionário não é decidir na própria empresa [@heraghty2018, p. 7-8].
+
+Ulisses leu um relato de uma linha só. Concluiu o que ele convidava a concluir.
+
+### Três interesses, e uma lista que serve mal a todos
+**Ulisses** responde por um indicador de conflitos por dia. Escolheu "o aplicativo vence" porque era a regra mais curta de explicar, e ninguém lhe mostrou o que ela custava.
+
+**Lourdes** já viu relatório virar ranking. Quer esconder os nomes para proteger a equipe. Se conseguir, some também a única pista de quem precisa ser chamado de volta.
+
+**Rosa** quer a lista mais do que os dois. Na terça, ela disse a dezenove pessoas "pronto, corrigi". Era mentira, e ela não sabia.
+
+Iolanda, que recomenda a arquitetura, propõe duas folhas no lugar de uma. A da gestão traz regra, campo, canal e quantidade, sem usuário. A outra vai para quem gravou, só com as próprias perdas e o contato de cada cliente, para consertar no mesmo dia. Se a taxa de alguém for três vezes a dos colegas, Lourdes conversa com a pessoa, a sós.
+
+Falta decidir quem paga. São 31 ligações de seis minutos: 186 minutos, um pouco mais de três horas por dia. Iolanda sugere que elas saiam das horas **da área que escolheu a regra**. Ulisses protesta. Duas semanas depois, é ele quem traz uma regra nova: o endereço passa a ter um dono, e o balcão envia um pedido.
+
+**O que se perdeu.** Um erro de digitação de verdade, espalhado por várias pessoas, vai demorar mais a aparecer na folha da gestão. E o aplicativo ficou duas semanas com três horas a menos por dia.
+
+::: exercicio Que coluna falta?
+Uma central de atendimento recebe todo dia: "alterações rejeitadas por atendente: Davi 22, Marli 9, Jonas 4". Diga que duas colunas você pede antes de qualquer conclusão e reescreva a frase de abertura do relatório.
+:::
+::: solucao
+Colunas: o total de alterações de cada pessoa, para virar taxa, e a regra que rejeitou cada uma. Sem a primeira, a lista mede volume. Sem a segunda, ela dá à pessoa a autoria de uma decisão do sistema. Abertura possível: "Ontem o sistema descartou 35 alterações. Em 30 delas, a regra foi 'vale o cadastro central'. Quem atendeu já recebeu a sua lista para avisar os clientes".
+
+**Correção, de 0 a 5.** Pede o total por pessoa (1). Pede a regra (1). A frase tem o sistema como sujeito do descarte (1). Diz quem avisa o cliente (1). Mantém um caminho reservado para o caso em que o problema é mesmo da pessoa (1).
+:::
+
+**Um degrau acima.** Quem é principal lê "o aplicativo vence" como uma frase sobre pessoas: o telefone de quem não usa aplicativo vale menos. Pede que toda regra de desempate traga, ao lado, quem perde com ela. Quem dirige reconhece duas coisas suas na lista: o lema "digital primeiro", aprovado em um slide, e um indicador que premiava Ulisses por ter poucos conflitos, e não poucas perdas.
+
 ## Exercícios, do reconhecimento à qualificação
 
 ::: exercicio 1. É bidirecional?

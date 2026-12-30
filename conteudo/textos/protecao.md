@@ -680,6 +680,44 @@ A ficha preenchida para a corrida fictícia:
 | Quem tentou quebrar | Uma pessoa do financeiro, por uma hora, com as duas tabelas |
 | Rever em | Antes da próxima publicação, ou se o placar mudar |
 
+## A pessoa do financeiro voltou com um nome
+A corrida tem um segundo arquivo para publicar, com o horário de treino por equipe e faixa de idade. A prefeitura vai usá-lo para decidir que ruas iluminar primeiro. Otto preparou tudo em três semanas, testou o grupo mínimo de 10 e passou. A publicação está anunciada para sexta.
+
+Seguindo o oitavo passo, Mirela pede a Bruna, do financeiro, que diga como tentaria. Era só dizer. Para explicar melhor, Bruna abre o arquivo ao lado de duas páginas que já estavam no ar. Em 40 minutos, sem procurar ninguém, chega a uma só pessoa. E **a conhece**: é uma colega do mesmo corredor. Uma das colunas conta sobre ela algo que Bruna não deveria saber.
+
+Na quinta, às 16h, ela diz a Otto que o arquivo não pode sair. Ele pergunta: "Quem você achou?".
+
+### A prova do defeito é também um vazamento
+A pergunta de Otto é razoável. Sem poder conferir, ele teria de jogar fora três semanas porque alguém disse "confie em mim". E o arquivo tem uma boa causa: há gente treinando no escuro.
+
+Bruna está em posição pior do que parece. É nova, é de outra área e vai aparecer como a pessoa que atrasou a iluminação. Se disser o nome, prova tudo em cinco segundos e expõe a colega pela segunda vez. Se não disser, pode parecer exagero.
+
+E Otto? Ele testou o próprio trabalho e concluiu que estava bom. Há uma pesquisa que ajuda a ler isso sem chamá-lo de desonesto. Don Moore, Lloyd Tanlu e Max Bazerman deram cinco casos contábeis ambíguos a 139 auditores profissionais. Os que se imaginavam contratados pela empresa examinada aprovaram as contas em 29% das vezes; os que se imaginavam a serviço de um investidor, em 21% [@moore2010, p. 39]. Em outro experimento, com pessoas comuns em papéis sorteados, a inclinação continuou nas estimativas **privadas**, que rendiam dinheiro a quem acertasse. As pessoas notavam alguma influência do papel e subestimavam o tamanho dela [@moore2010, p. 42-43].
+
+Os casos eram hipotéticos, a diferença entre os auditores é modesta, e a segunda medida daquele estudo, o valor que eles próprios davam às contas, não chegou a se separar do acaso. A leitura para a corrida é da aula: Otto procurou as combinações que ele já imaginava. A falta mora nas que ele não imaginou. **Pedir que alguém seja imparcial com o próprio arquivo é pedir uma coisa que talvez a pessoa não consiga, mesmo querendo.**
+
+### Mostrar o caminho, e não a chegada
+Mirela propõe uma terceira saída, entre o nome e o silêncio. Bruna escreve o **caminho**: que arquivos usou, que colunas cruzou, quantos passos deu e quantas pessoas sobraram no fim. Uma. Nada sobre quem é, nem sobre o que a coluna dizia.
+
+Mirela já tem acesso à base, pelo trabalho dela. Refaz o caminho sozinha e responde a Otto com uma palavra: "Chega". Ele não precisa do nome para acreditar, porque agora a prova é de alguém que podia ver.
+
+O arquivo não sai na sexta. Sai duas semanas depois, com três regiões grandes no lugar das equipes. O preço é real: a tabela nova mostra que a região norte treina no escuro, e já não mostra **em que rua**. A prefeitura pediu uma visita ao local, que levará um mês.
+
+Falta a colega. Contar a ela no corredor seria aliviar a própria consciência e passar o peso adiante. Guardar para sempre também não serve. Mirela leva o fato, sem o conteúdo, à pessoa encarregada de proteção de dados, a quem cabe orientar se é preciso avisar e como. Bruna apaga as anotações, e o registro diz que apagou. A folha da reunião ganha uma frase que faltava: testar em dado de gente de verdade pede autorização e o roteiro de [aula:anonimo].
+
+::: exercicio Um relato que não vaza
+Você foi autorizada a testar um arquivo e chegou a uma pessoa. Escreva o registro que vai para a equipe, em até cinco linhas. Diga o que ficou de fora e para quem vai o que ficou.
+:::
+::: solucao
+"Teste de 10 de setembro, 40 minutos, sem ferramenta especial. Usei o arquivo novo e duas páginas públicas nossas. Cruzando três colunas em dois passos, cheguei a um registro único, e a coluna restante traz informação delicada. Pedi a Mirela que repetisse o caminho, e ela confirmou. Recomendo não publicar neste formato."
+
+Ficam de fora o nome, a combinação exata de valores e o conteúdo da coluna. As colunas usadas vão para Mirela, em separado. A decisão de avisar a pessoa vai para quem é encarregado da proteção de dados.
+
+**Correção, de 0 a 5.** Diz meios, tempo e número de passos (1). Não traz pista de quem é (1). Outra pessoa, com acesso legítimo, confirmou (1). Traz uma recomendação (1). Dá destino ao que ficou de fora, inclusive às anotações (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve, antes do teste, o que acontece se ele der certo: quem confirma, quem decide, quem fala com a pessoa atingida. E escolhe para tentar alguém que não ganhe nada com a publicação. Uma diretora olha a data. O anúncio saiu antes do teste, e assim a hora de Bruna só tinha uma resposta bem-vinda. Foi esse calendário, e não Otto, que pôs uma pessoa nova na posição de estragar a festa.
+
 ## Exercícios
 ::: exercicio 1. Qual técnica para qual uso?
 Uma cooperativa fictícia de coleta tem cinco usos para o cadastro de famílias. Diga a técnica e o risco que sobra: (a) motorista confirma o endereço no celular; (b) equipe calcula quantas famílias faltam a três coletas seguidas; (c) prefeitura recebe o total por bairro; (d) empresa contratada testa um sistema novo; (e) universidade estuda o efeito da distância na adesão.

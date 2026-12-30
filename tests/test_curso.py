@@ -515,3 +515,13 @@ def test_quadros_tem_letra_que_se_le():
                 assert min(int(x) for x in re.findall(r'font-size="(\d+)"', svg)) >= 14, (
                     f"{caminho.stem} {v['id']}"
                 )
+
+
+@pytest.mark.parametrize("idioma", ("en", "pt"))
+def test_aviso_em_toda_pagina(idioma):
+    """Sem certificado e informativo: o aviso inteiro no início, a linha curta em todo rodapé."""
+    texto = prancha.aviso(idioma)
+    assert 'id="aviso"' in texto and texto.count("<dt>") == 6
+    curto = gerar.TEXTOS["aviso_curto"][idioma]
+    pagina = RAIZ / gerar.TEXTOS["pagina_trilha"][idioma]
+    assert curto in pagina.read_text(encoding="utf-8")

@@ -427,6 +427,54 @@ The monthly spreadsheet is a good light form. It is also the place where control
 
 The first repair deserves a word. Planting a known error is the cheapest way to test a human check, and [aula:antiadr] shows how to estimate what got through from what was found. Give notice beforehand that this sometimes happens. A secret trap teaches the team to distrust you, and not the spreadsheet.
 
+## Row 14 of the spreadsheet is Jandira
+The first of the four deaths has a version that does not fit in the table. The list is read, permissions are removed, and there is **one row that nobody reads aloud**.
+
+February, a Monday. The five people in technology at Ipê and the general manager are around the table. Nilo, who joined last, reads the spreadsheet.
+
+"Row 12, Rúbia, account look-up, used yesterday." Kept.
+
+"Row 13, test user, not used since August." Removed.
+
+"Row 14, Jandira. Approves supplier payments. Makes supplier payments. Last used in November."
+
+Nobody speaks. Jandira is looking at her phone. Téo says: "Next".
+
+### Five people who like one another
+There is a good story behind the silence. In November two people were on leave, and the data centre's electricity bill fell due that afternoon. Jandira asked for the access, approved, paid and saved the day. Then she forgot. It was also she who defended, before the governing board, the 20 hours of architecture a month. Téo knows this, and thinks it ugly to correct the person who protects him.
+
+Nilo saw the pause. In three seconds he learnt a rule that is written nowhere: the spreadsheet applies as far as row 13.
+
+It remains to say what the row allows. To approve and make the same payment is what separation by request forbids to any of the five. If Jandira's password is stolen, Ipê's whole control falls through there. And on the day money goes missing, the first question will be for her, and she will have no way of proving that it was not her.
+
+A small organisation reviews itself with people who have lunch together. Yuyan Guan and colleagues looked at a much weaker tie. In China, they compared audits in which the auditor had been to the same university as the executives of the company audited. In those cases favourable opinions were more frequent, above all for companies in difficulty, and the accounts were corrected downwards more often later on [@guan2016]. We read the abstract. It is an association, in company audits in another country, and it does not speak of credit unions. It serves as a warning: **if the same university already weighs, the same table weighs more**, and nobody has to lie for that to happen.
+
+### Three ways of going back to row 14
+Nilo could have asked on the spot. That would be correct, and it would leave him alone, with the manager on one side and the silence of four colleagues on the other.
+
+Téo could speak to her in private and delete the permission that afternoon. It is kind, and it hides the repair. Nilo would go on thinking that row 14 is forbidden.
+
+What Téo does joins the two. That afternoon he goes to her office. "I skipped your row today, and the mistake was mine. You have been able to approve and make payments since November. May I ask for something? In March we start with you, and you are the one who reads."
+
+Jandira laughs, gives up the access there and then, and agrees. In March she opens the meeting like this: "Row 1, me. There was something here that should not have been, since November. It is gone. Who is next?". It took twenty seconds. Nilo laughed too.
+
+There remains the month in which she does not feel like laughing. So Ipê makes an arrangement with the neighbouring credit union: the manager over there reads the rows of the leadership here, and the other way round. That makes 5 hours a month in place of 4, and the plan goes from 14 to 15 of the 20.
+
+**What was lost.** One hour of slack, and a little intimacy. An outsider now knows who can do what at Ipê, and it had to be written down what she may keep. Téo had a bad afternoon before knocking on that door.
+
+::: exercicio You are Nilo
+You read the row of the most powerful person in the room, and someone says "next". Write what you say there, in up to three sentences. Then write what you do if she herself answers: "You can leave that one".
+:::
+::: solucao
+In the room: "So that I fill it in properly: do I put kept or removed? If it is kept, I need the name of the task that uses it". If she answers "you can leave that one": "Right. I will write 'kept, on request, no task given', with today's date, and we will look at it again in March".
+
+After the meeting, a word with whoever runs the review, and not with colleagues over coffee.
+
+**Marking, from 0 to 5.** Asks about the field in the spreadsheet, and not about anyone's honesty (1). Makes the same demand as on the other rows (1). Does not argue with the boss in public (1). Leaves the decision recorded as it was (1). Takes the matter to whoever can change the order of reading (1).
+:::
+
+**One step up.** A principal does not measure the review by what was removed. They pay attention to **how the row of the person in charge was read**: in the same tone, or in a pause. Those who run the organisation may find an old sentence of their own there. In Ipê's first year, Jandira said fondly: "Between us, there is no need for that formality". That was the sentence Téo obeyed when he said "next".
+
 ## Hiring takes away the work and leaves the responsibility
 Small organisations buy ready-made. It is a good choice, and the one that produces the most misunderstanding: thinking that the risk left with the work.
 

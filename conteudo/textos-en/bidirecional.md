@@ -801,6 +801,50 @@ A principal takes a rule from this case into the next design: every calculated f
 
 If the team cannot meet item 5, the rule is "lose silently", whatever its name on the settings screen.
 
+## The list of what was discarded arrives with the name of the person who lost
+Item 5 asks for a daily list. This is the first one Mercado Ipê received, on a Tuesday, with made-up numbers in summary:
+
+| Who wrote | Writes that day | Discarded |
+|---|---|---|
+| Counter, user Rosa | 310 | 19 |
+| Counter, other people | 190 | 12 |
+| App | 640 | 6 |
+
+Ulisses, who looks after the app, reads it and concludes out loud: "Rosa needs training". Lourdes, who runs the counter, asks for the list to stop going round.
+
+### Do the sum again before taking sides
+Rosa lost 19 out of 310, or 6.1%. The rest of the counter lost 12 out of 190, or 6.3%. She appears more because **she does more of the work**. And the counter as a whole loses 6.2%, against 0.9% for the app, for a reason the table does not tell: the rule in force says that, at a crossing, the app wins. The 31 changes of telephone and address were discarded by a design decision. Rosa typed them correctly. The app's 6 lost to another write from the app itself.
+
+Every row of the list was true. The column that explained the others was missing.
+
+Derek Heraghty, Sidney Dekker and Andrew Rae showed how this changes what readers decide. They told the story of the same building-site accident in three ways to 93 people in the construction industry and asked each for three recommendations. In the traditional account, centred on human error, 27.6% of the proposals were aimed at people. In the one describing the system, 8%; in the one bringing several versions, 5.2%. Only readers of the first asked for punishment, in four proposals [@heraghty2018, p. 3 and 5-6]. There is a serious limit: the other two accounts also carried more information. Style and content came mixed. And answering a questionnaire is not the same as deciding in your own company [@heraghty2018, p. 7-8].
+
+Ulisses read an account with a single line. He concluded what it invited him to conclude.
+
+### Three interests, and one list that serves everyone badly
+**Ulisses** answers for an indicator of conflicts a day. He chose "the app wins" because it was the shortest rule to explain, and nobody showed him what it cost.
+
+**Lourdes** has seen a report turn into a league table before. She wants to hide the names to protect the team. If she succeeds, the only clue to who must be called back disappears too.
+
+**Rosa** wants the list more than either of them. On Tuesday she told nineteen people "there, I have corrected it". It was untrue, and she did not know.
+
+Iolanda, who recommends the architecture, proposes two sheets in place of one. Management's sheet shows rule, field, channel and quantity, with no user. The other goes to whoever wrote, with their own losses only and each customer's contact, to repair the same day. If someone's rate is three times their colleagues', Lourdes talks to that person in private.
+
+It remains to decide who pays. There are 31 calls of six minutes each: 186 minutes, a little over three hours a day. Iolanda suggests they come out of the hours **of the area that chose the rule**. Ulisses protests. Two weeks later, he is the one who brings a new rule: the address gets one owner, and the counter sends a request.
+
+**What was lost.** A real typing problem, spread across several people, will take longer to show on management's sheet. And for two weeks the app team had three hours fewer a day.
+
+::: exercicio Which column is missing?
+Every day a call centre receives: "changes rejected by agent: Davi 22, Marli 9, Jonas 4". Say which two columns you ask for before any conclusion, and rewrite the report's opening sentence.
+:::
+::: solucao
+Columns: each person's total of changes, to turn the count into a rate, and the rule that rejected each one. Without the first, the list measures volume. Without the second, it makes the person the author of a decision taken by the system. A possible opening: "Yesterday the system discarded 35 changes. In 30 of them, the rule was 'the central register prevails'. The agents have already received their own lists, so that they can tell the customers".
+
+**Marking, from 0 to 5.** Asks for the total per person (1). Asks for the rule (1). The system is the subject of the discarding in the sentence (1). Says who tells the customer (1). Keeps a private path for the case in which the problem really is the person's (1).
+:::
+
+**One step up.** A principal reads "the app wins" as a sentence about people: the telephone number of someone who does not use an app is worth less. They ask that every tie-break rule show, beside it, who loses by it. Those who run the organisation recognise two things of their own in the list: the motto "digital first", approved on a slide, and an indicator that rewarded Ulisses for having few conflicts, and not for losing few changes.
+
 ## Exercises, from recognition to qualifying exam
 
 ::: exercicio 1. Is it two-way?

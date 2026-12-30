@@ -648,6 +648,50 @@ Two protections cost little. **Freeze the targets tied to a number whose ruler i
 
 For the water bill there is one more point of care. A meter that starts to record what used to slip through **charges** for what it did not charge before. Technically it is more accurate. For the family, it is an increase. Saying "nothing has changed, only the measurement" would be false.
 
+## "It only takes a change to my route on the dashboard"
+Elza looks after the view at Fonte Clara. On Wednesday she receives this request from Telmo, manager of the East zone:
+
+*"Elza, the new meters in the East are already installed and have been recording since March, in parallel. Only the service has not moved yet. Could you ask Operations to set my customers' read cutover to 1 March? You say yourselves that the dashboard's cutover need not match the operational one. It is one row per customer, and the meeting is on Friday."*
+
+Technically, he is right about everything. And the request could ruin the view.
+
+### What happens on Friday
+The meeting compares the four zones by **loss**: the water that left the plant and turned up in no meter. All of them distribute the same amount, 1,000, and all lose 25% on the old ruler. The new meter records 4% more. The numbers are invented.
+
+| Zone | Share already read from the new system | Measured consumption | Loss on the dashboard |
+|---|---|---|---|
+| North | 100% | 780 | 22% |
+| Centre | 100% | 780 | 22% |
+| South | 50% | 765 | 23.5% |
+| East | 0% | 750 | **25%** |
+
+The lowest loss earns the quarter's bonus. The East is the last wave, by choice of Operations. On Friday, Telmo will sit down as the worst of four equal managers.
+
+He did not ask anyone to invent data. He asked to be measured like the others, and that is fair. It is the remedy that will not do. If one group's route changes **because of the number it gives**, the definition at the start of the lesson falls: the source has come to be chosen by the value. The following week, the South will make the same request. Later, someone will ask to go back to the old system in a bad month. And the theorem will still hold, because no row is repeated. The seven o'clock check will show zero.
+
+### Everyone thinks it is a matter of fairness
+Iracema, of the North zone, has already celebrated the 22% with her team. To her, the improvement is work: there were three drives against leaks. To touch the criterion now would be to change the rule after the match.
+
+Linda Babcock and George Loewenstein brought together their own studies of this kind of certainty. People tend to think fair whatever favours them, and the bias comes from looking at part of the information. It gets in the way of agreements, including real negotiations between teachers' unions and school boards in Pennsylvania, and it can be reduced [@babcock1997]. We read only the abstract of the review, written by those who ran the experiments. Telmo and Iracema are sincere. That is why asking each of them "what is fair?" will bring two firm answers and no way out.
+
+Elza takes Joaquina, the director, the same table **without the names of the zones**, and with the meter column in place of the loss. "Which of these four manages its water best?" Joaquina looks, takes her time and answers: "There is no telling". Only then does Elza show the names.
+
+### The decision, and who was angry
+The East's route does not change. What changes is the whole dashboard: until the announced date of the switch, the four zones appear **on the old ruler**, with the new meters' consumption converted and marked as estimated. All of them stand at 25%, and the quarter's bonus is suspended.
+
+The price fell on someone who had done nothing wrong. Iracema explained to her team that the three points belonged to the meter, and lost the bonus she had promised them. She disputed the 4% factor, with a good argument: the North has more houses with gardens. Elza had to redo the sum by group. The converted number is an estimate, and somebody will always be able to quarrel with it.
+
+::: exercicio Answer Telmo
+Write the reply to Wednesday's request, in up to six lines. He needs to know what will not be done, why, and what will be done by Friday.
+:::
+::: solucao
+"Telmo, you are right: as it stands, Friday's table compares meters, and not zones. I will not ask for your route to be changed, because it follows the operational cutover or the repair of a defect, and never the result. If I open it for one, the route becomes a negotiation. Today I am taking Joaquina a proposal to show the four zones on the old ruler. May I say that the question came from you?"
+
+**Marking, from 0 to 5.** Recognises the unfairness, with the reason (1). Refuses the means, and not the person (1). States the rule that would apply to any zone (1). Brings a way out before the meeting (1). Asks leave to name whoever raised the problem (1).
+:::
+
+**One step up.** A principal adds a line to the view's record card, beside "Owner of the route": the two accepted reasons for changing a read cutover, and the sentence "the value is not a reason". A director reads Telmo's request as news about the bonus. Joaquina approved the waves in March and the league table in April, in two different meetings, and nobody put the two sheets side by side. Not even she did.
+
 ## The view that did not die
 The last defect is success. The migration ended, the view works, nobody touches it. Three years later, a database that should be off is still paying for a licence because the view still reads from it. And someone who does not know what the route is for deletes it in a clean-up.
 

@@ -188,6 +188,53 @@ O par era processar e contestação. O banco já tinha um domínio com esse par 
 
 O que resolveu o impasse foi a pergunta 4, e não o catálogo. As quatro equipes tinham razão: não era de nenhuma delas. Dizer isso em voz alta, com o cargo de quem manda na sala, levou a uma contratação. As regras do pagamento instantâneo e o que o banco deve fazer estão em [aula:pixreal].
 
+## Quem achou a casa vazia quase ficou morando nela
+A reunião de abril terminou bem, no papel. O domínio de contestação de pagamento teria dono, com contratação aprovada. Raul, o diretor, fechou o caderno e disse a frase que todo mundo esperava: "Até a pessoa chegar, a Lívia toca. Foi ela que levantou o assunto, e ninguém conhece melhor".
+
+As quatro equipes que diziam "não é nosso" concordaram na hora. Lívia trabalha com Samir, no atendimento. Foi quem juntou as ligações das pessoas enganadas e mostrou que ninguém respondia por elas. Sorriu, porque era um elogio.
+
+São 35 pedidos por semana, com cerca de 25 minutos cada um: **14 horas e 35 minutos**, em uma semana de 40. As metas dela continuam as mesmas. A contratação leva três meses, "se tudo correr bem".
+
+### O elogio e a conta
+Raul foi sincero. Há pessoas esperando dinheiro de volta, e Lívia é mesmo quem mais sabe. As quatro equipes também: nenhuma pediu esse trabalho, e todas estão cheias. Samir perde mais de um terço de uma pessoa e fica calado, para não parecer que é contra ajudar vítimas de golpe.
+
+Lívia está orgulhosa e assustada, e só diz a primeira parte.
+
+Repare no que a sala aprendeu, sem ninguém ter ensinado. **Quem aponta uma casa vazia recebe as chaves.** Na próxima, as pessoas vão pensar duas vezes antes de responder à pergunta 4 do cartão.
+
+Mark Bolino e William Turnley estudaram o outro lado da iniciativa, em 98 casais. Quem mostrava mais iniciativa no trabalho, segundo a pessoa com quem vivia, relatava mais sobrecarga, mais tensão e mais conflito entre trabalho e família [@bolino2005]. Lemos o resumo. É uma associação em uma amostra pequena, e pode ser que gente sobrecarregada pareça ter mais iniciativa. Não quer dizer que se deva ficar quieto. Quer dizer que a boa vontade tem um preço, e que ele costuma ser pago em casa.
+
+### "Aceito, com uma ficha"
+Dizer não era possível. Os 35 pedidos da semana ficariam sem ninguém, e Lívia já tinha ouvido aquelas vozes. Dizer sim, e pronto, transformaria três meses em três anos. Dividir entre as cinco equipes, a 2 horas e 55 minutos cada uma, soava justo. Inês desconfiou: a pessoa que liga ouviria cinco respostas, e o domínio voltaria a não ter dono.
+
+Na manhã seguinte, com a ajuda dela, Lívia leva a Raul a ficha de fronteira desta aula, preenchida para uma dona provisória.
+
+| Campo | Contestação de pagamento, provisório |
+|---|---|
+| Responde por isto | Lívia, até **30 de junho** |
+| O que ela deixa de fazer | 15 horas por semana de ligações, assumidas pelas outras quatro equipes |
+| O que ela pode decidir | cobrar resposta do outro banco; recusar com explicação |
+| O que não decide | valor acima do limite combinado; vai a Raul no mesmo dia |
+| Em 1º de julho, sem contratação | o trabalho volta **para Raul**, e não para Lívia |
+| Quem levantou o assunto | Lívia, em um campo separado de quem cuida |
+
+Raul implica com a quinta linha. "E se atrasar?" Inês responde: "Então você saberá antes de todo mundo".
+
+Atrasou. Em 1º de julho, não havia ninguém. Raul atendeu os pedidos por nove dias úteis e descobriu, no segundo, que a vaga estava parada na mesa dele. Se o trabalho tivesse continuado com Lívia, a vaga continuaria ali.
+
+**O que se perdeu.** As ligações foram atendidas por quem não tinha prática, e a espera no telefone aumentou. Duas das quatro equipes reclamaram até junho. E Lívia ouviu que tinha sido "pouco flexível", de alguém que não estava na sala.
+
+::: exercicio "Você que levantou, toca"
+Você apontou um trabalho sem dono, e a sua chefia o entregou a você, sem data e sem tirar nada. Escreva a resposta, em até seis linhas. O trabalho é importante, e você quer que ele aconteça.
+:::
+::: solucao
+"Aceito cuidar disso até 30 de junho, porque há gente esperando. São 15 horas por semana, e preciso que as minhas ligações passem a outra pessoa a partir de segunda. Proponho decidir sozinha até o limite combinado e trazer o resto a você. Se em 1º de julho não houver dona definitiva, o trabalho volta para a sua mesa, para que a gente decida de novo. Posso mandar isso por escrito hoje?"
+
+**Correção, de 0 a 5.** Aceita ou recusa com clareza, e diz por quê (1). Traz o tamanho em horas (1). Diz o que sai (1). Põe data e o que acontece no fim dela (1). O destino, se ninguém vier, é quem pode resolver (1).
+:::
+
+**Um degrau acima.** Quem é principal separa dois campos em qualquer mapa: quem **achou** e quem **cuida**. Quando os dois trazem sempre o mesmo nome, a casa pune quem enxerga. Raul fez essa conta em agosto. Das três últimas pessoas que apontaram um trabalho sem dono, as três tinham ficado com ele. Desde abril, ninguém apontou mais nada. Ele vinha lendo isso como sinal de que o mapa estava pronto.
+
 ## A conta que Inês levou para a chefia
 Boa vontade não separa sistemas. Inês contou as 40 mudanças feitas no sistema Cliente em seis meses e perguntou quais partes cada uma tocou de verdade. Os números são inventados para a aula, e a conta é a que ela fez.
 

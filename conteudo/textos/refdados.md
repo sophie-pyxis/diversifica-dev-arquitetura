@@ -195,6 +195,48 @@ Ela supõe que esperar não machuca ninguém. Se a função adiada protege pesso
 
 Por isso a nona função, guardar versões da regra, não tem conta de espera. Cada mês sem ela apaga um pedaço da prova. O preço de um dia sem gravar está em [aula:fasec].
 
+## A caixa adiada tinha uma pessoa dentro
+Volte à folha do banco, na linha que ninguém discutiu:
+
+| Função | Destino | Motivo | Preço |
+|---|---|---|---|
+| Treinar modelos | Adiar | Ninguém pede. Volta com uma pergunta que a consulta não responde | 0 |
+
+Iara lê a linha para a sala e já vai passar à próxima. Do outro lado da mesa, Nádia diz: "**Eu** peço".
+
+Ela foi contratada há quatro meses para construir modelos. Deixou um emprego por isso. Desde outubro, arruma planilhas de horários com Davi, à espera da plataforma. A folha de Iara acaba de adiar a plataforma, e com ela o trabalho que lhe prometeram.
+
+### O que a regra vê e o que ela não vê
+Iara tem uma regra boa: uma função fica quando uma necessidade assinada a usa. "Eu gostaria de trabalhar nisso" não é uma necessidade do banco. Se a regra ceder para Nádia, cede amanhã para o Gustavo. Manter a caixa custa 15 mil por mês. Em um ano, são 180 mil para cumprir uma promessa que Iara não fez.
+
+Nádia não está pedindo um favor. Ela tem uma hipótese sobre pedidos que demoram, e ninguém lhe perguntou qual. Está também com medo, e com motivo: quem fica sem função é a primeira linha do próximo corte.
+
+Davi tem outro interesse e o confessa: gosta da ajuda. Se Nádia for para os modelos, ele volta a arrumar horários sozinho.
+
+E há Helena, a diretora, que abriu a vaga depois de um evento em que "todo banco maduro" tinha uma equipe de modelos. Contratou a pessoa antes de ter a pergunta.
+
+::: exercicio Antes de ler a saída de Iara
+Escreva como você abriria a conversa com Nádia, em até seis linhas, sabendo que a caixa **não** vai voltar neste ano. Diga o que está decidido, o que não está e o que oferece.
+:::
+::: solucao
+"Nádia, a função de modelos não entra neste ano: ela custa 15 mil por mês, e nenhuma área assinou uma necessidade. Isso está decidido. O que não está é o seu trabalho, e eu devia ter falado com você antes da reunião. Quero ouvir a sua hipótese sobre os pedidos que demoram. Tenho uma peça sem dona e queria saber se ela interessa a você. E, se não interessar, prefiro saber agora, para conversarmos com a Helena sobre a vaga."
+
+**Correção, de 0 a 5.** Diz a má notícia inteira na primeira frase (1). Separa a caixa da pessoa (1). Assume o que faltou, sem culpar quem contratou (1). Oferece algo concreto, e não "novos desafios" (1). Deixa a porta aberta para um não (1).
+:::
+
+### Três caminhos, e nenhum devolve a promessa
+**Manter a caixa para não magoar ninguém.** Nádia ganha o cargo e, em seis meses, uma plataforma sem uso com o nome dela na fatura.
+
+**Adiar e não tocar no assunto.** É o mais comum. Ela continua nas planilhas, entende sozinha e sai na primeira oferta. O banco dirá que o mercado está aquecido.
+
+**Adiar e conversar.** Foi o que Iara fez, com um dia de atraso. Ofereceu a nona função, a que não existe em modelo nenhum: guardar as versões da regra e ligar cada decisão à sua. É um problema difícil, sem dona, e o primeiro que a auditoria vai olhar. Junto, uma tarde por semana para testar a hipótese dela com os dados que já existem. **Data para decidir: 30 de junho.** Se uma área assinar a pergunta, a caixa volta à mesa.
+
+Berrin Erdogan e Talya Bauer acompanharam 244 vendedoras e vendedores em 25 lojas de uma rede na Turquia. Quem se sentia qualificado demais para o posto tendia a estar menos satisfeito e a sair mais. Onde as pessoas tinham mais poder sobre o próprio trabalho, esses efeitos diminuíam [@erdogan2009]. Lemos o resumo. Uma loja não é uma equipe de dados, e o estudo mede o que as pessoas sentem, e não se o posto era mesmo pequeno. Ele apoia uma parte da aposta de Iara: dar a Nádia uma peça **para mandar**, e não uma lista de tarefas. Não promete que ela fique.
+
+**O preço.** Nádia aceitou até junho e disse, com todas as letras, que procuraria emprego em julho se nada mudasse. Iara escreveu isso na folha como risco. Davi perdeu metade da ajuda. E Helena precisou reconhecer, diante da equipe, que a vaga tinha vindo antes do problema.
+
+**Um degrau acima.** Quem é principal acrescenta uma coluna à ficha de desvios: *quem trabalha nesta peça, e já falamos com essa pessoa?* Uma função adiada é barata no desenho e pode ser cara em gente. Para quem dirige, o molde também se copia no quadro de pessoal. Helena recusou o pacote do Gustavo e tinha comprado, meses antes, uma das oito caixas em forma de contratação.
+
 ## "Seguimos 75% do modelo" não diz quase nada
 O fornecedor propõe um indicador: o banco usa seis das oito funções, então está 75% aderente. Quantas arquiteturas diferentes têm essa nota?
 

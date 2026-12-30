@@ -173,7 +173,7 @@ def pagina(idioma: str) -> str:
         **{k: html.escape(t[k]) for k in ("lang", "site", "local", "capa_alt", "pular", "curso", "trilha", "mapa",
                                           "leituras", "outra", "outra_rotulo", "pagina_mapa", "pagina_leituras")},
         **{k: html.escape(v[idioma]) for k, v in FIXOS.items()},
-        "rodape": t["rodape"], "raiz": raiz, "casa": raiz + t["pagina_trilha"], "capa": f"{SITE}assets/img/capa-{idioma}.png",
+        "rodape": f"{t['rodape']} {t['aviso_curto']}", "raiz": raiz, "casa": raiz + t["pagina_trilha"], "capa": f"{SITE}assets/img/capa-{idioma}.png",
         "outra_lang": TEXTOS["lang"][outra], "outra_pagina": PAGINA[outra],
     }  # fmt: skip
     molde = (PASTA / "molde.html").read_text(encoding="utf-8")
