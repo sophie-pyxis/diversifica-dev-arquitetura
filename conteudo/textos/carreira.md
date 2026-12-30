@@ -497,6 +497,39 @@ No Brasil, Higano e colegas usaram a pesquisa mensal de emprego, com regiões me
 
 A tese de Thyena Dias, da Universidade Federal do Ceará, seguiu trabalhadores rurais com carteira assinada que trocaram o campo por outra ocupação, de 2003 a 2019. Quem mudava direto de um emprego para outro ganhava mais, sobretudo no alto da distribuição de renda. Mais tempo de casa e mais idade diminuíam a chance de mudar [@dias2025, p. 7, 69]. São estudos sobre outros trabalhos. Eles servem para lembrar que carreira não é assunto só de quem tem computador, e que a média de "todo mundo" esconde escadas de alturas diferentes.
 
+## Perto da diretoria, a reputação anda sem você
+Rute, a gestora de Inês, recebe um convite: diretora de dados na Distribuidora Caburé, empresa fictícia como todas daqui. Salário 40% maior, equipe de trinta pessoas. Ela tem dez dias.
+
+Até o cargo dela, quem decide viu o trabalho. Dali para cima, a maior parte de quem decide **ouviu falar**. É isso que muda. A reputação passa a ser o que duas pessoas dizem de você em uma sala em que você não está, e nenhuma delas leu o seu plano.
+
+**A prova também muda de forma.** "Entreguei a plataforma" foi obra de um time. As três coisas que outra pessoa consegue confirmar sobre quem dirige são as decisões que custaram algo, as pessoas que cresceram e o que continuou de pé depois da saída. A régua de alcance desta aula vale aqui, no último degrau: *dispensam*.
+
+**O nome da empresa entra no seu.** Boris Groysberg, Eric Lin e George Serafeim seguiram mais de 2 mil executivos colocados por uma empresa de recrutamento. Quem trazia no currículo uma casa envolvida em má conduta financeira começava ganhando, em média, perto de 4% a menos. Entre os cargos mais altos, 6,5%; em finanças, 10%. Valia para quem saiu antes e não participou de nada [@hbswk2018]. Lemos a apresentação publicada pela própria escola, e não o artigo. O estudo compara salários de quem *conseguiu* a vaga, e não vê quem deixou de ser chamado.
+
+Antes de aceitar, então, Rute investiga a Caburé como ela investigaria Rute.
+
+| Pergunta | A quem | O que acende a luz |
+|---|---|---|
+| Por que o cargo está vago? | Quem saiu dele | Terceira pessoa em quatro anos |
+| O que terei poder de recusar? | Quem me contrata, por escrito | "A gente vê isso no caminho" |
+| Quem perde se eu der certo? | Um futuro par | Ninguém sabe dizer |
+| Qual foi a última má notícia que a presidência recebeu bem? | Alguém do time | Risada |
+| O que me faria sair? | Eu mesma, hoje | Não consigo escrever |
+
+A última linha é a mais útil e a menos escrita. Em novembro, com a escola dos filhos paga pelo salário novo, a resposta muda sozinha. Rute anota: "saio se me pedirem para assinar um número que sei falso, ou para esconder um vazamento". O limite entre discordar e não cumprir está em [aula:limitesdiscordar]. A folha não a obriga a nada. Ela impede que a Rute de novembro finja que nunca pensou nisso.
+
+**O preço do cargo tem uma parte no corpo.** Mark Borgschulte e colegas usaram os registros de nascimento e morte de 1.605 presidentes de grandes empresas americanas. Atravessar uma crise forte do setor durante o mandato equivaleu a perder cerca de 1,2 ano de vida. Leis que reduziam a pressão sobre o cargo acompanharam um ganho de dois [@borgschulte2022, p. 3-4]. É uma versão preliminar, de 2022. São presidentes que nasceram, em média, em 1925 e assumiram em 1977 [@borgschulte2022, tabela II]. Uma diretora de dados não é nada disso, e o estudo não olhou para quem está abaixo deles, onde a folga costuma ser menor. Fica a pergunta que o convite não faz: o que eu paro de fazer para que isto caiba?
+
+::: debate Cuidar da própria reputação ajuda quem lidera?
+**Ajuda.** Quem é conhecida por três ou quatro áreas não depende do humor de uma. A lista da autora, na seção sobre o plano que mudou em março, serve de guia.
+
+**Atrapalha.** Quem zela demais pelo nome evita a decisão certa e impopular, some da foto do projeto que vai mal e assina o que foi bem. O time percebe antes da diretoria.
+
+**A posição desta aula.** Cuide da **prova**, e deixe a fama vir ou não. O teste é a última má notícia: quem a contou primeiro, você ou outra pessoa?
+:::
+
+**A escolha.** Rute pode aceitar e levar três condições: poder escrito sobre contratações, uma conversa por mês com a presidência e o nome de quem a substitui na empresa atual. Pode recusar, porque duas pessoas já saíram dele em três anos. As duas são defensáveis. Se aceita, Inês perde a gestora que conhecia o seu plano, e Rute lhe deve uma carta para a próxima, escrita **com** Inês. Se recusa, talvez o convite não volte, e ela precisa poder viver com isso. O que não se sustenta é aceitar sem fazer a primeira pergunta e contar, um ano depois, que "ninguém avisou".
+
 ## O número redondo que ninguém mediu
 Muito programa de desenvolvimento cita a regra 70-20-10: 70% do aprendizado viria da prática, 20% de outras pessoas e 10% de cursos. Alan Clardy procurou a origem e a prova. Concluiu que a base da regra é fraca e que ela deveria ser posta de lado [@clardy2018]. Conhecemos o artigo por trechos do resumo.
 
@@ -609,6 +642,21 @@ Escreva o parecer. Diga o que os dados sustentam, o que está escondido, o que v
 **O que me faria mudar.** Se, depois do sorteio, a diferença de promoções e de permanência em dois anos ficar perto de zero, a verba vai para o que falta: vagas laterais, tempo protegido ou formação de chefias. Se for grande entre quem não tinha nota alta, o programa passa a ser dirigido a essas pessoas.
 
 **Critérios de correção.** Vale mais: calcular as taxas dentro de cada nível de nota; notar que as vagas são fixas; achar o filtro de gênero e propor investigá-lo; propor o sorteio de modo ético. Perde pontos quem conclui que a mentoria não funciona: os dados não mostram isso. Defender a verba triplicada pode ganhar nota máxima, se vier com o sorteio e com um critério de parada.
+:::
+
+::: exercicio 7. O convite de Rute
+Rute descobriu quatro fatos sobre a Caburé: (1) duas pessoas ocuparam o cargo em três anos; a última respondeu "pergunte sobre o estoque". (2) A presidência aceitou, por escrito, que ela aprove as contratações. (3) Um jornal local noticiou uma investigação sobre notas fiscais de 2022, ainda sem conclusão. (4) O time de trinta pessoas é elogiado por um cliente que ela conhece. Ela tem uma filha pequena e reservas para cinco meses. Escreva: o que cada fato permite dizer; a próxima pergunta, e a quem; a decisão, com o custo; e três linhas sobre o que a faria sair.
+:::
+::: solucao
+**Os fatos.** Duas saídas em três anos são um sinal, e "pergunte sobre o estoque" é o fato mais valioso: alguém apontou para um lugar. O acordo por escrito vale, e fala de contratações, e não de números. A investigação não é condenação. O elogio do cliente mostra que há trabalho bom ali, o que torna a perda possível maior.
+
+**A próxima pergunta.** À presidência: "quem assina o número do estoque hoje, e o que mudou desde 2022?". À pessoa de finanças, a mesma. Respostas diferentes dizem mais do que qualquer uma sozinha. Se houver dúvida sobre responsabilidade pessoal no cargo, consulte uma advogada sua antes de assinar.
+
+**A decisão.** Aceitar se as respostas combinarem e se ela não assinar, no primeiro trimestre, números que não conferiu. Custo: a reserva de cinco meses fica curta para sair às pressas, e por isso negociar uma indenização de saída vem antes do salário. Recusar também se sustenta: com cinco meses de reserva e uma investigação aberta, o tamanho do tombo pesa mais que a média. Culpar Rute por "falta de ousadia" seria confundir coragem com reserva.
+
+**O que a faria sair.** "Pedirem que eu assine o que não conferi. Afastarem alguém por ter contado um problema. Eu mentir em casa sobre como está o trabalho."
+
+**Critérios (10 pontos).** Distingue sinal, notícia e prova (2). Faz a mesma pergunta a duas pessoas (2). Decide com o custo e com a reserva de verdade na conta (3). Condições de saída observáveis (2). Pensa em quem fica, no time atual ou no novo (1).
 :::
 
 ## Um roteiro para a segunda-feira

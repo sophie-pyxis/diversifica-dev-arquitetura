@@ -503,6 +503,41 @@ Translated to a technology department, in this lesson's reading:
 
 Measure two things: the fraction of large doors that were announced, and the number of people at zero for more than a year. Do not turn either into a bonus.
 
+## Succession is sponsorship with a date, and the person in the chair is playing too
+Helena will leave the coordination of the network in fourteen months. The council asks for "the name". She already has one on her lips, and it is Paula's.
+
+Stop at the question, because it joins three things that call for different lists.
+
+| List | Answers | Horizon | Who is on it, in the network |
+|---|---|---|---|
+| Emergency | Who takes over tomorrow, for ninety days, if Helena does not come in? | Today | Paula |
+| Preparation | Who could take over in one to three years, and what does each person lack? | One to three years | Paula, Samira and Dário |
+| Chair | Should the post still be this one? | Before looking for the name | The question nobody asked |
+
+Mistaking the first for the second is the most common error. Whoever covers the boss's holidays three years running becomes the heir without anyone having decided it. The third is the most forgotten: Helena looks after nine branches because she grew with them. Perhaps the network needs two people, or a smaller post with more people deciding on the spot.
+
+**What each one lacks fits into doors.** The method of the sheet works here: for each gap, an opportunity with a date.
+
+| Person | What has been shown | What is still to be seen | The door, and when | Who else is watching |
+|---|---|---|---|---|
+| Paula | Led the migration of the nine branches | Saying no to a request from the council | Presenting the budget cut, in August | The finance director |
+| Samira | Wrote the access guide | Answering for people she did not choose | Coordinating the city-centre branch for six months | The people coordinator |
+| Dário | Designed the catalogue search | Leading a dispute between two branches | Mediating the division of the collection, in October | A council member |
+
+The last column protects everyone. If only Helena saw it, the council receives her opinion, and not three careers.
+
+**Should you tell the people on the list?** Telling creates expectation and a race. Silence creates rumour, and someone may leave without knowing they were counted on. Elizabeth Hanrahan tested this in a doctorate at Northern Illinois University. Those told they were "high potential" reported more satisfaction. Those who *thought* they were high potential and were told they were not saw unfairness in the process and reported less confidence in their own ability [@hanrahan2020]. We read the abstract, and the scenarios belong to research, and not to a company where one lives. Both sides have a price. This lesson's choice is to tell each person **what is missing and which door is coming**, without giving anyone the title of heir. It costs three frank conversations, and one of them may end with someone looking for another job.
+
+**The person leaving has an interest in the result.** Nobody likes writing this line. Thomas Geelen and Jakub Hajda built a model in which a chief executive may weaken the person who would succeed them, in order to remain necessary. The model returns two surprises. Sabotage can backfire, because the board notices and brings the change forward. And *not* having a formal plan, or being slow to appoint, is sometimes the right decision, when changing is costly and there is still something to learn about the names [@geelen2024, p. 3-4]. It is mathematics about chief executives, matched to known facts, and not the observation of people sabotaging.
+
+In daily life, the polite version has its own sentences: "she isn't mature enough yet", "better not expose him now", "leave that meeting to me". They are the same ones as in "Prepared for what". Three rules take the weight off goodwill: Helena proposes and **does not vote**; the council hears each name without her in the room; and the leaving date is written down, because a date that slips is the first sign.
+
+**Where the surname decides.** In a family company, the list is born with a name on it. Clarissa Lorea interviewed ten heiresses in executive posts in Brazil, in a master's at FGV. Among the difficulties are the preference for the first-born son and the lack of a structured succession plan. Among the advantages, access to posts and real chances to lead [@lorea2024]. These are ten accounts, and we know the abstract. They show both sides of the same door: it opens early for the family and not always for the daughter.
+
+**Those who lose the race.** There will be three names and one chair. On the day of the announcement, the other two are the people the market wants most and the most hurt in the house. Speak to each one **before**, alone, with the reason that weighed and with a bigger job to offer, if there truly is one. If there is not, say so and write the letter of recommendation. Holding on to someone with a vague promise is what [aula:gestor] shows bosses doing, and the cost comes back.
+
+**A council member reads the scene like this:** Helena's successor is the last proof of Helena's work. An area that works only with her was not well run, however good the results. Replacement from outside, and what the data say about it, is in [aula:contratar]. What to do when the departure is tomorrow, in [aula:pessoachave].
+
 ## When the answer is no
 You put someone forward, and they were turned down. Three things to do the same day:
 
@@ -638,6 +673,22 @@ Write: (1) what you do in the ten days; (2) whom you put forward and with which 
 | Caetano's conflict | Does not see it | Excludes him | Excludes him, explains it to him and records it |
 | Power | Gives in to "Bento, right?" | Puts someone else forward | Talks to the director first, without surprises |
 | Those left out | Silence | Consolation | A door with a date and a size |
+
+::: exercicio 8. Helena's chair
+Six months remain. Paula presented the budget cut and gave way to the council on two of the three points. Samira coordinated the city-centre branch: two people praised her, one asked for a transfer and gave the reason in writing. Dário mediated the dispute over the collection with an agreement that both branches are keeping, and has said he does not know whether he wants the post. Helena has postponed her own departure "for a few months, until the dust settles". Write a page to the council: what the doors showed, what is still to be learned, what you propose about the date and what you will say to each person.
+:::
+
+::: solucao A defensible answer, with comments
+**What the doors showed.** Giving way on two points may be weakness or good reading of the room. Ask which points and what she received in return. A transfer requested in writing is worth more than two compliments as information, and is still not a verdict. Dário's agreement has the best proof of all: it goes on being kept without him.
+
+**What is still to be learned.** Whether Dário hesitates before the work or before his picture of it. The question is "which part do you not want?". He may want to mediate and not want a budget, and that reopens the third list: the chair can be divided.
+
+**The date.** It stands. Helena's postponement mixes care and attachment, and nobody needs to decide which weighs more. The council thanks her, keeps the day and offers her two months of handover *after* the change, with no power to decide.
+
+**Proposal.** Two posts: Dário with the collection and the branches, if he wants it; Paula with the budget and the council. Samira receives the city-centre branch for good, once the conversation about the transfer has been had. **Cost:** two coordination salaries and a new border to argue over. **It is also defensible** to have Paula alone, with mediation delegated in writing. **It is not defensible** to wait for Helena.
+
+**Criteria (10 points).** Reads each door as partial proof (2). Looks into the hesitation without deciding for him (2). Keeps the date and explains it with respect (2). Questions the chair, and not only the names (2). Writes what will be said to those who did not get it, before the announcement (2).
+:::
 
 ## A research project that fits in one semester
 **Question.** Does announcing internal opportunities to everyone eligible change who receives them, compared with direct choice by the manager?

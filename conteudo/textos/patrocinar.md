@@ -503,6 +503,41 @@ Traduzidas para uma área de tecnologia, na leitura desta aula:
 
 Meça duas coisas: a fração de portas grandes que foi anunciada, e o número de pessoas com zero há mais de um ano. Não transforme nenhuma das duas em bônus.
 
+## Sucessão é patrocínio com data, e quem ocupa a cadeira também joga
+Helena vai deixar a coordenação da rede em catorze meses. O conselho pede "o nome". Ela já tem um na boca, e é Paula.
+
+Pare na pergunta, porque ela junta três coisas que pedem listas diferentes.
+
+| Lista | Responde a | Prazo | Quem está nela, na rede |
+|---|---|---|---|
+| Emergência | Quem assume amanhã, por noventa dias, se Helena não vier? | Hoje | Paula |
+| Preparo | Quem poderia assumir em um a três anos, e o que falta a cada pessoa? | Um a três anos | Paula, Samira e Dário |
+| Cadeira | O cargo ainda deve ser este? | Antes de procurar o nome | A pergunta que ninguém fez |
+
+Confundir a primeira com a segunda é o erro mais comum. Quem cobre as férias da chefia três anos seguidos vira herdeira sem que ninguém tenha decidido. A terceira é a mais esquecida: Helena cuida de nove unidades porque cresceu com elas. Talvez a rede precise de duas pessoas, ou de um cargo menor com mais gente decidindo na ponta.
+
+**O que falta a cada um cabe em portas.** O método da folha serve aqui: para cada lacuna, uma oportunidade com data.
+
+| Pessoa | O que já mostrou | O que falta ver | A porta, e quando | Quem mais acompanha |
+|---|---|---|---|---|
+| Paula | Conduziu a migração das nove unidades | Dizer não a um pedido do conselho | Apresentar o corte do orçamento, em agosto | A diretora financeira |
+| Samira | Escreveu o guia de acesso | Responder por gente que não escolheu | Coordenar a unidade do centro por seis meses | A coordenadora de pessoas |
+| Dário | Desenhou a busca do catálogo | Conduzir uma disputa entre duas unidades | Mediar a divisão do acervo, em outubro | Um conselheiro |
+
+A última coluna protege todo mundo. Se só Helena viu, o conselho recebe a opinião dela, e não três trajetórias.
+
+**Contar às pessoas que estão na lista?** Contar cria expectativa e uma corrida. Calar cria boato, e alguém pode sair sem saber que era esperado. Elizabeth Hanrahan testou isso em doutorado na Northern Illinois University. Quem ouvia que era de "alto potencial" relatava mais satisfação. Quem *se achava* de alto potencial e ouvia que não era via injustiça no processo e relatava menos confiança na própria capacidade [@hanrahan2020]. Lemos o resumo, e os cenários são de pesquisa, e não de uma empresa em que se vive. Os dois lados têm preço. A escolha desta aula é contar **o que falta e que porta vem**, para cada pessoa, sem dar o título de herdeira a ninguém. Custa três conversas francas, e uma delas pode terminar com alguém procurando emprego.
+
+**Quem sai tem interesse no resultado.** Ninguém gosta de escrever esta linha. Thomas Geelen e Jakub Hajda montaram um modelo em que quem preside pode enfraquecer a pessoa que o sucederia, para continuar necessário. O modelo devolve duas surpresas. A sabotagem pode dar errado, porque o conselho percebe e antecipa a troca. E *não* ter plano formal, ou demorar a nomear, às vezes é a decisão certa, quando trocar custa caro e ainda há o que aprender sobre os nomes [@geelen2024, p. 3-4]. É matemática sobre presidências, com ajuste a fatos conhecidos, e não a observação de pessoas sabotando.
+
+No dia a dia, a versão educada tem frases próprias: "ela ainda não está madura", "melhor não expor agora", "deixa que essa reunião eu faço". São as mesmas da parte "Preparado para quê". Três regras tiram o peso da boa vontade: Helena propõe e **não vota**; o conselho ouve cada nome sem ela na sala; e a data da saída fica escrita, porque data que escorrega é o primeiro sinal.
+
+**Onde o sobrenome decide.** Em empresa de família, a lista já nasce com um nome. Clarissa Lorea entrevistou dez herdeiras em cargos executivos no Brasil, em mestrado na FGV. Entre as dificuldades aparecem a preferência pelo primogênito e a falta de um plano de sucessão estruturado. Entre as vantagens, acesso a posições e oportunidades reais de liderar [@lorea2024]. São dez relatos, e conhecemos o resumo. Eles mostram os dois lados da mesma porta: ela abre cedo para quem é da família e nem sempre para a filha.
+
+**Quem perde a corrida.** Haverá três nomes e uma cadeira. No dia do anúncio, as outras duas pessoas são as mais procuradas pelo mercado e as mais magoadas da casa. Fale com cada uma **antes**, a sós, com o motivo que pesou e com um trabalho maior a oferecer, se houver um de verdade. Se não houver, diga isso e escreva a carta de recomendação. Segurar alguém com uma promessa vaga é o que [aula:gestor] mostra que chefias fazem, e o custo volta.
+
+**Quem está no conselho lê a cena assim:** a sucessora de Helena é a última prova do trabalho de Helena. Uma área que só funciona com ela não foi bem dirigida, por melhor que tenham sido os resultados. A substituição por gente de fora e o que os dados dizem dela estão em [aula:contratar]. O que fazer quando a saída é de amanhã, em [aula:pessoachave].
+
 ## Quando a resposta é não
 Você indicou, e recusaram. Três coisas para fazer no mesmo dia:
 
@@ -638,6 +673,22 @@ Escreva: (1) o que você faz nos dez dias; (2) quem indica e com que frases; (3)
 | Conflito de Caetano | Não vê | Exclui | Exclui, explica a ele e registra |
 | Poder | Cede a "o Bento, né?" | Indica outra pessoa | Conversa com o diretor antes, sem surpresa |
 | Quem ficou | Silêncio | Consolo | Porta com data e tamanho |
+
+::: exercicio 8. A cadeira de Helena
+Faltam seis meses. Paula apresentou o corte do orçamento e cedeu ao conselho em dois dos três pontos. Samira coordenou a unidade do centro: duas pessoas elogiaram, uma pediu transferência e disse o motivo por escrito. Dário mediou a disputa do acervo com um acordo que as duas unidades cumprem, e avisou que não sabe se quer o cargo. Helena adiou a própria saída "por uns meses, até a poeira baixar". Escreva ao conselho uma página: o que as portas mostraram, o que falta saber, o que propõe sobre a data e o que dirá a cada pessoa.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**O que as portas mostraram.** Ceder em dois pontos pode ser fraqueza ou boa leitura. Pergunte quais pontos e o que ela recebeu em troca. Uma transferência pedida por escrito vale mais do que dois elogios como informação, e ainda não é um veredito. O acordo de Dário tem a melhor prova de todas: continua sendo cumprido sem ele.
+
+**O que falta saber.** Se Dário hesita diante do trabalho ou da imagem que faz dele. A pergunta é "que parte você não quer?". Ele pode querer mediar e não querer orçamento, e isso reabre a terceira lista: a cadeira pode ser dividida.
+
+**A data.** Fica. O adiamento de Helena mistura cuidado e apego, e ninguém precisa decidir qual pesa mais. O conselho agradece, mantém o dia e lhe oferece dois meses de passagem *depois* da troca, sem poder de decisão.
+
+**Proposta.** Dois cargos: Dário com acervo e unidades, se quiser; Paula com orçamento e conselho. Samira recebe a unidade do centro em definitivo, com a conversa sobre a transferência feita antes. **Custo:** dois salários de coordenação e uma fronteira nova para brigar. **Também se sustenta** Paula sozinha, com a mediação delegada por escrito. **Não se sustenta** esperar Helena.
+
+**Critérios (10 pontos).** Lê cada porta como prova parcial (2). Investiga a hesitação sem decidir por ele (2). Mantém a data e explica com respeito (2). Questiona a cadeira, e não só os nomes (2). Escreve o que dirá a quem não ficou, antes do anúncio (2).
+:::
 
 ## Um projeto de pesquisa que cabe em um semestre
 **Pergunta.** Anunciar as oportunidades internas a todas as pessoas elegíveis muda quem as recebe, em comparação com a escolha direta da chefia?

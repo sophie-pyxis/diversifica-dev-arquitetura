@@ -497,6 +497,39 @@ In Brazil, Higano and colleagues used the monthly employment survey, covering me
 
 Thyena Dias's thesis, at the Federal University of Ceará, followed rural workers with formal jobs who left farm work for another occupation, from 2003 to 2019. Those who moved straight from one job to another earned more, above all at the top of the income distribution. More years with the employer and older age lowered the chance of moving [@dias2025, p. 7, 69]. These are studies of other kinds of work. They are a reminder that careers are not only for people with computers, and that the average of "everybody" hides ladders of different heights.
 
+## Near the top, your reputation travels without you
+Rute, Inês's manager, receives an invitation: director of data at Caburé Distribution, a company as fictional as all of those here. Pay 40% higher, a team of thirty. She has ten days.
+
+Up to her present post, those who decide saw the work. From there upwards, most of those who decide have **heard about it**. That is what changes. Reputation becomes what two people say about you in a room where you are not, and neither of them has read your plan.
+
+**Proof changes shape too.** "I delivered the platform" was the work of a team. The three things another person can confirm about someone who directs are the decisions that cost something, the people who grew and what stayed standing after she left. This lesson's ruler for reach works here, on its last step: *others can do without you*.
+
+**The company's name enters yours.** Boris Groysberg, Eric Lin and George Serafeim followed more than 2 thousand executives placed by a recruitment firm. Those whose CV carried a house involved in financial misconduct started on about 4% less, on average. Among the most senior, 6.5%; in finance, 10%. It held for those who had left earlier and taken no part in anything [@hbswk2018]. We read the presentation published by their own school, and not the article. The study compares the pay of people who *got* the job, and does not see those who stopped being called.
+
+Before accepting, then, Rute looks into Caburé as Caburé would look into Rute.
+
+| Question | To whom | What turns on the light |
+|---|---|---|
+| Why is the post vacant? | Whoever left it | The third person in four years |
+| What will I have the power to refuse? | Whoever is hiring me, in writing | "We'll see about that on the way" |
+| Who loses if I succeed? | A future peer | Nobody can say |
+| What was the last bad news the chief executive took well? | Someone in the team | Laughter |
+| What would make me leave? | Myself, today | I cannot write it |
+
+The last line is the most useful and the least written. In November, with the children's school paid for by the new salary, the answer changes by itself. Rute notes: "I leave if they ask me to sign a number I know is false, or to hide a data breach". The line between disagreeing and not complying is in [aula:limitesdiscordar]. The sheet binds her to nothing. It stops the Rute of November from pretending that she never thought about it.
+
+**Part of the price of the post is paid by the body.** Mark Borgschulte and colleagues used the birth and death records of 1,605 chief executives of large American firms. Going through a severe industry crisis in office was equivalent to losing about 1.2 years of life. Laws that reduced the pressure on the post came with a gain of two [@borgschulte2022, p. 3-4]. It is a preliminary version, from 2022. These chief executives were born, on average, in 1925 and took office in 1977 [@borgschulte2022, table II]. A director of data is none of that, and the study did not look at those below them, where there is usually less slack. What remains is the question the invitation does not ask: what do I stop doing so that this fits?
+
+::: debate Does looking after your own reputation help a leader?
+**It helps.** Someone known by three or four areas does not depend on the mood of one. The author's list, in the section on the plan that changed in March, serves as a guide.
+
+**It gets in the way.** Those who guard their name too closely avoid the right and unpopular decision, vanish from the photograph of the project that is going badly and sign the one that went well. The team notices before the directors do.
+
+**This lesson's position.** Look after the **proof**, and let fame come or not. The test is the last piece of bad news: who told it first, you or somebody else?
+:::
+
+**The choice.** Rute can accept and take three conditions with her: written power over hiring, a monthly conversation with the chief executive and the name of whoever replaces her at her present company. She can refuse, because two people have already left it in three years. Both are defensible. If she accepts, Inês loses the manager who knew her plan, and Rute owes her a letter for the next one, written **with** Inês. If she refuses, the invitation may not come back, and she needs to be able to live with that. What does not stand up is accepting without asking the first question and saying, a year later, that "nobody warned me".
+
 ## The round number nobody measured
 Many development programmes quote the 70-20-10 rule: 70% of learning would come from practice, 20% from other people and 10% from courses. Alan Clardy went looking for the origin and the proof. He concluded that the basis for the rule is weak and that it should be set aside [@clardy2018]. I know the paper through passages of its abstract.
 
@@ -609,6 +642,21 @@ Write the opinion. Say what the data support, what is hidden, what you would do 
 **What would change my mind.** If, after the draw, the difference in promotions and in staying two years later is close to zero, the budget goes to what is missing: sideways posts, protected time or training for managers. If it is large among those without a high mark, the programme is directed at those people.
 
 **Marking criteria.** Worth more: working out the rates within each level of mark; noticing that the posts are fixed; finding the gender filter and proposing to investigate it; proposing the draw in an ethical way. Points are lost by concluding that mentoring does not work: the data do not show that. Defending the tripled budget can earn full marks, if it comes with the draw and with a stopping rule.
+:::
+
+::: exercicio 7. Rute's invitation
+Rute has found out four facts about Caburé: (1) two people have held the post in three years; the last one answered "ask about the stock". (2) The chief executive has agreed, in writing, that she approves hiring. (3) A local newspaper reported an investigation into invoices from 2022, with no conclusion yet. (4) The team of thirty is praised by a customer she knows. She has a young daughter and savings for five months. Write: what each fact allows you to say; the next question, and to whom; the decision, with its cost; and three lines on what would make her leave.
+:::
+::: solucao
+**The facts.** Two departures in three years are a signal, and "ask about the stock" is the most valuable fact: someone pointed to a place. The written agreement is worth something, and it is about hiring, and not about numbers. The investigation is not a conviction. The customer's praise shows that there is good work there, which makes the possible loss greater.
+
+**The next question.** To the chief executive: "who signs the stock figure today, and what has changed since 2022?". To the person in finance, the same. Different answers say more than either one alone. If there is any doubt about personal liability in the post, she should consult a lawyer of her own before signing.
+
+**The decision.** Accept if the answers match and if she signs, in the first quarter, no numbers she has not checked. Cost: five months of savings are short for leaving in a hurry, and so negotiating a leaving payment comes before the salary. Refusing is also defensible: with five months of savings and an open investigation, the size of the fall weighs more than the average. To blame Rute for "lack of daring" would be to confuse courage with savings.
+
+**What would make her leave.** "Being asked to sign what I have not checked. Someone being removed for reporting a problem. Finding myself lying at home about how work is going."
+
+**Criteria (10 points).** Separates signal, news and proof (2). Asks two people the same question (2). Decides with the cost and the real savings in the sum (3). Leaving conditions that can be observed (2). Thinks of those who stay, in the present team or the new one (1).
 :::
 
 ## A script for Monday

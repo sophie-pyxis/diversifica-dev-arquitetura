@@ -556,6 +556,47 @@ O que fazer com isso:
 **Onde cada um tem razão.** Para **decidir quem entra**, a conversa livre atrapalha. Para **a pessoa decidir se quer entrar**, ela é necessária. A solução é tirar o poder de nota de quem conversa, e dizer isso em voz alta às duas partes.
 :::
 
+## Quando a vaga é de liderança, o método é o mesmo e a prova é outra
+A Rede Ingá, de laboratórios de análise, é fictícia e tem 400 pessoas. A diretora de dados se aposenta em quatro meses. Restam três nomes: Lavínia, coordenadora da casa; Otto, diretor em uma empresa maior; e Quitéria, consultora que conhece o setor. O presidente quer "um café com cada um".
+
+A conta da parte "Veja acontecer" explica por que o café tenta tanto e serve tão pouco. Com três pessoas, a melhor nota fica em média 0,85 desvio acima do meio, contra 1,16 com cinco. Com validade de 0,42, o ganho é de $0{,}42 \times 0{,}85 = 0{,}36$ desvio. Na conversa solta, 0,16. A lista é curta, o erro custa anos de muita gente, e é nesse caso que se abandona o método, em nome da senioridade de quem entrevista. E há um limite honesto: as validades da tabela vêm sobretudo de cargos comuns. Para diretorias, o número pode ser outro.
+
+**O que muda é a amostra de trabalho.** Uma líder não produz sozinha, e a pergunta "o que você entregou?" traz a obra de vinte pessoas. Peça decisões.
+
+| Critério | Pergunta igual para todos | Resposta fraca | Resposta forte |
+|---|---|---|---|
+| Decidir com perda | "Conte uma vez em que recusou um pedido de uma área importante" | Todos saíram satisfeitos | Diz quem perdeu, quanto, e o que ofereceu |
+| Fazer gente crescer | "Quem trabalhou com você e hoje faz um trabalho maior? O que você fez, e o que não fez?" | "Formei muita gente" | Dois casos, com data, e um que não deu certo |
+| Dar má notícia para cima | "Quando contou à direção algo que ela não queria ouvir?" | A história em que tinha razão desde o começo | Diz o que demorou a contar |
+| Desligar alguém | "Conte um desligamento que você faria de outro modo" | "Nunca precisei" | Fala da pessoa com respeito, sem dar o nome |
+| Escolher o que não fazer | Caso escrito: seis pedidos, verba para três, 40 minutos | Faz os seis "em fases" | Corta três e escreve a carta de recusa |
+
+**Ouça quem foi liderado.** Na empresa de alta tecnologia estudada por Mitchell Hoffman e Steven Tadelis, o trato da chefia, medido pela opinião do time, previa quem ia embora [@hoffman2021]. A referência de costume vem de quem chefiou a pessoa candidata, e vê a metade que olha para cima. Peça também duas pessoas que trabalharam *para* ela, com autorização por escrito e as mesmas perguntas. A autorização tem motivo: ligar sem avisar pode contar ao emprego atual que ela está de saída. E duas referências escolhidas por quem se candidata puxam para o elogio. Pergunte por fatos, e não por nota.
+
+## De dentro ou de fora: o que os dados dizem e a quem servem
+Otto chega com o brilho de quem ninguém viu errar. Lavínia, em nove anos, errou na frente de todos.
+
+Uma metanálise sobre trocas de presidência, resumida pelo centro de estudos de uma das autorias, encontrou três coisas. A troca atrapalha o desempenho no curto prazo. Quem vem de dentro muda menos a estratégia e tem resultado melhor no longo prazo do que quem vem de fora. E ter sido uma saída planejada ou forçada não mudou o resultado seguinte [@schepker2018]. São presidências, em geral de empresas grandes, e associações: um conselho pode buscar gente de fora justamente porque a casa já vai mal. A terceira linha contraria um conselho repetido, o de que tudo se resolve com planejamento.
+
+Use a evidência para fazer a pergunta certa, "precisamos de continuidade ou de ruptura, e quem decidiu isso?", e não para escolher Lavínia.
+
+**A oferta que chega na crise.** Se a área está em chamas e, pela primeira vez, o nome da lista é de uma mulher ou de uma pessoa negra, pare um minuto. Thekla Morgenroth e colegas reuniram os estudos sobre o chamado penhasco de vidro. Em arquivos de nomeações reais, o efeito é pequeno e depende do setor. Em experimentos de escolha, mulheres são preferidas a homens em tempos de crise, e mais em países com maior desigualdade de gênero [@morgenroth2020]. O conselho não é deixar de convidar. É contar a verdade no convite: verba, mandato, prazo, quem já recusou e o que será considerado fracasso. Quem aceita sabendo pode negociar. Quem descobre depois carrega a culpa de um incêndio que encontrou aceso.
+
+## Tirar alguém da liderança sem mentir para quem fica
+Lavínia foi escolhida. Seis meses depois, herda um problema: Ubaldo, coordenador, bate as metas, e cinco das onze pessoas do time saíram em um ano. Já houve duas conversas, com exemplos e prazo, e pouca mudança.
+
+| Saída | O que ganha | O que custa |
+|---|---|---|
+| Mais noventa dias, com apoio e critério escrito | Pode funcionar; é justo se for a primeira vez de verdade | Se for a terceira, o time entende que nada tem consequência |
+| Voltar ao trabalho técnico, sem chefia | Guarda o que ele faz bem | Pode ser vivido como humilhação; exige acordo e cuidado legal |
+| Desligar | Encerra o dano | Perde o conhecimento, e metade da empresa dirá que foi injusto |
+
+Lavínia propõe a segunda, com uma semana para ele pensar e a terceira como alternativa dita em voz alta. O que ela não faz é a quarta saída, a preferida de quase todo mundo: criar para Ubaldo um cargo sem função e esperar que ele entenda.
+
+**Diga ao time algo verdadeiro e curto.** "O Ubaldo deixa a coordenação na sexta. A decisão é minha. Não vou falar dos motivos dele, e posso falar do que muda para vocês." A tentação do comunicado bonito é antiga. Miriam Schwartz-Ziv e Michael Weisbach leram atas de conselhos de 11 empresas israelenses. De quatro presidentes que saíram, pelo menos dois foram claramente empurrados, e nada em público permitia saber disso [@schwartzziv2013]. O caso é minúsculo e serve de aviso: "saiu para novos desafios" ensina a quem fica que a versão da casa não é informação.
+
+Como avaliar antes, com apoio e prazo, está em [aula:desempenho]. A conversa e os papéis, em [aula:desligar]. Voltar da gestão para a técnica tem regra própria, em [aula:trilhas2]. Se a pessoa é diretora eleita, o vínculo pode nem ser de emprego: chame o jurídico antes da primeira frase. **Quem está um degrau acima pergunta outra coisa:** quem promoveu Ubaldo, com que prova, e o que essa pessoa vai fazer diferente na próxima vez?
+
 ## Quando não usar este processo
 - **Uma vaga de duas semanas.** Um dia de preparo não se paga. Use a tarefa curta, um critério e uma regra de desempate escrita.
 - **Uma candidata só.** Não há comparação a fazer. A pergunta vira "ela dá conta?", e a escala serve; a ordem, não.
@@ -652,6 +693,24 @@ O diretor quer decidir amanhã. Escreva o que você recomenda, em até uma pági
 **Outra resposta também se sustenta:** anular o processo inteiro e recomeçar com outras entrevistadoras, se o jurídico achar que a contaminação é grande demais. **Não se sustentam:** contratar Nair para melhorar a conta da cota, sem refazer a entrevista; contratar Cíntia porque tem a maior nota, ignorando que a comparação com Nair é inválida; ou pedir a Cíntia "um tempo" para pensar.
 
 **Critérios para corrigir (10 pontos).** Vê que as três notas não são independentes (2). Trata a entrevista de Nair como não comparável e a refaz (2). Separa idade e gravidez da decisão e chama o jurídico (2). Converte a preferência do diretor em critério ou a descarta (2). Recusa o teste com o motivo certo e diz o preço da recomendação (2).
+:::
+
+::: exercicio 7. A cadeira da Rede Ingá
+Notas de 1 a 5, dadas em separado por três pessoas, em cinco critérios. Médias: Lavínia 3,9; Otto 4,1; Quitéria 3,2. No caso dos seis pedidos, Lavínia cortou três; Otto fez os seis "em ondas". Das duas pessoas que trabalharam para Otto, uma elogiou, e a outra respondeu: "prefiro não falar". Lavínia nunca cuidou de orçamento. O presidente diz: "com ela, nada muda". O conselho quer um nome em dez dias. Recomende, com o custo da escolha, e diga o que fará com quem não for escolhido.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**As notas empatam.** Uma diferença de 0,2 entre três avaliações não ordena ninguém.
+
+**"Prefiro não falar" é um dado fraco.** Pode ser medo, contrato ou desgosto. A saída é pedir a Otto uma terceira pessoa e fazer a ele a pergunta direta: "quem do seu time contaria uma história ruim sobre você, e qual?".
+
+**A frase do presidente esconde uma decisão.** Mudar o quê? Se ele escrever a mudança em três linhas, ela vira critério para os três nomes. Se não conseguir, a frase descreve cansaço.
+
+**Recomendação.** Lavínia, porque cortou quando era preciso cortar, e isso ninguém ensina depressa. O orçamento se aprende com uma pessoa de finanças ao lado por seis meses. **Custo:** as conversas serão mais lentas no começo, e a empresa perde o que Otto traria de fora. **Também se sustenta** escolher Otto, se a mudança escrita pelo presidente for grande e a terceira referência responder bem. **Não se sustenta** decidir pela média de 4,1, nem pelo silêncio de uma pessoa.
+
+**Quem não foi escolhido.** Otto recebe a resposta na data, com os critérios. Se Lavínia perdesse, ela precisaria ouvir antes do anúncio, da boca do presidente, e com uma proposta concreta: ela teria o direito de sair, e o time olharia para isso.
+
+**Critérios (10 pontos).** Não ordena pela diferença de 0,2 (2). Apura a referência sem condenar (2). Transforma "nada muda" em critério ou descarta (2). Diz o custo da própria escolha (2). Cuida de quem perdeu, com data e proposta (2).
 :::
 
 ## Para usar na segunda-feira

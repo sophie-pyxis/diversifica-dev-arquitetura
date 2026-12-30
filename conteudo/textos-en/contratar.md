@@ -556,6 +556,47 @@ What to do about it:
 **Where each is right.** For **deciding who gets in**, the free conversation gets in the way. For **the person to decide whether she wants to get in**, it is necessary. The solution is to take the power to mark away from whoever has the conversation, and to say so out loud to both sides.
 :::
 
+## When the post is a leadership post, the method is the same and the test is different
+The Ingá Network, of medical laboratories, is fictional and has 400 people. Its director of data retires in four months. Three names remain: Lavínia, a coordinator from inside; Otto, a director at a larger company; and Quitéria, a consultant who knows the sector. The chief executive wants "a coffee with each of them".
+
+The sum in "Watch it unfold" explains why the coffee tempts so much and serves so little. With three people, the best score is on average 0.85 of a deviation above the middle, against 1.16 with five. With a validity of 0.42, the gain is $0.42 \times 0.85 = 0.36$ of a deviation. In the loose conversation, 0.16. The list is short, the mistake costs many people years, and it is in this very case that the method is dropped, in the name of the seniority of those who interview. There is an honest limit too: the validities in the table come mostly from ordinary jobs. For director posts, the number may be another.
+
+**What changes is the work sample.** A leader does not produce alone, and the question "what have you delivered?" brings the work of twenty people. Ask for decisions.
+
+| Criterion | The same question for all | Weak answer | Strong answer |
+|---|---|---|---|
+| Deciding at a loss | "Tell me about a time you turned down a request from an important area" | Everyone left satisfied | Says who lost, how much, and what was offered |
+| Making people grow | "Who worked with you and does bigger work today? What did you do, and what did you not do?" | "I have trained many people" | Two cases, with dates, and one that did not work |
+| Taking bad news upwards | "When did you tell the directors something they did not want to hear?" | The story in which they were right from the start | Says what they took too long to tell |
+| Letting someone go | "Tell me about a dismissal you would handle differently" | "I never had to" | Speaks of the person with respect, without the name |
+| Choosing what not to do | A written case: six requests, money for three, 40 minutes | Does all six "in phases" | Cuts three and writes the refusal letter |
+
+**Listen to those who were led.** At the high-tech company studied by Mitchell Hoffman and Steven Tadelis, how the boss dealt with people, measured by the team's opinion, predicted who would leave [@hoffman2021]. The usual reference comes from whoever managed the candidate, and sees the half that faces upwards. Ask also for two people who worked *for* the candidate, with written authorisation and the same questions. The authorisation has a reason: calling without warning may tell the current employer that the person is leaving. And two references picked by the candidate lean towards praise. Ask for facts, and not for a score.
+
+## From inside or outside: what the data say and whom they serve
+Otto arrives with the shine of someone nobody has seen make a mistake. Lavínia, in nine years, has made hers in front of everyone.
+
+A meta-analysis of changes of chief executive, summarised by the research centre of one of its authors, found three things. The change harms performance in the short run. Those who come from inside alter the strategy less and have better long-run results than those who come from outside. And whether the departure was planned or forced did not change what followed [@schepker2018]. These are chief executives, mostly of large companies, and associations: a board may look outside precisely because the house is already doing badly. The third line goes against a piece of advice often repeated, that planning settles everything.
+
+Use the evidence to ask the right question, "do we need continuity or a break, and who decided that?", and not to pick Lavínia.
+
+**The offer that arrives in a crisis.** If the area is in flames and, for the first time, the name on the list is that of a woman or a Black person, stop for a minute. Thekla Morgenroth and colleagues gathered the studies on what is called the glass cliff. In records of real appointments, the effect is small and depends on the sector. In experiments about choosing, women are preferred to men in times of crisis, and more so in countries with greater gender inequality [@morgenroth2020]. The advice is not to stop inviting. It is to tell the truth in the invitation: money, mandate, time, who has already refused and what will count as failure. Someone who accepts knowing this can negotiate. Someone who finds out later carries the blame for a fire that was already burning.
+
+## Taking someone out of leadership without lying to those who stay
+Lavínia was chosen. Six months later, she inherits a problem: Ubaldo, a coordinator, meets his targets, and five of the eleven people in his team left within a year. There have already been two conversations, with examples and a deadline, and little change.
+
+| Way out | What it gains | What it costs |
+|---|---|---|
+| Ninety more days, with support and a written criterion | It may work; it is fair if this is truly the first time | If it is the third, the team understands that nothing has consequences |
+| Back to technical work, with no reports | Keeps what he does well | May be felt as humiliation; needs agreement and legal care |
+| Dismissal | Ends the harm | Loses the knowledge, and half the company will call it unfair |
+
+Lavínia proposes the second, with a week for him to think and the third said aloud as the alternative. What she does not do is the fourth way out, the favourite of nearly everyone: to create a post without a function for Ubaldo and wait for him to understand.
+
+**Tell the team something true and short.** "Ubaldo leaves the coordination on Friday. The decision is mine. I will not speak about his reasons, and I can speak about what changes for you." The temptation of the pretty announcement is old. Miriam Schwartz-Ziv and Michael Weisbach read the minutes of the boards of 11 Israeli companies. Of four chief executives who left, at least two were clearly pushed, and nothing in public allowed anyone to know [@schwartzziv2013]. The case is tiny and serves as a warning: "left to pursue new challenges" teaches those who stay that the official version is not information.
+
+How to appraise first, with support and a deadline, is in [aula:desempenho]. The conversation and the papers, in [aula:desligar]. Going back from management to technical work has rules of its own in Brazil, in [aula:trilhas2]. If the person is an elected officer of the company, the tie may not even be an employment contract: call the lawyers before the first sentence. **Someone one step up asks something else:** who promoted Ubaldo, on what proof, and what will that person do differently next time?
+
 ## When not to use this process
 - **A two-week vacancy.** A day of preparation does not pay for itself. Use the short exercise, one criterion and a written tie-break rule.
 - **Only one applicant.** There is no comparison to make. The question becomes "can she do it?", and the scale serves; the order does not.
@@ -652,6 +693,24 @@ The director wants to decide tomorrow. Write what you recommend, in up to one pa
 **Another answer also stands:** annulling the whole process and starting again with other interviewers, if the legal team thinks the contamination is too great. **These do not stand:** hiring Nair to improve the quota figure, without redoing the interview; hiring Cíntia because she has the highest mark, ignoring that the comparison with Nair is invalid; or asking Cíntia for "some time" to think.
 
 **Marking criteria (10 points).** Sees that the three marks are not independent (2). Treats Nair's interview as not comparable and redoes it (2). Separates age and pregnancy from the decision and calls the legal team (2). Turns the director's preference into a criterion or discards it (2). Refuses the test for the right reason and states the price of the recommendation (2).
+:::
+
+::: exercicio 7. The chair at the Ingá Network
+Scores from 1 to 5, given separately by three people, on five criteria. Averages: Lavínia 3.9; Otto 4.1; Quitéria 3.2. In the case of the six requests, Lavínia cut three; Otto did all six "in waves". Of the two people who had worked for Otto, one praised him, and the other answered: "I would rather not say". Lavínia has never looked after a budget. The chief executive says: "with her, nothing changes". The board wants a name in ten days. Recommend, with the cost of the choice, and say what you will do with those who are not chosen.
+:::
+
+::: solucao One defensible answer, with comments
+**The scores are tied.** A difference of 0.2 among three assessors ranks nobody.
+
+**"I would rather not say" is weak data.** It may be fear, a contract or a grudge. The way out is to ask Otto for a third person and put the direct question to him: "who in your team would tell a bad story about you, and which one?".
+
+**The chief executive's sentence hides a decision.** Change what? If he writes the change in three lines, it becomes a criterion for all three names. If he cannot, the sentence describes tiredness.
+
+**Recommendation.** Lavínia, because she cut when cutting was needed, and nobody teaches that quickly. The budget can be learned with someone from finance alongside for six months. **Cost:** conversations will be slower at first, and the company loses what Otto would have brought from outside. **It is also defensible** to choose Otto, if the change written by the chief executive is large and the third reference answers well. **It is not defensible** to decide by the average of 4.1, nor by one person's silence.
+
+**Those not chosen.** Otto receives the answer on the date, with the criteria. If Lavínia had lost, she would need to hear it before the announcement, from the chief executive in person, and with a concrete proposal: she would be entitled to leave, and the team would be watching.
+
+**Criteria (10 points).** Does not rank by the difference of 0.2 (2). Follows up the reference without condemning (2). Turns "nothing changes" into a criterion or discards it (2). States the cost of the choice made (2). Looks after whoever lost, with a date and a proposal (2).
 :::
 
 ## For use on Monday

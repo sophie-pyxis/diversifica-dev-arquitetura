@@ -445,6 +445,57 @@ In practice, a table with two columns solves most of it: **common cause** and **
 
 Under the table, four sentences. **What did not fit**, with names. **What changes the order**: "if the record goes beyond 12 weeks, redo it". **What leaves if something new comes in**. **Who decides** when the plan and reality disagree between one meeting and the next. The case is still fictional.
 
+## Before the queue comes the strategy, and you know it by what it refuses
+Vera now answers for the whole technology and data area at Root, and the chief executive asks for "the strategy". She receives the team's draft: "to be a reference in innovation, with a focus on the customer, efficiency and data". Nobody disagrees. That is the flaw.
+
+::: definicao Area strategy, in this lesson
+A short text that says **which problem** the area will attack, **why that one** and not its neighbour, **with which bets**, and **what will not be done** because of them. The test is the opposite: if the reverse sentence would be absurd in the mouth of a serious person, yours has chosen nothing.
+:::
+
+"We want quality" has no defensible opposite. "This year the physical shop comes before the app" does, and someone at the table will defend it. That person is the proof that there was a choice.
+
+Vera's sheet gained a half that the draft did not have.
+
+| We will not do this year | Who loses, and what | Why, even so | What would make us review it |
+|---|---|---|---|
+| A chat assistant for customers | Marketing, which announced it internally | A wrong record would make the assistant wrong with more people | A complete record, and 95% of prescriptions with no doubt about identity |
+| Replacing the human resources system | People, which does the payroll by hand on the 30th | It works, and replacing it would consume a whole quarter | A change in the law that it cannot meet |
+| Made-to-measure reports for each shop | Twelve managers who asked for them | Twelve versions of the same number have already caused quarrels | Two shops showing the same decision stuck |
+
+The numbers and the areas are fictional. Notice the second column. **A refusal without the name of who loses is a hidden postponement.** The person finds out in October, from the silence.
+
+**The conversation that costs.** Lúcia, director of marketing, promised the assistant to the supervisory board. Vera has two reasonable answers. The first is "it goes into the second half of the year, if we can". It buys peace for five months, and Lúcia plans a campaign on something that will not come. The second is "not this year, and I want to go with you to tell the board why, and on what condition". It costs a bad meeting, and Lúcia may take the case to the chief executive and win. Vera chooses the second. If she loses, at least the decision to swap the record for the assistant will have been taken by someone, with the price in sight. How to disagree and then deliver is in [aula:discordar].
+
+::: debate Is it worth writing a plan?
+**It is.** Bert George, Richard Walker and Joost Monster gathered 87 correlations from 31 studies. Formal planning went together with better performance, at a modest size: 0.23. The link was strongest with reaching goals and weakest with efficiency, in companies and in the public sector [@george2019, p. 814-816].
+
+**It is worth less than it seems.** The studies that measured plan and result with separate sources found smaller links. One of the tests pointed to publication bias, and the other did not [@george2019, p. 815]. And those who are doing well have more time to plan.
+
+**The surprise.** Plans made with a lot of participation had a *weaker* link with performance than formal ones [@george2019, p. 815]. That goes against the advice to call everybody in. The authors do not conclude that listening gets in the way; they suggest that how one listens matters.
+:::
+
+This lesson's reading: listen to many people about the **problem** and to few about the **choice**, and say so in the invitation. Anyone called in to give an opinion who discovers it was to decide, or the other way round, leaves deceived in both cases.
+
+## The area's budget is a portfolio that gives an account of itself
+Vera's strategy has £10 million a year. Before defending it, she separates the money by what happens if it goes missing.
+
+| Block | £ million | If it is cut |
+|---|---|---|
+| Obligation: law, contract, security | 1.2 | Someone answers for it, by name |
+| Keeping what already works | 5.3 | The loss appears months later, in another area |
+| Changing: the year's bets | 2.9 | Next year will be the same as this one |
+| Declared reserve | 0.6 | Every shock becomes a request for money |
+
+The chief executive asks for 10% less. "Everyone cuts 10%" sounds fair and hides the choice. As the first two blocks hardly give way within twelve months, the million comes out of the bets: $1.0 / 2.9 = 34\%$ of them. Cutting a tenth of the area means cutting a third of the change. **Take that sentence, and not a lament.** With it, three versions: the cut in the bets alone, with the name of the one that falls; a cut in upkeep, with the risk in writing and who accepts it; and something in between. The chief executive decides the version. Vera makes sure that he knows what he is deciding. The games a budget provokes are in [aula:preverc], and the cut that turns out expensive, in [aula:cortar].
+
+**Giving an account is another conversation.** Explaining the spending answers "where did it go?". Giving an account answers "why was it right to spend like this, and what did we learn?". The British government has a stern form of it. In each body, one person answers to Parliament for the money and must test significant proposals against four standards [@hmt2023, p. 8]: **regularity** (is there a legal basis and a budget?), **propriety** (does it stand up in daylight?), **value** (is it better than the alternatives and than doing nothing?) and **feasibility** (can it be done well, on time?). If the proposal does not pass and whoever is in charge insists, the person asks for a **written direction** [@hmt2023, p. 5]. The decision remains possible. It changes owner, in full view.
+
+It looks perfect on paper. The audit office went to check. Of the large programmes that may have needed this assessment, 139, it found a published summary for 52, or 37%. Many of those published carried little evidence [@nao2022, p. 5-6]. Among 13 bodies that replied, 12 said the assessment was valuable. Liking the rule and following it are separate things.
+
+A company has no Parliament, and can copy the gesture. Vera adopts one page a quarter: what we promised, what happened, what we stopped, what we decided against our own recommendation and on whose order. The fourth line is the hard one. Written as a complaint, it destroys the relationship. Written as a fact ("the chief executive decided to keep both records until March; the cost is £40,000 a month"), it protects both sides, including the one who decided.
+
+**One step up:** a director reads an area's budget as a confession. The text says what the priority is. The money says whether it is true.
+
 # quebre
 ## Everything ready, except the piece everything depended on
 In 2020 the United Kingdom's audit office gathered what it had seen go wrong in major programmes. One of the four roots is poor management of interdependencies [@nao2020, p. 5]. The example it chose is an aircraft carrier group.
@@ -664,6 +715,22 @@ Propose the plan. Show what goes in, in what order, what stays out and what woul
 **A weak answer.** All four in parallel, "with an effort from the team". Or the order by loss, with payment first, without noticing that it does not work without the record.
 
 **Marking criteria (10 points).** Reserve worked out from the data, with the treatment of the 9 explained (2). Legal duty kept outside the ratio (1.5). Dependency respected and slice proposed with what it contains (2). Sum of the sales requests (1). Risk of the single person handled in the calendar (1). What stayed out named, with the sentence for the directors (1). Fragile number identified, with the value that reverses the decision (1.5).
+:::
+
+::: exercicio 7. The sheet that says no
+Aurora asks you, now directing the area, for a one-page strategy and a budget of £4 million: 0.5 of obligation, 2.3 of upkeep, 0.9 of bets and 0.3 of reserve. The chief executive wants the website, already announced, and a cut of 8%. The finance director suggests, in private, entering part of the upkeep as a new project, "which gets through more smoothly". Write: two refusals with who loses and what would bring a review; the effect of the cut, as a sum; the answer to the finance director; and the lines of the account you give for the first quarter.
+:::
+
+::: solucao A defensible answer, with comments
+**Refusals.** "We will not build our own app for producers. The field team, which asked for it, loses. We review this if half of them stop answering the telephone." "We will have no made-to-measure report for each restaurant. The sales area loses. We review this when two of them pay for it." An acceptable refusal has someone who would disagree with it.
+
+**The cut.** Eight per cent is £320,000. If obligation and upkeep do not give way within the year, it comes out of the bets: $0.32/0.9 = 36\%$. Wiping out the reserve covers nearly all of it, and at the first surprise the cut comes back, with no choice. Show both versions and recommend one.
+
+**To the finance director.** "If it is upkeep, it goes in as upkeep. If the amount does not get through under its right name, I prefer the chief executive to say no to it." There is a limit that is not negotiable: classifying spending in a way that misleads the reader may breach the accounting rule, the subject of [aula:ativo]. Perhaps he only wanted to help. Answer without accusing and keep the name.
+
+**The account.** We promised the slice of the register and payment in two days; the slice came out, and the payment was three weeks late. We stopped the report per restaurant. The chief executive decided to keep the website against our recommendation, and the consequence was pushing the complete register into the next quarter.
+
+**Criteria (10 points).** Refusals with a loss and a condition (3). The cut translated into a share of the bets (2). Refuses the false label without turning the colleague into an enemy (2). Writes what ran late before what went right, or beside it (2). Records the contrary decision as a fact (1).
 :::
 
 ## A research project that fits into six months

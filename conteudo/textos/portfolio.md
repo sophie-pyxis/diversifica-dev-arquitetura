@@ -444,6 +444,57 @@ Na prática, uma tabela de duas colunas resolve a maior parte: **causa comum** e
 
 Embaixo da tabela, quatro frases. **O que não coube**, com nomes. **O que muda a ordem**: "se o cadastro passar de 12 semanas, refazer". **O que sai se entrar algo novo**. **Quem decide** quando o plano e a realidade discordarem entre uma reunião e outra. O caso continua fictício.
 
+## Antes da fila vem a estratégia, e ela se reconhece pelo que recusa
+Vera agora responde pela área inteira de tecnologia e dados da Raiz, e a presidência pede "a estratégia". Ela recebe o rascunho da equipe: "ser referência em inovação, com foco no cliente, eficiência e dados". Ninguém discorda. É esse o defeito.
+
+::: definicao Estratégia de área, nesta aula
+Um texto curto que diz **que problema** a área vai atacar, **por que esse** e não o vizinho, **com que apostas** e **o que não será feito** por causa delas. O teste é o do contrário: se a frase oposta seria absurda na boca de alguém sério, a sua não escolheu nada.
+:::
+
+"Queremos qualidade" não tem oposto defensável. "Este ano a loja física vem antes do aplicativo" tem, e alguém na mesa vai defendê-lo. Essa pessoa é a prova de que houve escolha.
+
+A folha de Vera ganhou uma metade que o rascunho não tinha.
+
+| Não faremos neste ano | Quem perde, e o quê | Por que ainda assim | O que nos faria rever |
+|---|---|---|---|
+| Assistente de conversa para clientes | Marketing, que o anunciou para dentro | O cadastro errado faria o assistente errar com mais gente | Cadastro completo e 95% das receitas sem dúvida de identidade |
+| Troca do sistema de recursos humanos | Pessoas, que faz a folha à mão no dia 30 | Funciona, e a troca consumiria um trimestre inteiro | Mudança de lei que ele não atenda |
+| Relatórios sob medida por loja | Doze gerentes que pediram | Doze versões do mesmo número já deram briga | Duas lojas mostrarem a mesma decisão parada |
+
+Os números e as áreas são fictícios. Repare na segunda coluna. **Uma recusa sem o nome de quem perde é um adiamento escondido.** A pessoa descobre em outubro, pelo silêncio.
+
+**A conversa que custa.** Lúcia, diretora de marketing, prometeu o assistente ao conselho. Vera tem duas respostas razoáveis. A primeira é "entra no segundo semestre, se der". Compra paz por cinco meses, e Lúcia planeja uma campanha sobre algo que não virá. A segunda é "não neste ano, e quero ir com você contar ao conselho o porquê e a condição". Custa uma reunião ruim, e Lúcia pode levar o caso à presidência e ganhar. Vera escolhe a segunda. Se perder, ao menos a decisão de trocar o cadastro pelo assistente terá sido tomada por alguém, com o preço à vista. Como discordar e depois cumprir está em [aula:discordar].
+
+::: debate Vale a pena escrever um plano?
+**Vale.** Bert George, Richard Walker e Joost Monster reuniram 87 correlações de 31 estudos. Planejar formalmente andou junto com desempenho melhor, em tamanho modesto: 0,23. A ligação foi mais forte com atingir objetivos e mais fraca com eficiência, em empresas e no setor público [@george2019, p. 814-816].
+
+**Vale menos do que parece.** Os estudos que mediram plano e resultado com fontes separadas acharam ligações menores. Um dos testes acusou viés de publicação, e o outro não [@george2019, p. 815]. E quem vai bem tem mais tempo para planejar.
+
+**A surpresa.** Planos feitos com muita participação tiveram ligação *mais fraca* com desempenho do que os formais [@george2019, p. 815]. Isso contraria o conselho de chamar todo mundo. As autorias não concluem que ouvir atrapalha; sugerem que importa o modo como se ouve.
+:::
+
+A leitura desta aula: ouça muita gente sobre o **problema** e poucas sobre a **escolha**, e diga isso no convite. Quem foi chamado a opinar e descobre que era para decidir, ou o contrário, sai enganado nos dois casos.
+
+## O orçamento da área é um portfólio que presta contas
+A estratégia de Vera tem 10 milhões por ano. Antes de defendê-los, ela os separa pelo que acontece se faltarem.
+
+| Bloco | Valor | Se cortar |
+|---|---|---|
+| Obrigação: lei, contrato, segurança | 1,2 | Alguém responde por isso, com nome |
+| Manter o que já funciona | 5,3 | A perda aparece meses depois, em outra área |
+| Mudar: as apostas do ano | 2,9 | O ano que vem será igual a este |
+| Reserva declarada | 0,6 | Todo susto vira pedido de verba |
+
+A presidência pede 10% a menos. "Todos cortam 10%" soa justo e esconde a escolha. Como os dois primeiros blocos quase não cedem em doze meses, o milhão sai das apostas: $1{,}0 / 2{,}9 = 34\%$ delas. Cortar um décimo da área é cortar um terço da mudança. **Leve essa frase, e não um lamento.** Junto, três versões: o corte só nas apostas, com o nome da que cai; um corte em manutenção, com o risco escrito e quem o aceita; e um meio-termo. Quem decide a versão é a presidência. Quem garante que ela saiba o que está decidindo é Vera. Os jogos que o orçamento provoca estão em [aula:preverc], e o corte que sai caro, em [aula:cortar].
+
+**Prestar contas é outra conversa.** Explicar o gasto responde "para onde foi?". Prestar contas responde "por que era certo gastar assim, e o que aprendemos?". O governo britânico tem uma forma dura disso. Em cada órgão, uma pessoa responde ao Parlamento pelo dinheiro e deve testar as propostas importantes contra quatro padrões [@hmt2023, p. 8]: **regularidade** (há base legal e verba?), **propriedade** (resiste à luz do dia?), **valor** (é melhor que as alternativas e que não fazer nada?) e **viabilidade** (dá para fazer bem, no prazo?). Se a proposta não passa e quem manda insiste, a pessoa pede uma **ordem por escrito** [@hmt2023, p. 5]. A decisão continua possível. Ela muda de dono, à vista de todos.
+
+Parece perfeito no papel. O escritório de auditoria foi conferir. Dos programas grandes que podem ter precisado dessa avaliação, 139, achou o resumo publicado de 52, ou 37%. Muitos publicados traziam pouca evidência [@nao2022, p. 5-6]. Entre 13 órgãos que responderam, 12 diziam que a avaliação era valiosa. Gostar da regra e cumpri-la são coisas separadas.
+
+Uma empresa não tem Parlamento, e pode copiar o gesto. Vera adota uma página por trimestre: o que prometemos, o que aconteceu, o que paramos, o que decidimos contra a nossa própria recomendação e por ordem de quem. A quarta linha é a que dá trabalho. Escrita como queixa, destrói a relação. Escrita como fato ("a presidência decidiu manter os dois cadastros até março; o custo é de 40 mil por mês"), protege as duas partes, inclusive a que decidiu.
+
+**Um degrau acima:** quem dirige lê o orçamento de uma área como uma confissão. O texto diz o que é prioridade. O dinheiro diz se é verdade.
+
 # quebre
 ## Tudo pronto, menos a peça de que tudo dependia
 O escritório de auditoria do Reino Unido reuniu, em 2020, o que viu dar errado em grandes programas. Uma das quatro raízes é a falta de gestão das interdependências [@nao2020, p. 5]. O exemplo escolhido é um grupo de porta-aviões.
@@ -663,6 +714,22 @@ Proponha o plano. Mostre o que entra, em que ordem, o que fica de fora e o que f
 **Resposta fraca.** Os quatro em paralelo, "com esforço da equipe". Ou a ordem pela perda, com o pagamento primeiro, sem notar que ele não funciona sem o cadastro.
 
 **Critérios de correção (10 pontos).** Reserva calculada com os dados e com o tratamento do 9 explicado (2). Obrigação legal fora da razão (1,5). Dependência respeitada e fatia proposta com o que ela contém (2). Soma dos pedidos de vendas (1). Risco da pessoa única tratado no calendário (1). O que ficou de fora dito com nome, com frase para a diretoria (1). Número frágil identificado, com o valor que inverte a decisão (1,5).
+:::
+
+::: exercicio 7. A folha que diz não
+A Aurora pede a você, agora na direção da área, uma estratégia de uma página e um orçamento de 4 milhões: 0,5 de obrigação, 2,3 de manutenção, 0,9 de apostas e 0,3 de reserva. A presidência quer o site, já anunciado, e um corte de 8%. O diretor financeiro sugere, em particular, lançar parte da manutenção como projeto novo, "que passa mais fácil". Escreva: duas recusas com quem perde e o que faria rever; o efeito do corte, em conta; a resposta ao diretor financeiro; e as linhas da prestação de contas do primeiro trimestre.
+:::
+
+::: solucao Uma resposta defensável, comentada
+**Recusas.** "Não faremos aplicativo próprio para produtoras. Perde a equipe de campo, que o pediu. Revemos se metade delas deixar de atender pelo telefone." "Não teremos relatório sob medida para cada restaurante. Perde a área comercial. Revemos quando dois deles pagarem por isso." Uma recusa aceitável tem alguém que discordaria dela.
+
+**O corte.** Oito por cento são 320 mil. Se a obrigação e a manutenção não cedem no ano, sai das apostas: $0{,}32/0{,}9 = 36\%$. Zerar a reserva cobre quase tudo, e na primeira surpresa o corte volta, sem escolha. Mostre as duas versões e recomende uma.
+
+**Ao diretor financeiro.** "Se é manutenção, vai como manutenção. Se o valor não passa com o nome certo, prefiro que a presidência diga não a ele." Há um limite que não se negocia: classificar gasto de um jeito que engana quem lê pode ferir a regra contábil, assunto de [aula:ativo]. Ele talvez só quisesse ajudar. Responda sem acusar e mantenha o nome.
+
+**Prestação de contas.** Prometemos a fatia do cadastro e o pagamento em dois dias; a fatia saiu, e o pagamento atrasou três semanas. Paramos o relatório por restaurante. A presidência decidiu manter o site contra a nossa recomendação, e a consequência foi empurrar o cadastro completo para o trimestre seguinte.
+
+**Critérios (10 pontos).** Recusas com perda e condição (3). Corte traduzido em parte das apostas (2). Recusa a etiqueta falsa sem transformar o colega em inimigo (2). Escreve o que atrasou antes do que deu certo ou ao lado (2). Registra a decisão contrária como fato (1).
 :::
 
 ## Um projeto de pesquisa que cabe em seis meses

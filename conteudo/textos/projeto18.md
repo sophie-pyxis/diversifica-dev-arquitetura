@@ -326,6 +326,42 @@ Depois das quatro folhas, a de cima. A ordem é a de [aula:umapagina]: pedido, m
 
 Escreva essa página por último e leia primeiro. Se uma das oito linhas não tiver um número ou um nome que esteja também em outra folha, ela é opinião.
 
+## Os pares decidem antes da reunião, e isso pode ser feito às claras
+Nair leva o pacote à diretoria. Quatro das cinco pessoas na mesa dirigem outras áreas, e o projeto disputa verba com o delas. Essa mesa cresceu: em cerca de 300 grandes empresas americanas, os cargos ligados direto à presidência passaram de 5 para 10 em vinte anos, e a maior parte da diferença é de chefias de função, como finanças e pessoas [@guadalupe2012, p. 2]. Mais funções na sala, mais conversas antes dela.
+
+Conversar antes é parte do trabalho. Uma diretora surpreendida em público defende a própria área, e com razão. A pergunta certa a cada par é uma só: **"o que faria você votar contra?"**. Ela traz objeção, e não apoio.
+
+::: exemplo A oferta de Célia
+Célia, diretora de finanças, responde: "voto a favor se os 90 da contagem de estoque forem para o orçamento de operações". Ela quer fechar o ano abaixo do limite, e isso é legítimo: respondem a ela por esse número.
+
+**Aceitar** garante o voto. O custo muda de gaveta, e a diretora de operações descobre na reunião que pagará 90 por um projeto que não é dela.
+
+**Recusar na hora** preserva a conta e pode perder a sala.
+
+**Levar as três à mesma mesa**, antes do dia: "o projeto custa 400 em qualquer orçamento; em qual ele deve morar?". Leva dois dias, e Célia pode se sentir exposta. Nair escolhe este, avisando Célia primeiro.
+
+O limite é este: o que você combina com uma pessoa precisa poder ser dito na frente das outras. Conversa prévia prepara a decisão. Acerto escondido a substitui.
+:::
+
+A mesma cena tem um erro de principiante e um de veterana. A principiante não conversa com ninguém e chama isso de transparência. A veterana conversa tanto que a reunião vira cerimônia, e quem não foi procurada percebe. Como achar interesses por trás da posição está em [aula:negociar]; quem se declara impedido, em [aula:conflitointeresse].
+
+## Um andar acima, o conselho aprova quem responde pelo projeto
+Em algumas companhias há outra mesa, o **conselho de administração**. Ele não é a diretoria com cadeiras melhores. Pela lei das sociedades por ações, compete a ele fixar a orientação geral dos negócios, eleger e destituir a diretoria, fiscalizar a gestão e se manifestar sobre as contas [@lei6404, art. 142, I, II, III e V]. O pacote da Boa Folha pede dinheiro. Lá em cima, a pergunta por trás é outra: **estas pessoas sabem o que estão fazendo?**
+
+| Mesa | Pergunta de fundo | O que levar | O que irrita |
+|---|---|---|---|
+| Diretoria | Isto vale mais do que o meu projeto? | Limites, horas, quem perde | Surpresa |
+| Conselho | Posso confiar em quem dirige, e o que me escapa? | O maior risco, quem responde, o sinal de parada | Detalhe técnico que não muda decisão |
+| Acionistas | O meu dinheiro está bem cuidado? | O que foi prometido, o que aconteceu | Número que muda de definição entre um ano e outro |
+
+O quadro é da aula. A observação do que se passa lá dentro é rara, porque as atas são secretas. Miriam Schwartz-Ziv e Michael Weisbach leram as de 11 empresas com participação do governo de Israel. Dois terços dos assuntos, 67%, eram de supervisão. Em **99%** deles o conselho recebeu uma opção só. Discordou da presidência em 3,3% das votações. Seria a prova do carimbo, se parasse aí. Só que em 63% das reuniões ele fez ao menos uma destas coisas: pediu mais informação, tomou uma iniciativa ou votou diferente da presidência [@schwartzziv2013]. São onze empresas de um país, com um dono especial.
+
+Tire daí duas atitudes. Leve **duas opções de verdade**, com a que você recomenda, porque quase ninguém leva. E não leia o silêncio como acordo: a dúvida costuma chegar como pedido de dado.
+
+**Quem ouve pode não saber do assunto.** Mauro Baleeiro, em mestrado na FGV, entrevistou especialistas em governança. A principal barreira ao envolvimento dos conselhos com tecnologia foi o pouco letramento digital e a falta de gente experiente na área. O tema toma, em geral, menos de 10% do tempo. Uma saída que ele aponta é um comitê de tecnologia que aprofunde a pauta [@baleeiro2024]. Lemos o resumo, e os entrevistados trabalham com o assunto. O comitê também cobra um preço: o resto do conselho pode sentir que a tecnologia já tem quem cuide dela.
+
+Para a Boa Folha, a página do conselho tem cinco linhas. *Decisão da diretoria:* piloto de 90 mil. *O que pode nos machucar:* faltar remédio de uso contínuo por erro do sistema. *Quem responde:* a diretora de operações, com poder de desligar. *Paramos se:* menos da metade das sugestões for usada na oitava semana. *O que pedimos ao conselho:* nada hoje; em maio, duas opções. Dizer "nada" quando é nada compra atenção para maio.
+
 # quebre
 ## Um projeto real em que as quatro folhas falharam juntas
 Em 2004, o governo britânico decidiu trocar 46 salas locais de atendimento a emergências dos bombeiros da Inglaterra por nove centros regionais, ligados por um sistema nacional. O projeto se chamou FiReControl. Em dezembro de 2010 foi cancelado. O órgão nacional de auditoria calculou um desperdício mínimo de **469 milhões de libras** [@nao2011, p. 4-5]. Nenhum dos nove centros tinha entrado em uso.
@@ -419,6 +455,37 @@ O pacote conta o que acontece se o projeto falhar. Quase nenhum conta o que acon
 O comprador central perde parte do que o fazia necessário. Alguém precisa dizer a ele o que vem depois, antes da ampliação e não na semana dela. As gerentes ganham tempo, e tempo livre em loja costuma virar tarefa nova sem que ninguém decida isso. Os remédios de pouca saída são os de quem tem doença rara. Na rede de conveniência, as gerentes tendiam a **adiar** a compra dos itens de pouca saída, por medo de estoque parado [@li2025]. Uma máquina treinada para reduzir a média aprende a mesma coisa, mais depressa. **A média das faltas cai, e essa pessoa passa a voltar para casa sem o dela.** O que acontece depois raramente é medido em farmácia de bairro: em uma revisão de 125 estudos sobre falta de medicamentos, 106 olharam desfechos clínicos e só 15 perguntaram às pessoas como foi. A maior parte vinha de países ricos [@dalcanto2026, Abstract e Discussion]. A lista da farmacêutica responsável existe para isso, e é a linha mais barata do projeto.
 
 Faça a conta com quem não aparece. Se ela couber no pacote e a diretoria aprovar assim mesmo, houve uma decisão. Se ficar de fora, houve uma omissão, e alguém descobrirá no balcão.
+
+## A pergunta que esvazia a sala: "quantas pessoas isso economiza?"
+O ganho da folha vem de faltas evitadas. Um diretor faz outra conta: com a previsão, o setor de compras precisaria de 5 pessoas, e não de 12. "São mais 600 mil por ano. Por que não está aqui?"
+
+Nair tem três respostas, e só uma presta.
+
+**"Ninguém será demitido."** Ela não decide isso. Se em um ano sete pessoas saírem, a frase terá sido uma mentira com data.
+
+**Incluir os 600 mil**, sem mais nada. O pacote melhora, e passa a conter uma dispensa coletiva que ninguém discutiu, escondida em uma linha de ganho.
+
+**Separar as decisões.** "O pacote se paga ou não se paga sem isso. Reduzir gente é outra decisão, com outros custos e outra mesa. Se a diretoria quer estudá-la, precisa dizer hoje, porque o setor de compras vai nos ajudar a construir o sistema, e eu não vou pedir ajuda escondendo o motivo."
+
+A terceira custa. O projeto fica menos atraente, e a notícia de que o assunto existe pode vazar. Ela evita o pior: usar o conhecimento de doze pessoas para dispensar sete, sem dizer. Se o corte for adiante, entram os custos que a planilha omite, em [aula:cortar], e a conversa com o sindicato, que no Brasil precisa vir **antes** da dispensa em massa. A tese do Supremo, as alternativas e o modo de fazer estão em [aula:desligar]. Pessoas e jurídico entram na primeira conversa, e não na última.
+
+Quem dirige tem um dever a mais, que nenhum texto de lei descreve por inteiro: estar na sala. Uma diretoria que decide o corte e manda a gerência contar terceirizou a parte difícil.
+
+## Quem pode desligar o sistema às dez da noite?
+Sexta, 22h. Uma cliente publica que três lojas estão sem um remédio para o coração e que "o robô parou de comprar". Um jornal liga. O pacote previu o risco, com dono e data. Não previu **quem decide naquela hora**.
+
+Delegar decisão com risco pede quatro linhas, combinadas antes.
+
+| Situação | Quem decide sozinha | Até onde | A quem conta, e quando |
+|---|---|---|---|
+| Falta um dos doze remédios protegidos | Gerente da loja | Compra emergencial até 5 mil | Omar, no mesmo dia |
+| Três lojas com a mesma falta | Omar | Desliga a sugestão para o item, em todas | Diretora de operações, em uma hora |
+| Alguém pode ter passado mal | Diretora de operações | Desliga tudo e procura as clientes | Presidência e jurídico, na hora |
+| A imprensa pergunta | Uma voz, com nome e suplente | Só fatos conferidos, e a hora do próximo aviso | Conselho, antes da publicação, se der |
+
+Os limites são inventados; os seus saem de quanto custa errar para cada lado, em [aula:alcada]. A tabela custa poder. A gerente de loja vai gastar 5 mil sem precisar, alguma vez, e a direção terá de sustentar a decisão dela em público. **Se a primeira pessoa que usou a autonomia for repreendida, ninguém mais a usará**, e às 22h todos esperarão a segunda-feira.
+
+O que dizer na primeira hora está em [aula:primeirahora], e como manter a mesma verdade para clientes, órgãos e time, em [aula:incpolitico]. Aqui fica o que cabe à direção: a cliente vem antes da marca, a loja não é culpada em público, e a frase "o robô parou de comprar" merece resposta com fato, porque pode ser verdade.
 
 ## Quando não fazer um pacote destes
 - **A decisão é pequena e tem volta.** Trocar o fornecedor de sacolas não pede quatro folhas. Uma pessoa com alçada e uma linha escrita resolvem.
@@ -759,6 +826,28 @@ Omar fez por gentileza o que nenhuma auditoria teria autorizado. Ele não é o c
 Também se defende **ampliar já**, em ondas, com dois argumentos honestos: a média continua favorável, e um segundo teste pequeno também vai balançar. Quem escolhe esse caminho precisa cortar a entrega prioritária, corrigir o valor para 351 e escrever um ponto de parada depois da primeira onda. E se defende **parar**, se a manutenção sem Caio não tiver dono. O que não se sustenta é escrever "o piloto foi um sucesso: 16% contra meta de 15%".
 
 **Critérios de correção.** (1) Viu que a entrega prioritária contamina o resultado: 3 pontos. (2) Somou as 30 lojas: 2. (3) Corrigiu o gasto que falta com o estouro do piloto: 1. (4) Notou que 16,1% muda pouco as chances, por conta ou por argumento: 1. (5) Tratou o 20% como informação, e não como desobediência: 1. (6) Não deixou a saída de Caio como nota de rodapé: 1. (7) Pediu uma decisão com valor, prazo e parada: 1. Quem aplicou a regra dos 15% e pediu os 310 fica em 1 de 10, mesmo com ótima redação. Quem recomendou "mais estudos", sem dizer qual, também.
+:::
+
+## Uma segunda questão de qualificação: a semana da diretora
+::: exercicio 11. Segunda, quarta e sexta
+Você é a diretora de operações da Boa Folha. **Segunda:** Célia oferece apoio à ampliação se você assumir os 90 da contagem. **Quarta:** o conselho recebe o relatório, e um conselheiro pergunta "quantas pessoas economizamos?". O presidente responde por você: "umas sete, no ano que vem". O setor de compras não sabe. **Sexta, 22h:** falta o remédio do coração em três lojas. Omar desligou a sugestão em todas as 30 e está certo de que será demitido. O jornal publica às 8h.
+
+Escreva o que você faz em cada dia, o que custa, e a mensagem de sábado para a gerência das lojas, em até seis linhas.
+:::
+::: solucao Uma resposta defensável, comentada
+**Segunda.** Recusar o acerto a dois e propor a conversa a três, com Nair, sobre onde o custo deve morar. Célia fica com o motivo dela respeitado e o custo à vista. Preço: um voto incerto.
+
+**Quarta.** Não contradizer o presidente aos gritos, nem calar. Na sala: "esse número não foi estudado, e peço que não conste como meta. Trago em maio o estudo, com custo de saída e alternativas". No mesmo dia, a sós, dizer a ele o que acontece se o setor souber pela ata. Depois, combinar quem conta ao setor de compras que a pergunta foi feita, e quando. Esperar maio seria escolher que descubram sozinhos. Preço: um presidente contrariado. Quem calou também decidiu.
+
+**Sexta.** Primeiro as pessoas: achar as clientes afetadas, com os cuidados de sigilo, e o remédio, até em concorrente. Depois Omar: "você fez certo; se tiver sido demais, a responsabilidade é minha". Ele passou do limite da tabela? Um item em todas as lojas era o combinado, e ele desligou tudo. Isso se discute na segunda-feira, sobre a tabela, e não na noite da falta. Ao jornal, uma voz e os fatos conferidos.
+
+**Sábado, às gerentes.** "Ontem faltou [remédio] em três lojas. Desligamos a sugestão automática em toda a rede. Comprem como faziam antes; compras de emergência até 5 mil não pedem aprovação. Se uma cliente relatar que passou mal, liguem para mim, a qualquer hora. Ainda não sabemos a causa. Escrevo de novo às 18h, com ou sem novidade. Obrigada a quem avisou primeiro."
+
+**O fio dos três dias.** Um acerto escondido, um número solto e uma autonomia punida têm o mesmo efeito: na próxima vez, a verdade chega mais tarde.
+
+**Também se sustenta** pedir ao presidente que corrija a própria frase por escrito, antes de o setor saber. **Não se sustenta** dizer ao setor que "nada foi discutido".
+
+**Critérios de correção (10 pontos).** Traz o custo dos 90 à luz sem humilhar Célia (2). Corrige o número na sala e cuida de quem não estava nela (3). Põe as clientes antes da marca (2). Sustenta Omar em público e revê o limite depois (2). A mensagem tem fato, ação, limite do que se sabe e próxima hora (1). Quem demite Omar, ou jura que ninguém sairá, não passa.
 :::
 
 ## O seu projeto, em cinco noites

@@ -374,6 +374,62 @@ Within what explains group performance, two behaviours tie at the top, with 19.6
 
 In software, the reference study heard 37 people and then received 563 answers, in a single company. Among 15 attributes of a great engineering manager, the three most valued were keeping a good environment (9.05 out of 10), growing talent (8.98) and giving autonomy (8.91). Being technical came 14th, with 7.84 [@kalliamvakou2019, p. 11]. Note that 7.84 is high. "Less important than the others" does not mean dispensable, and the next part shows who disagrees.
 
+## Managing managers: one more person now stands between you and the work
+Two years later, Marina answers for three managers and 24 people. The blocked hours she used to see from her own desk now arrive as told by someone else. What worked in the first post gets in the way again, for the second time.
+
+| the passage | what stops being yours | what you start to produce | the mistake that looks like care |
+|---|---|---|---|
+| from doing to managing | the task | conditions for other people to work | redoing at night what the team handed in |
+| from managing to managing managers | the team's solution | managers who decide well without you | solving it over the manager's head, because you know how |
+| from managing managers to directing | the defence of your own area | choices for the whole company, with a loss for someone | arriving at the table as the envoy of your budget |
+
+The table is this lesson's. The first passage has been researched. Swetha Nittala interviewed 16 people who had recently become engineering managers at a telecoms firm in the United States, and most of them struggled, above all at the start [@nittala2020]. For the second, in technology teams, we did not find an equivalent study in this search. Consultancy writing speaks of it with great certainty and little proof.
+
+**Bad news shrinks at every desk.** Suppose each manager carries upwards 80% of the problems she hears, an invented number. With one person on the way, 80% arrive. With two, 64%. With three, 51%. Nobody lied: each one solved a little, softened a little and waited a little.
+
+```svg alt="Four bars that shrink: the team sees 100 problems, the manager carries 80, senior management carries 64 and the directors receive 51" legenda="Each desk keeps back a fifth of what it hears. Compare the first bar with the last: half the problems vanish without anyone having hidden anything on purpose. The numbers are invented."
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="40" font-size="15" fill="#e6edf3">team sees</text><rect x="150" y="22" width="200" height="26" rx="4" fill="#6aaeff"/><text x="360" y="41" font-size="15" fill="#6aaeff">100</text><text x="20" y="90" font-size="15" fill="#e6edf3">manager carries</text><rect x="150" y="72" width="160" height="26" rx="4" fill="#34d399"/><text x="320" y="91" font-size="15" fill="#34d399">80</text><text x="20" y="140" font-size="15" fill="#e6edf3">senior carries</text><rect x="150" y="122" width="128" height="26" rx="4" fill="#facc15"/><text x="288" y="141" font-size="15" fill="#facc15">64</text><text x="20" y="190" font-size="15" fill="#e6edf3">directors hear</text><rect x="150" y="172" width="102" height="26" rx="4" fill="#fb8b8b"/><text x="262" y="191" font-size="15" fill="#fb8b8b">51</text></svg>
+```
+
+Research complicates the sum. Markus Reitzig and Boris Maciejovsky set two predictions face to face: more levels would make the middle send *more* proposals upwards, for fear of missing something good, or *fewer*, out of worry about being judged and a sense of having little control [@reitzig2014]. They found signs of both mechanisms. [aula:mamensageiro] tells the study. For Marina, the lesson is that the filter is no flaw in the managers' character. It depends on what happens to whoever brings the problem.
+
+**The conversation that skips a level.** Twice a year, Marina now listens to every person in the three teams. There are three questions, the same for all: what your team does well, what has been stuck for more than a month, what you would decide and today may not. The managers know that the conversation exists, know the questions and receive the themes, without names. And there is a rule that costs something: **nothing is decided there**. Anyone who leaves the room with a decision has taught the team to go round the manager.
+
+::: exemplo What Bia said
+Bia, an analyst, answers the second question: "Tomé redoes my analyses at night. In the morning, the version that goes to the directors is not mine, and I find out in the meeting". Tomé has been a manager for eight months and is the most punctual of the three.
+
+The generous explanation comes first. He is afraid of failing in the new post, was promoted for the quality of his analyses, and nobody told him that the work had changed. Marina wants things too: a manager who stays and a team that grows.
+
+**She can speak to Tomé and say she heard it from Bia.** It is quick, and it exposes Bia. The next person will answer "everything is fine".
+
+**She can wait for the end-of-year appraisal.** That protects Bia and lets the habit last four more months.
+
+**She can ask Tomé to show how an analysis travels from the team to the directors**, step by step, and make the same request of the other two managers. The fact appears along the path of the work. It takes two weeks, spends the time of people who had no problem, and for a few days Bia will think she spoke in vain.
+
+Marina chooses the third path and tells Bia, the same day, what she will do and what she will not reveal. The choice would fail in one case: if the account were of harassment or fraud, care for the relationship would step aside, and the channel would be a different one, in [aula:assedio].
+:::
+
+**What do you judge a manager by?** Mitchell Hoffman and Steven Tadelis used the records of a large high-tech company. How people rated the way their boss dealt with them went together with far fewer departures, including in designs that used new joiners and managers who changed post. The same indicator did *not* consistently improve the other results. And those bosses were promoted more [@hoffman2021]. We read the abstract. Take two rules from it: asking the team about the boss is worth doing, because it predicts who will leave; and the team's score does not replace looking at what the team delivers and who has grown there.
+
+## Designing the organisation means choosing which conversation will be far away
+Every organisation chart brings some people closer and moves others apart. No design avoids the distance. Whoever draws it decides which distance the company can bear.
+
+| divide by | brings closer | moves apart | who usually loses |
+|---|---|---|---|
+| speciality (data, infrastructure, security) | people of the same craft | those who serve the same customer | the business area, which talks to five queues |
+| product or business area | those who solve the whole problem | those who share a craft | the lone specialist, with no peer to review her work |
+| platform plus product teams | those who use the same base | those who build from those who use | the first team that needs something the platform lacks |
+
+[aula:conway] shows how the design reappears in the systems, and [aula:topologies] covers types of team. What is missing is the sum that lands in the lap of senior management: **few people per manager, or few levels?**
+
+Take 64 people. With eight per manager, there are 8 managers and one person above them: 9 posts, and one desk between the team and the top. With four per manager, there are 16, then 4, then 1: 21 posts, and two desks in between. The second design buys attention, by the queue model in "Watch it unfold", and pays with 12 salaries and one more filter on the news. Work full of exceptions may be worth that price. Stable work rarely is.
+
+**What the large companies did.** Maria Guadalupe, Hongyi Li and Julie Wulf followed about 300 large American firms. Between the mid-1980s and the 2000s, the number of posts reporting directly to the chief executive doubled, from 5 to 10, and about three quarters of the increase were heads of functions, such as finance, marketing and people, and not of business units [@guadalupe2012, p. 2, 7]. The pay of those who ran a division fell when function heads linked to the product joined the room. The authors warn that the relationships do not prove cause [@guadalupe2012, p. 13]. The study describes what changed. It does not say that ten is better than five.
+
+**Who should technology report to?** "To the chief executive, or it is not strategic" is the usual answer. Rajiv Banker and colleagues challenge it with data from two periods. Companies that compete by being different did better with technology reporting to the chief executive. Those that compete on cost did better with it reporting to finance [@banker2011]. The main data are from the early 1990s, and we read only the abstract. The question outlives the age of the data: the place of the area follows the strategy, and not the prestige of whoever runs it.
+
+Before moving a box, write four lines: **which decision is slow today**; which conversation the new design brings closer; which one it moves away, and who will look after it; which sign, in six months, would make us turn back. Without the first, a reorganisation is an expensive way of appearing to have done something. Every change of this kind costs months of people looking for whom to ask.
+
 # quebre
 ## Five weeks that look good and are not
 | the week | why it looks good | what is breaking |
@@ -477,6 +533,32 @@ The studies with rotation and with draws are the best answer to the objection, b
 - **A laboratory is a laboratory.** In Essex, groups of three strangers worked for about 15 minutes, and the average age was 25 [@weidmann2024, p. 12-13]. There is no history, resentment or career at stake.
 - **One company is one company.** Three of the studies have a single employer, even if a huge one.
 - **A diary correlation is not a recipe.** Copying the diary of a productive chief executive is copying the answer to someone else's problem.
+
+## Power changes the room before you speak
+Whoever manages three managers decides pay, promotion, money and permanence for 24 families. The awkward question is whether this changes the person or only shows who she already was.
+
+::: debate Does power corrupt?
+**Yes, in part.** Laura Giurge and colleagues put 149 students in the role of leader, with real money to share out. Those given more freedom to impose their own choice kept more. Having more people under their command did *not* directly increase selfishness, and it lowered the quality of moral reasoning [@giurge2021, p. 4-7].
+
+**The problem is who gets there.** Kyoo Hwa Kim, in a doctorate at University College London, did not find that power alone increased dishonesty in the decisions studied, although it did appear more in people with power when there was something to gain. What predicted cheating was the wish to dominate, and people like that were over-represented at the top [@kim2022, p. 3-4].
+:::
+
+The two answers call for different defences, and a prudent company uses both. If power changes people, limit what each one decides alone. If the top attracts those who want to command, look at how promotion is done. The first study is from a laboratory, with students of about 20. The second is a thesis, with several experiments and surveys. Neither observed executive teams.
+
+The harm, when it exists, has been measured for longer. A meta-analysis with 214 samples found a strong link, of 0.51, between mistreatment by the boss and behaviour that damages the company [@liang2021, Discussion]. Only a fifth of the studies separated the measures in time, and so nobody can state how much of it is cause.
+
+Everyone recognises the abuse that shouts. These four pass for style:
+
+| what happens | how it is explained from above | the defence that does not depend on courage |
+|---|---|---|
+| the work goes up without the name of whoever did it | "I represent the team" | authorship written on the document, as a rule |
+| those who disagree stop being invited | "full diary" | the list of participants is set by the subject |
+| information becomes a prize | "I can't tell you yet" | a date on which the decision will be told to all |
+| a personal request made to someone who cannot refuse | "it was a favour" | forbid it, with no exception for people we like |
+
+One question a month works as a mirror: *who said no to me in the last four weeks, and what happened to that person?* If the answer is "nobody", the team does not agree with you. It has worked out the price.
+
+And if the abuse comes from above you? Write down the fact, with the date, on the day. Look for someone outside the line of command. Use the company's channel and, if it fails, the union or the labour courts. Article 483 of Brazil's labour code, cited in "The idea", names hierarchical superiors. When to stop obeying is the subject of [aula:limitesdiscordar]. **A director reads the same scene from another place:** abuse by a competent manager is a decision of the executive team in every month in which it knows and waits.
 
 ## Who pays the bill
 The economics literature speaks of "managerial talent" as if it were a component. Brazilian research looked at the person.
@@ -591,6 +673,25 @@ She supports it when $rV > L$. Today, $0.20 \times 80 = 16$ thousand, less than 
 **What the sum does not see.** The person may not want to go, and the decision is hers. Counting departures "for the better" in the appraisal can become a target and produce pushing. A rule that holds up better: people may apply without asking permission, the manager is told afterwards, and replacement has a guaranteed deadline.
 
 **Marking criterion.** A good answer separates the company's gain from the decision-maker's gain, works out both thresholds and notices at least one unwanted effect of the remedy.
+:::
+
+::: exercicio 6. Qualifying question: three managers and an organisation chart
+Marina receives four facts on the same day. (1) Tomé's team delivers everything on time, and three of its eight people have asked to move to another area in six months. (2) Ilza's team runs late, nobody leaves, and two of her analysts have been promoted in other teams. (3) The third manager, Caio, says in private that Tomé "humiliates people" and asks for his name to be kept out of it. (4) The director proposes merging the three teams into two and giving the larger one to Tomé, "who delivers". He wants the answer on Friday.
+
+Write: what each fact allows you to say; what you do before Friday; what you answer the director; what would show that you were wrong.
+:::
+::: solucao
+**What the facts say.** Deadlines met with three requests to leave among eight people may be a team wearing itself out, and may be a team that trains people others want. Ilza's may be badly run on deadlines and well run on people, or it may receive the most uncertain requests. What Caio says is a second-hand account, from someone who loses by the merger. It proves nothing and obliges you to look.
+
+**Before Friday.** Listen to those who asked to leave, with the usual three questions. Compare the requests each team receives. Tell Caio, plainly, that an account of humiliation cannot stay in a drawer: his name is protected, and the matter goes to the right channel. To promise complete silence would be to lie.
+
+**To the director.** "Which slow decision does merging the teams solve? If it is cost, we save one post and put twelve people under each manager. If it is deadlines, Ilza's delays come from requests that change, and the new design does not touch that. I do not recommend enlarging Tomé's team now: three requests to leave among eight people call for an explanation, and I will bring it in two weeks."
+
+**The price.** Marina goes against the person who appraises her, with incomplete information, and may seem to be protecting Ilza. **Another defensible answer:** accept two teams, with the management of the larger one decided after the inquiry, if the saving is the condition for keeping the posts.
+
+**It would show the mistake:** the three people leaving for better pay or a better project, and saying that Tomé helped them.
+
+**Marking criteria (10 points).** Reads deadlines and departures together, without condemning (2). Treats Caio's account as something to look into, without promising what she cannot (2). Asks which decision the new design improves (2). Answers on Friday with a position, a date and a cost (2). Says what would change her mind (1). Notes that Caio's interest and the director's are also on the table (1).
 :::
 
 ## A research project that fits in one semester

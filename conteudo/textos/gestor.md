@@ -374,6 +374,62 @@ Dentro do que explica o desempenho do grupo, dois comportamentos empatam no topo
 
 Em software, o estudo de referência ouviu 37 pessoas e depois recebeu 563 respostas, em uma única empresa. Entre 15 atributos de uma grande gerência de engenharia, os três mais valorizados foram manter um bom ambiente (9,05 em 10), fazer talentos crescerem (8,98) e dar autonomia (8,91). Ser técnica ficou em 14º, com 7,84 [@kalliamvakou2019, p. 11]. Note que 7,84 é alto. "Menos importante que os outros" não quer dizer dispensável, e a próxima parte mostra quem discorda.
 
+## Gerir quem gere: entre você e o trabalho entra mais uma pessoa
+Dois anos depois, Marina responde por três gerentes e 24 pessoas. As horas travadas que ela via da própria mesa agora chegam contadas por outra pessoa. O que funcionou no primeiro cargo volta a atrapalhar, pela segunda vez.
+
+| a passagem | o que deixa de ser seu | o que você passa a produzir | o erro que parece zelo |
+|---|---|---|---|
+| de fazer para gerenciar | a tarefa | condições para outras pessoas trabalharem | refazer à noite o que o time entregou |
+| de gerenciar para gerir quem gere | a solução do time | gerentes que decidem bem sem você | resolver por cima da gerente, porque você sabe como |
+| de gerir quem gere para dirigir | a defesa da sua área | escolhas da empresa inteira, com perda para alguém | chegar à mesa como representante do seu orçamento |
+
+O quadro é desta aula. A primeira passagem tem pesquisa. Swetha Nittala entrevistou 16 pessoas que tinham acabado de virar gerentes de engenharia em uma empresa americana de telecomunicações, e a maioria penou, sobretudo no começo [@nittala2020]. Para a segunda, em times de tecnologia, não encontramos nesta busca um estudo equivalente. A literatura de consultoria fala dela com muita certeza e pouca prova.
+
+**A má notícia encolhe a cada mesa.** Suponha que cada gerente leve para cima 80% dos problemas que ouve, número inventado. Com uma pessoa no caminho, chegam 80%. Com duas, 64%. Com três, 51%. Ninguém mentiu: cada uma resolveu um pouco, suavizou um pouco e esperou um pouco.
+
+```svg alt="Quatro barras que encolhem: o time vê 100 problemas, a gerente leva 80, a gerência sênior leva 64 e a diretoria recebe 51" legenda="Cada mesa retém um quinto do que ouve. Compare a primeira barra com a última: metade dos problemas some sem que ninguém tenha escondido nada de propósito. Os números são inventados."
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="20" y="40" font-size="15" fill="#e6edf3">o time vê</text><rect x="150" y="22" width="200" height="26" rx="4" fill="#6aaeff"/><text x="360" y="41" font-size="15" fill="#6aaeff">100</text><text x="20" y="90" font-size="15" fill="#e6edf3">gerente leva</text><rect x="150" y="72" width="160" height="26" rx="4" fill="#34d399"/><text x="320" y="91" font-size="15" fill="#34d399">80</text><text x="20" y="140" font-size="15" fill="#e6edf3">sênior leva</text><rect x="150" y="122" width="128" height="26" rx="4" fill="#facc15"/><text x="288" y="141" font-size="15" fill="#facc15">64</text><text x="20" y="190" font-size="15" fill="#e6edf3">direção ouve</text><rect x="150" y="172" width="102" height="26" rx="4" fill="#fb8b8b"/><text x="262" y="191" font-size="15" fill="#fb8b8b">51</text></svg>
+```
+
+A pesquisa complica a conta. Markus Reitzig e Boris Maciejovsky puseram frente a frente duas previsões: mais níveis fariam o meio mandar *mais* propostas para cima, por medo de perder algo bom, ou *menos*, por receio da avaliação e sensação de pouco controle [@reitzig2014]. Encontraram sinais dos dois mecanismos. [aula:mamensageiro] conta o estudo. Para Marina, a lição é que o filtro não é um defeito de caráter das gerentes. Ele depende do que acontece com quem traz o problema.
+
+**A conversa que pula um nível.** Marina passa a ouvir, duas vezes por ano, cada pessoa dos três times. São três perguntas iguais: o que o seu time faz bem, o que está parado há mais de um mês, o que você decidiria e hoje não pode. As gerentes sabem que a conversa existe, conhecem as perguntas e recebem os temas, sem nomes. E há uma regra que custa: **nada se decide ali**. Quem sai da sala com uma decisão ensinou o time a pular a gerente.
+
+::: exemplo O que Bia contou
+Bia, analista, responde à segunda pergunta: "o Tomé refaz as minhas análises à noite. De manhã, a versão que vai para a diretoria não é a minha, e eu descubro na reunião". Tomé é gerente há oito meses e o mais pontual dos três.
+
+A explicação generosa vem primeiro. Ele tem medo de errar no cargo novo, foi promovido pela qualidade das análises e ninguém lhe disse que o trabalho mudou. Marina também quer coisas: um gerente que fique e um time que cresça.
+
+**Ela pode falar com Tomé, dizendo que ouviu de Bia.** É rápido e expõe Bia. A próxima pessoa responderá "está tudo bem".
+
+**Pode esperar a avaliação de fim de ano.** Protege Bia e deixa o hábito durar mais quatro meses.
+
+**Pode pedir a Tomé que mostre como uma análise do time chega à diretoria**, passo a passo, e fazer o mesmo pedido às outras duas gerências. O fato aparece pelo caminho do trabalho. Leva duas semanas, gasta tempo de quem não tinha problema, e Bia vai achar, por alguns dias, que falou em vão.
+
+Marina escolhe o terceiro caminho e diz a Bia, no mesmo dia, o que vai fazer e o que não vai contar. A escolha falharia em um caso: se o relato fosse de assédio ou de fraude, o cuidado com a relação sairia da frente, e o canal seria outro, o de [aula:assedio].
+:::
+
+**Pelo que se avalia uma gerente?** Mitchell Hoffman e Steven Tadelis usaram os registros de uma grande empresa de alta tecnologia. O modo como as pessoas avaliavam o trato da chefia andava junto com muito menos saídas, inclusive nos desenhos com recém-chegados e com chefias que mudavam de posto. O mesmo indicador *não* melhorou de forma consistente os outros resultados. E essas chefias eram mais promovidas [@hoffman2021]. Lemos o resumo. Tire daí duas regras: ouvir o time sobre a chefia vale, porque prevê quem vai embora; e a nota do time não substitui olhar o que o time entrega e quem cresceu ali.
+
+## Desenhar a organização é escolher qual conversa vai ficar longe
+Todo organograma aproxima algumas pessoas e afasta outras. Não há desenho sem afastamento. Quem desenha decide qual deles a empresa aguenta.
+
+| dividir por | aproxima | afasta | quem costuma perder |
+|---|---|---|---|
+| especialidade (dados, infraestrutura, segurança) | gente do mesmo ofício | quem atende o mesmo cliente | a área de negócio, que fala com cinco filas |
+| produto ou área do negócio | quem resolve o problema inteiro | quem partilha um ofício | a especialista sozinha, sem par para revisar |
+| plataforma mais times de produto | quem usa a mesma base | quem constrói de quem usa | o primeiro time que precisa de algo que a plataforma não tem |
+
+[aula:conway] mostra como o desenho reaparece nos sistemas, e [aula:topologies], os tipos de time. Falta a conta que cai no colo da gerência sênior: **poucas pessoas por gerente ou poucos níveis?**
+
+Pegue 64 pessoas. Com oito por gerente, são 8 gerentes e uma pessoa acima delas: 9 cargos e uma mesa entre o time e o topo. Com quatro por gerente, são 16, depois 4, depois 1: 21 cargos e duas mesas no meio. O segundo desenho compra atenção, pelo modelo da fila da parte "Veja acontecer", e paga com 12 salários e mais um filtro na notícia. Trabalho cheio de exceções pode valer esse preço. Trabalho estável raramente vale.
+
+**O que as empresas grandes fizeram.** Maria Guadalupe, Hongyi Li e Julie Wulf seguiram cerca de 300 grandes empresas americanas. Entre meados dos anos 1980 e dos 2000, o número de cargos ligados direto à presidência dobrou, de 5 para 10, e cerca de três quartos do aumento foram chefias de função, como finanças, marketing e pessoas, e não de unidades de negócio [@guadalupe2012, p. 2, 7]. O pagamento de quem dirigia uma divisão caiu quando chefias de função ligadas ao produto entraram na sala. As autorias avisam que as relações não provam causa [@guadalupe2012, p. 13]. O estudo descreve o que mudou. Ele não diz que dez é melhor que cinco.
+
+**A quem a tecnologia responde?** "À presidência, senão não é estratégica" é a resposta corrente. Rajiv Banker e colegas a contestam com dados de dois períodos. Empresas que competem por ser diferentes iam melhor com a tecnologia ligada à presidência. As que competem por custo, com ela ligada a finanças [@banker2011]. Os dados principais são do começo dos anos 1990, e lemos só o resumo. A pergunta sobrevive à idade do dado: o lugar da área segue a estratégia, e não o prestígio de quem a dirige.
+
+Antes de mudar uma caixa, escreva quatro linhas: **qual decisão está lenta hoje**; que conversa o desenho novo aproxima; qual ele afasta, e quem vai cuidar dela; que sinal, em seis meses, nos faria voltar atrás. Sem a primeira, a reorganização é um modo caro de parecer que se fez algo. Toda mudança dessas cobra meses de gente procurando a quem perguntar.
+
 # quebre
 ## Cinco semanas que parecem boas e não são
 | a semana | por que parece boa | o que está quebrando |
@@ -477,6 +533,32 @@ Os estudos com rodízio e sorteio são a melhor resposta à objeção, porque me
 - **Laboratório é laboratório.** Em Essex, grupos de três desconhecidos trabalharam cerca de 15 minutos, e a idade média era de 25 anos [@weidmann2024, p. 12-13]. Não há história, mágoa nem carreira em jogo.
 - **Uma empresa é uma empresa.** Três dos estudos têm um único empregador, ainda que enorme.
 - **Correlação de agenda não é receita.** Copiar a agenda de uma presidente produtiva é copiar a resposta de outro problema.
+
+## O poder muda a sala antes de você falar
+Quem gerencia três gerentes decide salário, promoção, verba e permanência de 24 famílias. A pergunta incômoda é se isso muda a pessoa ou só mostra quem ela já era.
+
+::: debate O poder corrompe?
+**Sim, em parte.** Laura Giurge e colegas puseram 149 estudantes no papel de liderança, com dinheiro de verdade para repartir. Quem recebeu mais liberdade para impor a própria escolha ficou com mais. Ter mais gente sob o comando *não* aumentou diretamente o egoísmo, e baixou a qualidade do raciocínio moral [@giurge2021, p. 4-7].
+
+**O problema é quem chega lá.** Kyoo Hwa Kim, em doutorado na University College London, não encontrou que o poder, sozinho, aumentasse a desonestidade nas decisões estudadas, embora ela aparecesse mais em quem tinha poder quando havia algo a ganhar. O que previa a trapaça era a vontade de dominar, e pessoas assim estavam em excesso no topo [@kim2022, p. 3-4].
+:::
+
+As duas respostas pedem defesas diferentes, e uma empresa prudente usa as duas. Se o poder muda as pessoas, limite o que cada uma decide sozinha. Se o topo atrai quem quer mandar, olhe para como se promove. O primeiro estudo é de laboratório, com estudantes de cerca de 20 anos. O segundo é uma tese, com vários experimentos e questionários. Nenhum observou diretorias.
+
+O dano, quando existe, é medido há mais tempo. Uma metanálise com 214 amostras encontrou uma ligação forte, de 0,51, entre maus-tratos da chefia e comportamentos que prejudicam a empresa [@liang2021, Discussion]. Só um quinto dos estudos separava as medidas no tempo, e por isso ninguém pode afirmar quanto é causa.
+
+O abuso que grita todo mundo reconhece. Estes quatro passam por estilo:
+
+| o que acontece | como se explica por cima | a defesa que não depende de coragem |
+|---|---|---|
+| o trabalho sobe sem o nome de quem fez | "eu represento o time" | autoria escrita no documento, por regra |
+| quem discorda deixa de ser convidado | "agenda cheia" | lista de participantes definida pelo tema |
+| informação vira prêmio | "ainda não posso contar" | data em que a decisão será contada a todos |
+| pedido pessoal feito a quem não pode negar | "foi um favor" | proibir, sem exceção para gente querida |
+
+Uma pergunta por mês serve de espelho: *quem me disse não nas últimas quatro semanas, e o que aconteceu com essa pessoa?* Se a resposta for "ninguém", o time não concorda com você. Ele calculou o preço.
+
+E se o abuso vem de quem está acima? Escreva o fato, com data, no dia. Procure alguém fora da linha de comando. Use o canal da empresa e, se ele falhar, o sindicato ou a Justiça do Trabalho. O art. 483 da CLT, citado na parte "A ideia", nomeia os superiores hierárquicos. Quando parar de obedecer é assunto de [aula:limitesdiscordar]. **Quem dirige lê a mesma cena de outro lugar:** o abuso de uma gerente competente é uma decisão da diretoria a cada mês em que ela sabe e espera.
 
 ## Quem paga a conta
 A literatura econômica fala de "talento gerencial" como se fosse uma peça. A pesquisa brasileira olhou para a pessoa.
@@ -591,6 +673,25 @@ Ela apoia quando $rV > L$. Hoje, $0{,}20 \times 80 = 16$ mil, menos que 30 mil: 
 **O que a conta não vê.** A pessoa pode não querer ir, e a decisão é dela. Contar saídas "para melhor" na avaliação pode virar meta e produzir empurrões. Uma regra que resiste melhor: a pessoa pode se candidatar sem pedir licença, a gerente é avisada depois, e a reposição tem prazo garantido.
 
 **Critério de correção.** Resposta boa separa o ganho da empresa do ganho de quem decide, calcula os dois limiares e nota ao menos um efeito indesejado do remédio.
+:::
+
+::: exercicio 6. Questão de qualificação: três gerentes e um organograma
+Marina recebe quatro fatos no mesmo dia. (1) O time de Tomé entrega tudo no prazo, e três das oito pessoas pediram para mudar de área em seis meses. (2) O de Ilza atrasa, ninguém sai, e duas analistas dela foram promovidas em outros times. (3) O terceiro gerente, Caio, diz em particular que Tomé "humilha as pessoas" e pede que o nome dele não apareça. (4) O diretor propõe juntar os três times em dois e entregar o maior a Tomé, "que cumpre". Ele quer a resposta na sexta.
+
+Escreva: o que cada fato permite dizer; o que você faz antes de sexta; o que responde ao diretor; o que mostraria que você errou.
+:::
+::: solucao
+**O que os fatos dizem.** Prazo cumprido com três pedidos de saída em oito pessoas pode ser um time que se gasta, e pode ser um time que forma gente disputada. O de Ilza pode estar mal dirigido no prazo e bem dirigido em pessoas, ou receber os pedidos mais incertos. A fala de Caio é um relato de segunda mão, de alguém que perde com a fusão. Ela não prova nada e obriga a olhar.
+
+**Antes de sexta.** Ouvir quem pediu para sair, com as três perguntas de sempre. Comparar os pedidos que cada time recebe. Dizer a Caio, com clareza, que um relato de humilhação não pode ficar guardado: o nome dele fica protegido, e o assunto segue para o canal certo. Prometer silêncio total seria mentir.
+
+**Ao diretor.** "Juntar os times resolve qual decisão lenta? Se é o custo, economizamos um cargo e pomos doze pessoas com cada gerente. Se é o prazo, o atraso da Ilza vem de pedidos que mudam, e o desenho novo não toca nisso. Não recomendo ampliar o time do Tomé agora: três pedidos de saída em oito pessoas pedem uma explicação, e eu a trago em duas semanas."
+
+**O preço.** Marina contraria quem a avalia, com informação incompleta, e pode parecer que protege Ilza. **Outra resposta defensável:** aceitar dois times, com a gerência do maior decidida depois da apuração, se a economia for condição para manter as vagas.
+
+**Mostraria o erro:** as três pessoas saindo por salário ou por um projeto melhor, e contando que Tomé as ajudou.
+
+**Critérios de correção (10 pontos).** Lê prazo e saída juntos, sem condenar (2). Trata o relato de Caio como algo a apurar, sem prometer o que não pode (2). Pergunta qual decisão o desenho novo melhora (2). Responde na sexta com posição, prazo e custo (2). Diz o que a faria mudar (1). Nota que o interesse de Caio e o do diretor também estão na mesa (1).
 :::
 
 ## Um projeto de pesquisa que cabe em um semestre

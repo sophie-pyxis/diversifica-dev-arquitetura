@@ -326,6 +326,42 @@ After the four sheets, the one on top. The order is that of [aula:umapagina]: re
 
 Write this page last and read it first. If one of the eight lines has no number or name that is also on another sheet, it is opinion.
 
+## Peers decide before the meeting, and that can be done in the open
+Nair takes the package to the executive team, which this lesson has been calling the board. Four of the five people at the table run other areas, and the project competes for money with theirs. That table has grown: in about 300 large American firms, the posts reporting directly to the chief executive went from 5 to 10 in twenty years, and most of the difference is heads of functions, such as finance and people [@guadalupe2012, p. 2]. More functions in the room, more conversations before it.
+
+Talking beforehand is part of the work. A director surprised in public defends her own area, and rightly. The right question to each peer is a single one: **"what would make you vote against it?"**. It brings objections, and not support.
+
+::: exemplo Célia's offer
+Célia, the finance director, answers: "I vote in favour if the 90 for the stock count goes into the operations budget". She wants to close the year under the limit, and that is legitimate: she answers for that number.
+
+**Accepting** secures the vote. The cost changes drawer, and the director of operations finds out in the meeting that she will pay 90 for a project that is not hers.
+
+**Refusing on the spot** keeps the sum honest and may lose the room.
+
+**Bringing the three to the same table**, before the day: "the project costs 400 in any budget; which one should it live in?". It takes two days, and Célia may feel exposed. Nair chooses this one, warning Célia first.
+
+The limit is this: what you agree with one person must be something you could say in front of the others. A prior conversation prepares the decision. A hidden deal replaces it.
+:::
+
+The same scene has a beginner's error and a veteran's. The beginner talks to nobody and calls it transparency. The veteran talks so much that the meeting becomes a ceremony, and whoever was not approached notices. How to find the interests behind a position is in [aula:negociar]; who should declare an interest and step aside, in [aula:conflitointeresse].
+
+## One floor up, the supervisory board approves whoever answers for the project
+In some Brazilian companies there is another table, the *conselho de administração*, here called the **supervisory board**. It is not the executive team with better chairs. Under Brazil's company law, it sets the general direction of the business, elects and removes the executive officers, oversees their management and gives its view on the accounts [@lei6404, art. 142, I, II, III and V]. Good Leaf's package asks for money. Up there, the question behind it is another: **do these people know what they are doing?**
+
+| Table | The underlying question | What to bring | What irritates |
+|---|---|---|---|
+| Executive team | Is this worth more than my project? | Limits, hours, who loses | Surprise |
+| Supervisory board | Can I trust those in charge, and what am I missing? | The biggest risk, who answers for it, the stop signal | Technical detail that changes no decision |
+| Shareholders | Is my money well looked after? | What was promised, what happened | A number whose definition changes from one year to the next |
+
+The table is this lesson's. Observing what goes on inside is rare, because minutes are secret. Miriam Schwartz-Ziv and Michael Weisbach read those of 11 companies partly owned by the Israeli government. Two thirds of the matters, 67%, were about oversight. In **99%** of them the board was given a single option. It disagreed with the chief executive in 3.3% of the votes. That would prove the rubber stamp, if it stopped there. Yet in 63% of the meetings the board did at least one of these things: asked for more information, took an initiative or did not vote in line with the chief executive [@schwartzziv2013]. These are eleven companies in one country, with a special owner.
+
+Take two habits from this. Bring **two real options**, with the one you recommend, because hardly anyone does. And do not read silence as agreement: doubt usually arrives as a request for data.
+
+**Those who listen may not know the subject.** Mauro Baleeiro, in a master's at FGV, in Brazil, interviewed governance specialists. The main barrier to boards engaging with technology was low digital literacy and the lack of members with experience in the area. The subject generally takes less than 10% of their time. One way out he points to is a technology committee that goes deeper into the agenda [@baleeiro2024]. We read the abstract, and the people interviewed work in the field. The committee has a price too: the rest of the board may feel that technology already has someone looking after it.
+
+For Good Leaf, the supervisory board's page has five lines. *Decision of the executive team:* a pilot of 90 thousand. *What can hurt us:* a long-term medicine running out through a system error. *Who answers:* the director of operations, with the power to switch it off. *We stop if:* fewer than half the suggestions are used in the eighth week. *What we ask of you:* nothing today; in May, two options. Saying "nothing" when it is nothing buys attention for May.
+
 # quebre
 ## A real project where the four sheets failed together
 In 2004, the British government decided to replace 46 local control rooms of England's fire services with nine regional centres, linked by a national system. The project was called FiReControl. In December 2010 it was cancelled. The National Audit Office worked out a minimum waste of **469 million pounds** [@nao2011, p. 4-5]. None of the nine centres had come into use.
@@ -419,6 +455,37 @@ The package tells what happens if the project fails. Hardly any tells what happe
 The central buyer loses part of what made him necessary. Someone needs to tell him what comes next, before the expansion and not in the week it happens. The managers gain time, and free time in a shop usually turns into a new task without anyone deciding it. The slow-moving medicines are those of people with rare diseases. In the convenience chain, managers tended to **postpone** buying slow-moving items, for fear of idle stock [@li2025]. A machine trained to bring down the mean learns the same thing, faster. **The average number of shortages falls, and that person starts going home without theirs.** What happens next is rarely measured in a neighbourhood pharmacy: in a review of 125 studies on drug shortages, 106 looked at clinical outcomes and only 15 asked people how it had been. Most came from rich countries [@dalcanto2026, Abstract and Discussion]. The lead pharmacist's list exists for this, and it is the cheapest line in the project.
 
 Do the sum with those who do not appear. If it fits in the package and the board approves all the same, there was a decision. If it is left out, there was an omission, and someone will find out at the counter.
+
+## The question that empties the room: "how many people does it save?"
+The gain on the sheet comes from shortages avoided. One director does another sum: with the forecast, purchasing would need 5 people, and not 12. "That is 600 thousand more a year. Why is it not here?"
+
+Nair has three answers, and only one is any good.
+
+**"Nobody will be dismissed."** She does not decide that. If seven people leave within a year, the sentence will have been a lie with a date.
+
+**Including the 600 thousand**, and nothing else. The package improves, and now contains a collective dismissal that nobody discussed, hidden in a line of gain.
+
+**Separating the decisions.** "The package pays for itself, or does not, without this. Reducing staff is another decision, with other costs and another table. If the board wants to study it, it has to say so today, because purchasing will help us build the system, and I will not ask for help while hiding the reason."
+
+The third one costs. The project becomes less attractive, and the news that the subject exists may leak. It avoids the worst: using the knowledge of twelve people to dismiss seven, without saying so. If the cut goes ahead, in come the costs that the spreadsheet omits, in [aula:cortar], and the conversation with the union, which in Brazil must come **before** a mass dismissal. The Supreme Court's ruling, the alternatives and the way of doing it are in [aula:desligar]. People and legal join the first conversation, and not the last.
+
+Directors have one more duty, which no text of law describes in full: being in the room. An executive team that decides the cut and sends the managers to announce it has outsourced the hard part.
+
+## Who can switch the system off at ten at night?
+Friday, 10 p.m. A customer posts that three shops have run out of a heart medicine and that "the robot stopped buying". A newspaper rings. The package foresaw the risk, with an owner and a date. It did not foresee **who decides at that hour**.
+
+Delegating a decision that carries risk calls for four lines, agreed beforehand.
+
+| Situation | Who decides alone | How far | Whom to tell, and when |
+|---|---|---|---|
+| One of the twelve protected medicines runs out | Shop manager | Emergency purchase up to 5 thousand | Omar, the same day |
+| Three shops with the same shortage | Omar | Switches off the suggestion for that item, everywhere | Director of operations, within an hour |
+| Someone may have fallen ill | Director of operations | Switches everything off and looks for the customers | Chief executive and legal, at once |
+| The press asks | One voice, with a name and a deputy | Checked facts only, and the time of the next update | Supervisory board, before publication, if possible |
+
+The limits are invented; yours come from how much a mistake costs on each side, in [aula:alcada]. The table costs power. A shop manager will at some point spend 5 thousand without needing to, and the directors will have to stand by her decision in public. **If the first person who used the autonomy is told off, nobody will use it again**, and at 10 p.m. everyone will wait for Monday.
+
+What to say in the first hour is in [aula:primeirahora], and how to keep the same truth for customers, authorities and staff, in [aula:incpolitico]. What remains here is what falls to the directors: the customer comes before the brand, the shop is not blamed in public, and the sentence "the robot stopped buying" deserves an answer with facts, because it may be true.
 
 ## When not to write a package like this
 - **The decision is small and can be undone.** Changing the supplier of carrier bags does not call for four sheets. One person with the authority and one written line settle it.
@@ -757,6 +824,28 @@ Omar did out of kindness what no audit would have authorised. He is not to blame
 It is also defensible to **expand now**, in waves, with two honest arguments: the mean is still favourable, and a second small test will swing too. Whoever chooses this path needs to end priority delivery, correct the amount to 351 and write a stopping point after the first wave. And **stopping** is defensible, if upkeep without Caio has no owner. What does not hold up is writing "the pilot was a success: 16% against a target of 15%".
 
 **Marking criteria.** (1) Saw that priority delivery contaminates the result: 3 points. (2) Added up the 30 shops: 2. (3) Corrected the remaining spending by the pilot's overrun: 1. (4) Noticed that 16.1% changes the chances little, by sum or by argument: 1. (5) Treated the 20% as information, and not as disobedience: 1. (6) Did not leave Caio's departure as a footnote: 1. (7) Asked for a decision with an amount, a deadline and a stopping point: 1. Whoever applied the 15% rule and asked for the 310 gets 1 out of 10, however well written. So does whoever recommended "further studies" without saying which.
+:::
+
+## A second qualifying question: the director's week
+::: exercicio 11. Monday, Wednesday and Friday
+You are Good Leaf's director of operations. **Monday:** Célia offers support for the expansion if you take on the 90 for the count. **Wednesday:** the supervisory board receives the report, and a member asks "how many people do we save?". The chief executive answers for you: "about seven, next year". Purchasing does not know. **Friday, 10 p.m.:** the heart medicine runs out in three shops. Omar has switched off the suggestion in all 30 and is certain he will be dismissed. The newspaper publishes at 8 a.m.
+
+Write what you do on each day, what it costs, and Saturday's message to the shop managers, in up to six lines.
+:::
+::: solucao A defensible answer, with comments
+**Monday.** Refuse the deal between two and propose a conversation among three, with Nair, about where the cost should live. Célia's reason is respected and the cost stays in sight. Price: an uncertain vote.
+
+**Wednesday.** Neither contradict the chief executive with a raised voice nor keep quiet. In the room: "that number has not been studied, and I ask that it not be recorded as a target. In May I will bring the study, with the cost of departures and the alternatives". The same day, alone, tell him what happens if purchasing finds out from the minutes. Then agree who tells purchasing that the question was asked, and when. Waiting for May would mean choosing that they find out by themselves. Price: an annoyed chief executive. Whoever kept quiet also decided.
+
+**Friday.** People first: find the customers affected, with care for confidentiality, and the medicine, even at a competitor. Then Omar: "you did the right thing; if it was too much, the responsibility is mine". Did he go beyond the limit in the table? One item in every shop was the agreement, and he switched everything off. That is discussed on Monday, about the table, and not on the night of the shortage. For the newspaper, one voice and checked facts.
+
+**Saturday, to the managers.** "Yesterday [medicine] ran out in three shops. We have switched off the automatic suggestion across the chain. Please buy as you did before; emergency purchases up to 5 thousand need no approval. If a customer reports having fallen ill, ring me, at any hour. We do not yet know the cause. I will write again at 6 p.m., with or without news. Thank you to those who warned us first."
+
+**The thread of the three days.** A hidden deal, a loose number and a punished autonomy have the same effect: next time, the truth arrives later.
+
+**It is also defensible** to ask the chief executive to correct his own sentence in writing, before purchasing hears of it. **It is not defensible** to tell purchasing that "nothing was discussed".
+
+**Marking criteria (10 points).** Brings the cost of the 90 to light without humiliating Célia (2). Corrects the number in the room and looks after those who were not in it (3). Puts the customers before the brand (2). Stands by Omar in public and reviews the limit afterwards (2). The message has a fact, an action, the limit of what is known and the next time (1). Whoever dismisses Omar, or swears that nobody will leave, does not pass.
 :::
 
 ## Your project, in five evenings
