@@ -2,7 +2,6 @@
 
 Uso: python ferramentas/trilha.py              gera as duas páginas
      python ferramentas/trilha.py --conferir   falha se alguma estiver desatualizada
-     python ferramentas/trilha.py --voz PASTA  refaz as vozes com as falas que a trilha usa
 
 O roteiro tem uma tela por linha: tipo, id e aula ligada, textos e desenho, separados por " | ".
 O asterisco marca o caminho essencial. O número da aula nunca é escrito: sai da chave depois do @.
@@ -76,12 +75,6 @@ TELA: dict[str, dict[str, object]] = {
     "ver_resposta": {"en": "Show the answer", "pt": "Ver a resposta"},
     "ver_uma": {"en": "Show the author's answer", "pt": "Ver a resposta da autora"},
     "ver_dica": {"en": "Show the guidance", "pt": "Ver a orientação"},
-    "ouvir": {"en": "Listen", "pt": "Ouvir em inglês"},
-    "ouvir_p": {"en": "Listen to the question", "pt": "Ouvir a pergunta"},
-    "ouvir_r": {"en": "Listen to the answer", "pt": "Ouvir a resposta"},
-    "devagar": {"en": "Slower", "pt": "Mais devagar"},
-    "carregando": {"en": "Loading the voice", "pt": "Carregando a voz"},
-    "de_novo": {"en": "Press again", "pt": "Toque de novo"},
     "escreva": {
         "en": "Write here. The text stays only in this browser.",
         "pt": "Escreva aqui. O texto fica só neste navegador.",
@@ -162,58 +155,6 @@ def telas(idioma: str) -> list[dict]:
     return saida
 
 
-def resumo(texto: str) -> str:
-    """A mesma conta que a página faz para achar a gravação de uma frase (FNV-1a de 32 bits)."""
-    h = 2166136261
-    for letra in texto:
-        h = (h ^ ord(letra)) * 16777619 % 2**32
-    return f"{h:x}"
-
-
-def falas(idioma: str = "en") -> dict[str, list[str]]:
-    """Tudo o que cada voz diz, sem repetir. Na conversa, a pergunta é do George e a resposta, da Emma."""
-    voz: dict[str, dict[str, None]] = {"emma": {}, "george": {}}
-    for x in telas(idioma):
-        if x["tipo"] in "sm":
-            voz["emma"][x["campos"][0]] = None
-        elif x["tipo"] == "c":
-            voz["george"][x["campos"][0]] = None
-            if x["campos"][2]:
-                voz["emma"][x["campos"][2]] = None
-    return {v: list(f) for v, f in voz.items()}
-
-
-def indice() -> dict[str, dict[str, list[int]]]:
-    return json.loads((PASTA / "voz.json").read_text(encoding="utf-8"))["indice"]
-
-
-def cortar_vozes(origem: Path) -> None:
-    """Copia só as falas usadas e refaz o índice. Cada fala é um trecho inteiro do MP3."""
-    antigo = json.loads((origem / "voz.json").read_text(encoding="utf-8"))["indice"]
-    novo: dict[str, dict[str, list[int]]] = {}
-    destino = RAIZ / "assets" / "voz"
-    destino.mkdir(parents=True, exist_ok=True)
-    for voz, frases in falas().items():
-        som, saida, novo[voz] = (origem / "voz" / f"{voz}.mp3").read_bytes(), bytearray(), {}
-        for frase in frases:
-            if not (onde := antigo[voz].get(resumo(frase))):
-                print(f"sem gravação ({voz}): {frase}")
-                continue
-            novo[voz][resumo(frase)] = [len(saida), len(saida) + onde[1] - onde[0]]
-            saida += som[onde[0] : onde[1]]
-        (destino / f"trilha-{voz}.mp3").write_bytes(saida)
-    dados = {
-        "modelo": "Kokoro-82M, Apache 2.0, vozes sintéticas",
-        "indice": novo,
-        "frases": {
-            v: {resumo(f): f for f in fs if resumo(f) in novo[v]} for v, fs in falas().items()
-        },
-    }
-    (PASTA / "voz.json").write_text(
-        json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
-
-
 def aulas(idioma: str, raiz: str) -> dict[str, list]:
     """Número, título e endereço de cada aula citada. Tudo sai do mapa do curso."""
     fichas = mapa.todas(mapa.carregar(idioma))
@@ -247,7 +188,6 @@ def pagina(idioma: str) -> str:
     for marca, valor in {
         "@@TEXTOS@@": dados({"raiz": raiz, **{k: v[idioma] for k, v in TELA.items()}}),
         "@@AULA@@": dados(aulas(idioma, raiz)),
-        "@@VOZ@@": dados(indice()),
         "@@ROTEIRO@@": conteudo,
     }.items():
         saida = saida.replace(marca, valor)
@@ -259,8 +199,6 @@ def paginas() -> dict[Path, str]:
 
 
 def main() -> None:
-    if "--voz" in sys.argv:
-        cortar_vozes(Path(sys.argv[sys.argv.index("--voz") + 1]))
     novas = paginas()
     if "--conferir" in sys.argv:
         velhas = [

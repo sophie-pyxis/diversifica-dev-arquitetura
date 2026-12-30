@@ -396,61 +396,13 @@ def pagina_aula(
     miolo = f"""<div class="aula" data-aula="{ficha.chave}">
 <header class="abre"><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a></p>
 <h1>{e(ficha.titulo)}</h1><p class="objetivo">{e(ficha.objetivo)}.</p>
-<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p>{tocador(ficha.chave)}</header>
+<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p></header>
 <div class="capa">{heroi(nivel.numero)}</div>
 <nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{tudo}
 {secoes}
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
 {navegar}</div>"""
     return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
-
-
-OUVIR = ("ouvir", "pausar", "continuar", "gravacao", "rede", "lugar", "fim", "procurando", "travou", "sem_voz_curto",
-         "sem_voz", "formula", "formula_curta", "tabela", "figura", "linha")  # fmt: skip
-ICONES = {
-    "som": '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none"/>',
-    "antes": '<path d="M6 5v14" fill="none"/><path d="M19 5v14L9 12z"/>',
-    "depois": '<path d="M18 5v14" fill="none"/><path d="M5 5v14l10-7z"/>',
-    "fecha": '<path d="M6 6l12 12M18 6L6 18" fill="none"/>',
-}
-
-
-def icone(nome: str, classe: str = "") -> str:
-    return f'<svg{f" class={classe}" if classe else ""} viewBox="0 0 24 24" aria-hidden="true">{ICONES[nome]}</svg>'
-
-
-@cache
-def gravacoes() -> dict:
-    """Aulas com áudio gravado e o endereço dos arquivos. Sem `base`, eles ficam em assets/voz."""
-    return json.loads((RAIZ / "assets" / "voz" / "indice.json").read_text(encoding="utf-8"))
-
-
-def tocador(chave: str) -> str:
-    """Lê a aula em voz alta. Só em inglês, e só aparece quando o JavaScript funciona."""
-    if IDIOMA != "en":
-        return ""
-    base = gravacoes()["base"] or f"{SUBIR[IDIOMA]}assets/voz/"
-    gravada = f' data-gravacao="{e(base)}{chave}"' if chave in gravacoes()["aulas"] else ""
-    textos = {k: t("ouvir" if k == "ouvir" else f"ouvir_{k}") for k in OUVIR}
-    botao = lambda k: (  # noqa: E731
-        f'<button type="button" data-ouvir-{k} aria-label="{t(f"ouvir_{k}")}">{icone(k)}</button>'
-    )
-    velocidades = "".join(
-        f'<option value="{v}"{" selected" if v == "1" else ""}>{v}×</option>'
-        for v in ("0.8", "1", "1.2", "1.5")
-    )
-    return (
-        f'<div class="ouvir" data-ouvir{gravada} data-textos="{e(json.dumps(textos, ensure_ascii=False))}">'
-        f'<button type="button" class="ouvir-abre" aria-expanded="false" aria-controls="ouvir-barra" hidden>{icone("som")}<span>{t("ouvir")}</span></button>'
-        f'<p class="ouvir-aviso" role="status"></p>'
-        f'<div class="ouvir-barra" id="ouvir-barra" role="region" aria-label="{t("ouvir")}" hidden>{botao("antes")}'
-        f'<button type="button" class="principal" data-ouvir-toca aria-label="{t("ouvir_pausar")}"><svg viewBox="0 0 24 24" aria-hidden="true">'
-        f'<path class="i-toca" d="M7 4v16l13-8z"/><path class="i-pausa" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>{botao("depois")}'
-        f"<label>{t('ouvir_velocidade')}<select data-ouvir-vel>{velocidades}</select></label>"
-        f'<label class="ouvir-vozes">{t("ouvir_voz")}<select data-ouvir-voz></select></label>'
-        f'<span class="ouvir-onde"></span>{botao("fecha")}<p class="ouvir-estado" role="status"></p></div>'
-        f'</div><script src="{SUBIR[IDIOMA]}assets/js/ouvir.js" defer></script>'
-    )
 
 
 OLHAR = ("linhas", "colunas", "saida", "codigo_de_saida")

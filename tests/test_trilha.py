@@ -1,4 +1,4 @@
-"""A trilha da fatura: mesmas telas nas duas línguas, aulas que existem e falas que batem com o texto."""
+"""A trilha da fatura: mesmas telas nas duas línguas, aulas que existem e links que funcionam."""
 
 import json
 import re
@@ -99,24 +99,6 @@ def test_todo_teste_tem_uma_resposta_certa(idioma):
         assert certa.isdigit() and int(certa) < len(opcoes), pergunta
 
 
-def test_falas_batem_com_o_indice():
-    """O índice guarda o resumo de cada frase. Frase mudada perde a gravação, e isto avisa."""
-    dados = json.loads((trilha.PASTA / "voz.json").read_text(encoding="utf-8"))
-    assert trilha.falas("en") == trilha.falas("pt")
-    for voz, frases in trilha.falas().items():
-        som = (RAIZ / "assets" / "voz" / f"trilha-{voz}.mp3").read_bytes()
-        indice = dados["indice"][voz]
-        assert {trilha.resumo(f): f for f in frases} == dados["frases"][voz]
-        assert set(indice) == set(dados["frases"][voz])
-        fim = 0
-        for inicio, depois in indice.values():
-            assert inicio == fim < depois
-            # cada fala é um arquivo inteiro: começa na etiqueta ID3 ou em um quadro de som
-            assert som[inicio : inicio + 3] == b"ID3" or som[inicio] == 0xFF
-            fim = depois
-        assert fim == len(som)
-
-
 class Leitor(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -138,8 +120,7 @@ def test_pagina_em_dia_e_sem_link_quebrado(idioma):
     leitor.feed(texto)
     assert len(leitor.ids) == len(set(leitor.ids))
     aulas = [x[2] for x in json.loads(re.search(r"(?m)^const AULA=(.*);$", texto)[1]).values()]
-    vozes = [f"{'' if idioma == 'en' else '../'}assets/voz/trilha-{v}.mp3" for v in trilha.falas()]
-    for link in [*leitor.links, *aulas, *vozes]:
+    for link in [*leitor.links, *aulas]:
         if not link.startswith(("https://", "#")):
             assert (arquivo.parent / link).resolve().exists(), link
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="https?:', texto), "recurso de fora"
