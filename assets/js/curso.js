@@ -217,7 +217,7 @@
   if (busca) {
     const limpo = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const itens = $$('.aulas li[data-busca]').map((li) => [li, limpo(li.dataset.busca)]);
-    const niveis = $$('.nivel');
+    const niveis = $$('.nivel:not(.provas)');
     const abertos = niveis.map((n) => n.open);
     itens.forEach(([li]) => li.classList.toggle('feita', feitas.has(li.dataset.aula)));
     const p = document.querySelector('.progresso');

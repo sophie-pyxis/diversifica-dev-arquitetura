@@ -93,9 +93,58 @@ TEXTOS: dict[str, dict[str, str]] = {
         "pt": "Kata é um exercício curto que se repete até ficar natural. Estes ficam em plataformas conhecidas, em inglês. Qualquer pessoa pode ler; enviar a resposta costuma pedir uma conta gratuita, que este curso nunca exige. Se um deles pedir função, lista ou algo que você ainda não viu, guarde o link e volte depois.",
     },
     "prova": {"en": "Exam", "pt": "Prova"},
+    "prova_tecnica": {"en": "Technical exam", "pt": "Prova técnica"},
+    "prova_entrevista": {"en": "Technical interview", "pt": "Entrevista técnica"},
+    "provas_bloco": {"en": "Exams by group of levels", "pt": "Provas por grupo de níveis"},
+    "provas_tecnica": {
+        "en": "Technical exams by level, at principal and doctoral depth",
+        "pt": "Provas técnicas por nível, na altura de principal e de doutorado",
+    },
+    "provas_entrevista": {
+        "en": "Technical interviews by level, at principal depth",
+        "pt": "Entrevistas técnicas por nível, na altura de principal",
+    },
+    "caso_h": {"en": "Base case", "pt": "Caso de base"},
+    "caso_p": {
+        "en": "A public project by the author of this course, which runs on your computer. It is optional: the lesson stands without it.",
+        "pt": "Um projeto público da autora deste curso, que roda na sua máquina. É opcional: a aula funciona sem ele.",
+    },
+    "caso_olhe": {"en": "<strong>Look at:</strong>", "pt": "<strong>O que olhar:</strong>"},
+    "caso_faca": {"en": "<strong>Deliver:</strong>", "pt": "<strong>O que entregar:</strong>"},
+    "caso_abrir": {"en": "Open", "pt": "Abrir"},
+    "caso_nas_aulas": {"en": "Used in", "pt": "Usado em"},
+    "casos_h": {"en": "Base cases", "pt": "Casos de base"},
+    "casos_para": {
+        "en": "Public projects by Sophie Pyxis, to study, change and present as your deliverables.",
+        "pt": "Projetos públicos de Sophie Pyxis, para estudar, mudar e apresentar nas suas entregas.",
+    },
+    "n_casos": {"en": "{n} projects", "pt": "{n} projetos"},
+    "todas_provas": {"en": "Exams and interviews", "pt": "Provas e entrevistas"},
+    "todas_provas_para": {
+        "en": "Hard questions with a reason for every answer. Take them in any order.",
+        "pt": "Questões difíceis, com o motivo de cada resposta. Faça em qualquer ordem.",
+    },
+    "n_provas": {"en": "{n} exams", "pt": "{n} provas"},
+    "atalho_entrevista": {
+        "en": 'Getting ready for an interview? Go to <a href="#provas">exams and interviews</a> and to <a href="#n{nivel}">level {nivel}</a>.',
+        "pt": 'Vai fazer uma entrevista? Vá para <a href="#provas">provas e entrevistas</a> e para o <a href="#n{nivel}">nível {nivel}</a>.',
+    },
+    "fundo_total": {
+        "en": "{feitas} lessons already go up to current research, with studies, proofs, real cases and limits. There are {provas} exams with {questoes} questions.",
+        "pt": "{feitas} aulas já vão até a pesquisa atual, com estudos, demonstrações, casos reais e limites. São {provas} provas, com {questoes} questões.",
+    },
+    "perdida": {"en": "This page has moved", "pt": "Esta página mudou de lugar"},
+    "perdida_texto": {
+        "en": "The lessons were put in a new order. If we find yours, it opens by itself.",
+        "pt": "As aulas ganharam uma ordem nova. Se acharmos a sua, ela abre sozinha.",
+    },
     "pontos_n": {"en": "{n} points.", "pt": "{n} pontos."},
     "ver_correcao": {"en": "Show the points and the reasons", "pt": "Ver os pontos e os motivos"},
     "para_rever": {"en": "To review", "pt": "Para rever"},
+    "ver_altura": {
+        "en": "Public page that anchors the level of difficulty, read on {data}",
+        "pt": "Página pública que ancora a dificuldade, lida em {data}",
+    },
     "ver_formato": {
         "en": "Official format used as the reference (PDF), checked on {data}",
         "pt": "Formato oficial usado como referência (PDF), conferido em {data}",
@@ -103,6 +152,10 @@ TEXTOS: dict[str, dict[str, str]] = {
     "como_prova": {
         "en": "Each case has four answers, and none is absurd. The best one is worth 5 points, the second 3, the third 1 and the last 0. You may look things up. When you hand it in, you see your result by subject, the reason for every answer and the lessons to review.",
         "pt": "Cada caso tem quatro respostas, e nenhuma é absurda. A melhor vale 5 pontos, a segunda 3, a terceira 1 e a última 0. Você pode consultar material. Ao entregar, você vê o resultado por assunto, o motivo de cada resposta e as aulas para rever.",
+    },
+    "como_entrevista": {
+        "en": "Each question comes from a person interviewing you, and the four answers come from four candidates. None is absurd. The best one is worth 5 points, the second 3, the third 1 and the last 0. Before you read the answers, say yours aloud in one minute. When you hand it in, you see the reason for every answer and the lessons to review.",
+        "pt": "Cada pergunta vem de quem entrevista você, e as quatro respostas são de quatro pessoas candidatas. Nenhuma é absurda. A melhor vale 5 pontos, a segunda 3, a terceira 1 e a última 0. Antes de ler as respostas, diga a sua em voz alta, em um minuto. Ao entregar, você vê o motivo de cada resposta e as aulas para rever.",
     },
     "comecar": {"en": "Start: {n} minutes", "pt": "Começar: {n} minutos"},
     "entregar": {"en": "Hand in", "pt": "Entregar"},
@@ -141,6 +194,7 @@ TEXTOS: dict[str, dict[str, str]] = {
     "aula": {"en": "Lesson", "pt": "Aula"},
     "minutos": {"en": "about {n} minutes", "pt": "cerca de {n} minutos"},
     "antes": {"en": "before this one", "pt": "antes desta"},
+    "adiante": {"en": "goes further later on in", "pt": "vai mais fundo adiante em"},
     "partes": {"en": "Parts of the lesson", "pt": "Partes da aula"},
     "vizinhas": {"en": "Neighbouring lessons", "pt": "Aulas vizinhas"},
     "volta": {"en": "Previous", "pt": "Anterior"},

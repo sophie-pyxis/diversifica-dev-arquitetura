@@ -181,6 +181,40 @@ def test_mapa():
             assert fichas[p].numero < a.numero, f"{a.chave} usa {p} antes da hora"
 
 
+def test_endereco_antigo_leva_ao_novo():
+    """O número muda quando os níveis mudam de ordem. O resto do nome precisa achar uma aula só."""
+    for idioma in ("pt", "en"):
+        nomes = [a.arquivo.split("-", 1)[1] for a in mapa.todas(mapa.carregar(idioma)).values()]
+        assert len(nomes) == len(set(nomes))
+    for a in mapa.todas().values():
+        for p in a.depois:
+            assert mapa.todas()[p].numero > a.numero, f"{a.chave} manda para trás em {p}"
+
+
+def test_casos_de_base():
+    """Cada caso aponta para um projeto público, com o que olhar e o que entregar nas duas línguas."""
+    casos = gerar.casos()
+    assert len({c["id"] for c in casos}) == len(casos) == len({c["repo"] for c in casos})
+    for c in casos:
+        ligadas = [x["chave"] for x in c.get("aulas", [])]
+        assert set(ligadas) <= set(mapa.todas()) and len(ligadas) == len(set(ligadas)), c["id"]
+        for lingua in ("pt", "en"):
+            textos = [
+                *c[lingua].values(),
+                *(v for x in c.get("aulas", []) for v in x[lingua].values()),
+            ]
+            assert all(textos) and not re.findall(PROIBIDAS[lingua], " ".join(textos), re.I), c[
+                "id"
+            ]
+
+
+def test_tipos_de_prova():
+    niveis = {n.numero for n in mapa.carregar()}
+    for p in gerar.provas():
+        assert p["tipo"] in gerar.TIPOS_DE_PROVA and set(p["niveis"]) <= niveis
+        assert p["tipo"] == "bloco" or len(p["niveis"]) == 1, p["chave"]
+
+
 def test_cobertura_do_manual():
     """Toda seção e todo bloco do manual têm ao menos uma aula no mapa."""
     secoes, blocos = mapa.cobertura()

@@ -25,6 +25,7 @@ class Aula:
     numero: int = 0
     tipo: str = ""
     pre: list[str] = field(default_factory=list)
+    depois: list[str] = field(default_factory=list)
 
     @property
     def arquivo(self) -> str:
@@ -106,10 +107,12 @@ def carregar(idioma: str = "pt") -> list[Nivel]:
                 aula.bloco = ingles[f"## {blocos.index(aula.bloco)}"][0]
 
     extras: dict[str, list[str]] = {}
+    adiante: dict[str, list[str]] = {}
     for linha in (CURRICULO / "prereqs.txt").read_text(encoding="utf-8").splitlines():
         if linha and not linha.startswith("#"):
             chave, lista = linha.split(":")
-            extras[chave] = lista.split()
+            antes, _, depois = lista.partition(">")
+            extras[chave], adiante[chave] = antes.split(), depois.split()
     fim_do_nivel = {n.numero: n.aulas[-1].chave for n in niveis}
     for nivel in niveis:
         for aula in nivel.aulas:
@@ -119,7 +122,7 @@ def carregar(idioma: str = "pt") -> list[Nivel]:
             # O primeiro assunto de um nível parte do projeto do nível anterior.
             if not pre and nivel.numero > 1:
                 pre = [fim_do_nivel[nivel.numero - 1]]
-            aula.pre = list(dict.fromkeys(pre))
+            aula.pre, aula.depois = list(dict.fromkeys(pre)), adiante.get(aula.chave, [])
     return niveis
 
 

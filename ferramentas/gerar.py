@@ -15,6 +15,7 @@ import sys
 import tokenize
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 
 import desenhar
@@ -28,7 +29,9 @@ from textos import CONTEUDO, IDIOMAS, TEXTOS
 RAIZ = mapa.RAIZ
 SECOES = ("ideia", "imagine", "preveja", "rodar", "linhas", "quebre", "agora", "lembrar", "fontes")
 SITE = "https://sophie-pyxis.github.io/sopa-architecture-formation/"
-NIVEL_DE_MARCAS = 20  # aulas que citam produtos de empresas levam a nota de marcas
+PERFIL = "https://github.com/sophie-pyxis/"
+NIVEL_DE_MARCAS = 15  # aulas que citam produtos de empresas levam a nota de marcas
+TIPOS_DE_PROVA = ("tecnica", "entrevista", "bloco")
 TIPOS_DE_FONTE = ("cientifica", "tese", "norma", "oficial", "tecnica", "autora")
 IDIOMA = "en"
 
@@ -325,7 +328,8 @@ def pagina_aula(
         + esconder(
             t("ver_solucao"),
             bloco(a["solucao"], t("solucao")) + resultado(aula, a["solucao"], aula["_solucao"]) + rico(a["explica"]),
-        ),
+        )
+        + casos_da_aula(ficha.chave),
         "lembrar": f'<div class="lema">{rico(aula["lembrar"]["resumo"])}</div>' + fig("lembrar")
         + "".join(esconder(p["p"], rico(p["r"])) for p in aula["lembrar"]["perguntas"]),
         "fontes": "<ul class='fontes'>" + "".join(
@@ -372,12 +376,13 @@ def pagina_aula(
         f'<section id="{i}" class="passo s-{i}"><h2><span class="ordem" aria-hidden="true">{n}</span>{nome(i)}</h2>{corpo[i]}</section>'
         for n, i in enumerate(SECOES, 1)
     )
-    pre = ", ".join(
+    ligadas = lambda chaves: ", ".join(  # noqa: E731
         f'<a href="{prontas[p].arquivo}">{e(prontas[p].titulo)}</a>'
         if p in prontas
         else e(TODAS[IDIOMA][p].titulo)
-        for p in ficha.pre
+        for p in chaves
     )
+    pre, depois = ligadas(ficha.pre), ligadas(ficha.depois)
     ant, prox = vizinhas
     seta = lambda x, r, c: (  # noqa: E731
         f'<a class="{c}" href="{x.arquivo}"><small>{r}</small>{e(x.titulo)}</a>'
@@ -389,7 +394,7 @@ def pagina_aula(
     miolo = f"""<div class="aula" data-aula="{ficha.chave}">
 <header class="abre"><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a></p>
 <h1>{e(ficha.titulo)}</h1><p class="objetivo">{e(ficha.objetivo)}.</p>
-<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}</p></header>
+<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p></header>
 <div class="capa">{heroi(nivel.numero)}</div>
 <nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{tudo}
 {secoes}
@@ -472,6 +477,64 @@ def indice_completo(fundo: profundo.Leitor) -> str:
     if not itens:
         return ""
     return f'<details class="esconde tudo"><summary>{t("indice_completo")}</summary><ol>{itens}</ol></details>'
+
+
+@cache
+def casos() -> list[dict]:
+    """Projetos públicos da autora, com as aulas em que cada um serve de caso de base."""
+    caminho = RAIZ / "conteudo" / "casos.toml"
+    return tomllib.loads(caminho.read_text(encoding="utf-8"))["casos"] if caminho.exists() else []
+
+
+def no_repositorio(caso: dict, ligacao: dict) -> str:
+    arquivo = (ligacao.get("arquivo_pt") if IDIOMA == "pt" else None) or ligacao.get("arquivo", "")
+    return f"{PERFIL}{caso['repo']}" + (f"/blob/main/{arquivo}" if arquivo else "")
+
+
+def casos_da_aula(chave: str) -> str:
+    itens = ""
+    for caso in casos():
+        for x in caso.get("aulas", []):
+            if x["chave"] == chave:
+                fala, onde = caso[IDIOMA], x.get("arquivo", "").split("/")[-1]
+                itens += (
+                    f'<li><strong><a href="{PERFIL}{caso["repo"]}">{e(fala["titulo"])}</a></strong><small>{e(fala["resumo"])}</small>'
+                    f"<p>{t('caso_olhe')} {linha_rica(x[IDIOMA]['olhe'])}"
+                    + (
+                        f' <a href="{no_repositorio(caso, x)}">{t("caso_abrir")} <code>{e(onde)}</code></a>.'
+                        if onde
+                        else ""
+                    )
+                    + f"</p><p>{t('caso_faca')} {linha_rica(x[IDIOMA]['faca'])}</p></li>"
+                )
+    return (
+        f'<h3>{t("caso_h")}</h3><p>{t("caso_p")}</p><ul class="fontes casos">{itens}</ul>'
+        if itens
+        else ""
+    )
+
+
+def lista_de_casos() -> str:
+    """Os dez projetos na página inicial, com as aulas que usam cada um."""
+    if not any(c.get("aulas") for c in casos()):
+        return ""
+    pasta, itens = t("pasta_aulas").split("/")[-1], ""
+    for c in casos():
+        usam = [TODAS[IDIOMA][x["chave"]] for x in c.get("aulas", [])]
+        aulas = ", ".join(
+            f'<a href="{pasta}/{a.arquivo}">{e(a.titulo)}</a>'
+            for a in sorted(usam, key=lambda a: a.numero)
+        )
+        itens += (
+            f'<li><strong><a href="{PERFIL}{c["repo"]}">{e(c[IDIOMA]["titulo"])}</a></strong><small>{e(c[IDIOMA]["resumo"])}</small>'
+            + (f"<small>{t('caso_nas_aulas')}: {aulas}</small>" if aulas else "")
+            + "</li>"
+        )
+    return (
+        f'<details class="nivel provas" id="casos"><summary><span class="ordem" aria-hidden="true">✦</span>'
+        f"<span><strong>{t('casos_h')}</strong><small>{t('casos_para')}</small></span>"
+        f'<span class="conta">{t("n_casos", n=len(casos()))}</span></summary><ul class="fontes casos dentro">{itens}</ul></details>'
+    )
 
 
 def leituras(ficha: mapa.Aula, fontes: list[dict]) -> str:
@@ -634,7 +697,7 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
             if n.numero == max(prova["niveis"]):
                 alvo = f"{t('pasta_provas').split('/')[-1]}/{prova[IDIOMA]['arquivo']}.html"
                 itens.append(
-                    f'<li class="bloco">{t("prova")}</li><li><a href="{alvo}">{e(prova[IDIOMA]["titulo"])}: {e(prova[IDIOMA]["resumo"])}</a></li>'
+                    f'<li class="bloco">{t(nome_da_prova(prova))}</li><li><a href="{alvo}">{e(prova[IDIOMA]["titulo"])}: {e(prova[IDIOMA]["resumo"])}</a></li>'
                 )
         blocos.append(
             f'<details class="nivel" id="n{n.numero}"{" open" if n.numero == 1 else ""}><summary><span class="ordem">{n.numero}</span>'
@@ -644,22 +707,64 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
     total = sum(len(n.aulas) for n in niveis)
     miolo = f"""<header class="abre"><p class="trilho">{t("lema_curso")}</p><h1>{t("site")}</h1>
 <p class="objetivo">{t("promessa")}</p>
-<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total), niveis=len(niveis))}</p></header>
+<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total), niveis=len(niveis))}</p>
+<p class="meta">{t("fundo_total", feitas=numero(sum(profundo.caminho(c, IDIOMA).exists() for c in prontas)), provas=len(provas()), questoes=numero(sum(len(p["questoes"]) for p in provas())))}</p>
+<p class="meta">{t("atalho_entrevista", nivel=len(niveis))}</p></header>
 <div class="capa">{abertura("trilha")}</div>
 <div class="busca"><label for="busca">{t("buscar")}</label>
 <input id="busca" type="search" placeholder="{t("exemplo_busca")}" autocomplete="off">
 <p class="achados" aria-live="polite"></p><p class="progresso" data-total="{len(prontas)}"></p></div>
-{"".join(blocos)}"""
+{lista_de_provas()}{lista_de_casos()}{"".join(blocos)}"""
     raiz = "" if IDIOMA == "en" else "../"
     return casca(t("trilha"), t("promessa"), miolo, raiz, OUTRA["trilha"][IDIOMA])
 
 
+@cache
 def provas() -> list[dict]:
+    """Provas em três tipos: "bloco" (padrão), "tecnica" e "entrevista", estas duas uma por nível."""
     pasta = RAIZ / "conteudo" / "provas"
-    return [
-        tomllib.loads(p.read_text(encoding="utf-8")) | {"chave": p.stem}
+    lidas = [
+        {"tipo": "bloco"} | tomllib.loads(p.read_text(encoding="utf-8")) | {"chave": p.stem}
         for p in sorted(pasta.glob("*.toml"))
     ]
+    return sorted(lidas, key=lambda p: (TIPOS_DE_PROVA.index(p["tipo"]), max(p["niveis"])))
+
+
+def nome_da_prova(prova: dict) -> str:
+    return "prova" if prova["tipo"] == "bloco" else f"prova_{prova['tipo']}"
+
+
+def lista_de_provas() -> str:
+    """Todas as provas juntas, no começo da trilha, para quem está treinando para uma entrevista."""
+    itens, pasta = [], t("pasta_provas").split("/")[-1]
+    for tipo in TIPOS_DE_PROVA:
+        do_tipo = [p for p in provas() if p["tipo"] == tipo]
+        if do_tipo:
+            itens.append(f'<li class="bloco">{t(f"provas_{tipo}")}</li>')
+        itens += [
+            f'<li><a href="{pasta}/{p[IDIOMA]["arquivo"]}.html">{e(p[IDIOMA]["titulo"])}: {e(p[IDIOMA]["resumo"])}</a></li>'
+            for p in do_tipo
+        ]
+    return (
+        f'<details class="nivel provas" id="provas"><summary><span class="ordem" aria-hidden="true">?</span>'
+        f"<span><strong>{t('todas_provas')}</strong><small>{t('todas_provas_para')}</small></span>"
+        f'<span class="conta">{t("n_provas", n=len(provas()))}</span></summary><ul class="aulas">{"".join(itens)}</ul></details>'
+    )
+
+
+def pagina_perdida() -> str:
+    """O número da aula faz parte do endereço e muda quando os níveis mudam de ordem.
+    Esta página acha a aula pelo resto do nome e leva a pessoa ao endereço novo."""
+    raiz = "/" + SITE.split("/", 3)[3]
+    nomes = {i: [f.arquivo for f in TODAS[i].values()] for i in IDIOMAS}
+    dados = json.dumps(
+        {TEXTOS["pasta_aulas"][i]: lista for i, lista in nomes.items()}, separators=(",", ":")
+    )
+    miolo = f"""<header class="abre"><h1>{t("perdida")}</h1><p class="objetivo">{t("perdida_texto")}</p>
+<p><a href="{raiz}index.html">{t("trilha")}</a> · <a href="{raiz}pt/index.html" lang="pt-BR">Trilha em português</a></p></header>
+<script type="application/json" id="enderecos">{dados}</script>
+<script src="{raiz}assets/js/endereco.js"></script>"""
+    return casca(t("perdida"), t("perdida_texto"), miolo, raiz, "pt/index.html")
 
 
 def caso_rico(texto: str) -> str:
@@ -702,10 +807,12 @@ def pagina_prova(prova: dict, prontas: dict) -> str:
         f'<div class="dominio" data-dominio="{k}"><span>{e(v)}</span><div><i></i></div><output></output></div>'
         for k, v in prova["dominios"][IDIOMA].items()
     )
-    formato = t("ver_formato", data=data(prova["conferido"]))
-    miolo = f"""<header class="abre"><p class="trilho">{t("prova")}</p><h1>{e(fala["titulo"])}</h1>
+    formato = t(
+        "ver_formato" if prova["tipo"] == "bloco" else "ver_altura", data=data(prova["conferido"])
+    )
+    miolo = f"""<header class="abre"><p class="trilho"><a href="../index.html#provas">{t(nome_da_prova(prova))}</a></p><h1>{e(fala["titulo"])}</h1>
 <p class="objetivo">{e(fala["resumo"])}.</p>{rico(fala["calibre"])}
-<p class="meta"><a href="{e(prova["modelo"])}">{formato}</a></p>{rico(t("como_prova"))}</header>
+<p class="meta"><a href="{e(prova["modelo"])}">{formato}</a></p>{rico(t("como_entrevista" if prova["tipo"] == "entrevista" else "como_prova"))}</header>
 <form class="prova" data-prova="{prova["chave"]}" data-minutos="{prova["minutos"]}" data-corte="{prova["corte"]}" data-total="{total}">
 <button type="button" class="principal" data-comecar hidden>{t("comecar", n=prova["minutos"])}</button>
 <div class="barra-prova" hidden><span class="relogio" role="timer"></span><span class="respondidas" aria-live="polite"></span>
@@ -821,6 +928,8 @@ def paginas() -> dict[Path, str]:
             saida[RAIZ / endereco(idioma, f.chave)] = pagina_aula(
                 aulas[f.chave], f, viz, prontas, NIVEIS[idioma][f.nivel - 1], outra
             )
+    usar("en")
+    saida[RAIZ / "404.html"] = pagina_perdida()
     return saida
 
 
