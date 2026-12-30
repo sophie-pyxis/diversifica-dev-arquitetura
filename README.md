@@ -20,7 +20,7 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 <!-- niveis:top -->
 The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**536 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
+**538 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by level, at principal and doctoral depth.
 
@@ -30,8 +30,8 @@ The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass o
 | [2. Store and organise](https://sophie-pyxis.github.io/sopa-architecture-formation/#n2) | Choose the right structure for each piece of data and store it outside the program. | 24 | 1 |
 | [3. Functions, errors, tests and types](https://sophie-pyxis.github.io/sopa-architecture-formation/#n3) | Split a program into small parts that you can test and trust. | 34 | 1 |
 | [4. Objects](https://sophie-pyxis.github.io/sopa-architecture-formation/#n4) | Represent ideas from the problem with data and behaviour in the same place. | 20 | 1 |
-| [5. Tools of the trade](https://sophie-pyxis.github.io/sopa-architecture-formation/#n5) | Work as a team does: history, environments, automation and records. | 35 | – |
-| [6. Front end](https://sophie-pyxis.github.io/sopa-architecture-formation/#n6) | Build accessible pages that talk to a service. | 46 | – |
+| [5. Tools of the trade](https://sophie-pyxis.github.io/sopa-architecture-formation/#n5) | Work as a team does: history, environments, automation and records. | 35 | 1 |
+| [6. Front end](https://sophie-pyxis.github.io/sopa-architecture-formation/#n6) | Build accessible pages that talk to a service. | 46 | 1 |
 | [7. Back end](https://sophie-pyxis.github.io/sopa-architecture-formation/#n7) | Provide a service that is reliable, secure and observable. | 54 | 2 |
 | [8. Data](https://sophie-pyxis.github.io/sopa-architecture-formation/#n8) | Turn scattered records into reliable data, with an owner and a definition. | 114 | 17 |
 | [9. Spark, Delta Lake and Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/#n9) | Process data that doesn't fit on one machine and account for every second and every penny. | 51 | 1 |
