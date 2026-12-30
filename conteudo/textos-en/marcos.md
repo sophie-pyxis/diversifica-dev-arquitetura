@@ -476,6 +476,48 @@ The difference, 5, is the price of bad news held by one person alone. A measurem
 
 That gives an economic reason for the "who measures" column. More importantly, it shows that silence can be manufactured by the reward, and not by a flaw of character. If Tomé is only praised when the second wave starts on time, the co-operative is paying not to know about the way back to paper.
 
+## The green that everybody knew was red
+The dashboard of a phone company, fictional, shows 14 milestones for its mast replacement: 13 green and 1 amber. One of the greens is "test migration complete". The criterion, written in January, asked for 5,000 lines moved. The number moved is 300, which is 6%.
+
+Solange leads the project and painted it green. The whole team knows. The supplier knows. In the kitchen, the milestone has a nickname.
+
+### Why she doesn't paint it red
+The last person to do so was Dagoberto, on another project. He got an extra report every week, a meeting with audit on Fridays and six fewer hours to mend what he had warned about. His red went away in two months; the reputation stayed. The quarterly bonus of Solange's team depends on milestones. And she believes, in good faith, that in three weeks the 5,000 lines will have moved and nobody will have been hurt.
+
+Péricles, from audit, sees something else. Over the past year he watched three greens turn red on the eve. Each time, he was the one who had to explain. So he asks for more evidence, and earlier. Solange reads the requests as distrust and answers with less detail. Péricles reads the lack of detail as a sign that there is something there.
+
+Mark Keil and colleagues described this spin with almost the same pieces. They studied nine technology projects in the agencies of one American state, with 118 interviews. In some of them, the team found the scrutiny unfair and began to report defensively. The auditors saw deceit or incompetence in that, and pressed harder. The authors speak of a cycle of distrust that feeds itself [@keil2014]. And a survey of 561 project managers linked rosy reporting to the power of the person receiving it and to how far that person is trusted [@iacovou2009]. I read the abstracts. These are interviews and questionnaires: they describe the pattern and don't prove the cause in each case.
+
+One consequence can be drawn. Telling Solange to be brave treats half of the cycle. The other half is **what happens the day after a red**.
+
+### Tuesday, two days before the dashboard
+Solange thinks of three ways out. Changing the criterion to "300 lines" would make the green true, and would be the worst of them: it erases the question the milestone was asking. Painting it alone, in the meeting, is honest and repeats Dagoberto's story. The third begins with a phone call to the person she avoids.
+
+"Péricles, on Thursday I'm changing a green to red. It is 300 lines out of 5,000. I want to tell you first. And I want to propose something: that a red comes with 48 hours for me to bring the plan, before any new report. Would you agree to test it on mine?"
+
+He goes quiet. Then he says what he had never said: "If I knew before the eve, I wouldn't even ask half the questions".
+
+The two of them take one line of rule and one of fact to Vicente, the vice-president.
+
+| Colour | Means | What happens the next day |
+|---|---|---|
+| Green | The written criterion was met, and someone from outside checked | Nothing |
+| Red | The criterion was not met | Within 48 hours, the owner brings cause, request and new date; only then is closer follow-up decided |
+| Criterion changed | The milestone is asking a different question | Whoever authorised it signs, and the dashboard shows both versions |
+
+**The price of the choice.** Vicente learnt of the delay three weeks before the board met, and had to report it. The team lost the quarter's bonus, and two people didn't hide their irritation with Solange. The 48-hour rule was tested by two more projects. In one of them, the time went into inventing a better excuse, and Péricles tightened his grip there again.
+
+::: exercicio Paint the milestone and write the next day
+Your project has a green milestone that wouldn't survive a check. Write: the fact, with the criterion and the number; the message to whoever will be surprised, in up to four sentences; and what you ask for in the next 48 hours. Then say why you didn't change the criterion.
+:::
+::: solucao
+Fact: "the criterion asked for 40 shops with a recorded sale; there are 9". Message: "On Thursday the shops milestone turns red. It is 9 of 40, for lack of training. I'm telling you today so that you can adjust what you will say to the board. I'll bring cause and a new date by noon on Friday". Request: two days without a new report, and one person from training. The criterion stays because it was written before the result; changing it now would hide that 31 shops aren't selling.
+
+**Marking, from 0 to 5.** Criterion and number in the same sentence (1). Warns in advance the person who would be exposed (1). Asks for something concrete and short (1). Brings a date for the plan, without promising the result (1). Defends the criterion, or changes it with a signature and both versions in view (1).
+:::
+
+**One step up.** A principal asks how long it has been since a red appeared, and what happened to whoever painted the last one. A director, or a vice-president, finds the answer in his own diary. Vicente called Dagoberto to his office on a bad-tempered day, and has received green dashboards ever since. He told nobody to lie. He showed the price, and people did the sum.
+
 ## The milestone was met, and more people died
 A gate's worst fault is measuring the wrong thing perfectly. Medicine has the example nobody forgets.
 

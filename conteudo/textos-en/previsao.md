@@ -518,6 +518,46 @@ Ask the jar where the weeks of 7 came from. If they came from effort nobody want
 
 The sheet with "who chose the chance" exists for this. It puts a name beside the risk before it happens.
 
+## "Don't send me that in writing"
+A water company, fictional, is preparing the app in which residents report leaks. There are 60 items left. The last eight weeks yielded 3, 5, 6, 4, 7, 5, 2 and 6. Abílio, a superintendent, told four town councils that the app would be out in 11 weeks.
+
+Thaís does the exact sum from the jar. Chance of finishing in 11 weeks: 8 in 100. In 12, 33. In 14, 88. She rings to tell him. Abílio listens, goes silent and says: "Understood. Don't send me that in writing".
+
+### Why someone would rather not receive it
+The hasty reading is that Abílio wants to deceive the councils. There are others, and they come first. The company answers freedom-of-information requests, and a draft with "8 in 100" can become a headline without the sentence that explains it. He has recently inherited the promise from a predecessor. And perhaps he wants a day to think before the matter has an owner.
+
+There is also a human mechanism that needs no bad faith. Linh Vu and colleagues gathered 33,603 decisions by 6,531 participants in experiments where people could find out, at no effort, how their choice would affect someone else. **Four in ten preferred not to look.** And when the information could be avoided, generous choices fell by 15.6 percentage points compared with when it was shown [@vu2023, abstract]. The authors find signs consistent with the search for an excuse that preserves a good image of oneself.
+
+These are experiments with small sums, largely in laboratories and online. An office has contracts, newspapers and careers. What carries over is the question Thaís asks herself: **what am I helping people not to know?** Maintenance crews will be rostered for week 11. Residents will hear that they can throw away the old phone number.
+
+### Three answers, and what each one protects
+Thaís can obey. It preserves the relationship and leaves a roster of 30 people resting on 8 chances in 100. On the day of the delay, it will be said that the technical side never warned anyone.
+
+She can send the sheet anyway, with a copy to the board. It protects her own name. It turns a hesitant boss into an opponent, and the next forecast will be asked of someone else.
+
+Or she can separate what he fears from what she needs to record. That is what she does, in the same call:
+
+"I understand your caution about the wording. I need to record the forecast, because the maintenance roster depends on it. I can send three lines, with the condition in the first, and you read them beforehand. What you decide goes on the same sheet, with your reason. If you choose to keep 11 weeks, it is on paper that it was a choice, and not a mistake."
+
+The three lines: "At the pace of the last eight weeks and with 60 items, 11 weeks has 8 chances in 100, and 14 has 88. With 45 items the sum changes, and we can redo it tomorrow. Decision and reason: ____".
+
+Abílio answered two days later. He asked for the sum with 45 items, and withdrew the word "complete" from what the councils had been told. What to tell them next is in [aula:renegociar].
+
+There is a limit that no conversational skill removes. If someone orders the deletion of a compulsory record, or the hiding of a risk to the health of people who use the service, it is no longer a question of style. The lesson doesn't solve that: the way is the legal department, internal audit or the ombudsman.
+
+**The price of the choice.** For two weeks Abílio spoke to Thaís only when he had to. The word "complete" cost him a hard session at one of the councils. And she gained a name as someone who "writes everything down", which opens some doors and closes others.
+
+::: exercicio The call that leaves no trace
+The person who receives your forecast asks for it not to be recorded. Write what you say on the spot, in up to four sentences, and the three-line record. Then say which legitimate reason the person might have, and what would make you look for another channel.
+:::
+::: solucao
+On the spot: "I can wait until tomorrow so that you read it first. I do need to record it, because there are people who will organise themselves around that date. Would you like to adjust the form with me?". Record: pace and list, the chance of the promised date and of an alternative, space for the decision. Legitimate reason: fear that the number will travel without its conditions. Another channel: an order to destroy a required record, or a risk to someone who hasn't been warned.
+
+**Marking, from 0 to 5.** Acknowledges a possible reason without accusing (1). Says clearly that it will be recorded, and for whose sake (1). Gives the person time and influence over the form, and not over the number (1). The record has a condition, a chance and a place for the decision (1). Knows where the conversation ends and another channel begins (1).
+:::
+
+**One step up.** A principal agrees before the crisis that every forecast has a short record and an owner, so that writing doesn't look like an attack. A director asks herself why a superintendent is afraid of a piece of paper. If the last person who recorded a risk was called in to explain herself, and the one who stayed quiet was promoted, "don't send it in writing" is the policy of the house, only spoken in a low voice.
+
 ## When opinion is worth more than the jar
 The outside view doesn't always win. Miranda recalls a review by Jørgensen in which 10 of 16 studies found expert opinion more accurate than formal models [@miranda2020, p. 8]. The reasons given help you decide: little data, many input variables and what the person knows about the case and the model doesn't.
 

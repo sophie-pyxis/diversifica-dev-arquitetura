@@ -483,6 +483,46 @@ Three signs that synthesis has become escape:
 
 Researchers don't escape either. Kahneman and Klein went looking for the boundary between two traditions seen as rivals, and the title of the article plays with the risk: a *failure to disagree* [@kahneman2009]. Their agreement is useful because it ends in two conditions that anyone can check. That is the yardstick.
 
+## When each department arrives with the lesson that suits it
+There is a worse use of theory than not deciding: deciding first and looking for the lesson afterwards. A fictional bike-sharing company has money for one more person in maintenance. Dinorá, principal for operations, receives three sheets. All three are right.
+
+- **Amadeu, from the street team:** "Pareto. Punctures are the tallest bar: 120 a week, 10 minutes each, 1,200 minutes. The post belongs to the street team."
+- **Luzia, from the workshop:** "Constraint. Eleven batteries a day reach the bench, and 8 leave. The queue grows by 3 a day, 15 a week. The post belongs to the bench."
+- **Caetana, from finance:** "A limit on work in progress. There are too many bikes open. Before hiring, stop opening."
+
+Each of them quoted a lesson from this level, with a number. Each asked for what they already wanted the week before.
+
+### What lies under the sheets
+Amadeu hears complaints about tyres on the pavement, every day, in the company's uniform. Luzia has the slowest bench on the board, and has been called a bottleneck as if it were her surname. Caetana signed a budget cut and wants it to last. None of the three is pretending. The lesson a person remembers first tends to be the one that describes their own pain. That is this review's reading, and not a finding.
+
+It would be tempting to conclude that people who are better at sums bend them more. A famous study by Dan Kahan and colleagues said something of the kind, about political subjects: people good with numbers would use them to defend their own group's belief. Emil Persson and colleagues repeated it on a larger scale, with the analysis plan registered beforehand. They **didn't find good evidence** for that thesis. People did read the data in favour of their own side, but this didn't grow with numerical skill in the way the theory predicted [@persson2021]. I read the abstract of the second, and take from it the description of the first. The subject was national politics, and not bicycle maintenance.
+
+What remains is a more modest and fairer piece of advice. Everyone leans towards their own side, and having studied neither vaccinates nor condemns anybody.
+
+### A round of swapping
+Dinorá could decide alone. It would take five minutes, and the three sheets would be back next quarter, longer. She could let them vote, and the post would go to whoever had more allies. She asks for something else, which costs an hour.
+
+**First, the objective, before any sum.** "How many good bikes are on the street at seven in the morning?" All three accept. Caetana accepts grudgingly.
+
+**Then, the fact that would bring down your own sheet.** Each writes theirs. Amadeu writes: "if the workshop already copes with the tyres that arrive". It does: it can handle 30 a day, and 24 arrive. Luzia writes: "if a dead battery doesn't take a bike off the street". It does take it off. Caetana: "if the open items are all waiting for a single step". They are.
+
+**Last, the swap.** Each defends someone else's sheet for two minutes. Luzia, defending Amadeu, says the sentence that was missing: "he's the one who takes the customer's anger".
+
+The post goes to the bench. Caetana's limit comes with it, so that the old queue doesn't hide the gain. And Amadeu leaves with something the sum didn't show: a notice in the app that takes a punctured bike off the map, so that nobody swears at him over it. That doesn't solve punctures. It solves the part that hurt.
+
+**The price of the choice.** The hour of meeting annoyed all three. Amadeu told his team that he had lost, because that is how it felt. And Dinorá committed herself to reviewing everything in six weeks, with the seven o'clock number in hand, knowing that it may show she chose wrongly.
+
+::: exercicio Defend the other person's sheet
+Take a real dispute between two departments, or use Amadeu and Luzia. Write the best version of the argument of the side you do **not** agree with, in up to five sentences, in a form they would sign. Then write the fact that would make you change sides, and where it can be seen.
+:::
+::: solucao
+For the street team: "A puncture is the fault the customer sees. It is 1,200 minutes a week of a team that also collects and redistributes. Every puncture dealt with late becomes a person who doesn't come back. The workshop measures bikes; we measure faces". The fact that would change the decision: if the bench began to cope with the 11 batteries, or if bikes with good batteries stood idle only because of a tyre. It can be seen in the seven o'clock count, split by reason.
+
+**Marking, from 0 to 5.** The other side would recognise the argument as its own (2). Uses their best data, and not their weakest (1). The fact that would change your position can be observed (1). Says where and when to look (1).
+:::
+
+**One step up.** For each dispute, a principal keeps the question that came before the sums, because that is where the decision lives. A director examines the invitation. Dinorá received three sheets because the message that left the board said "convince me". Whoever asks for advocacy receives advocacy, with sources and numbers. If it had asked "tell me what takes bikes off the street", one sheet would have come, with three signatures.
+
 ## Whoever chooses the question doesn't appear in the sum
 There remains the criticism that none of the sums makes. Choosing between Little, Pareto and a range looks technical. Before that choice, though, someone decided that the problem was the guitar's waiting time, and not Berta's tiredness, the price for the state school or the instrument that was never sent for repair because the wait was well known.
 

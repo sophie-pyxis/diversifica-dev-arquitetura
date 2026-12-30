@@ -446,6 +446,49 @@ O ciclo se fecha pelo corpo. O tempo perdido com contornos somava 33 minutos por
 
 Há uma consequência de justiça. O contorno cai sobre quem está na ponta: o plantão noturno, o balcão, a central terceirizada. A decisão de conviver é tomada por quem nunca reinicia nada. Uma regra simples corrige parte disso: quem aceita conviver com um erro conhecido recebe, por escrito, a conta mensal de horas de quem o contorna.
 
+## A visita da diretora que fez os chamados sumirem
+Uma rede fictícia de postos de combustível sofre com a maquininha da bomba, que trava. Cecília, diretora de operações, decide ver com os próprios olhos. Em dois dias, passa por quatro postos, toma café com quem atende e enche um caderno com 31 queixas. Em cada posto, diz a mesma frase: "vou resolver".
+
+Seis semanas depois, 5 das 31 foram resolvidas. Os chamados sobre a maquininha caíram de 40 para 22 por mês. No painel, a visita funcionou: 45% a menos.
+
+Jurema, chefe de pista, explica a Nestor, do suporte, em uma ligação de dois minutos: "A gente parou de abrir. A diretora em pessoa já sabe. Se ela não resolveu, vai resolver um chamado?".
+
+**A queda era silêncio.** A maquininha trava como antes. Jurema aprendeu a tirar o cabo e recolocar, e ensina isso a quem entra.
+
+### Uma boa intenção que piora o resultado
+A história parece exagerada, e há um experimento parecido. Anita Tucker e Sara Singer sortearam hospitais para um programa de 18 meses, com 56 áreas de trabalho, em que a alta gestão visitava a linha de frente, ouvia ideias e se comprometia com melhorias. Em média, o programa **piorou** o desempenho [@tucker2015].
+
+O que separou as áreas que melhoraram incomoda esta aula. Priorizar os problemas de solução mais rápida andou junto com melhora, porque levou a mais ação, na interpretação das autoras. Priorizar os de maior valor não deu certo ali. E ajudou ter alguém da alta gestão com a responsabilidade de ver cada problema resolvido [@tucker2015]. Lemos o resumo. O sorteio foi do programa; a escolha de prioridades foi observada, e não sorteada.
+
+Esta aula manda escolher o problema pelo impacto. O estudo sugere que, logo depois de pedir às pessoas que falem, a primeira coisa que elas medem é se falar adianta. As duas ideias cabem juntas, desde que se diga para que serve cada escolha.
+
+### O que Nestor leva a Cecília
+Ele poderia comemorar os 22 e guardar o que Jurema contou. Poderia corrigir o painel sem explicar, e deixar a diretora descobrir na reunião. Escolhe ligar para ela na véspera.
+
+"A queda do gráfico não é melhora. As pessoas pararam de avisar, porque 26 queixas ficaram sem resposta. Isso tem conserto, e começa por três coisas pequenas."
+
+Rubens, que cuida do contrato das maquininhas, discorda: "três coisinhas não resolvem. O problema é o equipamento, e a troca leva nove meses". Está certo sobre a causa. Se só as pequenas andarem, a rede vai passar um ano consertando rolo de papel.
+
+Decidem por duas listas, cada uma com o seu dono.
+
+- **Esta semana, para mostrar que falar adianta.** O rolo de papel certo em cada posto, a senha que expirava aos domingos, a mensagem da tela que mandava ligar para um número antigo. Dona: Cecília, que responde por posto, e por escrito.
+- **O problema de fundo.** O travamento, com causa em investigação e troca prevista em contrato. Dono: Rubens. Os postos recebem a frase inteira: "a troca depende de contrato e não sai antes de outubro. Até lá, continuem abrindo chamado: é a contagem que sustenta a compra".
+
+As outras 22 queixas ganharam resposta também, e muitas foram "não vamos fazer, e por este motivo".
+
+**O preço da escolha.** Os chamados subiram para 47 no mês seguinte, e o conselho perguntou por que a operação piorou. Cecília precisou explicar um gráfico que subia porque as pessoas tinham voltado a confiar. Rubens continua achando que se perdeu uma semana com rolo de papel.
+
+::: exercicio Melhora ou silêncio?
+Os registros de um problema caíram pela metade depois de uma campanha. Escreva três sinais que ajudariam a separar melhora de silêncio, a pergunta que faria a quem está na ponta e a resposta honesta a uma queixa que não será atendida.
+:::
+::: solucao
+Sinais: tempo parado medido pela máquina, e não por quem liga; compra de peças ou uso do contorno; se a queda foi igual em lugares com e sem visita. Pergunta: "da última vez que travou, o que você fez?". Resposta: "Lemos o seu pedido de trocar a cobertura. Não faremos neste ano, porque a verba foi para a bomba 3. Voltamos a olhar em março. Se virar risco para alguém, ligue neste número hoje mesmo".
+
+**Correção, de 0 a 5.** Usa um sinal que não depende de alguém avisar (1). Compara lugares ou períodos (1). Pergunta pelo último caso concreto (1). O "não" traz motivo e data (1). Deixa aberta a porta para o que põe alguém em perigo (1).
+:::
+
+**Um degrau acima.** Quem é principal desconfia de toda curva de incidentes que cai sem um conserto ao lado. Uma diretora calcula, antes de visitar, quantas queixas consegue responder, e ouve nessa medida. Cecília não errou por ir. Ela saiu de quatro postos com 31 dívidas no nome dela, e quem pagou os juros foi Jurema, com o cabo na mão.
+
 ## Um caso contado como vitória, lido duas vezes
 O relato mais detalhado de sucesso que encontramos vem da própria empresa que o conta. No fim de 2008, os cerca de 100 mil computadores da Intel travavam com tela azul 5.500 vezes por semana. A equipe recolheu os registros de travamento, juntou-os por causa e tratou uma de cada vez. Um único componente respondia por 10% dos casos. O conserto foi instalado só em quem tinha sofrido a falha, e uma semana depois mediram de novo. No terceiro trimestre de 2009, a queda era de 55% [@intel2009, p. 2 e 5].
 

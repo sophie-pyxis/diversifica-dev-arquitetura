@@ -542,6 +542,98 @@ Do outro lado da mesa, Lourdes também tem um trabalho. Ela verá dezenas de fol
 
 E uma obrigação dela: receber bem o projeto que deu errado. Se só o ganho é aplaudido, em um ano ela terá uma pasta de sucessos e nenhuma fila mais curta. Um "não funcionou, e custou três semanas" é um resultado que evita gastar três anos.
 
+## Depois do teste, o projeto passa a pertencer a outras pessoas
+O projeto da carteira termina com uma folha boa na mesa da diretora. Muitos projetos param de andar exatamente aí. A conta estava certa, e ninguém tinha combinado de quem seria a mudança. Esta parte segue outro caso, também fictício, do dia seguinte ao "deu certo" até o mês em que quem conduziu vai embora.
+
+Uma distribuidora de energia ligava uma casa nova em 17 dias, na mediana da regional Norte. Graziela, principal de processos, mediu o caminho do pedido e achou a espera na vistoria. Moacir, gerente da Norte, topou testar: meia hora fixa por dia para liberar vistorias simples por foto. Foram 48 pedidos, 24 de cada lado, por sorteio. A mediana caiu para 11 dias. Ruth, a diretora, quer o mesmo nas outras quatro regionais até o fim do trimestre.
+
+### Quatro pessoas para quem a boa notícia não é boa
+Graziela faz uma lista antes de fazer o cronograma. Escreve nela só o que mostraria a cada pessoa.
+
+**Telma, gerente da Sul.** A regional dela já liga em 12 dias, com um método próprio, montado em quatro anos. Se a mudança chegar como "o modelo da Norte", ela troca algo que funciona por algo que dá quase no mesmo, e o painel dirá que a Norte ensinou a Sul.
+
+**Anísio, técnico da Norte.** Ele propôs a vistoria por foto três anos atrás. Ouviu que não era o momento. No slide do resultado há dois nomes, Graziela e Moacir.
+
+**As vistoriadoras.** Vistoria por foto quer dizer menos rua, e parte do ganho delas vem do adicional de deslocamento. Ninguém falou disso em nenhuma reunião. Souberam pelo motorista.
+
+**Moacir.** O resultado foi tão bom que ele vai ser promovido. Sai em sessenta dias, e quem assume não escolheu nada disso.
+
+Nenhuma dessas pessoas é "resistência". Cada uma sabe algo que falta ao projeto.
+
+### Quanto vale brigar com Telma?
+Antes da conversa, uma conta grosseira, que trata a mediana como se fosse a média e supõe que todas cheguem aos 11 dias.
+
+| Regional | Mediana hoje | Ligações por mês | Dias de espera poupados por mês |
+|---|---|---|---|
+| Leste | 19 | 140 | 8 × 140 = 1.120 |
+| Oeste | 16 | 90 | 5 × 90 = 450 |
+| Sul, de Telma | 12 | 160 | 1 × 160 = 160 |
+| Serra | 21 | 70 | 10 × 70 = 700 |
+
+A soma é 2.430. Sem a Sul, sobram 2.270, ou 93%. A regional mais difícil de convencer é a que menos acrescenta. Padronizar a Sul pode ter outros motivos, como uma equipe poder ajudar a outra. Velocidade não é um deles. Quem entra em uma disputa sem essa conta pode gastar o apoio inteiro do projeto por 7% do ganho.
+
+### Três jeitos de ampliar, com o preço de cada um
+| Jeito | O que ganha | O que custa |
+|---|---|---|
+| Ruth manda: as quatro, juntas, neste trimestre | Velocidade, e nenhuma negociação de gerente em gerente | Obediência na planilha; ninguém explica o motivo a quem entra; Telma perde o que construiu |
+| Só entra quem quiser | Gente disposta, que conserta o que estiver errado | Serra, a pior, não se oferece; quem mais espera continua esperando |
+| A função é obrigatória, e a forma é de cada regional | Toda vistoria simples tem resposta em até dois dias; o jeito é local | É preciso medir a função de verdade e aguentar cinco formas diferentes por um tempo |
+
+Graziela recomenda a terceira, começando por Leste e Serra. Telma fica com o método dela enquanto cumprir os dois dias, e recebe um pedido: mostrar à Serra como chegou aos 12.
+
+Ruth não gosta. Prometeu ao conselho "o mesmo processo em toda a empresa". As duas têm razão em algo. Um padrão único é mais barato de manter e de auditar. Um padrão que ninguém segue é o mais caro de todos. Ruth aceita com uma condição justa: em seis meses, as formas que não superarem a da Norte são recolhidas.
+
+### O que a pesquisa diz sobre o dia seguinte
+Dois trabalhos ajudam aqui, por motivos diferentes.
+
+O primeiro mostra **quanto fica**. Nicholas Bloom e colegas fizeram, em tecelagens da Índia, um experimento com sorteio que mudou práticas de gestão. Voltaram anos depois. Cerca de metade das práticas adotadas nas fábricas do teste tinha sido abandonada. Mesmo assim, a distância para o grupo de comparação continuava grande [@bloom2018, resumo]. Entre os motivos do abandono nas fábricas do teste, o maior foi a **chegada de um gerente novo**; o tempo que a direção deixou de dedicar também pesou [@bloom2018, p. 12-13]. A amostra é pequena, e o artigo avisa disso.
+
+Há uma parte boa que se cita menos. As práticas passaram pouco de uma empresa para outra, e muito de uma fábrica para outra da **mesma** empresa [@bloom2018, resumo]. Em condições parecidas, vizinhas de casa aprendem.
+
+O segundo mostra **por que o apoio de cima não chega**. Katherine Kellogg passou 15 meses em dois hospitais que tentavam a mesma mudança, exigida por regra nova e apoiada pela direção. As pessoas que a mudança devia beneficiar muitas vezes não a usavam, porque usar significava contrariar a chefia do meio. A diferença, no argumento dela, foram espaços em que chefias reformadoras e quem estava embaixo podiam se encontrar sem plateia, combinar e construir uma causa comum [@kellogg2009]. Lemos o resumo. São dois hospitais, observados por uma pessoa: a explicação é rica, e não uma lei.
+
+Para Graziela, a soma dos dois dá uma lista curta. A saída de Moacir é o maior risco do projeto, maior do que Telma. E as vistoriadoras precisam de uma sala em que possam falar do adicional sem o gerente presente.
+
+### Quatro conversas, na ordem certa
+**Primeiro, com Anísio.** "Achei a sua proposta de três anos atrás. É a mesma ideia, e o meu slide não diz isso. Corrijo hoje, com o seu nome e a data. O que você tinha previsto que nós ainda não vimos?" Ele não sorriu. Disse: "foto de noite não presta". Era a causa de um terço das devoluções, e ninguém sabia.
+
+**Depois, com as vistoriadoras, sem Moacir.** Graziela não promete o que não controla. "O adicional não é decisão minha. Levo a conta de vocês a quem decide, com data para resposta, e a ampliação não começa na Leste antes disso." A conta foi à direção e ao setor de pessoal, que é quem responde por contrato.
+
+**Em terceiro, com Telma.** Graziela não leva o gráfico da Norte. Leva uma pergunta: "o que você sabe sobre vistoria que eu teria de aprender sozinha na Serra?". Telma desconfia, com motivo: a última visita da área de processos terminou em relatório. Aceita receber duas pessoas da Serra por três dias, e pede que o nome da Sul apareça.
+
+**Por último, com quem vai assumir a Norte.** Yolanda chega em sessenta dias. Se ela conhecer a mudança como "o projeto do Moacir", terá todos os motivos para deixar a própria marca. Graziela pede a Ruth que Yolanda participe da próxima medição **antes** de assumir, com o direito de mudar uma coisa. Ela mudou o horário da meia hora. A prática passou a ser dela.
+
+### A linha que faltava na folha
+A folha da aula pede o preço, o que não bateu e o que faria parar. O caso acrescenta três campos.
+
+::: exemplo Vistoria por foto: de quem é, a partir de agora
+**De quem era a ideia.** Anísio, 2023. Teste conduzido por Moacir e Graziela, 2026.
+
+**Quem perde, e o que foi combinado.** As vistoriadoras, parte do adicional de rua. A direção responde até o dia 20. A Leste só começa depois da resposta.
+
+**Quem cuida quando nós sairmos.** Norte: Yolanda. Leste: a gerente local, com uma técnica como substituta. Medição mensal pela própria regional, e não pela área de processos. Revisão no sexto mês, com o direito de encerrar.
+:::
+
+**O preço da escolha.** A Leste começou cinco semanas mais tarde do que Ruth tinha anunciado, à espera da resposta sobre o adicional. Pela conta de cima, são uns 1.300 dias de espera de clientes, e essa conta não é pequena. A direção cobriu metade do adicional por um ano. Duas vistoriadoras pediram transferência assim mesmo. E o crédito a Anísio incomodou um ex-gerente que ainda trabalha ali, porque alguém tinha dito não em 2023.
+
+Outra pessoa competente poderia ter começado a Leste na data e resolvido o adicional no caminho. Teria poupado aqueles dias e gastado a confiança de quem tira as fotos. As duas escolhas têm vítimas. O que não se defende é escolher sem dizer quais.
+
+::: exercicio O plano do dia seguinte
+Um piloto seu deu certo em um lugar, e a direção quer o resto em três meses. Escreva uma página com: (a) a conta de quanto cada lugar acrescenta; (b) quem perde algo, e a quem você leva essa perda; (c) de quem era a ideia; (d) a parte obrigatória e a parte livre; (e) quem cuida quando você e o primeiro gerente saírem. Termine com a frase que diria à direção se o prazo dela não couber.
+:::
+::: solucao
+Um caminho, para um aviso de vacina que funcionou em um posto entre seis. (a) Três postos somam 80% das faltas; começa-se por eles. (b) A recepção ganha uma hora de telefonemas por dia; a coordenação decide até sexta o que sai da mesa dela. (c) A ideia veio de uma agente comunitária, com nome e data na primeira linha. (d) Obrigatório: toda pessoa com dose vencida recebe contato em sete dias. Livre: telefone, visita ou mensagem. (e) Cada posto mede o próprio número, com substituta definida; a gerente que chega participa da medição anterior à posse. À direção: "Em três meses cabem três postos, com 80% do ganho. Os outros três entram no trimestre seguinte, ou entram agora sem a hora da recepção, e aí eu esperaria a planilha cheia e o telefone mudo".
+
+**Correção, de 0 a 5.** A ordem de entrada sai da conta, e não de quem gritou mais (1). A perda tem nome, valor e alguém com poder de responder (1). O crédito é específico e anterior ao pedido (1). A parte obrigatória descreve um resultado que se confere, e não um formulário (1). A passagem acontece antes da saída, e quem chega pode mudar algo (1).
+:::
+
+### Um degrau acima
+**Quem é principal** planeja a própria ausência desde o teste. O bom sinal é ouvir, um ano depois, alguém explicar a prática sem saber quem a trouxe. Isso dói um pouco, e é o trabalho. Cuida também para não virar dona das cinco regionais: se a medição mensal ainda passa por Graziela, a mudança está alugada.
+
+**Uma diretora** olha para três decisões que são dela e que ninguém pôs no relatório. Ruth promoveu Moacir pelo piloto antes de o piloto terminar, e tirou da Norte a pessoa que o sustentava. Prometeu ao conselho um processo único antes de saber se a Sul já tinha um melhor. E, em 2023, montou um orçamento em que ideia de técnico não tinha a quem ser entregue. Anísio não foi ignorado por alguém mal-educado. Foi ignorado por um organograma.
+
+A pergunta que ela pode fazer no próximo "deu certo" cabe em uma linha: **quem já tinha dito isto, e o que fizemos na época?**
+
 ## Exercícios
 Os casos são fictícios, e os números, inventados.
 

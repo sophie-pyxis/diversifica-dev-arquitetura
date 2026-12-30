@@ -542,6 +542,98 @@ On the other side of the table, Lourdes has work to do too. She will see dozens 
 
 And an obligation of hers: to welcome the project that went wrong. If only gains are applauded, in a year she will have a folder of successes and no queue any shorter. "It didn't work, and it cost three weeks" is a result that avoids spending three years.
 
+## After the test, the project belongs to other people
+The student card project ends with a good sheet on the director's desk. Many projects stop moving exactly there. The sum was right, and nobody had agreed whose the change would be. This part follows another case, also fictional, from the day after "it worked" to the month in which the person who ran it leaves.
+
+An electricity distributor took 17 days to connect a new home, at the median of its North region. Graziela, principal for processes, measured the path of a request and found the wait at the inspection. Moacir, the North manager, agreed to test something: a fixed half hour a day to clear straightforward inspections from photographs. There were 48 requests, 24 on each side, assigned by lot. The median fell to 11 days. Ruth, the director, wants the same in the other four regions by the end of the quarter.
+
+### Four people for whom the good news isn't good
+Graziela makes a list before she makes a schedule. She writes in it only what she would show to each person.
+
+**Telma, manager of the South.** Her region already connects in 12 days, with a method of its own, built over four years. If the change arrives as "the North model", she swaps something that works for something that comes to almost the same, and the dashboard will say that the North taught the South.
+
+**Anísio, a technician in the North.** He proposed inspection by photograph three years ago. He was told that it wasn't the moment. On the slide with the result there are two names, Graziela and Moacir.
+
+**The inspectors.** Inspection by photograph means less time on the road, and part of their earnings comes from the travel allowance. Nobody mentioned this in any meeting. They heard it from the driver.
+
+**Moacir.** The result was so good that he is going to be promoted. He leaves in sixty days, and whoever takes over chose none of this.
+
+None of these people is "resistance". Each one knows something the project lacks.
+
+### How much is a fight with Telma worth?
+Before the conversation, a rough sum, which treats the median as if it were the mean and supposes that every region reaches 11 days.
+
+| Region | Median today | Connections a month | Days of waiting saved a month |
+|---|---|---|---|
+| East | 19 | 140 | 8 × 140 = 1,120 |
+| West | 16 | 90 | 5 × 90 = 450 |
+| South, Telma's | 12 | 160 | 1 × 160 = 160 |
+| Highlands | 21 | 70 | 10 × 70 = 700 |
+
+The total is 2,430. Without the South, 2,270 remain, or 93%. The region that is hardest to convince is the one that adds least. Standardising the South may have other reasons, such as one team being able to help another. Speed isn't one of them. Anyone who enters a dispute without this sum may spend the project's whole support on 7% of the gain.
+
+### Three ways to extend, with the price of each
+| Way | What it gains | What it costs |
+|---|---|---|
+| Ruth gives the order: all four, together, this quarter | Speed, and no negotiating manager by manager | Obedience in the spreadsheet; nobody explains the reason to newcomers; Telma loses what she built |
+| Only those who want to join | Willing people, who mend whatever is wrong | The Highlands, the worst, don't come forward; those who wait longest go on waiting |
+| The function is compulsory, and the form belongs to each region | Every straightforward inspection is answered within two days; the way is local | The function must really be measured, and five different forms tolerated for a while |
+
+Graziela recommends the third, starting with the East and the Highlands. Telma keeps her method as long as she meets the two days, and receives a request: to show the Highlands how she reached 12.
+
+Ruth doesn't like it. She promised the board "the same process across the company". Both are right about something. A single standard is cheaper to maintain and to audit. A standard nobody follows is the most expensive of all. Ruth accepts with a fair condition: in six months, the forms that don't beat the North's are withdrawn.
+
+### What research says about the day after
+Two pieces of work help here, for different reasons.
+
+The first shows **how much stays**. Nicholas Bloom and colleagues ran a randomised experiment in Indian weaving firms that changed management practices. They went back years later. About half of the practices adopted in the test plants had been dropped. Even so, the gap from the comparison group remained large [@bloom2018, abstract]. Among the reasons for dropping practices in the test plants, the largest was the **arrival of a new manager**; the time that directors stopped giving also counted [@bloom2018, p. 12-13]. The sample is small, and the paper says so.
+
+There is a good part that is quoted less often. Practices spread little from one firm to another, and a great deal from one plant to another within the **same** firm [@bloom2018, abstract]. In similar conditions, neighbours in the same house learn.
+
+The second shows **why support from the top doesn't arrive**. Katherine Kellogg spent 15 months in two hospitals attempting the same change, required by a new rule and backed by senior managers. The people the change was meant to benefit often didn't use it, because using it meant going against middle managers. What made the difference, in her argument, were spaces in which reforming managers and the people below them could meet without an audience, agree things and build a common cause [@kellogg2009]. I read the abstract. These are two hospitals, observed by one person: the explanation is rich, and not a law.
+
+For Graziela, the two together make a short list. Moacir's departure is the project's greatest risk, greater than Telma. And the inspectors need a room in which they can talk about the allowance without the manager present.
+
+### Four conversations, in the right order
+**First, with Anísio.** "I found your proposal from three years ago. It is the same idea, and my slide doesn't say so. I'm correcting it today, with your name and the date. What had you foreseen that we haven't seen yet?" He didn't smile. He said: "photographs at night are no good". That was the cause of a third of the returns, and nobody knew.
+
+**Then, with the inspectors, without Moacir.** Graziela doesn't promise what she doesn't control. "The allowance isn't my decision. I'll take your figures to the people who decide, with a date for an answer, and the extension won't start in the East before that." The figures went to the board and to the personnel department, which is the one that answers for contracts.
+
+**Third, with Telma.** Graziela doesn't take the North's chart. She takes a question: "what do you know about inspection that I would have to learn alone in the Highlands?". Telma is suspicious, with reason: the last visit from the process department ended in a report. She agrees to receive two people from the Highlands for three days, and asks for the South's name to appear.
+
+**Last, with the person taking over the North.** Yolanda arrives in sixty days. If she meets the change as "Moacir's project", she will have every reason to leave a mark of her own. Graziela asks Ruth to let Yolanda take part in the next measurement **before** she takes over, with the right to change one thing. She changed the time of the half hour. The practice became hers.
+
+### The line that was missing from the sheet
+The sheet in this lesson asks for the price, what didn't match and what would make us stop. The case adds three fields.
+
+::: exemplo Inspection by photograph: whose it is, from now on
+**Whose idea it was.** Anísio, 2023. Test run by Moacir and Graziela, 2026.
+
+**Who loses, and what was agreed.** The inspectors, part of the travel allowance. The board answers by the 20th. The East starts only after the answer.
+
+**Who looks after it when we leave.** North: Yolanda. East: the local manager, with a technician as deputy. Measured monthly by the region itself, and not by the process department. Review in the sixth month, with the right to close it down.
+:::
+
+**The price of the choice.** The East started five weeks later than Ruth had announced, waiting for the answer about the allowance. By the sum above, that is some 1,300 days of customers' waiting, and it isn't a small figure. The board covered half the allowance for a year. Two inspectors asked for a transfer all the same. And the credit to Anísio bothered a former manager who still works there, because somebody had said no in 2023.
+
+Another competent person could have started the East on the date and sorted out the allowance along the way. That would have saved those days and spent the trust of the people who take the photographs. Both choices have victims. What can't be defended is choosing without saying who they are.
+
+::: exercicio The plan for the day after
+A pilot of yours worked in one place, and the board wants the rest in three months. Write one page with: (a) the sum of how much each place adds; (b) who loses something, and to whom you take that loss; (c) whose idea it was; (d) the compulsory part and the free part; (e) who looks after it when you and the first manager leave. End with the sentence you would say to the board if its deadline doesn't fit.
+:::
+::: solucao
+One path, for a vaccine reminder that worked in one clinic out of six. (a) Three clinics account for 80% of missed doses; start with them. (b) Reception gains an hour of phone calls a day; the coordinator decides by Friday what leaves its desk. (c) The idea came from a community health worker, with her name and the date on the first line. (d) Compulsory: everyone with an overdue dose is contacted within seven days. Free: phone, visit or message. (e) Each clinic measures its own number, with a named deputy; the incoming manager takes part in the measurement before she starts. To the board: "Three clinics fit in three months, with 80% of the gain. The other three join next quarter, or they join now without the hour for reception, and then I would expect a full spreadsheet and a silent phone".
+
+**Marking, from 0 to 5.** The order of entry comes from the sum, and not from whoever shouted loudest (1). The loss has a name, an amount and someone with the power to answer (1). The credit is specific, and given before it is asked for (1). The compulsory part describes a result that can be checked, and not a form (1). The handover happens before the departure, and whoever arrives can change something (1).
+:::
+
+### One step up
+**A principal** plans her own absence from the test onwards. The good sign is hearing someone, a year later, explain the practice without knowing who brought it. That hurts a little, and it is the job. She also takes care not to become the owner of all five regions: if the monthly measurement still goes through Graziela, the change is on loan.
+
+**A director** looks at three decisions that are hers and that nobody put in the report. Ruth promoted Moacir for the pilot before the pilot had ended, and took from the North the person who was holding it up. She promised the board a single process before knowing whether the South already had a better one. And in 2023 she set up a budget in which a technician's idea had nobody to be handed to. Anísio wasn't ignored by someone rude. He was ignored by an organisation chart.
+
+The question she can ask at the next "it worked" fits on one line: **who had already said this, and what did we do at the time?**
+
 ## Exercises
 The cases are fictional, and the numbers are invented.
 

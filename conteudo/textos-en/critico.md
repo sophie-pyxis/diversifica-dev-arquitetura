@@ -510,6 +510,46 @@ The care needed fits into three agreements. The board shows tasks, and the name 
 
 In Brazil, looking only at the path of execution leaves out much of what stops public works. The Federal Court of Accounts, which audits federal spending, analysed 38,412 contracts with federal money and classed 14,403 as stalled or unfinished, 37.5% of the total [@tcu2019, p. 8]. Among the stalled works of the growth acceleration programme, the most common reason was technical, in 47% of cases, and site visits found problems that began before the works did, in the basic design [@tcu2019, p. 23]. André Brasil de Carvalho, in a PhD thesis at the Federal University of Pará, gathered twelve frequent causes of delay into four groups: supplies, labour, project management and weather [@carvalho2023, p. 8]. A critical path that starts on the first day on site was born late. Put the design, the licence, the purchase and the approval in the network.
 
+## The arrow nobody wanted to draw
+A fictional veterinary hospital is opening an imaging room. Dirce coordinates and has drawn the network on the wall. The electrical work takes 12 days. Buying the scanner has the order, 2 days, and the delivery, 10. After both come installation, 4, and training, 3. The two paths tie at 12, and the room opens on day 19.
+
+Gaspar, from the works team, looks at the board and books two Saturdays. "If the electrics are critical, we'll push."
+
+The trainee, copying the network into the file, asks the question: "between the order and the delivery, who signs?". Silence. Everybody there knows. The person who signs is Eunice, the clinical director. The last five purchases waited for her signature for 6, 9, 11, 8 and 11 days. The average is 9.
+
+With the wait in its place, the purchase takes 21 days, and the room opens on **day 28**. The electrics have 9 days of slack. Gaspar's Saturdays buy nothing. The critical path runs across the director's desk, and the board on the wall had hidden it with a short line and no number.
+
+### Why nobody said so
+The reasons come out in the corridor, and all of them are decent. Dirce thought Eunice already knew. The buyer didn't want to seem to be chasing the boss. Gaspar supposed that a signature isn't a task. And Eunice operates on animals three days a week: she signs at night, when she gets home.
+
+Frances Milliken, Elizabeth Morrison and Patricia Hewlin interviewed 40 employees. Most had at some point kept a concern from their manager. The reason given most often was the fear of being seen badly and damaging relationships [@milliken2003]. James Detert and Amy Edmondson found something deeper: rules that people carry without examining them, about when speaking is risky, which help to explain silence at work [@detert2011]. I read both abstracts.
+
+Together, they split Dirce's problem in two. It may be that speaking costs a great deal there. And it may be that nobody has tested it in years. **Only a conversation tells one case from the other**, and it can be designed to cost little. When the wait is for another team, and not for the person in charge, see the scene in [aula:dependencia].
+
+### Three ways to draw the same wait
+| On the board | What it protects | What it spoils |
+|---|---|---|
+| "Purchasing process: 21 days" | Nobody is exposed | The wait vanishes inside a box again, and Gaspar stays on Saturdays |
+| "Eunice: 9 days", on the wall, without warning | The truth is in view | The director finds herself in public, and the next truth never reaches the wall |
+| "Purchase decision: 9 days", shown to her first | The network is right, and she can act | It takes Dirce alone into a room where nobody has been |
+
+Dirce goes, with the sheet folded. "Doctor, I found 9 days that nobody had counted. They are the days the purchase waits for the decision. This isn't a complaint: you sign at night because by day you are operating. If the wait falls to 3, the room opens on day 22, and not on day 28. Which would you prefer: a fixed half hour on Wednesdays, or someone who signs up to a certain amount?"
+
+Eunice spends a while looking at the five numbers. The first question is defensive: "who else has seen this?". Dirce answers with the truth: "the team knows. I wanted you to see it before it went on the wall". The second is of another kind: "up to what amount?".
+
+**The price of the choice.** Eunice delegated purchases up to a ceiling, and in the second month someone bought the wrong bracket. She reminded Dirce, without smiling, whose idea it had been. People in finance lost the habit of catching her in the corridor for "one quick signature". And Gaspar had already used up one of the team's Saturdays.
+
+::: exercicio Draw the wait
+Choose a project of yours and look for a wait that is missing from the network, preferably that of someone with more power than you. Write the neutral name of the task, where the number came from, and the conversation with the person, in up to five sentences, with two ways out for them to choose from. Say too what you would do if the conversation weren't safe.
+:::
+::: solucao
+Name: "decision on the contract: 7 days". Origin: the last four took 5, 8, 7 and 8. Conversation: "I measured how long each step waits, and one of them is the decision on the contract. I want you to see it before the others. If it falls to 2 days, we gain a week. Would you prefer a fixed time, or an amount up to which the team decides?". If it isn't safe: take only the combined number, along with other waits, through someone the person trusts, or record the step as an assumption of the plan.
+
+**Marking, from 0 to 5.** The task describes a decision, and not somebody's defect (1). The number comes from counted cases (1). The person sees it before the rest (1). There are two real ways out, and the date each one buys (1). Has a plan for when speaking is risky (1).
+:::
+
+**One step up.** A principal runs her eye along the arrows looking for those that reach the people in charge, because they are the ones the team draws without a number. A director asks the question before the trainee does: "which part of this board is waiting for me?". Eunice's 9 days were never a secret. What she had created, without one harsh word, was a team that found it more comfortable to work on a Saturday than to tell her.
+
 # agora
 ## From the board on paper to a dispute with no single answer
 The exercises rise in difficulty. Do each one on paper before opening the solution. The challenge from the first pass, with Nina on both tasks, still works as a warm-up.

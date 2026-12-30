@@ -510,6 +510,46 @@ O cuidado cabe em três combinados. O quadro mostra tarefas, e o nome aparece co
 
 No Brasil, olhar apenas para o caminho de execução deixa de fora boa parte do que para uma obra pública. O Tribunal de Contas da União analisou 38.412 contratos com recursos federais e classificou 14.403 como paralisados ou inacabados, 37,5% do total [@tcu2019, p. 8]. Entre as obras paradas do programa de aceleração do crescimento, o motivo mais comum foi técnico, em 47% dos casos, e as visitas encontraram problemas que começavam antes da obra, no projeto básico [@tcu2019, p. 23]. André Brasil de Carvalho, em tese de doutorado na Universidade Federal do Pará, reuniu doze causas frequentes de atraso em quatro grupos: suprimentos, mão de obra, gestão do projeto e tempo, no sentido de clima [@carvalho2023, p. 8]. Um caminho crítico que começa no primeiro dia de obra já nasceu tarde. Ponha na rede o projeto, a licença, a compra e a aprovação.
 
+## A seta que ninguém quis desenhar
+Um hospital veterinário fictício vai abrir uma sala de imagem. Dirce coordena e desenhou a rede na parede. A obra elétrica leva 12 dias. A compra do aparelho tem o pedido, de 2 dias, e a entrega, de 10. Depois das duas vêm a instalação, de 4, e o treino, de 3. Os dois caminhos empatam em 12, e a sala abre no dia 19.
+
+Gaspar, da obra, olha o quadro e marca trabalho para dois sábados. "Se a elétrica é crítica, a gente aperta."
+
+A estagiária, copiando a rede para o arquivo, faz a pergunta: "entre o pedido e a entrega, quem assina?". Silêncio. Todo mundo ali sabe. Quem assina é Eunice, a diretora clínica. As cinco últimas compras esperaram a assinatura dela por 6, 9, 11, 8 e 11 dias. A média é 9.
+
+Com a espera no lugar, a compra leva 21 dias, e a sala abre no **dia 28**. A elétrica tem 9 dias de folga. Os sábados de Gaspar não compram nada. O caminho crítico passa pela mesa da diretora, e o quadro da parede tinha escondido isso com um traço curto, sem número.
+
+### Por que ninguém disse
+As razões aparecem no corredor, e todas são decentes. Dirce achou que Eunice já sabia. O comprador não quis parecer que cobrava a chefe. Gaspar supôs que assinatura não é tarefa. E Eunice opera animais três dias por semana: assina à noite, quando chega em casa.
+
+Frances Milliken, Elizabeth Morrison e Patricia Hewlin entrevistaram 40 pessoas empregadas. A maioria já tinha deixado de levar uma preocupação à chefia. O motivo mais citado foi o medo de ser malvista e estragar relações [@milliken2003]. Já James Detert e Amy Edmondson acharam algo mais fundo: regras que as pessoas carregam sem examinar, sobre quando falar é arriscado, e que ajudam a explicar o silêncio no trabalho [@detert2011]. Lemos os dois resumos.
+
+Juntos, eles dividem o problema de Dirce em dois. Pode ser que falar custe caro ali. E pode ser que ninguém tenha testado há anos. **Só uma conversa separa um caso do outro**, e ela pode ser desenhada para custar pouco. Quando a espera é por outro time, e não por quem manda, veja a cena de [aula:dependencia].
+
+### Três jeitos de desenhar a mesma espera
+| No quadro | O que protege | O que estraga |
+|---|---|---|
+| "Processo de compra: 21 dias" | Ninguém se expõe | A espera some outra vez dentro de uma caixa, e Gaspar continua nos sábados |
+| "Eunice: 9 dias", na parede, sem aviso | A verdade fica à vista | A diretora se descobre em público, e a próxima verdade não chega à parede |
+| "Decisão de compra: 9 dias", mostrada a ela antes | A rede fica certa, e ela pode agir | Exige que Dirce vá sozinha a uma sala em que ninguém foi |
+
+Dirce vai, com a folha dobrada. "Doutora, achei 9 dias que ninguém tinha contado. São os que a compra espera pela decisão. Não é reclamação: a senhora assina à noite porque de dia está operando. Se a espera cair para 3, a sala abre no dia 22, e não no 28. O que a senhora prefere: meia hora fixa às quartas, ou alguém que assine até um valor?"
+
+Eunice leva um tempo olhando os cinco números. A primeira pergunta é defensiva: "quem mais viu isto?". Dirce responde a verdade: "a equipe sabe. Eu quis que a senhora visse antes de ir para a parede". A segunda já é outra: "até que valor seria?".
+
+**O preço da escolha.** Eunice delegou compras até um teto, e no segundo mês alguém comprou um suporte errado. Ela lembrou a Dirce, sem sorrir, de quem tinha sido a ideia. O pessoal do financeiro perdeu o hábito de pedir "só uma assinatura" no corredor. E Gaspar já tinha gasto um sábado da equipe.
+
+::: exercicio Desenhe a espera
+Escolha um projeto seu e procure uma espera que esteja fora da rede, de preferência a de alguém com mais poder do que você. Escreva o nome neutro da tarefa, de onde veio o número e a conversa com a pessoa, em até cinco frases, com duas saídas para ela escolher. Diga também o que faria se a conversa não fosse segura.
+:::
+::: solucao
+Nome: "decisão sobre o contrato: 7 dias". Origem: as quatro últimas levaram 5, 8, 7 e 8. Conversa: "Medi quanto cada etapa espera, e uma delas é a decisão do contrato. Quero que você veja antes dos outros. Se ela cair para 2 dias, ganhamos uma semana. Prefere um horário fixo ou um valor até o qual a equipe decide?". Se não for segura: levar só o número agregado, junto com outras esperas, por alguém que tenha a confiança da pessoa, ou registrar a etapa como suposição do plano.
+
+**Correção, de 0 a 5.** A tarefa descreve uma decisão, e não um defeito de alguém (1). O número vem de casos contados (1). A pessoa vê antes dos demais (1). Há duas saídas reais, e a data que cada uma compra (1). Tem um plano para quando falar é arriscado (1).
+:::
+
+**Um degrau acima.** Quem é principal passa os olhos pelas setas à procura das que chegam a quem manda, porque são as que a equipe desenha sem número. Uma diretora faz a pergunta antes da estagiária: "qual parte deste quadro espera por mim?". Os 9 dias de Eunice nunca foram segredo. O que ela criou, sem uma palavra dura, foi uma equipe que achou mais confortável trabalhar no sábado do que contar a ela.
+
 # agora
 ## Do quadro no papel à disputa sem resposta única
 Os exercícios sobem de dificuldade. Faça cada um no papel antes de abrir a solução. O desafio da primeira passada, com Nina nas duas tarefas, continua valendo como aquecimento.

@@ -371,6 +371,46 @@ Uma folha que junta as duas lições:
 
 A quinta coluna faz o trabalho pesado. Ela impede que um motivo barulhento leve a culpa de um silencioso. E a folha não tem coluna para nome de pessoa. Assim que tiver, as causas passam a ser escritas por advogadas de si mesmas.
 
+## Cada caso da classe tem uma pessoa dentro
+Cândida coordena a reforma de um barco de pesquisa em um estaleiro fictício. O plano dá 50 dias. Ela fez o que esta aula ensina e buscou as seis últimas reformas parecidas. A razão entre o real e o planejado foi 1,1, 1,2, 1,2, 1,4, 1,5 e 2,0.
+
+O caso de 2,0 tem nome na memória de todo mundo. Foi a reforma que Heitor conduziu. Hoje ele é diretor de produção e vai estar na mesa quando a folha aparecer. Uma colega sugere, em voz baixa: "tira esse, que foi atípico".
+
+A conta mostra o que o silêncio compraria. Com os seis casos, a mediana é 1,3, ou 65 dias. Sem o de Heitor, cai para 1,2, ou 60. O prazo que teria coberto quase todos vai de 75 dias, com 1,5, para 70, com 1,4. São cinco dias a menos de promessa, em troca de uma reunião sem constrangimento.
+
+Cândida não tira. E escreve antes a quem está dentro do número.
+
+::: exemplo A mensagem a Heitor, três dias antes
+"Heitor, na quinta apresento o prazo do barco de pesquisa e uso as seis últimas reformas. A do *Albatroz*, que foi sua, está na lista com 2,0. Não vou tirar, porque ela muda a data em cinco dias. Também não quero que você a encontre no slide. Soube que o aço chegou fora da medida e que você segurou a equipe para não entregar um casco ruim. Você contaria isso em dois minutos? Se preferir, eu conto, e você me diz antes o que está errado."
+:::
+
+### O que Heitor tem a perder
+Ele demorou um dia para responder. É compreensível. Naquela reforma, a direção cobrou o atraso e nunca perguntou do casco. Desde então, "o barco do Heitor" é apelido de coisa que não acaba. Cândida, por sua vez, tem pouco tempo de casa e está pedindo ao diretor que se exponha para ajudar o plano dela.
+
+A pesquisa ajuda a decidir e puxa para dois lados. Diwas KC, Bradley Staats e Francesca Gino acompanharam 71 cirurgiões cardíacos por dez anos, em mais de 6.500 operações com uma tecnologia nova. Eles aprendiam mais com os próprios sucessos do que com os próprios fracassos. Com os colegas era o contrário: ensinavam mais os fracassos alheios [@kc2013]. A folha de Cândida, então, serve sobretudo a quem **não** estava no *Albatroz*. Apagar o caso tira a lição de quem mais a aproveitaria.
+
+Peter Madsen e Vinit Desai olharam empresas inteiras, na indústria de lançamento de foguetes. Ali a organização aprendia **mais** com os fracassos do que com os sucessos, e esse saber se perdia mais devagar [@madsen2010]. Os dois resultados cabem na mesma sala. A pessoa que viveu o fracasso pode ser quem menos tira dele, e a casa pode ganhar muito, se a história circular. Lemos os dois resumos. Operação de coração e foguete não são reforma de barco.
+
+Então o melhor é contar de um jeito vago, para proteger? Uma lista que diz "houve problemas de fornecimento" não machuca ninguém e não ensina ninguém.
+
+Cândida separa duas coisas. A folha traz o **barco** e a **decisão**, e não a pessoa: "Albatroz: aço fora da medida, percebido no dia 31; decidiu-se trocar, e não soldar". A autoria fica por conta de quem quiser contar.
+
+### Na quinta-feira
+Heitor contou. Levou quatro minutos, e disse uma frase que não estava em arquivo nenhum: "se eu tivesse medido o aço na chegada, perdíamos seis dias, e não um mês". A medição na chegada entrou no plano. Alguém fez uma piada com o apelido. Cândida interrompeu: "esse caso acaba de nos poupar um mês".
+
+**O preço da escolha.** O cliente ouviu 75 dias, e o concorrente tinha dito 55. A direção precisou defender a diferença, e Heitor passou a tarde respondendo perguntas sobre um ano que preferia esquecer.
+
+::: exercicio O dono do pior caso
+O seu histórico tem cinco casos, e o pior foi de alguém que ainda trabalha com você. Escreva a mensagem a essa pessoa, em até seis frases, e a linha que o caso ocupará na folha. Diga em que situação você aceitaria tirar o caso.
+:::
+::: solucao
+A mensagem de Cândida serve de medida. A linha: "Migração de 2024: razão 1,8; o arquivo de origem tinha duas versões; descobriu-se na terceira semana". Tira-se o caso se ele não pertence à classe por uma regra escrita antes de ver o resultado, e a regra vale também para os casos bons.
+
+**Correção, de 0 a 5.** Avisa antes e diz que o caso fica (1). Explica por que ele importa, com o efeito na data (1). Dá à pessoa uma escolha real sobre como a história será contada (1). A linha traz fato e decisão, sem nome nem adjetivo (1). A regra de exclusão vale para os dois lados (1).
+:::
+
+**Um degrau acima.** Quem é principal cuida para que o histórico sobreviva às promoções: quanto mais alto sobe quem conduziu um caso ruim, mais gente o declara atípico. Uma diretora se lembra de como tratou aquele atraso no dia. Se cobrou os dias e não perguntou do casco, foi ela quem ensinou o estaleiro a guardar o motivo. Pode consertar em público, com uma frase: "eu perguntei a coisa errada naquele ano".
+
 ## A folha que Rui poderia levar a Cícero
 Pôr tudo isso em uma conversa com quem pede uma data exige uma página. Este é o modelo preenchido com o caso da editora, com os números da aula.
 

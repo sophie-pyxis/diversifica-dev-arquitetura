@@ -524,6 +524,45 @@ Nada disso condena a dissertação, que propôs um protótipo e o avaliou com ho
 **Relatório 1.** "Atendemos 100% das demandas: os três relatórios foram iniciados." **Relatório 2.** "Entregamos um relatório. Dois não começaram e têm data." O primeiro parece melhor. Só o segundo permite que Rita planeje a semana dela.
 :::
 
+## Três corredores, três "prioridade um"
+Zoraide é a única pessoa que programa a máquina de corte de uma fábrica fictícia de móveis sob medida. Na segunda, há três trabalhos na mesa dela: 6 horas para a loja de Fausto, 10 para a assistência, de Wilson, e 20 para a exportação, de Ingrid.
+
+Fausto liga: "a Palmira disse que o meu é prioridade um". Wilson manda mensagem: "falei com a Palmira, prioridade um". Ingrid aparece em pessoa e diz a mesma coisa. Os três falam a verdade. Palmira, a diretora, prometeu a cada um, em um corredor diferente, com vontade sincera de ajudar.
+
+Zoraide faz o que compra paz: abre os três.
+
+### O que cada chefia vê e o que ninguém vê
+Fausto tem um cliente que ameaça cancelar. Wilson atende gente com armário quebrado em casa. Ingrid tem um contêiner com data. Todos têm razão sobre o próprio cliente, e nenhum enxerga os outros dois. Zoraide enxerga os três e não tem cargo para escolher. Se escolher, terá desobedecido a duas pessoas. Se não escolher, os três terminam perto da hora 36.
+
+Ela conta os pedidos do mês passado: 14, dos quais 9 vieram com etiqueta vermelha. Só 3 tinham uma data que vencia de verdade.
+
+Por que o vermelho funciona tão bem? Meng Zhu, Yang Yang e Christopher Hsee deram a pessoas a escolha entre tarefas mais valiosas e tarefas menos valiosas com aparência de urgência, como um prazo ilusório. Em cinco experimentos, muitas escolheram a que valia menos, mesmo com as razões sensatas para isso controladas [@zhu2018]. Lemos o resumo, e eram decisões individuais, sem chefe ao telefone. A nossa leitura: a etiqueta vermelha age em quem executa e também em quem pede. Ninguém precisa mentir para que tudo fique vermelho.
+
+Há o outro lado. Urgência verdadeira existe, e uma regra que desconfia de todas pune a primeira que for real. As 3 datas do mês passado eram reais.
+
+### Quem deve escolher?
+Zoraide leva a folha a Palmira, com os três trabalhos e as horas. Há duas respostas razoáveis.
+
+- **Palmira escolhe a ordem, agora e em voz alta.** É rápido, e quem perde sabe de quem foi a decisão. Na semana que vem, todos voltarão ao corredor dela.
+- **Os três escolhem juntos, com regra.** Demora uma reunião e ensina. Quem fala melhor pode vencer quem tem razão.
+
+Palmira usa as duas, em ordem. Nesta semana ela decide: Fausto, Wilson, Ingrid. Os trabalhos acabam nas horas 6, 16 e 36, com média de 19,3. Se a exportação fosse primeiro, seriam 20, 26 e 36, com média de 27,3. O contêiner só sai na outra segunda, e a hora 36 serve. Para as semanas seguintes, ela marca quinze minutos com os três, às segundas. Cada área tem **dois vermelhos por mês**, e a etiqueta exige uma frase: "o que vence, em que dia, e quem é prejudicado". Se as horas pedidas passarem das que existem, ordem nenhuma resolve, e a conversa é a de [aula:capreal].
+
+O critério não protege Zoraide se a diretora continuar cedendo no corredor. Por isso a última linha é dela: "se eu disser 'prioridade um' a alguém fora desta reunião, não vale. Podem me lembrar".
+
+**O preço da escolha.** Ingrid passou quatro dias explicando ao comprador que o pedido ainda não tinha começado, e perdeu a vantagem de ligar primeiro. Fausto gastou os dois vermelhos em nove dias e viu um cliente bom esperar. E Palmira descobriu que dizer "sim" no corredor era parte do que as pessoas gostavam nela.
+
+::: exercicio Quando os três têm razão
+Você atende três áreas, e cada chefia diz que é a primeira. Escreva a mensagem a quem manda nas três, em até seis frases, com as horas de cada trabalho e duas ordens possíveis. Escreva também o que responde à quarta pessoa que ligar dizendo "é urgente".
+:::
+::: solucao
+Mensagem: "Tenho 36 horas de trabalho para três áreas, e as três ouviram que são a primeira. Na ordem 6, 10, 20, saem nas horas 6, 16 e 36. Se a exportação for antes, saem nas horas 20, 26 e 36. A diferença cai sobre a loja e a assistência. Preciso da ordem até o meio-dia. Até lá, sigo no menor". À quarta pessoa: "O que vence, e em que dia? Se vencer antes de quinta, levo agora a quem define a ordem".
+
+**Correção, de 0 a 5.** Mostra horas e ordem, sem reclamar de ninguém (1). Compara duas ordens e diz sobre quem cai a diferença (1). Pede a decisão a quem pode tomá-la, com hora marcada (1). Diz o que faz até a resposta (1). Pergunta pela consequência, sem negar que a urgência possa existir (1).
+:::
+
+**Um degrau acima.** Quem é principal trata "tudo é prioridade" como informação sobre quem disse, e não como instrução. Uma diretora conta as próprias promessas da semana antes de cobrar foco. Os três trabalhos abertos na mesa de Zoraide eram três gentilezas de Palmira. O custo delas apareceu com o nome de outra pessoa.
+
 # agora
 ## Exercícios, da agenda à demonstração
 ::: exercicio 1. Dois relatórios em fatias

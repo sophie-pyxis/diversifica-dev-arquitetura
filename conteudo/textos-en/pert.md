@@ -536,6 +536,50 @@ The idea has serious limits in a team. Scoring people on forecasts creates a new
 ## Those who aren't even asked
 There is also the distortion from those who don't speak. Lia, from reception, brought the information that changed the plan. In many workshops she wouldn't be in the room, because "it is a technology matter". The range for the move would have come out as 6 to 14, narrow and wrong, with every appearance of consensus.
 
+## "Next time, someone can play the pessimist"
+The estimating workshop at a grain terminal, fictional, goes well until it reaches the lorry weighbridge. The room says 12 days if everything helps, 15 most likely, 21 at worst. Noêmia, who looks after maintenance, says 45.
+
+**Adauto, manager:** Forty-five? Noêmia, you are always the pessimist.
+
+**Noêmia:** Two years ago the official calibration took 28 days to be booked. The terminal weighed its lorries next door.
+
+**Adauto:** That was bad luck.
+
+**Renan, who is running the session:** With 21, the average is 15.5 days. With 45, it is 19.5. That is four days. This line deserves a minute.
+
+In the break, Adauto comes to Renan with a kind proposal. He has noticed that his remark came out wrong. "Next time, let's draw lots for who plays the pessimist. That way nobody gets a label."
+
+### What each of them is protecting
+Adauto promised the hauliers' cooperative a date before the harvest, and he carries that conversation alone. To him, four days are a queue on the main road. Noêmia has already been chased for the delay two years ago, which wasn't in her hands. A person who goes quiet once out of weariness doesn't tell the story again. Renan wants the next workshop to be full, and knows that nobody returns to a place where they were given a nickname.
+
+Drawing lots has its merits. It takes the weight off one person, gives licence to disagree and lets shy people practise. It is worth holding up against what is known.
+
+Charlan Nemeth and colleagues compared groups with a real dissenter and groups in which someone was assigned to disagree, the devil's advocate. Authentic dissent produced more and better solutions than all three staged versions they tested [@nemeth2001]. In an earlier study, described in the same abstract, the staging even seemed to reinforce the first opinion. I read the abstract, and these were laboratory groups, and not a workshop about dates. The direction makes sense here: a role drawn by lot brings a large number. Noêmia brings a large number **with a reason that can be checked**.
+
+### Renan's choice
+| Path | Gains | Loses |
+|---|---|---|
+| Draw lots for the pessimist | Nobody is labelled | Dissent becomes theatre, and the real kind gains an excuse to stay quiet |
+| Collect the numbers without names | Protects people lower in the hierarchy | A 45 with no story looks like a typing error, and someone cuts it |
+| Keep Noêmia and change the question | The fact enters the plan | Everybody there knows whose it was |
+
+He takes the third and removes the adjective from the room. The rule becomes: nobody comments on the person, and every worst case comes with "what happened last time". On the sheet that leaves the workshop, the line reads "45 days: the official calibration once took 28 to be booked". With no name, as the precaution you read above asks.
+
+There remains the part that belongs to Adauto. Renan tells him in private: "your date got better today, because we know which phone call to make". Booking the calibration this week is cheap. Adauto rings. Then he reopens the workshop with a short sentence: "Noêmia, I called it pessimism, and it was memory".
+
+**The price of the choice.** Adauto had to tell the hauliers "20 days", and not "16". The cooperative booked another terminal for the first week. If the calibration comes through quickly, caution will have cost that cargo, and somebody will remember it.
+
+::: exercicio The nickname and the number
+In a meeting of yours, someone is labelled "the optimist" or "the one who objects" right after giving a number. You are running the session. Write: the sentence you say on the spot, the question you ask about the number, and the line that goes on the sheet.
+:::
+::: solucao
+On the spot: "Let's stay with the number". The question: "what have you seen happen that gives that value?". On the sheet: "best case, 6 days: in March, with clean records, it took 6". If there is no story, the line says "no known case; check with whoever did it last time".
+
+**Marking, from 0 to 5.** Interrupts the label without a public telling-off (1). Asks for an event, and not for a justification (1). Treats the low number and the high one alike (1). Records the reason, without the name (1). Turns the reason into an action or into someone to consult (1).
+:::
+
+**One step up.** A principal distrusts a workshop where all the worst cases look alike, and goes to talk to whoever stayed quiet. A director looks for where the label came from. If she was the one who asked, three workshops running, "why is your number always bigger?", Noêmia's nickname was born with her. And the day Noêmia starts to say 21, like the others, will look like progress on the dashboard.
+
 ## When the formula becomes a ceremony
 There is one use of PERT in which none of this matters, because nobody is going to look. The spreadsheet demands three columns. The person writes the likely value, takes off 20% for the best and adds 20% for the worst. With symmetrical ends, the mean is the likely value itself: $(0{.}8m + 4m + 1{.}2m)/6 = m$. The organisation spent everybody's time recalculating the number it already had.
 

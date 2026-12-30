@@ -524,6 +524,45 @@ None of this condemns the dissertation, which proposed a prototype and evaluated
 **Report 1.** "We attended to 100% of requests: all three reports have been started." **Report 2.** "We delivered one report. Two have not started and have dates." The first looks better. Only the second lets Rita plan her week.
 :::
 
+## Three corridors, three "priority ones"
+Zoraide is the only person who programs the cutting machine at a fictional made-to-measure furniture factory. On Monday there are three jobs on her desk: 6 hours for Fausto's shop, 10 for Wilson's repairs and 20 for Ingrid's exports.
+
+Fausto rings: "Palmira said mine is priority one". Wilson sends a message: "I spoke to Palmira, priority one". Ingrid comes in person and says the same. All three are telling the truth. Palmira, the director, made the promise to each of them, in a different corridor, with a sincere wish to help.
+
+Zoraide does what buys peace: she opens all three.
+
+### What each manager sees and what nobody sees
+Fausto has a customer threatening to cancel. Wilson looks after people with a broken cupboard at home. Ingrid has a container with a date. They are all right about their own customer, and none of them can see the other two. Zoraide sees all three and has no rank to choose. If she chooses, she will have disobeyed two people. If she doesn't, all three finish near hour 36.
+
+She counts last month's requests: 14, of which 9 came with a red label. Only 3 had a date that really expired.
+
+Why does red work so well? Meng Zhu, Yang Yang and Christopher Hsee gave people a choice between more valuable tasks and less valuable tasks that looked urgent, for instance through an illusory deadline. In five experiments, many chose the one that was worth less, even with the sensible reasons for doing so controlled [@zhu2018]. I read the abstract, and these were individual decisions, with no manager on the phone. Our reading: the red label acts on whoever does the work and also on whoever asks. Nobody has to lie for everything to turn red.
+
+There is another side. Real urgency exists, and a rule that distrusts all of it punishes the first case that is genuine. Last month's 3 dates were real.
+
+### Who should choose?
+Zoraide takes the sheet to Palmira, with the three jobs and the hours. There are two reasonable answers.
+
+- **Palmira chooses the order, now and out loud.** It is quick, and whoever loses knows whose decision it was. Next week they will all be back in her corridor.
+- **The three choose together, with a rule.** It takes a meeting, and it teaches. Whoever speaks best may beat whoever is right.
+
+Palmira uses both, in order. This week she decides: Fausto, Wilson, Ingrid. The jobs end at hours 6, 16 and 36, an average of 19.3. With exports first, they would end at 20, 26 and 36, an average of 27.3. The container only leaves the following Monday, and hour 36 will do. For the weeks after, she books fifteen minutes with the three of them, on Mondays. Each department has **two reds a month**, and the label needs a sentence: "what expires, on which day, and who is harmed". If the hours requested exceed the hours there are, no order will solve it, and the conversation is the one in [aula:capreal].
+
+The criterion won't protect Zoraide if the director keeps giving way in the corridor. So the last line is hers: "if I say 'priority one' to anyone outside this meeting, it doesn't count. You may remind me".
+
+**The price of the choice.** Ingrid spent four days explaining to the buyer that the order hadn't started, and lost the advantage of ringing first. Fausto used both his reds in nine days and saw a good customer wait. And Palmira found out that saying "yes" in the corridor was part of what people liked about her.
+
+::: exercicio When all three are right
+You serve three departments, and each manager says they come first. Write the message to the person in charge of all three, in up to six sentences, with the hours for each job and two possible orders. Write too what you answer to the fourth person who rings to say "it's urgent".
+:::
+::: solucao
+Message: "I have 36 hours of work for three departments, and all three were told they come first. In the order 6, 10, 20, they finish at hours 6, 16 and 36. If exports go first, they finish at hours 20, 26 and 36. The difference falls on the shop and on repairs. I need the order by midday. Until then, I'll carry on with the smallest". To the fourth person: "What expires, and on which day? If it is before Thursday, I'll take it now to the person who sets the order".
+
+**Marking, from 0 to 5.** Shows hours and order, without complaining about anyone (1). Compares two orders and says on whom the difference falls (1). Asks for the decision from someone who can take it, with a time (1). Says what happens until the answer comes (1). Asks about the consequence, without denying that the urgency may exist (1).
+:::
+
+**One step up.** A principal treats "everything is a priority" as information about whoever said it, and not as an instruction. A director counts her own promises for the week before asking for focus. The three open jobs on Zoraide's desk were three kindnesses of Palmira's. Their cost appeared under someone else's name.
+
 # agora
 ## Exercises, from the schedule to the proof
 ::: exercicio 1. Two reports in slices

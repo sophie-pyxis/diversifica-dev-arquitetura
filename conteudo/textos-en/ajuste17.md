@@ -526,6 +526,48 @@ Bergue and Klering looked at something that recurs in the public sector: quality
 
 The authors place the mismatch chiefly in the last two. The fourth has an example that fits the nursery chain. The word "delivery", in the lessons on flow, assumes something that gets finished and leaves. A refurbished room is delivered. A child looked after is not. If Mirtes puts care on a task board, the "done" column will fill with work that starts again every morning. The board serves the refurbishments and does not serve the care, in the same organisation and in the same week. The change needed there is one of concept, and no adjustment of form will reach it.
 
+## The branch that pretended to follow the method
+Rogério looks after the method in a fictional chain of opticians with 42 shops. The standard recommends a 15-minute meeting every day, recorded in a spreadsheet, and 24 shops already say they hold it. On this month's dashboard, Dalila's branch shines: 22 working days, 22 meetings. And glasses remade because of an error fell from 9 to 4 in every 100. Rogério writes to the board: "the daily meeting works. I propose making it compulsory in all 42".
+
+Dalila reads the message and goes cold. Her team meets on Tuesdays and Thursdays, for 25 minutes, with the laboratory on the phone. There were 8 meetings in the month. The spreadsheet is filled in on Fridays, all at once.
+
+Her adaptation is a good one. And it is about to become **evidence for the opposite of what she did**.
+
+### Nobody invented this lie to gain something
+Rogério defends the single standard for a reason he saw up close. Before him, every shop had its own way, and a customer who changed shops started again from nothing. He answers for the dashboard, and the dashboard has only one good colour. Dalila tried to tell the truth two years ago, about another practice. She heard "if I make room for you, I make room for everyone". She has filled it in ever since.
+
+Her team pays too. Over the month, someone invents 14 meetings. The newest people learn, without being told, that the record is one thing and the work is another.
+
+One case that has been studied complicates the solution "let everyone adapt". Anna Canato, Davide Ravasi and Nelson Phillips followed the introduction of Six Sigma at 3M, a practice imposed on a house whose culture didn't suit it. The expectation was that the practice would give way until it fitted. What they saw was adaptation on both sides: the practice changed, and **part of people's beliefs and repertoire changed as well**, because of the imposition [@canato2013]. I read the abstract, and it is a single company. It gives Dalila reason to doubt her own conclusion a little: perhaps the daily meeting, held for real for a while, would teach something she doesn't foresee. She has never tested it.
+
+### Thursday's letter
+Dalila can stay quiet, and 41 shops gain an obligation resting on a false figure. She can denounce the standard at the managers' meeting, where there is an audience, and Rogério will have to defend it. She writes to him alone.
+
+::: exemplo What Dalila sent
+"Rogério, I need to correct a figure of mine before you use it. My shop doesn't hold the daily meeting. We hold two a week, of 25 minutes, with the laboratory on the line. I filled in the spreadsheet as if there were 22, and that was wrong.
+
+Rework really did fall, from 9 to 4. I think it was the call with the laboratory, and I can't prove it.
+
+I propose a test that serves us both. Two similar shops hold the daily meeting for real for six weeks. Two do it as mine does. We count the glasses that are remade. If the daily one wins, I'll adopt it, and I'll say so to the other managers."
+:::
+
+Notice what she did **not** do. She didn't say that everyone lies, although she suspects it. She didn't ask for forgiveness in exchange for silence. And she put on the table the possibility of being wrong.
+
+Rogério answered with one line: "ring me". The call went badly for the first ten minutes. Then he asked how many other shops filled it in on Fridays. She said: "that question has to come from you, and with a promise attached". He asked it, with a written guarantee that the answer wouldn't count on the dashboard. Of the other 23, there were 17.
+
+**The price of the choice.** Dalila's record was redone: 8 out of 22, or 36%, in red, in view of the whole chain for a quarter. One manager stopped speaking to her. Rogério had to withdraw a proposal that had already been praised. And the test, with four shops, will teach little: small differences won't show.
+
+::: exercicio Own up to the adaptation
+Think of a rule that your team follows on paper and changes in practice. Write to the owner of the rule, in up to eight sentences: what you really do, what was wrong in the record, what result you saw and with what certainty, and a test that could show you were mistaken. First, say why this rule is **not** about safety or the law.
+:::
+::: solucao
+Dalila's letter can serve as the measure. If the rule protects people or comes from a regulation, the right answer is another one: go back to following it today, and ask for the change through the formal route. "It works better this way" doesn't authorise anyone to switch off a protection.
+
+**Marking, from 0 to 5.** Separates a rule of form from a rule of protection (1). Says what is done and admits the wrong record, without circling around it (1). Gives the result and the degree of certainty (1). Proposes a test that may go against its own team (1). Neither accuses other teams nor bargains for silence (1).
+:::
+
+**One step up.** A principal distrusts one hundred per cent. A meeting recorded in 24 shops every day, without one absence, is more likely to be a spreadsheet than a practice. A director reviews what she asked for: she wanted fewer glasses remade and demanded meetings, because meetings can be counted. As long as there is a cell for "done" and none for "we did it another way, and here is why", the whole house adapts in secret, and she learns from a false portrait.
+
 ## Who pays for the adaptation
 Adapting sounds kind, and can be a way of choosing only what suits whoever is in charge. Three signs:
 

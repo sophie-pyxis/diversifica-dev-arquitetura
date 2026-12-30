@@ -452,6 +452,52 @@ Há também o calendário do dinheiro. Américo disse que a verba vence no fim d
 
 Por isso a resposta "não, por causa da lei de Brooks" costuma falhar. Ela derruba a única ajuda que a pessoa sabia oferecer e não põe nada no lugar. Leve sempre a troca: "com essa verba, o que nos ajuda **nesta** data é outra coisa". Como conduzir essa conversa é o assunto de [aula:renegociar].
 
+## A primeira semana de Yuri em um projeto que já estava atrasado
+As contas desta aula olham o time de cima. Olhe agora de baixo, pela agenda de quem chega. A empresa administra pedágios e é fictícia. Faltam nove semanas para trocar o sistema das cancelas. Eram seis pessoas; Mirian, a diretora, conseguiu mais quatro. Yuri é uma delas.
+
+| Dia | O que Yuri anotou |
+|---|---|
+| Segunda | Onze perguntas. Socorro respondeu nove, com pressa e gentileza. |
+| Terça | Sete perguntas. Leandro, o coordenador, passou e disse: "gente, a Socorro precisa produzir". |
+| Quarta | Quatro. Descobri que o manual está velho. Não disse a ninguém. |
+| Quinta | Duas. Quebrei o ambiente de teste e arrumei sozinho. Levou o dia. |
+| Sexta | Nenhuma. Leandro me elogiou: "já está voando sozinho". |
+
+Leandro lê a queda como aprendizado. Yuri aprendeu mesmo alguma coisa: **perguntar tem preço ali**. O manual continua velho, e na semana seguinte outra pessoa quebrará o mesmo ambiente.
+
+### Quatro pessoas de boa vontade
+Mirian lutou no conselho por aquelas vagas e quer que elas ajudem. Leandro prometeu o prazo e protege Socorro da única forma que conhece. Socorro ensina os quatro, cinco horas por semana cada um. São 20 das 36 horas dela, mais da metade, e o cartão com o nome dela não anda. Yuri largou um emprego estável, está em experiência e não quer ser a prova de que contratar foi um erro.
+
+Ninguém contou a Yuri que o projeto estava atrasado antes dele. Ele soube no corredor: "vocês são o reforço que atrasa". A frase é uma piada com a lei desta aula. Quem a ouve na primeira semana não ri.
+
+John Kammeyer-Mueller e colegas seguiram 264 pessoas recém-chegadas por 14 medições nos primeiros 90 dias. O apoio de colegas e chefias **cai** ao longo desse período. E o apoio, ou o desgaste, do começo se relacionou mais com os resultados posteriores do que as mudanças que vieram depois. Quando era a chefia quem desgastava, a saída da empresa ficava mais provável [@kammeyermueller2013]. Lemos o resumo. É associação, e a pesquisa não tratou de projetos atrasados. A direção já pede um cuidado: a primeira semana não se recupera na décima.
+
+### O que fazer na segunda segunda-feira
+Leandro chama Socorro, e os dois põem três saídas no papel.
+
+**Dividir o ensino entre os seis.** Ninguém se afoga, e todos param um pouco. Com dez pessoas, porém, são 45 pares, contra 15 antes, e quatro iniciantes ouvirão seis versões do mesmo sistema.
+
+**Deixar tudo com Socorro, e tirar dela as entregas.** Ela ensina bem. O projeto perde a pessoa que mais conhece a parte crítica.
+
+**Receber em duas levas.** Dois ficam, com um par fixo cada, e Socorro é só uma das duas referências. Os outros dois vão para uma parte sem data, a dos relatórios das praças, com o time que já cuida dela. Dois itens saem da entrega para pagar as horas de ensino. A folha que mostra essas horas é a de [aula:capreal].
+
+Ficou a terceira. Leandro acrescentou uma regra que nasceu da tabela de Yuri: quem chega conserta o manual, e cada pergunta repetida vira uma linha nele. Pergunta deixou de ser incômodo e virou entrega.
+
+E ele pediu desculpas pela terça: "eu disse aquilo para proteger a Socorro, e protegi mal. O atraso é anterior a vocês".
+
+**O preço da escolha.** Os dois que foram para os relatórios se sentiram postos de lado, e um deles disse isso. Mirian teve de voltar ao conselho e explicar por que metade do reforço não estava no projeto que o justificou. E dois itens prometidos às praças ficaram para depois.
+
+::: exercicio Leia a queda das perguntas
+Uma pessoa nova fez dez perguntas por dia na primeira semana e uma por dia na segunda. Escreva duas explicações possíveis, o que você olharia para distinguir uma da outra e o que diria a ela, em até quatro frases, sem que pareça uma avaliação.
+:::
+::: solucao
+Explicações: aprendeu o caminho, ou aprendeu que perguntar incomoda. Para distinguir: quanto tempo ela passa travada antes de falar, se outras pessoas novas tropeçam no mesmo lugar, se o que entrega volta por falta de informação. A conversa: "Na semana passada você perguntava mais. Às vezes isso é bom sinal, e às vezes fomos nós que passamos pressa. O que você precisou descobrir sozinha esta semana que alguém podia ter dito? Quero pôr no manual".
+
+**Correção, de 0 a 5.** Dá duas explicações plausíveis, uma delas sobre o time (1). Escolhe sinais observáveis (1). A fala assume uma parte da causa (1). Pede um fato, e não um sentimento (1). Usa a resposta para melhorar algo além daquela pessoa (1).
+:::
+
+**Um degrau acima.** Quem é principal desenha a chegada antes de aceitar a vaga: quem ensina, o que sai do plano, qual é a primeira tarefa inteira. Uma diretora olha para a data em que pediu o reforço. Mirian teve a verba negada em março e concedida em julho, e a usou em julho porque era isso ou perder. Ninguém errou sozinho, e Yuri pagou com a primeira semana. O conselho dela aprova cadeiras; ela pode pedir que aprove também o mês de ensino.
+
 ## Um roteiro para quando a resposta é sim
 Às vezes a conta manda contratar, e às vezes a decisão já veio tomada. O roteiro abaixo ataca cada termo do modelo. A coluna da direita diz de onde vem a ideia.
 

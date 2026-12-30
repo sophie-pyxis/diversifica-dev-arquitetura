@@ -526,6 +526,48 @@ Bergue e Klering olharam para um caso que se repete no setor público: a gestão
 
 Os autores situam o desencontro principalmente nas duas últimas. A quarta tem um exemplo que cabe na rede de creches. A palavra "entrega", nas aulas de fluxo, supõe algo que fica pronto e sai. Uma sala reformada é entregue. Uma criança cuidada, não. Se Mirtes puser o cuidado em um quadro de tarefas, a coluna "pronto" vai ficar cheia de um trabalho que recomeça toda manhã. O quadro serve às reformas e não serve ao cuidado, na mesma organização e na mesma semana. A mudança que falta ali é de conceito, e nenhum ajuste de forma a alcança.
 
+## A filial que fingia seguir o método
+Rogério cuida do método em uma rede fictícia de óticas, com 42 lojas. O padrão recomenda uma reunião de 15 minutos todos os dias, com registro em planilha, e 24 lojas já dizem fazê-la. No painel do mês, a filial de Dalila brilha: 22 dias úteis, 22 reuniões. E os óculos refeitos por erro caíram de 9 para 4 em cada 100. Rogério escreve à diretoria: "a reunião diária funciona. Proponho torná-la obrigatória nas 42".
+
+Dalila lê a mensagem e fica fria. A equipe dela se reúne às terças e quintas, por 25 minutos, com o laboratório ao telefone. Foram 8 encontros no mês. A planilha é preenchida na sexta, de uma vez só.
+
+A adaptação dela é boa. E está prestes a virar **prova a favor do contrário do que ela fez**.
+
+### Ninguém inventou essa mentira para ganhar algo
+Rogério defende o padrão único por um motivo que viu de perto. Antes dele, cada loja tinha o próprio jeito, e um cliente que mudava de loja recomeçava do zero. Ele responde pelo painel, e o painel só tem uma cor boa. Dalila tentou contar, dois anos atrás, em outra prática. Ouviu "se eu abrir para você, abro para todo mundo". Desde então, preenche.
+
+A equipe dela também paga. Ao longo do mês, alguém inventa 14 reuniões. Os mais novos aprendem, sem que ninguém lhes diga, que registro é uma coisa e trabalho é outra.
+
+Há um caso estudado que complica a solução "deixe cada um adaptar". Anna Canato, Davide Ravasi e Nelson Phillips acompanharam a implantação do Seis Sigma na 3M, uma prática imposta a uma casa cuja cultura não combinava com ela. Esperava-se que a prática cedesse até caber. O que viram foi adaptação dos dois lados: a prática mudou, e **parte das crenças e do repertório das pessoas também mudou**, por causa da imposição [@canato2013]. Lemos o resumo, e é uma empresa só. Serve para Dalila desconfiar um pouco da própria conclusão: talvez a reunião diária, feita de verdade por um tempo, ensinasse algo que ela não prevê. Ela nunca a testou.
+
+### A carta da quinta-feira
+Dalila pode ficar calada, e 41 lojas ganham uma obrigação sustentada por um dado falso. Pode denunciar o padrão na reunião de gerentes, onde há plateia, e Rogério terá de defendê-lo. Ela escreve a ele sozinha.
+
+::: exemplo O que Dalila mandou
+"Rogério, preciso corrigir um dado meu antes que você o use. A minha loja não faz a reunião diária. Fazemos duas por semana, de 25 minutos, com o laboratório na linha. Preenchi a planilha como se fossem 22, e isso foi errado.
+
+O retrabalho caiu mesmo, de 9 para 4. Acho que foi pelo telefone com o laboratório, e não posso provar.
+
+Proponho um teste que sirva aos dois. Duas lojas parecidas fazem a diária de verdade por seis semanas. Duas fazem como a minha. Contamos os óculos refeitos. Se a diária ganhar, eu a adoto e digo isso às outras gerentes."
+:::
+
+Repare no que ela **não** fez. Não disse que todo mundo mente, embora suspeite. Não pediu perdão em troca de silêncio. E pôs na mesa a possibilidade de estar errada.
+
+Rogério respondeu com uma linha: "me liga". A ligação foi ruim nos primeiros dez minutos. Depois ele perguntou quantas outras lojas preenchiam às sextas. Ela disse: "essa pergunta tem de ser sua, e com uma promessa junto". Ele a fez, com garantia escrita de que a resposta não contaria no painel. Das outras 23, vieram 17.
+
+**O preço da escolha.** O registro de Dalila foi refeito: 8 de 22, ou 36%, em vermelho, à vista de toda a rede por um trimestre. Uma gerente deixou de falar com ela. Rogério precisou retirar uma proposta que já tinha sido elogiada. E o teste, com quatro lojas, vai ensinar pouco: diferenças pequenas não aparecerão.
+
+::: exercicio Confesse a adaptação
+Pense em uma regra que a sua equipe cumpre no papel e muda na prática. Escreva a quem é dono da regra, em até oito frases: o que fazem de verdade, o que estava errado no registro, que resultado viram e com que certeza, e um teste que poderia mostrar que vocês erraram. Antes, diga por que essa regra **não** é de segurança nem de lei.
+:::
+::: solucao
+A carta de Dalila serve de medida. Se a regra protege pessoas ou vem de norma, a resposta certa é outra: volte a cumpri-la hoje e peça a mudança pelo caminho formal. "Funciona melhor assim" não autoriza a desligar uma proteção.
+
+**Correção, de 0 a 5.** Separa regra de forma e regra de proteção (1). Diz o que faz e admite o registro errado, sem rodeio (1). Dá o resultado e o grau de certeza (1). Propõe um teste que pode contrariar a própria equipe (1). Não acusa outras equipes, nem barganha silêncio (1).
+:::
+
+**Um degrau acima.** Quem é principal desconfia de cem por cento. Uma reunião registrada em 24 lojas todos os dias, sem uma falta, é mais provavelmente uma planilha do que uma prática. Uma diretora revê o que pediu: ela queria menos óculos refeitos e cobrou reuniões, porque reunião se conta. Enquanto houver uma célula para "feito" e nenhuma para "fizemos de outro jeito, e eis o motivo", a casa inteira adapta às escondidas, e ela aprende com um retrato falso.
+
 ## Quem paga pela adaptação
 Adaptar soa gentil, e pode ser um jeito de escolher só o que convém a quem manda. Três sinais:
 

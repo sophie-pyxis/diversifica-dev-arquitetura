@@ -289,6 +289,38 @@ It appears if both teams score **items in common**. In the lesson's picture, the
 
 So can teams be compared? **Rulers** can be converted, while the ratio is stable, for the kind of work in the anchors. Comparing productivity is something else. It requires similar contexts: old systems, dependence on other departments, on-call duty, newcomers. The conversion solves the light part and gives the impression of having solved the heavy one.
 
+## The meeting where 52 looked like twice 26
+A crop insurance company, fictional, has two teams. The policy team records 52 points a round. The claims team, which handles requests from people who have lost a harvest, records 26. Samira, the technology director, puts both numbers on one slide and asks: "why does one produce twice as much?".
+
+Nobody there wants to humiliate anybody. Samira has two posts to allocate and will defend them to finance on Friday. Otávio, from policies, didn't ask for the comparison, but he likes what it shows: his team really has improved over the past year. Valquíria, from claims, feels her face grow warm. And she has the answer in her notebook.
+
+Both teams pointed three items in common last month. Claims gave 3, 5 and 8, a total of 16. Policies gave 5, 8 and 13, a total of 26. The ratio is 1.6. On the policy team's ruler, Valquíria's 26 becomes about 42. And her team spends one day in five answering harvest calls. Allow for that day and $42 \div 0.8$ comes to almost 53. The difference has gone.
+
+### Winning the argument or changing the question
+Valquíria can show the sum now. She would win in two minutes. The price comes later: by converting, she accepts that the contest is held in points. Next quarter somebody will ask for an updated conversion, and both teams will have a reason to haggle over the score of every anchor. Otávio, corrected in front of the director, won't forget it either.
+
+She can keep quiet and look for Samira afterwards. That protects Otávio, and the slide goes to finance as it stands.
+
+She takes a third path, with one sentence: "These numbers use different rulers, and I can show the sum to anyone who wants it. What decision do you need to make with them?". Samira answers: "where to put two people". So the points leave the table. What matters is who is waiting. A claim takes 19 days to get an answer; a policy, 6. Otávio is the first to say that one of the posts shouldn't go to him.
+
+**What it cost.** The tidy slide took ten seconds, and the claims queue needed explaining. Finance approved one post and asked for more data on the second. Valquíria rang Otávio the same day, to say that his team's improvement was real and deserved to be told with a different measure.
+
+### Comparison works, and that is the danger
+It would be convenient to say that rankings move nobody. They do. Gary Charness, David Masclet and Marie Claire Villeval paid laboratory participants a flat fee to do a task with no prestige. Telling each person their rank raised average output from 23.15 to 28.84 units [@charness2014, p. 12]. Outside the laboratory, Jordi Blanes i Vidal and Mareike Nossol analysed the records of a firm that paid by the piece and began to tell people where they stood in pay and productivity. Productivity rose, and stayed up [@blanesividal2011].
+
+The other half of the experiment explains the caution. When people could pay to spoil someone else's result, 35% did so at least once, and another 35% did when they could pay to inflate their own number. There was no prize at all [@charness2014, p. 16]. With sabotage possible, final output fell back to 25.09 [@charness2014, p. 12]. These are undergraduates, in groups of three. The bridge to teams is this lesson's: where the number is hard to inflate, comparison may spur people on. A point can be inflated with an opinion.
+
+::: exercicio The answer in thirty seconds
+In a meeting, your manager shows a chart in which your team is ahead of another, measured in points. You know the rulers are different. Write what you say on the spot, in up to three sentences, and the message you send afterwards to whoever coordinates the other team.
+:::
+::: solucao
+On the spot: "Thank you, and I need to correct something in our favour: the two teams use different rulers, and this chart doesn't say who does more. If the decision is about priority, I'll bring the waiting time of each queue by Thursday". Afterwards: "I said today that the chart doesn't compare the teams. If you like, we can look together at which number would help you too".
+
+**Marking, from 0 to 5.** Corrects an error that favoured you (1). Explains the ruler in one sentence, without a lecture (1). Asks about or names the decision (1). Offers a measure that answers it, with a date (1). The message neither fishes for gratitude nor speaks ill of whoever made the chart (1).
+:::
+
+**One step up.** A principal agrees with her peers, before the meeting, which data each of the board's questions deserves, so that nobody has to defend themselves live. A director looks at what she caused: Samira asked for "one number per team" because finance asks her for one number per department. As long as she passes the question down without translating it, someone below will manufacture the answer.
+
 ## The Brazilian government standardised the point
 The rule "a point is only valid inside the team" has recently met an official challenge. In 2026, Brazil's Ministry of Management published version 3.0 of its software metrics guide for SISP, the system that brings together the federal executive's technology departments. One of the metrics is the **Standardised Story Point**, or SPP in Portuguese [@sisp2026, p. 206-208].
 

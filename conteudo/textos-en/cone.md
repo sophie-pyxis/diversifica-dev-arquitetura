@@ -530,6 +530,48 @@ The simulation of the records showed the limit. After 50 records, the next 150 w
 
 There are questions that only building can answer. Reception discovers what is missing from the screen when they use it. In such cases, the best investigation is a small, real slice of the system in the hands of the people who will use it. The classic cone, organised in paper phases, has trouble seeing this. McConnell treats projects in short cycles as a sequence of small cones, and acknowledges the price: you lose the long-range forecast of cost, time and scope together [@mcconnell2008, p. 6].
 
+## The promise left before the question
+A hotel chain, fictional, is replacing its booking system. Read the story by its dates.
+
+**February.** Ester's team tells its manager: "14 to 30 weeks, and we haven't looked at the contracts with the agencies". The manager takes "from 14" to the board.
+
+**March.** At a trade fair, Baltazar, the commercial director, promises twelve agencies that they will be selling through the new system in 20 weeks. He didn't lie. The number that reached him was 14, and he even added room. The chief executive applauds from the stage.
+
+**April.** Quim, an analyst, spends a week reading the 180 contracts. He finds that 45, one in four, have a rate agreed by hand that the new system won't accept. The range becomes 22 to 32 weeks. It is narrower, down from 16 weeks wide to 10. And it no longer contains the promise.
+
+This is the tile nobody wanted to break. The team learnt something, as the lesson recommends. The bill lands on the desk of a person who wasn't there when the doubt was rubbed out.
+
+### Who carries the news
+Quim volunteers: he was the one who found it. Ester hesitates, and she is right. Leslie John, Hayley Blunden and Heidi Liu ran eleven experiments on people who deliver bad news. Listeners come to like the bearer less, even when they know he isn't to blame, and more so when the news is unexpected. They go as far as supposing that he wanted it [@john2019]. Quim, the most junior person in the room, would pay for having read.
+
+The same study offers the way out. The dislike shrinks when listeners see that the messenger means well [@john2019]. I read the abstract. These are staged situations, and not a relationship of years between two departments.
+
+Ester considers three forms.
+
+- **A report copied to everyone.** Nobody can say they weren't told. Baltazar will find out alongside the people who work for him, and will defend himself before he thinks.
+- **Ester and her manager settle it quietly and run.** It spares everyone the scene. It erases the only new information of the quarter, and the team pays with its evenings for a promise it didn't make.
+- **Ester and Quim go to Baltazar before any meeting, with the news and a way forward.**
+
+She does the third, and starts with the reason: "We came today because you still have time to talk to the agencies before they make plans. The 20 weeks won't fit for every contract. They fit, with a good chance, for 135 of the 180".
+
+Baltazar is angry for a few minutes. Then he asks Quim which agencies have a special rate. Three of the twelve. The conversation has moved from "you let me down" to "who do I ring first?".
+
+### Whoever promised talks to the agencies
+There is an uncomfortable decision here. The technical side could write to the agencies and explain. Ester refuses: the promise is Baltazar's, and only he can exchange it for another. She gives him the sheet, with both dates and what was found. He gives his face. And Ester accepts her own share out loud: the phrase "from 14" left the team without the 30 beside it, and nobody complained when the far end vanished. How to offer the agencies an exchange belongs to [aula:renegociar], and the difference between forecasting and promising to [aula:estimativa].
+
+**The price of the choice.** One of the three agencies went to a competitor. The project now has two deliveries, and keeping the old system for ten more weeks costs money. The commercial department, which lived on announcing first, will have to ask before the next fair.
+
+::: exercicio News with a destination
+You have found something that makes impossible a date another person promised to clients. Write the first three sentences of the conversation with them, in private, and the sentence in which you own your share. Say too what you would do if they answered: "don't mention this to anyone".
+:::
+::: solucao
+"I came before the meeting because you can still warn the clients. The June date won't fit: one contract in four needs checking by hand. I can confirm June for the other three quarters." Your share: "when you asked, I told you the good date and didn't press the bad one". To the request for silence: "I understand that you want to tell it your way. I need to update the plan by Friday. Do you want to talk to the board before then, or shall we go together?".
+
+**Marking, from 0 to 5.** The reason for coming is first, and useful to the listener (1). The news is a checked fact, with a number (1). There is something that can still be kept (1). Owns a real share, without theatre (1). Doesn't agree to hide it, and offers time and company (1).
+:::
+
+**One step up.** A principal follows the range along its route and sees where it lost its far end: between the team and the manager, when it had to fit on a slide. A director looks at her own applause. The chief executive praised on stage a date nobody had checked, and did so in front of all the other directors. They learnt what earns applause. The missing rule is hers: a date goes to a client only with the name of whoever estimated it and the list of what is still unknown.
+
 ## Who pays for the wide range, and who pays for the narrow one
 A public range distributes risks. It is worth seeing where they go.
 

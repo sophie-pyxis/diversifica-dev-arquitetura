@@ -289,6 +289,38 @@ Ela aparece se os dois times pontuarem **itens em comum**. No quadro da aula, os
 
 Então dá para comparar times? Dá para converter **réguas**, enquanto a razão for estável, no tipo de trabalho das âncoras. Comparar produtividade é outra coisa. Exige que os contextos sejam parecidos: código antigo, dependência de outras áreas, plantão, gente nova. A conversão resolve a parte fácil e dá aparência de que resolveu a difícil.
 
+## A reunião em que 52 pareceu o dobro de 26
+Uma seguradora agrícola, fictícia, tem dois times. O de apólices anota 52 pontos por rodada. O de sinistros, que cuida do pedido de quem perdeu a safra, anota 26. Samira, diretora de tecnologia, põe os dois números no mesmo slide e pergunta: "por que um rende o dobro?".
+
+Ninguém ali quer humilhar ninguém. Samira tem duas vagas para distribuir e vai defendê-las no financeiro na sexta. Otávio, das apólices, não pediu a comparação, mas gosta do que ela mostra: o time dele melhorou de verdade no último ano. Valquíria, dos sinistros, sente o rosto esquentar. E ela tem a resposta no caderno.
+
+Os dois times pontuaram três itens em comum no mês passado. Sinistros deu 3, 5 e 8, soma 16. Apólices deu 5, 8 e 13, soma 26. A razão é 1,6. Na régua de apólices, os 26 de Valquíria viram uns 42. E o time dela passa um dia em cada cinco atendendo telefonema de safra. Descontado esse dia, $42 \div 0{,}8$ dá quase 53. A diferença sumiu.
+
+### Ganhar a discussão ou mudar a pergunta
+Valquíria pode mostrar a conta agora. Venceria em dois minutos. O preço aparece depois: ao converter, ela aceita que a disputa seja em pontos. No trimestre seguinte, alguém pedirá a conversão atualizada, e os dois times terão um motivo para discutir a nota de cada âncora. Otávio, corrigido na frente da diretora, também não esquecerá.
+
+Pode calar e procurar Samira mais tarde. Protege Otávio, e o slide segue para o financeiro como está.
+
+Ela escolhe um terceiro caminho, com uma frase: "Esses números usam réguas diferentes, e eu posso mostrar a conta a quem quiser. Que decisão você precisa tomar com eles?". Samira responde: "onde pôr duas pessoas". Então os pontos saem da mesa. O que interessa é quem está esperando. Um pedido de sinistro leva 19 dias para ter resposta; uma apólice, 6. Otávio é o primeiro a dizer que uma das vagas não deveria ir para ele.
+
+**O que custou.** O slide simples cabia em dez segundos, e a fila de sinistros precisou de explicação. O financeiro aprovou uma vaga, e pediu mais dados para a segunda. Valquíria telefonou a Otávio no mesmo dia, para dizer que a melhora do time dele era real e merecia ser contada com outra medida.
+
+### Comparar funciona, e esse é o perigo
+Seria cômodo dizer que ranking não move ninguém. Move. Gary Charness, David Masclet e Marie Claire Villeval pagaram um valor fixo a participantes de um laboratório para fazer uma tarefa sem prestígio. Informar a posição de cada um subiu a produção média de 23,15 para 28,84 unidades [@charness2014, p. 12]. Fora do laboratório, Jordi Blanes i Vidal e Mareike Nossol analisaram os registros de uma empresa que pagava por peça e passou a informar às pessoas a posição delas em pagamento e produtividade. A produtividade subiu, e durou [@blanesividal2011].
+
+A outra metade do experimento explica o cuidado. Quando se podia pagar para estragar o resultado alheio, 35% das pessoas o fizeram ao menos uma vez, e outras 35%, quando podiam pagar para inflar o próprio número. Não havia prêmio nenhum [@charness2014, p. 16]. Com sabotagem possível, a produção final caiu para 25,09 [@charness2014, p. 12]. São estudantes de graduação, em grupos de três. A ponte até times é desta aula: onde o número é difícil de inflar, comparar pode animar. Ponto se infla com uma opinião.
+
+::: exercicio A resposta em trinta segundos
+Na reunião, a sua chefia mostra um gráfico em que o seu time aparece na frente de outro, medido em pontos. Você sabe que as réguas são diferentes. Escreva o que diz na hora, em até três frases, e a mensagem que manda depois a quem coordena o outro time.
+:::
+::: solucao
+Na hora: "Obrigada, e preciso corrigir uma coisa a nosso favor: os dois times usam réguas diferentes, e este gráfico não diz quem faz mais. Se a decisão é sobre prioridade, trago até quinta o tempo de espera de cada fila". Depois: "Falei hoje que o gráfico não compara os times. Se quiser, olhamos juntos que número ajudaria você também".
+
+**Correção, de 0 a 5.** Corrige um erro que favorecia você (1). Explica a régua em uma frase, sem aula (1). Pergunta ou nomeia a decisão (1). Oferece uma medida que responde a ela, com data (1). A mensagem não busca gratidão nem fala mal de quem fez o gráfico (1).
+:::
+
+**Um degrau acima.** Quem é principal combina com os pares, antes da reunião, que dado cada pergunta da direção merece, para que ninguém precise se defender ao vivo. Uma diretora olha o que causou: Samira pediu "um número por time" porque o financeiro lhe pede um número por área. Enquanto ela repassar a pergunta sem traduzir, alguém embaixo vai fabricar a resposta.
+
 ## O governo brasileiro padronizou o ponto
 A regra "ponto só vale dentro do time" acaba de ganhar um desafio oficial. Em 2026, o Ministério da Gestão publicou a versão 3.0 do Roteiro de Métricas do SISP, o sistema que reúne os órgãos de tecnologia do Executivo federal. Uma das métricas é o **Story Points Padronizado**, ou SPP [@sisp2026, p. 206-208].
 

@@ -491,6 +491,40 @@ No primeiro experimento, com 1.122 pessoas, a versão em palavras derrubou a con
 
 Duas ressalvas. O estudo trata de fatos atuais, como o número de desempregados, e não de promessas. E ninguém ali tinha dinheiro no resultado. Compare com o estudo D, em que gestores puniram a faixa larga. O que muda entre os dois é o papel de quem ouve: um leitor de notícia quer saber; quem contrata quer também escolher quem parece capaz.
 
+## A chefe que apagou a faixa por carinho
+Marilda coordena o restauro de filmes no arquivo de uma televisão pública, fictício. Amanhã ela pede ao comitê o lugar de julho na fila do laboratório. O slide diz: "de 9 a 15 semanas; foi assim em 16 dos últimos 20 restauros". Às sete da noite, a chefe dela, Tarsila, devolve o arquivo com uma mudança. Agora se lê: "12 semanas".
+
+O recado que veio junto é afetuoso: "Tirei a faixa. Não quero que te vejam insegura. Eles gostam de quem sabe".
+
+Tarsila não está escondendo nada por mal. Há três anos ela viu uma colega ser interrompida por dizer "depende", e nunca mais lhe deram um projeto grande. Está protegendo alguém de quem gosta. O comitê também tem a sua razão: precisa encaixar cinco pedidos em um laboratório só, e uma data cabe melhor em um calendário do que uma faixa.
+
+Marilda volta à lista dos 20 restauros. Em 12 semanas ou menos, terminaram 9. O slide protegido falharia em 11 de cada 20 casos, com o nome dela embaixo. **A proteção tirou a dúvida do slide e a deixou com Marilda.**
+
+### Antes de responder, o que se sabe
+O medo de Tarsila tem uma parte verdadeira. Celia Gaertig e Joseph Simmons fizeram onze estudos com 4.806 participantes. Conselheiros confiantes foram mais bem avaliados do que os que diziam não ter certeza. Só que a dúvida em forma de faixa, de chance em número ou de "mais provável que" **não** foi rejeitada, e, na escolha direta entre dois conselheiros, as pessoas preferiram o que trazia o conselho incerto [@gaertig2018]. Mais tarde, em doze estudos com 17.615 pessoas, acrescentar uma faixa ao palpite deixou o conselho igual ou mais seguido em quase todos [@gaertig2023].
+
+Dá para usar isso com um limite. Lemos os dois resumos. Os palpites eram sobre jogos, preferências e números públicos, e ninguém ali disputava o laboratório com um colega. O estudo D, em que gestores puniram a faixa larga, continua de pé. O que os trabalhos separam é útil assim mesmo: hesitar com a voz derruba quem fala; dizer a faixa com firmeza, em geral, não.
+
+### Três respostas possíveis a um favor
+Aceitar as 12 semanas mantém a paz com Tarsila e passa uma promessa ruim adiante. Recolocar a faixa sem avisar, na hora, humilha quem quis ajudar. A terceira exige um telefonema às oito da noite.
+
+"Tarsila, obrigada por pensar em mim. Se eu disser 12, erro em 11 de cada 20 vezes, e aí vão me achar insegura com razão. Posso ficar com a faixa e mudar o jeito de dizer? A primeira frase seria: 'Peço julho. O filme sai entre 9 e 15 semanas, e no fim da quarta eu digo em que metade estamos'."
+
+Tarsila pensa e acrescenta algo bom: "Diga também o que o laboratório faz se você acabar em 9". As duas ensaiam em voz alta. A palavra "acho" sai. O 15 fica. A ordem de uma resposta curta, com a data na frente, está em [aula:piramide].
+
+**O preço da escolha.** Um membro do comitê anotou o 15 e deu julho a um restauro menor. O de Marilda ficou para agosto. Ela não sabe se o 12 teria ganhado a vaga; é provável que sim. Tarsila precisou explicar, na reunião de chefias, por que a área dela agora "fala em faixa".
+
+::: exercicio Uma edição bem-intencionada
+Alguém que gosta de você tirou a incerteza do seu texto antes de uma apresentação. Escreva a mensagem que manda a essa pessoa, em até quatro frases, e a abertura da sua fala, com pedido, faixa e a data em que a faixa vai encolher.
+:::
+::: solucao
+Mensagem: "Obrigada por cuidar disso. O número único acerta em 9 de cada 20 casos, e quem vai responder por ele sou eu. Proponho manter a faixa e tirar as palavras de hesitação. Você ouve a abertura comigo por cinco minutos?". Abertura: "Peço duas pessoas em março. O trabalho leva de 6 a 10 semanas, como em 8 dos 10 últimos. No dia 20, volto com a faixa pela metade".
+
+**Correção, de 0 a 5.** Reconhece a intenção sem ironia (1). Mostra, com contagem, o que a edição causaria (1). Oferece uma saída que atende ao medo dela (1). O pedido vem antes da faixa (1). Há um dia para a faixa mudar, ligado a algo que se vai descobrir (1).
+:::
+
+**Um degrau acima.** Quem é principal combina a forma com o comitê antes que alguém precise de coragem: todo pedido traz faixa, contagem e data de revisão, e assim ninguém parece o único com dúvida. Uma diretora pergunta de onde Tarsila tirou o medo. A interrupção de três anos atrás aconteceu em uma reunião dela, e ninguém a corrigiu. Um gesto de dez segundos continua editando slides à noite, em áreas que ela não conhece.
+
 ## Depois do fato, a borda manda mais que a chance
 Teigen, Erik Løhre e Sigrid Hohle mostraram outra peculiaridade de quem julga. Uma previsão em faixa é tratada como caixa. Tudo o que cai dentro, até na borda, é visto como acerto parecido. O que cai um pouco fora é erro, mesmo quando se explicou que a borda era arbitrária e correspondia, por exemplo, a 50% dos casos [@teigen2018, p. 318-319].
 

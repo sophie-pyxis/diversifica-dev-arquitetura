@@ -446,6 +446,49 @@ The loop closes through the body. Time lost to workarounds came to 33 minutes pe
 
 There is a consequence for fairness. The workaround falls on the people at the sharp end: the night shift, the desk, the outsourced call centre. The decision to live with it is taken by people who never restart anything. One plain rule corrects part of that: whoever agrees to live with a known error receives, in writing, the monthly bill in hours of those who work around it.
 
+## The director's visit that made the tickets disappear
+A fictional chain of petrol stations suffers with the card terminal at the pump, which freezes. Cecília, the operations director, decides to see for herself. In two days she visits four stations, has coffee with the people who serve and fills a notebook with 31 complaints. At each station she says the same sentence: "I'll sort it out".
+
+Six weeks later, 5 of the 31 have been sorted out. Tickets about the terminal have fallen from 40 to 22 a month. On the dashboard, the visit worked: 45% fewer.
+
+Jurema, a forecourt supervisor, explains it to Nestor, from support, in a two-minute call: "We've stopped opening them. The director herself knows already. If she didn't fix it, what will a ticket do?".
+
+**The fall was silence.** The terminal freezes as before. Jurema has learnt to pull out the cable and put it back, and teaches this to newcomers.
+
+### A good intention that worsens the result
+The story sounds exaggerated, and there is an experiment much like it. Anita Tucker and Sara Singer drew lots among hospitals for an 18-month programme, with 56 work areas, in which senior managers visited the front line, listened to ideas and committed to improvements. On average, the programme **worsened** performance [@tucker2015].
+
+What separated the areas that improved is awkward for this lesson. Giving priority to the problems that were quickest to solve went along with improvement, because it led to more action, in the authors' reading. Giving priority to the most valuable ones didn't succeed there. And it helped to have a senior manager responsible for seeing each problem solved [@tucker2015]. I read the abstract. The programme was assigned by lot; the choice of priorities was observed, and not assigned.
+
+This lesson tells you to choose the problem by its impact. The study suggests that, right after you ask people to speak, the first thing they measure is whether speaking is any use. The two ideas fit together, provided you say what each choice is for.
+
+### What Nestor takes to Cecília
+He could celebrate the 22 and keep what Jurema said to himself. He could correct the dashboard without explaining, and let the director find out in the meeting. He chooses to ring her the day before.
+
+"The fall in the chart isn't an improvement. People have stopped telling us, because 26 complaints got no answer. It can be mended, and it starts with three small things."
+
+Rubens, who looks after the terminal contract, disagrees: "three little things won't solve it. The problem is the equipment, and replacing it takes nine months". He is right about the cause. If only the small ones move, the chain will spend a year mending paper rolls.
+
+They settle on two lists, each with its own owner.
+
+- **This week, to show that speaking is worth it.** The right paper roll at each station, the password that expired on Sundays, the screen message that told people to ring an old number. Owner: Cecília, who answers station by station, and in writing.
+- **The underlying problem.** The freezing, with its cause under investigation and a replacement provided for in the contract. Owner: Rubens. The stations receive the whole sentence: "the replacement depends on a contract and won't come before October. Until then, keep opening tickets: the count is what supports the purchase".
+
+The other 22 complaints got an answer too, and many were "we won't do it, and here is why".
+
+**The price of the choice.** Tickets rose to 47 the following month, and the board asked why operations had got worse. Cecília had to explain a chart that was rising because people had begun to trust again. Rubens still thinks a week was lost on paper rolls.
+
+::: exercicio Improvement or silence?
+Records of a problem halved after a campaign. Write three signs that would help you tell improvement from silence, the question you would ask the people at the front, and the honest answer to a complaint that won't be acted on.
+:::
+::: solucao
+Signs: downtime measured by the machine, and not by whoever rings; purchases of parts or use of the workaround; whether the fall was the same in places with and without a visit. Question: "the last time it froze, what did you do?". Answer: "We read your request to replace the canopy. We won't do it this year, because the money went to pump 3. We'll look again in March. If it becomes a risk to anyone, ring this number the same day".
+
+**Marking, from 0 to 5.** Uses a sign that doesn't depend on anyone reporting (1). Compares places or periods (1). Asks about the last concrete case (1). The "no" comes with a reason and a date (1). Leaves the door open for anything that puts someone in danger (1).
+:::
+
+**One step up.** A principal distrusts any incident curve that falls with no repair beside it. A director works out, before visiting, how many complaints she can answer, and listens to that measure. Cecília wasn't wrong to go. She left four stations with 31 debts in her name, and the interest was paid by Jurema, with the cable in her hand.
+
 ## A case told as a victory, read twice
 The most detailed account of success we found comes from the company telling it. In late 2008, Intel's 100,000 or so computers were crashing with a blue screen 5,500 times a week. The team collected the crash records, grouped them by cause and dealt with one at a time. A single component accounted for 10% of cases. The fix was installed only for those who had suffered the failure, and a week later they measured again. By the third quarter of 2009, the fall was 55% [@intel2009, p. 2 and 5].
 

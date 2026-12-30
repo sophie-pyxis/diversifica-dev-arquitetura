@@ -518,6 +518,46 @@ Pergunte ao pote de onde vieram as semanas de 7. Se vieram de esforço que ningu
 
 A folha com "quem escolheu a chance" existe por isso. Ela põe um nome ao lado do risco antes que ele aconteça.
 
+## "Não me mande isso por escrito"
+Uma companhia de saneamento, fictícia, prepara o aplicativo em que moradores avisam de vazamentos. Faltam 60 itens. As oito últimas semanas renderam 3, 5, 6, 4, 7, 5, 2 e 6. Abílio, superintendente, disse a quatro câmaras municipais que o aplicativo sairia em 11 semanas.
+
+Thaís faz a conta exata do pote. Chance de terminar em 11 semanas: 8 em 100. Em 12, 33. Em 14, 88. Ela liga para contar. Abílio ouve, fica em silêncio e diz: "Entendi. Não me mande isso por escrito".
+
+### Por que alguém prefere não receber
+A leitura apressada é que Abílio quer enganar as câmaras. Há outras, e elas vêm antes. A companhia responde a pedidos de informação, e um rascunho com "8 em 100" pode virar manchete sem a frase que o explica. Ele acabou de herdar a promessa de um antecessor. E talvez queira pensar por um dia antes que o assunto tenha dono.
+
+Existe também um mecanismo humano que não exige má-fé. Linh Vu e colegas reuniram 33.603 decisões de 6.531 participantes em experimentos nos quais se podia saber, sem esforço, como a própria escolha afetaria outra pessoa. **Quatro em cada dez preferiram não olhar.** E, quando a informação podia ser evitada, as escolhas generosas caíram 15,6 pontos percentuais em relação a quando ela era mostrada [@vu2023, resumo]. As autorias encontram sinais compatíveis com a busca de uma desculpa que preserve a boa imagem de si.
+
+São experimentos com dinheiro pequeno, em grande parte em laboratório e na internet. Escritório tem contrato, imprensa e carreira. O que se aproveita é a pergunta que Thaís se faz: **o que eu estou ajudando a não saber?** As equipes de manutenção vão ser escaladas para a semana 11. Moradores vão ouvir que podem jogar fora o número de telefone antigo.
+
+### Três respostas, e o que cada uma protege
+Thaís pode obedecer. Preserva a relação e deixa a escala de 30 pessoas apoiada em 8 chances em 100. No dia do atraso, dirão que a área técnica nunca avisou.
+
+Pode mandar a folha assim mesmo, com cópia para a diretoria. Protege o próprio nome. Transforma um chefe hesitante em adversário, e a próxima previsão será pedida a outra pessoa.
+
+Ou pode separar o que ele teme do que ela precisa registrar. É o que faz, no mesmo telefonema:
+
+"Entendo o cuidado com o texto. Preciso registrar a previsão, porque a escala da manutenção depende dela. Posso mandar três linhas, com a condição na primeira, e você lê antes. O que você decidir fica na mesma folha, com o seu motivo. Se escolher manter 11 semanas, está escrito que foi uma escolha, e não um engano."
+
+As três linhas: "Com o ritmo das últimas oito semanas e 60 itens, 11 semanas têm 8 chances em 100, e 14 têm 88. Com 45 itens, a conta muda, e podemos refazê-la amanhã. Decisão e motivo: ____".
+
+Abílio respondeu dois dias depois. Pediu a conta com 45 itens e tirou das câmaras a palavra "completo". O que dizer a elas em seguida está em [aula:renegociar].
+
+Há um limite que nenhuma habilidade de conversa apaga. Se alguém manda apagar um registro obrigatório, ou esconder um risco à saúde de quem usa o serviço, já não se trata de estilo. A aula não resolve isso: o caminho é a área jurídica, o controle interno ou a ouvidoria.
+
+**O preço da escolha.** Abílio passou duas semanas falando com Thaís só o necessário. A palavra "completo" custou a ele uma sessão difícil em uma das câmaras. E ela ganhou a fama de quem "escreve tudo", que abre algumas portas e fecha outras.
+
+::: exercicio O telefonema sem rastro
+Quem recebe a sua previsão pede que ela não seja registrada. Escreva o que você diz na hora, em até quatro frases, e o registro de três linhas. Depois diga qual motivo legítimo a pessoa poderia ter e o que faria você procurar outro canal.
+:::
+::: solucao
+Na hora: "Posso esperar até amanhã para você ler primeiro. Registrar eu preciso, porque há gente que vai se organizar por essa data. Você quer ajustar a forma comigo?". Registro: ritmo e lista, chance da data prometida e de uma alternativa, espaço para a decisão. Motivo legítimo: medo de que o número circule sem as condições. Outro canal: ordem para destruir registro exigido, ou risco a alguém que não foi avisado.
+
+**Correção, de 0 a 5.** Reconhece um motivo possível sem acusar (1). Diz com clareza que vai registrar, e por causa de quem (1). Dá à pessoa tempo e influência sobre a forma, e não sobre o número (1). O registro tem condição, chance e lugar para a decisão (1). Sabe onde termina a conversa e começa outro canal (1).
+:::
+
+**Um degrau acima.** Quem é principal combina antes da crise que toda previsão tem registro curto e dona, para que escrever não pareça ataque. Uma diretora se pergunta por que um superintendente tem medo de um papel. Se a última pessoa que registrou um risco foi chamada para se explicar, e a que calou foi promovida, "não me mande por escrito" é a política da casa, só que dita em voz baixa.
+
 ## Quando a opinião vale mais do que o pote
 A visão de fora não ganha sempre. Miranda lembra uma revisão de Jørgensen em que 10 de 16 estudos encontraram a opinião de especialistas mais precisa do que modelos formais [@miranda2020, p. 8]. As razões citadas ajudam a decidir: poucos dados, muitas variáveis de entrada e o que a pessoa sabe sobre o caso e o modelo não.
 

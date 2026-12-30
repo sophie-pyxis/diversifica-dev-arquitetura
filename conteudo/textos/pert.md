@@ -538,6 +538,50 @@ A ideia tem limites sérios em uma equipe. Pontuar pessoas por previsão cria um
 ## Quem nem é chamado
 Há ainda a distorção de quem não fala. Lia, da recepção, trouxe a informação que mudou o plano. Em muitas oficinas ela não estaria na sala, porque "é um assunto de tecnologia". A faixa da migração teria saído de 6 a 14, estreita e errada, com toda a aparência de consenso.
 
+## "Da próxima vez, alguém faz o papel de pessimista"
+A oficina de estimativa de um terminal de grãos, fictício, corre bem até a balança de caminhões. A sala fala em 12 dias se tudo ajudar, 15 no provável, 21 no pior caso. Noêmia, que cuida da manutenção, diz 45.
+
+**Adauto, gerente:** Quarenta e cinco? Noêmia, você é sempre a pessimista.
+
+**Noêmia:** Há dois anos a aferição oficial levou 28 dias para ser marcada. O terminal pesou caminhão na balança do vizinho.
+
+**Adauto:** Foi azar.
+
+**Renan, que conduz:** Com 21, a média é de 15,5 dias. Com 45, de 19,5. São quatro dias. Vale parar um minuto nesta linha.
+
+No intervalo, Adauto procura Renan com uma proposta gentil. Ele percebeu que a frase saiu torta. "Da próxima vez, a gente sorteia quem faz o papel de pessimista. Assim ninguém fica marcado."
+
+### O que cada um está protegendo
+Adauto prometeu à cooperativa de caminhoneiros uma data antes da safra e carrega essa conversa sozinho. Quatro dias, para ele, são fila na rodovia. Noêmia já foi cobrada pelo atraso de dois anos atrás, que não dependia dela. Quem cala uma vez por cansaço não volta a contar a história. Renan quer a oficina seguinte cheia, e sabe que ninguém vai a um lugar em que levou um apelido.
+
+A ideia do sorteio tem méritos. Tira o peso de uma pessoa, dá licença para discordar e faz os tímidos treinarem. Vale medi-la contra o que se sabe.
+
+Charlan Nemeth e colegas compararam grupos com um dissidente de verdade e grupos com alguém escalado para discordar, o advogado do diabo. A discordância autêntica produziu mais e melhores soluções do que as três versões encenadas que testaram [@nemeth2001]. Em um estudo anterior, que o mesmo resumo descreve, a encenação parecia até reforçar a opinião inicial. Lemos o resumo, e eram grupos de laboratório, e não uma oficina de prazos. A direção faz sentido aqui: um papel sorteado traz um número grande. Noêmia traz um número grande **com um motivo que se pode conferir**.
+
+### A escolha de Renan
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Sortear o pessimista | Ninguém é rotulado | A discordância vira teatro, e a de verdade ganha uma desculpa para calar |
+| Recolher os números sem nome | Protege quem está embaixo na hierarquia | Um 45 sem história parece erro de digitação, e alguém o corta |
+| Manter Noêmia e mudar a pergunta | O fato entra no plano | Todo mundo ali sabe de quem veio |
+
+Ele fica com a terceira e tira o adjetivo da sala. A regra passa a ser: ninguém comenta a pessoa, e todo pior caso vem com "o que aconteceu da outra vez". Na folha que sai da oficina, a linha diz "45 dias: a aferição oficial já levou 28 para ser marcada". Sem nome, como pede a regra de cuidado que você leu acima.
+
+Falta a parte que cabe a Adauto. Renan lhe diz em particular: "o seu prazo ficou melhor hoje, porque a gente sabe qual telefonema dar". Marcar a aferição nesta semana é barato. Adauto liga. Depois reabre a oficina com uma frase curta: "Noêmia, eu chamei de pessimismo o que era memória".
+
+**O preço da escolha.** Adauto precisou dizer aos caminhoneiros "20 dias", e não "16". A cooperativa reservou outro terminal para a primeira semana. Se a aferição sair depressa, a cautela terá custado essa carga, e alguém vai lembrar disso.
+
+::: exercicio O apelido e o número
+Em uma reunião sua, alguém recebe o rótulo de "o otimista" ou "a do contra" logo depois de dizer um número. Você conduz. Escreva: a frase que diz na hora, a pergunta que faz sobre o número e a linha que vai para a folha.
+:::
+::: solucao
+Na hora: "Vamos ficar no número". A pergunta: "o que você viu acontecer que dá esse valor?". Na folha: "melhor caso, 6 dias: em março, com o cadastro limpo, levou 6". Se não houver história, a linha diz "sem caso conhecido; conferir com quem fez da última vez".
+
+**Correção, de 0 a 5.** Interrompe o rótulo sem dar bronca em público (1). Pede um acontecimento, e não uma justificativa (1). Trata do mesmo modo o número baixo e o alto (1). Registra o motivo, sem o nome (1). Transforma o motivo em uma providência ou em alguém a consultar (1).
+:::
+
+**Um degrau acima.** Quem é principal desconfia da oficina em que todos os piores casos são parecidos, e vai conversar com quem ficou quieto. Uma diretora procura a origem do rótulo. Se foi ela quem perguntou, três oficinas seguidas, "por que o seu número é sempre maior?", o apelido de Noêmia nasceu nela. E o dia em que Noêmia passar a dizer 21, como os outros, vai parecer progresso no painel.
+
 ## Quando a fórmula vira cerimônia
 Há um uso da PERT em que nada disso importa, porque ninguém vai olhar. A planilha exige três colunas. A pessoa escreve o provável, tira 20% para o melhor, soma 20% para o pior. Com pontas simétricas, a média é o próprio valor provável: $(0{,}8m + 4m + 1{,}2m)/6 = m$. A organização gastou o tempo de todos para recalcular o número que já tinha.
 

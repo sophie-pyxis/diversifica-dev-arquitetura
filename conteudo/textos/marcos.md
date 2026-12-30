@@ -476,6 +476,48 @@ A diferença, 5, é o preço da má notícia guardada por uma pessoa só. Uma me
 
 Isso dá um motivo econômico para a coluna "quem mede". Mais importante, mostra que o silêncio pode ser fabricado pelo prêmio, e não por falha de caráter. Se Tomé só é elogiado quando a segunda onda começa na data, a cooperativa está pagando para não saber da volta ao caderno.
 
+## O verde que todo mundo sabia que era vermelho
+O painel de uma operadora de telefonia, fictícia, mostra 14 marcos da troca de antenas: 13 verdes e 1 amarelo. Um dos verdes é "migração de teste concluída". O critério, escrito em janeiro, pedia 5.000 linhas migradas. Migraram 300, que são 6%.
+
+Solange lidera o projeto e pintou o verde. A equipe inteira sabe. O fornecedor sabe. Na copa, o marco tem apelido.
+
+### Por que ela não pinta de vermelho
+A última pessoa que pintou foi Dagoberto, em outro projeto. Ganhou um relatório extra por semana, uma reunião com a auditoria às sextas e seis horas a menos para consertar o que tinha avisado. O vermelho dele foi embora em dois meses; a fama ficou. O bônus trimestral da equipe de Solange depende dos marcos. E ela acredita, de boa-fé, que em três semanas as 5.000 linhas estarão migradas e ninguém terá se machucado.
+
+Péricles, da auditoria, vê outra coisa. No último ano, viu três verdes virarem vermelho na véspera. Cada vez, foi ele quem precisou explicar. Por isso pede mais evidência, e mais cedo. Solange lê os pedidos como desconfiança e responde com menos detalhe. Péricles lê a falta de detalhe como sinal de que há algo.
+
+Mark Keil e colegas descreveram esse giro quase com as mesmas peças. Estudaram nove projetos de tecnologia em órgãos de um estado americano, com 118 entrevistas. Em alguns, a equipe achava a fiscalização injusta e passava a relatar de forma defensiva. Os auditores viam ali engano ou incompetência e apertavam mais. As autorias falam em um ciclo de desconfiança que se alimenta sozinho [@keil2014]. E um levantamento com 561 gerentes de projeto ligou o relato enfeitado ao poder de quem recebe e à confiança que se tem nessa pessoa [@iacovou2009]. Lemos os resumos. São entrevistas e questionários: descrevem o padrão e não provam a causa em cada caso.
+
+Dá para tirar uma consequência. Mandar Solange ter coragem trata metade do ciclo. A outra metade é **o que acontece no dia seguinte a um vermelho**.
+
+### Terça-feira, dois dias antes do painel
+Solange pensa em três saídas. Mudar o critério para "300 linhas" deixaria o verde verdadeiro, e seria a pior delas: apaga a pergunta que o marco fazia. Pintar sozinha, na reunião, é honesto e repete a história de Dagoberto. A terceira começa com um telefonema a quem ela evita.
+
+"Péricles, na quinta vou trocar um verde por vermelho. São 300 linhas de 5.000. Quero contar a você antes. E quero propor uma coisa: que o vermelho venha com 48 horas para eu trazer o plano, antes de qualquer relatório novo. Você aceita testar com o meu?"
+
+Ele fica quieto. Depois diz o que nunca tinha dito: "Se eu soubesse antes da véspera, metade das perguntas eu nem faria".
+
+Os dois levam ao vice-presidente, Vicente, uma linha de regra e uma de fato.
+
+| Cor | Quer dizer | O que acontece no dia seguinte |
+|---|---|---|
+| Verde | O critério escrito foi cumprido, e alguém de fora conferiu | Nada |
+| Vermelho | O critério não foi cumprido | Em 48 horas, quem é dono traz causa, pedido e nova data; só então se decide se é preciso acompanhar mais |
+| Critério alterado | O marco mudou de pergunta | Quem autorizou assina, e o painel mostra as duas versões |
+
+**O preço da escolha.** Vicente soube do atraso três semanas antes do conselho e teve de contá-lo. A equipe perdeu o bônus do trimestre, e duas pessoas não esconderam a irritação com Solange. A regra das 48 horas foi testada por mais dois projetos. Em um deles, o prazo serviu para inventar uma desculpa melhor, e Péricles voltou a apertar ali.
+
+::: exercicio Pinte o marco e escreva o dia seguinte
+O seu projeto tem um marco verde que não passaria em uma conferência. Escreva: o fato, com o critério e o número; a mensagem a quem vai ser surpreendido, em até quatro frases; e o que você pede para as 48 horas seguintes. Depois diga por que não mudou o critério.
+:::
+::: solucao
+Fato: "o critério pedia 40 lojas com venda registrada; são 9". Mensagem: "Na quinta o marco das lojas passa a vermelho. São 9 de 40, por falta de treino. Conto hoje para que você possa ajustar o que vai dizer à diretoria. Trago causa e nova data até sexta às 12h". Pedido: dois dias sem relatório novo e uma pessoa do treino. O critério fica porque foi escrito antes do resultado; mudá-lo agora esconderia que 31 lojas não vendem.
+
+**Correção, de 0 a 5.** Critério e número na mesma frase (1). Avisa antes quem ficaria exposto (1). Pede algo concreto e curto (1). Traz data para o plano, sem prometer o resultado (1). Defende o critério, ou o altera com assinatura e com as duas versões à vista (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta há quanto tempo não aparece um vermelho e o que houve com quem pintou o último. Uma diretora, ou um vice-presidente, encontra a resposta na própria agenda. Vicente chamou Dagoberto à sala dele em um dia de mau humor, e desde então recebe painéis verdes. Ele não mandou ninguém mentir. Mostrou o preço, e as pessoas fizeram a conta.
+
 ## O marco foi cumprido, e as pessoas morreram mais
 O pior defeito de um gate é medir a coisa errada com perfeição. A medicina tem o exemplo que ninguém esquece.
 

@@ -371,6 +371,46 @@ A sheet that joins the two lessons:
 
 The fifth column does the heavy work. It stops a noisy cause from taking the blame for a silent one. And the sheet has no column for a person's name. The moment it does, the causes start being written by people acting as their own lawyers.
 
+## Every case in the class has a person inside
+Cândida is coordinating the refit of a research vessel at a fictional shipyard. The plan says 50 days. She has done what this lesson teaches and looked up the last six similar refits. The ratio of actual to planned was 1.1, 1.2, 1.2, 1.4, 1.5 and 2.0.
+
+The 2.0 case has a name in everybody's memory. It was the refit Heitor ran. Today he is the production director, and he will be at the table when the sheet appears. A colleague suggests, in a low voice: "take that one out, it wasn't typical".
+
+The sum shows what silence would buy. With all six cases, the median is 1.3, or 65 days. Without Heitor's, it falls to 1.2, or 60. The date that would have covered nearly all of them goes from 75 days, at 1.5, to 70, at 1.4. That is five days off the promise, in exchange for a meeting without embarrassment.
+
+Cândida doesn't take it out. And she writes first to the person inside the number.
+
+::: exemplo The message to Heitor, three days before
+"Heitor, on Thursday I'm presenting the date for the research vessel, and I'm using the last six refits. The *Albatroz*, which was yours, is on the list at 2.0. I won't take it out, because it changes the date by five days. I also don't want you to come across it on the slide. I heard that the steel arrived out of measure and that you held the team back rather than deliver a bad hull. Would you tell that story in two minutes? If you prefer, I'll tell it, and you let me know first what is wrong."
+:::
+
+### What Heitor stands to lose
+He took a day to reply. That is understandable. In that refit the board chased the delay and never asked about the hull. Ever since, "Heitor's boat" has been a nickname for anything that never ends. Cândida, for her part, is fairly new there, and she is asking the director to expose himself to help her plan.
+
+Research helps with the decision, and pulls two ways. Diwas KC, Bradley Staats and Francesca Gino followed 71 cardiac surgeons over ten years, through more than 6,500 operations with a new technology. They learnt more from their own successes than from their own failures. With colleagues it was the reverse: other people's failures taught more [@kc2013]. So Cândida's sheet serves mainly those who were **not** on the *Albatroz*. Erasing the case takes the lesson from those who would gain most from it.
+
+Peter Madsen and Vinit Desai looked at whole companies, in the rocket launch industry. There the organisation learnt **more** from failures than from successes, and that knowledge faded more slowly [@madsen2010]. The two results fit in the same room. The person who lived through the failure may be the one who draws least from it, and the house may gain a great deal, if the story travels. I read both abstracts. Heart operations and rockets are not boat refits.
+
+Is it best, then, to tell it vaguely, for protection? A list that says "there were supply problems" hurts nobody and teaches nobody.
+
+Cândida separates two things. The sheet carries the **boat** and the **decision**, and not the person: "Albatroz: steel out of measure, noticed on day 31; the choice was to replace it, and not to weld". Who did it is for the person concerned to tell.
+
+### On the Thursday
+Heitor told it. He took four minutes, and said a sentence that was in no file: "if I had measured the steel on arrival, we would have lost six days, and not a month". Measuring on arrival went into the plan. Somebody made a joke with the nickname. Cândida cut in: "that case has saved us a month today".
+
+**The price of the choice.** The client heard 75 days, and the competitor had said 55. The board had to defend the difference, and Heitor spent the afternoon answering questions about a year he would rather forget.
+
+::: exercicio The owner of the worst case
+Your record has five cases, and the worst belonged to someone who still works with you. Write the message to that person, in up to six sentences, and the line the case will take up on the sheet. Say in what situation you would agree to take the case out.
+:::
+::: solucao
+Cândida's message can serve as the measure. The line: "2024 migration: ratio 1.8; the source file had two versions; this was found in the third week". The case comes out if it doesn't belong to the class under a rule written before seeing the result, and the rule applies to the good cases too.
+
+**Marking, from 0 to 5.** Warns beforehand and says that the case stays (1). Explains why it matters, with the effect on the date (1). Gives the person a real choice about how the story is told (1). The line carries fact and decision, with no name or adjective (1). The exclusion rule applies to both sides (1).
+:::
+
+**One step up.** A principal makes sure that the record survives promotions: the higher the person who ran a bad case climbs, the more people declare it untypical. A director remembers how she treated that delay on the day. If she chased the days and didn't ask about the hull, she was the one who taught the shipyard to keep the reason to itself. She can mend it in public, with one sentence: "I asked the wrong question that year".
+
 ## The page Rui could take to Cicero
 Turning all this into a conversation with someone who wants a date takes one page. This is the model filled in with the publisher's case and the lesson's numbers.
 

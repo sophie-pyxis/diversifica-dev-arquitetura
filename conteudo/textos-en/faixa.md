@@ -491,6 +491,40 @@ In the first experiment, with 1,122 people, the version in words cut trust by ab
 
 Two caveats. The study deals with facts about the present, such as the number of unemployed people, and not with promises. And nobody there had money on the outcome. Compare it with study D, where managers punished the wide range. What changes between the two is the listener's role: a news reader wants to know; someone who is hiring also wants to choose whoever looks able.
 
+## The manager who deleted the range out of kindness
+Marilda coordinates film restoration in the archive of a public broadcaster, fictional. Tomorrow she will ask the committee for the July place in the laboratory queue. Her slide says: "9 to 15 weeks; that is how it went in 16 of the last 20 restorations". At seven in the evening her manager, Tarsila, sends the file back with a change. Now it reads: "12 weeks".
+
+The note that came with it is affectionate: "I took the range out. I don't want them to see you as unsure. They like people who know".
+
+Tarsila isn't hiding anything out of malice. Three years ago she saw a colleague interrupted for saying "it depends", and that colleague was never given a large project again. She is protecting someone she likes. The committee has its reasons too: it must fit five requests into one laboratory, and a date sits better in a calendar than a range does.
+
+Marilda goes back to the list of 20 restorations. Nine finished in 12 weeks or less. The protected slide would fail in 11 cases out of 20, with her name at the bottom. **The protection took the doubt off the slide and left it with Marilda.**
+
+### Before she replies, what is known
+Tarsila's fear is partly true. Celia Gaertig and Joseph Simmons ran eleven studies with 4,806 participants. Confident advisers were rated better than those who said they weren't sure. Yet doubt in the form of a range, a numerical chance or "more likely than" was **not** rejected, and in a direct choice between two advisers people preferred the one who brought uncertain advice [@gaertig2018]. Later, in twelve studies with 17,615 people, adding a range to a best guess left the advice followed as much or more in nearly all of them [@gaertig2023].
+
+This can be used, within a limit. I read both abstracts. The guesses were about matches, preferences and public figures, and nobody there was competing with a colleague for a laboratory. Study D, in which managers punished the wide range, still stands. What these papers separate is useful all the same: hesitating with your voice brings the speaker down; stating the range firmly, on the whole, doesn't.
+
+### Three possible answers to a favour
+Accepting the 12 weeks keeps the peace with Tarsila and passes a bad promise along. Putting the range back without warning, in the meeting, humiliates someone who wanted to help. The third answer needs a phone call at eight in the evening.
+
+"Tarsila, thank you for thinking of me. If I say 12, I'm wrong 11 times in 20, and then they will find me unsure with good reason. Can I keep the range and change the way I say it? The first sentence would be: 'I'm asking for July. The film comes out in 9 to 15 weeks, and at the end of the fourth I'll tell you which half we are in'."
+
+Tarsila thinks, and adds something good: "Say too what the laboratory does if you finish in 9". The two of them rehearse aloud. The words "I think" go. The 15 stays. The order of a short answer, with the date first, is in [aula:piramide].
+
+**The price of the choice.** One committee member wrote down the 15 and gave July to a smaller restoration. Marilda's went to August. She doesn't know whether the 12 would have won the place; it probably would. Tarsila had to explain, at the managers' meeting, why her department now "talks in ranges".
+
+::: exercicio A well-meant edit
+Someone who likes you has removed the uncertainty from your text before a presentation. Write the message you send them, in up to four sentences, and the opening of your talk, with the request, the range and the date on which the range will shrink.
+:::
+::: solucao
+Message: "Thank you for looking after this. The single number is right in 9 cases out of 20, and I'm the one who will answer for it. I suggest we keep the range and take out the hesitant words. Could you listen to the opening with me for five minutes?". Opening: "I'm asking for two people in March. The work takes 6 to 10 weeks, as in 8 of the last 10. On the 20th I'll come back with the range cut in half".
+
+**Marking, from 0 to 5.** Acknowledges the intention without irony (1). Shows, with a count, what the edit would cause (1). Offers a way out that answers their fear (1). The request comes before the range (1). There is a day for the range to change, tied to something that will be found out (1).
+:::
+
+**One step up.** A principal agrees the form with the committee before anyone needs courage: every request brings a range, a count and a review date, and so nobody looks like the only one in doubt. A director asks where Tarsila got her fear. The interruption three years ago happened in one of the director's meetings, and nobody corrected it. A ten-second gesture is still editing slides at night, in departments she doesn't know.
+
 ## After the fact, the edge matters more than the chance
 Teigen, Erik Løhre and Sigrid Hohle showed another quirk of people who judge. A forecast given as a range is treated as a box. Everything that falls inside, even at the edge, is seen as a similar hit. What falls slightly outside is a miss, even when it was explained that the edge was arbitrary and matched, for example, 50% of cases [@teigen2018, p. 318-319].
 

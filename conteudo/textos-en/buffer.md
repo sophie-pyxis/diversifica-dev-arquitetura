@@ -507,6 +507,47 @@ After three rounds, both sides get the sum right and lose something else. The wr
 
 The selective cut is even worse. Those who put the margin in view lose the days. Those who hid it keep them. The board has paid for the secret.
 
+## Those who showed their margin lost it, and those who hid it kept it
+An animation studio, fictional, has 90 days for a short film: three sequences of 30 days each. The broadcaster brings the premiere forward, and Norberto, the producer, must give back 12 days.
+
+He opens the three sheets. Bettina's says: "20 days of work, 10 of margin". Lázaro's says: "30 days". Ciça's says: "30 days". Norberto takes Bettina's 10 visible days and asks each of the others for 1. The total comes to 78, and he sleeps well.
+
+The following week, Lázaro looks for Bettina over coffee. "I'm sorry about your cut. Next time, write 30 and leave it there. I have 8 days inside mine." He is being supportive. He is also teaching the rule by which the studio works.
+
+### What each of them knows
+Bettina was honest, and now has 20 days for 20 days of work, with no right to one bad day. Ciça had no margin at all, lost 1 day and said nothing, because nobody would believe her. Lázaro lost 1 day and kept 7 in reserve. On another production he declared his margin and spent three weeks working through the night: the hiding place was built from experience. Norberto thinks he cut with care. He cut from the person who let him.
+
+Bettina has three paths ahead.
+
+- **Do as Lázaro does.** It protects her team from the next film onwards. The studio loses the last true number it had.
+- **Tell Norberto that Lázaro is hiding 8 days.** The cut becomes fairer, at the price of a betrayed confidence. Nobody will talk to her over coffee again.
+- **Show the effect of the rule without giving names.** "The cut fell where margin was written down. If it is always like this, the next plan will have no margin written anywhere."
+
+She chooses the third, and warns Lázaro first: "I'm going to talk about the rule, and not about you. What is on your sheet is yours to tell".
+
+### Does everybody hide?
+Norberto answers with a familiar weariness: "I know everyone hides it, that's why I cut". An accounting experiment disagrees with him, in part. John Harry Evans and colleagues gave participants the chance to earn more by exaggerating costs in a report. Many **gave up money** to make honest reports, or partly honest ones, and in general they didn't lie more when lying paid more. There was less honesty when the contract left the manager a smaller share of the gain [@evans2001].
+
+I read the abstract, and a laboratory has no broadcaster and no colleague over coffee. What it changes in the conversation is the question. Instead of "how do I catch those who hide?", Norberto can ask "what does a person who tells the truth receive here?". Until yesterday, the answer was: loses 10 days.
+
+### The envelope, remade
+Norberto gathers the three and starts with what is his. "I cut from the one who showed. That was my mistake, and I'm undoing it today. I need 78 days. What you say at this table won't be used to cut you later, and I'm putting that in writing."
+
+There is a long silence. Lázaro says: "my sequence can be done in 22". The new sheet has 20 for Bettina, 22 for Lázaro and 30 for Ciça. That makes 72, and **6 days are left in a shared envelope**, with the name of the risk on the front: "another round of voices and redoing colour".
+
+**The price of the choice.** The envelope holds 6 days, and the old margins together held 18. The studio became more honest and more exposed. For a month, Lázaro heard jokes about the 8 days. Ciça used 5 of the envelope's 6 days, and Norberto had to keep his word at the first test: he didn't ask whose fault it was.
+
+::: exercicio A cut with no prize for secrecy
+You need to take 8 days from three teams. One has shown 6 days of margin, and the other two say they have none. Write the opening of the meeting, in up to five sentences, the question you ask all three and the rule that will apply afterwards. Say what you would do if nobody revealed anything.
+:::
+::: solucao
+Opening: "I need 8 days. I won't take them from the team that wrote its margin down, because that would teach everyone not to write it. I'd like each team to say what risk its sheet covers. What is said here won't come back as a cut in the next plan". Question: "what would have to go wrong for you to need the whole time?". Rule: margin stays in a shared place, with the name of the risk and one person who decides its use. If nobody reveals anything, scope is cut, or the date goes back to whoever asked for it, and it is recorded that the sheets were accepted as they stood.
+
+**Marking, from 0 to 5.** Doesn't punish the only visible margin (1). Owns what the old rule was teaching (1). Asks about the risk, and not about the hiding place (1). Makes a promise that is in the speaker's hands (1). Has a way out for silence, without hunting for a culprit (1).
+:::
+
+**One step up.** A principal reads the lack of margin on every sheet as information about trust, and not about the work. A director remembers that Norberto's cut was born in a phone call of hers to the broadcaster: "12 days, we'll find those". She found them in thirty seconds. If she wants true sheets, the next call begins with "I need to see with them what comes out".
+
 ## Margin does not mend a queue that grows
 There is one use of margin that never works: covering a lack of capacity. The electrical panel firm illustrates it well. Before the change, the slowest stage could handle fewer than six projects a month, and the firm expected ten [@bertanha2009, p. 43]. No envelope solves that. Orders arrive faster than they leave, the queue grows, and the margin of each one shrinks a little more every month.
 

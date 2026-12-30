@@ -452,6 +452,52 @@ There is also the calendar of the money. Americo said the budget expires at the 
 
 That is why the answer "no, because of Brooks's law" tends to fail. It knocks down the only help the person knew how to offer and puts nothing in its place. Always bring the exchange: "with that budget, what helps us on **this** date is something else". How to hold that conversation is the subject of [aula:renegociar].
 
+## Yuri's first week on a project that was already late
+The sums in this lesson look at the team from above. Now look from below, through the diary of someone who is arriving. The company runs toll roads and is fictional. Nine weeks are left to replace the barrier system. There were six people; Mirian, the director, secured four more. Yuri is one of them.
+
+| Day | What Yuri wrote down |
+|---|---|
+| Monday | Eleven questions. Socorro answered nine, in a hurry and kindly. |
+| Tuesday | Seven questions. Leandro, the coordinator, came past and said: "folks, Socorro needs to get things done". |
+| Wednesday | Four. Found out that the manual is out of date. Told nobody. |
+| Thursday | Two. Broke the test environment and mended it alone. It took all day. |
+| Friday | None. Leandro praised me: "flying solo already". |
+
+Leandro reads the fall as learning. Yuri has indeed learnt something: **asking has a price there**. The manual is still out of date, and next week someone else will break the same environment.
+
+### Four people of good will
+Mirian fought the board for those posts and wants them to help. Leandro promised the date and protects Socorro in the only way he knows. Socorro teaches all four, five hours a week each. That is 20 of her 36 hours, more than half, and the card with her name on it doesn't move. Yuri left a steady job, is on probation, and doesn't want to be the proof that hiring was a mistake.
+
+Nobody told Yuri that the project was late before he came. He heard it in the corridor: "you're the help that slows us down". The line is a joke on this lesson's law. The person who hears it in the first week doesn't laugh.
+
+John Kammeyer-Mueller and colleagues followed 264 newcomers through 14 measurements in their first 90 days. Support from colleagues and managers **falls** over that period. And the support, or the undermining, at the start was more closely related to later results than the changes that came afterwards. When the manager was the one undermining, leaving the company became more likely [@kammeyermueller2013]. I read the abstract. It is an association, and the research wasn't about late projects. The direction is enough for one precaution: the first week can't be recovered in the tenth.
+
+### What to do on the second Monday
+Leandro calls Socorro over, and the two put three ways out on paper.
+
+**Share the teaching among all six.** Nobody drowns, and everyone stops a little. With ten people, though, there are 45 pairs, against 15 before, and four beginners will hear six versions of the same system.
+
+**Leave it all with Socorro, and take her deliveries away.** She teaches well. The project loses the person who best knows the critical part.
+
+**Take them in two waves.** Two stay, each with a fixed partner, and Socorro is only one of the two. The other two go to a part with no date, the toll plaza reports, with the team that already looks after it. Two items leave the delivery to pay for the teaching hours. The sheet that shows those hours is the one in [aula:capreal].
+
+They took the third. Leandro added a rule born from Yuri's table: whoever arrives repairs the manual, and each repeated question becomes a line in it. A question stopped being a nuisance and became a delivery.
+
+And he apologised for the Tuesday: "I said that to protect Socorro, and I did it badly. The delay is older than you are here".
+
+**The price of the choice.** The two who went to the reports felt pushed aside, and one of them said so. Mirian had to go back to the board and explain why half the extra help wasn't on the project that justified it. And two items promised to the plazas were put off.
+
+::: exercicio Read the fall in questions
+A new person asked ten questions a day in the first week and one a day in the second. Write two possible explanations, what you would look at to tell them apart, and what you would say to her, in up to four sentences, without it sounding like an appraisal.
+:::
+::: solucao
+Explanations: she learnt the way around, or she learnt that asking is a bother. To tell them apart: how long she stays stuck before speaking, whether other new people trip in the same place, whether what she delivers comes back for lack of information. The conversation: "Last week you were asking more. Sometimes that's a good sign, and sometimes we were the ones who seemed rushed. What did you have to find out alone this week that someone could have told you? I want to put it in the manual".
+
+**Marking, from 0 to 5.** Gives two plausible explanations, one of them about the team (1). Chooses signs that can be observed (1). The words own part of the cause (1). Asks for a fact, and not for a feeling (1). Uses the answer to improve something beyond that one person (1).
+:::
+
+**One step up.** A principal designs the arrival before accepting the post: who teaches, what leaves the plan, what the first complete task is. A director looks at the date on which she asked for help. Mirian was refused the money in March and granted it in July, and she used it in July because it was that or lose it. Nobody went wrong alone, and Yuri paid with his first week. Her board approves chairs; she can ask it to approve the month of teaching as well.
+
 ## A script for when the answer is yes
 Sometimes the sum says hire, and sometimes the decision has already been taken. The script below goes after each term of the model. The right-hand column says where the idea comes from.
 

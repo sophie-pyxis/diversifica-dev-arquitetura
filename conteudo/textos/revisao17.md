@@ -483,6 +483,46 @@ Três sinais de que a síntese virou fuga:
 
 Pesquisadores também não escapam. Kahneman e Klein foram atrás da fronteira entre duas tradições vistas como rivais, e o título do artigo brinca com o risco: uma *falha em discordar* [@kahneman2009]. O acordo deles serve porque termina em duas condições que qualquer pessoa pode verificar. É essa a régua.
 
+## Quando cada área chega com a aula que lhe convém
+Existe um uso pior da teoria do que não decidir: decidir antes e procurar a aula depois. Uma empresa fictícia de bicicletas compartilhadas tem dinheiro para uma pessoa a mais na manutenção. Dinorá, principal de operações, recebe três folhas. As três estão certas.
+
+- **Amadeu, da rua:** "Pareto. Pneu furado é a maior barra: 120 vezes por semana, 10 minutos cada um, 1.200 minutos. A vaga é da equipe de rua."
+- **Luzia, da oficina:** "Restrição. Chegam 11 baterias por dia à bancada, e saem 8. A fila cresce 3 por dia, 15 por semana. A vaga é da bancada."
+- **Caetana, das finanças:** "Limite de trabalho em andamento. Há bicicletas demais abertas. Antes de contratar, parem de abrir."
+
+Cada pessoa citou uma aula deste nível, com número. Cada uma pediu o que já queria na semana anterior.
+
+### O que está por baixo das folhas
+Amadeu ouve reclamação de pneu na calçada, todos os dias, com o uniforme da empresa. Luzia tem a bancada mais lenta do quadro e já foi chamada de gargalo como se fosse o sobrenome dela. Caetana assinou um corte de verba e quer que ele dure. Nenhum dos três está fingindo. A aula que alguém lembra primeiro costuma ser a que descreve a própria dor. Isto é leitura desta revisão, e não um dado.
+
+Seria tentador concluir que quem sabe mais conta entorta mais. Um estudo famoso de Dan Kahan e colegas dizia algo assim, sobre temas políticos: gente boa com números os usaria para defender a crença do próprio grupo. Emil Persson e colegas o repetiram em escala maior, com o plano de análise registrado antes. **Não acharam boa evidência** dessa tese. As pessoas liam os dados a favor do próprio lado, sim, mas isso não crescia com a habilidade numérica como a teoria previa [@persson2021]. Lemos o resumo do segundo, e tomamos dele a descrição do primeiro. O tema era política nacional, e não manutenção de bicicletas.
+
+Fica um conselho mais modesto e mais justo. A inclinação para o próprio lado é de todos, e ter estudado não vacina nem condena ninguém.
+
+### Uma rodada de troca
+Dinorá podia decidir sozinha. Levaria cinco minutos, e as três folhas voltariam no trimestre seguinte, maiores. Podia deixar que votassem, e a vaga iria para quem tivesse mais aliados. Ela pede outra coisa, que custa uma hora.
+
+**Primeiro, o objetivo, antes de qualquer conta.** "Quantas bicicletas boas estão na rua às sete da manhã?" Os três aceitam. Caetana aceita com má vontade.
+
+**Depois, o fato que derrubaria a própria folha.** Cada pessoa escreve o seu. Amadeu escreve: "se a oficina já dá conta dos pneus que chegam". Dá: consegue 30 por dia, e chegam 24. Luzia escreve: "se a bateria parada não tirar bicicleta da rua". Tira. Caetana: "se os itens abertos forem espera por uma etapa só". São.
+
+**Por fim, a troca.** Cada pessoa defende a folha de outra por dois minutos. Luzia, ao defender Amadeu, diz a frase que faltava: "quem apanha do cliente é ele".
+
+A vaga vai para a bancada. O limite de Caetana entra junto, para que a fila velha não esconda o ganho. E Amadeu sai com algo que a conta não mostrava: um aviso no aplicativo que tira a bicicleta furada do mapa, para que ninguém o xingue por ela. Isso não resolve pneus. Resolve a parte que doía.
+
+**O preço da escolha.** A hora de reunião irritou os três. Amadeu disse à equipe dele que tinha perdido, porque foi assim que sentiu. E Dinorá se comprometeu a rever tudo em seis semanas, com o número das sete da manhã na mão, sabendo que ele pode mostrar que ela escolheu errado.
+
+::: exercicio Defenda a folha do outro
+Pegue uma disputa real entre duas áreas, ou use Amadeu e Luzia. Escreva a melhor versão do argumento da área com que você **não** concorda, em até cinco frases, de um modo que ela assinaria. Depois escreva o fato que faria você mudar de lado e onde ele pode ser visto.
+:::
+::: solucao
+Pela rua: "O pneu é o defeito que o cliente vê. São 1.200 minutos por semana de uma equipe que também recolhe e redistribui. Cada furo atendido tarde vira uma pessoa que não volta. A oficina mede bicicletas; nós medimos rostos". Fato que mudaria a decisão: se a bancada passasse a dar conta das 11 baterias, ou se bicicletas com bateria boa ficassem paradas só por pneu. Vê-se na contagem das sete da manhã, separada por motivo.
+
+**Correção, de 0 a 5.** A outra área reconheceria o argumento como seu (2). Usa o melhor dado dela, e não o mais fraco (1). O fato que mudaria a sua posição é observável (1). Diz onde e quando olhar (1).
+:::
+
+**Um degrau acima.** Quem é principal guarda, para cada disputa, a pergunta que veio antes das contas, porque é nela que mora a decisão. Uma diretora examina o convite. Dinorá recebeu três folhas porque a mensagem que saiu da direção dizia "convençam-me". Quem pede advocacia recebe advocacia, com fonte e número. Se tivesse pedido "digam-me o que tira bicicleta da rua", teria recebido uma folha só, com três assinaturas.
+
 ## Quem escolhe a pergunta não aparece na conta
 Falta a crítica que nenhuma das contas faz. Escolher entre Little, Pareto e faixa parece técnico. Antes da escolha, porém, alguém decidiu que o problema era o tempo do violão, e não o cansaço de Berta, o preço para a escola pública ou o instrumento que nunca foi mandado para o conserto porque a espera era conhecida.
 

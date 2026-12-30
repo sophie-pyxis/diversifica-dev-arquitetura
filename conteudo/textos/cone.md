@@ -530,6 +530,48 @@ A simulação das fichas mostrou o limite. Depois de 50 fichas, as 150 seguintes
 
 Há dúvidas que só a construção responde. A recepção descobre o que falta na tela quando a usa. Nesses casos, a melhor investigação é uma fatia pequena e verdadeira do sistema, nas mãos de quem vai usá-lo. O cone clássico, organizado em fases de papel, tem dificuldade para enxergar isso. McConnell trata projetos em ciclos curtos como uma sequência de cones pequenos, e reconhece o preço: perde-se a previsão de longo prazo sobre custo, prazo e escopo juntos [@mcconnell2008, p. 6].
 
+## A promessa saiu antes da pergunta
+Uma rede de hotéis, fictícia, vai trocar o sistema de reservas. Leia a história pelas datas.
+
+**Fevereiro.** A equipe de Ester diz à chefia: "de 14 a 30 semanas, sem termos olhado os contratos com as agências". A chefia leva "a partir de 14" à diretoria.
+
+**Março.** Em uma feira do setor, Baltazar, diretor comercial, promete a doze agências que elas venderão pelo sistema novo em 20 semanas. Ele não mentiu. O número que chegou até ele era 14, e ele ainda deu folga. A presidente aplaude no palco.
+
+**Abril.** Quim, analista, passa uma semana lendo os 180 contratos. Descobre que 45, um em cada quatro, têm tarifa combinada à mão, que o sistema novo não aceita. A faixa passa a ser de 22 a 32 semanas. Ficou mais estreita, de 16 para 10 semanas de largura. E já não contém a promessa.
+
+Este é o azulejo que ninguém queria quebrar. A equipe aprendeu, como a aula recomenda. A conta chega à mesa de quem não estava quando a dúvida foi apagada.
+
+### Quem leva a notícia
+Quim se oferece: foi ele quem achou. Ester hesita, com razão. Leslie John, Hayley Blunden e Heidi Liu fizeram onze experimentos sobre quem entrega má notícia. As pessoas passam a gostar menos de quem a traz, mesmo quando sabem que ele não tem culpa, e mais ainda quando a notícia é inesperada. Chegam a supor que ele queria aquilo [@john2019]. Quim, o mais novo da sala, pagaria por ter lido.
+
+O mesmo estudo traz a saída. A antipatia diminui quando quem ouve percebe que a intenção do mensageiro é boa [@john2019]. Lemos o resumo. São situações montadas, e não uma relação de anos entre duas áreas.
+
+Ester considera três formas.
+
+- **Um relatório com cópia para todos.** Ninguém poderá dizer que não soube. Baltazar descobrirá junto com os subordinados, e vai se defender antes de pensar.
+- **Ester e o chefe resolvem calados e correm.** Poupa a cena. Apaga a única informação nova do trimestre, e a equipe paga com noites uma promessa que não fez.
+- **Ester e Quim vão a Baltazar antes de qualquer reunião, com a notícia e um caminho.**
+
+Ela faz a terceira e começa pelo motivo: "Viemos hoje porque você ainda tem tempo de falar com as agências antes que elas façam planos. As 20 semanas não cabem para todos os contratos. Cabem, com boa chance, para 135 dos 180".
+
+Baltazar fica bravo por uns minutos. Depois pergunta a Quim quais agências têm tarifa especial. Três das doze. A conversa mudou de "vocês me deixaram na mão" para "para quem eu ligo primeiro?".
+
+### Quem prometeu é quem conversa com as agências
+Aqui há uma decisão desconfortável. A área técnica poderia escrever às agências e explicar. Ester recusa: a promessa é de Baltazar, e só ele pode trocá-la por outra. Ela dá a folha, com as duas datas e o que foi descoberto. Ele dá a cara. E Ester aceita a parte dela em voz alta: a frase "a partir de 14" saiu da equipe sem o 30 ao lado, e ninguém reclamou quando a ponta sumiu. Como oferecer a troca às agências é assunto de [aula:renegociar], e a diferença entre prever e prometer, de [aula:estimativa].
+
+**O preço da escolha.** Uma das três agências foi para a concorrência. O projeto passou a ter duas entregas, e manter o sistema antigo por mais dez semanas custa dinheiro. O comercial, que vivia de anunciar primeiro, terá de perguntar antes da próxima feira.
+
+::: exercicio A notícia com destino
+Você descobriu algo que torna impossível uma data que outra pessoa prometeu a clientes. Escreva as três primeiras frases da conversa com ela, em particular, e a frase em que você assume a sua parte. Diga também o que faria se ela respondesse: "não comente isso com ninguém".
+:::
+::: solucao
+"Vim antes da reunião porque você ainda pode avisar os clientes. A data de junho não cabe: um em cada quatro contratos precisa de conferência manual. Consigo confirmar junho para os outros três quartos." A sua parte: "quando você perguntou, eu disse a data boa e não insisti na ruim". Ao pedido de silêncio: "Entendo que você queira contar do seu jeito. Preciso atualizar o plano até sexta. Você quer falar com a direção antes disso, ou vamos juntos?".
+
+**Correção, de 0 a 5.** O motivo de ir vem primeiro e é útil a quem ouve (1). A notícia é um fato conferido, com número (1). Há algo que ainda pode ser cumprido (1). Assume uma parte real, sem teatro (1). Não aceita esconder, e oferece tempo e companhia (1).
+:::
+
+**Um degrau acima.** Quem é principal segue a faixa pelo caminho e vê onde ela perdeu a ponta: entre a equipe e a chefia, na hora de caber em um slide. Uma diretora olha para o próprio aplauso. A presidente elogiou no palco uma data que ninguém tinha conferido, e fez isso diante de todos os outros diretores. Eles aprenderam o que rende aplauso. A regra que falta é dela: data a cliente só sai com o nome de quem a estimou e a lista do que ainda não se sabe.
+
 ## Quem paga pela faixa larga, e quem paga pela estreita
 Uma faixa pública distribui riscos. Vale ver para onde eles vão.
 

@@ -507,6 +507,47 @@ Depois de três rodadas, os dois lados acertam a conta e perdem outra coisa. O n
 
 O corte seletivo é ainda pior. Quem pôs a margem à vista perde os dias. Quem a escondeu fica com eles. A diretoria acabou de pagar pelo segredo.
 
+## Quem mostrou a margem perdeu, e quem escondeu ficou com ela
+Um estúdio de animação, fictício, tem 90 dias para um curta: três trechos, de 30 dias cada um. A emissora antecipa a estreia, e Norberto, o produtor, precisa devolver 12 dias.
+
+Ele abre as três folhas. A de Bettina diz: "20 dias de trabalho, 10 de margem". A de Lázaro diz: "30 dias". A de Ciça diz: "30 dias". Norberto tira os 10 dias visíveis de Bettina e pede 1 a cada um dos outros. A soma fecha em 78, e ele vai dormir tranquilo.
+
+Na semana seguinte, Lázaro procura Bettina no café. "Sinto muito pelo seu corte. Da próxima, escreve 30 e pronto. Eu tenho 8 dias ali dentro." Ele está sendo solidário. Está também ensinando a regra que faz o estúdio funcionar.
+
+### O que cada um sabe
+Bettina foi honesta e agora tem 20 dias para um trabalho de 20, sem direito a um dia ruim. Ciça não tinha margem nenhuma, perdeu 1 dia e não disse nada, porque ninguém acreditaria. Lázaro perdeu 1 dia e ficou com 7 de reserva. Em outra produção, ele declarou a margem e passou três semanas virando a noite: o esconderijo foi construído por experiência. Norberto acha que cortou com cuidado. Ele cortou de quem deixou.
+
+Bettina tem três caminhos à frente.
+
+- **Fazer como Lázaro.** Protege a equipe dela já no próximo filme. O estúdio perde o último número verdadeiro que tinha.
+- **Contar a Norberto que Lázaro esconde 8 dias.** O corte fica mais justo, ao preço de uma confidência traída. Ninguém mais falará com ela no café.
+- **Mostrar o efeito da regra sem dar nomes.** "Cortou-se onde havia margem escrita. Se for sempre assim, o próximo plano não terá margem escrita nenhuma."
+
+Ela escolhe a terceira e avisa Lázaro antes: "vou falar da regra, e não de você. O que está na sua folha é seu para contar".
+
+### Todo mundo esconde?
+Norberto responde com um cansaço comum: "eu sei que todos escondem, por isso corto". Um experimento de contabilidade discorda dele, em parte. John Harry Evans e colegas deram a participantes a chance de ganhar mais exagerando os custos em um relatório. Muitos **abriram mão de dinheiro** para fazer relatos honestos, ou parcialmente honestos, e em geral não mentiam mais quando mentir pagava mais. Houve menos honestidade quando o contrato deixava ao gerente uma fatia menor do ganho [@evans2001].
+
+Lemos o resumo, e um laboratório não tem emissora nem colega de café. O que ele muda na conversa é a pergunta. Em vez de "como pego quem esconde?", Norberto pode perguntar "o que recebe aqui quem diz a verdade?". Até ontem, a resposta era: perde 10 dias.
+
+### O envelope refeito
+Norberto reúne os três e começa pelo que é dele. "Cortei de quem mostrou. Foi erro meu, e desfaço hoje. Preciso de 78 dias. O que vocês disserem nesta mesa não será usado para cortar vocês depois, e ponho isso por escrito."
+
+Há um silêncio longo. Lázaro diz: "o meu trecho dá em 22". A folha nova fica com 20 para Bettina, 22 para Lázaro e 30 para Ciça. São 72, e sobram **6 dias em um envelope comum**, com o nome do risco na frente: "nova rodada de voz e refazer cor".
+
+**O preço da escolha.** O envelope tem 6 dias, e as margens somadas de antes tinham 18. O estúdio ficou mais honesto e mais exposto. Lázaro ouviu, por um mês, brincadeiras sobre os 8 dias. Ciça gastou 5 dos 6 dias do envelope, e Norberto teve de cumprir a palavra no primeiro teste: não perguntou de quem era a culpa.
+
+::: exercicio Corte sem prêmio para o segredo
+Você precisa tirar 8 dias de três equipes. Uma mostrou 6 dias de margem, e as outras duas dizem não ter nenhuma. Escreva a abertura da reunião, em até cinco frases, a pergunta que faz às três e a regra que valerá depois. Diga o que faria se ninguém revelasse nada.
+:::
+::: solucao
+Abertura: "Preciso de 8 dias. Não vou tirar de quem escreveu a margem, porque isso ensinaria todos a não escrever. Quero que cada equipe diga que risco a sua folha cobre. O que for dito aqui não volta como corte no próximo plano". Pergunta: "o que teria de dar errado para você precisar do prazo inteiro?". Regra: margem fica em um lugar comum, com o nome do risco e uma pessoa que decide o uso. Se ninguém revelar, corta-se escopo, ou a data vai de volta a quem pediu, e registra-se que as folhas foram aceitas como estavam.
+
+**Correção, de 0 a 5.** Não pune a única margem visível (1). Assume o que a regra antiga ensinava (1). Pergunta pelo risco, e não pelo esconderijo (1). Faz uma promessa que está nas mãos de quem conduz (1). Tem saída para o silêncio, sem caçar culpado (1).
+:::
+
+**Um degrau acima.** Quem é principal lê a falta de margem em todas as folhas como um dado sobre a confiança, e não sobre o trabalho. Uma diretora lembra que o corte de Norberto nasceu de um telefonema dela para a emissora: "12 dias a gente acha". Ela achou em trinta segundos. Se quiser folhas verdadeiras, o próximo telefonema começa por "preciso ver com eles o que sai".
+
 ## A margem não conserta uma fila que cresce
 Existe um uso da margem que nunca dá certo: cobrir falta de capacidade. A empresa de painéis elétricos ilustra bem. Antes da mudança, a etapa mais lenta dava conta de menos de seis projetos por mês, e a empresa esperava dez [@bertanha2009, p. 43]. Nenhum envelope resolve isso. Os pedidos chegam mais depressa do que saem, a fila cresce, e a margem de cada um some um pouco mais a cada mês.
 
