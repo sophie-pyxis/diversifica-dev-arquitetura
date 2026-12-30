@@ -546,6 +546,21 @@ When not to write principles: if the organisation cannot yet follow any, start w
 
 The values are fictional. The enrolment example carries an important detail: showing and asking is different from asking again, and keeps the person in control of the data.
 
+## What the principle saves in the records
+Without written principles, each decision record argues the same fundamentals again. That is why, in the author's own practice, they come before the records. Here is another of the council's principles, with a field that lists tend to forget, the one about what becomes more expensive:
+
+| Field | Text |
+|---|---|
+| Name | Test without real people |
+| Statement | Personal data does not enter a test environment without protection |
+| Rationale | In testing, more people have access and fewer are watching |
+| Implication | The integration team keeps a register of invented people, and every service tests with it |
+| Becomes more expensive | Finding the fault that appears only with real data; the invented register takes three weeks to prepare |
+
+That half-year, enrolment, vaccination and pruning each needed a test environment. Without the principle, there would be three records arguing about risk and access from scratch, perhaps with three answers. With it, vaccination and pruning write one line: "follows Test without real people". Only enrolment has something to discuss. It needs addresses with real-life typing errors to test the connection to the register, and it asks for an exception: addresses without names, a person responsible and a date for deleting them.
+
+The record is short where the choice has already been made and long where there is still a choice. How to write it is the subject of [aula:adr].
+
 ::: exercicio Repair the sentences
 Say what type of defect each sentence has and rewrite it as a principle, a rule or an objective: (a) "Data is a strategic asset"; (b) "Use the messaging service of brand Z"; (c) "Reduce incidents by 30%"; (d) "The committee meets on Tuesdays"; (e) "Prefer buying to building".
 :::

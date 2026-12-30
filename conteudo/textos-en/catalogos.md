@@ -526,6 +526,26 @@ Both turn down the purchase for now, turn down the 31 fields and promise the nur
 **Fail:** "update the catalogue" without saying who, when and what for; taking 327 as a fact; buying the tool because there was an incident; treating the spreadsheets as an offence.
 :::
 
+## Ten artefacts and the decision each one changes
+Catalogue, matrix and diagram are forms. At work, they arrive under other names. The list comes from the author's own practice, with examples from Jatobá, and no school network needs all ten.
+
+| Artefact | Decision it changes | Who reads it | What forces a review |
+|---|---|---|---|
+| Decision record | Keep or reopen Enrolment as the source of the pupil record | Whoever inherits the system | A fact in the context changing |
+| Request for comments | Adjust the proposal before deciding | Those who will be affected | Ends when the decision is made |
+| Capability map | Where to invest | Head office | A new budget |
+| Solution design | How to connect Meals to Enrolment | Those who build and those who operate | A change in the connection |
+| Reference architecture | Start from a model or from scratch | Teams repeating the pattern | Similar exceptions |
+| Technology radar | Adopt, try or avoid a tool | Teams and purchasing | Every half-year |
+| Roadmap | What comes first | Head office and teams | A delay or new money |
+| Risk register | Treat, watch or accept | Whoever answers for the risk | An incident |
+| Cost dashboard | Keep, renegotiate or switch off | Finance and those responsible | Every month |
+| Forum minutes | Who does what, by when | Whoever asked | The agreed date |
+
+**The right artefact at the wrong time costs too.** A reference architecture written after the first case turns an accident into a rule: wait for the pattern to appear in three teams. A detailed design before the choice spends weeks on an option that may fall. And on the day Marta asked where the pupil record comes from, not even the best roadmap would have answered.
+
+One sheet stays out of the table: the map of the people involved, with what each of them needs. It is for internal use and has one rule: write only what you would show to the person concerned. "Jonas needs to see the allergies before he lets go of his list" passes. "Jonas resists everything" does not, and it helps nobody decide either.
+
 ## The sheet that goes with every artefact
 Before creating a catalogue, a matrix or a diagram, fill in this sheet. If the first line will not come, the artefact does not start.
 

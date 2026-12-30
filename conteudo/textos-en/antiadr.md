@@ -317,6 +317,8 @@ What can be sustained is modest. An owner does not guarantee a better decision. 
 
 **How to repair it.** A role and a name: "Owner: exam co-ordination, currently Marta". When Marta leaves, the role stays. And one person only. Two owners are half an owner each.
 
+**The reverse: the refusal nobody signed.** "Architecture would not let us" is the same flaw, seen from the other side. Someone said no, and the record does not tell who or why. Suppose the university's technology board had returned ADR 4. The useful line would be: "returned on 20 August by Celina, for the board; the restore test is missing". In the author's own practice, whoever approves or refuses signs alongside whoever proposed. Noah knows whom to talk to, and the conversation turns to the test. Signing does not create a second owner: one person alone still answers for what comes next.
+
 ## No review condition: the rule nobody chose
 With neither date nor trigger, the decision stays in force through inertia. One day someone obeys it without knowing why, and someone else ignores it for the same reason.
 

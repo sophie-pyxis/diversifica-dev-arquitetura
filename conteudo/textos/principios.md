@@ -546,6 +546,21 @@ Quando não escrever princípios: se a organização ainda não consegue cumprir
 
 Os valores são fictícios. O exemplo da matrícula traz um detalhe importante: mostrar e perguntar é diferente de pedir de novo, e mantém a pessoa no controle do dado.
 
+## O que o princípio poupa nos registros
+Sem princípios escritos, cada registro de decisão rediscute os mesmos fundamentos. Por isso, na prática da autora, eles vêm antes dos registros. Veja outro princípio da prefeitura, com um campo que as listas costumam esquecer, o do que fica mais caro:
+
+| Campo | Texto |
+|---|---|
+| Nome | Teste sem gente de verdade |
+| Enunciado | Dado pessoal não entra em ambiente de teste sem proteção |
+| Motivo | No teste, mais pessoas têm acesso e menos gente vigia |
+| Implicação | A equipe de integração mantém um cadastro de pessoas inventadas, e todo serviço testa com ele |
+| Fica mais caro | Achar o defeito que só aparece com dado real; o cadastro inventado leva três semanas para ficar pronto |
+
+No semestre, a matrícula, a vacina e a poda precisaram de um ambiente de teste. Sem o princípio, seriam três registros discutindo risco e acesso do zero, talvez com três respostas. Com ele, a vacina e a poda escrevem uma linha: "segue Teste sem gente de verdade". Só a matrícula tem o que discutir. Ela precisa de endereços com os erros de digitação da vida real para testar a ligação com o cadastro, e pede uma exceção: endereços sem nome, responsável e data para apagar.
+
+O registro fica curto onde a escolha já foi feita e longo onde ainda há escolha. Como escrevê-lo é assunto de [aula:adr].
+
 ::: exercicio Conserte as frases
 Diga que tipo de defeito cada frase tem e reescreva-a como princípio, regra ou objetivo: (a) "Dados são um ativo estratégico"; (b) "Usar o serviço de mensagens da marca Z"; (c) "Reduzir incidentes em 30%"; (d) "O comitê se reúne às terças"; (e) "Preferir comprar a construir".
 :::

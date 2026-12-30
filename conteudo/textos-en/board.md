@@ -446,6 +446,18 @@ Before writing a new charter, look at the last ten requests of the forum you hav
 
 Step 6 is usually the most revealing. If the answer is "we did it anyway", the forum's authority is formal and nothing more.
 
+### A 75-minute meeting
+This script comes from the author's own practice, adapted to Tamborim. It is experience, with no study comparing lengths. She sends the agenda a week ahead. Tamborim promises to decide within 5 working days, so it sends it two working days ahead. Nobody should be reading a request for the first time in the room.
+
+| Minutes | What happens | What comes out |
+|---|---|---|
+| 10 | What was decided last time, and what happened next | Decisions that did not move, with a name |
+| 40 | Two requests, 20 minutes each: 5 for facts, 10 for options and objections, 5 to write the decision | Outcome, person responsible and date |
+| 15 | Risks, exceptions about to expire and the cost of what was already approved | What to review, and who reviews it |
+| 10 | Reading aloud: approved, stopped and why, next | The minutes, sent within 24 hours |
+
+If the 20 minutes end without agreement, the charter's rule applies: the chair decides and writes down why, except for a contract longer than a year, which needs 5 votes out of 6. If a fact is missing, the item leaves with the tie-breaking criterion and a date. Whoever chairs does not defend a proposal of their own; for that item, someone else takes the chair. Legal and product come when the agenda touches their work, and not every week. The first block is the most tempting to cut, and it is the only one that shows whether the forum changes anything.
+
 **When not to have a forum.** With one or two teams that talk every day, a recorded conversation decides better. If nobody can make the decisions stick, start by getting that support; a forum without it becomes theatre. If almost every request repeats the same question, write the rule and test it automatically, as in [aula:fitness]. And if the point is to hear opinions, a written consultation will do: see [aula:assincrono].
 
 ## Exercises
@@ -498,7 +510,19 @@ Use the National Audit Office figures: digital spending above 100,000 pounds is 
 The team frees 47% of its time and gives up 1% of the claimed savings. Per hour of assessment, large requests yield $\frac{99/53}{1/47} \approx 88$ times as much. The sum favours the change by a wide margin. Questions before accepting: did any small request create a long-term dependence or touch personal data? How many never existed because the control did? Will someone split a 3 million project into four of 750,000? That last one calls for an adding-up rule: requests with the same goal within twelve months count together. Without touching the limit, prior assessment of the small ones can give way to recording and sampling: all are recorded, and 5% are examined afterwards.
 :::
 
-::: exercicio 7. A qualifying question
+::: exercicio 7. The effects the team did not see
+Tamborim's online shop team decided to add an AI assistant to answer customers' questions, with access to the order history. One area, 12,000 pounds a year, and it can be switched off in a day. The team recorded the choice and moved on. Point out three effects, in different subjects, that the page does not mention. Does the request's path change?
+:::
+
+::: solucao
+**Personal data.** The history holds names, addresses and purchases, and now travels through a supplier. **Cost per use.** The 12,000 assume the traffic of the trial; spending grows with every conversation, and a promotion can multiply it. A ceiling is missing, with someone to watch it. **Attack surface.** Anyone can write to the assistant and try to make it show another person's order. A limit on what it can read is missing.
+
+The path changes. The charter asks for an opinion, beforehand, from whoever answers for the risk when there is personal data. And the history serves other areas, so the reach is not a single one.
+
+Full marks go to those who notice that the team was not careless. Integration, data, cloud, AI, security and cost tend to have people of their own, and each group sees its part. The forum earns its keep in what lies **between** them. In the author's own practice, this exercise, done with a real decision, quickly shows which point of view is missing from the table.
+:::
+
+::: exercicio 8. A qualifying question
 The credit co-operative Aroeira do Vale, fictional, has 14 teams and a fortnightly forum of eleven people. Data for one half-year, invented: 60 requests; 52 approved, of which 45 unchanged; median wait of 9 working days and ninth decile of 41; 31 requests affected a single area. An internal survey says that 8 out of 10 forum members consider it "essential"; among the teams, 3 out of 10. There were two serious incidents in the half-year. One came from a local decision that did not go through the forum. The other, from an exception approved three years ago and never reviewed. The technology director wants to abolish the forum. The risk director wants everything to go through it. Write a recommendation of up to two pages, with what you know, what you do not know and how you would find out.
 :::
 

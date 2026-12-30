@@ -388,6 +388,8 @@ The general rule: **every accepted cost calls for one of three words**. *We redu
 ## Line 8: the condition that is measured
 "Review if the service is down for more than 40 minutes in a month" has four parts: what is measured, the limit, the time window and what happens. The fifth is missing: **who looks**. A trigger with no observer never fires. The lesson [aula:adrvivo] carries on from here.
 
+The trigger warns that the decision went wrong. The author's own practice adds the opposite question: **how will we know, in six months, that it was a good decision?** Not firing is too little, because a service nobody uses does not go down either. At the co-operative, the answer comes from the refund notes. With 14 mismatches of 120 orders, there were 1,680 corrections a year, about 840 per half-year. If six months of the service in use leave that number close to zero, within the expected cost, the decision did what it promised. Written beforehand, the measure cannot be chosen afterwards to please.
+
 ```svg alt="The page of ADR 12 with eight lines and two drawn links: from the context to the cost of option A, and from the cost of option B to the review condition" legenda="The curves join lines that have to agree. The blue one joins the problem to the cost of not changing. The pink one joins the accepted cost to the trigger. If one end changes, check the other."
 <svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="60" y="10" width="280" height="332" rx="10" fill="#17202c" stroke="#475569" stroke-width="2"/><rect x="72" y="20" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="41" font-size="15" text-anchor="start" fill="#e6edf3">Title</text><rect x="72" y="60" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="81" font-size="15" text-anchor="start" fill="#e6edf3">Status, date and names</text><rect x="72" y="100" width="256" height="32" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="84" y="121" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Context: 30,240 a year</text><rect x="72" y="140" width="256" height="32" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="84" y="161" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Option A: costs 30,240</text><rect x="72" y="180" width="256" height="32" rx="6" fill="#0f1419" stroke="#f472b6" stroke-width="2.5"/><text x="84" y="201" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Option B: relies on the service</text><rect x="72" y="220" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="241" font-size="15" text-anchor="start" fill="#e6edf3">Option C: wrong when it rains</text><rect x="72" y="260" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="281" font-size="15" text-anchor="start" fill="#e6edf3">Decision, with a because</text><rect x="72" y="300" width="256" height="32" rx="6" fill="#0f1419" stroke="#f472b6" stroke-width="2.5"/><text x="84" y="321" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Review if down 40 minutes</text><path d="M72 116H42Q30 116 30 128V144Q30 156 42 156H60" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M70 156l-11 -6v12z" fill="#6aaeff"/><path d="M328 196H358Q370 196 370 208V304Q370 316 358 316H340" fill="none" stroke="#f472b6" stroke-width="3"/><path d="M330 316l11 -6v12z" fill="#f472b6"/></svg>
 ```
@@ -415,6 +417,17 @@ The last row is the most revealing. Read the consequences, note who is worse off
 
 It takes three minutes and catches the kind of error that a quick read lets through, because each sentence, on its own, is right.
 
+## What the decision touches outside the team
+The eight seams check what is written. It remains to look for what nobody wrote. In the author's own practice, a record that affects several teams answers three more questions before it is accepted. The lesson [aula:adr] shows at which level each demand comes in. ADR 12 affects three channels, so they are worth asking:
+
+| question | what came up | what changed on the page |
+|---|---|---|
+| is there personal data? | the channels would send the full delivery address | the service receives only the neighbourhood, which already sets the price |
+| which new door opens? | any program on the network could query the service non-stop | only the three channels may call it |
+| what does it cost to exist? | £900 a month, with or without deliveries | nothing: it was already in the sum |
+
+Nobody had been careless. Ivo was looking at the mismatches, and Dandara at the phone. The first two answers fit into one sentence of the consequences, and it is in the record below.
+
 ## The whole record
 **ADR 12: work out the delivery fee in a single service**
 
@@ -428,13 +441,15 @@ It takes three minutes and catches the kind of error that a quick read lets thro
 
 **Decision.** We adopt the single fee service, because the mismatches cost more than running the service and its downtime put together.
 
-**Consequences.** Better: the same delivery has the same price in all three channels. Worse: a stop hits all three at once. We reduce the damage by keeping the last amount per neighbourhood in each channel, shown as an estimate. Ivo's team has one more piece to run. We expect between £16,000 and £27,000 a year.
+**Consequences.** Better: the same delivery has the same price in all three channels. Worse: a stop hits all three at once. We reduce the damage by keeping the last amount per neighbourhood in each channel, shown as an estimate. The service receives only the delivery neighbourhood, and only the three channels may call it. Ivo's team has one more piece to run. We expect between £16,000 and £27,000 a year.
 
 **Confidence.** Medium, 60% to 70%. The biggest doubt is downtime.
 
 **Review if** the service is down for more than 40 minutes in a month (Ivo checks on the 5th), if only one channel is left, or if the price becomes fixed for the month.
 
-That is about 270 words. The numbers are invented.
+**We will know it was worth it** if, six months after the service goes live, fee corrections fall from about 840 per half-year to fewer than 40. Dandara counts them in the refund notes.
+
+That is about 340 words. The numbers are invented.
 
 ## And when the best decision is not to do it
 ADR templates nearly always show someone building something. The most useful record for a team may be the opposite. Here is another, from the same co-operative and equally fictional, in which the current situation wins.
@@ -599,6 +614,7 @@ Copy it and fill it in. Each line carries the question it answers.
 | consequences | "better ... for ...; worse ... for ...; we expect between ... and ..." |
 | confidence | "from ...% to ...%; depends on ..." |
 | review if | "... goes over ... in ...; ... checks on ..." |
+| we will know it was worth it | "in six months, ... will have gone from ... to ..., measured in ..." |
 
 If your company already has a template, use theirs and take only the questions with you. Changing templates halfway costs more than a field with an odd name.
 

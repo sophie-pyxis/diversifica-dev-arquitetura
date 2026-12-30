@@ -388,6 +388,8 @@ A regra geral: **todo custo aceito pede uma de três palavras**. *Reduzimos*, e 
 ## Linha 8: a condição que se mede
 "Rever se o serviço parar mais de 40 minutos em um mês" tem quatro peças: o que se mede, o limite, a janela de tempo e o que acontece. Falta a quinta, **quem olha**. Um gatilho sem observador nunca dispara. A aula [aula:adrvivo] continua daqui.
 
+O gatilho avisa que a decisão deu errado. A prática da autora acrescenta a pergunta oposta: **como saberemos, em seis meses, que foi uma boa decisão?** Não disparar é pouco, porque um serviço que ninguém usa também não para. Na cooperativa, a resposta sai das notas de devolução. Com 14 divergências de 120 pedidos, eram 1.680 correções por ano, cerca de 840 por semestre. Se seis meses de serviço no ar deixarem esse número perto de zero, dentro do custo previsto, a decisão cumpriu o que prometeu. Escrita antes, a medida não pode ser escolhida depois para agradar.
+
 ```svg alt="A página do ADR 12 com oito linhas e duas ligações desenhadas: do contexto para o custo da opção A, e do custo da opção B para a condição de revisão" legenda="As curvas ligam linhas que precisam concordar. A azul une o problema ao custo de não mudar. A rosa une o custo aceito ao gatilho. Se uma ponta muda, confira a outra."
 <svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="60" y="10" width="280" height="332" rx="10" fill="#17202c" stroke="#475569" stroke-width="2"/><rect x="72" y="20" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="41" font-size="15" text-anchor="start" fill="#e6edf3">Título</text><rect x="72" y="60" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="81" font-size="15" text-anchor="start" fill="#e6edf3">Situação, data e nomes</text><rect x="72" y="100" width="256" height="32" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="84" y="121" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Contexto: 30.240 por ano</text><rect x="72" y="140" width="256" height="32" rx="6" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="84" y="161" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Opção A: custa 30.240</text><rect x="72" y="180" width="256" height="32" rx="6" fill="#0f1419" stroke="#f472b6" stroke-width="2.5"/><text x="84" y="201" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Opção B: depende do serviço</text><rect x="72" y="220" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="241" font-size="15" text-anchor="start" fill="#e6edf3">Opção C: erra na chuva</text><rect x="72" y="260" width="256" height="32" rx="6" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="84" y="281" font-size="15" text-anchor="start" fill="#e6edf3">Decisão, com porque</text><rect x="72" y="300" width="256" height="32" rx="6" fill="#0f1419" stroke="#f472b6" stroke-width="2.5"/><text x="84" y="321" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Rever se parar 40 minutos</text><path d="M72 116H42Q30 116 30 128V144Q30 156 42 156H60" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M70 156l-11 -6v12z" fill="#6aaeff"/><path d="M328 196H358Q370 196 370 208V304Q370 316 358 316H340" fill="none" stroke="#f472b6" stroke-width="3"/><path d="M330 316l11 -6v12z" fill="#f472b6"/></svg>
 ```
@@ -415,6 +417,17 @@ A última linha é a mais reveladora. Leia as consequências, anote quem piora e
 
 Leva três minutos e pega o tipo de erro que uma leitura corrida deixa passar, porque cada frase, sozinha, está certa.
 
+## O que a decisão mexe fora da equipe
+As oito costuras conferem o que está escrito. Falta procurar o que ninguém escreveu. Na prática da autora, um registro que atinge vários times responde a mais três perguntas antes de ser aceito. A aula [aula:adr] mostra em que nível cada exigência entra. O ADR 12 atinge três canais, então vale fazê-las:
+
+| pergunta | o que apareceu | o que mudou na página |
+|---|---|---|
+| há dado pessoal? | os canais enviariam o endereço completo da entrega | o serviço recebe só o bairro, que já define o preço |
+| que porta nova se abre? | qualquer programa da rede poderia consultar o serviço sem parar | só os três canais podem chamá-lo |
+| quanto custa existir? | R\$ 900 por mês, com ou sem entregas | nada: já estava na conta |
+
+Ninguém tinha sido descuidado. Ivo olhava a divergência, e Dandara, o telefone. As duas primeiras respostas cabem em uma frase das consequências, e ela está no registro abaixo.
+
 ## O registro inteiro
 **ADR 12: calcular o frete em um serviço único**
 
@@ -428,13 +441,15 @@ Leva três minutos e pega o tipo de erro que uma leitura corrida deixa passar, p
 
 **Decisão.** Adotamos o serviço único de frete, porque a divergência custa mais do que a operação e as paradas somadas.
 
-**Consequências.** Melhora: a mesma entrega tem o mesmo preço nos três canais. Piora: uma parada atinge os três de uma vez. Reduzimos o dano guardando em cada canal o último valor por bairro, exibido como estimativa. A equipe de Ivo passa a operar mais uma peça. Esperamos entre R\$ 16 mil e R\$ 27 mil por ano.
+**Consequências.** Melhora: a mesma entrega tem o mesmo preço nos três canais. Piora: uma parada atinge os três de uma vez. Reduzimos o dano guardando em cada canal o último valor por bairro, exibido como estimativa. O serviço recebe só o bairro da entrega, e só os três canais podem chamá-lo. A equipe de Ivo passa a operar mais uma peça. Esperamos entre R\$ 16 mil e R\$ 27 mil por ano.
 
 **Confiança.** Média, de 60% a 70%. A maior dúvida é o tempo parado.
 
 **Rever se** o serviço parar mais de 40 minutos em um mês (Ivo confere no dia 5), se sobrar um canal só ou se o preço passar a ser fixo no mês.
 
-São cerca de 270 palavras. Os números são inventados.
+**Saberemos que valeu** se, seis meses depois de o serviço entrar no ar, as correções de frete caírem de cerca de 840 por semestre para menos de 40. Dandara conta nas notas de devolução.
+
+São cerca de 340 palavras. Os números são inventados.
 
 ## E quando a melhor decisão é não fazer
 Modelos de ADR quase sempre mostram alguém construindo algo. O registro mais útil para uma equipe pode ser o oposto. Veja outro, da mesma cooperativa, também fictício, em que a situação atual vence.
@@ -599,6 +614,7 @@ Copie e preencha. Cada linha tem a pergunta que ela responde.
 | consequências | "melhora ... para ...; piora ... para ...; esperamos entre ... e ..." |
 | confiança | "de ...% a ...%; depende de ..." |
 | rever se | "... passar de ... em ...; ... confere em ..." |
+| saberemos que valeu | "em seis meses, ... terá ido de ... para ..., medido em ..." |
 
 Se a sua empresa já tem um modelo, use o dela e leve só as perguntas. Trocar de modelo no meio do caminho custa mais do que um campo com nome estranho.
 

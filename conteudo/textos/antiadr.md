@@ -317,6 +317,8 @@ O que se pode sustentar é modesto. O dono não garante uma decisão melhor. Gar
 
 **Como se conserta.** Um papel e um nome: "Dona: coordenação de provas, hoje Marta". Quando Marta sair, o papel continua. E uma pessoa só. Dois donos são meio dono cada um.
 
+**O avesso: a recusa sem assinatura.** "A arquitetura não deixou" é o mesmo defeito, visto do outro lado. Alguém disse não, e o registro não conta quem nem por quê. Suponha que o colegiado da universidade devolvesse o ADR 4. A linha útil seria: "devolvido em 20 de agosto por Celina, pelo colegiado; falta o teste de restauração". Na prática da autora, quem aprova ou recusa assina junto com quem propôs. Noé sabe com quem falar, e a conversa passa a ser sobre o teste. Assinar não cria um segundo dono: quem responde pelo que vem depois continua sendo uma pessoa só.
+
 ## Sem condição de revisão: a regra que ninguém escolheu
 Sem data nem gatilho, a decisão continua valendo por inércia. Um dia, alguém a obedece sem saber por quê, e outra pessoa a ignora pelo mesmo motivo.
 

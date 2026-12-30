@@ -526,6 +526,26 @@ As duas recusam a compra agora, recusam os 31 campos e prometem por escrito à e
 **Reprovação:** "atualizar o catálogo" sem dizer quem, quando e para quê; tomar 327 como fato; comprar a ferramenta porque houve um incidente; tratar as planilhas como infração.
 :::
 
+## Dez artefatos e a decisão que cada um muda
+Catálogo, matriz e diagrama são formas. No trabalho, elas chegam com outros nomes. A lista é da prática da autora, com exemplos da Jatobá, e nenhuma rede de escolas precisa dos dez.
+
+| Artefato | Decisão que ele muda | Quem lê | O que obriga a rever |
+|---|---|---|---|
+| Registro de decisão | Manter ou reabrir a Matrícula como origem do aluno | Quem herda o sistema | Um fato do contexto mudar |
+| Pedido de comentários | Ajustar a proposta antes de decidir | Quem será afetado | Acaba quando a decisão sai |
+| Mapa de capacidades | Onde investir | Direção | Orçamento novo |
+| Desenho da solução | Como ligar a Merenda à Matrícula | Quem constrói e quem opera | Mudança na ligação |
+| Arquitetura de referência | Partir de um modelo ou do zero | Times que repetem o padrão | Exceções parecidas |
+| Radar de tecnologia | Adotar, testar ou evitar uma ferramenta | Times e compras | Cada semestre |
+| Roteiro | O que vem primeiro | Direção e times | Atraso ou verba nova |
+| Registro de riscos | Tratar, vigiar ou aceitar | Quem responde pelo risco | Incidente |
+| Painel de custo | Manter, renegociar ou desligar | Financeiro e responsáveis | Todo mês |
+| Ata do fórum | Quem faz o quê, até quando | Quem pediu | A data combinada |
+
+**O artefato certo na hora errada também custa.** Uma arquitetura de referência escrita depois do primeiro caso transforma um acidente em regra: espere o padrão aparecer em três times. Um desenho detalhado antes da escolha gasta semanas em uma opção que pode cair. E, no dia em que Marta perguntou de onde sai o cadastro, nem o melhor roteiro responderia.
+
+Um papel fica fora da tabela: o mapa das pessoas envolvidas, com o que cada uma precisa. Ele é de uso interno e tem uma regra: escreva só o que você mostraria à própria pessoa. "Jonas precisa ver as alergias antes de largar a lista dele" passa. "Jonas resiste a tudo" não passa, e também não ajuda ninguém a decidir.
+
 ## A folha que acompanha cada artefato
 Antes de criar um catálogo, uma matriz ou um diagrama, preencha esta folha. Se a primeira linha não sair, o artefato não começa.
 

@@ -298,9 +298,24 @@ O registro é o que sobra de um processo, e o processo decide a qualidade dele. 
 
 A leitura em silêncio parece um detalhe. Ela resolve dois problemas de uma vez. Ninguém finge que leu. E quem fala menos em reunião tem o mesmo tempo que quem fala mais para apontar um defeito.
 
-Falta dizer quem decide. O modelo britânico responde com uma escada de quatro degraus, pelo alcance da decisão: um time; vários times de um programa; um departamento; o governo inteiro. A orientação geral é decidir no degrau mais baixo possível e subir quando a decisão afeta quem está fora dele. A estrutura é recomendada em todos os níveis e obrigatória só para as decisões que atravessam órgãos [@govuk2025]. A aula [aula:board] trata do fórum que recebe as que sobem.
-
 O teste de um bom processo é curioso: **de vez em quando, um ADR precisa ser recusado**. Se todos os registros da pasta foram aceitos na primeira leitura, eles estão sendo escritos depois da decisão, e a revisão virou carimbo.
+
+## Quem aprova depende do alcance
+O modelo britânico usa uma escada de quatro degraus: um time; vários times de um programa; um departamento; o governo inteiro. A orientação é decidir no degrau mais baixo possível e subir quando a decisão afeta quem está fora dele. A estrutura é recomendada em todos os níveis e obrigatória só para as decisões que atravessam órgãos [@govuk2025].
+
+A prática da autora usa cinco níveis e liga cada um ao que a página precisa trazer. É experiência profissional, sem estudo que a compare com outra. Preenchida para o Banco Alameda:
+
+| nível e alcance | exemplo no banco | quem aprova | o que a página exige |
+|---|---|---|---|
+| 1, um time, reversível | trocar a biblioteca de datas da tela | liderança técnica do time | registro curto |
+| 2, vários componentes de um sistema | o ADR 7: a tela, a ativação e o aviso ao atendimento | liderança técnica do sistema | comentários de quem é vizinho, de preferência; há dado pessoal? |
+| 3, vários times | um serviço único de avisos para todos os canais | arquitetura | comentários obrigatórios, custo básico, superfície de ataque (as portas novas por onde alguém pode entrar) |
+| 4, uma unidade de negócio | trocar o fornecedor do cadastro de contas | arquitetura e gerência do negócio | custo total em 3 anos, análise de privacidade |
+| 5, a organização toda | "dado pessoal não entra em teste sem proteção" | arquitetura, negócio e jurídico | todos os campos, avaliação de impacto, trilha de auditoria, revisão anual |
+
+Duas regras sustentam a tabela. **O nível 1 não passa pela arquitetura.** Se passar, ela vira fila, e os times aprendem a decidir antes e registrar depois. **Quem aprova assina junto.** "A arquitetura não deixou" dá lugar a "a decisão foi esta, estas pessoas a assinaram, por este motivo".
+
+A escada também pode virar burocracia. A cada trimestre, conte quantas decisões caíram em cada nível e quantos dias esperaram. Se quase tudo sobe para o 3, a descrição dos níveis está errada. Se ninguém usa o 4, junte-o a um vizinho. O fórum que recebe as que sobem é assunto de [aula:board]; o prazo de cada nível, de [aula:relogiodecisao].
 
 ## O direito administrativo resolveu este problema antes
 Há uma área que discute há mais de um século o que é uma decisão bem justificada: o direito público. O Estado decide sobre a vida das pessoas, e elas precisam poder contestar. A lei brasileira do processo administrativo federal exige que certos atos sejam **motivados**, com indicação dos fatos e dos fundamentos jurídicos. A motivação deve ser explícita, clara e congruente [@lei9784, art. 50].
@@ -466,6 +481,21 @@ Quando **não** escrever: a escolha se desfaz em um dia e não vai parecer estra
 **Rever se** a ativação passar a levar menos de um minuto, se as falhas caírem abaixo de 1 em cada 1.000 ou se os contatos passarem de 80 por semana.
 
 São cerca de 200 palavras. Os números são inventados. A aula [aula:adrmodelo] constrói outro registro, do começo ao fim.
+
+## O ADR 1: como este banco decide
+O primeiro registro de uma pasta deveria ser sobre o próprio processo. Sem ele, cada ADR reabre a discussão sobre quem pode aprovar. Este também é fictício.
+
+**Situação.** Aceito em 2 de março de 2026 por Lia (produto), Tomás (engenharia) e a gerência de arquitetura.
+
+**Contexto.** Em fevereiro, 11 decisões esperaram a mesma reunião, 9 dias em média. Sete envolviam um time só.
+
+**Decisão.** Usamos os cinco níveis, e o time aprova o nível 1 sozinho. Um registro passa por proposto, em comentário e aceito ou recusado; depois, pode ser substituído ou aposentado. Ele fica na pasta do sistema, e os de nível 3 a 5 entram também no índice comum. Partes obrigatórias: fatos, opções com o motivo da recusa, o que piora e quem assina.
+
+**Alternativas.** *Tudo passa pela arquitetura.* Dá uma visão única. Recusada: 7 de 11 esperariam sem precisar. *Cada time decide tudo.* Acaba com a espera. Recusada: 4 de 11 atingiam outros times.
+
+**Consequências.** Melhora: a rotina sai no dia. Piora: a arquitetura às vezes descobrirá tarde uma escolha local de que discorda.
+
+**Rever** em março de 2027, ou antes, se mais da metade das decisões de um trimestre subir ao nível 3.
 
 ## Registrar uma decisão antiga
 Sistemas herdados chegam sem motivo nenhum. Dá para escrever um registro depois, desde que ele diga o que é. O método é de quem trabalha com arquivos: separar a fonte da interpretação.

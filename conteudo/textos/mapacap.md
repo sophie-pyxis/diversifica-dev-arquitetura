@@ -323,6 +323,22 @@ Descrições reduzem a discordância e não a eliminam. Khaled El Emam estudou a
 
 Sobre os modelos de maturidade em geral, Lasrado, Vatrapu e Andersen leram mais de 150 artigos e concluíram que são raros os que têm base teórica sólida, método rigoroso e validação empírica. A maioria copia a estrutura de poucos modelos famosos [@lasrado2015]. Os cinco níveis são um costume. Se três descrevem melhor o seu caso, use três.
 
+## A nota precisa de prova
+Descrever os níveis não chega: falta perguntar o que sustenta a nota. A prática da autora usa quatro perguntas, que se respondem mostrando algo. No Santa Aurora, para "Liberar leito":
+
+| Pergunta | O que apareceu |
+|---|---|
+| Há documento? | Sim, o passo a passo da alta; a noite segue outro, que não está escrito |
+| Há meta de serviço? | Sim, só para o dia |
+| Há monitoramento? | O registro de horas existe, e ninguém o abria |
+| A recuperação foi testada? | Não se achou teste de como liberar leitos com o sistema parado |
+
+Lúcia tinha dado 4. Com essas respostas, a nota que se consegue defender é 3, e a linha do mapa passa a dizer por quê: "documento e medida existem; faltam meta à noite e teste de parada". É a mudança que a primeira passada previa: o calor vai a 10, e a escolha volta para a mesa.
+
+A nota que o próprio time se dá costuma subir? É o que a autora vê no trabalho, e a pesquisa pede uma frase mais cuidadosa. Em 2026, um levantamento comparou, em 110 conselhos locais ingleses, a nota de maturidade em dados que cada um se deu com outra, calculada a partir de respostas a perguntas concretas. Dentro do mesmo tema, quem ia pior em geral se dava nota menor. Entre temas, a ordem se inverteu: o que eles julgavam mais forte foi o mais fraco na conta [@lga2026, p. 48, 50-52]. Um mapa de capacidades compara justamente assuntos diferentes. O estudo não mostra que todo time infla a nota, e a segunda medida também dependia das respostas do conselho [@lga2026, p. 47]. A aula [aula:maturdados] examina esse caso.
+
+As provas aparecem em conversas individuais, de 30 a 45 minutos, com quem faz o trabalho. Uma pergunta abre bem: "o que o seu time faz que, se parasse, quebraria algo importante?". Feche antes a lista e o grau de detalhe, porque mudá-los no meio invalida as notas já dadas. E ligue cada nota a algo fora do mapa: uma linha do roteiro, um risco, um registro de decisão, uma verba. O mapa que só aparece na apresentação já morreu.
+
 ## Uma sessão de notas que deixa rastro
 Os estudos de concordância reunidos por El Emam seguiam um protocolo: grupos com a competência mínima, as mesmas evidências para todos, notas dadas em separado, nenhuma conversa sobre julgamento antes disso e só então a busca de consenso [@elemam1998, p. 10]. Ele foi feito para pesquisa e se adapta bem a uma oficina.
 

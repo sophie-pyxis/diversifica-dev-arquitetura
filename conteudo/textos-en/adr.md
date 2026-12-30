@@ -298,9 +298,24 @@ The record is what remains of a process, and the process decides its quality. Th
 
 Silent reading looks like a detail. It solves two problems at once. Nobody pretends to have read. And those who speak less in meetings have the same time as those who speak more to point out a flaw.
 
-It remains to say who decides. The British framework answers with a ladder of four steps, by the reach of the decision: one team; several teams in a programme; a department; the whole of government. The general guidance is to decide on the lowest possible step and to go up when the decision affects people outside it. The framework is recommended at every level and mandatory only for decisions that cut across organisations [@govuk2025]. The lesson [aula:board] deals with the forum that receives the ones that go up.
-
 The test of a good process is a curious one: **every so often, an ADR needs to be rejected**. If every record in the folder was accepted at first reading, they are being written after the decision, and the review has become a rubber stamp.
+
+## Who approves depends on the reach
+The British framework uses a ladder of four steps: one team; several teams in a programme; a department; the whole of government. The guidance is to decide on the lowest possible step and to go up when the decision affects people outside it. The framework is recommended at every level and mandatory only for decisions that cut across organisations [@govuk2025].
+
+The author's own practice uses five levels and ties each one to what the page has to contain. It is professional experience, with no study comparing it with another scheme. Filled in for Banco Alameda:
+
+| level and reach | example at the bank | who approves | what the page requires |
+|---|---|---|---|
+| 1, one team, reversible | replacing the date library on the screen | the team's technical lead | a short record |
+| 2, several components of one system | ADR 7: the screen, the activation and the notice to customer service | the system's technical lead | comments from the neighbours, preferably; is there personal data? |
+| 3, several teams | a single notification service for every channel | architecture | mandatory comments, basic cost, attack surface (the new doors through which someone could get in) |
+| 4, one business unit | changing the supplier of the account register | architecture and business management | total cost over 3 years, privacy analysis |
+| 5, the whole organisation | "personal data does not enter testing without protection" | architecture, business and legal | every field, impact assessment, audit trail, yearly review |
+
+Two rules hold the table up. **Level 1 does not go through architecture.** If it does, architecture becomes a queue, and teams learn to decide first and record later. **Whoever approves signs too.** "Architecture would not let us" gives way to "this was the decision, these people signed it, for this reason".
+
+The ladder can turn into bureaucracy as well. Every quarter, count how many decisions fell on each level and how many days they waited. If nearly everything climbs to 3, the levels are badly described. If nobody uses 4, merge it with a neighbour. The forum that receives the ones that go up is the subject of [aula:board]; the deadline for each level, of [aula:relogiodecisao].
 
 ## Administrative law solved this problem first
 One field has discussed for more than a century what a well-justified decision is: public law. The state decides about people's lives, and they need to be able to challenge it. Brazil's federal administrative procedure act requires certain acts to be **reasoned**, stating the facts and the legal grounds. The reasoning must be explicit, clear and consistent [@lei9784, art. 50].
@@ -466,6 +481,21 @@ When **not** to write: the choice can be undone in a day and will not look stran
 **Review if** activation comes to take less than a minute, if failures fall below 1 in every 1,000 or if contacts exceed 80 a week.
 
 That is about 200 words. The numbers are invented. The lesson [aula:adrmodelo] builds another record from beginning to end.
+
+## ADR 1: how this bank decides
+The first record in a folder should be about the process itself. Without it, every ADR reopens the discussion of who may approve. This one is fictional too.
+
+**Status.** Accepted on 2 March 2026 by Lia (product), Tomás (engineering) and the head of architecture.
+
+**Context.** In February, 11 decisions waited for the same meeting, 9 days on average. Seven involved a single team.
+
+**Decision.** We use the five levels, and the team approves level 1 alone. A record goes through proposed, in comment and accepted or rejected; later, it may be superseded or retired. It lives in the system's folder, and those on levels 3 to 5 also go into the common index. Mandatory parts: facts, options with the reason for each rejection, what gets worse and who signs.
+
+**Alternatives.** *Everything goes through architecture.* It gives a single view. Rejected: 7 out of 11 would wait for nothing. *Each team decides everything.* It ends the waiting. Rejected: 4 out of 11 affected other teams.
+
+**Consequences.** Better: routine choices are settled the same day. Worse: architecture will sometimes find out late about a local choice it disagrees with.
+
+**Review** in March 2027, or earlier, if more than half of a quarter's decisions climb to level 3.
 
 ## Recording an old decision
 Inherited systems arrive with no reasons at all. A record can be written afterwards, as long as it says what it is. The method belongs to people who work with archives: separate the source from the interpretation.

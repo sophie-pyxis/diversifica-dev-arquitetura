@@ -446,6 +446,18 @@ Antes de escrever uma carta nova, olhe os últimos dez pedidos do fórum que voc
 
 O passo 6 costuma ser o mais revelador. Se a resposta for "fizemos assim mesmo", a autoridade do fórum é formal e só.
 
+### Um encontro de 75 minutos
+Este roteiro vem da prática da autora, adaptado à Tamborim. É experiência, sem estudo que compare durações. Ela envia a pauta uma semana antes. A Tamborim promete decidir em 5 dias úteis, então envia dois dias úteis antes. Ninguém deveria ler um pedido pela primeira vez na sala.
+
+| Minutos | O que acontece | Com o que se sai |
+|---|---|---|
+| 10 | O que foi decidido da última vez, e o que aconteceu depois | Decisões que não andaram, com nome |
+| 40 | Dois pedidos, 20 minutos cada: 5 de fatos, 10 de opções e objeções, 5 para escrever a decisão | Resultado, responsável e data |
+| 15 | Riscos, exceções perto de vencer e custo do que já foi aprovado | O que rever, e quem revê |
+| 10 | Leitura em voz alta: aprovado, parado e por quê, próximo | A ata, enviada em 24 horas |
+
+Se os 20 minutos acabam sem acordo, vale a regra da carta: quem preside decide e escreve por quê, salvo em contrato acima de um ano, que pede 5 votos de 6. Se falta um fato, o item sai com o critério de desempate e uma data. Quem conduz não defende proposta própria; nesse item, passa a condução a outra pessoa. Jurídico e produto vêm quando a pauta toca o trabalho deles, e não toda semana. O primeiro bloco é o mais fácil de cortar, e é o único que mostra se o fórum muda alguma coisa.
+
 **Quando não ter um fórum.** Com um ou dois times que se falam todo dia, uma conversa registrada decide melhor. Se ninguém puder fazer valer as decisões, comece por conseguir esse apoio; um fórum sem ele vira teatro. Se quase todos os pedidos repetem a mesma pergunta, escreva a regra e teste-a de forma automática, como em [aula:fitness]. E se o assunto é ouvir opiniões, uma consulta por escrito resolve: veja [aula:assincrono].
 
 ## Exercícios
@@ -498,7 +510,19 @@ Use os números do National Audit Office: gastos digitais acima de 100 mil libra
 A equipe libera 47% do tempo e abre mão de 1% da economia declarada. Por hora de análise, os pedidos grandes rendem $\frac{99/53}{1/47} \approx 88$ vezes mais. A conta favorece a mudança com folga. Perguntas antes de aceitar: algum pedido pequeno criou dependência de longo prazo ou tocou dado pessoal? Quantos deixaram de existir porque o controle existia? Haverá quem divida um projeto de 3 milhões em quatro de 750 mil? Essa última pede uma regra de soma: contam juntos os pedidos com o mesmo objetivo em doze meses. Sem mexer no limite, dá para trocar a análise prévia dos pequenos por registro e sorteio: todos registram, e 5% são examinados depois.
 :::
 
-::: exercicio 7. Questão de qualificação
+::: exercicio 7. Os efeitos que o time não viu
+O time da loja virtual da Tamborim decidiu pôr um assistente de IA para tirar dúvidas de clientes, com acesso ao histórico de pedidos. Uma área, 12 mil reais por ano, e dá para desligar em um dia. O time registrou a escolha e seguiu. Aponte três efeitos, em assuntos diferentes, que a página não menciona. O caminho do pedido muda?
+:::
+
+::: solucao
+**Dado pessoal.** O histórico traz nome, endereço e compras, e passa a circular por um fornecedor. **Custo por uso.** Os 12 mil supõem o movimento do teste; o gasto cresce a cada conversa, e uma promoção pode multiplicá-lo. Falta um teto, com alguém que o vigie. **Superfície de ataque.** Qualquer pessoa pode escrever ao assistente e tentar fazê-lo mostrar o pedido de outra. Falta limitar o que ele consegue ler.
+
+O caminho muda. A carta manda pedir, antes, o parecer de quem responde pelo risco quando há dado pessoal. E o histórico serve a outras áreas, então o alcance não é de uma só.
+
+A nota cheia vai para quem percebe que o time não foi descuidado. Integração, dados, nuvem, IA, segurança e custo costumam ter gente própria, e cada grupo vê a sua parte. O fórum rende no que fica **entre** elas. Na prática da autora, este exercício, feito com uma decisão real, mostra depressa que olhar falta à mesa.
+:::
+
+::: exercicio 8. Questão de qualificação
 A cooperativa de crédito Aroeira do Vale, fictícia, tem 14 times e um fórum quinzenal de onze pessoas. Dados de um semestre, inventados: 60 pedidos; 52 aprovados, dos quais 45 sem mudança; mediana de espera de 9 dias úteis e nono decil de 41; 31 pedidos atingiam uma área só. Uma pesquisa interna diz que 8 em cada 10 membros do fórum o consideram "essencial"; entre os times, 3 em cada 10. Houve dois incidentes graves no semestre. Um veio de uma decisão local que não passou pelo fórum. O outro, de uma exceção aprovada há três anos e nunca revista. A diretora de tecnologia quer extinguir o fórum. A diretora de riscos quer que tudo passe por ele. Escreva uma recomendação de até duas páginas, com o que você sabe, o que não sabe e como saberia.
 :::
 

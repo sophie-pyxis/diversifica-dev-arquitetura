@@ -323,6 +323,22 @@ Descriptions reduce disagreement and do not remove it. Khaled El Emam studied th
 
 On maturity models in general, Lasrado, Vatrapu and Andersen read more than 150 papers and concluded that those with a sound theoretical basis, a rigorous method and empirical validation are rare. Most copy the structure of a few famous models [@lasrado2015]. The five levels are a custom. If three describe your case better, use three.
 
+## A score needs evidence
+Describing the levels is not enough: someone has to ask what holds the score up. The author's own practice uses four questions, answered by showing something. At Santa Aurora, for "Free up beds":
+
+| Question | What came up |
+|---|---|
+| Is there a document? | Yes, the discharge steps; the night shift follows others, which are not written down |
+| Is there a service target? | Yes, for the day only |
+| Is there monitoring? | The record of hours exists, and nobody opened it |
+| Has recovery been tested? | No test was found of how to free beds with the system down |
+
+Lúcia had given it a 4. With these answers, the score that can be defended is 3, and the row in the map now says why: "document and measurement exist; night target and outage test missing". It is the change the first pass foresaw: the heat goes to 10, and the choice comes back to the table.
+
+Do teams tend to raise their own score? That is what the author sees at work, and research asks for a more careful sentence. In 2026, a survey of 110 English local councils compared the data maturity score each gave itself with another, worked out from answers to concrete questions. Within the same theme, those doing worse generally gave themselves a lower score. Between themes, the order was inverted: the one they judged strongest was the weakest in the sum [@lga2026, p. 48, 50-52]. A capability map compares precisely different subjects. The study does not show that every team inflates its score, and the second measure also depended on the council's own answers [@lga2026, p. 47]. The lesson [aula:maturdados] examines this case.
+
+The evidence comes out in individual conversations, 30 to 45 minutes long, with those who do the work. One question opens well: "what does your team do that, if it stopped, would break something important?". Settle the list and the level of detail beforehand, because changing them midway invalidates the scores already given. And tie each score to something outside the map: a line in the roadmap, a risk, a decision record, a budget. A map that appears only in the presentation is already dead.
+
 ## A scoring session that leaves a trail
 The agreement studies gathered by El Emam followed a protocol: groups with the minimum competence, the same evidence for everyone, scores given separately, no conversation about judgements beforehand and only then the search for consensus [@elemam1998, p. 10]. It was made for research and adapts well to a workshop.
 
