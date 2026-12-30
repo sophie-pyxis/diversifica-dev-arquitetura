@@ -26,10 +26,12 @@ Essa promessa foi cumprida em boa parte. Você cria um índice e nenhum programa
 
 Repare no que ficou de fora. O modelo relacional protege o programa de mudanças na **representação**. Ele não protege de mudanças no **significado**, porque o banco não sabe o que "livre" quer dizer. Boa parte da dor do banco compartilhado mora nesse espaço.
 
-## Quatro autores olham a mesma coisa e veem problemas diferentes
-Em 2003, Gregor Hohpe e Bobby Woolf registraram o banco compartilhado como um dos quatro estilos de integrar aplicações, ao lado de troca de arquivos, chamada remota e mensagens. O padrão tem um argumento a favor que continua de pé: se todos usam o mesmo banco, os dados estão sempre de acordo entre si, e o intervalo entre uma mudança e outra é tão curto que o erro fica mais visível. O preço que eles apontam é o do desenho. Um esquema que sirva a todos é difícil de criar, e a dificuldade não é só técnica: há a política entre departamentos e a pressão de um sistema crítico para se separar [@hohpeshared].
+## A mesma coisa, vista por gente diferente, mostra problemas diferentes
+Em 2003, o livro de Gregor Hohpe e Bobby Woolf registrou o banco compartilhado como um dos quatro estilos de integrar aplicações, ao lado de troca de arquivos, chamada remota e mensagens. O texto desse padrão é assinado por um convidado, Martin Fowler [@hohpewoolf2003, p. 47]. Ele tem um argumento a favor que continua de pé: se todos usam o mesmo banco, os dados estão sempre de acordo entre si, e o intervalo entre uma mudança e outra é tão curto que o erro fica mais visível. O preço que ele aponta é o do desenho. Um esquema que sirva a todos é difícil de criar, e a dificuldade não é só técnica: há a política entre departamentos e a pressão de um sistema crítico para se separar [@hohpewoolf2003, p. 48]. E há um limite sem negociação: programa comprado pronto costuma aceitar só o próprio esquema, e o fornecedor o muda quando quer [@hohpewoolf2003, p. 49].
 
-Martin Fowler, em 2004, deu nome aos dois polos. No **banco de integração**, várias aplicações usam o mesmo armazenamento, e o esquema fica mais geral, mais complexo, ou as duas coisas. Ele conclui que o caminho deve ser evitado [@fowlerintegration]. No **banco de aplicação**, uma aplicação só controla e acessa o dado, e mudar fica mais barato porque todo o uso está dentro dela [@fowlerapplication]. O centro do argumento dele é a **mudança**.
+O livro discorda de si mesmo em um ponto que importa aqui. Para Fowler, dividir o banco tem a virtude de **forçar** cedo a conversa sobre o que cada palavra quer dizer, antes de o sistema entrar no ar [@hohpewoolf2003, p. 48]. O capítulo sobre mensagens responde que esse acordo geral é complicado demais para funcionar na prática, e que as diferenças de sentido voltarão com o próximo pacote comprado ou a próxima fusão; melhor traduzir [@hohpewoolf2003, p. 55]. O banco da pousada dá razão aos dois. Dividir a tabela só força a conversa se alguém a convocar.
+
+O mesmo Fowler, em 2004, deu nome aos dois polos e foi mais duro. No **banco de integração**, várias aplicações usam o mesmo armazenamento, e o esquema fica mais geral, mais complexo, ou as duas coisas. Ele conclui que o caminho deve ser evitado [@fowlerintegration]. No **banco de aplicação**, uma aplicação só controla e acessa o dado, e mudar fica mais barato porque todo o uso está dentro dela [@fowlerapplication]. O centro do argumento dele é a **mudança**.
 
 Pat Helland, em 2005, mudou a pergunta. Para ele, o dado que mora dentro de um serviço e o dado que viaja para fora são de naturezas diferentes. O de dentro é privado e só se alcança pela lógica do serviço. O de fora precisa ser imutável ou ter versão, porque quem o lê está em outro tempo [@helland2005, p. 1 a 5]. O centro do argumento é a **confiança**: compartilhar uma transação é deixar alguém segurar uma trava no seu banco enquanto decide a vida.
 
@@ -38,8 +40,8 @@ Chris Richardson descreve os dois lados para microsserviços. A favor, transaç�
 | Autor | O que está em jogo | Quando o conselho dele pesa menos |
 |---|---|---|
 | Codd | O programa não deve depender da representação | Quando o que muda é o sentido |
-| Hohpe e Woolf | Dados de acordo o tempo todo | Quando os dados podem divergir por minutos |
-| Fowler | Liberdade de mudar | Quando o esquema quase não muda |
+| Fowler, no livro de 2003 | Dados de acordo o tempo todo | Quando os dados podem divergir por minutos |
+| Fowler, em 2004 | Liberdade de mudar | Quando o esquema quase não muda |
 | Helland | Não confiar a sua trava a outro | Quando há uma equipe só |
 | Richardson | Ritmo de entrega e interferência | Quando os serviços são publicados juntos |
 
@@ -94,6 +96,8 @@ A previsão mais comum sobre uma mudança de tabela é dividir em dois grupos: a
 Andy Maule estudou exatamente isto na tese de doutorado dele, no University College London, com um exemplo de dois sistemas sobre um banco só. Ele separa o impacto em dois tipos. O **de erro** faz a consulta falhar. O **de aviso** não falha: o programa passa a se comportar de outro jeito, ou deveria passar e não passa [@maule2009, p. 10 e 11]. Se alguém acrescenta a coluna `titulo` como opcional, o cadastro antigo continua funcionando e grava pessoas sem título, dia após dia. Nenhuma tela fica vermelha.
 
 O segundo tipo é o que um banco compartilhado esconde melhor. O erro aparece na equipe que mudou ou na vizinha, no mesmo dia. O aviso aparece no relatório do mês seguinte, na equipe que não foi consultada.
+
+Um livro recente de arquitetura ainda segue a regra de bolso: põe tabela e coluna novas fora das mudanças que quebram, porque em geral não afetam consultas e gravações existentes [@fordhardparts2021, p. 134]. A frase está certa sobre a consulta, que continua rodando. Maule olha para o que ela passa a significar.
 
 Ele também anota de onde vem, na prática, a resposta para "quem vai quebrar". Vem da memória de quem administra o banco, das conversas dela com as equipes e, quando falta certeza, da intuição [@maule2009, p. 12 e 13]. O primeiro comentário da parte "Linha a linha" desta aula fala da mesma coisa.
 
@@ -578,6 +582,8 @@ Agora a parte que costuma ser esquecida. Se vender um quarto exige que os quatro
 
 O ganho existe com uma condição: cada sistema precisa conseguir trabalhar sem os outros por algum tempo, com uma cópia, uma fila ou um resultado parcial. Quem separa o banco e mantém a chamada direta pagou o preço inteiro e levou a parte ruim. A hipótese de independência também é otimista, porque os quatro servidores costumam dividir rede, fornecedor e a pessoa que aplica a atualização.
 
+Neal Ford e colegas listam a tolerância a falhas entre os motivos para separar, e a definem como parte do sistema seguir de pé enquanto outra cai [@fordhardparts2021, p. 143-144]. A conta acima não os desmente. Ela mostra o que a definição deixa para você: descobrir se a parte que ficou de pé ainda consegue vender um quarto.
+
 ## Três saídas, uma conta
 Quanto custa ficar, arrumar ou separar? O modelo abaixo é pequeno de propósito, e os números são inventados para a aula. São três equipes. Cada mudança na tabela consome 10 horas de conversa por equipe vizinha. Com dono e visão, só uma em cada quatro mudanças atravessa o contrato. Arrumar custa 60 horas e mais 20 por ano. Separar custa 400 horas e mais 150 por ano. O trabalho inicial é diluído em quatro anos.
 
@@ -602,6 +608,8 @@ Com até duas mudanças por ano, deixar como está ganha. A partir daí, dono e 
 E o banco próprio? Ele **nunca** ganha nesta tabela, e isso não depende dos valores que inventei, desde que custe mais do que a visão. O motivo está na fórmula. Um serviço também tem contrato, e a fração de mudanças que o atravessa é a mesma. Quem compra a separação física para reduzir conversa está pagando pelo que a visão já deu.
 
 O que a separação compra é outra coisa: a trava e a consulta longa do vizinho deixam de incomodar, cada um escala e escolhe tecnologia por conta própria, e a permissão fica impossível de burlar. Se nenhuma dessas três é o seu problema, a sua saída termina antes do servidor novo.
+
+Escalar costuma esbarrar primeiro em um número pouco lembrado, o de conexões. Quatro sistemas, com três cópias cada e dez conexões por cópia, pedem 120. Se o banco aceita 100, alguém espera; dobre as cópias em um feriado e são 240. Ford e colegas tratam isso como motivo próprio para separar e, antes disso, sugerem dar uma cota a cada sistema. Avisam também que a cota calculada por cópia perde o sentido quando as cópias se multiplicam. O sinal a vigiar é o tempo de espera por conexão [@fordhardparts2021, p. 138-143]. Os números deste parágrafo são inventados.
 
 # quebre
 ## Um tribunal de contas que tirou as visões depois de tê-las criado

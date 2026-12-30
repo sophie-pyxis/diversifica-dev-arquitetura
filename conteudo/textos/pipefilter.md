@@ -57,7 +57,11 @@ Eles também separam um caso que se parece com o estilo e não é: quando cada e
 
 A última linha mostra quanto a palavra andou. O guia da Azure discute falha parcial, mensagem repetida, identidade de rastreio e etapas que desfazem outras [@azurepipes]. Nada disso existia no cano do Unix, em que todos os processos nascem juntos, na mesma máquina, e morrem juntos. Quando alguém disser "é só um pipeline", pergunte de qual linha da tabela está falando. O custo muda muito.
 
-A versão de Hohpe e Woolf usa canais de mensagem no lugar de canos e chama de **porta** a ligação entre filtro e canal. O que se ganha é poder acrescentar, retirar ou reordenar etapas sem mexer nas outras, desde que todas falem a mesma interface [@hohpewoolf]. O que se paga é a operação dos canais, assunto da aula [aula:fila].
+A versão de Hohpe e Woolf usa canais de mensagem no lugar de canos e chama de **porta** a ligação entre filtro e canal. O que se ganha é poder acrescentar, retirar ou reordenar etapas sem mexer nas outras, desde que todas falem a mesma interface [@hohpewoolf2003, p. 71-72]. O que se paga é a operação dos canais, assunto da aula [aula:fila].
+
+O livro também limita o próprio conselho. Cada canal cobra memória, processador e a conversão do dado na ida e na volta. Se as etapas moram na mesma máquina, uma fila em memória serve melhor. Daí a recomendação de programar o filtro contra um cano abstrato e escolher o cano real depois [@hohpewoolf2003, p. 72]. É a liberdade de Conway outra vez, com quarenta anos a mais.
+
+Dois livros de arquitetura discordam sobre o que esse estilo aguenta. Para Hohpe e Woolf, cada filtro pode ter processo próprio, e o mais lento ganha cópias [@hohpewoolf2003, p. 73-74]. Mark Richards e Neal Ford, em 2020, dão ao estilo a nota mínima em escala e elasticidade e dizem que ele não tolera falhas, porque supõem tudo implantado em um programa só [@richardsford2020, p. 146-148]. A nota avalia a **implantação** suposta, e não a forma. O exemplo deles, que lê de um Kafka, já deixa ver que o cano pode sair do processo [@richardsford2020, p. 145-146]. Antes de usar uma tabela de notas por estilo, pergunte como ele foi implantado.
 
 ## Quatro vizinhos que se confundem com ele
 **Camadas.** Também são etapas empilhadas, mas a conversa vai e volta: a de cima chama e espera resposta. No fluxo de filtros, quem entrega não espera resposta nenhuma.
@@ -365,6 +369,8 @@ Se a etapa lenta aceitar $c$ cópias, o tempo efetivo dela cai para cerca de $t/
 | Com efeito externo | Mexe em algo fora do fluxo | Não paralelizar sem outro controle | `env`, `cp` |
 
 A última classe é a maior: 70,4% dos comandos do POSIX que eles analisaram [@vasilakis2021, p. 4]. Muitos desses nem leem uma entrada. O número não diz que sete em cada dez etapas da **sua** sequência são assim; diz que saber usar um comando em um cano ainda não diz se ele aceita cópias.
+
+A etapa que elimina repetidas mostra o valor da classe do meio. Hohpe e Woolf avisam que ela não aceita cópias sem cuidado, porque precisa lembrar de tudo o que já viu [@hohpewoolf2003, p. 74]. O cuidado é repartir por chave: se toda carta de mesmo número vai sempre para a mesma cópia, cada cópia lembra só da sua parte, e nenhuma repetida escapa. É a divisão que os logs particionados fazem, com um limite: não há mais trabalhadores úteis que partições [@kleppmann2017, p. 448-449].
 
 A segunda linha guarda uma armadilha. Ordenar duas metades e emendar parece funcionar.
 

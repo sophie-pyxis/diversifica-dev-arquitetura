@@ -31,6 +31,8 @@ As três se combinam. Um programa pode disparar uma chamada, fazer outra coisa e
 
 Gregor Hohpe, coautor do livro de padrões de integração, põe outro limite no entusiasmo. Ele compara chamada remota, mensagem ponto a ponto e publicação com assinatura, e conclui que o nível de acoplamento das soluções com mensagem é igual na maior parte das dimensões. O **tempo** é uma das que mudam: na chamada, a lentidão e a queda de quem responde passam para quem pediu; no envio de mão única, não [@hohpe2024a]. O formato do dado continua amarrando os dois lados. A fila não resolve um campo que mudou de nome.
 
+No livro, ele e Bobby Woolf já mediam acoplamento pelas **suposições** que um lado faz sobre o outro. Quanto mais suposições, mais eficiente é a conversa, e menos ela aguenta interrupção ou mudança [@hohpewoolf2003, p. 10]. Repare que essa régua dá um ganho a quem acopla. O mesmo livro diz considerar mensagens, em geral, a melhor forma de integrar aplicações, e lembra que é um livro sobre mensagens [@hohpewoolf2003, p. 55]. Leia o conselho com essa ressalva, que é dos próprios autores.
+
 ## Frouxo não quer dizer solto
 A expressão "sistema de acoplamento frouxo" circulava nos estudos de organizações antes de virar conselho de software. James Orton e Karl Weick reviram essa literatura em 1990 e apontaram um vício: autores escorregam de uma leitura de duas faces para uma leitura de uma face só, e o conceito perde a força de explicar [@orton1990].
 
@@ -92,6 +94,10 @@ Há um problema maior, que os autores reconhecem. A tela do teste espera a respo
 O mesmo experimento ajuda a corrigir a segunda previsão. Com 50 usuários, o gRPC atendeu 147 pedidos **a mais** que a fila em três minutos. Com o quádruplo de usuários, a fila passou à frente: 4.480 pedidos, contra 4.348 do gRPC, uma diferença de 3% [@shafabakhsh2020, p. 58].
 
 São três máquinas pequenas, uma configuração de cada tecnologia e uma rodada relatada por caso. O padrão, porém, combina com o que a teoria espera: a fila cobra um pedágio quando há folga e devolve estabilidade quando falta. Quem propõe eventos "para ficar rápido" em um sistema folgado vai entregar algo um pouco mais lento e bem mais difícil de seguir.
+
+Duas confusões alimentam o palpite. A primeira troca **paralelo** por assíncrono. Hohpe e Woolf comparam consultar um fornecedor por vez com consultar todos juntos, chamam o primeiro jeito de síncrono e o segundo de assíncrono, e estimam um ganho de quase $n$ vezes com $n$ fornecedores parecidos [@hohpewoolf2003, p. 364-365]. O ganho é do paralelo. Se o site do teatro pergunta a três bilheterias parceiras, com 200 ms cada, uma após a outra leva 600 ms; as três juntas, perto de 200. Chamadas comuns também fazem isso: Kleppmann cita as promessas como meio de pedir a vários serviços em paralelo e juntar os resultados [@kleppmann2017, p. 135].
+
+A segunda troca **responder logo** por terminar logo. Richards e Ford separam as duas coisas: aceitar o pedido em milissegundos melhora a espera de quem está na tela e não encurta o trabalho [@richardsford2020, p. 196-197]. O preço vem depois, quando o pedido aceito é recusado e é preciso achar a pessoa para contar.
 
 ## O que se sabe de fato é menos do que se repete
 Işıl Karabey Aksakalli e colegas procuraram a literatura sobre comunicação em microsserviços e ficaram com 38 estudos. Destes, 24 eram estudos de caso e **três** eram experimentos [@aksakalli2021, p. 8]. Os padrões mais citados foram a comunicação síncrona e a de publicar e assinar, e as autoras e os autores avisam que não dá para declarar um deles o mais popular: a escolha muda com a necessidade [@aksakalli2021, p. 15].
@@ -460,6 +466,8 @@ O mesmo sistema, no mesmo dia, falhou dos dois modos. Onde havia um banco entre 
 
 Traduza para a conta de disponibilidade. O plano "avisar o resto" da primeira passada vale 99,9% só se publicar o aviso não for mais um passo obrigatório da compra. Se for, multiplique também a fila. Uma fila de 99,95% leva os 99,9% da reserva para 99,85%, e a compra ficou **pior** do que com a reserva sozinha. O registro na mesma transação tira esse fator, e é por isso que a decisão da aula o exige.
 
+Parte da confusão vem de uma premissa que mudou. No sistema de mensagens que Hohpe e Woolf descrevem, a mensagem é guardada primeiro **no computador de quem envia**, e só depois segue pela rede [@hohpewoolf2003, p. xxxiii, 123]. Publicar ali não depende do vizinho. Kleppmann descreve o arranjo de muitos produtos atuais: a fila é um servidor, e quem publica se liga a ele como cliente [@kleppmann2017, p. 443]. Publicar virou uma chamada remota. O conselho de "enviar e esquecer" foi herdado sem a guarda local que o sustentava. Gravar o aviso no próprio banco a devolve. A comparação entre os dois livros é da aula.
+
 A aula [aula:assincc4] conta um caso irmão, de 2020, em que um aviso que não deveria parar ninguém parou o serviço de login de uma nuvem, porque a memória reservada para ele encheu. Os dois casos pedem a mesma pergunta em toda revisão: **o que faz quem publica quando não consegue publicar?**
 
 ## Quatro milhões de e-mails que chegaram quarenta minutos depois
@@ -493,6 +501,8 @@ Um time adota eventos, publica `calcular frete` e fica lendo outra fila até apa
 Conte as dependências. Antes, a compra precisava do serviço de frete. Agora precisa do serviço, da fila de ida, da fila de volta e de alguém que ligue a resposta ao pedido certo. As partes se multiplicam como antes, com mais fatores. O experimento de Shafabakhsh e colegas tinha essa forma, e os autores foram honestos em dizer que o cenário não aproveita o que a fila oferece [@shafabakhsh2020, p. 60].
 
 O disfarce às vezes compensa. Uma fila na frente de um serviço que não aguenta picos protege esse serviço, mesmo com alguém esperando. O nome do ganho, porém, é **proteção contra pico**, e não independência. Quem escreve o nome certo no registro de decisão consegue saber depois se funcionou.
+
+Há um segundo ganho possível, do lado de quem pede. Hohpe e Woolf tratam pedido e resposta por mensagens como padrão legítimo, com um canal para cada sentido. Se quem pediu fica parado à espera e cai, dificilmente retoma. Se uma parte separada lê as respostas, ele reinicia e continua [@hohpewoolf2003, p. 155-156]. Isso só funciona se estiver gravado a que compra cada resposta pertence.
 
 Um teste rápido, da aula: desligue o serviço que recebe os avisos e tente comprar. Se a compra falha, você tem uma chamada, qualquer que seja o nome da biblioteca.
 

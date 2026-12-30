@@ -16,7 +16,9 @@ A **translator** is a function $t$ that takes each message in a format $A$ to a 
 An **aggregator** is a machine with state. It receives several messages, remembers what is missing and emits a new message when a condition becomes true.
 :::
 
-**This definition belongs to the lesson, not to the book.** The book describes the patterns in prose and drawings. The definition helps you see a division that the four names hide: three pieces treat each message on its own, and one has to remember the earlier ones.
+**This definition belongs to the lesson, not to the book.** The book describes the patterns in prose and drawings. The definition helps you see a division that the four names hide: here, three pieces treat each message on its own, and one has to remember the earlier ones.
+
+The book is broader on one point. For its authors, a router is defined by not altering the content, and memory is optional. Some routers decide by looking at earlier messages, such as one that discards repeats, and some decide by the state of the environment, such as one that steers around a destination that is down [@hohpewoolf2003, p. 80, 82]. The aggregator, by contrast, always keeps state [@hohpewoolf2003, p. 269]. The proofs in this lesson use the router without memory. If yours keeps anything, they don't cover it.
 
 ## Separate by what changes, not by the steps
 In 1972, Parnas compared two divisions of the same program. The first put each processing step into a module: read, shift, sort, print. He supposed that most programmers would propose something like it. The second gave each module one decision to hide from the others. He then listed likely changes. Changing how the lines were stored touched **every** module in the first division, and a single one in the second [@parnas1972, p. 1054-1055].
@@ -195,10 +197,14 @@ print(f"Limit: {1000 / demand[worst]:.0f} orders per second, because of the {wor
 
 The times are invented. The translator takes 1.5 ms, less than half the splitter's time, and is still the bottleneck, because it is visited six times. Whoever looks only at the time per call tunes the wrong piece. Notice too what is **not** in the limit: waiting. Close to it, the queue grows long before the sum reports a problem. The lesson [aula:little] deals with that relation.
 
+Adding copies of the slow piece raises throughput and charges for it in order. Hohpe and Woolf present the single router as a guarantee that messages are handled in sequence and, on the next page, suggest routers in parallel against the bottleneck [@hohpewoolf2003, p. 80-81]. The two advantages don't come together: the book itself warns, when it discusses filters, that copies can change the order [@hohpewoolf2003, p. 74]. Kleppmann shows a less visible case. With several readers on the same queue, the crash of one makes its message come back later, behind another that was sent after it [@kleppmann2017, p. 446].
+
 ## Every hop can repeat, and the repeats multiply
 Every passage between pieces is a delivery. Suppose each delivery has a chance $q$ of happening a second time, independently, and that no piece discards repeats. After $k$ hops, the average number of copies is $(1+q)^k$, because each copy that reaches a hop produces $1+q$ on average at the other end.
 
 With $q = 0.02$ and four hops, an average of 1.082 copies arrive per message. With eight, 1.172. Independence is an assumption made by the lesson. In a real outage, many deliveries repeat together, and the average misleads even more. The design conclusion doesn't depend on the value of $q$: splitting into more pieces increases the number of places where a repeat can be born. The aggregator, at the end of the line, receives all of them.
+
+The patterns book contradicts itself here, and it is worth knowing which page to trust. The introduction says that the receiver can count on a single copy [@hohpewoolf2003, p. xxxiii]. The pattern for a receiver that tolerates repeats undoes the promise: even reliable channels can deliver twice, for example when the acknowledgement is lost on the way [@hohpewoolf2003, p. 528]. Go with the second. What to do with the repeat belongs to [aula:idem].
 
 # linhas
 ## When the router and the translator can swap places
@@ -319,6 +325,8 @@ An order with several items goes through a splitter and comes back through an ag
 With all three, the reconstruction works for any order of arrival and any repetition: store each part in its position, ignore a position that is already taken, and close when positions 1 to the total are full. One case remains that the header doesn't solve: the part that never arrives. For that you need a deadline.
 
 In the short lesson, the total was written into the program: "of 2 parts". That works while every batch has a Pix payment and a slip. On the day a batch comes with Pix alone, the program will wait for ever for a part that doesn't exist. The total has to come from whoever created the batch.
+
+The book is less demanding than the list above. It recommends that each part point to the original message, treats numbering as useful in some cases and, in one example, leaves the position out because the order of the items doesn't matter there [@hohpewoolf2003, p. 262-263]. The list shows what that saving costs. With no number on each part, one item delivered twice and two identical items look the same. If order doesn't matter, drop the order, and keep an identifier on every part.
 
 ## A flow can become a machine that you explore completely
 Prose and drawings don't answer "can this flow deliver twice?". A formal model does. The one most used for integrations is the **Petri net**.

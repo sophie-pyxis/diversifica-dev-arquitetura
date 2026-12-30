@@ -1,8 +1,8 @@
 # ideia
 ## O padrão original promete menos do que a fama dele
-Gregor Hohpe e Bobby Woolf descreveram o modelo canônico em 2003, em um catálogo de padrões de mensagens. A pergunta deles é modesta: como diminuir as dependências entre aplicações que usam formatos diferentes? A resposta é um modelo **independente de qualquer aplicação**, usado nas mensagens que elas trocam [@hohpe2003].
+Gregor Hohpe e Bobby Woolf descreveram o modelo canônico em 2003, em um catálogo de padrões de mensagens. A pergunta deles é modesta: como diminuir as dependências entre aplicações que usam formatos diferentes? A resposta é um modelo **independente de qualquer aplicação**, usado nas mensagens que elas trocam [@hohpewoolf2003, p. 355-356].
 
-Repare no que o texto não diz. Ele fala de "várias aplicações" que vão trabalhar juntas, e não da empresa inteira. Fala de mensagens, e não de bancos de dados. E avisa que, com poucas aplicações, o padrão complica mais do que ajuda [@hohpe2003]. A ambição de um modelo único para tudo veio de outro lugar.
+Repare no que o texto não diz. Ele fala de "várias aplicações" que vão trabalhar juntas, e não da empresa inteira. Fala de mensagens, e não de bancos de dados. E avisa que, com poucas aplicações, o padrão pode complicar mais do que ajuda [@hohpewoolf2003, p. 356]. O capítulo avisa ainda que o modelo só precisa cobrir a parte dos dados que entra nas mensagens, e que quase toda empresa já fracassou ao menos uma vez com um modelo de dados corporativo [@hohpewoolf2003, p. 358]. A ambição de um modelo único para tudo veio de outro lugar.
 
 No mesmo ano, Martin Fowler descreveu esse outro lugar. Em quase toda grande empresa ele encontrava um grupo encarregado de um modelo conceitual da companhia inteira. A observação dele: um modelo assim é muito grande, ou muito abstrato, ou as duas coisas, e nos dois casos pouca gente o entende. Quando a integração passa a ser por mensagens, dá para ter **vários** modelos canônicos, que podem se sobrepor e que cobrem só o que se comunica [@fowler2003].
 
@@ -64,7 +64,7 @@ O caso europeu mostra a vantagem com clareza. O termo BT-27 é o nome do vendedo
 Quando duas equipes discutem se o campo se chama `at_gate` ou `noPortao`, estão no andar de baixo, e um programa resolve a diferença. Quando discutem se o avião "chegou", estão no de cima. Pergunte em que andar está a conversa antes de marcar a segunda reunião.
 
 ::: limite O que esta aula leu
-O capítulo completo de Hohpe e Woolf está em um livro pago; usamos a página pública do padrão. As normas ISO 20022 e EN 16931 também são pagas, e as descrevemos pelo que o Banco Central e a Comissão Europeia publicam. Dos artigos de 1986, 1990 e 2004, lemos o resumo.
+De Hohpe e Woolf, lemos no livro o capítulo do padrão. As normas ISO 20022 e EN 16931 são pagas, e as descrevemos pelo que o Banco Central e a Comissão Europeia publicam. Dos artigos de 1986, 1990 e 2004, lemos o resumo.
 :::
 
 # imagine
@@ -100,6 +100,8 @@ Com um remetente, $m \le 1 \cdot r = r$. As traduções com formato comum são $
 :::
 
 A pista é a única que informa o pouso. Para esse campo sozinho, um formato neutro acrescentaria uma tradução e não tiraria nenhuma. O que os outros onze precisam é que a **pista** publique o pouso em um formato estável, com definição e aviso de mudança. É a linguagem publicada por quem é dono do fato, e o assunto volta em [aula:contrato].
+
+O teorema conta as traduções de hoje. Hohpe e Woolf lembram um ganho que ele não vê: a troca futura de um sistema fica bem mais barata quando os outros falam com o formato comum, e não com ele [@hohpewoolf2003, p. 357]. Suponha que o sistema da pista seja substituído. Com onze traduções diretas a partir do formato interno dele, refazem-se onze. Com um formato que não é o interno, refaz-se uma. O contrato estável publicado pela pista dá o mesmo abrigo, desde que **não** seja uma cópia das tabelas dela.
 
 O formato neutro ganha quando há vários remetentes do mesmo assunto: três sistemas de companhias aéreas que informam o portão, dois de bagagem, o plano de voo. Com $e = 4$ e $r = 9$, são até 36 traduções diretas contra 13.
 
@@ -417,7 +419,7 @@ São relatos de casos, de décadas e setores diferentes, e casos ruins atraem ma
 ::: debate "É uma ideia horrível" ou "falta fazer direito"?
 **Stefan Tilkov**, consultor, escreveu em 2015 o ataque mais citado. Pessoa e Contrato são coisas diferentes em contextos diferentes, e isso é a realidade, e não um defeito de implementação. O processo de acordo produz um formato cheio de campos opcionais, porque cada um insiste no seu, e com esquisitices herdadas de sistemas antigos [@tilkov2015].
 
-**Hohpe e Woolf** mostram o ganho que ele deixa de lado: com seis aplicações que conversam entre si, são 30 tradutores contra 12 [@hohpe2003].
+**Hohpe e Woolf** mostram o ganho que ele deixa de lado: com seis aplicações que conversam entre si, são 30 tradutores contra 12, com empate em três [@hohpewoolf2003, p. 357]. O livro diz que o número cresce de forma exponencial [@hohpewoolf2003, p. 356]; pela conta dele mesmo, $n(n-1)$, o crescimento é quadrático. O conselho é ficar com o modelo comum, salvo quando o desempenho não permite, porque cada mensagem passa por duas traduções [@hohpewoolf2003, p. 358]. Esta aula põe mais uma exceção: o assunto que tem um remetente só.
 
 **Onde os dois combinam.** Tilkov aceita um modelo comum com três cuidados: deixar as partes independentes serem definidas por quem responde por elas, padronizar **pedaços pequenos** em vez do mundo e deixar as equipes **puxarem** o que lhes serve, sem empurrão do centro [@tilkov2015]. Isso é muito próximo do que esta aula chama de formato por assunto.
 

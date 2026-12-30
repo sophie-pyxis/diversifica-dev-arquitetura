@@ -26,10 +26,12 @@ That promise was largely kept. You create an index and no program stops working.
 
 Notice what was left out. The relational model protects a program from changes in **representation**. It does not protect it from changes in **meaning**, because the database does not know what "free" means. Much of the pain of the shared database lives in that gap.
 
-## Four authors look at the same thing and see different problems
-In 2003, Gregor Hohpe and Bobby Woolf recorded the shared database as one of the four styles of integrating applications, next to file transfer, remote calls and messaging. The pattern has an argument in its favour that still stands: if everyone uses the same database, the data always agrees, and the gap between one change and the next is so short that errors are more visible. The price they point to is design. A schema that serves everybody is hard to create, and the difficulty is not only technical: there is politics between departments, and pressure from a critical system to break away [@hohpeshared].
+## The same thing, seen by different people, shows different problems
+In 2003, the book by Gregor Hohpe and Bobby Woolf recorded the shared database as one of the four styles of integrating applications, next to file transfer, remote calls and messaging. The text of that pattern is signed by a guest, Martin Fowler [@hohpewoolf2003, p. 47]. It has an argument in its favour that still stands: if everyone uses the same database, the data always agrees, and the gap between one change and the next is so short that errors are more visible. The price he points to is design. A schema that serves everybody is hard to create, and the difficulty is not only technical: there is politics between departments, and pressure from a critical system to break away [@hohpewoolf2003, p. 48]. And there is a limit that leaves no room for negotiation: a packaged application usually accepts only its own schema, and the vendor changes it at will [@hohpewoolf2003, p. 49].
 
-Martin Fowler, in 2004, named the two poles. In an **integration database**, several applications use the same store, and the schema becomes more general, more complex, or both. He concludes that it should be avoided [@fowlerintegration]. In an **application database**, a single application controls and accesses the data, and change is cheaper because all the use is inside it [@fowlerapplication]. At the centre of his argument is **change**.
+The book disagrees with itself on a point that matters here. For Fowler, sharing the database has the virtue of **forcing** an early conversation about what each word means, before the system goes live [@hohpewoolf2003, p. 48]. The chapter on messaging replies that this general agreement is too complicated to work in practice, and that differences of meaning will return with the next package bought or the next merger; better to translate [@hohpewoolf2003, p. 55]. The guest house's database bears both of them out. Sharing the table forces the conversation only if someone calls it.
+
+The same Fowler, in 2004, named the two poles and was harsher. In an **integration database**, several applications use the same store, and the schema becomes more general, more complex, or both. He concludes that it should be avoided [@fowlerintegration]. In an **application database**, a single application controls and accesses the data, and change is cheaper because all the use is inside it [@fowlerapplication]. At the centre of his argument is **change**.
 
 Pat Helland, in 2005, changed the question. For him, the data that lives inside a service and the data that travels outside it differ in nature. Data on the inside is private and is reached only through the service's logic. Data on the outside has to be immutable or versioned, because whoever reads it is in another time [@helland2005, p. 1 to 5]. At the centre is **trust**: sharing a transaction means letting somebody hold a lock in your database while they make up their mind.
 
@@ -38,8 +40,8 @@ Chris Richardson describes both sides for microservices. In favour, familiar tra
 | Author | What is at stake | When the advice weighs less |
 |---|---|---|
 | Codd | The program must not depend on the representation | When what changes is the meaning |
-| Hohpe and Woolf | Data in agreement at all times | When data may differ for minutes |
-| Fowler | Freedom to change | When the schema hardly changes |
+| Fowler, in the 2003 book | Data in agreement at all times | When data may differ for minutes |
+| Fowler, in 2004 | Freedom to change | When the schema hardly changes |
 | Helland | Not trusting others with your lock | When there is a single team |
 | Richardson | Pace of delivery and interference | When the services are released together |
 
@@ -94,6 +96,8 @@ The most common prediction about a table change splits into two groups: deleting
 Andy Maule studied exactly this in his doctoral thesis at University College London, with an example of two systems on one database. He separates impact into two kinds. An **error** impact makes the query fail. A **warning** impact does not fail: the program starts behaving differently, or ought to and does not [@maule2009, p. 10 and 11]. If someone adds the column `title` as optional, the old registration screen goes on working and saves people without a title, day after day. No screen turns red.
 
 The second kind is the one a shared database hides best. The error shows up in the team that made the change or in the one next door, on the same day. The warning shows up in next month's report, in the team nobody consulted.
+
+A recent architecture book still follows the rule of thumb: it places new tables and columns outside the changes that break things, because in general they don't affect existing queries and writes [@fordhardparts2021, p. 134]. The sentence is right about the query, which keeps running. Maule looks at what the query comes to mean.
 
 He also notes where the answer to "who will break?" comes from in practice. It comes from the memory of whoever administers the database, from her conversations with the teams and, when certainty is missing, from gut feeling [@maule2009, p. 12 and 13]. The first comment in this lesson's "Line by line" section is about the same thing.
 
@@ -578,6 +582,8 @@ Now the part that tends to be forgotten. If selling a room requires all four to 
 
 The gain exists on one condition: each system must be able to work without the others for a while, with a copy, a queue or a partial result. Whoever separates the database and keeps the direct call has paid the full price and taken the bad half. The independence assumption is optimistic too, because the four servers usually share a network, a supplier and the person who applies the update.
 
+Neal Ford and colleagues list fault tolerance among the reasons to separate, and define it as part of the system staying up while another part goes down [@fordhardparts2021, p. 143-144]. The sum above doesn't contradict them. It shows what the definition leaves to you: finding out whether the part that stayed up can still sell a room.
+
 ## Three ways out, one sum
 How much does it cost to stay, to tidy up or to separate? The model below is small on purpose, and the numbers are invented for the lesson. There are three teams. Each change to the table takes 10 hours of conversation per neighbouring team. With an owner and a view, only one change in four crosses the contract. Tidying up costs 60 hours plus 20 a year. Separating costs 400 hours plus 150 a year. The initial work is spread over four years.
 
@@ -602,6 +608,8 @@ With up to two changes a year, leaving things as they are wins. From there on, a
 And the separate database? It **never** wins in this table, and that does not depend on the values I invented, as long as it costs more than the view. The reason is in the formula. A service has a contract too, and the share of changes that crosses it is the same. Whoever buys physical separation to reduce conversation is paying for what the view already gave.
 
 What separation buys is something else: the neighbour's lock and long query stop being a nuisance, each system scales and chooses its technology on its own, and the permission becomes impossible to get round. If none of those three is your problem, your way out ends before the new server.
+
+Scaling often runs first into a number few people remember, the number of connections. Four systems, with three copies each and ten connections per copy, ask for 120. If the database accepts 100, somebody waits; double the copies over a bank holiday and it is 240. Ford and colleagues treat this as a reason to separate in its own right and, before that, suggest giving each system a quota. They also warn that a quota worked out per copy loses its meaning when the copies multiply. The sign to watch is the time spent waiting for a connection [@fordhardparts2021, p. 138-143]. The numbers in this paragraph are invented.
 
 # quebre
 ## An audit court that dropped its views after creating them

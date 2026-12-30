@@ -31,6 +31,8 @@ The three combine. A program can fire off a call, do something else and collect 
 
 Gregor Hohpe, co-author of the book on integration patterns, sets another limit on the enthusiasm. He compares remote calls, point-to-point messages and publishing with subscription, and concludes that the level of coupling of message-based solutions is the same along most dimensions. **Time** is one of those that change: in a call, the slowness and the outage of whoever answers pass to whoever asked; in a one-way message, they do not [@hohpe2024a]. The data format still ties both sides together. A queue does not solve a field that changed its name.
 
+In the book, he and Bobby Woolf already measured coupling by the **assumptions** one side makes about the other. The more assumptions, the more efficient the conversation, and the less it withstands interruption or change [@hohpewoolf2003, p. 10]. Notice that this ruler grants a gain to those who couple. The same book says it considers messaging, in general, the best way to integrate applications, and reminds you that it is a book about messaging [@hohpewoolf2003, p. 55]. Read the advice with that caveat, which is the authors' own.
+
 ## Loose does not mean loose from everything
 The phrase "loosely coupled system" circulated in studies of organisations before it became software advice. James Orton and Karl Weick reviewed that literature in 1990 and pointed to a bad habit: authors slide from a two-sided reading to a one-sided one, and the concept loses its power to explain [@orton1990].
 
@@ -92,6 +94,10 @@ There is a bigger problem, which the authors acknowledge. The page in the test w
 The same experiment helps to correct the second prediction. With 50 users, gRPC served 147 requests **more** than the queue in three minutes. With four times as many users, the queue moved ahead: 4,480 requests against 4,348 for gRPC, a 3% difference [@shafabakhsh2020, p. 58].
 
 These are three small machines, one configuration of each technology and one reported run per case. The pattern, though, fits what theory expects: the queue charges a toll when there is slack and pays back stability when there is none. Anyone proposing events "to make it fast" in a system with slack will deliver something slightly slower and much harder to follow.
+
+Two confusions feed the guess. The first mistakes **parallel** for asynchronous. Hohpe and Woolf compare asking one supplier at a time with asking all of them together, call the first way synchronous and the second asynchronous, and estimate a gain of almost $n$ times with $n$ similar suppliers [@hohpewoolf2003, p. 364-365]. The gain comes from the parallelism. If the theatre's site asks three partner box offices, at 200 ms each, one after another takes 600 ms; the three together, close to 200. Ordinary calls can do that too: Kleppmann mentions promises as a means of asking several services in parallel and combining the results [@kleppmann2017, p. 135].
+
+The second mistakes **answering soon** for finishing soon. Richards and Ford keep the two apart: accepting the request in milliseconds improves the wait of whoever is at the screen and doesn't shorten the work [@richardsford2020, p. 196-197]. The price comes later, when the accepted request is refused and you have to find the person to tell them.
 
 ## What is really known is less than what is repeated
 Işıl Karabey Aksakalli and colleagues searched the literature on communication in microservices and kept 38 studies. Of these, 24 were case studies and **three** were experiments [@aksakalli2021, p. 8]. The most cited patterns were synchronous communication and publish and subscribe, and the authors warn that neither can be declared the most popular: the choice changes with the need [@aksakalli2021, p. 15].
@@ -460,6 +466,8 @@ The same system, on the same day, failed in both ways. Where there was a databas
 
 Translate that into the availability sum. The first pass's plan of "notifying the rest" is worth 99.9% only if publishing the notice is not one more mandatory step of the purchase. If it is, multiply the queue in as well. A queue at 99.95% takes the booking's 99.9% down to 99.85%, and the purchase is now **worse** than with the booking alone. Recording the notice in the same transaction removes that factor, and that is why the lesson's decision requires it.
 
+Part of the confusion comes from a premise that changed. In the messaging system that Hohpe and Woolf describe, the message is stored first **on the sender's computer**, and only then travels over the network [@hohpewoolf2003, p. xxxiii, 123]. Publishing there doesn't depend on the neighbour. Kleppmann describes the arrangement of many current products: the queue is a server, and whoever publishes connects to it as a client [@kleppmann2017, p. 443]. Publishing has become a remote call. The advice to "send and forget" was inherited without the local store that held it up. Writing the notice in your own database gives it back. The comparison between the two books is the lesson's.
+
 The lesson [aula:assincc4] tells a sister case, from 2020, in which a notice that should not have stopped anyone stopped a cloud's sign-in service, because the memory set aside for it filled up. Both cases ask for the same question in every review: **what does the publisher do when it cannot publish?**
 
 ## Four million emails that arrived forty minutes later
@@ -493,6 +501,8 @@ A team adopts events, publishes `work out shipping` and keeps reading another qu
 Count the dependencies. Before, the purchase needed the shipping service. Now it needs the service, the outbound queue, the return queue and something that links the answer to the right request. The shares multiply as before, with more factors. The experiment by Shafabakhsh and colleagues had this shape, and the authors were honest in saying that the scenario does not take advantage of what a queue offers [@shafabakhsh2020, p. 60].
 
 The disguise sometimes pays. A queue in front of a service that cannot bear peaks protects that service, even with somebody waiting. The name of the gain, though, is **protection against peaks**, and not independence. Whoever writes the right name in the decision record can find out later whether it worked.
+
+There is a second possible gain, on the side of whoever asks. Hohpe and Woolf treat request and reply over messages as a legitimate pattern, with one channel for each direction. If the requester stands waiting and crashes, it will struggle to pick up again. If a separate part reads the replies, it restarts and carries on [@hohpewoolf2003, p. 155-156]. That works only if it is recorded which purchase each reply belongs to.
 
 A quick test, from this lesson: switch off the service that receives the notices and try to buy. If the purchase fails, you have a call, whatever the library is named.
 

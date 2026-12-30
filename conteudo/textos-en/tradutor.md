@@ -6,6 +6,8 @@ The short lesson converts `£90.00` into 9,000 pence. There are three layers in 
 - **Structure.** A field `address` on one side; street, number and town on the other. The error shows when a piece is missing.
 - **Meaning.** Does the price include tax? Does the delivery time count working days? Is the weight in kilos? Here the program reads, converts and carries on. Nothing warns you.
 
+Hohpe and Woolf divide the work in another way, into four layers that run from transport to the structure of the data, so that you can swap one without touching the others [@hohpewoolf2003, p. 87-90]. It is a good division for building pieces. It gives meaning no layer of its own, and meaning turns up inside the others: two departments divide the country into different regions, and a code from one may have no match in the other [@hohpewoolf2003, p. 88]. This lesson divides by the way the error shows itself, and so sets meaning apart.
+
 ::: definicao Correct translator
 Let $\llbracket a \rrbracket_A$ be the meaning of message $a$ under the agreement for format $A$, and likewise for $B$. The translator $t: A \to B$ is **correct** if, for every message $a$ it accepts,
 $$ \llbracket t(a) \rrbracket_B = \llbracket a \rrbracket_A $$
@@ -27,6 +29,8 @@ Hohpe described the aggregator in 2002 with a question that still rules: the cha
 ::: definicao Aggregator
 An aggregator is defined by three choices: the **correlation**, which says which group a message belongs to; the **completeness**, which says when the group closes; and the **combination** $\oplus$, which turns the parts into a result.
 :::
+
+The three choices come from Hohpe and Woolf [@hohpewoolf2003, p. 270]; the notation is the lesson's. The book also adds a fifth way of closing to the 2002 list: a business fact ends the group [@hohpewoolf2003, p. 273]. If the quotes are there to fill the six o'clock lorry, what closes the group is the notice "lorry has left", and not a timer. On the day the departure is late, the closing is late with it, and nobody touches the program.
 
 **People who study data streams** reached the same point by another road. Tucker and colleagues noticed that two kinds of operation don't suit an endless stream: those that keep state without limit, and those that answer only after reading everything. The way out was to put marks in the stream itself that say "this section has ended" [@tucker2003]. The 2015 paper on the Dataflow model went further and asked for a change of attitude: to live on the assumption that we will never know whether all the data has arrived [@akidau2015, p. 1792]. Their first design principle is never to rely on any notion of completeness [@akidau2015, p. 1801]. The lesson's aggregator, with a deadline and a list of who was missing, is a small version of that attitude.
 
@@ -336,11 +340,12 @@ The challenge in the short lesson ended with a warning: the group closes only wh
 | The clock runs out | Closes with what there is and says what was missing | Ignores | Ignores |
 | The program restarts | Reloads and resets the timer | Reloads the closed mark | Nothing to do |
 
-Three consequences are often missing from the design.
+Four consequences are often missing from the design.
 
 - **The deadline is stored, not only the duration.** If the program stores "800 ms from now" and restarts, the group gains extra time with every crash. Store the instant at which it expires.
 - **The part is acknowledged only after being stored.** Acknowledging to the channel and crashing before writing loses the part. Writing and crashing before acknowledging repeats it, and the key by source absorbs that.
-- **The closed mark has a deadline too.** It exists to recognise late arrivals. Keeping it for ever makes memory grow; erasing it early lets the late reply open a ghost group with a single part. Choose a time longer than the longest delay you have measured.
+- **The closed mark has a deadline too.** It exists to recognise late arrivals. Keeping it for ever makes memory grow; erasing it early lets the late reply open a ghost group with a single part. Choose a time longer than the longest delay you have measured. Keeping only the fact that the group closed, without its content, makes that margin cheap [@hohpewoolf2003, p. 271].
+- **The request with no reply at all has to expire too.** In the table, the group is born with the first part. If none arrives, there is no group, no deadline, and nobody is told. Hohpe and Woolf describe the variant in which the aggregator receives a copy of the request beforehand and knows what to expect [@hohpewoolf2003, p. 274]. The deadline then runs from the moment of sending. The link with the case of zero replies is the lesson's.
 
 # quebre
 ## The probe, read as a translator fault

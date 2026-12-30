@@ -1,6 +1,6 @@
 # ideia
 ## There are two destinations with similar names, and the difference says who repairs
-Hohpe and Woolf's catalogue separates two situations that many teams put into the same queue. In the **dead letter channel**, the one that gives up is the messaging system: it concludes that it cannot or should not deliver [@hohpedead]. In the **invalid message channel**, delivery worked, and the one that gives up is the receiver: it read the message, and the message makes no sense to it [@hohpeinvalid].
+Hohpe and Woolf's catalogue separates two situations that many teams put into the same queue. In the **dead letter channel**, the one that gives up is the messaging system: it concludes that it cannot or should not deliver [@hohpewoolf2003, p. 119]. In the **invalid message channel**, delivery worked, and the one that gives up is the receiver: it read the message, and the message makes no sense to it [@hohpewoolf2003, p. 115-116].
 
 Message `c2` in the short lesson, with the letter O in place of the zero, would be invalid in that vocabulary. Queue products use the name DLQ for both, because they count receipts and don't know why the receiver failed. The distinction is still useful when sorting:
 
@@ -12,6 +12,8 @@ Message `c2` in the short lesson, with the letter O in place of the zero, would 
 | Correct content, faulty receiver | Nobody, until someone looks | Whoever maintains the receiver |
 
 The last row is the most misleading. The queue is called "dead letters", and the message is perfect: what was dead was the program.
+
+The book has a warning about the third row. A well-formed message that asks for something impossible, such as deleting a record that doesn't exist, is an error of the application, and not of the message. Sending it to the invalid channel misleads whoever investigates [@hohpewoolf2003, p. 117]. A refusal by a business rule deserves a business answer: a "refused" state that someone can look up. A newer book already uses DLQ in the broad sense of the products, for whatever failed after several attempts [@fordhardparts2021, p. 279]. Agree with the team which of the senses you mean.
 
 ## The question from 1985 still decides what to try again
 Gray studied why computers stop and proposed a distinction that became vocabulary. Some faults are solid: they repeat whenever the same input comes back. He called them *Bohrbugs*. Others vanish on a second attempt, because the environment has already changed a little: *Heisenbugs*. His hypothesis was that, in programs already in production, most are of the second kind, since the solid ones were found earlier [@gray1985, p. 11-12].
@@ -38,7 +40,9 @@ Before cloud queues, people who studied workflows were already classifying what 
 They also say that handling an exception requires three answers, not one: what to do with **this task**, what to do with **the other tasks of the same case**, and which **recovery** to apply to what has already been done [@russell2006, p. 4]. The DLQ answers only the first: it takes the message out of the way. The other two are left to you. Do the next messages for the same account go on or wait? Does what was done with the earlier ones have to be undone? The second answer appears further on, in parking by key. The third is the subject of the lesson [aula:saga].
 
 ## What the book didn't say
-Asked in 2016 what he would do differently, Hohpe mentioned this channel. The book says where bad messages go, and almost nothing about what happens next; an answer would need a vocabulary with state [@zimmermann2016, p. 14]. The rest of this lesson is about that "next".
+Asked in 2016 what he would do differently, Hohpe mentioned this channel. Answering what happens next would need a vocabulary with state [@zimmermann2016, p. 14]. The book confirms the gap: it asks for something to watch the channel and raise an alert, notes that the cause is often in code or configuration and needs a person, and stops there [@hohpewoolf2003, p. 117]. The rest of this lesson is about that "next".
+
+Richards and Ford went one step further in 2020. The consumer hands the failing message to a separate service and moves on; that service tries to repair the content by itself and return it to the queue, and only what it cannot understand goes to a person [@richardsford2020, p. 197-198]. The idea frees the queue. Automatic repair needs a limit, which is the lesson's: change only what has **one** possible reading, keep the original and tell the sender. Removing a stray space at the end of the amount passes. Deciding whether the `5O` in `c2` was 50 or 5 is making up a value.
 
 Before him, Bernstein and colleagues had already studied the flow of requests between clients and servers with recoverable queues. The abstract promises something strong: the server processes each request exactly once, and the client processes each reply at least once [@bernstein1990]. The promise holds inside transactions. A message that always aborts the transaction fits it badly: "exactly once" doesn't say what to do with what never succeeds.
 
@@ -231,6 +235,8 @@ print("order of c2:", [v for c, v in applied if c == "c2"])
 ```
 
 The delicate step is the last one: taking $c$ out of $B$ while new messages keep arriving. Between "the car park is empty" and "I unblocked it", a new message may be parked and forgotten. Make the check and the unblocking in the same transaction, or let the partition's own reader do both. And $B$ has to be on disk: if the consumer restarts without remembering the blocks, it applies `c2` version 3 before version 1.
+
+Richards and Ford suggest the same arrangement for orders on a single account: when one fails, the later ones for that account wait in a temporary queue, and leave in order after the repair [@richardsford2020, p. 200]. They warn that it is laborious. The theorem and the care over the race at unblocking belong to this lesson.
 
 ## The clock that was already running
 The DLQ keeps messages for a period. Counting from when? In SQS, for standard queues, the count uses the moment the message entered the **original** queue. The documentation gives the example: one day in the source and a DLQ retention of four days leave three to act. In FIFO queues, the clock restarts on the move [@sqsdlq].

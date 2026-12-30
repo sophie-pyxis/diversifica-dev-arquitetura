@@ -6,6 +6,8 @@ A aula curta converte `R$ 90,00` em 9.000 centavos. Há três camadas nessa fras
 - **Estrutura.** Um campo `endereco` de um lado, rua, número e cidade do outro. O erro aparece quando falta um pedaço.
 - **Significado.** O preço inclui imposto? O prazo conta dias úteis? O peso está em quilos? Aqui o programa lê, converte e segue. Nada avisa.
 
+Hohpe e Woolf dividem o trabalho de outro modo, em quatro camadas que vão do transporte à estrutura dos dados, para que se troque uma sem mexer nas outras [@hohpewoolf2003, p. 87-90]. É uma boa divisão para montar peças. Ela não dá camada própria ao significado, que aparece dentro das outras: duas áreas dividem o país em regiões diferentes, e nenhum código de uma corresponde ao da outra [@hohpewoolf2003, p. 88]. A divisão desta aula separa pelo modo como o erro se mostra, e por isso põe o significado à parte.
+
 ::: definicao Tradutor correto
 Seja $\llbracket a \rrbracket_A$ o significado da mensagem $a$ segundo o acordo do formato $A$, e o mesmo para $B$. O tradutor $t: A \to B$ é **correto** se, para toda mensagem $a$ que ele aceita,
 $$ \llbracket t(a) \rrbracket_B = \llbracket a \rrbracket_A $$
@@ -27,6 +29,8 @@ Hohpe descreveu o agregador em 2002 com uma pergunta que ainda manda: o canal ga
 ::: definicao Agregador
 Um agregador é definido por três escolhas: a **correlação**, que diz a que grupo pertence uma mensagem; a **completude**, que diz quando o grupo fecha; e a **combinação** $\oplus$, que transforma as partes em um resultado.
 :::
+
+As três escolhas são de Hohpe e Woolf [@hohpewoolf2003, p. 270]; a notação é da aula. O livro também soma um quinto fechamento à lista de 2002: um fato do negócio encerra o grupo [@hohpewoolf2003, p. 273]. Se as cotações servem para encher o caminhão das seis, quem fecha é o aviso "caminhão saiu", e não um cronômetro. No dia em que a saída atrasar, o fechamento atrasa junto, sem ninguém mexer no programa.
 
 **Quem estuda fluxos de dados** chegou ao mesmo ponto por outro caminho. Tucker e colegas notaram que dois tipos de operação não servem para um fluxo sem fim: as que guardam estado sem limite, e as que só respondem depois de ler tudo. A saída foi pôr no próprio fluxo marcas que dizem "acabou este pedaço" [@tucker2003]. O artigo do modelo Dataflow, de 2015, foi além e pediu uma mudança de atitude: viver supondo que nunca se saberá se todos os dados chegaram [@akidau2015, p. 1792]. O primeiro princípio de projeto deles é nunca depender de uma noção de completude [@akidau2015, p. 1801]. O agregador da aula, com prazo e lista de quem faltou, é uma versão pequena dessa atitude.
 
@@ -336,11 +340,12 @@ O desafio da aula curta terminou com um aviso: o grupo só fecha quando outra me
 | O relógio vence | Fecha com o que há e diz o que faltou | Ignora | Ignora |
 | O programa reinicia | Recarrega e remarca o prazo | Recarrega a marca de fechado | Nada a fazer |
 
-Três consequências costumam faltar no desenho.
+Quatro consequências costumam faltar no desenho.
 
 - **O prazo é gravado, e não só a duração.** Se o programa guarda "800 ms a partir de agora" e reinicia, o grupo ganha tempo extra a cada queda. Guarde o instante em que vence.
 - **A parte só é confirmada depois de guardada.** Confirmar ao canal e cair antes de gravar perde a parte. Gravar e cair antes de confirmar a repete, e a chave por origem absorve.
-- **A marca de fechado também tem prazo.** Ela existe para reconhecer atrasadas. Guardá-la para sempre faz a memória crescer; apagá-la cedo faz a atrasada abrir um grupo fantasma, de uma parte só. Escolha um tempo maior que o maior atraso que você já mediu.
+- **A marca de fechado também tem prazo.** Ela existe para reconhecer atrasadas. Guardá-la para sempre faz a memória crescer; apagá-la cedo faz a atrasada abrir um grupo fantasma, de uma parte só. Escolha um tempo maior que o maior atraso que você já mediu. Guardar só o fato de ter fechado, sem o conteúdo, torna essa folga barata [@hohpewoolf2003, p. 271].
+- **O pedido sem resposta nenhuma também precisa vencer.** Na tabela, o grupo nasce com a primeira parte. Se nenhuma chega, não há grupo, não há prazo e ninguém é avisado. Hohpe e Woolf descrevem a variante em que o agregador recebe antes uma cópia do pedido e sabe o que esperar [@hohpewoolf2003, p. 274]. Assim o prazo corre desde o envio. A ligação com o caso de zero respostas é da aula.
 
 # quebre
 ## A sonda, lida como um defeito de tradutor

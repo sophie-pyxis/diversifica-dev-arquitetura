@@ -1,6 +1,6 @@
 # ideia
 ## Há dois destinos com nomes parecidos, e a diferença diz quem conserta
-O catálogo de Hohpe e Woolf separa duas situações que muitos times põem na mesma fila. No **canal de mensagens mortas**, quem desiste é o sistema de mensagens: ele conclui que não consegue ou não deve entregar [@hohpedead]. No **canal de mensagens inválidas**, a entrega funcionou, e quem desiste é o receptor: ele leu a mensagem e ela não faz sentido para ele [@hohpeinvalid].
+O catálogo de Hohpe e Woolf separa duas situações que muitos times põem na mesma fila. No **canal de mensagens mortas**, quem desiste é o sistema de mensagens: ele conclui que não consegue ou não deve entregar [@hohpewoolf2003, p. 119]. No **canal de mensagens inválidas**, a entrega funcionou, e quem desiste é o receptor: ele leu a mensagem e ela não faz sentido para ele [@hohpewoolf2003, p. 115-116].
 
 A mensagem `c2` da aula curta, com a letra O no lugar do zero, seria inválida nesse vocabulário. Os produtos de fila usam o nome DLQ para as duas, porque contam recebimentos e não sabem por que o receptor falhou. A distinção continua útil na triagem:
 
@@ -12,6 +12,8 @@ A mensagem `c2` da aula curta, com a letra O no lugar do zero, seria inválida n
 | Conteúdo certo, receptor com defeito | Ninguém, até alguém olhar | Quem mantém o receptor |
 
 A última linha é a que mais engana. A fila se chama "mortas", e a mensagem está perfeita: morto estava o programa.
+
+A terceira linha tem um aviso no livro. Mensagem bem formada que pede algo impossível, como apagar um registro que não existe, é erro da aplicação, e não da mensagem. Mandá-la ao canal de inválidas engana quem investiga [@hohpewoolf2003, p. 117]. A recusa da regra de negócio merece uma resposta de negócio: um estado "recusado" que alguém consulta. Um livro mais novo já usa DLQ no sentido largo dos produtos, o do que falhou depois de várias tentativas [@fordhardparts2021, p. 279]. Combine com a equipe de qual dos sentidos se fala.
 
 ## A pergunta de 1985 ainda decide o que tentar de novo
 Gray estudou por que computadores param e propôs uma distinção que virou vocabulário. Alguns defeitos são sólidos: repetem sempre que a mesma entrada volta. Ele os chamou de *Bohrbugs*. Outros somem quando se tenta de novo, porque o ambiente já mudou um pouco: os *Heisenbugs*. A hipótese dele era que, em programas já em produção, a maioria é do segundo tipo, pois os sólidos foram achados antes [@gray1985, p. 11-12].
@@ -38,7 +40,9 @@ Antes das filas em nuvem, quem estudava fluxos de trabalho já classificava o qu
 Eles também dizem que tratar uma exceção exige três respostas, e não uma: o que fazer com **esta tarefa**, o que fazer com **as outras tarefas do mesmo caso**, e que **recuperação** aplicar ao que já foi feito [@russell2006, p. 4]. A DLQ responde só à primeira: tira a mensagem do caminho. As outras duas ficam para você. As próximas mensagens da mesma conta seguem ou esperam? O que já foi feito com as anteriores precisa ser desfeito? A segunda resposta aparece adiante, no estacionamento por chave. A terceira é assunto da aula [aula:saga].
 
 ## O que o livro não disse
-Perguntado em 2016 sobre o que faria diferente, Hohpe citou este canal. O livro diz para onde vão as mensagens ruins, e quase nada sobre o que acontece em seguida; responder exigiria um vocabulário com estado [@zimmermann2016, p. 14]. O resto desta aula trata desse "em seguida".
+Perguntado em 2016 sobre o que faria diferente, Hohpe citou este canal. Responder ao que acontece em seguida exigiria um vocabulário com estado [@zimmermann2016, p. 14]. O livro confirma a lacuna: pede que alguém vigie o canal e avise, observa que a causa costuma ser de programa ou de configuração e pede uma pessoa, e para aí [@hohpewoolf2003, p. 117]. O resto desta aula trata desse "em seguida".
+
+Richards e Ford deram um passo a mais em 2020. O consumidor entrega a mensagem com erro a um serviço à parte e segue; esse serviço tenta consertar o conteúdo sozinho e devolvê-lo à fila, e só o que ele não entende vai para uma pessoa [@richardsford2020, p. 197-198]. A ideia livra a fila. O conserto automático pede um limite, que é da aula: só mude o que tem **uma** leitura possível, guarde o original e conte a quem enviou. Tirar um espaço sobrando no fim do valor passa. Decidir se o `5O` de `c2` era 50 ou 5 é inventar um valor.
 
 Antes dele, Bernstein e colegas já tinham estudado o fluxo de pedidos entre clientes e servidores com filas recuperáveis. O resumo promete algo forte: o servidor processa cada pedido exatamente uma vez, e o cliente processa cada resposta ao menos uma vez [@bernstein1990]. A promessa vale dentro de transações. Uma mensagem que sempre aborta a transação cabe mal nela: "exatamente uma vez" não diz o que fazer com o que nunca dá certo.
 
@@ -231,6 +235,8 @@ print("ordem de c2:", [v for c, v in aplicadas if c == "c2"])
 ```
 
 O passo delicado é o último: tirar $c$ de $B$ enquanto novas mensagens chegam. Entre "o pátio esvaziou" e "desbloqueei", uma mensagem nova pode ser estacionada e esquecida. Faça a verificação e o desbloqueio na mesma transação, ou deixe o próprio leitor da partição fazer os dois. E $B$ precisa estar em disco: se o consumidor reinicia sem lembrar dos bloqueios, aplica `c2` versão 3 antes da 1.
+
+Richards e Ford sugerem o mesmo arranjo para ordens de uma mesma conta: quando uma falha, as seguintes dessa conta esperam em uma fila provisória, e saem em ordem depois do conserto [@richardsford2020, p. 200]. Eles avisam que é trabalhoso. O teorema e o cuidado com a corrida no desbloqueio são desta aula.
 
 ## O relógio que já estava correndo
 A DLQ guarda por um prazo. A partir de quando? No SQS, em filas comuns, a contagem usa o instante em que a mensagem entrou na fila **original**. A documentação dá o exemplo: um dia na origem e retenção de quatro dias na DLQ deixam três para agir. Nas filas FIFO, o relógio recomeça na mudança [@sqsdlq].

@@ -26,7 +26,7 @@ Os nomes mudam de autor para autor, e as diferenças revelam o que preocupava ca
 
 **David Garlan e Mary Shaw**, em 1994, chamaram o estilo de *invocação implícita*. A desvantagem principal, para eles, é perder o controle: quem anuncia não sabe quem vai reagir, não pode contar com a ordem e não sabe quando as reações terminaram. Notaram também o problema do conteúdo. Às vezes os dados vão com o evento; em outras, é preciso um repositório comum, e aí o desempenho vira assunto sério [@garlan1994, p. 10]. A escolha entre avisar e levar os dados já estava ali.
 
-**Gregor Hohpe e Bobby Woolf** separaram três formas de mensagem. A de comando invoca algo em outro programa [@hohpecomando]. A de documento passa dados e deixa quem recebe decidir o que fazer com eles [@hohpedocumento]. A de evento anuncia uma mudança, e nela o momento vale mais que o conteúdo: muitos eventos são vazios [@hohpeevento].
+**Gregor Hohpe e Bobby Woolf** separaram três formas de mensagem. A de comando invoca algo em outro programa [@hohpewoolf2003, p. 145]. A de documento passa dados e deixa quem recebe decidir o que fazer com eles [@hohpewoolf2003, p. 148]. A de evento anuncia uma mudança, e nela o momento vale mais que o conteúdo: muitos eventos são vazios [@hohpewoolf2003, p. 152].
 
 **Martin Fowler**, em 2017, relatou um encontro em que pessoas experientes perceberam que diziam "evento" para coisas diferentes. Separou quatro padrões. Dois são os desta aula, notificação e transferência de estado. Os outros dois são guardar os eventos como fonte da verdade e separar leitura de escrita [@fowler2017]. Eles têm aula própria, [aula:sourcing]. O comando aparece no texto dele como o contraste e a armadilha.
 
@@ -35,12 +35,16 @@ Os nomes mudam de autor para autor, e as diferenças revelam o que preocupava ca
 | Nesta aula | Hohpe e Woolf | Fowler | CloudEvents |
 |---|---|---|---|
 | notificação | mensagem de evento | notificação de evento | evento com pouco dado |
-| transferência de estado | mensagem de documento | transferência de estado | evento com dados |
+| transferência de estado | documento e evento na mesma mensagem | transferência de estado | evento com dados |
 | comando | mensagem de comando | comando, às vezes disfarçado | mensagem com intenção e destino |
 
-A tabela é uma aproximação feita pela aula. Há um desacordo real escondido nela. Hohpe e Woolf dizem que garantir a entrega costuma ajudar pouco com eventos, porque eles são frequentes e precisam chegar rápido, e que dar prazo de validade à mensagem pode ajudar muito [@hohpeevento]. Para a cópia de endereços de Ravi, essa recomendação seria um desastre: um aviso vencido e descartado deixa a rua errada para sempre.
+A tabela é uma aproximação feita pela aula. A segunda linha esconde uma pergunta em aberto. Para Hohpe e Woolf, a mensagem que anuncia a mudança e já traz o estado novo é documento e evento ao mesmo tempo. Eles pesam os dois modos: levar os dados compensa quando todos os ouvintes os querem, e desperdiça quando muitos os ignoram; avisar e esperar a pergunta exige mais canais e mais tráfego [@hohpewoolf2003, p. 152-153].
 
-Os dois lados têm razão, sobre eventos diferentes. "A temperatura agora é 21 graus" perde valor quando chega a próxima leitura. "A aluna 7 mudou" continua valendo até ser aplicada. A pergunta que resolve: **se esta mensagem se perder, a próxima conserta?** Se sim, prefira rapidez e prazo. Se não, a entrega precisa de garantia, e o assunto passa para [aula:entrega] e [aula:sqs].
+Só que o livro dá conselhos opostos para as duas metades dessa mistura. Para o evento, garantir a entrega costuma ajudar pouco, e um prazo de validade pode ajudar muito [@hohpewoolf2003, p. 152]. Para o documento, a entrega é o que importa, e a validade provavelmente não serve [@hohpewoolf2003, p. 148]. Nessas páginas, não encontramos qual vale para a mistura. No caso de Ravi, a aula responde: vale o do documento. Um aviso vencido e descartado deixaria a rua errada para sempre.
+
+Os dois conselhos têm razão, sobre mensagens diferentes. "A temperatura agora é 21 graus" perde valor quando chega a próxima leitura. "A aluna 7 mudou" continua valendo até ser aplicada. A pergunta que resolve: **se esta mensagem se perder, a próxima conserta?** Se sim, prefira rapidez e prazo. Se não, a entrega precisa de garantia, e o assunto passa para [aula:entrega] e [aula:sqs].
+
+Kleppmann traça a mesma linha com outro exemplo: perder uma leitura periódica de sensor pesa pouco, porque logo vem outra; perder um evento que está sendo **contado** deixa a conta errada [@kleppmann2017, p. 442]. O painel do começo desta aula, que soma mudanças por mês, está no segundo grupo. A mensagem mais magra de todas, que para ele era completa, é também uma que não pode sumir. Tamanho e importância da entrega são perguntas separadas.
 
 ## Contar e pedir são atos diferentes, e a linguística já sabia
 A fronteira entre fato e pedido foi estudada longe da computação. John Searle propôs, em 1976, uma classificação do que fazemos ao falar. Duas das cinco classes servem aqui: as *assertivas*, que se comprometem com a verdade do que dizem, e as *diretivas*, que tentam levar alguém a agir. Um dos critérios dele é a direção de ajuste entre palavras e mundo [@searle1976].

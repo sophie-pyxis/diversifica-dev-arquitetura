@@ -26,7 +26,7 @@ The names change from author to author, and the differences show what worried ea
 
 **David Garlan and Mary Shaw**, in 1994, called the style *implicit invocation*. Its main disadvantage, for them, is losing control: whoever announces does not know who will react, cannot rely on the order and does not know when the reactions have finished. They also noticed the problem of content. Sometimes the data goes with the event; at other times a shared repository is needed, and performance becomes a serious matter [@garlan1994, p. 10]. The choice between telling and bringing the data was already there.
 
-**Gregor Hohpe and Bobby Woolf** separated three forms of message. The command message invokes something in another program [@hohpecomando]. The document message passes data and lets the receiver decide what to do with it [@hohpedocumento]. The event message announces a change, and in it timing matters more than content: many events are empty [@hohpeevento].
+**Gregor Hohpe and Bobby Woolf** separated three forms of message. The command message invokes something in another program [@hohpewoolf2003, p. 145]. The document message passes data and lets the receiver decide what to do with it [@hohpewoolf2003, p. 148]. The event message announces a change, and in it timing matters more than content: many events are empty [@hohpewoolf2003, p. 152].
 
 **Martin Fowler**, in 2017, reported on a meeting where experienced people realised they were saying "event" for different things. He separated four patterns. Two are the ones in this lesson, notification and state transfer. The other two are keeping events as the source of truth and separating reads from writes [@fowler2017]. They have their own lesson, [aula:sourcing]. The command appears in his text as the contrast and the trap.
 
@@ -35,12 +35,16 @@ The names change from author to author, and the differences show what worried ea
 | In this lesson | Hohpe and Woolf | Fowler | CloudEvents |
 |---|---|---|---|
 | notification | event message | event notification | event with little data |
-| state transfer | document message | state transfer | event with data |
+| state transfer | document and event in one message | state transfer | event with data |
 | command | command message | command, sometimes in disguise | message with intent and destination |
 
-The table is an approximation made by the lesson. A real disagreement hides in it. Hohpe and Woolf say that guaranteed delivery tends to help little with events, because they are frequent and must arrive quickly, and that giving the message an expiry date can help a great deal [@hohpeevento]. For Ravi's copy of the addresses, that recommendation would be a disaster: a notice that expired and was discarded leaves the wrong street in place for ever.
+The table is an approximation made by the lesson. Its second row hides an open question. For Hohpe and Woolf, a message that announces the change and already carries the new state is a document and an event at once. They weigh the two modes: carrying the data pays when every listener wants it, and is wasteful when many ignore it; announcing and waiting to be asked needs more channels and more traffic [@hohpewoolf2003, p. 152-153].
 
-Both sides are right, about different events. "The temperature is now 21 degrees" loses its value when the next reading arrives. "Student 7 has moved" stays valid until it is applied. The question that settles it: **if this message is lost, does the next one repair the damage?** If so, prefer speed and an expiry date. If not, delivery needs a guarantee, and the subject moves to [aula:entrega] and [aula:sqs].
+Yet the book gives opposite advice for the two halves of that mixture. For the event, guaranteed delivery tends to help little, and an expiry date can help a great deal [@hohpewoolf2003, p. 152]. For the document, delivery is what matters, and expiry probably has no use [@hohpewoolf2003, p. 148]. On those pages we did not find which one applies to the mixture. In Ravi's case, the lesson answers: the document's advice applies. A notice that expired and was discarded would leave the wrong street in place for ever.
+
+Both pieces of advice are right, about different messages. "The temperature is now 21 degrees" loses its value when the next reading arrives. "Student 7 has moved" stays valid until it is applied. The question that settles it: **if this message is lost, does the next one repair the damage?** If so, prefer speed and an expiry date. If not, delivery needs a guarantee, and the subject moves to [aula:entrega] and [aula:sqs].
+
+Kleppmann draws the same line with another example: losing a periodic sensor reading matters little, because another soon follows; losing an event that is being **counted** leaves the count wrong [@kleppmann2017, p. 442]. The dashboard from the start of this lesson, which adds up changes per month, belongs to the second group. The thinnest message of all, which was complete for it, is also one that must not vanish. Size and the importance of delivery are separate questions.
 
 ## Telling and asking are different acts, and linguistics already knew it
 The border between fact and request was studied far from computing. John Searle proposed, in 1976, a classification of what we do when we speak. Two of his five classes are useful here: *assertives*, which commit to the truth of what they say, and *directives*, which try to get someone to act. One of his criteria is the direction of fit between words and world [@searle1976].

@@ -16,7 +16,9 @@ Um **tradutor** é uma função $t$ que leva cada mensagem de um formato $A$ a u
 Um **agregador** é uma máquina com estado. Ele recebe várias mensagens, guarda o que falta e emite uma mensagem nova quando uma condição fica verdadeira.
 :::
 
-**Essa definição é da aula, não do livro.** O livro descreve os padrões em prosa e desenhos. Ela serve para enxergar uma divisão que os quatro nomes escondem: três peças tratam cada mensagem sozinha, e uma precisa lembrar das anteriores.
+**Essa definição é da aula, não do livro.** O livro descreve os padrões em prosa e desenhos. Ela serve para enxergar uma divisão que os quatro nomes escondem: aqui, três peças tratam cada mensagem sozinha, e uma precisa lembrar das anteriores.
+
+O livro é mais largo em um ponto. Para ele, o roteador se define por não alterar o conteúdo, e a memória é opcional. Há roteador que decide pelas mensagens anteriores, como o que descarta repetidas, e há o que decide pela situação do ambiente, como o que desvia de um destino fora do ar [@hohpewoolf2003, p. 80, 82]. O agregador, esse sim, sempre guarda estado [@hohpewoolf2003, p. 269]. As provas desta aula usam o roteador sem memória. Se o seu guarda alguma coisa, elas não o cobrem.
 
 ## Separar pelo que muda, e não pelos passos
 Em 1972, Parnas comparou duas divisões do mesmo programa. A primeira punha em um módulo cada passo do processamento: ler, deslocar, ordenar, imprimir. Ele supôs que a maioria dos programadores proporia algo assim. A segunda dava a cada módulo uma decisão a esconder dos outros. Depois listou mudanças prováveis. Trocar o modo de guardar as linhas mexia em **todos** os módulos da primeira divisão, e em um só da segunda [@parnas1972, p. 1054-1055].
@@ -195,10 +197,14 @@ print(f"Limite: {1000 / demanda[pior]:.0f} pedidos por segundo, por causa do {pi
 
 Os tempos são inventados. O tradutor leva 1,5 ms, menos da metade do divisor, e mesmo assim é o gargalo, porque é visitado seis vezes. Quem olha só o tempo por chamada otimiza a peça errada. Repare também no que **não** está no limite: a espera. Perto dele, a fila cresce muito antes de a conta acusar problema. A aula [aula:little] trata dessa relação.
 
+Pôr cópias da peça lenta aumenta a vazão e cobra em ordem. Hohpe e Woolf apresentam o roteador único como garantia de que as mensagens são tratadas em sequência e, na página seguinte, sugerem roteadores em paralelo contra o gargalo [@hohpewoolf2003, p. 80-81]. As duas vantagens não vêm juntas: o próprio livro avisa, ao falar de filtros, que cópias podem trocar a ordem [@hohpewoolf2003, p. 74]. Kleppmann mostra um caso menos visível. Com vários leitores na mesma fila, a queda de um deles faz a mensagem voltar mais tarde, atrás de outra que era posterior [@kleppmann2017, p. 446].
+
 ## Cada salto pode repetir, e as repetições se multiplicam
 Toda passagem entre peças é uma entrega. Suponha que cada entrega tenha chance $q$ de acontecer uma segunda vez, de modo independente, e que nenhuma peça descarte repetidas. Depois de $k$ saltos, o número médio de cópias é $(1+q)^k$, porque cada cópia que chega a um salto gera em média $1+q$ na saída dele.
 
 Com $q = 0{,}02$ e quatro saltos, chegam em média 1,082 cópias por mensagem. Com oito, 1,172. A independência é uma suposição da aula. Em uma queda real, muitas entregas se repetem juntas, e a média engana ainda mais. A conclusão de desenho não depende do valor de $q$: separar em mais peças aumenta o número de lugares onde uma repetição pode nascer. O agregador, no fim da linha, recebe todas.
+
+O livro de padrões se contradiz aqui, e vale saber em qual página confiar. A introdução diz que quem recebe pode contar com uma cópia só [@hohpewoolf2003, p. xxxiii]. O padrão do receptor que tolera repetição desfaz a promessa: até canais confiáveis podem entregar duas vezes, por exemplo quando a confirmação se perde no caminho [@hohpewoolf2003, p. 528]. Fique com a segunda. O que fazer com a repetida é assunto de [aula:idem].
 
 # linhas
 ## Quando o roteador e o tradutor podem trocar de lugar
@@ -319,6 +325,8 @@ Um pedido com vários itens passa por um divisor e volta por um agregador. Quere
 Com os três, a reconstrução funciona para qualquer ordem de chegada e qualquer repetição: guarde cada parte na sua posição, ignore posição já ocupada e feche quando as posições de 1 até o total estiverem cheias. Falta um caso, que o cabeçalho não resolve: a parte que nunca chega. Para ela é preciso prazo.
 
 Na aula curta, o total estava escrito no programa: "de 2 partes". Funciona enquanto todo lote tem Pix e boleto. No dia em que um lote vier só com Pix, o programa esperará para sempre por uma parte que não existe. O total precisa vir de quem criou o lote.
+
+O livro é menos exigente que a lista acima. Recomenda que cada parte aponte para a mensagem original, trata a numeração como útil em alguns casos e, em um exemplo, deixa a posição de fora porque ali a ordem dos itens não importa [@hohpewoolf2003, p. 262-263]. A lista mostra o que essa economia custa. Sem nenhum número por parte, um item entregue duas vezes e dois itens iguais ficam com a mesma cara. Se a ordem não importa, dispense a ordem, e mantenha um identificador em cada parte.
 
 ## Um fluxo pode virar uma máquina que se explora por inteiro
 Prosa e desenho não respondem "este fluxo pode entregar duas vezes?". Um modelo formal responde. O mais usado para integrações é a **rede de Petri**.

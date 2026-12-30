@@ -1,8 +1,8 @@
 # ideia
 ## The original pattern promises less than its reputation
-Gregor Hohpe and Bobby Woolf described the canonical model in 2003, in a catalogue of messaging patterns. Their question is modest: how do you reduce the dependencies between applications that use different formats? The answer is a model **independent of any application**, used in the messages they exchange [@hohpe2003].
+Gregor Hohpe and Bobby Woolf described the canonical model in 2003, in a catalogue of messaging patterns. Their question is modest: how do you reduce the dependencies between applications that use different formats? The answer is a model **independent of any application**, used in the messages they exchange [@hohpewoolf2003, p. 355-356].
 
-Notice what the text does not say. It speaks of "several applications" that will work together, and not of the whole company. It speaks of messages, and not of databases. And it warns that, with few applications, the pattern complicates more than it helps [@hohpe2003]. The ambition of a single model for everything came from somewhere else.
+Notice what the text does not say. It speaks of "several applications" that will work together, and not of the whole company. It speaks of messages, and not of databases. And it warns that, with few applications, the pattern may complicate more than it helps [@hohpewoolf2003, p. 356]. The chapter also warns that the model only needs to cover the part of the data that goes into messages, and that most companies have already failed at least once with an enterprise data model [@hohpewoolf2003, p. 358]. The ambition of a single model for everything came from somewhere else.
 
 In the same year, Martin Fowler described that other place. In almost every large company he found a group in charge of a conceptual model of the whole business. His observation: such a model is very large, or very abstract, or both, and either way few people understand it. When integration moves to messages, you can have **several** canonical models, which may overlap and which cover only what is communicated [@fowler2003].
 
@@ -64,7 +64,7 @@ The European case shows the advantage clearly. Term BT-27 is the seller's name, 
 When two teams argue over whether the field is called `at_gate` or `gateTime`, they are on the bottom floor, and a program resolves the difference. When they argue over whether the aircraft has "arrived", they are on the top one. Ask which floor the conversation is on before you book the second meeting.
 
 ::: limite What this lesson read
-The full chapter by Hohpe and Woolf is in a paid book; we use the public page of the pattern. ISO 20022 and EN 16931 are also paid standards, and we describe them through what the Central Bank of Brazil and the European Commission publish. Of the articles from 1986, 1990 and 2004, we read the abstract.
+From Hohpe and Woolf, we read the pattern's chapter in the book. ISO 20022 and EN 16931 are paid standards, and we describe them through what the Central Bank of Brazil and the European Commission publish. Of the articles from 1986, 1990 and 2004, we read the abstract.
 :::
 
 # imagine
@@ -100,6 +100,8 @@ With one sender, $m \le 1 \cdot r = r$. The translations with a shared format ar
 :::
 
 The runway is the only one that reports the landing. For that field alone, a neutral format would add one translation and remove none. What the other eleven need is for the **runway** to publish the landing in a stable format, with a definition and notice of change. It is a language published by whoever owns the fact, and the subject returns in [aula:contrato].
+
+The theorem counts today's translations. Hohpe and Woolf point to a gain it doesn't see: replacing a system later costs far less when the others speak to the common format, and not to that system [@hohpewoolf2003, p. 357]. Suppose the runway system is replaced. With eleven direct translations from its internal format, eleven are redone. With a format that isn't the internal one, one is redone. The stable contract published by the runway gives the same shelter, as long as it is **not** a copy of its tables.
 
 The neutral format wins when there are several senders of the same subject: three airline systems that report the gate, two for baggage, the flight plan. With $e = 4$ and $r = 9$, it is up to 36 direct translations against 13.
 
@@ -417,7 +419,7 @@ These are case reports, from different decades and sectors, and bad cases attrac
 ::: debate "It is a horrible idea" or "it was never done properly"?
 **Stefan Tilkov**, a consultant, wrote the most quoted attack in 2015. Person and Contract are different things in different contexts, and this is reality, and not a defect of implementation. The process of agreement produces a format full of optional fields, because everyone insists on their own, and with oddities inherited from old systems [@tilkov2015].
 
-**Hohpe and Woolf** show the gain he leaves aside: with six applications that all talk to each other, it is 30 translators against 12 [@hohpe2003].
+**Hohpe and Woolf** show the gain he leaves aside: with six applications that all talk to each other, it is 30 translators against 12, with a tie at three [@hohpewoolf2003, p. 357]. The book says the number grows exponentially [@hohpewoolf2003, p. 356]; by its own sum, $n(n-1)$, the growth is quadratic. Its advice is to stay with the common model unless performance rules it out, because each message goes through two translations [@hohpewoolf2003, p. 358]. This lesson adds one more exception: a subject with a single sender.
 
 **Where the two agree.** Tilkov accepts a shared model with three precautions: let the independent parts be defined by those who answer for them, standardise **small pieces** instead of the world, and let teams **pull** what serves them, with no push from the centre [@tilkov2015]. That is very close to what this lesson calls a format per subject.
 

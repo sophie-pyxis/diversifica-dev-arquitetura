@@ -57,7 +57,11 @@ They also set apart a case that looks like the style and isn't: when each stage 
 
 The last row shows how far the word has travelled. The Azure guide discusses partial failure, repeated messages, tracking identifiers and stages that undo others [@azurepipes]. None of that existed in the Unix pipe, where all the processes are born together, on the same machine, and die together. When someone says "it's only a pipeline", ask which row of the table they mean. The cost changes a great deal.
 
-Hohpe and Woolf's version uses message channels in place of pipes and calls the connection between filter and channel a **port**. What you gain is the ability to add, remove or reorder stages without touching the others, as long as they all speak the same interface [@hohpewoolf]. What you pay for is running the channels, the subject of the lesson [aula:fila].
+Hohpe and Woolf's version uses message channels in place of pipes and calls the connection between filter and channel a **port**. What you gain is the ability to add, remove or reorder stages without touching the others, as long as they all speak the same interface [@hohpewoolf2003, p. 71-72]. What you pay for is running the channels, the subject of the lesson [aula:fila].
+
+The book also limits its own advice. Each channel costs memory, processor time and the conversion of the data on the way in and on the way out. If the stages live on the same machine, an in-memory queue serves better. Hence the recommendation to program the filter against an abstract pipe and choose the real pipe later [@hohpewoolf2003, p. 72]. It is Conway's freedom again, forty years on.
+
+Two architecture books disagree about what this style can bear. For Hohpe and Woolf, each filter can have its own process, and the slowest gets copies [@hohpewoolf2003, p. 73-74]. Mark Richards and Neal Ford, in 2020, give the style the lowest mark for scalability and elasticity and say it doesn't tolerate faults, because they assume everything is deployed as a single program [@richardsford2020, p. 146-148]. The mark judges the assumed **deployment**, and not the form. Their own example, which reads from Kafka, already shows that the pipe can leave the process [@richardsford2020, p. 145-146]. Before using a table of marks per style, ask how it was deployed.
 
 ## Four neighbours that get mistaken for it
 **Layers.** These are stacked stages too, but the conversation goes back and forth: the one above calls and waits for an answer. In a stream of filters, whoever delivers waits for no answer at all.
@@ -365,6 +369,8 @@ If the slow stage accepts $c$ copies, its effective time falls to about $t/c$, a
 | With outside effects | Touches something beyond the stream | Don't, without some other control | `env`, `cp` |
 
 The last class is the largest: 70.4% of the POSIX commands they analysed [@vasilakis2021, p. 4]. Many of those don't even read an input. The number doesn't say that seven in ten stages of **your** sequence are like that; it says that knowing how to use a command in a pipe isn't enough to know whether it accepts copies.
+
+The stage that removes repeats shows the value of the middle class. Hohpe and Woolf warn that it doesn't accept copies without care, because it has to remember everything it has seen [@hohpewoolf2003, p. 74]. The care is to share out by key: if every letter with the same number always goes to the same copy, each copy remembers only its own share, and no repeat escapes. Partitioned logs divide work this way, with a limit: there are never more useful workers than partitions [@kleppmann2017, p. 448-449].
 
 The second row holds a trap. Sorting two halves and joining them end to end looks as if it works.
 
