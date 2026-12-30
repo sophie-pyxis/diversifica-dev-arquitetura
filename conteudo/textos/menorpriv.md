@@ -483,6 +483,41 @@ Em 2022, quase todas as esteiras do GitHub podiam escrever no repositório porqu
 
 Pense no que as duas frases dizem juntas. Trocar o padrão é a medida mais barata que existe, e vale para todo mundo que nasce depois. O estoque antigo fica como estava, com a permissão ampla, até alguém ir lá. O trabalho desta aula é o do estoque. O de trocar o padrão é da equipe de plataforma, e deve vir **antes**, para que o estoque pare de crescer enquanto você limpa. Quem começa pela limpeza seca o chão com a torneira aberta.
 
+## A lista de convidados, e o campo que nasceu ontem
+O padrão decide também sobre o que ainda não existe. Na Folha Viva, o relatório de cada filial recebe uma cópia da tabela de leitores. Quem a configurou, anos atrás, escreveu "todas as colunas". Em março, a equipe do cadastro criou uma coluna nova, com o telefone de emergência de quem é menor de idade. Na manhã seguinte, ela estava nos relatórios das filiais. Ninguém pediu, ninguém aprovou, e ninguém fez nada fora da regra.
+
+Há duas maneiras de descrever o que pode passar. Uma lista do que **fica de fora** precisa adivinhar o futuro: ela barra o que alguém já imaginou. Uma lista do que **entra** não precisa. O campo novo espera do lado de fora até que alguém o chame pelo nome. É o mesmo raciocínio da festa. A portaria trabalha com a lista de convidados, porque a de barrados nunca estaria completa.
+
+A documentação do PostgreSQL mostra a diferença em um produto real. Na replicação de uma tabela sem lista de colunas, toda coluna criada depois é enviada sozinha. Por isso uma lista que cita todas as colunas de hoje não equivale a não ter lista [@pgcolunas]. As duas copiam a mesma coisa hoje. Amanhã, não.
+
+A mesma página traz um aviso que impede o excesso de confiança: não use esse recurso como segurança, porque quem recebe os dados com má intenção consegue obter colunas não publicadas [@pgcolunas]. A lista de colunas evita acidente. Contra quem age de propósito, a permissão de leitura precisa estar limitada na origem.
+
+Adélia, da segurança, propôs a lista por nome para as 14 filiais. Breno, que faz os relatórios, respondeu: "Vou virar pedinte. Cada coluna, um favor". Leia a frase duas vezes. Há nela uma conta verdadeira: na lista atual, ele teria feito onze pedidos no último ano. Há também algo que ele não disse inteiro: hoje ele decide sozinho o que mostrar a uma filial, e passaria a depender da resposta de outra pessoa.
+
+Breno e Adélia têm a mesma chefia, e nenhum dos dois manda no outro. Os caminhos eram estes.
+
+- **Manter "todas" e avisar a cada coluna nova.** Preserva a autonomia de Breno e depende de alguém lembrar do aviso, na semana mais cheia.
+- **Lista por nome, com cada pedido aprovado por Adélia.** Fecha a porta e cria uma fila com uma pessoa só.
+- **Lista por nome, com duas faixas.** Coluna sem dado de pessoa: Breno inclui sozinho e registra o motivo. Coluna com dado de pessoa: o dono do cadastro responde em dois dias úteis.
+
+Ficou a terceira. Dos onze pedidos do ano anterior, oito cairiam na primeira faixa. O que se perdeu foi velocidade nos outros três, e o trabalho, que ninguém queria, de classificar as 38 colunas existentes. Adélia cedeu em um ponto que lhe custava: deixou de ver tudo antes. Passou a ver depois, em uma lista mensal.
+
+Falta um cuidado com o silêncio. Se em três meses não chegar pedido nenhum, a lista está perfeita ou as pessoas desistiram de pedir? Francis Flynn e a coautora mostraram, em seis estudos, que quem precisa de ajuda subestima a chance de ouvir sim, e que presta pouca atenção no quanto custa ao outro dizer não [@flynn2008]. Lemos o resumo. Os pedidos eram feitos cara a cara, e a passagem para um formulário de acesso é nossa. A consequência prática é publicar a taxa: "dos últimos 20 pedidos, 17 foram aceitos, em um dia e meio, em média". Quem vê isso pede. Quem não vê copia a planilha de um colega.
+
+::: exercicio Três linhas de um pedido
+Escreva o modelo de pedido de coluna, com no máximo três linhas para preencher, e a resposta a este pedido real de Breno: "preciso do bairro do leitor, para o mapa das filiais".
+:::
+
+::: solucao
+**Modelo.** Coluna, pelo nome. Que pergunta ela responde e quem lê a resposta. Dado de pessoa: sim, não ou não sei.
+
+**Resposta.** "Breno, bairro é dado de pessoa, porque está ligado ao cadastro. Para o mapa, a contagem de leitores por bairro resolve? Se sim, incluo hoje a contagem, com os bairros de menos de dez leitores juntos em 'outros'. Se você precisa da linha de cada leitor, me diga para quê, e respondo até quinta."
+
+**Critérios.** O modelo cabe em três linhas? Aceita "não sei"? A resposta oferece um caminho no mesmo dia? Dá prazo para o outro? Um modelo com doze campos ensina a contornar a regra.
+:::
+
+Quem é principal muda o padrão uma vez, para todos os relatórios, e mede a espera dos pedidos ao lado do número de colunas barradas. Quem dirige olha quem espera: se só as filiais pequenas esperam, a regra é igual no papel e desigual no uso.
+
 ## O que a norma pede, item por item
 O catálogo de controles do NIST trata o assunto em AC-6. O texto principal cabe em uma frase: permitir só os acessos necessários para as tarefas atribuídas, a pessoas e a processos que agem por elas. Os complementos são mais úteis que a frase [@nist80053, p. 36-38].
 

@@ -596,6 +596,43 @@ Poucas migrações podem fazer isso, porque os dois sistemas falam línguas dife
 
 O teste que pega a divergência é barato: um arquivo com cinquenta casos, incluindo os estranhos, e a resposta certa de cada um. Ele roda nos dois lados toda noite. Cinquenta casos escolhidos por quem conhece as exceções valem mais do que um milhão de linhas comuns, porque a maioria dos clientes nunca passa perto da regra que mudou.
 
+## A cópia pronta que vai embora em setembro
+O lago antigo da Fonte Clara será desligado em setembro. Em maio, a equipe de Atendimento pediu um painel novo, com o consumo por bairro. Otília, que mantém o lago antigo, ofereceu ajuda: "A tabela `consumo_diario` já está pronta. É só ler". Era verdade, e era generoso.
+
+Davi, que recomenda o desenho e não chefia nenhuma das equipes, pôs os dois caminhos lado a lado. Os prazos são inventados.
+
+| | Ler a tabela pronta | Ler a origem |
+|---|---|---|
+| Painel no ar | 1 semana | 4 semanas |
+| Idade do dado | Um dia a mais | Mesmo dia |
+| Regras no caminho | As que Otília pôs desde 2017 | As que a equipe escrever |
+| Em setembro | Refazer: 5 semanas, com o painel em uso | Nada |
+| Soma do trabalho | 6 semanas | 4 semanas |
+
+A tabela tem um defeito como argumento: a primeira linha é de amanhã, e a penúltima, de setembro. Gustavo, que pediu o painel, é cobrado pela primeira. Ele não estava errado em preferi-la. Tinha uma audiência pública em três semanas e nenhuma tela para mostrar.
+
+Na prática da autora, que é experiência e não pesquisa, a regra é ir à origem, e não à cópia que vai acabar: depender dela é marcar uma segunda migração. Mas a regra tem duas exceções honestas. A primeira é o passado que só existe na cópia, porque a origem já o apagou. Aí se copia o quanto antes, com o defeito que houver. A segunda é o prazo que não se move. Davi propôs a segunda, com quatro condições escritas: o painel lê a tabela pronta **até 30 de junho**; a tela avisa que o dado é do dia anterior; a leitura da origem começa a ser feita na mesma semana; e a permissão de leitura **vence sozinha** na data. Gustavo teve o painel para a audiência. O projeto pagou uma semana de trabalho jogado fora, e isso ficou dito.
+
+A permissão que vence importa mais do que o combinado. Sem ela, em julho o painel estaria funcionando, a equipe estaria em outro assunto, e a cópia teria ganhado mais um leitor três meses antes do fim.
+
+Falta falar de Otília. Ao refazer a conta a partir da origem, os números de dois bairros saíram 4% abaixo dos dela. Davi perguntou, e ela explicou: desde 2019, a rotina dela soma uma estimativa para os hidrômetros parados. Não estava escrito em lugar nenhum. Ela não tinha dito, e havia uma explicação simpática: ninguém perguntou, e ela supôs que soubessem.
+
+Existe outra explicação possível, e convém conhecê-la sem usá-la contra ninguém. O trabalho de Otília tem data para acabar, e nenhuma pessoa da chefia havia dito a ela o que viria depois. Roman Kmieciak ouviu 118 especialistas de tecnologia de uma grande empresa de software da Polônia. Quem sentia o emprego mais ameaçado relatava reter mais conhecimento diante da chefia; quem sentia apoio dela, menos [@kmieciak2021]. É uma pesquisa por questionário, em uma só empresa, da qual lemos o resumo. Mostra que as duas coisas andam juntas, e não que uma causa a outra. **Também não diz nada sobre Otília.** Diz algo sobre a situação em que a puseram.
+
+Davi não podia prometer nada: não era chefe dela. Podia fazer três coisas, e fez. Contou à gestora dela que o projeto dependia do que Otília sabia e que ela ainda não tinha ouvido uma palavra sobre outubro. Pôs o nome dela na regra dos hidrômetros, no documento que ficaria. E parou de escrever "o lago legado" quando o assunto era o trabalho de alguém presente na conversa.
+
+::: exercicio Responda à oferta
+Otília escreve: "A tabela já está pronta, é só ler. Por que complicar?". Responda em até seis linhas, recusando o caminho sem recusar a pessoa.
+:::
+
+::: solucao
+"Otília, obrigado: com a sua tabela, o Gustavo tem o que mostrar na audiência, e vamos usá-la até 30 de junho. Depois disso preciso ler a origem, porque o lago sai em setembro e eu não quero refazer o painel com ele em uso. O que eu não tenho é a lista de ajustes que a sua rotina faz. Você me conta quais são, em uma hora na quinta? Eles entram no desenho novo com o seu nome."
+
+**Critérios.** Aceita a parte útil da oferta, com prazo? Explica o motivo pela data, e não pela qualidade do trabalho dela? Faz um pedido concreto sobre o que só ela sabe? Dá crédito em um documento, e não só na mensagem? Uma resposta que diz "vamos fazer do jeito certo" perde o ponto: chama de errado o que sustentou a empresa por anos.
+:::
+
+Quem é principal pede a lista de tudo o que lê a cópia **antes** de anunciar a data do fim, e congela novas leituras no mesmo dia. Quem dirige cuida de outra ordem: conversa com as pessoas do sistema que vai acabar antes que elas leiam a data em um cronograma.
+
 ## Quem responde pelo número estranho
 Quando o consumo publicado sobe por causa da régua, alguém recebe a pergunta. Raramente é quem decidiu migrar. É a analista que mantém o painel, o gerente da região que "piorou", a atendente que explica a conta mais alta a uma família.
 

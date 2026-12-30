@@ -369,6 +369,46 @@ The two lines before the review are the most useful. "If there isn't enough", wr
 
 **What stays off it: the reason for the absence.** "Hospital appointment", "bereavement" and "treatment" don't help anyone plan. Health data is sensitive under Brazil's data protection law, and in the UK and Europe too, and the question about purpose is in [aula:lgpd]. Write "away, 3 days". Nor does the sheet carry each person's percentage. Anyone who reads a list with Iara's name and "9 useful days out of 15" will conclude that she gets little done, when the truth is that she looked after the ticket system for everyone.
 
+## Two managers ask for the same person, and each request fits
+The sheet for the period is fine. Beto's week isn't. He has 32 free hours. Nadir counted on 20 of them for the new customer register. The customer service department, which shares Beto with the team, counted on 21 for support. Each looked at her own request and saw that it fitted.
+
+That is 41 hours requested out of 32 that exist. Beto notices on Monday and says nothing. On Thursday he delivers half of each thing, and both departments conclude that he is slow.
+
+The interests are legitimate. Customer service has passengers on the line. Nadir has a date. Beto works for two people and doesn't want to choose between them. **Neither of them lied about the size of the request. What was missing was someone to add them up.**
+
+The sum takes three lines, per person and per week, and only for people shared between departments:
+
+| Beto, week of 9 March | Hours |
+|---|---|
+| Available | 32 |
+| Requested: register 20, support 21 | 41 |
+| Requests left over | 9 |
+
+In the author's practice, when the load goes past the hours, the week becomes a **choice**, with three ways out: another person, another date or less scope. Working beyond the hours isn't on the list.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Set fixed days: Monday and Tuesday for support, the rest for the plan | Beto no longer has to choose at every phone call | A passenger who rings on Thursday waits until Monday, or speaks to someone else |
+| Customer service trains one more person | It solves next month | It makes this week worse, because teaching costs hours |
+| The register loses a module | The date holds | One department goes without what it asked for |
+
+Who decides? Not Beto, because he governs neither priority. Not Nadir either, on her own. She took the table to the head of customer service and to Samuel, all three together, without blaming support: "each request fits; both together don't". They fixed the two days and dropped the reports module. Nobody chose the best option of all, because there wasn't one.
+
+What is known about people who are shared? One study followed 1,875 people in a large organisation of knowledge workers for five years. When someone joined more teams, their performance rating **fell** in the period that followed. In the long run the relationship reversed, and being in more teams went along with better ratings. And there was a path in the other direction: people who did well were given more teams [@vandebrake2018]. These are associations, and the measure is the company's own rating, which can also be wrong. The last part deserves the attention of anyone who plans: overload goes looking for people who are good.
+
+**The price of the choice.** Passengers waited longer on three days of the week, and that bill turned up in customer service, not in Nadir's plan. She put it on the sheet, so that nobody would celebrate an efficiency that was only waiting moved somewhere else.
+
+::: exercicio Add up someone's week
+Choose a person who serves two departments. With their help, write the three lines for next week. If it goes past the hours, write the message to both managers, in up to five sentences. Decide beforehand, with that person, what may be shown.
+:::
+::: solucao
+One version: "Rosa has 30 hours next week, and the requests add up to 38. Each one fits on its own. We can set two fixed days for one department, pass the stock count to someone else or postpone the report by a week. The choice belongs to the two of you, and we need it by Friday. Until then, Rosa carries on with whatever is due first."
+
+**Marking, from 0 to 5.** The sum was done with the person, and not about them (1). Shows that each request was reasonable on its own (1). Brings ways out that don't depend on overtime (1). Takes the choice to those who govern both priorities (1). Says what happens until the answer comes (1).
+:::
+
+**One step up.** A principal looks for the people who appear on more than one sheet, because no single sheet shows the excess. A director decides how many departments may share the same person, and who breaks a tie. Without that, the tie is broken by the politest person on the team, at nine in the evening.
+
 # quebre
 ## An airline with pilots to spare cancelled two thousand flights
 In September 2017, Ryanair announced that it would cancel flights for six weeks. It described itself as Europe's largest airline, and the cause was the sum in this lesson.

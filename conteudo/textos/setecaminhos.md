@@ -339,6 +339,44 @@ O melhor resultado do relatório é outro. Em um grupo acompanhado por dois anos
 
 Um servidor parado também pode ser o do censo, que acorda uma vez por ano. A aula [aula:racional] calcula a chance de uma janela deixar passar um uso anual. Aqui fica a regra curta: **a janela precisa ser maior que o ciclo mais longo do negócio.** Strobl dá o mesmo conselho em sua tese, e acrescenta outro: comece a guardar os registros de uso já, e só pare no dia em que o sistema for desligado [@strobl2019, p. 84].
 
+## Duas listas, e o que só uma delas viu
+O boletim tinha um registro claro. O servidor de relatórios da Rede Caminho Novo não tinha: guardava centenas de tabelas, e a mudança precisava saber quais alguém lia. Keila abriu o **código** dos relatórios e seguiu cada um até as tabelas. Achou 52. Em separado, Téo contou as **leituras reais** de oito semanas. Achou 38.
+
+A primeira vontade da sala foi escolher a melhor lista. Sônia pediu para cruzá-las.
+
+| | Está nas leituras | Não está nas leituras |
+|---|---|---|
+| **Está no código** | 31 | 21 |
+| **Não está no código** | 7 | ? |
+
+Cada casa conta uma história. As 31 estão confirmadas por dois caminhos. As 21 pertencem a relatórios que ninguém abriu em oito semanas: abandonados, ou anuais. As 7 são lidas e não aparecem em relatório nenhum: alguém as consulta à mão. **O achado está nas duas casas em que as listas discordam**, e quem escolhe a melhor lista joga uma delas fora.
+
+A quarta casa também pode ser estimada. Se as duas buscas fossem independentes, a proporção de uma coluna valeria para a outra, e o número de tabelas que nenhuma viu seria $21 \times 7 / 31 \approx 4{,}7$. O manual do instituto de estatística da Holanda ensina essa conta, chamada de captura e recaptura, e uma versão corrigida para amostras pequenas, que aqui dá $21 \times 7 / 32 \approx 4{,}6$ [@cbs2026, p. 4]. Umas cinco tabelas, portanto, fora das 59 conhecidas.
+
+::: limite Leia o cinco como "provavelmente mais de cinco"
+A conta supõe buscas independentes. As nossas não são: um relatório muito usado aparece no código **e** nas leituras. Quando as fontes andam juntas, a coincidência sobe e a estimativa do que falta desce [@cbs2026, p. 5-6]. Ela também supõe que toda tabela tinha alguma chance de aparecer nas duas buscas, e uma leitura feita uma vez por ano não tinha chance nenhuma em oito semanas. O número serve para não escrever "a lista está completa". Não serve de orçamento.
+:::
+
+As 7 levavam a um nome. Eram consultas de Nair, da secretaria de uma escola. Na entrevista, semanas antes, ela tinha respondido: "Eu uso tudo". Valdir concluiu que ela exagerava para proteger o seu canto. Havia uma explicação mais próxima. Na mudança anterior, Nair respondeu com precisão, listou três relatórios, e o quarto, que ela esqueceu, foi desligado em plena matrícula. "Tudo" era o que ela tinha aprendido a dizer.
+
+Esquecer, nesse caso, é o normal. Em uma revisão de 1984, Russell Bernard, Peter Killworth, David Kronenfeld e Lee Sailer reuniram estudos que comparavam o que as pessoas relatam do próprio comportamento com o que foi observado. A conclusão deles é que, em média, cerca de metade do que se relata está errada de algum modo. E dizem de quem é a responsabilidade: de quem pergunta [@bernard1984, p. 503, 513]. A revisão trata de alimentação, saúde e conversas, e não de tabelas. Mas a lição cabe: a entrevista serve para saber **por que** alguém usa. Para saber **o que** usa, meça.
+
+Sônia recomenda e não manda em Nair, nem em Keila, que levou o cruzamento para o lado pessoal: "Então o meu rastreio estava errado". Não estava. Ele não enxerga consulta feita à mão, e a contagem não enxerga o que é anual. Ela escreveu os dois pontos cegos embaixo da tabela, com o mesmo destaque, para que nenhum método parecesse culpado.
+
+Restava uma escolha com preço. Esperar o ciclo do ano inteiro daria a lista mais segura e estouraria as 40 semanas. Seguir com as 31 confirmadas caberia folgado e repetiria com Nair o que já tinha acontecido. A rede levou as 59, com uma promessa escrita: **quem descobrir uma tabela faltando a recebe em dois dias**, durante um ano, sem precisar justificar a ausência na lista. O preço foi guardar por esse ano uma cópia do que não foi levado, e carregar 21 tabelas que talvez ninguém abra.
+
+::: exercicio A pergunta que Nair consegue responder
+Troque "Que relatórios você usa?" por três perguntas que ajudem Nair a lembrar e não a punam por esquecer.
+:::
+
+::: solucao
+"Em que semana do ano o seu trabalho aperta, e o que você abre nessa semana?" "O que alguém já te pediu com urgência e você precisou procurar?" "Vi sete consultas suas no registro. Me conta para que serve cada uma?" E, antes das três: "Se esquecermos algo, volta em dois dias. Não precisa listar tudo hoje".
+
+**Critérios.** As perguntas usam datas e situações, e não categorias de sistema? Uma delas parte do que foi medido, e a pessoa sabe que houve medição? A consequência de esquecer foi retirada antes da pergunta? Quem começou por "o que podemos desligar?" vai ouvir "nada".
+:::
+
+Um degrau acima, quem é principal pede que os dois métodos rodem sempre, em todas as mudanças, e guarda as discordâncias como o resultado. Quem dirige aprende com o "eu uso tudo": a resposta exagerada de hoje costuma ser o preço de um corte malfeito de ontem.
+
 ## Linha 4: "manter" é o nome de cinco situações
 As catracas ficam porque conversam com uma caixa parafusada. É uma das cinco razões que aparecem com a mesma etiqueta. Cada uma vence de um jeito.
 

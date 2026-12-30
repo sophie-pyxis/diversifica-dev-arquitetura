@@ -476,6 +476,41 @@ In 2022, almost every GitHub workflow could write to the repository because that
 
 Think about what the two sentences say together. Changing the default is the cheapest measure there is, and it covers everything born afterwards. The old stock stays as it was, with the broad permission, until someone goes there. This lesson's work is the work on the stock. Changing the default belongs to the platform team, and it should come **first**, so that the stock stops growing while you clean. Whoever starts with the cleaning is mopping the floor with the tap open.
 
+## The guest list, and the field that was born yesterday
+The default also decides about what does not exist yet. At Folha Viva, each branch's report receives a copy of the readers table. Whoever set it up, years ago, wrote "all columns". In March, the registration team created a new column, with an emergency telephone number for readers who are minors. The next morning, it was in the branch reports. Nobody asked for it, nobody approved it, and nobody did anything against the rules.
+
+There are two ways to describe what may pass. A list of what **stays out** has to guess the future: it stops what somebody has already imagined. A list of what **comes in** does not. The new field waits outside until somebody calls it by name. It is the same reasoning as at a party. The door works from the guest list, because a list of people to turn away would never be complete.
+
+The PostgreSQL documentation shows the difference in a real product. When a table is replicated without a column list, every column created later is sent on its own. That is why a list naming all of today's columns is not the same as having no list [@pgcolunas]. Both copy the same thing today. Tomorrow, they do not.
+
+The same page carries a warning against overconfidence: do not rely on this feature for security, because a malicious receiver can obtain columns that were not published [@pgcolunas]. The column list prevents accidents. Against someone acting on purpose, read permission has to be limited at the source.
+
+Adélia, from security, proposed the list by name for the 14 branches. Breno, who makes the reports, answered: "I will turn into a beggar. Every column, a favour". Read the sentence twice. It contains a true sum: under such a list, he would have made eleven requests in the past year. It also contains something he did not say in full: today he decides alone what to show a branch, and he would start to depend on someone else's answer.
+
+Breno and Adélia have the same manager, and neither is in charge of the other. These were the paths.
+
+- **Keep "all" and send a notice for each new column.** It preserves Breno's autonomy and depends on somebody remembering the notice, in the busiest week.
+- **A list by name, with every request approved by Adélia.** It closes the door and creates a queue with a single person in it.
+- **A list by name, with two bands.** A column without personal data: Breno adds it himself and records the reason. A column with personal data: the owner of the register answers within two working days.
+
+They kept the third. Of the previous year's eleven requests, eight would fall into the first band. What was lost was speed in the other three, plus the work, which nobody wanted, of classifying the 38 existing columns. Adélia gave way on a point that cost her something: she stopped seeing everything beforehand. She now sees it afterwards, in a monthly list.
+
+Silence needs some care. If no request arrives in three months, is the list perfect, or have people given up asking? Francis Flynn and his co-author showed, in six studies, that people who need help underestimate the chance of hearing yes, and pay little attention to how much it costs the other person to say no [@flynn2008]. We read the abstract. The requests were direct ones between people, and the step to an access form is ours. The practical consequence is to publish the rate: "of the last 20 requests, 17 were accepted, in a day and a half on average". People who see that will ask. People who do not will copy a colleague's spreadsheet.
+
+::: exercicio Three lines of a request
+Write the template for a column request, with at most three lines to fill in, and the answer to this request from Breno: "I need the reader's neighbourhood, for the map of the branches".
+:::
+
+::: solucao
+**Template.** Column, by name. Which question it answers and who reads the answer. Personal data: yes, no or do not know.
+
+**Answer.** "Breno, neighbourhood is personal data, because it is tied to the register. For the map, would a count of readers per neighbourhood do? If so, I will add the count today, with neighbourhoods of fewer than ten readers grouped under 'other'. If you need each reader's row, tell me what for, and I will answer by Thursday."
+
+**Criteria.** Does the template fit into three lines? Does it accept "do not know"? Does the answer offer a path on the same day? Does it give a date for the other one? A template with twelve fields teaches people to go round the rule.
+:::
+
+A principal changes the default once, for every report, and measures how long requests wait alongside the number of columns stopped. A director looks at who waits: if only the small branches do, the rule is equal on paper and unequal in use.
+
 ## What the standard asks for, item by item
 The NIST catalogue of controls deals with the subject in AC-6. The main text fits in a sentence: allow only the accesses needed for the assigned tasks, for people and for the processes that act for them. The enhancements are more useful than the sentence [@nist80053, p. 36-38].
 

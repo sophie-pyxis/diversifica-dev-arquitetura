@@ -337,6 +337,42 @@ For access to the register, which is health data, the rule can only be to stop. 
 
 Contract law even knows the loop. Article 476 of the Brazilian Civil Code says that, in a contract in which both sides have duties, neither can demand the other's part before doing its own [@cc2002]. It is fair, and it creates a perfect deadlock when both stand still, each pointing at what the other side owes. Careful contracts avoid this by writing down who starts. Your plan can do the same.
 
+## Plan B is agreed with whoever will carry it out
+The last column of the card says "if it doesn't come, we ask someone else". What is missing is to find out whether that someone else knows.
+
+The council's test environment depends on Nelson. His queue moves slowly, and Bira, who wants to save the date, has an idea: "if it isn't out by Thursday, Celina from the maps team will set it up for us". He writes that in the plan and moves on. On Thursday, he rings Celina. She is finishing another delivery. Nelson, meanwhile, finds out from the plan that he is to be replaced.
+
+Two capable people are annoyed for the same reason: **they were told afterwards**. Bira didn't mean to offend anyone. He thought that telling them earlier would put pressure on Nelson and bother Celina, over something that might never happen.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Wait for Nelson | No difficult conversation | The date now depends on a queue nobody controls |
+| Switch to Celina now | The date is safer | Nelson loses the chance to answer, and the work leaves the person who knows the system |
+| Keep Nelson, agree with Celina beforehand and set the day of the switch | Both possible answers already have a path | Celina sets aside hours she may not use |
+
+Silvia chose the third and made two calls, in the order the author uses in practice: first the person who has the request, then the person who may take over.
+
+*To Nelson:* "I know your queue is full. Can you do it by Thursday, or would you rather Celina set it up and you checked it? Either answer works for me. I only want to avoid finding out on Thursday."
+
+*To Celina:* "I may need six hours of yours on Friday. I'll confirm by Thursday at noon. What would you have to put down? If it is something that can't wait, I'll look for another way out now."
+
+One sentence opens a door for someone who is overloaded. The other asks the price before charging it. The card gained four fields: **who unblocks it, by when, what we do in the meantime, who takes over and has already said yes**. While it waits, the team tests the screens with made-up records, on a borrowed machine.
+
+Your own generosity deserves some suspicion. Christopher Barnes and colleagues studied, in teams, what happens when somebody covers a colleague's share. It helps the person who receives it, at first. But those who cover start to neglect their own work, above all when the load had been evenly shared. And those who received a lot of cover did less in the following task [@barnes2008]. The article is called "Harmful help". We read the abstract, and we don't know whether the effect is the same between departments of a council. It is reason enough to give plan B an end: six hours, once, and the system goes back to Nelson.
+
+**The price of the choice.** Nelson delivered on Thursday morning. Celina had turned down another request to keep those six hours free. Silvia rang to thank her, and told Celina's manager what the reserve had protected. Insurance that isn't used looks like waste to anyone who sees only the end of the story.
+
+::: exercicio Two calls
+A delivery of yours depends on a report from another department, and there is a second person who could write it. Write what you would say to each, in up to three sentences, and the four fields of the card. Then say in which case you would **not** have a stand-in.
+:::
+::: solucao
+Silvia's words are a fair measure. Card: "Electrical report. Unblocks it: Otto, by the 8th. Meanwhile: we assemble whatever doesn't use power. Takes over: Rosa, who has agreed, if he can't do it by noon on the 8th." There is no stand-in when the act belongs to one person or one body by law, by contract or for safety, such as a compulsory opinion or access to health data. There, the way out is to take the request up or to move the date.
+
+**Marking, from 0 to 5.** Speaks first to the person who has the request, and offers a dignified way out (1). Asks the stand-in what they would have to drop (1). The day of the switch is the same in both conversations (1). There is useful work during the wait (1). Recognises when a switch isn't allowed (1).
+:::
+
+**One step up.** A principal looks for the stand-in who appears in five plans at once without knowing it: five policies taken out on the same person are worth one. A director pays for the reserve in the open, with hours in the budget. When the reserve is a favour, whoever is kind finances everyone else's risk.
+
 ## Seven things you can do with a dependency
 Discovery opens the choice. Managing is one of the options, and not always the best. The order of the list goes from the one that makes the problem disappear to the one that lives with it. The arrangement is the lesson's; several rows have their root in Malone and Crowston's table [@malone1994, p. 91].
 

@@ -218,7 +218,7 @@ for lugar, fuso in fusos.items():
 
 Quem pede na sexta às 17h de São Paulo e fecha 72 horas depois dá nove horas úteis a cada cidade. Se a segunda for feriado, São Paulo fica com uma hora, e as outras duas, com nenhuma. O mesmo prazo, aberto na terça às 10h, dá 27 horas a todo mundo. O número 72 não mudou. O que mudou foi o $r$ da conta anterior.
 
-Uma regra prática sai daí: **conte o prazo em dias úteis de quem lê**, e não em horas de quem pede. O Supremo fez essa troca. O prazo começou em sete dias corridos e passou a ser contado em dias úteis, primeiro cinco e depois seis, este último porque cinco se mostrou curto [@souza2022, p. 36 e 46].
+Uma regra prática sai daí: **conte o prazo em dias úteis de quem lê**, e não em horas de quem pede. O Supremo fez essa troca. O prazo começou em sete dias corridos e passou a ser contado em dias úteis, primeiro cinco e depois seis, este último porque cinco se mostrou curto [@souza2022, p. 36, 46].
 
 ## As respostas chegam no fim, e fechar antes corta as que discordam
 Ari quis imprimir no primeiro dia. A pressa parece inofensiva quando as respostas que já chegaram são favoráveis. Maria Helena Pedrosa mostrou o que se perde. Ela raspou os dados das sessões virtuais do Supremo no segundo semestre de 2021 e mediu em que ponto da sessão chegava cada voto depois do voto de quem relata.
@@ -266,7 +266,7 @@ A conta esconde uma transferência. A reunião divide o custo por igual. O texto
 ## Um decreto que desenha bem a regra do silêncio
 A administração pública brasileira tem uma regra do silêncio escrita com cuidado, e ela serve de modelo mesmo para quem nunca pediu um alvará. O Decreto 10.178, de 2019, trata da autorização de atividades econômicas. Se o órgão federal não responde no prazo, o pedido é aprovado tacitamente. Leia o que o decreto põe em volta dessa frase.
 
-1. **O prazo é fixado antes e tem teto.** A autoridade máxima do órgão define o prazo, que em regra não passa de sessenta dias [@decreto10178, art. 10 e 11]. Quem cala sabia do relógio.
+1. **O prazo é fixado antes e tem teto.** A autoridade máxima do órgão define o prazo, que em regra não passa de sessenta dias [@decreto10178, art. 10, 11]. Quem cala sabia do relógio.
 2. **O ônus fica com o lado mais forte.** Quem perde por calar é o Estado, que tem equipe e agenda, e não o cidadão.
 3. **Há uma lista do que o silêncio não decide.** Ficam fora, entre outros, os atos que comprometem dinheiro público, o recurso contra uma negativa e as atividades com impacto significativo no meio ambiente [@decreto10178, art. 10, § 3º]. São decisões caras, difíceis de desfazer ou que atingem quem não está na conversa.
 4. **O silêncio não limpa o que estiver errado.** A aprovação tácita não dispensa ninguém de cumprir as normas, nem de fazer as correções que uma fiscalização apontar depois [@decreto10178, art. 10, § 2º].
@@ -301,6 +301,46 @@ Este é o modelo completo. O caso é fictício, como o da primeira passada.
 | **Prefere falar? Estou livre quarta, das 14h às 15h. Quem quiser pode me escrever em particular.** | A objeção de quem não escreve bem, ou teme escrever em público. |
 
 São oito linhas, e a quarta teria salvado o caso. Na primeira passada, quem achou o defeito foi Dirce, da recepção, em outro pedido sobre a mesma etiqueta. No pedido de três nomes, ninguém da recepção foi ouvido, e dois silêncios quase mandaram o código repetido para a gráfica. Antes de enviar, faça uma pergunta a mais: quem vai usar isto todo dia, e está nesta lista?
+
+## Três respostas em uma mensagem, e uma delas não vale por silêncio
+A etiqueta avança, e sobram três pontos que só Marisa, diretora da rede, pode decidir. Dalva pensa em perguntar: "o que fazemos com o tamanho, com a impressão e com o telefone da família?". Na prática da autora, ela leva **respostas**, e não perguntas. A arte de propor uma decisão a uma pessoa está em [aula:pedido]. Por escrito e com prazo, aparece uma dificuldade nova: qual das propostas pode valer se Marisa não responder?
+
+Ari quer uma regra só: "silêncio aprova tudo, como sempre". O interesse dele é claro. As quatro clínicas esperam, e Marisa responde tarde. Bento prefere o contrário: nada vale sem o sim dela. Ele já teve de explicar a um cliente uma decisão que "alguém aprovou". Os dois descrevem um risco verdadeiro.
+
+Dalva separa as propostas pelo estrago possível.
+
+| Proposta | Se Marisa não responder até sexta, 17h | Por quê |
+|---|---|---|
+| Etiqueta de 5 por 3 cm | Vale | Trocar custa uma tarde |
+| Cada clínica imprime a sua | Vale por um mês, e volta à lista | Dá para desfazer, com algum custo |
+| Tirar o telefone da família da etiqueta | **Não vale. Preciso do seu sim ou do seu não** | O telefone fica à vista de quem passa, e a recepção usa esse número todo dia |
+
+A terceira vai em primeiro lugar na mensagem, fora da ordem em que surgiu. O preço é este: se Marisa sumir, a etiqueta inteira espera por uma linha. Ari vai cobrar Dalva, e ela já combinou o que fazer. Até o sim, a etiqueta sai **sem** o telefone, que é o estado mais protegido, e a recepção consulta o número na ficha.
+
+### Escolher no lugar de deixar passar
+Há pesquisa sobre a diferença entre um padrão e uma escolha obrigatória. Gabriel Carroll e colegas estudaram uma grande empresa dos Estados Unidos que, até 1997, pedia a quem entrava uma resposta por escrito, em 30 dias: quer ou não participar do plano de aposentadoria? Depois a empresa mudou, e o silêncio passou a significar "não". Aos três meses, a adesão era de 69% entre quem precisou responder e de 41% entre quem podia deixar para depois. A distância caiu com o tempo: 17 pontos aos 24 meses e 5 aos 42 [@carroll2009].
+
+Muita gente do segundo grupo queria participar e demorou. O silêncio parecia uma opinião e era, em boa parte, adiamento. O modelo dos autores diz quando exigir a escolha compensa: quando as pessoas tendem a adiar **e** as preferências variam muito. Onde quase todos querem o mesmo, um bom padrão resolve melhor.
+
+São poupanças de pessoas, em uma empresa, com turmas contratadas em anos diferentes e sem sorteio. Havia ainda outra diferença: quem precisava responder e perdia a data só tinha nova chance em janeiro. A ponte até Marisa é da aula. Ela serve de critério: **padrão para o que quase todos escolheriam igual e tem volta; escolha para o que divide opiniões ou não tem volta**.
+
+### Quando volta um "ok para tudo"
+Marisa responde às 16h50 de sexta: "ok para tudo". Dalva tem o sim que pediu, e desconfia dele. A mensagem chegou no fim de uma semana de fechamento, e "tudo" não prova que ela leu a primeira linha.
+
+Dalva pode aceitar, porque é uma resposta, e insistir parece duvidar da diretora. Ou pode fazer uma pergunta. Escolhe perguntar, sobre um item só: "Obrigada. Só confirmo o telefone: a recepção vai precisar abrir a ficha a cada ligação. Seguimos assim?". Marisa escreve de volta: "Isso eu não tinha visto. Deixe os quatro últimos números". A proposta melhorou, e o registro diz de quem veio a ideia.
+
+O cuidado custa meio dia. Usado em todos os itens, viraria desconfiança e mais uma mensagem para quem já tem muitas. Ele fica para a linha em que o silêncio não vale.
+
+::: exercicio Que regra para cada uma?
+Uma biblioteca vai decidir por escrito: (a) a cor das novas placas; (b) o fim do empréstimo aos domingos; (c) o fornecedor de café, por três meses. Para cada uma, diga se o silêncio vale, o que acontece sem resposta e quem mais precisa ser ouvido.
+:::
+::: solucao
+(a) Vale; tem volta, com o custo das placas, e convém ouvir quem enxerga mal. (b) Não vale: atinge quem só pode ir aos domingos, e o efeito aparece em gente que não está na lista. Sem resposta, o domingo **continua**. (c) Vale por três meses, com data de revisão.
+
+**Correção, de 0 a 5.** Separa as três pela volta possível e pelo estrago (2). Em (b), sem resposta fica o estado que protege quem usa (1). Nomeia alguém afetado que não está na lista (1). Põe data de revisão em (c) (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve essa separação uma vez, como política, para que cada dona não a reinvente sob pressão. Uma diretora conta quantas decisões do último mês valeram pelo silêncio **dela**. Se foram muitas, ela não ganhou tempo. Delegou sem dizer a quem, e a pessoa que apertou o botão não sabe se tem a autorização ou só a ausência dela.
 
 ## Uma objeção útil tem três partes
 "Não gostei" não dá trabalho para quem escreve e dá muito para quem lê. A regra da Apache pede que a objeção venha com um motivo legítimo e que a pessoa esteja aberta a discutir alternativas [@apache2026]. Em três partes:
@@ -362,7 +402,7 @@ A linha "não comentaram" incomoda e é a mais honesta. Ela registra um fato em 
 
 # quebre
 ## Um silêncio, dois votos opostos, na mesma semana
-Entre 2016 e o meio de 2020, no ambiente escrito do Supremo Tribunal Federal, o ministro que não se manifestasse no prazo tinha o voto computado como concordância com o relator [@souza2022, p. 36 e 46]. A regra é a mesma do pedido de Dalva: avisada antes, igual para todos, com prazo. Veja o que ela produziu.
+Entre 2016 e o meio de 2020, no ambiente escrito do Supremo Tribunal Federal, o ministro que não se manifestasse no prazo tinha o voto computado como concordância com o relator [@souza2022, p. 36, 46]. A regra é a mesma do pedido de Dalva: avisada antes, igual para todos, com prazo. Veja o que ela produziu.
 
 Em junho de 2020, a mesma sessão virtual recebeu um grupo de ações sobre o mesmo tema: se advogados públicos podem receber honorários. Uma tratava de leis federais e tinha um relator. As outras tratavam de leis estaduais e tinham outro. Os dois relatores discordavam. O primeiro votou que o pagamento era inconstitucional; o segundo, que era constitucional, dentro de um teto.
 
@@ -370,7 +410,7 @@ Uma ministra não registrou voto em nenhuma delas. Pela regra, o silêncio dela 
 
 O caso é um contraexemplo limpo. Se o silêncio fosse uma opinião, ele não poderia ser duas opiniões contrárias. **O que a regra media não era o que a ministra pensava. Era o que cada relator havia escrito.** O silêncio copiou a recomendação, como copia sempre.
 
-E havia um precedente do mesmo tipo, dentro do próprio tribunal. Na triagem de recursos, criada em 2007, o silêncio valia como "sim, o tema tem repercussão geral". Em 2009, uma emenda determinou que, quando o relator entendesse que a questão nem era constitucional, o silêncio passaria a valer como "não tem" [@souza2022, p. 25 e 27]. Uma mudança de regra inverteu o sentido do que ninguém dizia.
+E havia um precedente do mesmo tipo, dentro do próprio tribunal. Na triagem de recursos, criada em 2007, o silêncio valia como "sim, o tema tem repercussão geral". Em 2009, uma emenda determinou que, quando o relator entendesse que a questão nem era constitucional, o silêncio passaria a valer como "não tem" [@souza2022, p. 25, 27]. Uma mudança de regra inverteu o sentido do que ninguém dizia.
 
 ## Quando a instituição acredita na própria presunção
 Pedrosa quis saber quantas decisões daquele período tinham sido formadas com votos presumidos. Pediu os dados pela lei de acesso à informação. A resposta do tribunal foi que não havia presunção nenhuma: quem não divergia estava votando, de forma expressa, com o relator. Ela insistiu, e a resposta se repetiu. A pesquisadora conclui que talvez o dado nem exista [@pedrosa2022, p. 52-53].

@@ -597,6 +597,48 @@ The first three rows are in the restrictions of PostgreSQL replication [@pgrestr
 
 The counter is the cruellest. Everything checks out the day before, because the counter is not a row. The cut-over works. The first person to open an account gets an error, and the team looks in the wrong place for an hour.
 
+## The reason for deleting does not travel either
+At Cartório Digital, a record leaves the active database for one of two reasons. Either it was **closed**, and a routine copied it to the archive database first. Or it was **erased**, because the person asked and the law said the request had to be met. In the active database's log, the two exits look the same: such-and-such a key was deleted.
+
+The target has to tell them apart. If it treats everything as erasure, it wipes out the registry's history. If it treats everything as archiving, it keeps the data of someone who asked to leave.
+
+| Path | What it solves | What it lets through |
+|---|---|---|
+| Copy the archive once, at the start | History up to today | Everything closed after the copy |
+| Ignore deletions from the active database | Nobody vanishes by mistake | A requested erasure never reaches the target |
+| Copy the archive again by hand, every month | Almost everything | Up to a month of error, and the week somebody forgets |
+| Capture changes in both databases | Both reasons, by deduction | One more capture to watch |
+
+The fourth allows a short rule: **in the archive, it was closed; in neither, it was erased.** Time needs some care. The two captures move at different speeds, and the deletion may arrive before the copy that preceded it. Decide only once the archive capture has gone past the instant at which the record left the active database. Until then, the target marks "left, reason pending".
+
+And the rule **deduces**; it does not prove. A routine that deleted without copying gives the same signal as an erasure. That is why Cartório Digital compares with the book of requests. In one invented month there were 4,100 exits: 4,076 were in the archive and 24 were not. The book had 22 requests. The two left over were a failure of the routine, and nobody would have seen them. A confirmed erasure must also reach the target and the copies, with the exceptions the law lists [@lgpd, art. 15 and 16].
+
+On paper, it was settled. The archive database, however, has an owner. Rute has looked after it for eleven years, and she answered the request in one line: "No capture on my database. The log will grow and fill the disk".
+
+Caio, who recommends the solution and manages nobody there, heard the sentence in two ways. The first is technical, and **she is right**: a stalled capture holds the log and can bring down the source, as this part of the lesson has already shown. The second is a hypothesis. Until yesterday nobody touched that database without talking to her, and another team's program reading the log changes that. A hypothesis is something you ask about, not something you announce. He asked: "Apart from the disk, what else worries you?". Rute answered: "That a month from now the alarm goes off at three in the morning, and the phone is mine".
+
+There were two reasonable answers. Take the matter up to the directors, who would order the capture to be switched on, saving the date and leaving an unhappy person at the end that matters most. Or accept her conditions and lose two weeks. Caio accepted, and the agreement fitted into three lines:
+
+- the retained log has a ceiling, and on reaching it the capture drops by itself, without taking the database with it;
+- Rute may switch the capture off without asking, and tells the team afterwards;
+- the alarm rings on the migration team's side.
+
+The price was in the second line. If she switches it off, the archive has to be copied again from the start. The project accepted that risk in writing.
+
+Jeffrey Ford, Laurie Ford and Angelo D'Amelio criticise the view in which resistance lives only in those who receive the change. For them, whoever proposes it also produces it, by what they do and by what they leave undone, and it can be a resource [@ford2008]. It is a theoretical article, of which we read the abstract, and not proof that every objection improves a project. Some only cause delay. The practical test is to ask which condition would make the person say yes. Someone with a technical objection usually answers with a number or a limit.
+
+::: exercicio Answer Rute
+She wrote: "No capture on my database. The log will grow and fill the disk". Write the reply in up to six lines, before any meeting.
+:::
+
+::: solucao
+"Rute, you are right about the log: a stalled capture holds it. I need to know which records were closed and which were erased, and today only your database can say. May I propose a ceiling for the log, with the capture dropping before the disk suffers? What limit would you set? And who should be called if something stops? If no limit works, tell me, and I will present the plan with the monthly copy and the error it brings."
+
+**Criteria.** Does it acknowledge the part that is right with the reason, and not with a compliment? Does it say what the data is for? Does it ask her for a number, and not for a general permission? Does it show the plan if the answer is still no? Does it avoid telling her she is afraid of losing control? Anyone who copied in the directors on the first reply misses the main point.
+:::
+
+A principal would ask a different question: why does the source system not record the reason? A "left because" column would cost little in the next system and would spare the deduction. A director would see Rute as the only person who knows that database, and would deal with that before the cutover.
+
 ## Ninety-nine point nine seven per cent
 The Pernambuco case deserves to come back, because it was told from the inside, defects included. The migration moved 99.97% of the data. The 0.03% that was missing came to almost 40 thousand rows, and the cause was found: failures in the **synchronisation of insertions and deletions**, the program that carried the changes made during the copy. The managers decided to accept it and solve it after going live [@mendonca2009, p. 112].
 

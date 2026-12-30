@@ -488,6 +488,49 @@ Três hábitos ajudam, e são prática da aula, sem estudo por trás. **Diga o m
 
 O último hábito exige coragem. Uma pergunta boa às vezes derruba um motivo no meio da sala. Insistir no roteiro nessa hora transforma a árvore em muro.
 
+## "Quando?" pede uma data: data, condição, motivo
+Uma pergunta aparece em quase toda conversa com quem dirige, e muita gente boa erra a ordem da resposta. Otávio encontra Sérgio no corredor: "quando a troca do sistema termina?".
+
+Sérgio sabe a data. Mesmo assim começa pelo fornecedor, passa pelas quedas de fevereiro e explica a carga dos cadastros. Ao fim de dois minutos, Otávio agradece e sai com uma impressão: está atrasado, e ele não quis dizer.
+
+A prática da autora é uma pirâmide de três andares, só para essa pergunta. **Primeiro a data. Depois a condição. O motivo, se pedirem.**
+
+"Dia 29 de março, se a aprovação sair até o dia 15." Otávio pode parar ali. Se perguntar por que depende da aprovação, Sérgio desce um andar: são duas semanas de trabalho, e elas só começam depois do sim.
+
+| Situação | O que dizer primeiro | O que não pode faltar |
+|---|---|---|
+| A data é sua | "Dia 29" | Nada mais, se ninguém perguntar |
+| A data depende de outra pessoa | "Dia 29, se a aprovação sair até o dia 15" | A condição na **mesma** frase |
+| A data ainda não existe | "Ainda não tenho. Terei na quinta, às 16h" | O dia em que ela vai existir, e por quê |
+| A data já passou | "Era ontem. A nova é dia 5" | O efeito para quem esperava |
+
+A terceira linha é a menos usada e a que mais protege. "Em breve" não deixa ninguém cobrar nem ajudar. "Terei na quinta" é uma data também: a data da data.
+
+### Por que a explicação vem na frente
+Vale olhar os dois lados. Sérgio não estava escondendo. Quem explica antes costuma querer mostrar que o prazo é sério, e teme que o número sozinho pareça descuido. Otávio, por sua vez, tem a direção inteira perguntando a mesma coisa a ele. Precisa de uma frase que consiga repetir.
+
+Todd Rogers e Michael Norton estudaram o que acontece quando alguém responde a outra pergunta. Em quatro estudos, muitos ouvintes não percebiam o desvio se a resposta era parecida com a esperada, porque estavam ocupados em avaliar **a pessoa**. Percebiam mais quando prestavam atenção na relevância ou quando a pergunta continuava à vista. E, quando notavam, julgavam pior quem desviou [@rogers2011]. Lemos o resumo.
+
+O achado corta dos dois lados. Uma explicação fluente pode passar por resposta diante de quem ouve de longe. Quem perguntou "quando?" tem a pergunta à vista, e é a pessoa mais provável de notar a falta. A aplicação ao corredor é da aula. O estudo tratou de desvios de propósito, e o de Sérgio foi sem querer. Otávio não tem como saber a diferença.
+
+### A escolha que sobra
+A data curta tem um preço. Ela viaja sozinha. Otávio repete "29 de março" a Lúcia, a condição cai no caminho, e no dia 20 alguém cobra Sérgio por uma promessa que ele não fez.
+
+Sérgio podia proteger-se com uma resposta longa ou não dar data nenhuma. As duas são razoáveis onde números são usados contra quem os diz. Ele escolhe a curta e manda, no mesmo dia, uma linha por escrito: "troca concluída em 29 de março, se a aprovação sair até o dia 15". Perde um minuto e ganha uma frase que Otávio pode encaminhar inteira. A diferença entre a data prevista e a prometida está em [aula:estimativa].
+
+Se a notícia for ruim para quem ouve, a ordem ainda é essa, com uma frase de cuidado. "Não vai dar no dia 29, e sei que você já avisou as famílias. A nova data é 5 de abril."
+
+::: exercicio Três perguntas de corredor
+Responda em voz alta, em até dez segundos cada uma. (a) "Quando o relatório fica pronto?" Você sabe: sexta. (b) "Quando a loja reabre?" Depende da vistoria, que é na terça. (c) "Quando vocês contratam?" Você não faz ideia.
+:::
+::: solucao
+(a) "Sexta." (b) "Na quarta, se a vistoria de terça passar." (c) "Ainda não sei. Pergunto hoje a quem decide e digo a você amanhã até o meio-dia."
+
+**Correção, de 0 a 5.** A data é a primeira informação em (a) e (b) (2). Em (b), a condição está na mesma frase (1). Em (c), há um "não sei" seguido do dia em que você saberá (1). Nenhuma resposta começa por um motivo (1).
+:::
+
+**Um degrau acima.** Quem é principal percebe a pergunta por trás da pergunta. "Quando?" pela terceira vez costuma querer dizer "o que eu digo a quem me cobra?". Uma diretora olha para o efeito das próprias reações. Se toda data incômoda recebe um "por que tanto?", as pessoas aprendem a mandar o motivo na frente, como escudo, e ela passa a ouvir explicações o dia inteiro. A cura começa do lado dela: receber a data, agradecer e só então perguntar.
+
 ## Mandar pôr na frente não faz chegar à frente
 A norma existe, o modelo existe, e a prática anda em outro passo. Glaciane Gonçalves dos Santos estudou, em um trabalho de especialização na UFMG, o que aconteceu com as sentenças do Tribunal de Justiça de São Paulo depois que ele aderiu, em 2024, ao pacto do Judiciário pela linguagem simples. Ela mapeou as medidas do tribunal e leu decisões posteriores à adesão. A conclusão dela é que a iniciativa é relevante e que há desafios concretos para que ela se efetive no dia a dia [@santos2025].
 

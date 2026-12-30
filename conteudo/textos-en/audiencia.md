@@ -490,6 +490,48 @@ Sometimes the counterpart will not come. There are two explanations, and both he
 
 The answer travels back to the technical side too. "I can spend. I cannot stop in the week schools go back." That sentence goes into the record as a constraint, with the name of the person who said it, and changes the date of the two nights. A counterpart done well is a conversation in both directions.
 
+## The same sheet, aloud: a few seconds for each audience
+The table of counterparts works on paper. On Friday, Marta has a place at the directors' meeting. It is thirty minutes for seven items. She knows the whole project, and that is part of the problem: she arrives with everything in her head and may leave without having made the request.
+
+In the author's practice, half an hour of meeting calls for **one to two minutes** of your own. Marta writes three speeches, one for each room of the week, and times them by reading aloud.
+
+| Room | What she says | Time |
+|---|---|---|
+| Directors | "I am asking for six weeks and 90 thousand, by today. Top-ups stop on two nights. If you do not approve, the data stay where they are not allowed to be" | 20 s |
+| Engineering | "Customer records change region on Monday. The way back was tested with half the records. I need someone to test the other half" | 20 s |
+| Desk | "The cards keep working. On two nights there will be no top-ups, and the dates are on this sheet" | 15 s |
+
+The rest of the preparation is foreseeing questions, and they change with the room. Helena will ask "and if we don't approve?". Zilda, "what do I tell someone who could not top up?". Beside each one go the short answer and the fact on the sheet that supports it. The full preparation sheet is in [aula:reuniao].
+
+Reading aloud is not fussiness. Oliver Niebuhr and Benjamin Tucker recorded people giving the same five-minute presentation three times in a row. With repetition there were fewer and shorter silent pauses, the speech became faster, and hesitations in the middle of a phrase fell substantially [@niebuhr2026]. It is the abstract of a conference paper, without the number of participants, and it measures fluency, not clarity. The lesson draws two precautions from it. The time counted on the first reading tends to be more than you need by the third. And fluency deceives the speaker: a sentence said without a stumble may still not have been understood.
+
+### The third column of the glossary
+An ordinary glossary has the term and the definition. The author's has one more column: **how to say it to someone from outside the field**.
+
+| Term | What it is | How to say it to the directors |
+|---|---|---|
+| Region | The physical place where the data are kept | "The country where our data live" |
+| Migration | Taking the data from one database to another and checking them | "The customer records' change of address" |
+| Rollback | Returning to the previous version if something fails | "The way back, if it goes wrong" |
+| Window | The period agreed for stopping the system | "The two nights without top-ups" |
+
+Bia, from engineering, reads the third column and complains: "a change of address is not a migration, the checking is missing". She is right, and her interest is legitimate: whoever answers for the system at three in the morning does not want the directors to think it was a copy. Marta fears something else: if she says rollback, the room will nod and will not ask.
+
+Part of that fear can be measured. In a study with 1,826 people, jargon at work reduced the intention to **ask** and to share information [@bullock2025]. We read the abstract. It is stated intention, not what people do in a room with their manager. Even so, it changes how to read the silence. Nobody asked anything, and that may be understanding or embarrassment.
+
+Asking "what is that?" has a different price for each person. The longest-serving director asks and looks rigorous. The director who arrived last month asks and fears looking unprepared. That is why translating is the speaker's job. Marta could use the right terms and explain each one, which protects precision and eats up the time. She chooses the third column, and accepts a loss: Bia's sentence stays on paper, with the checking, and the speech carries six more words, "and check it record by record".
+
+::: exercicio One line for each column
+Choose three terms from your work. Fill in the three columns and read the third to someone from outside. Ask that person to tell you, in their own words, what is going to happen.
+:::
+::: solucao
+An example, from a school kitchen. **Recipe specification:** the document with the ingredients, quantities and method for each dish. At the families' meeting: "the recipe that guarantees the same dish in every school". The mother who heard it told it back: "so I can find out whether it has milk in it". She found a use that the definition did not show.
+
+**Marking, from 0 to 5.** The second column is exact (1). The third does without another technical term (1) and promises no more than the second (1). The other person told it back (1), and you changed something because of what you heard (1).
+:::
+
+**One step up.** A principal keeps a single glossary, with the third column approved at both ends, so that three teams do not translate the same term in three ways. A director uses the position she has: she asks the first "basic" question of the meeting. It costs her little, and it authorises all the others. If she finds out that she did not understand only when the bill arrives, the room has learned to protect her from doubt, and she helped to teach it.
+
 ## Who is left off the list
 Every audience card has columns missing. The people forgotten tend to be the same: those who work at night, those employed by another company, those who do not use email, those who read in another language, those who use a screen reader.
 

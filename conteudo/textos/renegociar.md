@@ -412,6 +412,45 @@ O último campo merece explicação. O plano de 27 itens tem 88% de chance hoje.
 
 A primeira passada sugere voltar à mesa se o ritmo cair abaixo de 4 por semana, ou seja, com 7 itens ou menos. Nesse ponto a chance já caiu para 58%. Se o combinado são 85%, o aviso deveria tocar com 9. O preço de tocar cedo é tocar à toa: com o ritmo de sempre, 9 itens ou menos aparecem em 39% das quinzenas, e 7 ou menos em 8%. A regra de trabalho da aula fica assim: **com 9, uma mensagem; com 7, uma reunião**.
 
+## A conta é sua; a escolha talvez não seja
+A folha está pronta e tem um campo chamado "Decide, e até quando". Ele costuma ser preenchido depressa demais. Veja uma semana comum do museu, um mês depois.
+
+Lia grava e revisa os áudios. Ela tem 26 horas por semana para isso. A curadoria pediu 19. O setor educativo, sem saber, pediu 14. São 33 horas de pedido para 26 de gente. Lia escreve a Téo: "dou um jeito, fico até mais tarde esta semana". Téo já ia responder com um coração.
+
+Os dois pedidos são bons. Amina quer a exposição acessível no primeiro dia. O educativo tem escolas marcadas. Lia não quer ser quem diz não a ninguém. E Téo sente alívio, porque o problema sumiu sem conversa. Só que ele não sumiu: **Lia decidiu sozinha, com as noites dela, uma disputa entre duas áreas que ela não governa**.
+
+Téo monta a conta, e nela aparecem três alavancas. Esta divisão é prática da autora.
+
+| Alavanca | A conta | Quem pode dizer sim |
+|---|---|---|
+| Mais horas de alguém | Uma pessoa do educativo grava 7 horas por semana, durante três semanas | A chefia do educativo |
+| Menos escopo | Ficam os áudios do primeiro andar; o segundo sai do pedido | Amina |
+| Outra data | As escolas começam duas semanas depois | O educativo, com as escolas |
+
+Repare na terceira coluna. Cada saída tem uma pessoa diferente que pode aceitá-la, e nenhuma é Téo ou Lia. "A Lia trabalha mais" não está na lista. Se alguém a propuser, ela entra com preço, prazo e o aceite de Lia, e não como solução silenciosa.
+
+Falta a parte difícil: Téo recomenda ou só mostra? Aqui há duas respostas razoáveis.
+
+- **Mostrar sem recomendar** respeita quem decide e evita que a preferência do time venha fantasiada de cálculo. O custo: a pessoa pode sentir que recebeu um problema de volta.
+- **Recomendar** poupa tempo e assume uma posição. O custo: se a escolha é entre duas áreas, o time passa a ter lado.
+
+O que resolveu foi separar as folhas. A conta foi igual para os três, sem adjetivo. E uma frase deixou a porta aberta: "a escolha é de vocês, porque mexe nas prioridades das duas áreas. Se quiserem saber o que eu faria, digo". Rui perguntou. Téo respondeu: "eu tiraria o segundo andar, porque a data das escolas envolve gente de fora". Quem se esconde atrás de "vocês decidem", depois que lhe perguntaram, também falha.
+
+A folha ajuda quem escolhe? O melhor teste que encontramos vem da saúde. Uma revisão Cochrane de 2024 reuniu 209 estudos com sorteio sobre materiais que mostram a uma paciente as opções, com benefícios e danos, e a ajudam a pesar o que importa para ela. Quem os recebeu sabia mais, estimava melhor os riscos e participava mais da decisão, e não se arrependeu mais nem menos do que os outros [@stacey2024]. Um tratamento não é um prazo, e ali quem decide é também quem vive o resultado. No museu, quem escolhe pode não ser quem paga. Por isso a folha tem o campo "paga".
+
+**O preço da escolha.** O segundo andar abriu sem áudio, e Amina não gostou. Ela disse isso na reunião, a quem podia mudar a decisão, e não a Lia, no corredor.
+
+::: exercicio A sua semana em três alavancas
+Alguém do seu time tem 24 horas e recebeu 35 em pedidos de duas chefias. Escreva a mensagem às duas, em até seis frases. Depois escreva o que diria se uma delas perguntasse: "e você, o que faria?".
+:::
+::: solucao
+Uma versão: "Os pedidos de vocês para o Davi somam 35 horas, e ele tem 24. Cada um, sozinho, cabe. Vejo três saídas: outra pessoa assume 11 horas, um dos pedidos encolhe ou um deles espera uma semana. A escolha é de vocês, porque envolve a prioridade das duas áreas. Podem me dizer até quinta? Até lá, ele segue com o que já começou." À pergunta: "Eu adiaria o relatório, porque ninguém de fora depende dele. Mudo de ideia se houver uma data legal que eu não conheça".
+
+**Correção, de 0 a 5.** Mostra pedido e horas com números (1). Traz as três alavancas, sem oferecer hora extra calada (1). Diz de quem é a escolha, e por quê (1). Diz o que acontece até a resposta (1). Quando perguntada, recomenda e conta o que mudaria a opinião (1).
+:::
+
+**Um degrau acima.** Quem é principal desconfia quando a mesma pessoa "dá um jeito" três vezes: a conta que ela esconde é uma decisão que ninguém tomou. Uma diretora pergunta quem, no mês passado, absorveu o que as áreas não combinaram, e trata a resposta como falha de prioridade, que é dela.
+
 # quebre
 ## Crossrail: a promessa que ninguém reabriu durante três anos
 Em 2010, os patrocinadores da nova linha de trem que atravessa Londres anunciaram a abertura do trecho central para dezembro de 2018. A data virou o centro de tudo. Em agosto de 2018, **quatro meses antes**, a empresa responsável avisou que não daria. Em abril de 2019, a nova previsão era uma janela entre outubro de 2020 e março de 2021, e sem uma das estações. O dinheiro disponível passou de 14,8 para 17,6 bilhões de libras [@nao2019, p. 4 e 5].

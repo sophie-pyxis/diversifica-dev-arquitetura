@@ -743,6 +743,52 @@ A última linha mostra o conserto mais barato de todos: **não era o mesmo dado*
 
 A coluna do meio sai da consulta de "Veja rodar". Se não houver registro para fazer a consulta, essa é a primeira tarefa, e ela não depende de nenhuma ferramenta nova.
 
+## Uma coluna a mais: de onde vem cada valor
+
+O eco técnico, que a marca de origem detém, tem um parente que nenhuma ferramenta detém. Uma equipe calcula um número, grava em outro sistema e, meses depois, outra pessoa da mesma equipe lê aquele campo como se fosse notícia de fora. A mudança não ficou girando entre dois bancos. Ficou girando entre duas pessoas que não se falaram.
+
+Na prática da autora, que é experiência e não pesquisa, a folha do Mercado Ipê ganha uma coluna antes de qualquer debate sobre dono: o **sentido** do campo, visto de quem está lendo. São três marcas.
+
+| Marca | O que quer dizer | O que se pode fazer com o campo |
+|---|---|---|
+| **Nasce lá** | Alguém digita ou mede naquele sistema | Ler como fonte |
+| **Passa por lá** | Veio de um terceiro sistema | Ir ao terceiro |
+| **É nosso** | Um processo desta equipe gravou | Não ler de volta. Usar os dados que o formaram |
+
+A norma do W3C para descrever procedência separa ideias parecidas com estas: a geração, que é produzir algo novo; a derivação, que liga o resultado ao que foi usado; e a atribuição, que liga o resultado a um responsável [@provdm]. A folha pergunta as três coisas em linguagem de reunião. Quem produziu? A partir de quê? Quem responde?
+
+Preencher levou uma tarde. Quatro campos saíram em dez minutos. O quinto travou a sala.
+
+O campo se chamava **classe do cliente**: A, B ou C. Jonas, da loja, usa a classe para decidir quem paga a prazo. Noemi, da entrega, usa para escolher quem recebe primeiro. Jonas disse que quem grava é a entrega. Noemi disse que é a loja. Os dois falavam a verdade sobre o que sabiam. E nenhum dos dois queria o campo, porque **quem aparece como dono passa a receber a reclamação** do cliente que caiu de A para C.
+
+Marshall Van Alstyne, Erik Brynjolfsson e Stuart Madnick estudaram por que tantos esforços de padronizar bancos falham. Uma razão típica, dizem, é que as áreas não tinham incentivo ou precisavam de mais autonomia local [@vanalstyne1993]. Lemos o resumo do texto de trabalho. Ele ajuda a ler a cena sem acusar ninguém: Jonas e Noemi não fugiam do trabalho. Recusavam um custo que vinha sem nada em troca.
+
+Iolanda, que recomenda a arquitetura e não chefia nenhum dos dois, viu três saídas.
+
+- **Nomear um dono ali mesmo.** Resolve a folha e cria um dono no papel, que não sabe corrigir o valor.
+- **Copiar o campo como está, por enquanto.** O relatório sai no prazo, com um número que ninguém defende.
+- **Deixar o campo de fora, com data**, até alguém descobrir quem o grava.
+
+Ela escolheu a terceira. O relatório por classe atrasou três semanas, e Noemi, que precisava dele, ficou insatisfeita com razão. Iolanda escreveu o motivo na folha e o nome de quem investigaria: o dela.
+
+O registro de gravações deu a resposta. Em trinta dias, a classe tinha mudado 412 vezes, sempre às 2h, sempre pela mesma conta: uma rotina da própria equipe de integração, feita dois anos antes, que calculava a classe a partir das entregas atrasadas. **O campo era nosso.** A loja negava prazo a clientes porque a entrega tinha atrasado com eles, e ninguém na cooperativa havia decidido isso.
+
+A reunião seguinte foi mais curta. Já não se discutia quem ficava com um problema, e sim que regra a cooperativa queria. Jonas e Noemi descobriram que precisavam de duas classes, com dois nomes. Como a observação da folha, também aqui **não era o mesmo dado**.
+
+::: exercicio A linha que ninguém quer
+Em uma reunião, duas áreas dizem que a outra grava o campo "situação do fornecedor". O prazo do projeto é sexta-feira. Escreva o que você diz na sala, em até quatro frases, e o que põe na folha.
+:::
+
+::: solucao
+**Na sala.** "Então hoje não sabemos quem grava, e isso já é um achado. Não vou pôr o nome de ninguém sem que a pessoa possa corrigir o valor. O campo fica fora da entrega de sexta. Eu procuro no registro de gravações e volto na quarta com a conta que o altera."
+
+**Na folha.** Sentido: desconhecido. Dono: em aberto. Quem investiga e até quando. O que fica sem o campo, e quem foi avisado.
+
+**Critérios.** Tratou as duas respostas como sinceras? Recusou o dono de fachada? Assumiu a investigação com data, em vez de deixá-la "para as áreas"? Avisou quem perde com a espera? Quem escreveu "dono: a definir" e parou aí criou a linha que vai continuar igual daqui a um ano.
+:::
+
+Quem é principal guarda desse caso uma regra para o desenho seguinte: todo campo calculado leva no nome, ou na descrição, o processo que o calcula. Quem dirige se preocupa com outra parte. Durante dois anos, uma regra de crédito valeu para os cooperados sem que alguém a tivesse aprovado.
+
 ## Se os dois sentidos forem inevitáveis, sete itens
 
 1. A razão está escrita, com data para acabar. "Provisório" sem data não é provisório.

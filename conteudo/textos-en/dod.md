@@ -258,6 +258,51 @@ Not everything fits in each item. Measuring performance with real volume on ever
 
 Having levels brings a risk: the word “done” goes back to having three meanings. Two precautions deal with it. Each level gets a name of its own, such as “done for the item” and “done for release”. And what lies between one and the next stays visible, with a size, as in the sum of the 144 hours. The desired movement is always the same: bring lines down from above, until a release stops being an event.
 
+## The ladder of done: one word for each rung
+The list answers yes or no about an item. Management asks something else: "where is this?". In the author's practice, the team agrees one word for each rung, and nobody says "done" without saying on which.
+
+| Rung | What is already true | What can still go wrong |
+|---|---|---|
+| Designed | Someone has reviewed the design | Everything that shows up only in the building |
+| Working in test | It runs, with trial data | Volume, real data, permissions |
+| Checked by its owner | The area that owns it looked at the result and said yes | What happens day to day |
+| In production | People can use it | They may not use it, or not understand it |
+| Accepted by its users | Those who use it did what they needed to do | Maintenance and change |
+
+At the solar energy co-operative, the item now meets the team's definition of done. The release is still to come. At the council meeting, Marcos says: “the copy of the bill is live”. Zuleica, who chairs it, picks up her phone and looks for the bill for her own house. It is not there. The new system holds the data of two of the six towns, and hers is not one of them.
+
+Marcos can explain that it was nearly so. He can say that the test environment confused everybody. Both ways out hold some truth. He chooses a third, in three sentences: “Thank you, I put that wrongly. It is in test, with two towns. In production, for all six, on the 22nd, if billing has checked the bills by the 18th.”
+
+The price is visible. The announcement lost its shine, and the council saw the mistake. The price of the other choice would have appeared a month later, when Zuleica heard “done” from any team and picked up her phone to check.
+
+### What each person gains from the vague word
+It is worth seeing why it survives. Marcos promised the delivery, and “it is live” ends the chasing. Lia knew about the two towns and kept quiet, because correcting a colleague in front of the council looks disloyal. Zuleica had an interest in hearing the sentence: she would be speaking to the members on Saturday. An imprecise word can serve all three people at once, and that is why nobody mends it.
+
+The agreement changes after that day. Anyone may ask “on which rung?”, and the question does not count as criticism. Lia gains a way of correcting without exposing anyone.
+
+### A famous ladder, and where it creaks
+In the 1970s NASA created a scale of technology maturity, still used to decide investments of many millions. Alison Olechowski and colleagues interviewed 19 people from seven organisations that apply it and found 15 difficulties, in three groups: the complexity of the system, planning and review, and the validity of the assessment. Users of the scale named those of **system complexity** as the most critical [@olechowski2020]. We read the abstract.
+
+The lesson for the team is ours. A rung describes one piece. The co-operative's screen was two rungs ahead of the data it shows, and the rung Zuleica felt was that of the data. When several pieces go into the same sentence, what counts is **the rung of the piece furthest behind**, by name. The second lesson comes from the third group: someone has to say who confirms each rung. “Checked by its owner” exists only if the owner said yes, not if the team thought she would.
+
+### Done also means proving what is not there
+Some agreements are about absence. The co-operative decided that the printer who produces the paper bills does not receive anybody's date of birth. “We did not ask for that field” proves nothing. The criterion gains a search for the date of birth in the file sent, and the result has to be **zero**.
+
+There is a trap: a search with the wrong name also returns zero. So it first runs on a trial file that **contains** the field, and there it has to find it. Zero in the real file counts only after that. The search is kept and runs on every dispatch, because a field can come back without anyone deciding so.
+
+Whoever asks for this line is often seen as the one who holds things up. Say aloud whom it protects: the member who will never know that the risk existed.
+
+::: exercicio On which rung?
+Give the rung of each sentence and what is missing for the next one. (a) “The new report came out right on my computer.” (b) “The screen is published, and in two weeks nobody has opened it.” (c) “Finance has not looked yet, but the numbers match.” Then write how you would correct, in a meeting, a colleague who said “it is done” about sentence (c).
+:::
+::: solucao
+(a) Working in test; the owner's check is missing. (b) In production; it remains to be seen whether it serves anyone, and perhaps to ask why nobody opened it. (c) Working in test, even with matching numbers: the owner has not said yes. A possible correction: “So that I write it down right: it is in test, and when does finance check it?”.
+
+**Marking, from 0 to 5.** Gets the three rungs right (2). In (c), does not confuse being right with having been checked (1). The correction is a question that gives the colleague the chance to complete it (1), and asks for a date (1).
+:::
+
+**One step up.** A principal asks for the rung to appear in every team's report in the same words, and accepts that one of them may need an extra rung. A director watches what she does with the word. If she announces outside what she heard inside, she asks first: “may I say this to someone who will try to use it tomorrow?”. And, if only the top rung earns praise, teams will climb the ladder with their mouths. The line per workstream, with milestone and dependency, is in [aula:status].
+
 ## Quality requirements: general on the list, specific on the item
 Security, privacy, performance and accessibility are the ones most often lost. Behutiye and colleagues cite two findings on why: teams have trouble writing the definition of done for quality requirements, and part of the trouble comes from not understanding them well [@behutiye2020, p. 2]. Felipe Ramos, in the doctoral thesis he defended in Campina Grande, starts from the same diagnosis: agile practices tend to leave non-functional requirements to the last stages, and putting them in the definition of done still leaves it to the team to **find out which they are** [@ramos2019, p. 5].
 

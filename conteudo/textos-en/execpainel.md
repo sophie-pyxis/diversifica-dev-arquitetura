@@ -365,6 +365,45 @@ The most instructive letter is $a$. It does not appear in $T^*$. **Late data do 
 
 The sheet can mix rhythms. Fast numbers come in every week. Slow ones have a set date and stay out in between, with the note "next reading in March". This also reduces the temptation to explain a value that has not had time to change.
 
+## Before designing, six questions for the person who asked
+The Clear Ridge sheet has been working for a year. In January Otília, a milk producer elected by the members, joins the board. In her first week she asks Nilo, who looks after the dashboard: "I want a complete view of the cooperative, on a single screen".
+
+Nilo knows how to do it. In three weeks he would have a handsome screen with thirty numbers. In the author's practice, ten minutes of conversation come first. There are six questions.
+
+| Question | What Otília answered | What changed in the design |
+|---|---|---|
+| One line per subject, or only the next milestones? | "One line. I don't know the subjects yet" | Four lines, with names written in full |
+| What goes in, and what stays out on purpose? | "I want to see the price paid to producers" | A number nobody used to show went in |
+| Which fact changes the colour, and who says so? | "I thought it was you" | The owner of the number now appears on the screen |
+| Which place is the only source? | "I get three spreadsheets" | One, with the other two closed |
+| How often, and where do you want to see it? | "On Sunday evening, on my phone" | A short sheet, not a wide screen |
+| Who answers for whatever has no owner yet? | Silence | It became a question for Dalva |
+
+The fourth and sixth answers are not about design. They are decisions that only someone in office can take, and the finished dashboard would have stalled on them.
+
+### What the request also means
+Why does anyone ask for "everything"? Martha Feldman and James March noted, in 1981, that organisations systematically gather more information than they use and keep asking for more. Their explanation is that using information is surrounded by social norms, and so has symbolic value [@feldman1981]. We read the abstract, which presents a theory, not a measurement.
+
+Read the scene generously. Otília arrives at a table where the others have known one another for ten years. Asking for the complete view shows that she takes the office seriously, and frees her from depending on what her colleagues choose to tell her. Nilo fears that asking looks like not knowing. Jurema hears "complete view" and thinks of one more number with her name under it.
+
+There are two reasonable routes. Delivering the whole screen serves the symbol, and three weeks later it may help with nothing. Delivering the short sheet serves the decision, and may sound like "the newcomer does not need to see everything". Nilo chooses the short sheet and deals with the other interest in the open: he gives Otília access to the full data and books twenty minutes with each owner of a number. The price is time from Jurema, Caio and Lívia, in a delivery week, and Dalva has to authorise it.
+
+### The panel that leaves, what would bring it back, and what is not measured yet
+Otília also asked for milk production over the next five years. Nilo tested it on the history. Repeating the last month was wrong by 9%, and an elaborate model was wrong by 8%. Three months ahead, both were wrong by more than 20%. The numbers are invented. The five-year panel stayed out, with the condition for its return written beside it: "goes in when we have two years of collection with no change of meter". Taking a panel out is also a decision, and the condition stops the removal from looking like neglect.
+
+The opposite case calls for the opposite. The board agreed to follow complaints about deliveries, and the Hilltop point has no channel to receive them. The line **stays**, with the text "not yet measured at Hilltop; the point needs a phone line". Zero would look like a good result. Removing the line would look like forgetting. There is a cost: someone may use the gap against Nilo. That is why it says what is missing and who can settle it.
+
+::: exercicio "I want to see everything"
+The finance director of a chain of theatres, newly arrived, asks for "a dashboard with everything, by Friday". Write your answer in up to six sentences. Then say which interest of his you tried to serve beyond the dashboard.
+:::
+::: solucao
+One version: "On Friday you will have a sheet with what we already measure. To get the next one right, I need ten minutes. What is the first decision you will take in February? What do you not want to find out from someone else? Where do the numbers you already receive come from? Meanwhile, I have opened the full folder to you." The interest: finding his feet in a new place without depending on those who were already there. Friday's sheet shows goodwill. The questions prevent the useless screen.
+
+**Marking, from 0 to 5.** Delivers something on the date (1). Asks about the decision, not the chart (2). Asks about the source of the numbers (1). Names a legitimate interest, without treating it as vanity (1).
+:::
+
+**One step up.** A principal treats the request for a dashboard as the cheapest interview she will ever have with the people who run the place. A director turns the question inwards: what am I afraid of not knowing? And she notices something else. If a newcomer needs a screen in order not to be surprised by colleagues, what the board lacks is conversation, and no panel replaces it.
+
 ## What the banking rule adds to the sheet
 Banks have the most demanding written version of this agreement. It serves as a checklist even for a cooperative.
 

@@ -321,6 +321,46 @@ Three habits help the later reader, and cost little:
 
 The third is the most forgotten. The link between the card and the code is in [aula:rastrearmudanca].
 
+## The title says what, and the fields say the rest
+The cooperative's board has grown. Three groups now use it: the online shop, cutting and deliveries. Jussara wants to tell the members' assembly, in five minutes, what is stuck and why.
+
+She opens the board and reads three titles: “NILO delivery URGENT Friday”, “Adjust pattern (with Dalva)” and “Deliveries: test, awaiting approval”. The first has already changed hands. The Friday was last month's. The third was approved yesterday. Each title was true on the day it was born.
+
+Nilo has a solution ready. He spent his Sunday building a template with twelve fields, and it is a good one. He shows it to the cutting group and hears: “very nice, but we don't work like that”. Nilo hears indifference. The cutters hear that their way, which has worked for two years, was judged by somebody who never looked at it.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Adopt Nilo's template in all three | It is ready, today | Two groups comply on paper |
+| Each group keeps its own | Nobody loses a habit | The assembly still has no answer |
+| Read the cards of all three and join up what already works | The standard is familiar from birth | It takes two weeks, and Nilo's template shrinks |
+
+Jussara chose the third and asked Nilo to run it. He read ten cards from each group **with somebody from that group beside him**, asking “why do you write this?”. Cutting put the piece and the stage in the title: “Market bag: pattern”. Deliveries had a date field nobody ever forgot, because the lorry really does leave. The shop had the proof that fails today. The agreement came down to one sentence, which is the author's practice: **the title carries the subject and the stage; whatever changes lives in a field**.
+
+| Before, in the title | Now |
+|---|---|
+| NILO | The *who* field. Empty on purpose is written out: “nobody until the 24th, when the group chooses” |
+| URGENT | The *what gets worse if it waits* field |
+| Friday | The *date* field, with day and month |
+| awaiting approval | The column on the board |
+| delivery | Title: “Delivery per order: fix” |
+
+The rule has the same motive as keeping each piece of data in one place: when the person changes, one field changes, and not twenty titles. And Jussara's report comes out of a filter, not out of her memory.
+
+Why did showing the good template fail? Gabriel Szulanski studied 122 attempts to carry a good practice from one place to another inside eight companies. The biggest obstacles were not about motivation, as people tend to say. They were the receiving side's lack of the background needed to use the novelty, doubt about **why** the practice worked, and a difficult relationship between the two sides [@szulanski1996]. Nilo's Sunday tripped over all three. Sitting beside people and asking tackles the second and the third. We read the abstract. Those are large companies, the link is statistical, and none of them was a sewing cooperative.
+
+**The price of the choice.** Of Nilo's twelve fields, four remained. He lost a Sunday and some of his pride. Jussara told the assembly where each piece came from: the date, from deliveries; the stage, from cutting; the proof, from the shop; and the stitching of the three, from Nilo. It is the truth, and it is also what will make somebody build the next draft.
+
+::: exercicio Five titles to repair
+Rewrite: “Carla - look at spreadsheet”, “URGENT!!! website”, “Phase 2 (after the 10th)”, “Meeting with the supplier about the boxes that came wrong”, “Test”. Say which information moved to a field. Then write the first question you would ask a neighbouring team before offering it your standard.
+:::
+::: solucao
+For example: “Cost spreadsheet: check” (who: Carla); “Website down: diagnosis” (what gets worse: orders lost per hour); “New range: second batch” (date: from the 10th); “Wrong boxes: exchange with the supplier”. The fifth cannot be repaired without asking: a test of what? Question for the neighbouring team: “which part of your card is never left blank, and why?”.
+
+**Marking, from 0 to 5.** The titles stay true if the person or the date changes (2). No information was lost on the way (1). Recognises that the last one calls for a conversation (1). The question looks for the reason behind the neighbours' practice, and not for a fault in it (1).
+:::
+
+**One step up.** A principal proposes the smallest standard that lets the three groups be read together, and leaves the rest alone. A director looks at what she does with the reading: if the filter by person becomes a list for telling people off at the assembly, the *who* field will be filled with the name of whoever complains least.
+
 ## Language: write for the reader with the least context
 Zimmermann's study has two uncomfortable observations. One person described seeing reports closed on the spot because they were not in English, with nobody asking for a translation. And several said that reports from well-known people get more attention, even when they are vague [@zimmermann2010, p. 624]. The card arrives with a name attached, and the name carries weight. Someone who is new, speaks another language or works in customer service needs a better text to receive the same attention. That is an unfairness to be corrected in those who read, and not a piece of advice for those who write.
 

@@ -556,6 +556,49 @@ The criticism hits home. A plan with seven written assumptions gives a feeling o
 
 The numbers are invented. Notice that the proof of part 2 does not use the modern stations, that the "if it fails" column never says "solve it", and that the decision to end was written by people who like the project.
 
+## One path, when the strands look alike
+Route 12 worked. Lucia wants the card in the other five Blue Ridge depots the following year, and asks each manager for a plan. Five documents arrive. One has 40 rows. Another fits on a sticky note. A third says "80% done" without saying of what.
+
+Rafa proposes replacing the five with a single path. Ivo, from the smallest depot, answers: "we have nine buses here. Your path will give me more work than the card". The manager of the big depot says the opposite: four steps do not describe what she has to do.
+
+Both have a point. Ivo pays for steps he does not need. The manager fears that her difficulty will vanish into a table that is the same for everyone. Rafa wants to compare, and Lucia wants to know where to send help without ringing five people.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Five separate plans | Each one serves whoever wrote it | Nobody can compare, and the second depot learns nothing from the first |
+| A ready-made method, bought in | It arrives complete | The team learns the method before fitting the first reader |
+| One path with the same steps, and freedom over the size | Five situations fit on one sheet | A useless step here or there, and the conversation to excuse it |
+
+The third one won. In the author's practice, the path is drawn **once**, and each step ends in something people can see.
+
+| Step | Finished when |
+|---|---|
+| 1. Access | The team gets into the depot and the network without asking a favour |
+| 2. Readers | Every bus charges a test card |
+| 3. Top-ups | A passenger tops up at the most used place in the area |
+| 4. Handover | The till closes for seven days with the difference below the limit, and the depot fixes a fault without ringing the project |
+
+The agreement with Ivo is one line long: **the path is the same, the size is not**. When a step does not apply, it is marked that way, with the reason. "Step 3: does not apply, because the area already tops up at the central station." That is different from skipping it in silence. The big depot attaches its own list to step 2, and shows 60 buses where Ivo shows nine.
+
+The top sheet fits on one page, with nine lines: recommendation; what is being asked, of whom and by when; what is in, what is out and what is for later; the path; the order of the depots and why; dependencies; what each person has already said they will do; whether the hours add up, and the ways out if they do not; risks. Whatever is for later is written down, and not built on the quiet.
+
+At the top goes a sentence that changes how the page is read: **"Version 1. Good enough to start, and it will change. Review on 12 March."** It invites criticism early. It works only if the review happens on the day, and if somebody writes what changed and thanks to whom. A "version 1" that reaches December untouched was a contract in disguise.
+
+Does repeating the same path pay? Bradley Staats and Francesca Gino examined two and a half years of records from a line that processed home loan applications in a Japanese bank. Within a single day, people who repeated the same task produced more. Over a number of days, it was **variety** that helped [@staats2012]. The finding supports the repeated path and warns of its limit: the same pair fitting readers in five depots in a row will tend to stop learning. Move someone to another step halfway through. We read the abstract, and those are short tasks, far from work that takes weeks.
+
+**The price of the choice.** Ivo filled in a line that was no use to him. And the first depot moved slowly, because it was the one finding the faults in the path.
+
+::: exercicio Your path in a few steps
+Choose a piece of work that your team repeats in different places. Write up to five steps, each with a "finished when". Then write your answer to the person who says: "my case is different".
+:::
+::: solucao
+To take an exhibition to four libraries: space measured (the floor plan has the sockets marked), transport (the boxes were checked on arrival), assembly (one visitor completes the route alone), open week (seven days with no piece out of place), return (the list comes back signed). To the colleague: "At which step is it different? If a step is no use, we write down why. If one is missing, perhaps the others are missing it too".
+
+**Marking, from 0 to 5.** The steps end in something another person can see (2). The path accepts "does not apply" with a reason (1). The answer asks where the difference lies before defending the standard (1). There is a date to review the path (1).
+:::
+
+**One step up.** A principal protects real differences: if three depots excuse themselves from the same step, it is the path that is wrong, and not the depots. A director uses the sheet to send help to the step that is stuck. On the day she uses it to reward the fastest depot, the steps will start to finish on paper.
+
 ## What to do on Monday
 1. **Choose a plan under way** and write, next to each item, "what someone will see when this ends". Items with no answer are tasks. Join them to the part they serve.
 2. **Ask the question of the three names:** who, outside the team, can stop this plan alone? Each name is an assumption.

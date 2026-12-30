@@ -398,6 +398,38 @@ It is Thursday afternoon, and the message is still unanswered. Almost everyone d
 
 In the federal law, the administration has a duty to decide, within up to thirty days after the case file is complete, extendable with a stated reason [@lei9784, art. 48 and 49]. Silence, there, is a failing of whoever should have answered. Few companies write this about their own boards. It is worth proposing: *every escalation gets an answer within two days, even if the answer is a date.*
 
+## When the one who goes quiet is the one who does the work
+Sílvia may not answer. Neither may Hélio. That is a different case, and haste tends to treat it as guilt.
+
+A month after the access, Rute needs Hélio to answer five questions about the link with the city pharmacy. It has been twelve days. At the meeting of the departments, someone asks: "and the pharmacy?". The sentence that comes to mind is "Hélio doesn't answer". It is true, and it will reach him as an accusation made in his absence.
+
+What does Rute actually know? That no answer has arrived. He may be on leave, swamped, waiting for someone else, or may not have seen it. He may even have thought the questions were for another department. **Silence is a lack of information, and not an answer.**
+
+Catherine Cramton followed thirteen teams that worked at a distance. Among the five kinds of problem she found, one was the difficulty of interpreting silence. She proposes that, when we cannot see the other person's situation, we tend to explain the failure by **character**, and not by circumstances [@cramton2001]. We read the abstract. It is a model built with a few groups, and not a measure of how often this happens.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Wait another week | No friction | The time runs out in silence |
+| Pass the questions to someone else and say so afterwards | It settles things today | Hélio discovers he was replaced, and the colleague answers without what he knows |
+| Ask again, with a way out ready and a day set | It respects someone who is overloaded and protects the date | Someone is kept on standby for something that may not be needed |
+
+Rute chose the third, and swapped the message for a phone call. "Hélio, the five pharmacy questions have been with you for twelve days, and I don't know whether they reached you properly. Can you answer by Friday, or would it help more if Noemi wrote the answers and you only checked them? If I hear nothing by Thursday at 3 pm, I'll ask her." Noemi had already agreed. How to settle this beforehand with the person who will take over is in [aula:dependencia].
+
+In the report to the departments, Rute wrote: "Pharmacy: **five answers pending**, requested on the 2nd. Decision on Thursday about who answers. The final date has not moved." Read it as if you were Hélio. There is a fact, a day and no portrait of him. The clock agreed between the teams still applies. This conversation comes before it rings.
+
+**The price of the choice.** If Hélio stays silent for months, such a careful report may hide a problem that somebody needs to see. So the care has a limit: the third time, Rute talks to him, in private, about the pattern. Then the two of them take the shortage of people in Networks to whoever decides.
+
+::: exercicio Rewrite the report
+"The supplier has vanished, legal is dragging its feet, and Paula, as always, hasn't answered." Rewrite it for a board of directors, in three lines, without hiding any delay.
+:::
+::: solucao
+"Supplier: no answer since the 3rd; we rang today, and the alternative comes in on the 12th. Legal: opinion requested on the 1st, expected on the 10th. Paula's data: one question pending since Monday; I will confirm today whether she received it."
+
+**Marking, from 0 to 5.** Each line says what is missing and since when (2). No word describes anyone's character or intention (1). Each line gives the next step with a day (1). No delay was softened (1).
+:::
+
+**One step up.** A director hears "so-and-so doesn't answer" many times a month. The question she sends back shapes the culture of the house: "what is he carrying?" brings information, and "why doesn't he answer?" brings defence. If the same name turns up in three reports, she looks for what was put on that desk, and by whom.
+
 ## Going up together, going over someone's head
 Rute went to the boss they share. That is different from going over your own boss's head. Jeffrey Kassing studied this second case, which he calls **circumventing** the superior. People recounted episodes in which they did it. The most common result was a worse relationship with the boss. But there were also neutral cases, compromises and even relationships that improved. At the level of the organisation, the outcomes were mostly favourable to those who went around [@kassing2007].
 

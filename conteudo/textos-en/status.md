@@ -381,6 +381,50 @@ This is Vale do Ipê's Friday with everything the lesson has gathered.
 
 It is ten lines, and the last is the one most often missing elsewhere. A report that makes requests and never says what became of them teaches people not to ask. The forecast line is the only one with a chance, and it will be checked at the end of the month.
 
+## One line per workstream, the same on the sheet, aloud and in the message
+Samir's sheet serves people who read. In the same week, the director asks for the position aloud, in one minute, and communications copies a passage to the town's website. That is how three versions of the same project start to circulate. In the author's practice, each workstream fits in **one line with four fields**, and the same line serves all three places.
+
+| Workstream | Next milestone | End date | Status | Depends on |
+|---|---|---|---|---|
+| Notices | 500 test notices delivered, 24 June | 18 July | Red, 15 days | The board, about the letters |
+| Booking | Two centres booking in the new system, 27 June | 31 July | Amber, 7 days | Networks, to open the link to the centres |
+| Register | Final load checked, 20 June | 4 July | Green | Nobody outside |
+
+The **next milestone** is the field most often missing from reports. The end date is too far away for anyone to act on, and the colour does not say what comes now. The milestone is the next thing another person can see happen. If the sheet and the speech disagree, correct the line, not one of the texts. When a workstream says that something is done, the word carries its rung: "done in test" and "done in production" are different news, as [aula:dod] shows.
+
+### Who changes the colour when the wait belongs to another team
+The March yardstick measures days and budget. The author also agrees a trigger for dependencies: a workstream needs attention when **its next milestone needs another team, and that team has not yet replied**. The criterion looks neutral. Watch what it does to people.
+
+Noêmia leads booking. On Thursday she writes "amber, waiting for networks". Aldo, who looks after networks, discovers the sentence in the meeting, in front of his own manager. "Nobody told me it was for now."
+
+Both are right about something. Noêmia asked eight days ago, and the line shows that the delay did not begin in her team. Aldo has thirty requests in the queue, and hers arrived without a date. For one of them, the colour is protection. For the other, it is a public accusation he cannot answer.
+
+| Route | What is gained | What is lost |
+|---|---|---|
+| Take the networks team's name off the sheet | The meeting is calm | The board does not know where it can help |
+| Write it without warning | Pressure unblocks things quickly | Aldo starts to answer out of fear, and to hide the queue |
+| Write it, with notice the day before | Aldo arrives with a date or with a reason | A day's wait, and friction settled the day before that the board never sees |
+
+The town hall takes the third and writes three rules before the next report. **The fact:** a request made with a date, a milestone within ten working days and no reply. **Who changes the colour:** the owner of the workstream, after telling the other team. **The words:** "reply pending since 5 June", and never "networks will not cooperate". To make up for the loss, Samir counts each month how many waits were settled the day before. If there are many, the problem is the queue, and it deserves a line of its own.
+
+### Saying whose work it is
+On Tuesday the link opens. The coordinator announces: "we unblocked the network". The sentence is kind, and it erases two people. The exact version fits in the same breath: "Aldo's team opened the link on Tuesday; Noêmia ran the test that showed where it was closed".
+
+Hardly anyone exaggerates out of vanity. Juliana Schroeder, Eugene Caruso and Nicholas Epley showed that the shares people claim to have done add up to more than 100%, and that the excess grows with the group. It shrinks when people first think about what the others did [@schroeder2016]. We read the abstract, and the studies are of article authorship and study groups. The step to the report is this lesson's: before speaking, run down the "depends on" column and say one name per line.
+
+Exactness also works in your favour. "I proposed four wordings for the notices" tells people more than "I helped with the wording". And each person speaks about what is theirs. If the director asks Samir about booking, he passes the floor to Noêmia. If she is away, he reads the line, gives its date and offers to take the question to her. Anyone who reports other people's work every week becomes, in the board's eyes, the person responsible for it.
+
+::: exercicio The line that accuses
+You lead a workstream. The next milestone, six working days away, depends on the legal team. The request was made nine days ago, without a date. Write the four-field line, the message to the legal team the day before, and the sentence you will say if the board asks "whose fault is it?".
+:::
+::: solucao
+**Line:** "Contract signed, the 20th; ends on 15 August; amber; depends on the legal opinion, reply pending." **The day before:** "Sofia, the workstream will show as amber tomorrow, because the 20th depends on the opinion. I sent my request without a date, and that is my mistake. Do you have a forecast, or would you rather I took the question of priority to the board?" **In the room:** "The request went out without a deadline. Today's question is whether this opinion goes ahead of others."
+
+**Marking, from 0 to 5.** The line has a milestone another person can see (1). The message arrives before the meeting and offers a way out (2). You own the date you left out (1). The answer hands the board a choice of priority, without naming a culprit (1).
+:::
+
+**One step up.** A principal notices that publishing other people's status gives power, and hands that power back: each owner writes their own line. A director reads the last column from top to bottom. If four workstreams are waiting for the same team, the sheet has not found a bad team. It has found a decision about capacity or priority that only the board can take, and that nobody has asked of it clearly. What she does not do is count ambers per team: the month after, nobody would write down whom they depend on.
+
 # quebre
 ## The PAC stamp: late, change the date, adequate again
 PAC published periodic progress reviews with a stamp on every project: "adequate", "attention" or "worrying". The TCU wanted to know whether the stamp mirrored reality. The teams auditing the works redid the classification, following the official method as faithfully as they could.

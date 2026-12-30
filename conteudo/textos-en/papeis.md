@@ -338,6 +338,42 @@ Roles are well described at birth and forgotten afterwards. Three moments deserv
 
 This is why a good record has the column “until when”. It forces the conversation nobody schedules on their own.
 
+## Handing over the lead without fighting for the wheel
+The most delicate handover is often the meeting itself. Go back a little in the cinemas' story. Before Bento took on the project, the person who ran the Tuesday conversation was Nara, because nobody else did.
+
+On Bento's first Tuesday, Nara arrives early and opens the agenda, out of habit. He waits for a pause that never comes. At the end, the director asks Nara: “has the reader at the door been tested?” The person who looks after that is Rui, sitting next to her. Nara answers: “nearly”. Rui knew that two screens were still missing, and one of them was the screen for the premiere.
+
+Nobody behaved badly. Nara held the project up when it had no owner, and fears that something will be dropped in the change. Bento needs the team to look to him, and finds it impolite to ask. The director puts her question to the person who has always answered. Three reasonable habits produced **two people leading and one wrong piece of information**.
+
+| Way out | What it gains | What it costs |
+|---|---|---|
+| Nara leads until Bento knows everything | Nothing is dropped in the first weeks | Nobody knows when he really starts |
+| Nara disappears from the meetings | The signal is clear | He learns of old promises when somebody calls them in |
+| Nara hands over within a week and stays in the room in another role | A clear signal, with the memory close by | She will have to sit quietly through things she would do differently |
+
+The team chose the third. In the author's practice, it takes three gestures.
+
+1. **Say in one sentence who leads.** “From today, Bento runs the Tuesdays and answers for the date. I carry on with whatever crosses systems.” The reason for the change is left out. If there is something delicate in it, it belongs in a private conversation.
+2. **Stop opening the meeting.** Not even to help. When the question comes out of habit, Nara turns her head: “Bento, that one is yours”.
+3. **Hand over in writing.** One page: strands of work, who looks after each, loose ends, the rhythm of the conversations, and what has been promised, to whom and for when.
+
+There is a fourth rule, for everyone in the room: **each person speaks about what is theirs**. If Rui is present, Nara's answer is “Rui, how are the screens doing?”. If he is away, she says what is written down and offers to carry the question: “yesterday's record says two screens are still to be tested. I will check with him and reply today”. Whoever gives news of someone else's delivery becomes a spokesperson by accident. The following week, the chasing reaches the wrong person.
+
+The written page has some support from hospitals. Nine of them adopted a single script for passing patients from one medical team to another, spoken and in writing, with training and observation. Across 10,740 admissions, medical errors fell by 23%, and the handover conversation did not become significantly longer [@starmer2014]. Two limits: the fall was clear in six of the nine hospitals, and the study compared before and after, without random allocation. And handing over a shift is not handing over the lead of a project. What carries across is the idea: agreeing **what** is handed over is worth more than trusting the good memory of whoever is leaving.
+
+**The price of the choice.** For a few weeks, Bento will take two days to find what Nara would answer in ten seconds. She tells him afterwards, in private. The exception is a risk today: if the premiere is about to open without a reader, she speaks up on the spot.
+
+::: exercicio The question came to you
+You handed over the lead of a project two weeks ago. In the meeting, the directors look at you and ask why the delivery of another colleague, who is absent, is late. You know part of the reason. Write your answer, in up to four sentences, and the message you will send the new lead afterwards.
+:::
+::: solucao
+One version: “Lívia leads this now, and she has the whole picture. What is on record is the new date, the 14th. I would rather the reason came from the person who looks after the delivery. Lívia, will you take the question to her?” Then, to the new lead: “They asked me out of habit. I know one detail that may help; let me tell you in five minutes, and you decide whether to use it”.
+
+**Marking, from 0 to 5.** Gives the lead back to the person who holds it, by name (1). Says what is on record and does not guess the reason (2). Says who will bring the answer (1). Passes what they know to the new lead, without using it to show who is still in charge (1).
+:::
+
+**One step up.** A principal hands over several leads a year, and judges each handover by one sign: in the fourth week, do the questions still come to her? A director looks at her own hand. She was the one who asked the wrong person. While those at the top keep consulting the former lead, no announcement changes who is leading.
+
 ## An agreed role with no team behind it is still not much
 Melissa Valentine and Amy Edmondson studied the redesign of an emergency department. Before it, any nurse could work with any doctor, each with a well-defined role. Even so, coordination failed: nobody answered to anybody for progress, and it was risky to press somebody from another occupation. The redesign created small groups with **fixed roles and changing people**, jointly responsible for a set of patients. Throughput time improved by 40% [@valentine2015].
 

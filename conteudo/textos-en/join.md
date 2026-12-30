@@ -1008,6 +1008,54 @@ SELECT count(*) AS row_count, sum(amount) AS total
 
 The total fell from 95 to 30, and 30 is a number nobody would find odd.
 
+## The total that fell and pleased everybody
+The fifth defect in the table, seen up close, has an expensive version: the row that does not find its **price**. The outing is now monthly. One table holds how many people went to each activity, and another the price per person. In April abseiling made its debut, and nobody entered it in the price table. The amounts are invented.
+
+```sql rodar
+CREATE TABLE outings AS SELECT *
+  FROM (VALUES ('March', 'trail', 30), ('March', 'canoe', 30),
+    ('April', 'trail', 32), ('April', 'canoe', 24),
+    ('April', 'abseil', 14)) AS t(month, activity, people);
+CREATE TABLE prices AS SELECT *
+  FROM (VALUES ('trail', 60), ('canoe', 90)) AS t(activity, price);
+
+SELECT month, sum(people * price) AS total
+FROM outings JOIN prices USING (activity)
+GROUP BY month ORDER BY month DESC;
+
+SELECT month, count(*) AS items, count(price) AS priced,
+       CASE WHEN count(*) = count(price)
+            THEN sum(people * price) END AS total
+FROM outings LEFT JOIN prices USING (activity)
+GROUP BY month ORDER BY month DESC;
+```
+
+The first query says that spending fell from 4,500 to 4,080, about 9%. Abseiling dropped out because an inner join discards whatever has no match. The second keeps every item, counts how many have a price and publishes the total only when coverage is complete. For April, it shows 3 items, 2 with a price and no total.
+
+Now the scene. Davi coordinates the outings and received the first number on Friday. On Saturday, he told the association that he had saved money. Célia looks after the cost report: she chooses neither the activities nor the prices, and she answers for the number. On Monday, she found the gap. The price of abseiling was 110, which makes 1,540 more. April had cost 5,620: a **rise** of almost 25%.
+
+Notice that nobody questioned the fall. If the total had gone up by 9%, somebody would have opened the spreadsheet the same day. Peter Ditto and David Lopez studied this in three experiments: information that agrees with the conclusion people want is examined less critically, and those who received a bad medical test result took longer to accept it and were more likely to want it repeated than those who received a good one [@ditto1992]. We read the abstract. These were tests and people in a laboratory, and the step to a cost report is ours. The rule that follows costs a minute: **check good news as strictly as you would check bad news.**
+
+Célia had an uncomfortable choice. She could correct the number in silence in May's report, and let Davi find out in public. She could write to everybody and correct him in front of the association. She rang him first. She told him what had happened, with the amount, and said that the corrected report would go out at 5 p.m. Davi was angry, and with some reason: the wrong number had come from her desk. She said so before he did. The correction went out at 5 p.m., signed by both.
+
+The cost of telling him first is time. For four hours, the association went on holding the wrong information. If somebody had been about to decide something with it that afternoon, the right order would have been different: tell everyone at once, and Davi in the same minute.
+
+One question was left that the query does not answer: **whose is the price table?** Bruno does the hiring and said that he only negotiates. Davi said that he only chooses. Célia, who only uses it, was becoming the owner for want of anyone else. It is common: people who refuse a piece of data are often refusing the blame that comes with it. What unblocked it was replacing "owner of the table" with a task of known size: whoever closes the hiring records the price on the same day, two minutes, about three times a month. Bruno accepted that. What he had refused was something without an end.
+
+They also agreed what the screen does when a price is missing. It does not show a smaller total. It shows **the last closed month**, with the month's name and the notice "April open: 1 price missing out of 3 items". The report is sometimes late, and that is the part Davi does not like. In the author's practice, which is experience and not research, a delay with a written reason wears down trust less than a number that changes after it has been celebrated. When to block and when to go on with a warning is in [aula:gate].
+
+::: exercicio Célia's call
+Write the first three sentences Célia says to Davi. He has already told the association about the saving.
+:::
+
+::: solucao
+"Davi, the April number I sent you on Friday was wrong, and the error was in the report. The price of abseiling was missing: spending was 5,620, not 4,080, so it went up instead of down. I want to tell you before I correct it for the others, at 5 p.m., and agree with you how the association finds out."
+
+**Criteria.** Does the fact come in the first sentence? Does the right amount appear? Does she own her part without blaming Bruno, who is not in the conversation? Is there a set time, which does not depend on Davi agreeing? Anyone who began with "you know that number?" made the other person guess. Anyone who asked "is it all right if I correct it?" put to a vote something that is not voted on.
+:::
+
+One step up, a principal does not go looking for the next gap by hand: the count of items without a price becomes a test in every report that multiplies. A director asks the question nobody asked on Saturday, preferably out loud and about good news: "and what was left out of this calculation?".
+
 ## The worst plan comes from trusting a low estimate too much
 When the estimate says "one row", nested loops look like the cheapest choice. If a hundred thousand turn up, the database goes through the other table a hundred thousand times. Leis and others isolated this case in PostgreSQL 9.4. The queries that didn't finish in reasonable time almost all had a nested-loop join, without an index, chosen because of an estimate that was far too low. Forbidding that option got rid of the runaway cases and left no query slower. With one more change, a hash table that grows during execution, fewer than 4% of the queries took more than twice the time obtained with the true numbers [@leis2015, p. 209].
 

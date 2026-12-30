@@ -441,6 +441,61 @@ FROM rain;
 
 Publishing the four columns is honest and costs one line. The width of the band is $(1-\pi)(U-L)$: it depends only on how much is missing and how far the value can vary. No volume of data shrinks it. Statistics calls this partial identification, and current research looks for weak assumptions that narrow the band without feigning certainty [@daly2023].
 
+## The zero of those who have nowhere to complain
+The lesson's garden grew and became a network of four. The council, which pays for maintenance, asked for a quarterly board showing complaints about the water. The board showed: North, 6; East, 0; South, 0; West, 0. The council wanted to know what was wrong with North.
+
+There was nothing wrong with North. It had a complaints book at the entrance, and so did East. South and West had never had anywhere to complain. The data is invented.
+
+```sql rodar
+CREATE TABLE gardens AS SELECT *
+  FROM (VALUES ('North', true, 6), ('East', true, 0),
+    ('West', false, NULL), ('South', false, NULL))
+    AS t(garden, has_book, complaints);
+
+SELECT garden, coalesce(complaints, 0) AS old_board,
+       CASE WHEN has_book THEN complaints::varchar
+            ELSE 'not yet measured' END AS new_board
+FROM gardens ORDER BY garden;
+
+SELECT count(complaints) AS measured, count(*) AS gardens
+FROM gardens;
+```
+
+The `coalesce` turned "I do not know" into "all is well". In the author's practice, which is experience and not research, an agreed indicator that cannot be measured yet **stays on the board**, with three things: the words "not yet measured", the reason and what would unblock it. Zero looks like a result. Removing the row looks like forgetfulness, or like a trick.
+
+Institutions that publish tables settled this long ago. The rules of IBGE, Brazil's statistics office, have a sign for each situation [@ibge1993, p. 18]:
+
+| Sign | What it means |
+|---|---|
+| `-` | The number is truly zero, and not through rounding |
+| `..` | Does not apply |
+| `...` | The figure is not available |
+| `x` | It exists and was left out so as not to identify anyone |
+
+The dash is a surprise: on many company boards it means "we do not have it", and in the IBGE rules it means zero. If you use a sign, write the key underneath. Words are better.
+
+Now the people. Luana puts the board together. Zeca coordinates the South garden and asked her, politely, to leave the zero: "If it says 'not measured', they will think I am hiding something". He was not. He knew that the council compares the gardens, and that nobody reads footnotes. Irene, from North, rang the same day: "I put a book by the door, and I am the one who ends up looking like the problem?".
+
+Both requests were fair and pulled in opposite directions. The zero protected Zeca and **punished Irene for having asked**. If nothing changed, North's book would be gone by the end of the year, and the network would have zero complaints in every garden.
+
+Luana did not think Zeca meant any harm, and research suggests that silence misleads even without it. Ginger Zhe Jin, Michael Luca and Daniel Martin set up a game in which one person knew a number and could show it or keep quiet. Those with a good number showed it; those with a bad one kept quiet. And many of those who received the silence were less suspicious than they should have been [@jin2021]. We read the abstract. In the game, keeping quiet was a choice, and in the South garden it was not. The effect on the reader is what matters to us: **the person on the other side will not guess that the zero is a silence.** Somebody has to write it.
+
+She had two honest ways out. Take the indicator off the board until all four gardens had a book: nobody would be embarrassed, and North's real complaint, a rusty pipe, would vanish too. Or publish with the right words and put up with the conversation. She chose the second and changed the order of the board. The first line became "**2 of 4 gardens have somewhere to complain**". Below, South and West: "not yet measured; the book is missing and arrives on 10 May". It was Zeca who gave the date.
+
+The price fell on Luana. The council asked why the previous board said zero, and she answered that it had been her mistake: swapping the empty value for zero so that the calculation would not fail. It was a bad morning. In July, with four books, South appeared with 4 complaints. Zeca was the first to send in his number.
+
+::: exercicio Answer Zeca
+He writes: "Put zero, please. Nobody complained anyway". Answer in up to four lines.
+:::
+
+::: solucao
+"Zeca, it may be that nobody complained, and it may be that they found nowhere to do it. With a zero, the council will conclude that the water there is fine, and I cannot vouch for that. I will write 'not yet measured: the book is missing' and, beside it, the date it arrives. Which date can I put? That way it is clear that it is not carelessness on your part."
+
+**Criteria.** Does it give him the benefit of the doubt? Does it explain what the zero would make someone else conclude? Does it keep the right words despite the request? Does it offer something that settles his worry, which is looking negligent? An answer that says "the database does not allow it" runs away from the conversation, and is not even true.
+:::
+
+One step up, a principal changes the source: the table gains the `has_book` column, and the board no longer depends on Luana's memory. A director looks at Irene. The quickest way to put an end to bad news is to treat badly whoever brings it first.
+
 ## Bias has a formula, and it explains when the mean misleads
 When is it safe to ignore the missing ones? In 1976 Rubin gave the classification still in use today [@pereira2014, p. 13]:
 - **Missing completely at random** (MCAR): the absence has nothing to do with anything. The notebook got wet.

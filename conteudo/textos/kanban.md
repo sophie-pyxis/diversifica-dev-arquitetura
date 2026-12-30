@@ -405,6 +405,43 @@ O quadro mostra o que tem forma de item. Escapam dele o cuidado, a prevenção, 
 
 Pelo mesmo motivo, observe quem **mantém** a parede em dia. Se for sempre a mesma pessoa, a manutenção é trabalho dela, e merece hora e nome.
 
+## Arrumar o quadro sem apagar a história nem parar o time
+Seis meses depois, o quadro de Tereza tem 84 cartões abertos. Quarenta e sete não se mexem desde a chuva de março. São restos de dois planos: um mutirão que perdeu a verba e um inventário de postes que ficou pela metade.
+
+Tereza quer apagar tudo na sexta e começar limpa na segunda. Lúcia pede que não. "Tem morador que me liga com o número do pedido." Davi tem outro receio: "vou perder dois dias arrumando ferramenta, com poste apagado". E o plano antigo tem dono, Anselmo, que hoje trabalha em outra secretaria e o montou com cuidado.
+
+Cada um protege uma coisa verdadeira: a clareza, a memória, o tempo do conserto e o respeito por um trabalho anterior.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Apagar e recomeçar | Quadro limpo na segunda | O morador liga, e o pedido dele nunca existiu |
+| Cada pessoa arruma os seus | Ninguém decide por ninguém | Quem tem mais cartões tem menos tempo; em um mês, sobram os mesmos |
+| Fechar o plano velho com motivo e vínculo, e abrir o novo ao lado | A história fica, e o time não para | Dois formatos convivem por um mês |
+
+Ficou a terceira. Na prática da autora, ela tem quatro regras.
+
+1. **Fechar não é apagar.** Cada cartão sai com um motivo e um caminho: "encerrado em 2 de setembro; a verba do mutirão acabou; o poste está no pedido 311". Quem chega por um número antigo encontra o novo.
+2. **O que está andando não se mexe.** Os 19 cartões em conserto ou à espera terminam como começaram. Se Davi quiser passar um deles ao formato novo, passa. A regra nova vale para cartão novo.
+3. **Avisar antes, em poucas linhas.** "Na segunda, os cartões parados de dois planos serão fechados, com o motivo escrito. Os que estão em andamento não mudam. Cartões novos usam o modelo novo. Se um dos fechados ainda importa, diga até sexta, e ele fica. Dúvidas, com Tereza."
+4. **Encerramento por arrumação não conta como entrega.** Ele tem uma etiqueta própria. Sem ela, o gráfico de setembro mostraria mais de 40 consertos em um dia, e alguém cobraria outubro por isso.
+
+Antes do aviso, Tereza telefonou a Anselmo. "Vou encerrar o que ficou do inventário. O que ali ainda vale?" Ele apontou seis postes perto de uma escola. Seis cartões voltaram à vida por causa de uma ligação de cinco minutos.
+
+O cuidado com o aviso tem um dado interessante a favor, vindo do software livre. Um programa chamado Stale fecha sozinho as contribuições paradas. Um estudo com 20 projetos grandes viu o lado bom: nos primeiros meses, a pilha diminuiu, e o que era analisado andou mais rápido. E viu o outro: o número de colaboradores ativos **caiu** de forma considerável depois da adoção [@khatoonabadi2023]. Os autores concluem que confiar só no programa pode afastar gente. Lemos o resumo. O estudo compara antes e depois, e outra coisa pode ter mudado junto. A nossa leitura: quem recebe um "fechado por inatividade" de uma máquina entende que ninguém leu.
+
+**O preço da escolha.** Por quatro semanas, houve dois jeitos de escrever um cartão na mesma parede, e uma estagiária perguntou qual era o certo. Foi confuso, e coube em uma resposta. Dois dias sem consertar poste não caberiam.
+
+::: exercicio Quarenta cartões velhos
+Você herdou um quadro com 40 cartões parados, de uma colega que mudou de área. Escreva o aviso, em até seis linhas, a pergunta que faria a ela e a frase do relatório do mês.
+:::
+::: solucao
+Aviso: o de Tereza serve de medida. Pergunta: "do que ficou aqui, o que você não deixaria morrer?". Relatório: "Concluímos 14 pedidos. Encerramos outros 33 por arrumação, sem execução: 21 perderam o sentido e 12 foram unidos a pedidos ativos. Sete voltaram à fila".
+
+**Correção, de 0 a 5.** O aviso diz o que muda, o que não muda e até quando reclamar (2). Consulta quem criou o plano antes de fechá-lo, sem tratá-lo como erro (1). Todo cartão fechado tem motivo e destino (1). O relatório separa arrumação de entrega (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta por que 47 cartões puderam morrer sem que ninguém notasse, e combina uma data de validade para o próximo plano. Uma diretora reconhece ali a própria assinatura: os dois planos perderam a verba em reuniões dela, e ninguém avisou a parede. Encerrar um plano em voz alta é trabalho de quem o abriu.
+
 ## Quando não montar um quadro
 - **Um item por vez, do começo ao fim, por uma pessoa só.** Não há espera a mostrar.
 - **Itens que duram minutos.** Uma central de emergência precisa de despacho em tempo real. Quando o cartão fica pronto, o caso acabou.

@@ -450,6 +450,52 @@ A mediana prevista foi de 75 dias. A que seria dita, 90. A real, 26 [@lamont2001
 
 O segundo degrau não tem nada a ver com falta de técnica. Quem falava sabia o que pensava, e trocou o número por cuidado, por medo ou por hábito. Quem recebeu ficou duas vezes longe da realidade, sem saber. Um projeto de software não se compara a uma vida, e o motivo da gentileza é outro. O mecanismo ajuda a olhar para as nossas reuniões: pergunte sempre "este é o número em que você acredita ou o que dá para dizer aqui?". Se a resposta for a segunda, a conversa importante ainda não aconteceu.
 
+## Três frases que parecem uma: "está previsto", "fica pronto", "vamos tentar"
+A ata da Jatobá separa previsão, desejo e promessa. No corredor ninguém carrega a ata. O que circula é uma frase, e uma palavra trocada desfaz a folha inteira.
+
+Duas semanas depois do acordo, Cláudia fala com as famílias no portão: "a matrícula completa fica pronta em 17 semanas". A frase perdeu a linha das condições. E apareceu uma nova: o pagamento passa pela conferência do financeiro, com Ivo, que ainda não marcou o dia. Até ele responder, a semana 17 voltou a ser uma previsão. E Davi, animado, tinha dito no café: "vamos tentar colocar tudo já na semana 12".
+
+| Frase | O que ela afirma | O que precisa vir junto |
+|---|---|---|
+| "Está previsto para a semana 17" | Uma previsão | A dependência: "depois da conferência do financeiro" |
+| "Fica pronto na semana 17" | Uma promessa | Quem prometeu e em que condições |
+| "Vamos tentar na semana 12" | Um esforço | A chance, e o que **não** depende disso |
+| "Em breve" | Nada | O dia em que haverá uma data |
+
+Na prática da autora, a data que espera o sim de outra equipe sai com a dependência **na mesma frase**. Em duas frases, a segunda se perde.
+
+### O que o ouvinte faz com "pode"
+Karl Halvor Teigen e Petra Filkuková mostraram às pessoas a variação de um produto e pediram frases com *will* ("vai") ou *can* ("pode"). Se a bateria de um computador dura de 1,5 a 3,5 horas, as pessoas escreviam que ela **vai** durar 1,5 ou 2,5 horas e **pode** durar 3,5. "Pode" foi para o valor mais alto. Em outro experimento, quem lia frases com "pode" entendia que o resultado era provável [@teigen2011].
+
+Junte as duas metades. Quem fala escolhe "pode" para o melhor caso, que é raro. Quem ouve entende algo com boa chance. Lemos o resumo, e o estudo trata de frases em inglês sobre produtos. Que o mesmo aconteça com "dá para tentar na 12", em português, é inferência da aula. O caso da primeira passada mostra o mesmo tropeço: Davi disse "vamos tentar", e Cláudia ouviu um sim.
+
+### Onde pôr uma tentativa
+Tentar é legítimo. O erro é apoiar outras datas na tentativa. A lista de dez entregas ajuda: em 12 semanas, tudo ficou pronto em 3 de 10. Se a secretaria dispensar o reforço de atendimento na semana 12 contando com isso, o plano dela falha em 7 de cada 10 vezes.
+
+A autora põe a tentativa no plano com o nome certo e com uma regra: **ela não entra na conta de nenhuma outra data**. Se acontecer, ótimo. Se não, nada quebra.
+
+Olhe quem perde com essa honestidade. Cláudia queria dar uma boa notícia às famílias, que esperam desde o ano passado. Davi queria mostrar ambição, e ouvir "não conte com isso" esfria a equipe. Ivo descobre que o nome dele está em uma folha que ele não viu. Nair tem duas saídas razoáveis.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Não falar da tentativa a ninguém | Nenhuma expectativa falsa | Se der certo, ninguém se preparou; a equipe sente que esconde |
+| Contar com o nome certo, e dizer o que não muda | Confiança, e o ânimo de Davi fica no lugar | Alguém vai ouvir "semana 12" assim mesmo, e será preciso corrigir |
+
+Ela escolhe a segunda e liga antes para Ivo: "seu dia de conferência decide a semana 17. Que data posso escrever?". Depois combina a frase com Cláudia: "O formulário e as vagas saem na semana 12. O pagamento está previsto para a 17, depois da conferência do financeiro. Vamos tentar antes, e a secretaria continua atendendo até lá".
+
+Cláudia corrige no portão, uma semana depois. É desconfortável por um minuto. Uma correção na semana 3 custa uma frase. Na semana 17, custaria uma fila.
+
+::: exercicio Conserte as frases
+Reescreva para que a frase diga o que se sabe. (a) "O sistema novo entra em maio." Falta a aprovação da segurança, sem data. (b) "Acho que dá para adiantar a mudança." A chance é de 2 em 10, e o caminhão já está marcado para depois. (c) "Em breve teremos novidades."
+:::
+::: solucao
+(a) "O sistema novo está previsto para maio, se a segurança aprovar até o fim de abril. Pergunto hoje a data a eles." (b) "Vamos tentar adiantar. A chance é pequena, 2 em 10, e o caminhão continua marcado para o dia combinado." (c) "Ainda não há data. Na segunda, dia 8, digo quando haverá."
+
+**Correção, de 0 a 5.** Em (a), dependência e data na mesma frase (1), e alguém vai perguntar à segurança (1). Em (b), a chance aparece (1) e nada passa a depender da tentativa (1). Em (c), há um dia para a data (1).
+:::
+
+**Um degrau acima.** Quem é principal ouve a reunião pelos verbos e conserta na hora, sem constranger: "previsto ou prometido?". Uma diretora sabe que a frase dela muda de verbo ao descer e ao subir. Quando ela repete "previsto", todos ouvem "vai". Por isso escreve a condição mesmo quando parece fraqueza. E protege quem usou o verbo certo: se a equipe que disse "vamos tentar" for cobrada como se tivesse prometido, ninguém mais contará o que gostaria de tentar.
+
 ## A palavra errada chega ao Parlamento
 Em 2003, um levantamento norueguês encontrou, nos projetos do governo, distância maior entre o esforço mais provável e o real. O maior jornal matutino do país publicou na capa que havia estouros anuais de 6 bilhões de coroas. O assunto foi ao Parlamento. O estudo não falava de orçamento estourado. Media a distância até o valor **mais provável**, que costuma ficar abaixo do orçado [@grimstad2006, p. 1]. O levantamento virou parte da tese de Moløkken-Østvold: nos projetos públicos, o excesso médio foi de 67%, contra 21% nos privados [@molokken2004, p. II].
 

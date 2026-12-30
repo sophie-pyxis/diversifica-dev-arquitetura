@@ -36,6 +36,41 @@ Três perguntas ajudam a separar origem de passagem:
 
 A terceira pergunta é a mais reveladora, porque troca uma opinião por um teste. O antigo do Banco Alameda recebe o endereço do cadastro geral, e só a observação "ligar depois das 18h" nasce nele. Migrar o endereço a partir do antigo seria copiar uma cópia. Migrar a observação é outra história: se ninguém a mover, ela morre com ele.
 
+## Dois números iguais podem ser um número só
+O Banco Alameda dá a cada cliente uma **nota de relacionamento**. O sistema novo precisa dela, e a primeira ideia foi lê-la no cadastro geral: "lá está a oficial". Alguém conferiu. As 3.200 notas do cadastro batiam com as da planilha do Crédito, sem uma diferença. A equipe comemorou a qualidade do dado.
+
+Lia, do projeto, fez uma pergunta que atrasou a comemoração: **quem escreveu esse número aí?** A resposta levou dois dias. Toda segunda-feira, uma tarefa lê a planilha e grava a nota no cadastro. Os dois lados batiam porque um era a cópia do outro. A conferência tinha comparado a planilha com ela mesma.
+
+A pergunta de costume é "qual sistema tem o dado?". Ela mostra lugares. A que vem antes mostra a origem: **quem o escreveu, e a partir de quê?** Se a resposta for "um processo nosso", o campo não é fonte, é saída. Três testes ajudam quando ninguém lembra.
+
+1. **O usuário da gravação.** O registro do banco diz que conta alterou o campo. Uma pessoa ou um programa?
+2. **O erro repetido.** Dois sistemas que acertam o mesmo valor podem ter acertado cada um por si. Dois que trazem o mesmo erro raro dificilmente. É a ideia central do método que Xin Luna Dong, Laure Berti-Equille e Divesh Srivastava criaram para descobrir quais fontes copiam de outras: valor falso compartilhado indica cópia muito mais do que valor verdadeiro compartilhado [@dong2009, p. 1 do PDF].
+3. **O empurrão.** Em ambiente de ensaio, mude o valor em um lado e espere um ciclo. Se o outro seguir, você achou o sentido da seta.
+
+As pessoas não fazem essas perguntas por instinto. Em quatro experimentos, Sami Yousif, Rosie Aboody e Frank Keil viram gente confiar do mesmo modo em uma conclusão apoiada por várias fontes independentes e em outra repetida a partir de uma fonte só, até logo depois de dizer que a primeira merecia mais crédito [@yousif2019]. Lemos o resumo. O estudo é sobre opiniões e notícias, e a passagem para bancos de dados é nossa.
+
+Restavam três caminhos. Ler do cadastro, que era rápido e só trocava o nome da dependência. Ler da planilha, que era honesto e prendia o sistema novo a um arquivo prestes a acabar. Ou **achar os dados que formam a nota e refazer a conta**. Lia recomendou o terceiro, que custava cinco semanas.
+
+A conta refeita bateu em 3.061 clientes. Nos outros 139 apareceu o que a igualdade perfeita escondia: em 120, a planilha usava a renda do mês anterior; em 19, ninguém soube explicar. Os números são inventados, e a proporção não é regra.
+
+Agora repare em quem recebe essa lista. Celso mantém a planilha há nove anos. A primeira frase que ele ouviria, se ninguém cuidasse disso, seria "achamos 139 erros seus". O que ele defende é razoável: a planilha existe porque, em 2019, o sistema prometido não saiu, e a área de Crédito não podia parar. O diretor também tem um motivo: já anunciou a data. E Lia tem o dela, que convém admitir: a recomendação dela fica mais forte se a planilha parecer ruim.
+
+Ela levou a lista a Celso antes de levá-la a qualquer outra pessoa. "Estas 139 não batem com a minha conta. Pode ser a minha conta. Você olha comigo?" Dos 19 casos sem explicação, ele resolveu 11 em uma tarde: eram clientes que tinham renegociado dívida, e a regra vivia na cabeça dele. A conta nova é que estava errada nesses.
+
+O custo dessa escolha é real. O diretor soube da lista três dias depois do que gostaria e reclamou. Lia tinha avisado que ela existia e quando chegaria, sem o conteúdo. Avisar que há um problema é um dever com quem decide. Entregar uma acusação antes de ouvir o outro lado não é.
+
+::: exercicio Quatro linhas para o diretor
+O diretor escreve: "Se o cadastro e a planilha batem em 100% dos casos, por que gastar cinco semanas?". Responda em até quatro linhas, sem citar Celso como causa.
+:::
+
+::: solucao
+"Eles batem porque um é cópia do outro: toda segunda, uma tarefa grava a planilha no cadastro. Ler qualquer um dos dois deixa o sistema novo dependente de um arquivo que vamos desligar. Refazer a conta custa cinco semanas agora e evita uma segunda migração. Em até três dias digo quantos casos diferem e por quê."
+
+**Critérios.** Explica a igualdade em uma frase que alguém de fora da tecnologia entende? Diz o que se perde ao escolher o caminho curto? Dá uma data? Fala do arquivo, e não de quem o mantém? Uma resposta que diz "a planilha não é confiável" está errada nos fatos: em 11 casos, era ela que sabia.
+:::
+
+Um degrau acima, quem é principal desconfia da palavra "oficial" em qualquer reunião e pede uma coluna no mapa de dados: "escrito por". Quem dirige percebe outra coisa. Durante nove anos, uma decisão de crédito dependeu de uma pessoa e de um arquivo, e ninguém acima dela sabia.
+
 ## A ideia tem meio século, e a primeira versão não tinha dono
 A pergunta sobre quem grava em cópias do mesmo dado é tão velha quanto as redes. Em janeiro de 1975, Paul Johnson e Robert Thomas publicaram uma nota técnica sobre a base que identificava quem podia entrar na ARPANET. Havia uma cópia em cada lugar que atendia os acessos. No desenho deles, cada processo tem controle completo sobre a própria cópia [@johnson1975, p. 2]. Ninguém manda. Para decidir entre duas mudanças, cada entrada carrega a hora e a identificação de quem a mudou, e vence a mais recente [@johnson1975, p. 5 e 6].
 

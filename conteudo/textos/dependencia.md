@@ -337,6 +337,42 @@ Para o acesso ao cadastro, que é dado de saúde, a regra só pode ser parar. Pa
 
 O direito dos contratos conhece até o círculo. O artigo 476 do Código Civil diz que, em um contrato em que os dois lados têm deveres, nenhum pode exigir a parte do outro antes de cumprir a sua [@cc2002]. É justo, e cria um impasse perfeito quando os dois ficam parados, cada um apontando o que falta do outro lado. Contratos cuidadosos evitam isso escrevendo quem começa. O seu plano pode fazer o mesmo.
 
+## O plano B se combina com quem vai executá-lo
+A última coluna do cartão diz "se não vier, pedimos a outra pessoa". Falta perguntar se a outra pessoa sabe disso.
+
+O ambiente de teste da prefeitura depende de Nelson. A fila dele anda devagar, e Bira, que quer salvar o prazo, tem uma ideia: "se até quinta não sair, a Celina, da equipe de mapas, monta para a gente". Ele escreve isso no plano e segue a vida. Na quinta, telefona a Celina. Ela está fechando outra entrega. Nelson, por sua vez, descobre pelo plano que será substituído.
+
+Duas pessoas competentes ficam irritadas pelo mesmo motivo: **souberam depois**. Bira não quis ofender ninguém. Ele achou que avisar antes seria pressão sobre Nelson e incômodo para Celina, por algo que talvez nem acontecesse.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Esperar Nelson | Nenhuma conversa difícil | O prazo passa a depender de uma fila que ninguém controla |
+| Trocar para Celina já | A data fica mais segura | Nelson perde a chance de responder, e o trabalho sai de quem conhece o sistema |
+| Manter Nelson, combinar Celina antes e marcar o dia da troca | As duas respostas possíveis já têm caminho | Celina reserva horas que talvez não use |
+
+Sílvia escolheu a terceira e fez duas ligações, na ordem que a autora usa na prática: primeiro quem está com o pedido, depois quem pode assumir.
+
+*A Nelson:* "Sei que a sua fila está cheia. Você consegue até quinta, ou prefere que a Celina monte e você confira? As duas respostas me servem. Só não quero descobrir na quinta."
+
+*A Celina:* "Talvez eu precise de seis horas suas na sexta. Confirmo até quinta ao meio-dia. O que você teria de largar? Se for algo que não pode esperar, procuro outra saída agora."
+
+Uma frase abre uma porta para quem está sobrecarregado. A outra pergunta o preço antes de cobrá-lo. O cartão ganhou quatro campos: **quem destrava, até quando, o que fazemos enquanto isso, quem assume e já disse sim**. Enquanto espera, a equipe testa as telas com fichas inventadas, em uma máquina emprestada.
+
+Vale desconfiar da própria generosidade. Christopher Barnes e colegas estudaram, em equipes, o que acontece quando alguém cobre a parte de um colega. Ajuda quem recebe, no começo. Mas quem cobre passa a descuidar do próprio trabalho, sobretudo quando a carga estava bem dividida. E quem recebeu muita cobertura fez menos na tarefa seguinte [@barnes2008]. O artigo se chama "Ajuda que faz mal", em tradução nossa. Lemos o resumo, e não sabemos se o efeito é igual entre setores de uma prefeitura. Já é motivo para dar ao plano B um fim: seis horas, uma vez, e o sistema volta para Nelson.
+
+**O preço da escolha.** Nelson entregou na quinta de manhã. Celina tinha recusado outro pedido para guardar aquelas seis horas. Sílvia ligou para agradecer e contou à chefia de Celina o que a reserva tinha protegido. Um seguro não usado parece desperdício a quem só olha o fim da história.
+
+::: exercicio Duas ligações
+Uma entrega sua depende de um laudo de outra área, e existe uma segunda pessoa que poderia fazê-lo. Escreva o que diria a cada uma, em até três frases, e os quatro campos do cartão. Depois diga em que caso você **não** teria um substituto.
+:::
+::: solucao
+Os textos de Sílvia servem de medida. Cartão: "Laudo elétrico. Destrava: Otto, até dia 8. Enquanto isso: montamos o que não usa energia. Assume: Rosa, que já aceitou, se ele não puder até o dia 8 às 12h." Não há substituto quando o ato pertence a uma pessoa ou a um órgão por lei, por contrato ou por segurança, como um parecer obrigatório ou o acesso a dado de saúde. Ali, a saída é subir o pedido ou mudar a data.
+
+**Correção, de 0 a 5.** Fala primeiro com quem está com o pedido, e oferece uma saída digna (1). Pergunta ao substituto o que ele deixaria de fazer (1). O dia da troca é o mesmo nas duas conversas (1). Há trabalho útil durante a espera (1). Reconhece quando a troca não é permitida (1).
+:::
+
+**Um degrau acima.** Quem é principal procura o substituto que aparece em cinco planos ao mesmo tempo, sem saber: cinco seguros feitos com a mesma pessoa valem por um. Uma diretora paga pela reserva à vista, com horas no orçamento. Quando a reserva é um favor, quem é gentil financia o risco dos outros.
+
 ## Sete coisas que se podem fazer com uma dependência
 Descobrir abre a escolha. Administrar é uma das opções, e nem sempre a melhor. A ordem da lista vai da que some com o problema à que convive com ele. A organização é da aula; várias linhas têm raiz na tabela de Malone e Crowston [@malone1994, p. 91].
 

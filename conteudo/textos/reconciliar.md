@@ -312,6 +312,62 @@ As contas 10 e 13 sumiram da lista: o lançamento estava em viagem. A conta 11 t
 
 Cuidado com a pressa de arquivar o que sumiu. **Conte também os que estavam em viagem.** Se ontem eram 200 e hoje são 9 mil, nenhum virou erro ainda, e a cópia está ficando para trás.
 
+## Leia na ordem em que o dado anda, e ninguém some no caminho
+
+No Banco Alameda, o lançamento recente mora na base `corrente` e o antigo, na base `histórico`. Toda madrugada, uma rotina **copia** cada lançamento vencido para o histórico e **depois o apaga** da corrente. A conferência precisa ler as duas bases e ver cada lançamento.
+
+Numa terça-feira, faltaram 14. Bento, o gerente, abriu a reunião com uma frase: "A rotina do Tomé apagou sem copiar". Tomé cuida do arquivamento há seis anos e ouviu aquilo pela terceira vez no semestre. Ilana, que desenhou a conferência, pediu um dia. Os 14 estavam no histórico, inteiros. O defeito era dela: a conferência lia o histórico à 1h e a corrente às 3h, e a rotina passava no meio.
+
+::: teorema A leitura que segue o dado não perde ninguém
+Um registro começa na corrente. A rotina confirma a cópia no histórico no instante $c$ e o apaga da corrente no instante $d$, com $c < d$. Nada é apagado do histórico. Se a conferência lê a corrente em $t_1$ e o histórico em $t_2$, com $t_1 < t_2$, ela encontra o registro ao menos uma vez.
+:::
+
+::: demonstracao
+Há dois casos. Se em $t_1$ o registro ainda está na corrente, a primeira leitura o encontra. Se já não está, então $d \le t_1$. Como $c < d$ e $t_1 < t_2$, vale $c < t_2$: a cópia existe quando o histórico é lido, e a segunda leitura o encontra.
+
+Na ordem contrária, com o histórico em $t_1$ e a corrente em $t_2$, o registro some das duas leituras quando $t_1 < c$ e $d \le t_2$: copiado depois da primeira e apagado antes da segunda.
+:::
+
+A consulta mostra as duas ordens. Os tempos são minutos depois da meia-noite, e as leituras acontecem nos minutos 60 e 180. Os dados são inventados.
+
+```sql rodar
+create table passagem (lanc integer, copiado integer, apagado integer);
+insert into passagem values (101, 30, 40), (102, 90, 100),
+  (103, 170, 190), (104, 200, 210), (105, null, null);
+select lanc,
+  (coalesce(copiado, 999) <= 60)::int
+    + (coalesce(apagado, 999) > 180)::int as historico_antes,
+  (coalesce(apagado, 999) > 60)::int
+    + (coalesce(copiado, 999) <= 180)::int as corrente_antes
+from passagem order by lanc;
+```
+
+O lançamento 102 vale 0 na primeira coluna: ninguém o viu. Na segunda coluna não há zero. Há dois registros vistos duas vezes, e esse é o preço da ordem certa: a união precisa tirar a repetição pelo número original do lançamento, ou a soma sai maior. **Entre ver duas vezes e não ver, escolha ver duas vezes.** A repetição deixa uma pista. A falta, não.
+
+A ideia tem parente ilustre. Em 1977, Leslie Lamport estudou um processo que lê um número enquanto outro o escreve, sem trava. Ele provou que ler os dígitos no sentido contrário ao da escrita limita a mistura de versões que se pode obter [@lamport1977, p. 807]. Aqui também: a rotina escreve primeiro no histórico, e por isso a conferência o lê por último. O teorema dele é sobre versões; o desta aula é outro, e a semelhança é nossa.
+
+::: limite O que derruba a garantia
+Uma réplica atrasada do histórico: a cópia foi confirmada no principal e ainda não chegou à que você lê. Uma limpeza que apaga do histórico. Uma rotina que apaga antes de confirmar a cópia. E a folga entre as leituras não é parte da prova; ela só protege contra o dia em que a primeira atrasa e passa da segunda.
+:::
+
+Falta a parte que o teorema não resolve. Ilana tinha duas saídas razoáveis. Podia trocar a ordem em silêncio e ver a diferença zerar. Ninguém perguntaria, e Tomé continuaria sendo "a rotina que apaga". Ou podia dizer, **na mesma reunião em que a acusação foi feita**, que o erro era da conferência. Ela escolheu a segunda e pagou por isso: durante semanas, a cada diferença verdadeira, alguém perguntou se não era o relatório de novo.
+
+Cada um tinha um motivo. Bento responde pelo prazo da próxima onda e precisava de uma causa. Tomé defendia o nome da rotina, e a irritação dele trazia uma informação que ninguém pediu: o horário em que ela passa. Nelson Repenning e John Sterman descrevem, a partir de estudos em empresas, a tendência de culpar as pessoas, e não o sistema em que elas trabalham. Quando a chefia age com base nessa ideia, o resultado parece confirmar que ela tinha razão [@repenning2001, p. 77-78]. O trabalho trata de produtividade em fábricas e projetos. A ponte para uma lista de diferenças é da aula.
+
+Na prática da autora, que é experiência e não pesquisa, uma regra evita metade dessas cenas: o relatório nomeia **o passo**, e não a pessoa, até a causa ser provada. "Catorze lançamentos não vistos entre 1h e 3h" convida Tomé a ajudar. "A rotina do Tomé falhou" o convida a se defender.
+
+::: exercicio A mensagem de Ilana
+Escreva, em até cinco linhas, a mensagem que Ilana manda a quem estava na reunião.
+:::
+
+::: solucao
+"Os 14 lançamentos de terça estão no histórico, completos. A falha foi na conferência, que eu desenhei: ela lia as bases na ordem errada. A rotina de arquivamento funcionou como devia, e foi o Tomé quem me deu o horário que explicou o caso. Desde ontem lemos a corrente primeiro. Se o número voltar a aparecer, me chamem antes de procurar a rotina."
+
+**Critérios.** Diz o que aconteceu com os lançamentos antes de falar de culpa? Assume o erro sem se castigar? Desfaz a acusação diante das mesmas pessoas que a ouviram? Dá crédito com um fato? Diz o que mudou? Uma mensagem que fala em "ajuste técnico" e não cita a rotina deixa Tomé onde estava.
+:::
+
+Quem é principal lê a mesma cena um degrau acima e pergunta por que duas equipes dependiam de uma ordem que ninguém tinha escrito. Quem dirige a área olha a reunião: se a primeira frase sempre tem um nome próprio, as pessoas vão aprender a esconder diferenças.
+
 # linhas
 ## Quando o total difere, ele diz por qual porta o erro entrou
 

@@ -602,6 +602,43 @@ Few migrations can do that, because the two systems speak different languages. Y
 
 The test that catches the divergence is cheap: a file with fifty cases, including the odd ones, and the right answer for each. It runs on both sides every night. Fifty cases chosen by someone who knows the exceptions are worth more than a million ordinary rows, because most customers never come near the rule that changed.
 
+## The ready-made copy that leaves in September
+Fonte Clara's old lake will be switched off in September. In May, the Customer Service team asked for a new dashboard, with consumption by neighbourhood. Otília, who looks after the old lake, offered help: "The `daily_consumption` table is ready. All you have to do is read it". It was true, and it was generous.
+
+Davi, who recommends the design and manages neither team, put the two paths side by side. The durations are invented.
+
+| | Read the ready-made table | Read the source |
+|---|---|---|
+| Dashboard live | 1 week | 4 weeks |
+| Age of the data | One extra day | Same day |
+| Rules along the way | Those Otília has added since 2017 | Those the team writes |
+| In September | Redo it: 5 weeks, with the dashboard in use | Nothing |
+| Total work | 6 weeks | 4 weeks |
+
+As an argument, the table has a flaw: the first row is about tomorrow, and the last but one is about September. Gustavo, who asked for the dashboard, is judged on the first. He was not wrong to prefer it. He had a public hearing in three weeks and no screen to show.
+
+In the author's practice, which is experience and not research, the rule is to go to the source, and not to the copy that is about to end: depending on it means booking a second migration. But the rule has two honest exceptions. The first is a past that exists only in the copy, because the source has already deleted it. Then you copy it as soon as you can, with whatever faults it has. The second is a date that will not move. Davi proposed the second, with four written conditions: the dashboard reads the ready-made table **until 30 June**; the screen says that the data is from the day before; work on reading the source starts in the same week; and the read permission **expires by itself** on the date. Gustavo had his dashboard for the hearing. The project paid with one week of work thrown away, and that was said out loud.
+
+The permission that expires matters more than the agreement. Without it, in July the dashboard would be working, the team would be busy with something else, and the copy would have gained one more reader three months before its end.
+
+That leaves Otília. When the calculation was redone from the source, the figures for two neighbourhoods came out 4% below hers. Davi asked, and she explained: since 2019, her routine has added an estimate for water meters that have stopped. It was not written down anywhere. She had not said so, and there was a kind explanation: nobody asked, and she assumed they knew.
+
+There is another possible explanation, and it is worth knowing it without using it against anyone. Otília's work has an end date, and no manager had told her what would come next. Roman Kmieciak surveyed 118 IT specialists at a large Polish software company. Those who felt their jobs more under threat reported holding back more knowledge from their supervisors; those who felt supported by them, less [@kmieciak2021]. It is a questionnaire study, in a single company, of which we read the abstract. It shows that the two go together, and not that one causes the other. **Nor does it say anything about Otília.** It says something about the situation she had been put in.
+
+Davi could promise nothing: he was not her manager. He could do three things, and he did. He told her manager that the project depended on what Otília knew, and that she had not yet heard a word about October. He put her name on the water-meter rule, in the document that would remain. And he stopped writing "the legacy lake" when the subject was the work of someone in the conversation.
+
+::: exercicio Answer the offer
+Otília writes: "The table is ready, all you have to do is read it. Why complicate things?". Answer in up to six lines, declining the path without declining the person.
+:::
+
+::: solucao
+"Otília, thank you: with your table, Gustavo has something to show at the hearing, and we will use it until 30 June. After that I need to read the source, because the lake goes in September and I do not want to redo the dashboard while people are using it. What I do not have is the list of adjustments your routine makes. Could you take me through them, for an hour on Thursday? They will go into the new design with your name on them."
+
+**Criteria.** Does it accept the useful part of the offer, with a date? Does it explain the reason by the date, and not by the quality of her work? Does it make a concrete request about what only she knows? Does it give credit in a document, and not only in the message? An answer that says "we will do it the right way" misses the point: it calls wrong the thing that kept the company going for years.
+:::
+
+A principal asks for the list of everything that reads the copy **before** announcing the end date, and freezes new readers on the same day. A director looks after a different order: talking to the people behind the system that is ending before they read the date in a schedule.
+
 ## Who answers for the strange number
 When published consumption rises because of the ruler, someone gets the question. It is rarely the person who decided to migrate. It is the analyst who maintains the dashboard, the manager of the region that "got worse", the agent who explains the higher bill to a family.
 

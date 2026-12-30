@@ -312,6 +312,62 @@ Accounts 10 and 13 have left the list: the entry was in transit. Account 11 has 
 
 Beware of filing away in a hurry whatever disappeared. **Count those that were in transit too.** If there were 200 yesterday and there are 9,000 today, none has become an error yet, and the copy is falling behind.
 
+## Read in the order the data travels, and nobody disappears on the way
+
+At Banco Alameda, a recent entry lives in the `current` database and an old one in the `history` database. Every night, a routine **copies** each expired entry to history and **then deletes it** from current. The reconciliation has to read both databases and see every entry.
+
+One Tuesday, 14 were missing. Bento, the manager, opened the meeting with one sentence: "Tomé's routine deleted without copying". Tomé has looked after archiving for six years, and it was the third time he had heard that in six months. Ilana, who designed the reconciliation, asked for a day. All 14 were in history, intact. The fault was hers: the reconciliation read history at 1 a.m. and current at 3 a.m., and the routine ran in between.
+
+::: teorema A reading that follows the data loses nobody
+A record starts in current. The routine confirms the copy in history at instant $c$ and deletes it from current at instant $d$, with $c < d$. Nothing is deleted from history. If the reconciliation reads current at $t_1$ and history at $t_2$, with $t_1 < t_2$, it finds the record at least once.
+:::
+
+::: demonstracao
+There are two cases. If the record is still in current at $t_1$, the first reading finds it. If it is not, then $d \le t_1$. Since $c < d$ and $t_1 < t_2$, we have $c < t_2$: the copy exists when history is read, and the second reading finds it.
+
+In the opposite order, with history at $t_1$ and current at $t_2$, the record vanishes from both readings when $t_1 < c$ and $d \le t_2$: copied after the first and deleted before the second.
+:::
+
+The query shows both orders. Times are minutes after midnight, and the readings happen at minutes 60 and 180. The data is invented.
+
+```sql rodar
+create table passage (entry integer, copied integer, deleted integer);
+insert into passage values (101, 30, 40), (102, 90, 100),
+  (103, 170, 190), (104, 200, 210), (105, null, null);
+select entry,
+  (coalesce(copied, 999) <= 60)::int
+    + (coalesce(deleted, 999) > 180)::int as history_first,
+  (coalesce(deleted, 999) > 60)::int
+    + (coalesce(copied, 999) <= 180)::int as current_first
+from passage order by entry;
+```
+
+Entry 102 scores 0 in the first column: nobody saw it. The second column has no zero. It has two records seen twice, and that is the price of the right order: the union has to remove the repetition using the original entry number, or the total comes out too high. **Between seeing twice and not seeing, choose seeing twice.** A repetition leaves a clue. An absence does not.
+
+The idea has a distinguished relative. In 1977, Leslie Lamport studied a process that reads a number while another writes it, with no lock. He proved that reading the digits in the direction opposite to the writing limits the mixture of versions you can obtain [@lamport1977, p. 807]. The same happens here: the routine writes to history first, so the reconciliation reads it last. His theorem is about versions; the one in this lesson is different, and the resemblance is our reading.
+
+::: limite What breaks the guarantee
+A delayed replica of history: the copy was confirmed on the main server and has not reached the one you read. A clean-up that deletes from history. A routine that deletes before confirming the copy. And the gap between the readings is not part of the proof; it only protects you on the day the first one runs late and overtakes the second.
+:::
+
+One part remains that the theorem does not settle. Ilana had two reasonable ways out. She could change the order in silence and watch the difference fall to zero. Nobody would ask, and Tomé would go on being "the routine that deletes". Or she could say, **in the same meeting where the accusation was made**, that the error was in the reconciliation. She chose the second and paid for it: for weeks, at every real difference, somebody asked whether it was the report again.
+
+Each of them had a reason. Bento answers for the date of the next wave and needed a cause. Tomé was defending the name of his routine, and his irritation carried a piece of information nobody had asked for: the time at which it runs. Nelson Repenning and John Sterman describe, from studies inside companies, the tendency to blame people rather than the system they work in. When managers act on that idea, the result seems to confirm that they were right [@repenning2001, p. 77-78]. Their work is about productivity in factories and projects. The bridge to a list of differences belongs to this lesson.
+
+In the author's practice, which is experience and not research, one rule prevents half of these scenes: the report names **the step**, and not the person, until the cause is proved. "Fourteen entries not seen between 1 and 3 a.m." invites Tomé to help. "Tomé's routine failed" invites him to defend himself.
+
+::: exercicio Ilana's message
+Write, in up to five lines, the message Ilana sends to the people who were in the meeting.
+:::
+
+::: solucao
+"Tuesday's 14 entries are in history, complete. The fault was in the reconciliation, which I designed: it read the databases in the wrong order. The archiving routine worked as it should, and it was Tomé who gave me the run time that explained the case. Since yesterday we have read current first. If the number comes back, call me before you go looking for the routine."
+
+**Criteria.** Does it say what happened to the entries before it talks about blame? Does it own the error without self-punishment? Does it undo the accusation in front of the same people who heard it? Does it give credit with a fact? Does it say what changed? A message that speaks of a "technical adjustment" and never mentions the routine leaves Tomé where he was.
+:::
+
+A principal reads the same scene one step higher and asks why two teams depended on an order nobody had written down. Whoever runs the department looks at the meeting: if the first sentence always contains somebody's name, people will learn to hide differences.
+
 # linhas
 ## When the total differs, it tells you which door the error came through
 

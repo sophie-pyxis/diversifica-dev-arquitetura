@@ -538,6 +538,52 @@ Hal Varian studied the general version, and the answer depends on how the effort
 
 At Cais, the layers along one path resemble the first case. The parallel paths, phone, counter and partner, are the second: the worst decides. Two different remedies follow. For layers, add up the loss of both teams before deciding, and pay for the second from shared money. For paths, set a minimum that everyone meets, because rewarding the best does not change the worst. The article is theory, with no company data, and the step to the library is this lesson's.
 
+## An approval that could never be a no is not a layer
+Cais has a tenth control that does not appear on the request's path. It is a person: the one who approves. Olavo, from security, signs off every new connection to the library's systems. In two years, he has signed them all. The reason may be that they were all good. It may also be that saying no had become too expensive.
+
+The new case arrived in a hurry. The state audit office wants to follow the payment of fines: date, amount and status of each, once a day. The fines system also holds addresses, identity documents and part of the card number. Tainá, who recommended the design, studied four paths.
+
+| Path | What worries |
+|---|---|
+| Give access to the fines system and hide columns on the way out | The data has already left when protection begins |
+| One exported file a day | A new program, with permission to read everything |
+| Read a view with the three columns | The copying tool Cais uses reads tables, and not views |
+| **Copy the three columns to a small database alongside, and connect the auditors only to that** | One more database and a daily job to watch |
+
+She proposed the fourth. There, the absence of a new column is a cost and also a protection: nothing passes unless somebody asks.
+
+The part that matters to this section is another. The first draft ended with "we await Security's approval by Friday, so as not to delay the audit". Read it as Olavo. If he says no, the delay is his, in front of Marisa, the director, and of the state. The sentence does not press him out of malice; it **puts the whole cost of refusing on one person**.
+
+Research shows how much that weighs. Roseanna Sommers and Vanessa Bohns asked 103 people, in a laboratory, to unlock their phones and hand them over to be searched. A hundred did. Others, asked what a reasonable person would do, mostly thought that person would refuse [@sommers2019, p. 1962]. Those who ask do not notice how much pressure they apply.
+
+The second experiment is the one that helps most when writing requests. The researchers told people that they had the right to refuse. The notice did not significantly reduce compliance, nor did it make people feel freer [@sommers2019, p. 1962]. The people in the first part were undergraduates, and the request was about their own phones, and not an approval process. Even at that distance, the suggestion is clear: writing "feel free to say no" at the end of the e-mail **is not enough**. You have to change what happens after the no.
+
+That is what Tainá did. The request gained a part with its own heading.
+
+::: exemplo If the answer is no
+**What leaves the project:** the payments. The other two deliveries to the audit office keep the same date.
+**What takes their place:** a total by branch and by month, which Cais already produces.
+**Who tells the audit office:** Tainá, with the reason, on the same day.
+**What would change the answer:** whichever part of the design Olavo points to, with a new date within ten days.
+**If the answer is "yes, on a condition":** the condition goes into the design, with the name of whoever checks it.
+:::
+
+Olavo approved on one condition: the daily job's credential changes every thirty days. And he said that, in two years, it was the first request in which the no had been planned for. The sentence he used later became a house rule: "If I cannot refuse, my signature is decoration".
+
+There is a cost. Writing the alternative took a day and weakened Tainá's argument for urgency: Marisa read the page and asked whether the payments were really needed now. It was a good question, and the project had to answer it. A plan that cannot stand being read next to its own alternative was already weak.
+
+::: exercicio Rewrite the last line
+A request ends like this: "We need the go-ahead by tomorrow, otherwise the quarter's delivery is at risk". Rewrite the ending in up to five lines. The date is real.
+:::
+
+::: solucao
+"The deadline is tomorrow at 5 p.m., and it is real: the delivery closes on the 30th. If the answer is no, we deliver without the payments part, and I explain the reason to the directors. If you need more time, tell me today, and I will start that plan now. If it is yes on a condition, write the condition below."
+
+**Criteria.** Does it keep the deadline, without pretending it does not exist? Does it say what happens after a no, and who breaks the news? Does it accept "I need more time" as an answer? Is the plan without the approval truly possible? If it was invented to sound kind, the pressure is still there, and now it is disguised.
+:::
+
+A principal includes the approval when counting layers and asks of each one: when was the last refusal, and what happened to the person who refused? A director answers for the second half of that question. The human layer lasts for as long as a no is cheap for the person who says it.
+
 ## Nine alarms and one person on duty
 NIST listed cascading alarms among the unwanted effects of layers. The sum shows why. Suppose 50,000 requests a day at Cais, of which 10 are attacks. Each of the nine controls gives a false alarm on 1 legitimate request in a thousand, and an attack sets off at least one alarm 90% of the time. The numbers are invented.
 

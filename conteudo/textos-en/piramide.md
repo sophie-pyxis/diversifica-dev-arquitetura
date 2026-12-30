@@ -479,11 +479,6 @@ It is an excellent test for a message at work. Swap the conclusion for its oppos
 
 The same article requires the decision to face the arguments capable of bringing it down [@cpc, art. 489, § 1, IV]. It is the line "the best against", with the force of law. The rule applies to judges, and the comparison with a company is this lesson's.
 
-## Ordering it to the front does not bring it to the front
-The rule exists, the template exists, and practice moves at another pace. Glaciane Gonçalves dos Santos studied, in a specialist-diploma paper at UFMG, what happened to the judgments of the São Paulo Court of Justice after it joined, in 2024, the judiciary's pact for plain language. She mapped the court's measures and read decisions issued after it joined. Her conclusion is that the initiative matters and that there are concrete challenges to making it effective from day to day [@santos2025].
-
-It is a qualitative reading of one court, and we read the abstract and some passages. It serves to calibrate the expectations of anyone about to "adopt the pyramid" in a company. A document template changes the heading in the first week. The top line changes when readers start sending back texts that have no conclusion, and when writers stop being punished for having concluded something their boss disagrees with.
-
 ## Aloud, the pyramid is interrupted
 A written message is read in the order in which it was made. A presentation, almost never. In the second sentence, someone asks about the cost. The plan of "answer, three reasons, evidence" ended there.
 
@@ -492,6 +487,54 @@ That is not a failure of the pyramid. It is its most natural use. Whoever has th
 Three habits help, and they are this lesson's practice, with no study behind them. **Give the map together with the answer:** "I am asking for approval; there are three reasons: money, outages and time". That way the person chooses where to enter. **Answer before explaining:** to the question "how much is left?", the answer is "2 thousand", and only then comes the sum. **Return to the request at the end of the answer:** "so the decision I am asking for is still the same", or "that changes the request, and I will come back on Thursday".
 
 The last habit takes courage. A good question sometimes brings a reason down in the middle of the room. Insisting on the script at that moment turns the tree into a wall.
+
+## "When?" asks for a date: date, condition, reason
+One question turns up in almost every conversation with people in charge, and many good people get the order of the answer wrong. Otávio meets Sérgio in the corridor: "when does the change of system finish?".
+
+Sérgio knows the date. Even so, he starts with the supplier, goes through the outages in February and explains the loading of the records. After two minutes, Otávio thanks him and leaves with an impression: it is late, and he did not want to say so.
+
+The author's practice is a pyramid of three floors, for this question alone. **First the date. Then the condition. The reason, if they ask.**
+
+"29 March, if the approval comes by the 15th." Otávio can stop there. If he asks why it depends on the approval, Sérgio goes down one floor: it is two weeks of work, and they start only after the yes.
+
+| Situation | What to say first | What cannot be missing |
+|---|---|---|
+| The date is yours | "The 29th" | Nothing more, if nobody asks |
+| The date depends on someone else | "The 29th, if the approval comes by the 15th" | The condition in the **same** sentence |
+| The date does not exist yet | "I don't have it yet. I will on Thursday, at 4 pm" | The day on which it will exist, and why |
+| The date has passed | "It was yesterday. The new one is the 5th" | The effect on whoever was waiting |
+
+The third row is the least used and the one that protects most. "Soon" lets nobody chase or help. "I will have it on Thursday" is a date too: the date of the date.
+
+### Why the explanation gets in first
+Both sides deserve a look. Sérgio was not hiding anything. People who explain first often want to show that the deadline is serious, and fear that the number alone will look careless. Otávio, for his part, has all the directors asking him the same thing. He needs a sentence he can repeat.
+
+Todd Rogers and Michael Norton studied what happens when someone answers a different question. In four studies, many listeners failed to notice the swerve if the answer resembled the one expected, because they were busy judging **the person**. They noticed more when they attended to relevance or when the question stayed in view. And, when they did notice, they thought less of whoever had swerved [@rogers2011]. We read the abstract.
+
+The finding cuts both ways. A fluent explanation may pass for an answer with someone listening from afar. The person who asked "when?" has the question in view, and is the most likely to notice that something is missing. Applying it to the corridor is this lesson's step. The study dealt with deliberate swerves, and Sérgio's was unintended. Otávio has no way of telling the difference.
+
+### The choice that remains
+The short date has a price. It travels alone. Otávio repeats "29 March" to Lúcia, the condition falls off on the way, and on the 20th someone holds Sérgio to a promise he did not make.
+
+Sérgio could protect himself with a long answer, or give no date at all. Both are reasonable in places where numbers are used against the people who say them. He chooses the short one and sends, the same day, a line in writing: "change completed on 29 March, if the approval comes by the 15th". He loses a minute and gains a sentence that Otávio can forward whole. The difference between a forecast date and a promised one is in [aula:estimativa].
+
+If the news is bad for the listener, the order is still this one, with a sentence of care. "It will not be the 29th, and I know you have already told the families. The new date is 5 April."
+
+::: exercicio Three corridor questions
+Answer aloud, in up to ten seconds each. (a) "When will the report be ready?" You know: Friday. (b) "When does the shop reopen?" It depends on the inspection, which is on Tuesday. (c) "When are you hiring?" You have no idea.
+:::
+::: solucao
+(a) "Friday." (b) "On Wednesday, if Tuesday's inspection goes through." (c) "I don't know yet. I'll ask the person who decides today and tell you by noon tomorrow."
+
+**Marking, from 0 to 5.** The date is the first piece of information in (a) and (b) (2). In (b), the condition is in the same sentence (1). In (c), there is an "I don't know" followed by the day on which you will know (1). No answer starts with a reason (1).
+:::
+
+**One step up.** A principal hears the question behind the question. "When?" for the third time often means "what do I tell the people who are chasing me?". A director looks at the effect of her own reactions. If every awkward date gets a "why so long?", people learn to send the reason ahead, as a shield, and she ends up hearing explanations all day. The cure starts on her side: take the date, say thank you, and only then ask.
+
+## Ordering it to the front does not bring it to the front
+The rule exists, the template exists, and practice moves at another pace. Glaciane Gonçalves dos Santos studied, in a specialist-diploma paper at UFMG, what happened to the judgments of the São Paulo Court of Justice after it joined, in 2024, the judiciary's pact for plain language. She mapped the court's measures and read decisions issued after it joined. Her conclusion is that the initiative matters and that there are concrete challenges to making it effective from day to day [@santos2025].
+
+It is a qualitative reading of one court, and we read the abstract and some passages. It serves to calibrate the expectations of anyone about to "adopt the pyramid" in a company. A document template changes the heading in the first week. The top line changes when readers start sending back texts that have no conclusion, and when writers stop being punished for having concluded something their boss disagrees with.
 
 ## Who loses when everything becomes a pyramid
 **Those who are still thinking.** Demanding the conclusion in the first line of every conversation silences those who noticed a problem and do not know what to do with it. "Bring me solutions, not problems" is the spoken version of the same rule. In safety, the incomplete warning is the most valuable one. Agree on a written exception: "I do not yet know what this means, and I thought it better to say".

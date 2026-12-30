@@ -428,6 +428,53 @@ The obstacle is one of **opportunity**. The platform team had prepared a campaig
 
 Notice what did not change from one case to the other: three numbers, a place, a time, a kind of obstacle and a date to stop accepting the old spreadsheet. The technology is different. The method is the same. What to measure in a platform is in [aula:metricaplataforma].
 
+## When two departments become one, or one becomes two
+There is a kind of change in which the system is the small part. Ivone's city decides to join two teams: the one that looks after the visit record, with 9 people, and the one that follows up vaccinations, with 23. On paper, it makes sense. They knock on the same doors.
+
+The announcement says: "nothing changes for anyone". That same afternoon, Dário asks a colleague who will sign off his leave. Selma, who has led vaccinations for eleven years, asks Ivone whether there will still be two managers. Ivone does not know. Raul, from the health department, does, and asks her not to mention it.
+
+Look at what each one is defending. Raul fears rumours and wants to speak when everything is decided. Ivone fears lying to her team. Selma fears losing her place, and will not say so; she will say that the forms are incompatible. Dário does not fear the merger. He fears finding out from other people.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Wait for the complete design before speaking | A single message, with no corrections | Weeks of rumour, and the silence is read as bad news |
+| Say that nothing changes | It calms people for an afternoon | The first change proves the speaker wrong |
+| Say what is decided, what is not, and when people will know | People can make arrangements | Whoever speaks exposes doubts and gets questions with no answer |
+
+Ivone took the third to Raul, with the text ready, and he cut two lines and approved it:
+
+*"Decided: the two teams become one on 1 October, with a single schedule of visits. There will be no redundancies because of this. Not yet decided: who will lead, and which building we will be in. The answer comes by 10 September. Work already in progress finishes with whoever started it. Questions, on Thursdays, with Raul and me. If we do not know, we will say that we do not know."*
+
+The second sentence can be written only by someone able to keep it. If cuts are being studied, it comes out, and in goes the date on which they will be discussed.
+
+**What the research says.** David Schweiger and Angelo DeNisi followed two plants of a company that had announced a merger. In one, people received frank and continuing information. In the other, the minimum. Frank communication reduced the harmful effects, and some indicators returned to levels close to those before the announcement [@schweiger1991]. It is an experiment in the field, with one plant on each side; differences between the two may have played a part.
+
+Frankness does not settle everything. Daan van Knippenberg and colleagues ran two surveys in organisations born of mergers. For people from the **dominant** side, being attached to the old house went along with being attached to the new one. For the dominated side, that link was weaker, and seeing large differences between the two parts weighed more against the new one [@vanknippenberg2002]. In Ivone's city, nine people are joining a team of 23. Calling it a "meeting of equals" fools nobody. It helps more to choose, in full view, **what each side brings that will stay**: the vaccination route and the record screen, with the names of those who created them.
+
+**And when a team is split off?** The following year, the out-of-hours team leaves the health department for a foundation. Those who stay lose colleagues. Those who go lose their home. C. Gopinath and Thomas Becker studied a company that divested itself of one of its units. When managers helped people understand what was happening, they judged the process fairer. And those who judged it fairer trusted the new owners more and, two months later, were more committed [@gopinath2000]. It is a correlation, in a single case. We read the abstracts of the three papers.
+
+Joining or splitting calls for four lists. The author uses them in practice, and the fourth is the one missing from almost every plan.
+
+1. **Who decides what, until the date.** Two managers for a month is bad. None is worse.
+2. **What stays the same.** Hours, pay, building. Write only what somebody has confirmed.
+3. **What is in progress.** It finishes under the old rule, with whoever started it. The new rule applies to whatever begins afterwards.
+4. **What ends.** The nine o'clock coffee, the name on the door, the pair who had worked together for years. Set a day for the farewell. Denying the loss does not shorten it.
+
+Transferring people between companies or public bodies touches contracts and rights. Before promising anything, talk to human resources, to the legal team and to the union, where there is one.
+
+**The price of the choice.** Ivone answered "I don't know" eleven times on one Thursday. Selma learned on 9 September that she would not be leading. She heard it from Raul, in a private conversation, a day before the announcement, with the reason and with an offer of work. It hurt, and she stayed. She might also have left, and the plan would not have failed for that.
+
+::: exercicio The notice on the first day
+Your department is going to join another one, three times larger. You coordinate the smaller one and know half of what will be done. Write the notice to your team, in up to eight sentences, and two questions you would take to whoever decided.
+:::
+::: solucao
+Ivone's text is a good measure. Questions for whoever decided: "what in our way of working do you want to keep, and may I say so in your name?" and "on what day will people know whether they have a place, and who will tell each of them?".
+
+**Marking, from 0 to 5.** Separates decided from undecided (1). Gives a date for what is missing (1). Does not promise what they do not control (1). Says what happens to work in progress (1). The questions deal with people, and not only with systems (1).
+:::
+
+**One step up.** A principal plans the joining of systems for after the joining of people, or can at least say why not: a single register decided in the first month tends to decide who won as well. A director chooses the managers early, with written criteria, and tells first those who lose. While the top hesitates, each person below builds a version of the story and acts on it.
+
 ## The day of switching off
 This lesson's decision ends with "set the date on which the old one will be switched off". That is the task left without an owner. Switching on earns an opening ceremony, and switching off earns complaints.
 

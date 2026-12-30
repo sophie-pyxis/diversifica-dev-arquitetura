@@ -338,6 +338,42 @@ Papéis são bem descritos no nascimento e esquecidos depois. Três momentos mer
 
 Um bom registro tem por isso a coluna "até quando". Ela obriga a conversa que ninguém marca sozinho.
 
+## Passar a condução sem disputar o volante
+A troca mais delicada costuma ser a da reunião. Volte um pouco na história dos cinemas. Antes de Bento assumir o projeto, quem conduzia a conversa das terças era Nara, porque ninguém mais o fazia.
+
+Na primeira terça de Bento, Nara chega cedo e abre a pauta, por hábito. Ele espera uma pausa que não vem. No fim, a diretora pergunta a Nara: "o leitor da portaria já está testado?". Quem cuida disso é Rui, sentado ao lado. Nara responde: "quase". Rui sabia que faltavam duas salas, e uma delas era a de estreia.
+
+Ninguém agiu mal. Nara segurou o projeto quando ele não tinha dona, e teme que algo caia na troca. Bento precisa que o time olhe para ele, e acha indelicado pedir. A diretora pergunta a quem sempre respondeu. Três hábitos razoáveis produziram **duas pessoas conduzindo e uma informação errada**.
+
+| Saída | O que ganha | O que custa |
+|---|---|---|
+| Nara conduz até Bento conhecer tudo | Nada cai nas primeiras semanas | Ninguém sabe quando ele começa de verdade |
+| Nara some das reuniões | O sinal é claro | Ele descobre as promessas antigas quando alguém as cobra |
+| Nara passa a condução em uma semana e fica na sala com outro papel | Sinal claro e memória por perto | Ela terá de ouvir em silêncio coisas que faria de outro jeito |
+
+O time escolheu a terceira. Na prática da autora, ela cabe em três gestos.
+
+1. **Dizer em uma frase quem conduz.** "A partir de hoje, o Bento conduz as terças e responde pela data. Eu continuo com o que cruza sistemas." O motivo da troca não entra. Se houver algo delicado, ele pertence a uma conversa reservada.
+2. **Parar de abrir a reunião.** Nem para ajudar. Quando a pergunta vier por costume, Nara vira a cabeça: "Bento, é com você".
+3. **Entregar por escrito.** Uma página: frentes, quem cuida de cada uma, pendências, ritmo das conversas e o que já foi prometido, a quem e para quando.
+
+Há uma quarta regra, que vale para todos na sala: **cada pessoa fala do que é seu**. Se Rui está presente, a resposta de Nara é "Rui, como estão as salas?". Se ele faltou, ela diz o que está escrito e oferece levar a pergunta: "o registro de ontem fala em duas salas por testar. Confirmo com ele e respondo hoje". Quem dá notícia da entrega alheia vira porta-voz sem querer. Na semana seguinte, a cobrança chega à pessoa errada.
+
+A página escrita tem um apoio vindo dos hospitais. Nove deles adotaram um roteiro único para passar pacientes de uma equipe médica a outra, falado e por escrito, com treino e observação. Em 10.740 internações, os erros médicos caíram 23%, e a conversa de passagem não ficou mais longa de forma significativa [@starmer2014]. Dois limites: a queda foi clara em seis dos nove hospitais, e o estudo comparou antes e depois, sem sorteio. E passar um turno não é passar uma coordenação. O que se aproveita é a ideia: combinar **o que** se entrega vale mais do que confiar na boa memória de quem sai.
+
+**O preço da escolha.** Por algumas semanas, Bento levará dois dias para achar o que Nara responderia em dez segundos. Ela conta a ele depois, em particular. A exceção é o risco de hoje: se a sala de estreia vai abrir sem leitor, ela fala na hora.
+
+::: exercicio A pergunta veio para você
+Você passou a condução de um projeto há duas semanas. Na reunião, a diretoria olha para você e pergunta por que a entrega de outra colega, ausente, atrasou. Você sabe parte do motivo. Escreva a sua resposta, em até quatro frases, e a mensagem que mandará depois à nova coordenadora.
+:::
+::: solucao
+Uma versão: "Quem conduz agora é a Lívia, e ela tem o quadro inteiro. O que está registrado é a data nova, dia 14. O motivo eu prefiro que venha de quem cuida da entrega. Lívia, você leva a pergunta a ela?" Depois, à coordenadora: "Perguntaram a mim por costume. Sei de um detalhe que talvez ajude; te conto em cinco minutos, e você decide se usa".
+
+**Correção, de 0 a 5.** Devolve a condução a quem a tem, com o nome (1). Diz o que está registrado e não supõe o motivo (2). Diz quem vai trazer a resposta (1). Entrega o que sabe à coordenadora, sem usá-lo para mostrar que ainda manda (1).
+:::
+
+**Um degrau acima.** Quem é principal passa várias conduções por ano, e mede a passagem por um sinal: na quarta semana, as perguntas ainda chegam a ela? Uma diretora olha para a própria mão. Foi ela quem perguntou à pessoa errada. Enquanto quem está no alto consultar a antiga condutora, nenhuma frase de anúncio muda quem conduz.
+
 ## Papel combinado sem time por trás ainda é pouco
 Melissa Valentine e Amy Edmondson estudaram a reforma de um pronto-socorro. Antes, qualquer enfermeira podia trabalhar com qualquer médico, cada pessoa com o papel bem definido. Ainda assim, a coordenação falhava: ninguém respondia a ninguém pelo andamento, e era arriscado cobrar alguém de outro ofício. A reforma criou grupos pequenos com **papéis fixos e pessoas que se revezam**, responsáveis juntos por um conjunto de pacientes. O tempo de atendimento melhorou 40% [@valentine2015].
 

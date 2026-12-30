@@ -556,6 +556,49 @@ A crítica acerta. Um plano com sete suposições escritas dá uma sensação de
 
 Os números são inventados. Repare que a prova da parte 2 não usa os terminais modernos, que a linha de "se falhar" nunca diz "resolver", e que a decisão de encerrar foi escrita por gente que gosta do projeto.
 
+## Um caminho só, quando as frentes se parecem
+A linha 12 funcionou. Lúcia quer o cartão nas outras cinco garagens da Serra Azul no ano seguinte, e pede um plano a cada gerente. Chegam cinco documentos. Um tem 40 linhas. Outro cabe em um bilhete. Um terceiro diz "80% pronto" sem dizer de quê.
+
+Rafa propõe trocar os cinco por um caminho único. Ivo, da garagem menor, responde: "aqui são nove ônibus. Seu caminho vai me dar mais trabalho do que o cartão". Uma gerente da garagem grande diz o contrário: quatro passos não descrevem o que ela tem de fazer.
+
+Os dois têm um ponto. Ivo paga por passos de que não precisa. A gerente teme que a dificuldade dela suma em uma tabela igual para todos. Rafa quer comparar, e Lúcia quer saber, sem ligar para cinco pessoas, onde pôr ajuda.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Cinco planos próprios | Cada um serve a quem o escreveu | Ninguém compara, e a segunda garagem não aprende com a primeira |
+| Um método comprado pronto | Já vem completo | O time aprende o método antes de instalar o primeiro leitor |
+| Um caminho com os mesmos passos, e o tamanho livre | Cinco situações cabem em uma folha | Um passo inútil aqui ou ali, e a conversa para dispensá-lo |
+
+Ficou a terceira. Na prática da autora, o caminho se desenha **uma vez**, e cada passo termina em algo que se vê.
+
+| Passo | Terminou quando |
+|---|---|
+| 1. Acesso | A equipe entra na garagem e na rede sem pedir favor |
+| 2. Leitores | Todo ônibus cobra um cartão de teste |
+| 3. Recarga | Um passageiro recarrega no ponto mais usado da região |
+| 4. Entrega | O caixa fecha sete dias com diferença abaixo do limite, e a garagem resolve um defeito sem ligar para o projeto |
+
+O acordo com Ivo tem uma linha: **o caminho é igual, o tamanho não**. Quando um passo não se aplica, ele é marcado assim, com o motivo. "Passo 3: não se aplica, porque a região já recarrega no terminal central." Isso é diferente de pular calado. A garagem grande anexa a lista dela ao passo 2 e mostra 60 ônibus onde Ivo mostra nove.
+
+A folha de cima cabe em uma página, com nove linhas: recomendação; o que se pede, a quem e até quando; o que entra, o que sai e o que fica para depois; o caminho; a ordem das garagens e o porquê; dependências; o que cada pessoa já disse que faz; se as horas fecham, e as saídas se não fecharem; riscos. O que ficou para depois é anotado, e não construído às escondidas.
+
+No alto, vai uma frase que muda o tom da leitura: **"Versão 1. Serve para começar e vai mudar. Revisão em 12 de março."** Ela convida à crítica cedo. Só funciona se a revisão acontecer no dia marcado e se alguém escrever o que mudou e por quem. Uma "versão 1" que chega intacta a dezembro era um contrato disfarçado.
+
+Repetir o mesmo caminho rende? Bradley Staats e Francesca Gino examinaram dois anos e meio de registros de uma linha de análise de crédito imobiliário em um banco japonês. No mesmo dia, quem repetia a mesma tarefa produzia mais. Ao longo de vários dias, a **variedade** é que ajudava [@staats2012]. O achado apoia o caminho repetido e avisa do limite: a mesma dupla instalando leitores por cinco garagens seguidas tende a parar de aprender. Troque alguém de passo no meio. Lemos o resumo, e são tarefas curtas, longe de uma obra de semanas.
+
+**O preço da escolha.** Ivo preencheu uma linha que não lhe serviu. E a primeira garagem andou devagar, porque era ela quem descobria os defeitos do caminho.
+
+::: exercicio O seu caminho em poucos passos
+Escolha um trabalho que a sua equipe repete em lugares diferentes. Escreva até cinco passos, cada um com "terminou quando". Depois escreva a resposta a quem diz: "o meu caso é diferente".
+:::
+::: solucao
+Para levar uma exposição a quatro bibliotecas: espaço medido (a planta tem as tomadas marcadas), transporte (as caixas foram conferidas na chegada), montagem (uma visitante faz o percurso sozinha), semana aberta (sete dias sem peça fora do lugar), devolução (a lista volta assinada). À colega: "Em que passo ele é diferente? Se um passo não serve, escrevemos por quê. Se falta um, talvez falte para os outros também".
+
+**Correção, de 0 a 5.** Os passos terminam em algo que outra pessoa pode ver (2). O caminho aceita "não se aplica" com motivo (1). A resposta pergunta onde está a diferença antes de defender o padrão (1). Há uma data para rever o caminho (1).
+:::
+
+**Um degrau acima.** Quem é principal protege a diferença verdadeira: se três garagens dispensam o mesmo passo, o caminho está errado, e não as garagens. Uma diretora usa a folha para mandar ajuda ao passo parado. No dia em que a usar para premiar a garagem mais rápida, os passos passarão a terminar no papel.
+
 ## O que fazer na segunda-feira
 1. **Escolha um plano em andamento** e escreva, ao lado de cada item, "o que alguém verá quando isto terminar". Os itens sem resposta são tarefas. Junte-as à parte a que servem.
 2. **Faça a pergunta dos três nomes:** quem, fora da equipe, pode sozinho parar este plano? Cada nome é uma suposição.

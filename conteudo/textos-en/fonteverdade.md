@@ -36,6 +36,41 @@ Three questions help to tell origin from passage:
 
 The third question reveals the most, because it swaps an opinion for a test. The old system at Banco Alameda receives the address from the general register, and only the note "call after 6 pm" is born in it. Migrating the address from the old system would be copying a copy. Migrating the note is another story: if nobody moves it, it dies with the system.
 
+## Two equal numbers may be one number
+Banco Alameda gives each customer a **relationship score**. The new system needs it, and the first idea was to read it from the general customer register: "that is where the official one is". Somebody checked. The 3,200 scores in the register matched those in the Credit team's spreadsheet, with no difference at all. The team celebrated the quality of the data.
+
+Lia, from the project, asked a question that delayed the celebration: **who wrote that number there?** The answer took two days. Every Monday, a job reads the spreadsheet and writes the score to the register. The two sides matched because one was a copy of the other. The check had compared the spreadsheet with itself.
+
+The usual question is "which system has the data?". It shows places. The one that comes first shows the origin: **who wrote it, and from what?** If the answer is "a process of ours", the field is not a source; it is an output. Three tests help when nobody remembers.
+
+1. **The user behind the write.** The database log says which account changed the field. A person or a program?
+2. **The repeated error.** Two systems that hold the same right value may each have got there alone. Two that hold the same rare mistake probably did not. That is the central idea of the method Xin Luna Dong, Laure Berti-Equille and Divesh Srivastava created to find out which sources copy from others: a shared false value points to copying far more than a shared true one [@dong2009, p. 1 of the PDF].
+3. **The nudge.** In a rehearsal environment, change the value on one side and wait one cycle. If the other follows, you have found which way the arrow points.
+
+People do not ask these questions by instinct. In four experiments, Sami Yousif, Rosie Aboody and Frank Keil saw people trust a conclusion backed by several independent sources and one repeated from a single source to the same degree, even right after saying that the first deserved more belief [@yousif2019]. We read the abstract. The study is about opinions and news, and the step to databases is ours.
+
+Three paths remained. Read from the register, which was quick and only renamed the dependency. Read from the spreadsheet, which was honest and tied the new system to a file about to disappear. Or **find the data that makes up the score and redo the calculation**. Lia recommended the third, at a cost of five weeks.
+
+The new calculation matched for 3,061 customers. The other 139 showed what the perfect match had been hiding: in 120, the spreadsheet used the previous month's income; in 19, nobody could explain it. The numbers are invented, and the proportion is not a rule.
+
+Now notice who receives that list. Celso has kept the spreadsheet for nine years. The first sentence he would hear, if nobody took care, would be "we found 139 of your mistakes". What he defends is reasonable: the spreadsheet exists because, in 2019, the promised system never arrived, and the Credit team could not stop. The director has a reason too: he has already announced the date. And Lia has hers, which she had better admit: her recommendation looks stronger if the spreadsheet looks bad.
+
+She took the list to Celso before taking it to anyone else. "These 139 do not match my calculation. It may be my calculation. Will you look at them with me?" Of the 19 unexplained cases, he solved 11 in one afternoon: they were customers who had renegotiated debt, and the rule lived in his head. In those, it was the new calculation that was wrong.
+
+That choice has a real cost. The director heard about the list three days later than he would have liked, and complained. Lia had told him that it existed and when it would arrive, without the content. Telling the person who decides that there is a problem is a duty. Delivering an accusation before hearing the other side is not.
+
+::: exercicio Four lines for the director
+The director writes: "If the register and the spreadsheet match in 100% of cases, why spend five weeks?". Answer in up to four lines, without naming Celso as the cause.
+:::
+
+::: solucao
+"They match because one is a copy of the other: every Monday, a job writes the spreadsheet into the register. Reading either of them leaves the new system dependent on a file we are going to switch off. Redoing the calculation costs five weeks now and avoids a second migration. Within three days I will tell you how many cases differ and why."
+
+**Criteria.** Does it explain the match in a sentence that someone outside technology understands? Does it say what is lost by choosing the short path? Does it give a date? Does it speak of the file, and not of the person who keeps it? An answer that says "the spreadsheet is unreliable" is wrong on the facts: in 11 cases, it was the one that knew.
+:::
+
+One step up, a principal distrusts the word "official" in any meeting and asks for one more column in the data map: "written by". A director notices something else. For nine years, a credit decision depended on one person and one file, and nobody above that person knew.
+
 ## The idea is half a century old, and the first version had no owner
 The question of who writes to copies of the same data is as old as networks. In January 1975, Paul Johnson and Robert Thomas published a technical note on the database that identified who could log in to the ARPANET. There was a copy at every place that served logins. In their design, each process has complete control over its own copy [@johnson1975, p. 2]. Nobody is in charge. To decide between two changes, each entry carries the time and the identity of whoever changed it, and the most recent wins [@johnson1975, p. 5 and 6].
 

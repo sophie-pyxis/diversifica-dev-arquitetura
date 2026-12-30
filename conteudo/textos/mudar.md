@@ -428,6 +428,53 @@ O impedimento é de **oportunidade**. A equipe de plataforma tinha preparado uma
 
 Repare no que não mudou de um caso para o outro: três números, um lugar, uma hora, um tipo de impedimento e uma data para deixar de aceitar a planilha antiga. A tecnologia é outra. O método é o mesmo. O que medir em uma plataforma está em [aula:metricaplataforma].
 
+## Quando duas áreas viram uma, ou uma vira duas
+Há uma mudança em que o sistema é a parte pequena. A cidade de Ivone decide juntar duas equipes: a que cuida do registro de visitas, com 9 pessoas, e a que cuida da busca de vacinas, com 23. No papel, faz sentido. As duas batem nas mesmas portas.
+
+O anúncio diz: "nada muda para ninguém". Na mesma tarde, Dário pergunta a uma colega quem vai assinar as férias dele. Selma, que chefia as vacinas há onze anos, pergunta a Ivone se ainda haverá duas chefias. Ivone não sabe. Raul, da secretaria, sabe, e pede que ela não comente.
+
+Olhe o que cada um defende. Raul teme o boato e quer falar quando tudo estiver decidido. Ivone teme mentir para o time. Selma teme perder o lugar, e não vai dizer isso; dirá que os formulários são incompatíveis. Dário não teme a junção. Ele teme descobrir pelos outros.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Esperar o desenho completo para falar | Uma mensagem só, sem correções | Semanas de boato, e o silêncio é lido como má notícia |
+| Dizer que nada muda | Acalma por uma tarde | A primeira mudança desmente quem falou |
+| Dizer o que está decidido, o que não está e quando se saberá | As pessoas podem se organizar | Quem fala expõe dúvidas e recebe perguntas sem resposta |
+
+Ivone levou a terceira a Raul, com o texto pronto, e ele cortou duas linhas e aprovou:
+
+*"Decidido: as duas equipes passam a ser uma em 1º de outubro, com uma só agenda de visitas. Não haverá demissão por causa disto. Ainda não decidido: quem chefia e em que prédio ficamos. A resposta sai até 10 de setembro. O que é trabalho em andamento termina com quem começou. Perguntas, às quintas, com Raul e comigo. Se não soubermos, diremos que não sabemos."*
+
+A segunda frase só pode ser escrita por quem pode cumpri-la. Se existe corte em estudo, ela sai, e entra a data em que se falará dele.
+
+**O que a pesquisa diz.** David Schweiger e Angelo DeNisi acompanharam duas fábricas de uma empresa que acabara de anunciar uma fusão. Em uma, as pessoas receberam informação franca e continuada. Na outra, o mínimo. A comunicação franca reduziu os efeitos ruins, e alguns indicadores voltaram a níveis próximos aos de antes do anúncio [@schweiger1991]. É um experimento em campo, com uma fábrica de cada lado; diferenças entre as duas podem pesar.
+
+Franqueza não resolve tudo. Daan van Knippenberg e colegas aplicaram dois questionários em organizações nascidas de fusões. Para quem vinha do lado **dominante**, gostar da casa antiga andava junto com gostar da nova. Para o lado dominado, essa ligação era mais fraca, e enxergar grandes diferenças entre as duas partes pesava mais contra a nova [@vanknippenberg2002]. Na cidade de Ivone, nove pessoas entram em uma equipe de 23. Chamar isso de "encontro entre iguais" não engana ninguém. Ajuda mais escolher, à vista de todos, **o que cada lado traz e que vai ficar**: a rota das vacinas e a tela do registro, com o nome de quem as criou.
+
+**E quando se separa?** No ano seguinte, a equipe de plantão sai da secretaria e passa a uma fundação. Quem fica perde colegas. Quem vai perde a casa. C. Gopinath e Thomas Becker estudaram uma empresa que se desfez de uma de suas unidades. Quando a chefia ajudou as pessoas a entender o que acontecia, elas acharam o processo mais justo. E quem o achou mais justo confiava mais nos novos donos e, dois meses depois, estava mais comprometido [@gopinath2000]. É correlação, em um caso só. Lemos o resumo dos três trabalhos.
+
+Juntar ou separar pede quatro listas. A autora as usa na prática, e a quarta é a que falta em quase todo plano.
+
+1. **Quem decide o quê, até a data.** Duas chefias por um mês é ruim. Nenhuma é pior.
+2. **O que continua igual.** Horário, salário, prédio. Escreva só o que alguém confirmou.
+3. **O que está andando.** Termina com a regra antiga, com quem começou. A regra nova vale para o que nascer depois.
+4. **O que acaba.** O café das nove, o nome na porta, a dupla que trabalhava junta há anos. Dê um dia para a despedida. Negar a perda não a encurta.
+
+Transferência de pessoas entre empresas ou órgãos mexe com contrato e direitos. Antes de prometer qualquer coisa, fale com pessoal, com o jurídico e com o sindicato, quando houver.
+
+**O preço da escolha.** Ivone respondeu "não sei" onze vezes em uma quinta-feira. Selma soube em 9 de setembro que não chefiaria. Soube por Raul, em uma conversa reservada, um dia antes do anúncio, com o motivo e com uma proposta de trabalho. Foi doloroso, e ela ficou. Também poderia ter saído, e o plano não teria falhado por isso.
+
+::: exercicio O aviso do primeiro dia
+A sua área vai se juntar a outra, três vezes maior. Você coordena a menor e sabe metade do que será feito. Escreva o aviso ao seu time, em até oito frases, e duas perguntas que levaria a quem decidiu.
+:::
+::: solucao
+O texto de Ivone é uma boa medida. Perguntas a quem decidiu: "o que do nosso jeito de trabalhar vocês querem manter, e posso dizer isso com o seu nome?" e "em que dia as pessoas saberão se têm lugar, e quem vai contar a cada uma?".
+
+**Correção, de 0 a 5.** Separa decidido de não decidido (1). Dá data para o que falta (1). Não promete o que não controla (1). Diz o que acontece com o trabalho em andamento (1). As perguntas tratam de pessoas, e não só de sistemas (1).
+:::
+
+**Um degrau acima.** Quem é principal desenha a junção de sistemas para depois da junção de pessoas, ou ao menos sabe dizer por que não: um cadastro único decidido no primeiro mês costuma decidir também quem ganhou. Uma diretora escolhe as chefias cedo, com critério escrito, e conta primeiro a quem perde. Enquanto o alto hesita, cada pessoa embaixo monta a própria versão da história e age por ela.
+
 ## O dia de desligar
 A decisão da aula termina com "marque a data em que o antigo será desligado". Essa é a tarefa que fica sem dona. Ligar rende inauguração, e desligar rende reclamação.
 

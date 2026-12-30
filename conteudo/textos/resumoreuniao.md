@@ -324,6 +324,44 @@ A quarta linha é a mais útil. Quase ninguém quer recusar diante do grupo, e "
 
 A regra vale também para quem manda. Se a diretora diz "vou pensar no orçamento", a linha é "Olga responde sobre o orçamento até sexta". Muitos resumos registram com precisão os compromissos de quem está embaixo e deixam vagos os de quem está em cima. Conte, em um resumo antigo, quantas tarefas da chefia têm data.
 
+## Antes de repartir, a lista do que cada pessoa disse
+A tabela acima serve a quem escreve depois. Há um uso anterior, na hora em que o trabalho vai ser dividido. Na prática da autora, a primeira lista não diz quem faz o quê. Diz **o que cada pessoa já falou em voz alta, e quando**. É material para conferir, e a divisão vem depois.
+
+A equipe da feira se reencontra. Faltam cinco semanas, e Caio quer sair dali com tudo repartido. Ele projeta um rascunho com sete tarefas e sete nomes. Lena propõe trocar os títulos das colunas antes de alguém ler.
+
+| Pessoa | O que disse, e quando | O que o rascunho de Caio dizia | A correção |
+|---|---|---|---|
+| Rui | "Posso olhar o som", dia 3 | Rui cuida do som | "Olhar é ver se a caixa funciona. Operar no dia, eu não sei" |
+| Lena | "Eu imprimo o mapa", dia 3 | Lena faz o mapa e os cartazes | "O mapa, sim. Os cartazes ninguém me pediu" |
+| Alba | Nada | Alba cuida da barraca de sucos | "Foi no ano passado. Este ano não posso" |
+| Olga, a diretora | "Eu converso com a prefeitura", dia 10 | Sem linha | "É verdade. Respondo até sexta" |
+
+Ninguém mentiu, e Caio não quis empurrar nada. Ele arredondou. Rui ofereceu uma olhada e ganhou uma noite de trabalho. Alba ganhou a barraca porque cuidou dela da última vez.
+
+Repare no que a segunda coluna faz com a hierarquia. A promessa de Olga também tem linha, com a mesma letra das outras. É mais fácil para Caio mostrar uma lista em que **todos** aparecem do que cobrar a diretora em particular.
+
+### Dois caminhos, e o preço de cada um
+Repartir na hora tem mérito. A energia está ali, e todos saem com um nome ao lado de uma tarefa. O preço aparece depois: quem não quis recusar diante do grupo recusa em silêncio, perto da data.
+
+Mostrar primeiro a lista e escolher no dia seguinte dá tempo de dizer não. O preço é um dia, e um constrangimento: som e barraca ficam **sem dono** diante de Olga. Caio teme parecer desorganizado. Ele escolhe a lista mesmo assim, e escreve o vazio com prazo: "som no dia da feira: sem dono até quinta, ao meio-dia, quando escolhemos". Assim ninguém supõe que já é de alguém.
+
+Na escolha, Caio não pergunta "quem pode?". Você viu por quê: a pergunta aberta tende a encontrar sempre as mesmas pessoas, e no laboratório de Babcock e colegas isso dependeu de quem o grupo **esperava** que se oferecesse [@babcock2017]. Ele lê as tarefas livres com o tempo de cada uma e passa a palavra em roda. Cada pessoa escolhe uma ou diz que não pega nenhuma.
+
+Há uma objeção séria à lista. Lucy Suchman criticou, nos anos 1990, os sistemas que classificavam cada fala como pedido ou promessa, porque a categoria dá a alguém o poder de vigiar [@suchman1993]. Uma lista de "o que você disse" pode virar isso. Três cuidados a mantêm honesta. A pessoa corrige a própria linha, sem justificar. A linha corrigida **substitui** a antiga, sem deixar rastro de acusação. E a lista é jogada fora quando a divisão fica pronta.
+
+Quem escreve pode olhar para si também. Compare o que você pretendia dizer na reunião com o que saiu no registro. Se o seu pedido não está lá, talvez a falha não seja de quem anotou. Esse exercício está em [aula:reuniao].
+
+::: exercicio Da oferta à linha
+Em uma reunião, ouviu-se: "se ninguém puder, eu vejo o transporte" (Davi); "a Marta sempre faz a planilha" (Caio, com Marta ausente); "vou pedir verba" (a gerente, sem data). Escreva a lista de conferência e o que você faria com cada linha antes de repartir.
+:::
+::: solucao
+**Davi:** ofereceu-se como último recurso. Pergunte primeiro aos outros, e só depois volte a ele, com o tempo da tarefa. **Marta:** não disse nada. A linha é "ninguém", e alguém pergunta a ela, em particular, com a liberdade de recusar. **A gerente:** disse que vai pedir. Falta a data da resposta: "até quando sabemos, com sim ou com não?".
+
+**Correção, de 0 a 5.** Separa a oferta de Davi de um compromisso (1). Não registra tarefa para quem faltou (2). Pede data também a quem tem cargo (1). Deixa por escrito o que ficou sem dono, com prazo (1).
+:::
+
+**Um degrau acima.** Uma principal lê duas listas seguidas e procura a tarefa que muda de sentido entre a fala e o papel, sempre na mesma direção: a pessoa disse menos do que lhe atribuíram. Uma diretora faz a leitura incômoda. Se as pessoas só recusam quando a lista passa a noite, dizer não na frente dela custa caro. A teoria chama isso de voz e silêncio, e o trabalho é dela, e não de quem anota. Veja [aula:segpsico].
+
 ## Por data ou por pessoa?
 A primeira passada ordenou por prazo e avisou que, com vinte tarefas, agrupar por pessoa ajudaria mais. Vamos conferir.
 

@@ -369,6 +369,46 @@ As duas últimas linhas antes da revisão são as mais úteis. "Se faltar" escri
 
 **O que não entra: o motivo da ausência.** "Consulta médica", "luto" e "tratamento" não ajudam a planejar. Dado sobre saúde é sensível na lei brasileira de proteção de dados, e a pergunta sobre finalidade está em [aula:lgpd]. Escreva "ausente, 3 dias". A folha também não tem a porcentagem de cada pessoa. Quem lê uma lista com o nome da Iara e "9 dias úteis de 15" conclui que ela rende pouco, e a verdade é que ela atendeu a bilheteria de todo mundo.
 
+## Duas chefias pedem a mesma pessoa, e cada pedido cabe
+A folha do período está boa. A semana de Beto, não. Ele tem 32 horas livres. Nadir contou com 20 delas para o cadastro novo. A área de atendimento, que divide Beto com a equipe, contou com 21 para o suporte. Cada uma olhou o próprio pedido e viu que cabia.
+
+São 41 horas pedidas para 32 que existem. Beto percebe na segunda e não diz nada. Na quinta, ele entrega metade de cada coisa, e as duas áreas concluem que ele é lento.
+
+Os interesses são legítimos. O atendimento tem passageiros na linha. Nadir tem uma data. Beto trabalha para duas pessoas e não quer escolher entre elas. **Nenhuma das duas mentiu sobre o tamanho do pedido. O que faltou foi alguém somar.**
+
+A soma cabe em três linhas, por pessoa e por semana, e só para quem é dividido entre áreas:
+
+| Beto, semana de 9 de março | Horas |
+|---|---|
+| Existem | 32 |
+| Pedidas: cadastro 20, suporte 21 | 41 |
+| Sobram pedidos | 9 |
+
+Na prática da autora, quando a carga passa das horas, a semana vira uma **escolha**, com três saídas: outra pessoa, outra data ou menos escopo. Trabalhar além não entra na lista.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Reservar dias fixos: segunda e terça para o suporte, o resto para o plano | Beto deixa de escolher a cada telefonema | O passageiro de quinta espera até segunda, ou fala com outra pessoa |
+| O atendimento treina mais alguém | Resolve o mês que vem | Piora esta semana, porque ensinar custa horas |
+| O cadastro perde um módulo | A data fica | Uma área fica sem o que pediu |
+
+Quem decide? Beto não, porque não governa nenhuma das duas prioridades. Nadir também não, sozinha. Ela levou a tabela à chefia do atendimento e a Samuel, juntas as três pessoas, sem culpar o suporte: "cada pedido cabe; os dois, não". Eles fixaram os dois dias e tiraram o módulo de relatórios. Ninguém escolheu a melhor opção de todas, porque ela não existia.
+
+O que se sabe sobre gente dividida? Uma pesquisa acompanhou 1.875 pessoas de uma grande organização de trabalho intelectual por cinco anos. Quando alguém passava a fazer parte de mais equipes, a avaliação de desempenho **caía** no período seguinte. No longo prazo, a relação se invertia, e participar de mais equipes andava junto com avaliações melhores. E havia o caminho contrário: quem ia bem recebia mais equipes [@vandebrake2018]. São associações, e a medida é a avaliação da própria empresa, que também erra. A última parte merece atenção de quem planeja: a sobrecarga procura quem é bom.
+
+**O preço da escolha.** Passageiros esperaram mais em três dias da semana, e essa conta apareceu no atendimento, e não no plano de Nadir. Ela a pôs na folha, para que ninguém comemorasse uma eficiência que era só espera em outro lugar.
+
+::: exercicio Some a semana de alguém
+Escolha uma pessoa que atende duas áreas. Com a ajuda dela, escreva as três linhas da semana que vem. Se passar das horas, escreva a mensagem às duas chefias, em até cinco frases. Decida antes, com ela, o que pode ser mostrado.
+:::
+::: solucao
+Uma versão: "A Rosa tem 30 horas na semana que vem, e os pedidos somam 38. Cada um cabe sozinho. Podemos fixar dois dias para uma área, passar o inventário a outra pessoa ou adiar o relatório uma semana. A escolha é de vocês duas, e precisamos dela até sexta. Até lá, a Rosa segue com o que vence primeiro."
+
+**Correção, de 0 a 5.** A soma foi feita com a pessoa, e não sobre ela (1). Mostra que cada pedido, sozinho, era razoável (1). Traz saídas que não dependem de hora extra (1). Leva a escolha a quem governa as duas prioridades (1). Diz o que acontece até a resposta (1).
+:::
+
+**Um degrau acima.** Quem é principal procura as pessoas que aparecem em mais de uma folha, porque nenhuma folha, sozinha, mostra o excesso. Uma diretora decide quantas áreas podem dividir a mesma pessoa e quem desempata. Sem isso, quem desempata é a pessoa mais educada da equipe, às nove da noite.
+
 # quebre
 ## Uma companhia aérea com pilotos de sobra cancelou dois mil voos
 Em setembro de 2017, a Ryanair avisou que cancelaria voos por seis semanas. Ela se apresentava como a maior empresa aérea da Europa, e a causa foi a conta desta aula.

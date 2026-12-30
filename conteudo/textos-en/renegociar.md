@@ -412,6 +412,45 @@ The last field deserves an explanation. The 27-item plan has an 88% chance today
 
 The first pass suggests going back to the table if the pace drops below 4 a week, which means 7 items or fewer. At that point the chance has already fallen to 58%. If the agreement is 85%, the alarm should ring at 9. The price of ringing early is ringing for nothing: at the usual pace, 9 items or fewer turn up in 39% of fortnights, and 7 or fewer in 8%. This lesson's working rule is: **at 9, a message; at 7, a meeting**.
 
+## The sum is yours; the choice may not be
+The sheet is ready, and it has a field called "Who decides, and by when". It tends to be filled in too fast. Look at an ordinary week at the museum, a month later.
+
+Lia records and edits the audio. She has 26 hours a week for it. The curators asked for 19. The education department, without knowing, asked for 14. That is 33 hours of requests for 26 of a person. Lia writes to Téo: "I'll manage, I'll stay late this week". Téo was about to answer with a heart.
+
+Both requests are good. Amina wants the exhibition accessible on day one. Education has schools booked. Lia doesn't want to be the one who says no to anybody. And Téo feels relief, because the problem went away without a conversation. Except that it didn't: **Lia settled on her own, with her evenings, a dispute between two departments she doesn't run**.
+
+Téo does the sum, and three levers appear in it. This division is the author's practice.
+
+| Lever | The sum | Who can say yes |
+|---|---|---|
+| More hours from someone | Someone from education records 7 hours a week, for three weeks | The head of education |
+| Less scope | The audio for the first floor stays; the second floor leaves the request | Amina |
+| Another date | The schools start two weeks later | Education, with the schools |
+
+Notice the third column. Each way out has a different person who can accept it, and none of them is Téo or Lia. "Lia works more" isn't on the list. If somebody proposes it, it goes in with a price, an end date and Lia's agreement, and not as a silent solution.
+
+The hard part is still to come: does Téo recommend, or does he only show? There are two reasonable answers.
+
+- **Showing without recommending** respects whoever decides, and keeps the team's preference from arriving dressed up as arithmetic. The cost: the person may feel they have been handed a problem back.
+- **Recommending** saves time and takes a position. The cost: if the choice is between two departments, the team now has a side.
+
+What worked was to separate the two sheets. The sum was the same for all three, with no adjectives. And one sentence left the door open: "the choice is yours, because it touches the priorities of both departments. If you want to know what I would do, I'll say". Rui asked. Téo answered: "I would drop the second floor, because the schools' date involves people outside". Someone who hides behind "you decide" after being asked is failing too.
+
+Does the sheet help the person who chooses? The best test we found comes from health care. A Cochrane review from 2024 gathered 209 randomised studies of materials that show a patient the options, with benefits and harms, and help her weigh what matters to her. Those who received them knew more, judged the risks better and took a larger part in the decision, and regretted it neither more nor less than the others [@stacey2024]. A treatment is not a deadline, and there the person who decides is also the one who lives with the result. At the museum, whoever chooses may not be whoever pays. That is why the sheet has the words "who pays".
+
+**The price of the choice.** The second floor opened without audio, and Amina didn't like it. She said so in the meeting, to those who could change the decision, and not to Lia in the corridor.
+
+::: exercicio Your week in three levers
+Someone on your team has 24 hours and has received 35 in requests from two managers. Write the message to both, in up to six sentences. Then write what you would say if one of them asked: "and you, what would you do?".
+:::
+::: solucao
+One version: "Your requests for Davi add up to 35 hours, and he has 24. Each one fits on its own. I see three ways out: someone else takes 11 hours, one of the requests shrinks, or one of them waits a week. The choice is yours, because it involves the priorities of both departments. Can you tell me by Thursday? Until then, he carries on with what he has started." To the question: "I would postpone the report, because nobody outside depends on it. I'd change my mind if there is a legal date I don't know about".
+
+**Marking, from 0 to 5.** Shows requests and hours with numbers (1). Brings the three levers, without quietly offering overtime (1). Says whose choice it is, and why (1). Says what happens until the answer comes (1). When asked, recommends and says what would change the opinion (1).
+:::
+
+**One step up.** A principal grows suspicious when the same person "manages" three times: the sum she is hiding is a decision nobody took. A director asks who, last month, absorbed what the departments failed to agree, and treats the answer as a failure of priorities, which are hers to set.
+
 # quebre
 ## Crossrail: the promise nobody reopened for three years
 In 2010, the sponsors of the new railway across London announced that its central section would open in December 2018. The date became the centre of everything. In August 2018, **four months before it**, the company responsible said it couldn't be done. By April 2019 the new forecast was a window between October 2020 and March 2021, without one of the stations. The money available had gone from £14.8 billion to £17.6 billion [@nao2019, p. 4 and 5].

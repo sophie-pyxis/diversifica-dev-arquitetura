@@ -593,6 +593,48 @@ As três primeiras linhas estão nas restrições da replicação do PostgreSQL 
 
 O contador é o mais cruel. Tudo confere na véspera, porque o contador não é uma linha. O corte dá certo. A primeira pessoa a abrir uma conta recebe um erro, e a equipe olha para o lugar errado durante uma hora.
 
+## O motivo de apagar também não viaja
+No Cartório Digital, um registro sai do banco de ativos por duas razões. Ou foi **baixado**, e uma rotina o copiou antes para o banco de arquivo. Ou foi **eliminado**, porque a pessoa pediu e a lei mandava atender. No log do banco de ativos, as duas saídas aparecem iguais: a chave tal foi apagada.
+
+O destino precisa distinguir. Se tratar tudo como eliminação, apaga a história do cartório. Se tratar tudo como arquivo, guarda o dado de quem pediu para sair.
+
+| Caminho | O que resolve | O que deixa passar |
+|---|---|---|
+| Copiar o arquivo uma vez, no começo | A história até hoje | Tudo o que for baixado depois da cópia |
+| Ignorar as exclusões dos ativos | Ninguém some por engano | A eliminação pedida nunca chega ao destino |
+| Recopiar o arquivo à mão, todo mês | Quase tudo | Até um mês de erro, e a semana em que alguém esquece |
+| Capturar mudanças nos dois bancos | Os dois motivos, por dedução | Mais uma captura para vigiar |
+
+A quarta permite uma regra curta: **está no arquivo, foi baixado; não está em nenhum, foi eliminado.** Falta um cuidado com o tempo. As duas capturas andam em velocidades diferentes, e a exclusão pode chegar antes da cópia que a precedeu. Só decida depois que a captura do arquivo tiver passado do instante em que o registro saiu dos ativos. Até lá, o destino marca "saiu, motivo pendente".
+
+E a regra **deduz**, não prova. Uma rotina que apagou sem copiar produz o mesmo sinal de uma eliminação. Por isso o Cartório Digital compara com o livro de pedidos. Em um mês inventado, houve 4.100 saídas: 4.076 estavam no arquivo e 24 não. O livro tinha 22 pedidos. As duas que sobraram eram falha da rotina, e ninguém as teria visto. A eliminação confirmada precisa alcançar também o destino e as cópias, com as exceções que a lei lista [@lgpd, art. 15 e 16].
+
+No papel, estava resolvido. O banco de arquivo, porém, tem dona. Rute cuida dele há onze anos e respondeu ao pedido em uma linha: "Captura no meu banco, não. O log vai crescer e encher o disco".
+
+Caio, que recomenda a solução e não chefia ninguém ali, ouviu a frase de dois jeitos. O primeiro é técnico, e **ela está certa**: uma captura parada segura o log e pode derrubar a origem, como esta parte da aula já mostrou. O segundo é uma hipótese. Até ontem ninguém mexia naquele banco sem falar com ela, e um programa de outra equipe lendo o log muda isso. Hipótese se pergunta, e não se anuncia. Ele perguntou: "Além do disco, o que mais te preocupa?". Rute respondeu: "Que daqui a um mês o alarme toque às três da manhã, e o telefone seja o meu".
+
+Havia duas respostas razoáveis. Subir o assunto para a diretoria, que mandaria ligar a captura, com o prazo salvo e uma pessoa contrariada na ponta que mais importa. Ou aceitar as condições dela e perder duas semanas. Caio aceitou, e o acordo coube em três linhas:
+
+- o log retido tem teto, e ao chegar nele a captura cai sozinha, sem levar o banco junto;
+- Rute pode desligar a captura sem pedir licença, e avisa depois;
+- o alarme toca na equipe da migração.
+
+O preço apareceu na segunda linha. Se ela desligar, o arquivo precisa ser recopiado desde o começo. O projeto aceitou esse risco por escrito.
+
+Jeffrey Ford, Laurie Ford e Angelo D'Amelio criticam a visão em que a resistência mora só em quem recebe a mudança. Para eles, quem propõe também a produz, com o que faz e com o que deixa de fazer, e ela pode ser um recurso [@ford2008]. É um artigo teórico, do qual lemos o resumo, e não uma prova de que toda objeção melhora o projeto. Algumas só atrasam. O teste prático é perguntar que condição faria a pessoa dizer sim. Quem tem uma objeção técnica costuma responder com um número ou um limite.
+
+::: exercicio Responda a Rute
+Ela escreveu: "Captura no meu banco, não. O log vai crescer e encher o disco". Escreva a resposta em até seis linhas, antes de qualquer reunião.
+:::
+
+::: solucao
+"Rute, você tem razão sobre o log: uma captura parada o segura. Preciso saber quais registros foram baixados e quais foram eliminados, e hoje só o seu banco diz isso. Posso propor um teto para o log, com a captura caindo antes de o disco sofrer? Que limite você poria? E quem deve ser chamado se algo parar? Se nenhum limite servir, me diga, e eu levo o plano com a recópia mensal e o erro que ela traz."
+
+**Critérios.** Reconhece a parte certa com o motivo, e não com um elogio? Diz para que precisa do dado? Pede a ela um número, e não uma permissão genérica? Mostra o plano se a resposta continuar não? Evita dizer que ela tem medo de perder o controle? Quem copiou a diretoria na primeira resposta perde o ponto principal.
+:::
+
+Quem é principal faria outra pergunta: por que o sistema de origem não grava o motivo? Uma coluna "saiu por" custaria pouco no próximo sistema e pouparia a dedução. Quem dirige olharia para Rute como a única pessoa que conhece aquele banco e trataria disso antes do corte.
+
 ## Noventa e nove vírgula noventa e sete por cento
 O caso de Pernambuco merece voltar, porque foi contado por dentro, com os defeitos. A migração moveu 99,97% dos dados. Os 0,03% que faltaram eram quase 40 mil linhas, e a causa foi encontrada: falhas no **sincronismo de inclusões e exclusões**, o programa que levava as mudanças feitas durante a cópia. Os gestores decidiram aceitar e resolver depois da implantação [@mendonca2009, p. 112].
 

@@ -490,6 +490,48 @@ O par não traduz linha por linha. Ele passa pelo teste da omissão: fica o que 
 
 A resposta também volta para o lado técnico. "Posso gastar. Não posso parar na semana da volta às aulas." Essa frase entra no registro como restrição, com o nome de quem a disse, e muda a data das duas noites. Um par bem feito é uma conversa nos dois sentidos.
 
+## A mesma folha em voz alta: poucos segundos por público
+O quadro do par funciona no papel. Na sexta, Marta tem um lugar na reunião da diretoria. São trinta minutos para sete assuntos. Ela conhece o projeto inteiro, e isso é parte do problema: chega com tudo na cabeça e pode sair sem ter dito o pedido.
+
+Na prática da autora, meia hora de reunião pede **de um a dois minutos** seus. Marta escreve três falas, uma para cada sala da semana, e conta o tempo lendo em voz alta.
+
+| Sala | O que ela diz | Tempo |
+|---|---|---|
+| Diretoria | "Peço seis semanas e 90 mil, até hoje. A recarga para em duas noites. Se não aprovarem, os dados continuam onde não podem ficar" | 20 s |
+| Engenharia | "O cadastro muda de região na segunda. A volta foi testada com metade dos registros. Preciso de alguém para testar a outra metade" | 20 s |
+| Balcão | "Os cartões continuam funcionando. Em duas noites não haverá recarga, e as datas estão neste papel" | 15 s |
+
+O resto do preparo é prever perguntas, e elas mudam com a sala. Helena vai perguntar "e se não aprovarmos?". Zilda, "o que digo a quem ficou sem recarga?". Ao lado de cada uma, a resposta curta e o fato da folha que a sustenta. A ficha completa de preparo está em [aula:reuniao].
+
+Ler em voz alta não é capricho. Oliver Niebuhr e Benjamin Tucker gravaram pessoas fazendo a mesma apresentação de cinco minutos três vezes seguidas. Com a repetição, houve menos pausas silenciosas, mais curtas, a fala ficou mais rápida, e as hesitações no meio da frase diminuíram muito [@niebuhr2026]. É o resumo de um trabalho de congresso, sem o número de participantes, e ele mede fluência, e não clareza. A aula tira daí dois cuidados. O tempo contado na primeira leitura costuma sobrar na terceira. E fluência engana quem fala: uma frase dita sem tropeço ainda pode não ter sido entendida.
+
+### A terceira coluna do glossário
+Um glossário comum tem o termo e a definição. O da autora tem uma coluna a mais: **como dizer a quem não é da área**.
+
+| Termo | O que é | Como dizer na diretoria |
+|---|---|---|
+| Região | O lugar físico onde os dados ficam guardados | "O país onde os nossos dados moram" |
+| Migração | Levar os dados de uma base para outra e conferir | "A mudança de endereço do cadastro" |
+| Reversão | Voltar à versão anterior se algo falhar | "O caminho de volta, se der errado" |
+| Janela | O período combinado para parar o sistema | "As duas noites sem recarga" |
+
+Bia, da engenharia, lê a terceira coluna e reclama: "mudança de endereço não é migração, falta a conferência". Ela tem razão, e o interesse dela é legítimo: quem responde pelo sistema às três da manhã não quer que a diretoria pense que foi uma cópia. Marta teme outra coisa: se falar em reversão, a sala vai concordar com a cabeça e não vai perguntar.
+
+Dá para medir parte desse medo. Em um estudo com 1.826 pessoas, o jargão no trabalho reduziu a intenção de **perguntar** e de compartilhar informação [@bullock2025]. Lemos o resumo. É intenção declarada, e não o que as pessoas fazem em uma sala com a chefia. Mesmo assim, muda a leitura do silêncio. Ninguém perguntou nada, e isso pode ser entendimento ou vergonha.
+
+Perguntar "o que é isso?" tem preço diferente para cada pessoa. A diretora mais antiga pergunta e parece rigorosa. O diretor que chegou no mês passado pergunta e teme parecer despreparado. Por isso a tradução é trabalho de quem fala. Marta podia usar os termos certos e explicar cada um, o que protege a precisão e consome o tempo. Escolhe a terceira coluna, e aceita uma perda: a frase de Bia fica no papel, com a conferência, e a fala leva cinco palavras a mais, "e conferir registro por registro".
+
+::: exercicio Uma linha para cada coluna
+Escolha três termos do seu trabalho. Preencha as três colunas e leia a terceira para alguém de fora. Peça que a pessoa conte, com as palavras dela, o que vai acontecer.
+:::
+::: solucao
+Um exemplo, de uma cozinha escolar. **Ficha técnica:** o documento com ingredientes, quantidades e preparo de cada prato. Na reunião de famílias: "a receita que garante o mesmo prato em todas as escolas". A mãe que ouviu contou: "então dá para saber se tem leite". Ela achou um uso que a definição não mostrava.
+
+**Correção, de 0 a 5.** A segunda coluna é exata (1). A terceira dispensa outro termo técnico (1) e não promete mais do que a segunda (1). A outra pessoa contou de volta (1), e você mudou algo por causa do que ouviu (1).
+:::
+
+**Um degrau acima.** Uma principal mantém um glossário só, com a terceira coluna aprovada pelas duas pontas, para que três equipes não traduzam o mesmo termo de três jeitos. Uma diretora usa a posição que tem: faz a primeira pergunta "básica" da reunião. Para ela custa pouco, e autoriza todas as outras. Se ela só percebe que não entendeu na hora da conta, a sala aprendeu a protegê-la da dúvida, e ela ajudou a ensinar.
+
 ## Quem fica fora da lista
 Toda ficha de público tem colunas que faltam. As pessoas esquecidas costumam ser as mesmas: quem trabalha à noite, quem é contratada por outra empresa, quem não usa e-mail, quem lê em outra língua, quem usa leitor de tela.
 

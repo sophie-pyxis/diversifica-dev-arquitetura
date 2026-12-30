@@ -435,6 +435,70 @@ The first sentence changes, and the role is the same. All three could read the w
 
 Avraham Kluger and Guy Itzchakov reviewed the research on listening at work. Being listened to goes along with trust, job knowledge and performance, and they think it is probably one of the causes [@kluger2022]. We read the abstract. The review did not test three points sent the day before. What to do that same day with what you heard is in [aula:noventastaff].
 
+## The weekly leadership meeting: a fixed agenda and a sheet of your own
+A month later, Rafaela has another kind of meeting. Every Tuesday, for thirty minutes, Sueli, who runs the network, brings the areas together. Rafaela does not chair it. She speaks for two minutes, and much of what the network thinks of her work depends on them.
+
+On the third Tuesday, Sueli asks: "when does the allergy list reach the eight kitchens?". Rafaela tells the story of the records, the three systems and the old spreadsheet. It takes four minutes. The date stayed in her head. So did the request: she needed the school office to release one person.
+
+### The order that does not change
+Sueli agrees to try an agenda with five blocks, always in the same order. The model is the author's, and the minutes are a suggestion.
+
+| Block | Minutes | What goes in |
+|---|---|---|
+| Decisions | 10 | What is decided today, by whom, with a recommendation |
+| Workstreams | 6 | One line for each |
+| What changed | 4 | Only what is new since last Tuesday |
+| Risks | 5 | Up to three, with who can unblock them and the date |
+| Next steps | 5 | Person, task and day, read aloud |
+
+Decisions come before news because of the sum you have seen: the last item hardly ever gets its time. If something is going to lose minutes, let it be the report, which can be read later.
+
+The fixed order also touches power. Caio, from purchasing, used to settle his business in the "while we are all here" at the end. It worked, and he hears the new agenda as a door closing. The kitchen, which never managed to get a word in, hears the same agenda as a door opening. Both readings are fair. Sueli keeps the order and creates a rule: any area can put a decision on the list until Monday at noon. The price is losing the subject that comes up on the spot, and some of those were good. What each rite needs to receive and give back is in [aula:rituais].
+
+### The one-screen sheet
+For half an hour of meeting, prepare one to two minutes of your own. The rest of the preparation is foreseeing questions. This is Rafaela's sheet, with the eight parts of the author's model.
+
+| Part | What she wrote |
+|---|---|
+| 1. The sentence that cannot be missing | "I need one person from the school office for three mornings" |
+| 2. How the meeting runs | Decisions first: the request goes there, not in the report |
+| 3. What I will say, with the time | Request, 40 seconds. Workstream, 20. Risk, 30 |
+| 4. The workstream in four fields | Next milestone: two kitchens with the new list, the 14th. End: the 30th. Amber. Depends on the school office |
+| 5. Likely questions | "When does it reach all eight?" Answer: "The 30th, if the person comes this week". Evidence: the trial in the two kitchens |
+| 6. Swaps of wording | "We are integrating the records" goes out. In comes "the kitchen will see the allergy on the day the family tells us" |
+| 7. What the room needs from me | Sueli: to know whether the date moves. Kitchen: to know what to do until then. Purchasing: nothing today |
+| 8. Afterwards | What was left with me, and the comparison between the plan and what I said |
+
+Part 5 comes from a **bank of questions**. Rafaela writes down the ones the room asks and how many times. "When does it reach all eight?" came up on three Tuesdays. A repeated question shows a worry that the previous answer did not settle. For what she does not know, the way out is already written: "I don't know; I will check and write today by 5 pm".
+
+Part 7 asks for the most care. It describes the information each role needs, and never anyone's temperament. "Sueli is impatient" does not go in. The test is the usual one: write only what you would show to the person herself.
+
+One rule is missing, for the moment of speaking. Sueli asks Rafaela why the purchases are late. Caio is beside her. "That one is Caio's", she says, and looks at him. If he had been away, she would say what is on record and offer to take the question to him. Answering for him would look helpful, and the following Tuesday the chasing would come to her.
+
+### Ten minutes later: what I was going to say and what I said
+Back at her desk, Rafaela puts the plan and the speech side by side.
+
+| What I planned to say | What came out | What I do about it |
+|---|---|---|
+| One person, three mornings | I said it, in the first block | Nothing |
+| The 30th depends on the school office | I said the 30th and forgot the condition | I write to Sueli today; it opens my line next Tuesday |
+| "The kitchen sees the allergy on the same day" | "The data propagates at D plus zero" | I rewrite the sentence beside it and read it aloud |
+
+It is a review of her own words, not a judgement of who was in the room. The second row matters most: a date that has lost its condition has already become a promise.
+
+What the research supports here is modest. Kent Menzel and Lori Carrell filmed 119 public speaking students. The quality of the speech went along with preparation time and with the number of rehearsals aloud. Among the best predictors were total preparation time and rehearsals in front of someone [@menzel1994]. It is correlation, in course speeches: those who prepare more may also be those who already spoke better. On reviewing afterwards, Scott Tannenbaum and Christopher Cerasoli brought together 46 samples, with 2,136 participants, and found an average improvement of about 25% [@tannenbaum2012]. They measured reviews conducted with a method, not ten minutes alone. We read both abstracts. Neither tested this sheet.
+
+::: exercicio Fill in the three lines most often missing
+Think of your next leadership meeting, or invent one. Write parts 1, 5 and 7 of the sheet. Then say the sentence of part 1 aloud and count the seconds.
+:::
+::: solucao
+An example, from someone who looks after school transport. **1:** "I ask you to decide today whether route 3 starts leaving at 6.30 am." **5:** "How many children does that affect?" Answer: "Eighteen, and eleven families have already agreed". Evidence: yesterday's list. **7:** "The management needs the effect on lesson times. The gatehouse needs to know who opens at 6 am."
+
+**Marking, from 0 to 5.** Sentence 1 is a request or a date, and fits in 15 seconds (2). Question 5 has been asked before, and the answer has evidence (1). Part 7 speaks of information, not of personality (2).
+:::
+
+**One step up.** A principal looks at the fixed agenda and asks who never appears in the first block. A director goes further: the meeting she runs teaches people what matters. If she spends twenty minutes hearing news and two deciding, the areas learn to bring news. And if a person needs a sheet to tell her a date, it is worth asking what happens in the room to someone who brings a bad one.
+
 ## The output has three sentences
 The minutes Ivone read aloud fit into three sentences, and each one prevents a familiar misunderstanding.
 

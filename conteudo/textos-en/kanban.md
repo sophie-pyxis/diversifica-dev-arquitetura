@@ -405,6 +405,43 @@ The board shows what has the shape of an item. Care slips through it, and preven
 
 For the same reason, watch who **keeps** the wall up to date. If it is always the same person, the upkeep is their work, and it deserves time and a name.
 
+## Tidying the board without erasing the history or stopping the team
+Six months later, Tereza's board has 84 open cards. Forty-seven have not moved since the storms in March. They are what is left of two plans: a joint repair drive that lost its funding, and an inventory of lamp posts that stopped halfway.
+
+Tereza wants to delete everything on Friday and start clean on Monday. Lúcia asks her not to. "Residents ring me with the number of their request." Davi has another worry: "I'll lose two days tidying a tool, with lights out in the street". And the old plan has an owner, Anselmo, who now works in another department and put it together with care.
+
+Each of them is protecting something true: clarity, memory, time for repairs, and respect for earlier work.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Delete and start again | A clean board on Monday | A resident rings, and the request never existed |
+| Everyone tidies their own | Nobody decides for anybody | Whoever has most cards has least time; a month later, the same ones are left |
+| Close the old plan with a reason and a link, and open the new one beside it | The history stays, and the team does not stop | Two formats live side by side for a month |
+
+The third one won. In the author's practice, it has four rules.
+
+1. **Closing is not deleting.** Each card leaves with a reason and a path: "closed on 2 September; the funding for the drive ran out; the lamp post is in request 311". Whoever arrives with an old number finds the new one.
+2. **Whatever is moving is left alone.** The 19 cards under repair or waiting finish the way they started. If Davi wants to move one of them to the new format, he does. The new rule applies to new cards.
+3. **Give notice, in a few lines.** "On Monday, the stalled cards from two plans will be closed, with the reason written down. Those in progress do not change. New cards use the new template. If one of the closed ones still matters, say so by Friday, and it stays. Questions to Tereza."
+4. **Closing to tidy up does not count as delivery.** It has a label of its own. Without one, September's chart would show more than 40 repairs in a day, and somebody would hold it against October.
+
+Before the notice, Tereza rang Anselmo. "I'm going to close what is left of the inventory. What in there still matters?" He pointed out six lamp posts near a school. Six cards came back to life because of a five-minute call.
+
+Care over the notice has an interesting piece of evidence behind it, from open source software. A program called Stale closes idle contributions by itself. A study of 20 large projects saw the good side: in the first months, the pile shrank, and whatever was reviewed moved faster. It also saw the other side: the number of active contributors **fell** considerably after adoption [@khatoonabadi2023]. The authors conclude that relying on the program alone may drive people away. We read the abstract. The study compares before and after, and something else may have changed at the same time. Our reading: a person who receives "closed due to inactivity" from a machine understands that nobody read what they wrote.
+
+**The price of the choice.** For four weeks, there were two ways of writing a card on the same wall, and a trainee asked which one was right. It was confusing, and one answer dealt with it. Two days without repairing lights could not have been dealt with that way.
+
+::: exercicio Forty old cards
+You inherited a board with 40 stalled cards from a colleague who moved to another department. Write the notice, in up to six lines, the question you would ask her, and the sentence for this month's report.
+:::
+::: solucao
+Notice: Tereza's is a fair measure. Question: "of what is left here, what would you not let die?". Report: "We completed 14 requests. We closed another 33 to tidy up, with no work done: 21 no longer made sense and 12 were merged into active requests. Seven went back into the queue".
+
+**Marking, from 0 to 5.** The notice says what changes, what does not and by when to object (2). Consults whoever created the plan before closing it, without treating it as a mistake (1). Every closed card has a reason and a destination (1). The report separates tidying from delivery (1).
+:::
+
+**One step up.** A principal asks how 47 cards could die without anybody noticing, and agrees an expiry date for the next plan. A director recognises her own signature there: both plans lost their funding in her meetings, and nobody told the wall. Closing a plan out loud is a job for whoever opened it.
+
 ## When not to set up a board
 - **One item at a time, from start to finish, by one person.** There is no wait to show.
 - **Items that last minutes.** An emergency control room needs live dispatch. By the time the card is ready, the case is over.

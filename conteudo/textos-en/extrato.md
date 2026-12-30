@@ -331,6 +331,39 @@ It ended up as 26 months in the new system, and the rest in the archive. The num
 
 One trap deserves a mention: the past was recorded by **earlier versions** of the old system. In 2024, the package fee had another code. Today's answers matched, and the 2024 statement came out without a name. The shadow did not see it, because hardly anyone looks up 2024 on an ordinary day. It was the collection of rare cases that found it.
 
+## How many fields to load
+The statement capture was already reading four registers in the old system. Together they have 310 fields. The statement uses 27. Dora, a data analyst, made a request that seemed to save everybody work: "Since the capture is open, bring everything. We will see later what is useful".
+
+Her request has a history. The last time she needed a new field, Dora waited five weeks. Asking for everything at once is the sensible answer of someone who has learnt that each request joins a queue. Moacir, who runs the capture, liked it too: setting it to "all" takes a minute. Rosa, from customer service, recalled that two of those fields hold the reason for an account being blocked, typed by whoever took the call. Iara had to recommend, and managed none of the three.
+
+| Path | What you gain | What you pay |
+|---|---|---|
+| Take all 310 | No new requests for a good while | 283 fields with no reader, which somebody has to describe, protect and delete on time |
+| Take everything except what is sensitive | Almost the same comfort | Somebody has to find every sensitive field today, and guess tomorrow's |
+| Take, **by name**, those that answer an approved question | The rest does not come in, even by accident | Each new field is a request, and free exploration ends |
+
+Brazilian law helps with the choice. The principle of necessity limits processing to the minimum the purpose requires, with data that is relevant, proportionate and not excessive [@lgpd, art. 6, III]. "We will see later" is not a purpose.
+
+There is also a reason to distrust the wish to take everything, and it applies to whoever designs as much as to Dora. Jiwoong Shin and Dan Ariely ran four experiments with a game of doors. When an option threatened to disappear, people spent effort and money to keep it, even when it seemed of little interest, and went on spending after being told about the results. The last experiment suggests that aversion to loss weighs more than a taste for flexibility [@shin2004]. We read the abstract. It was a computer game, and the bridge to the fields of a register is ours.
+
+The argument has a limit, and it was Dora who found it: **"what is not captured today does not come back"**. A field that the old system keeps without history, such as the current status of the fee package, changes and wipes out what was there before. Refusing that field now means losing its past. Iara sorted the requests by that question, and not by taste. There were three fields without history and with a likely use. All three went in, with a written purpose and a date to leave if nobody used them.
+
+The final choice was 30 fields: the statement's 27 and Dora's three. And it came with a commitment, because a short list is only fair when the way to lengthen it works. A request for a field gets an answer in **five working days**. If it takes longer, it goes on to the agenda of the director of data, and not into a second message. In three months, nine requests arrived. Six went in, two already existed under another name, and one waited for the department to say what it was for.
+
+One group stayed out for a different reason. Dora wanted the fee revenue fields, and two systems held different values. Nobody had decided which of them counts. Loading both would suggest that this was a data matter. A missing definition is settled with whoever answers for the number, and that is in [aula:conflitonumero].
+
+::: exercicio Dora asks for one more
+Dora writes: "I need the occupation field, for a future study of profiles". Answer in up to five lines.
+:::
+
+::: solucao
+"Dora, I can bring it in five working days if you tell me two things: which question the study answers and who will use the answer. If the study is still being designed, I suggest waiting, because occupation has a history in the old system and nothing is lost meanwhile. If you like, I will set up a talk to see whether a broader band would already answer it. It is recorded as an open request, with your name and today's date."
+
+**Criteria.** Does it say what is missing for a yes, instead of refusing? Does it check whether waiting causes a loss? Does it offer a version with less detail? Does it record the request and give a date? Anyone who answered "data protection law does not allow it" used the law as a closed door, and got it wrong: it asks for purpose and proportion, and does not forbid the field.
+:::
+
+One step up, a principal measures the queue: if the five-day limit is missed every week, the rule becomes a toll, and people go back to asking for everything. A director asks the opposite of the usual question. Instead of "what data do we have?", "what data did we stop keeping this year?".
+
 ## The capture needs to be almost the size of the peak
 The program for month 6 showed one case. The rule holds for any constant peak.
 

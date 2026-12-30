@@ -365,6 +365,45 @@ A letra mais instrutiva é $a$. Ela não aparece em $T^*$. **O atraso do dado n�
 
 A folha pode misturar ritmos. Números rápidos entram toda semana. Os lentos têm data marcada e ficam fora no intervalo, com o aviso "próxima leitura em março". Isso também reduz a tentação de explicar um valor que não teve tempo de mudar.
 
+## Antes de desenhar, seis perguntas a quem pediu
+A folha da Serra Clara funciona há um ano. Em janeiro entra na diretoria Otília, produtora, eleita pelos cooperados. Na primeira semana ela pede a Nilo, que cuida do painel: "quero uma visão completa da cooperativa, em uma tela só".
+
+Nilo sabe fazer. Em três semanas teria uma tela bonita, com trinta números. Na prática da autora, dez minutos de conversa vêm antes. São seis perguntas.
+
+| Pergunta | O que Otília respondeu | O que mudou no desenho |
+|---|---|---|
+| Uma linha por assunto, ou só os próximos marcos? | "Uma linha. Não conheço os assuntos ainda" | Quatro linhas, com nome por extenso |
+| O que entra, e o que fica fora de propósito? | "Quero ver o preço pago a quem produz" | Entrou um número que ninguém mostrava |
+| Que fato muda a cor, e quem diz? | "Achei que era você" | A dona do número passou a aparecer na tela |
+| Qual lugar é a única fonte? | "Recebo três planilhas" | Uma só, com as outras duas encerradas |
+| De quanto em quanto tempo, e onde quer ver? | "No domingo à noite, no celular" | Uma folha curta, e não uma tela larga |
+| Quem responde pelo que está sem dono? | Silêncio | Virou pergunta para Dalva |
+
+A quarta e a sexta respostas não são de desenho. São decisões que só alguém com cargo toma, e o painel ficaria parado nelas depois de pronto.
+
+### O que o pedido também quer dizer
+Por que alguém pede "tudo"? Martha Feldman e James March notaram, em 1981, que organizações juntam sistematicamente mais informação do que usam e continuam pedindo mais. A explicação deles é que usar informação está cercado de normas sociais, e por isso tem um valor simbólico [@feldman1981]. Lemos o resumo, que apresenta uma teoria, e não uma medida.
+
+Leia a cena com generosidade. Otília chega a uma mesa em que os outros se conhecem há dez anos. Pedir a visão completa mostra que ela leva o cargo a sério, e a livra de depender do que os colegas resolverem contar. Nilo teme que perguntar pareça não saber. Jurema ouve "visão completa" e pensa em mais um número com o nome dela embaixo.
+
+Há dois caminhos razoáveis. Entregar a tela inteira atende ao símbolo, e três semanas depois ela talvez não ajude em nada. Entregar a folha curta atende à decisão, e pode soar como "a novata não precisa ver tudo". Nilo escolhe a folha curta e trata o outro interesse às claras: abre os dados completos para Otília e marca vinte minutos com cada dona de número. O preço é tempo de Jurema, Caio e Lívia, em semana de entrega, e Dalva precisa autorizar.
+
+### O quadro que sai, o que o traz de volta e o que ainda não se mede
+Otília pediu também a produção de leite para os próximos cinco anos. Nilo testou no histórico. Repetir o último mês errava 9%, e um modelo elaborado errava 8%. Para três meses adiante, os dois erravam mais de 20%. Os números são inventados. O quadro de cinco anos ficou fora, com a condição de volta escrita ao lado: "entra quando tivermos dois anos de coleta sem troca de medidor". Tirar um quadro também é decidir, e a condição impede que a retirada pareça descaso.
+
+O caso oposto pede o contrário. A diretoria combinou acompanhar as reclamações de entrega, e o posto do Morro não tem canal para recebê-las. A linha **fica**, com o texto "ainda não medido no Morro; falta o telefone do posto". Zero pareceria um bom resultado. Sumir com a linha pareceria esquecimento. Há um custo: alguém pode usar a lacuna contra Nilo. Por isso ela diz o que falta e quem pode resolver.
+
+::: exercicio "Quero ver tudo"
+O diretor financeiro de uma rede de teatros, recém-chegado, pede "um painel com tudo, até sexta". Escreva a sua resposta em até seis frases. Depois diga que interesse dele você tentou atender além do painel.
+:::
+::: solucao
+Uma versão: "Na sexta você terá uma folha com o que já medimos. Para acertar a seguinte, preciso de dez minutos. Qual a primeira decisão que você vai tomar em fevereiro? O que não quer descobrir por outra pessoa? De onde vêm os números que você já recebe? Enquanto isso, abri para você a pasta completa." O interesse: ganhar pé em um lugar novo sem depender de quem já estava. A folha de sexta mostra boa vontade. As perguntas evitam a tela inútil.
+
+**Correção, de 0 a 5.** Entrega algo na data (1). Pergunta pela decisão, e não pelo gráfico (2). Pergunta pela fonte dos números (1). Nomeia um interesse legítimo, sem tratá-lo como vaidade (1).
+:::
+
+**Um degrau acima.** Quem é principal trata o pedido de painel como a entrevista mais barata que terá com quem dirige. Uma diretora faz a pergunta para dentro: de que tenho medo de não saber? E percebe outra coisa. Se alguém recém-chegado precisa de uma tela para não ser surpreendido pelos colegas, o que falta na diretoria é conversa, e nenhum quadro a substitui.
+
 ## O que a regra bancária acrescenta à folha
 Bancos têm a versão escrita mais exigente desse acordo. Ela serve de lista de conferência até para uma cooperativa.
 

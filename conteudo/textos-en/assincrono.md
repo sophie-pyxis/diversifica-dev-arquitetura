@@ -218,7 +218,7 @@ for place, offset in offsets.items():
 
 A request sent on Friday at 17:00 in São Paulo and closed 72 hours later gives nine working hours to each city. If Monday is a holiday, São Paulo is left with one hour and the other two with none. The same time limit, opened on Tuesday at 10:00, gives 27 hours to everyone. The number 72 did not change. What changed was the $r$ of the previous sum.
 
-A practical rule follows: **count the time limit in the reader's working days**, not in the sender's hours. Brazil's Supreme Court made that switch. Its limit began as seven calendar days and came to be counted in working days, first five and then six, because five had proved short [@souza2022, p. 36 and 46].
+A practical rule follows: **count the time limit in the reader's working days**, not in the sender's hours. Brazil's Supreme Court made that switch. Its limit began as seven calendar days and came to be counted in working days, first five and then six, because five had proved short [@souza2022, p. 36, 46].
 
 ## Replies arrive at the end, and closing early cuts off those who disagree
 Ari wanted to print on day one. The hurry looks harmless when the replies already in are favourable. Maria Helena Pedrosa showed what is lost. She scraped the data of the Supreme Court's virtual sessions in the second half of 2021 and measured at what point of the session each vote arrived after the rapporteur's.
@@ -266,7 +266,7 @@ The sum hides a transfer. A meeting divides the cost equally. Text concentrates 
 ## A decree that draws the silence rule well
 Brazil's public administration has a silence rule written with care, and it serves as a model even for someone who has never applied for a permit. Decree 10,178, of 2019, deals with the authorisation of economic activities. If the federal body does not reply in time, the application is tacitly approved. Read what the decree puts around that sentence.
 
-1. **The time limit is set beforehand and has a ceiling.** The head of the body sets the limit, which as a rule does not exceed sixty days [@decreto10178, art. 10 and 11]. Whoever is silent knew about the clock.
+1. **The time limit is set beforehand and has a ceiling.** The head of the body sets the limit, which as a rule does not exceed sixty days [@decreto10178, art. 10, 11]. Whoever is silent knew about the clock.
 2. **The burden falls on the stronger side.** The one who loses by keeping silent is the State, which has staff and a diary, not the citizen.
 3. **There is a list of what silence does not decide.** Among others, it leaves out acts that commit public money, appeals against a refusal and activities with a significant impact on the environment [@decreto10178, art. 10, § 3]. These are decisions that are costly, hard to undo or that reach people who are not in the conversation.
 4. **Silence does not clean up what is wrong.** Tacit approval exempts nobody from complying with the rules, nor from making the corrections that a later inspection calls for [@decreto10178, art. 10, § 2].
@@ -301,6 +301,46 @@ This is the complete model. The case is fictional, like the one in the first pas
 | **Prefer to talk? I am free on Wednesday, 14:00 to 15:00. Anyone who wishes can write to me privately.** | Losing the objection of someone who does not write well, or fears writing in public. |
 
 There are eight lines, and the fourth would have saved the case. In the first pass, the person who found the flaw was Dirce, from reception, in another request about the same label. In the request with three names, nobody from reception was heard, and two silences nearly sent the repeated code to the printer. Before sending, ask one more question: who is going to use this every day, and are they on this list?
+
+## Three answers in one message, and one of them does not count by silence
+The label moves forward, and three points are left that only Marisa, the chain's director, can decide. Dalva thinks of asking: "what do we do about the size, the printing and the family's phone number?". In the author's practice, she brings **answers**, not questions. The craft of proposing a decision to one person is in [aula:pedido]. In writing and with a deadline, a new difficulty appears: which of the proposals may stand if Marisa does not reply?
+
+Ari wants a single rule: "silence approves everything, as always". His interest is plain. The four clinics are waiting, and Marisa replies late. Bento prefers the opposite: nothing stands without her yes. He has already had to explain to a client a decision that "somebody approved". Each describes a real risk.
+
+Dalva separates the proposals by the damage they could do.
+
+| Proposal | If Marisa does not reply by Friday, 17:00 | Why |
+|---|---|---|
+| A label of 5 by 3 cm | It stands | Changing it costs an afternoon |
+| Each clinic prints its own | It stands for a month, and returns to the list | It can be undone, at some cost |
+| Take the family's phone number off the label | **It does not stand. I need your yes or your no** | The number is in view of anyone passing, and reception uses it every day |
+
+The third goes first in the message, out of the order in which it arose. The price is this: if Marisa goes quiet, the whole label waits for one line. Ari will chase Dalva, and she has already agreed what to do. Until the yes, the label goes out **without** the phone number, which is the more protected state, and reception looks the number up in the file.
+
+### Choosing instead of letting it pass
+There is research on the difference between a default and a required choice. Gabriel Carroll and colleagues studied a large company in the United States that, until 1997, asked new employees for a written answer within 30 days: do you want to join the pension plan or not? Then the company changed, and silence came to mean "no". At three months, 69% had joined among those who had to answer, and 41% among those who could leave it for later. The gap fell with time: 17 points at 24 months and 5 at 42 [@carroll2009].
+
+Many people in the second group wanted to join and took a while. The silence looked like an opinion and was, in good part, delay. The authors' model says when requiring the choice pays off: when people tend to put things off **and** preferences vary a great deal. Where almost everyone wants the same thing, a good default works better.
+
+These are people's savings, in one company, with groups hired in different years and no random draw. There was also another difference: those who had to answer and missed the date got a new chance only in January. The bridge to Marisa is this lesson's. It serves as a criterion: **a default for what almost everyone would choose alike and can be undone; a choice for what divides opinion or cannot be undone**.
+
+### When an "ok to everything" comes back
+Marisa replies at 16:50 on Friday: "ok to everything". Dalva has the yes she asked for, and distrusts it. The message came at the end of a closing week, and "everything" does not prove that she read the first line.
+
+Dalva can accept it, because it is a reply, and insisting looks like doubting the director. Or she can ask a question. She chooses to ask, about one item only: "Thank you. Let me confirm the phone number: reception will need to open the file for every call. Do we go ahead like that?". Marisa writes back: "I had not seen that. Leave the last four digits". The proposal improved, and the record says whose idea it was.
+
+The care costs half a day. Used on every item, it would turn into distrust and one more message for someone who already has many. It is kept for the line where silence does not count.
+
+::: exercicio Which rule for each one?
+A library is going to decide in writing: (a) the colour of the new signs; (b) the end of Sunday lending; (c) the coffee supplier, for three months. For each one, say whether silence counts, what happens without a reply and who else needs to be heard.
+:::
+::: solucao
+(a) It counts; it can be undone, at the cost of the signs, and people with low vision should be heard. (b) It does not count: it affects people who can come only on Sundays, and the effect shows up in people who are not on the list. Without a reply, Sunday lending **continues**. (c) It counts for three months, with a review date.
+
+**Marking, from 0 to 5.** Separates the three by whether they can be undone and by the damage (2). In (b), without a reply, what remains is the state that protects users (1). Names someone affected who is not on the list (1). Sets a review date in (c) (1).
+:::
+
+**One step up.** A principal writes this separation down once, as policy, so that each owner does not reinvent it under pressure. A director counts how many decisions last month stood on **her** silence. If there were many, she did not gain time. She delegated without saying to whom, and the person who pressed the button does not know whether they hold her authorisation or only her absence.
 
 ## A useful objection has three parts
 "I don't like it" is no work for the writer and a lot of work for the reader. Apache's rule asks that an objection come with a legitimate reason and that the person be open to discussing alternatives [@apache2026]. In three parts:
@@ -362,7 +402,7 @@ The line "did not comment" is uncomfortable, and it is the most honest one. It r
 
 # quebre
 ## One silence, two opposite votes, in the same week
-Between 2016 and the middle of 2020, in the written setting of Brazil's Supreme Court, a justice who did not speak within the time limit had their vote counted as agreement with the rapporteur [@souza2022, p. 36 and 46]. The rule is the same as in Dalva's request: announced beforehand, equal for all, with a deadline. See what it produced.
+Between 2016 and the middle of 2020, in the written setting of Brazil's Supreme Court, a justice who did not speak within the time limit had their vote counted as agreement with the rapporteur [@souza2022, p. 36, 46]. The rule is the same as in Dalva's request: announced beforehand, equal for all, with a deadline. See what it produced.
 
 In June 2020, the same virtual session received a group of cases on one subject: whether lawyers employed by the State may receive success fees. One dealt with federal laws and had one rapporteur. The others dealt with state laws and had another. The two rapporteurs disagreed. The first voted that the payment was unconstitutional; the second, that it was constitutional, below a ceiling.
 
@@ -370,7 +410,7 @@ One justice did not record a vote in any of them. Under the rule, her silence fo
 
 The case is a clean counterexample. If silence were an opinion, it could not be two contrary opinions. **What the rule measured was not what the justice thought. It was what each rapporteur had written.** The silence copied the recommendation, as it always does.
 
-And there was a precedent of the same kind inside the court itself. In the screening of appeals, created in 2007, silence counted as "yes, the subject has general repercussion". In 2009, an amendment ruled that, when the rapporteur considered that the question was not even constitutional, silence would count as "it does not" [@souza2022, p. 25 and 27]. A change of rule reversed the meaning of what nobody was saying.
+And there was a precedent of the same kind inside the court itself. In the screening of appeals, created in 2007, silence counted as "yes, the subject has general repercussion". In 2009, an amendment ruled that, when the rapporteur considered that the question was not even constitutional, silence would count as "it does not" [@souza2022, p. 25, 27]. A change of rule reversed the meaning of what nobody was saying.
 
 ## When the institution believes its own presumption
 Pedrosa wanted to know how many decisions of that period had been formed with presumed votes. She asked for the data under the freedom of information law. The court's answer was that there was no presumption at all: those who did not dissent were voting, expressly, with the rapporteur. She insisted, and the answer was repeated. The researcher concludes that the data may not even exist [@pedrosa2022, p. 52-53].

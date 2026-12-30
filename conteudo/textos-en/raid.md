@@ -616,6 +616,54 @@ Copy it, delete the examples and use it. It fits on one page on purpose.
 
 The last space links the last line to the first. If it stays blank in every decision, the sheet is being filled in, not used.
 
+## Five signs on Monday, and what to do with the answer that has not come
+The museum's list now has 38 lines. Inês does not reread them all. On Monday, before opening her messages, she looks for five signs, in ten minutes. The habit is the author's practice.
+
+| Sign | What Inês found this Monday |
+|---|---|
+| An item stuck for days | The camera contract, unchanged for eight days |
+| A request without an owner | "Somebody needs to look at the insurance for the boxes" |
+| A document not reviewed, close to its date | The text about returning the boxes, due on Thursday |
+| A week above the hours | Caio, with three lines due on Wednesday |
+| A decision spoken and not written | Abel said in the corridor that room 2 closes in May |
+
+All five give warning **before** the day of the deadline. But notice Caio's name. Inês could take the table to the meeting and ask why everything is with him. It would be a quick way of teaching people not to put their own name on any line.
+
+She goes to his desk. "Three things of yours are due on Wednesday. Was that a choice, or did they pile up?" They piled up. Two lines had landed there because he was the first to mention the subject. One goes back to Abel, who can sign. The other depends on an answer from outside.
+
+This is where a list tends to get stuck. The manufacturer of the boxes has not yet said how much damp they can take. Naila wants to stop the returns until the answer comes: "if the box ruins the record, there is no way back". Abel wants to carry on: "the carrier has been paid". Both are protecting something costly.
+
+| Way out | In favour | Against |
+|---|---|---|
+| Stop everything until the manufacturer answers | No record is at risk | Four stages wait for a question that affects only one |
+| Carry on as if the answer were good | The calendar moves | The guess becomes a fact, and nobody remembers that it was a guess |
+| Use a provisional answer, the most cautious one, and hold only what depends on it | Almost everything moves | The provisional answer costs more, and may stay for ever |
+
+They chose the third. The line stopped being an "open question" and gained five parts:
+
+- **What is missing, and why:** the box's maximum humidity; the manual does not say.
+- **Who supplies it:** the manufacturer, through Naila's contact, by the 27th.
+- **What applies until then:** the lowest limit among the boxes the museum already uses.
+- **What is held up:** only the damp shelf. The other three carry on.
+- **When the provisional answer ends:** on the 27th. If there is no answer, Abel chooses between having it measured in a laboratory and changing the box.
+
+The last part keeps caution from turning into habit. Without it, in two years somebody will ask why the damp shelf was never returned.
+
+Does looking every week help? There is good evidence that **monitoring your own progress** helps you meet goals. Benjamin Harkin and colleagues gathered 138 randomised studies with 19,951 participants: the average effect was 0.40, by convention between small and medium. It was larger when progress was recorded and when it was reported to other people [@harkin2016]. We read the abstract. Those are each person's goals, and not the lines of a project. Nor does the study ask what happens when "reporting to others" means exposing somebody to their manager. That is why Inês's round begins at a desk, and not on a big screen.
+
+**The price of the choice.** The provisional limit made the team run a dehumidifier that may not have been needed. And ten minutes every Monday belong to Inês. They went into her job description, so that they would not become a favour.
+
+::: exercicio Your Monday round
+Look for the five signs in a real list of work. Choose one unanswered question and write the five parts of the line. Then write the first sentence you would say to the person whose name came up most.
+:::
+::: solucao
+An example of a line: "The number of people enrolled is missing, because enrolment closes on the 30th. Supplied by: the office, by the 31st. Until then, 80 applies, the most the room can hold. Only the order for snacks is held up. On the 31st, with no number, we buy for 60 and say so." First sentence: "I saw four lines of yours this week. What would you take off here, if you could?".
+
+**Marking, from 0 to 5.** The signs come from the list, and not from memory (1). The provisional answer is marked as provisional, with an end date (1). Says what is held up and what moves (1). The provisional answer errs on the less dangerous side (1). The sentence opens a conversation, and does not call anyone to account (1).
+:::
+
+**One step up.** A principal reads the expired provisional answers across several projects: they show where the house runs on guesswork. A director looks at the sign of the week above the hours and asks the question nobody below her can ask: which of these three things do I stop asking for?
+
 ## A research project that fits into a semester
 **Question.** In projects that keep lists of assumptions, how often does an assumption fall, how long does it take to become a recorded issue, and what happens to the decisions that depended on it?
 

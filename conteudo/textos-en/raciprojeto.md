@@ -357,6 +357,48 @@ Five choices in the model need explaining.
 
 The documents row involves children's personal data. How long to keep them and what may be asked are questions for the data protection officer or a lawyer, and the chart only says who asks them.
 
+## "I can take a look" is not an A
+On Friday, somebody asks who looks after the families who cannot use the website. Tomás says: "I can take a look". On Monday, the chart goes round with his name in two new rows. One of them carries an A.
+
+Tomás writes to Inês: "I was going to count how many there are, not answer for this". Caio, who filled in the chart, is embarrassed. He heard a yes and wanted to help: an empty row frightens the head teacher.
+
+Both readings are honest. Tomás offered an hour. Caio needed a name. Inês has to hand in the chart on Wednesday. And the row is a serious one: a family that cannot use the website may lose its place.
+
+| Way out | What it gains | What it costs |
+|---|---|---|
+| Leave Tomás with the A and "adjust later" | The chart goes out complete | The first name sticks, and he learns not to offer again |
+| Delete the name and leave the cell blank | Nobody answers for what they did not accept | The blank looks like an oversight, and everyone assumes it is somebody's |
+| Write the gap down, with a date and with who will fill it | The chart tells the truth | The head teacher sees something missing, and Inês has to explain it |
+
+Inês chose the third. In the author's practice, there are two steps, in this order.
+
+**First, what each person said.** Before the work is shared out, a checklist with the sentence and the date. It shares out nothing.
+
+| Who | What they said, and when | What this seems to be |
+|---|---|---|
+| Tomás | "I can take a look at how many families there are", Friday | A count, once |
+| Aline | "The message to families is mine", Friday | A commitment |
+| Caio | "If nobody takes it, I'll see to it", Thursday | An offer with a condition |
+
+The list goes to all three with one question: "did I get this right?". Tomás corrects it: "I will count them by Tuesday and say what I found. Somebody else decides what to do". Only after that does anyone choose. It is the difference between **quoting** a person and **assigning** a person.
+
+**Then, the gap on purpose.** The row ended up like this: "Families without internet. A: *nobody until Thursday the 14th. Inês asks the head teacher to choose, with Tomás's count in hand*. Until then, the office enrols by phone." That is four pieces of information: that it is empty, until when, who will settle it and what applies in the meantime. Without the second, "no owner" becomes the owner.
+
+Why is a bare blank dangerous? Psychology has studied for decades what happens when several people see the same problem. Peter Fischer and colleagues gathered 105 measures, with more than 7,700 participants: the presence of other people lowers the chance that anyone will help, with an average effect of $g = -0.35$ [@fischer2011]. The same work shows the limit. The effect is smaller when the danger is clear. A blank row in a chart does not look dangerous at all, and that is where the trouble lies. We read the abstract. Those are situations of giving aid, usually among strangers, and not project charts. The bridge is ours.
+
+**The price of the choice.** The chart reached the head teacher with a visible hole, and she asked whether Inês "had not managed to finish". A complete and false chart would have spared her that question until the day the first family was left without a place.
+
+::: exercicio Three sentences said in the meeting
+Classify each remark as a commitment, an offer with a condition or an interest, and write the checking message: "leave it with me, it will be out on Wednesday"; "I think the office people could look at that"; "I do know someone who has done it before". Then write the row of the chart for whatever is left without an owner.
+:::
+::: solucao
+The first is a commitment. The second is none of the three: it speaks about people who are not in the room, and calls for a question to the office. The third is an interest, and what it offers is a contact. Message: "I noted that you will deliver on Wednesday, and that you can give us a contact. Did I get this right? None of this shares out the work yet". Row: "Nobody until the 22nd. Aline takes it to the office on Monday. Until then, the old form applies".
+
+**Marking, from 0 to 5.** Separates what was said from what was assumed (2). Asks before writing the name (1). The gap has a date and somebody charged with settling it (1). Says what applies in the meantime (1).
+:::
+
+**One step up.** A principal reads the gaps before the names: a gap with a date is management, and a gap without one is risk. A director looks after what happens to people who show a hole. If her question is "why didn't you finish?", the next chart will arrive full of "I can take a look" with an A beside it.
+
 ## At the end of the project, each A needs a destination
 A project chart has a built-in flaw: it describes a group that is going to end. The day after delivery, somebody still has to decide whether the form changes, whether the document is deleted, whether the site goes down for maintenance. If the chart does not say who, the answer will be "the project people", who no longer exist.
 

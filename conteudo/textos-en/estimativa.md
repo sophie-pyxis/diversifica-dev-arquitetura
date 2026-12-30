@@ -450,6 +450,52 @@ The median forecast was 75 days. The one that would be spoken, 90. The real one,
 
 The second step has nothing to do with a lack of technique. The speakers knew what they thought, and changed the number out of care, fear or habit. The listeners ended up twice removed from reality without knowing it. A software project doesn't compare with a life, and the reason for the kindness is different. The mechanism helps us look at our own meetings: always ask "is this the number you believe, or the one that can be said here?". If the answer is the second, the important conversation hasn't happened yet.
 
+## Three sentences that sound like one: "it is planned", "it will be ready", "we'll try"
+Jatoba's minutes separate forecast, wish and promise. In the corridor nobody carries the minutes. What circulates is a sentence, and one swapped word undoes the whole sheet.
+
+Two weeks after the agreement, Claudia speaks to the families at the gate: "full enrolment will be ready in 17 weeks". The sentence lost the line with the conditions. And a new one has appeared: payment has to pass the finance team's check, with Ivo, who has not yet set a day. Until he replies, week 17 is a forecast again. And Davi, full of energy, had said over coffee: "we'll try to get everything in by week 12".
+
+| Sentence | What it states | What has to come with it |
+|---|---|---|
+| "It is planned for week 17" | A forecast | The dependency: "after the finance team's check" |
+| "It will be ready in week 17" | A promise | Who promised, and under which conditions |
+| "We'll try for week 12" | An effort | The chance, and what does **not** depend on it |
+| "Soon" | Nothing | The day on which there will be a date |
+
+In the author's practice, a date that awaits another team's yes goes out with the dependency **in the same sentence**. In two sentences, the second gets lost.
+
+### What the listener does with "can"
+Karl Halvor Teigen and Petra Filkuková showed people the variation in a product and asked for sentences with *will* or *can*. If a laptop battery lasts from 1.5 to 3.5 hours, people wrote that it **will** last 1.5 or 2.5 hours and **can** last 3.5. "Can" went to the highest value. In another experiment, people who read sentences with "can" took the outcome to be probable [@teigen2011].
+
+Put the two halves together. The speaker chooses "can" for the best case, which is rare. The listener hears something with a good chance. We read the abstract, and the study is about sentences on products. That the same happens with "we can try for week 12" is this lesson's inference. The case in the first pass shows the same stumble: Davi said "we'll try", and Claudia heard a yes.
+
+### Where to put an attempt
+Trying is legitimate. The mistake is to rest other dates on the attempt. The list of ten deliveries helps: within 12 weeks, everything was ready in 3 out of 10. If the school office lets its extra desk staff go in week 12 counting on that, its plan fails 7 times out of 10.
+
+The author puts the attempt in the plan under its proper name and with one rule: **it does not enter the sum of any other date**. If it happens, very good. If not, nothing breaks.
+
+Look at who loses by this honesty. Claudia wanted to give good news to the families, who have been waiting since last year. Davi wanted to show ambition, and hearing "don't count on it" cools the team. Ivo finds out that his name is on a sheet he has not seen. Nair has two reasonable ways out.
+
+| Route | Gains | Loses |
+|---|---|---|
+| Tell nobody about the attempt | No false expectation | If it works, nobody is prepared; the team feels it is hiding something |
+| Tell people, under the proper name, and say what does not change | Trust, and Davi's energy stays in place | Someone will hear "week 12" all the same, and will need correcting |
+
+She chooses the second and rings Ivo first: "the day of your check decides week 17. What date may I write?". Then she agrees the wording with Claudia: "The form and the places arrive in week 12. Payment is planned for week 17, after the finance team's check. We'll try for sooner, and the school office keeps its desk open until then".
+
+Claudia makes the correction at the gate, a week later. It is uncomfortable for a minute. A correction in week 3 costs a sentence. In week 17, it would cost a queue.
+
+::: exercicio Mend the sentences
+Rewrite them so that each says what is known. (a) "The new system goes live in May." Security approval is missing, with no date. (b) "I think we can bring the house move forward." The chance is 2 in 10, and the van is already booked for later. (c) "There will be news soon."
+:::
+::: solucao
+(a) "The new system is planned for May, if security approves it by the end of April. I will ask them for the date today." (b) "We'll try to bring it forward. The chance is small, 2 in 10, and the van stays booked for the agreed day." (c) "There is no date yet. On Monday the 8th I will tell you when there will be one."
+
+**Marking, from 0 to 5.** In (a), dependency and date in the same sentence (1), and someone is going to ask security (1). In (b), the chance appears (1) and nothing starts to depend on the attempt (1). In (c), there is a day for the date (1).
+:::
+
+**One step up.** A principal listens to the meeting through its verbs and mends them on the spot, without embarrassing anyone: "planned or promised?". A director knows that her sentence changes verb on the way down and on the way up. When she repeats "planned", everyone hears "will". So she writes the condition even when it looks like weakness. And she protects whoever used the right verb: if the team that said "we'll try" is chased as though it had promised, nobody will tell her again what they would like to try.
+
 ## The wrong word reaches parliament
 In 2003, a Norwegian survey found, in government projects, a larger distance between most likely and actual effort. The country's largest morning newspaper announced on its front page that there were yearly overruns of 6 billion kroner. The matter reached parliament. The study wasn't about overspent budgets. It measured the distance from the **most likely** value, which usually sits below the budgeted one [@grimstad2006, p. 1]. The survey became part of Moløkken-Østvold's thesis: in public projects the average overrun was 67%, against 21% in private ones [@molokken2004, p. II].
 

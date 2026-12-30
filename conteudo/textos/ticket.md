@@ -321,6 +321,46 @@ Três hábitos ajudam a leitora de depois, e custam pouco:
 
 O terceiro é o mais esquecido. A ligação entre o cartão e o código está em [aula:rastrearmudanca].
 
+## O título diz o quê, e os campos dizem o resto
+O quadro da cooperativa cresceu. Agora três grupos o usam: a loja virtual, o corte e as entregas. Jussara quer responder à assembleia, em cinco minutos, o que está parado e por quê.
+
+Ela abre o quadro e lê três títulos: "NILO frete URGENTE sexta", "Ajustar molde (com a Dalva)" e "Entregas: teste, falta aprovar". O primeiro já mudou de mãos. A sexta-feira foi a do mês passado. O terceiro foi aprovado ontem. Cada título era verdade no dia em que nasceu.
+
+Nilo tem uma solução pronta. Passou o domingo montando um modelo com doze campos, e ele é bom. Mostra ao grupo do corte e ouve: "bonito, mas a gente não trabalha assim". Nilo ouve descaso. O corte ouve que o jeito dele, que funciona há dois anos, foi julgado por alguém que nunca o viu.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Adotar o modelo de Nilo nos três | Chega pronto, e hoje | Dois grupos obedecem no papel |
+| Cada grupo com o seu | Ninguém perde o hábito | A assembleia continua sem resposta |
+| Ler os cartões dos três e juntar o que já funciona | O padrão nasce conhecido | Leva duas semanas, e o modelo de Nilo encolhe |
+
+Jussara escolheu a terceira e pediu a Nilo que conduzisse. Ele leu dez cartões de cada grupo **com alguém de lá ao lado**, perguntando "por que vocês escrevem isto?". O corte punha no título a peça e a etapa: "Bolsa de feira: molde". As entregas tinham um campo de data que ninguém esquecia, porque o caminhão sai de verdade. A loja tinha a prova que falha hoje. O combinado ficou em uma frase, que é prática da autora: **o título traz o assunto e a etapa; o que muda fica em campo**.
+
+| Antes, no título | Agora |
+|---|---|
+| NILO | Campo *quem*. Vazio de propósito é escrito: "sem responsável até dia 24, quando o grupo escolhe" |
+| URGENTE | Campo *o que piora se esperar* |
+| sexta | Campo *data*, com dia e mês |
+| falta aprovar | A coluna do quadro |
+| frete | Título: "Frete por pedido: ajuste" |
+
+A regra tem o mesmo motivo de guardar cada dado em um lugar só: quando a pessoa muda, muda um campo, e não vinte títulos. E o relato de Jussara sai de um filtro, e não da memória dela.
+
+Por que não funcionou mostrar o modelo bom? Gabriel Szulanski estudou 122 tentativas de levar uma boa prática de um lugar a outro dentro de oito empresas. Os maiores obstáculos não eram de motivação, como se costuma dizer. Eram a falta de base de quem recebia para aproveitar a novidade, a dúvida sobre **por que** a prática funcionava e uma relação difícil entre os dois lados [@szulanski1996]. O domingo de Nilo tropeçou nos três. Sentar ao lado e perguntar ataca o segundo e o terceiro. Lemos o resumo. São empresas grandes, a relação é estatística, e nenhuma delas era uma cooperativa de costura.
+
+**O preço da escolha.** Dos doze campos de Nilo, ficaram quatro. Ele perdeu um domingo e uma parte do orgulho. Jussara disse na assembleia de onde veio cada peça: a data, das entregas; a etapa, do corte; a prova, da loja; e a costura das três, do Nilo. É a verdade, e é também o que fará alguém montar o próximo rascunho.
+
+::: exercicio Cinco títulos para consertar
+Reescreva: "Carla - ver planilha", "URGENTE!!! site", "Fase 2 (depois do dia 10)", "Reunião com o fornecedor sobre as caixas que vieram erradas", "Teste". Diga que informação foi para um campo. Depois escreva a primeira pergunta que faria a uma equipe vizinha antes de propor o seu padrão a ela.
+:::
+::: solucao
+Por exemplo: "Planilha de custos: conferência" (quem: Carla); "Site fora do ar: diagnóstico" (o que piora: pedidos perdidos por hora); "Catálogo novo: segunda leva" (data: a partir do dia 10); "Caixas erradas: troca com o fornecedor". O quinto não tem conserto sem perguntar: teste de quê? Pergunta à equipe vizinha: "que parte do cartão de vocês nunca fica em branco, e por quê?".
+
+**Correção, de 0 a 5.** Os títulos continuam verdadeiros se a pessoa ou a data mudar (2). Nenhuma informação se perdeu no caminho (1). Reconhece que o último exige conversa (1). A pergunta procura o motivo da prática vizinha, e não um defeito nela (1).
+:::
+
+**Um degrau acima.** Quem é principal propõe o menor padrão que permita ler os três grupos juntos, e deixa o resto em paz. Uma diretora olha o que faz com a leitura: se o filtro por pessoa virar lista de cobrança na assembleia, o campo *quem* será preenchido com o nome de quem reclama menos.
+
 ## Linguagem: escreva para a leitora com menos contexto
 O estudo de Zimmermann traz duas observações incômodas. Uma pessoa contou ter visto relatos fechados na hora porque não estavam em inglês, sem que ninguém pedisse uma tradução. E várias disseram que relatos de gente conhecida recebem mais atenção, mesmo vagos [@zimmermann2010, p. 624]. O cartão chega acompanhado de um nome, e o nome pesa. Quem é nova, fala outra língua ou trabalha no atendimento precisa de um texto melhor para receber a mesma atenção. Isso é uma injustiça a corrigir em quem lê, e não um conselho para quem escreve.
 

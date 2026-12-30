@@ -438,6 +438,61 @@ FROM chuva;
 
 Publicar as quatro colunas é honesto e custa uma linha. A largura da faixa é $(1-\pi)(U-L)$: ela só depende de quanto falta e de quanto o valor pode variar. Nenhum volume de dados a encolhe. A estatística chama isso de identificação parcial, e a pesquisa atual procura hipóteses fracas que apertem a faixa sem fingir certeza [@daly2023].
 
+## O zero de quem não tem como reclamar
+A horta da aula cresceu e virou uma rede de quatro. A prefeitura, que paga a manutenção, pediu um quadro por trimestre com as queixas sobre a água. O quadro mostrou: Norte, 6; Leste, 0; Sul, 0; Oeste, 0. A prefeitura quis saber o que havia de errado com a Norte.
+
+Não havia nada de errado com a Norte. Ela tinha um caderno de queixas na entrada, e a Leste também. Sul e Oeste nunca tiveram onde reclamar. Os dados são inventados.
+
+```sql rodar
+CREATE TABLE hortas AS SELECT *
+  FROM (VALUES ('Norte', true, 6), ('Leste', true, 0),
+    ('Oeste', false, NULL), ('Sul', false, NULL))
+    AS t(horta, tem_caderno, queixas);
+
+SELECT horta, coalesce(queixas, 0) AS quadro_antigo,
+       CASE WHEN tem_caderno THEN queixas::varchar
+            ELSE 'ainda não medido' END AS quadro_novo
+FROM hortas ORDER BY horta;
+
+SELECT count(queixas) AS medidas, count(*) AS hortas
+FROM hortas;
+```
+
+O `coalesce` transformou "não sei" em "tudo bem". Na prática da autora, que é experiência e não pesquisa, um indicador combinado que ainda não pode ser medido **continua no quadro**, com três coisas: a palavra "ainda não medido", o motivo e o que destrava. Zero parece resultado. Sumir com a linha parece esquecimento, ou esperteza.
+
+As instituições que publicam tabelas resolveram isso faz tempo. As normas do IBGE têm um sinal para cada situação [@ibge1993, p. 18]:
+
+| Sinal | O que quer dizer |
+|---|---|
+| `-` | O número é zero de verdade, e não por arredondamento |
+| `..` | Não se aplica |
+| `...` | O dado não está disponível |
+| `x` | Existe e foi omitido para não identificar ninguém |
+
+O traço surpreende: em muitos quadros de empresa ele quer dizer "não temos", e na norma do IBGE quer dizer zero. Se você usar um sinal, escreva a legenda embaixo. Por extenso é melhor.
+
+Agora as pessoas. Luana monta o quadro. Zeca coordena a horta Sul e pediu a ela, com educação, que deixasse o zero: "Se aparecer 'não medido', vão achar que eu escondo alguma coisa". Ele não escondia. Sabia que a prefeitura compara as hortas, e que explicação de rodapé ninguém lê. Irene, da Norte, ligou no mesmo dia: "Eu ponho um caderno na porta, e sou eu que fico com cara de problema?".
+
+Os dois pedidos eram justos e puxavam para lados opostos. O zero protegia Zeca e **punia Irene por ter perguntado**. Se nada mudasse, o caderno da Norte sumiria até o fim do ano, e a rede passaria a ter zero queixas em todas as hortas.
+
+Luana não achava que Zeca tivesse má intenção, e a pesquisa sugere que o silêncio engana mesmo sem ela. Ginger Zhe Jin, Michael Luca e Daniel Martin montaram um jogo em que uma pessoa sabia um número e podia mostrá-lo ou calar. Quem tinha número bom mostrava; quem tinha número ruim calava. E quem recebia o silêncio, em muitos casos, desconfiava menos do que deveria [@jin2021]. Lemos o resumo. No jogo, calar era uma escolha, e na horta Sul não era. O efeito sobre quem lê é o que nos importa: **a pessoa do outro lado não vai adivinhar que o zero é um silêncio.** Alguém precisa escrever.
+
+Ela tinha duas saídas honestas. Tirar o indicador do quadro até as quatro hortas terem caderno: ninguém passaria vergonha, e a queixa real da Norte, um cano com ferrugem, sumiria junto. Ou publicar com as palavras certas e aguentar a conversa. Escolheu a segunda e mudou a ordem do quadro. A primeira linha passou a ser "**2 de 4 hortas têm onde reclamar**". Abaixo, Sul e Oeste: "ainda não medido; falta o caderno, que chega em 10 de maio". A data foi Zeca quem deu.
+
+O preço caiu sobre Luana. A prefeitura perguntou por que o quadro anterior dizia zero, e ela respondeu que tinha sido um erro dela: trocar o vazio por zero para a conta não falhar. Foi uma manhã ruim. Em julho, com os quatro cadernos, a Sul apareceu com 4 queixas. Zeca foi o primeiro a mandar o número.
+
+::: exercicio Responda a Zeca
+Ele escreve: "Põe zero, por favor. Ninguém reclamou mesmo". Responda em até quatro linhas.
+:::
+
+::: solucao
+"Zeca, pode ser que ninguém tenha reclamado, e pode ser que não tenham achado onde. Com zero, a prefeitura vai concluir que a água aí está boa, e eu não consigo garantir isso. Vou escrever 'ainda não medido: falta o caderno' e, ao lado, a data em que ele chega. Me diz que data posso pôr? Assim fica claro que não é descuido seu."
+
+**Critérios.** Dá a ele o benefício da dúvida? Explica o que o zero faria outra pessoa concluir? Mantém a palavra certa mesmo com o pedido? Oferece algo que resolve a preocupação dele, que é parecer negligente? Uma resposta que diz "o banco não permite" foge da conversa, e nem é verdade.
+:::
+
+Um degrau acima, quem é principal muda a origem: a tabela ganha a coluna `tem_caderno`, e o quadro deixa de depender da memória de Luana. Quem dirige olha para Irene. A forma mais rápida de acabar com as más notícias é tratar mal quem as traz primeiro.
+
 ## O viés tem uma fórmula, e ela explica quando a média engana
 Quando é seguro ignorar os ausentes? Rubin deu em 1976 a classificação que se usa até hoje [@pereira2014, p. 13]:
 - **Falta por acaso completo** (em inglês, MCAR): a ausência não tem relação com nada. O caderno molhou.

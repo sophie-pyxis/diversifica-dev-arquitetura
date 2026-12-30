@@ -398,6 +398,38 @@ Metade desta aula depende de quem está em cima. Quatro movimentos, com a base d
 
 Na lei federal, a administração tem o dever de decidir, com prazo de até trinta dias depois de encerrada a instrução, prorrogável com motivo [@lei9784, art. 48 e 49]. O silêncio, ali, é uma falta de quem devia responder. Poucas empresas escrevem isso sobre as próprias diretorias. Vale propor: *toda escalada recebe uma resposta em dois dias, mesmo que a resposta seja uma data.*
 
+## Quando quem se cala é quem faz
+Sílvia pode não responder. Hélio também. É um caso diferente, e a pressa costuma tratá-lo como culpa.
+
+Um mês depois do acesso, Rute precisa que Hélio responda a cinco perguntas sobre a ligação com a farmácia municipal. Já são doze dias. Na reunião das áreas, perguntam: "e a farmácia?". A frase que vem à boca é "o Hélio não responde". Ela é verdadeira, e vai chegar a ele como uma acusação feita na sua ausência.
+
+O que Rute sabe, de fato? Que não chegou resposta. Ele pode estar de folga, atolado, à espera de outra pessoa ou sem ter visto. Pode até ter achado que as perguntas eram para outro setor. **Silêncio é falta de informação, e não uma resposta.**
+
+Catherine Cramton acompanhou treze equipes que trabalhavam a distância. Entre os cinco tipos de problema que encontrou, um era a dificuldade de interpretar o silêncio. Ela propõe que, quando não enxergamos a situação da outra pessoa, tendemos a explicar a falha pelo **caráter**, e não pelas circunstâncias [@cramton2001]. Lemos o resumo. É um modelo construído com poucos grupos, e não uma medida de quanto isso acontece.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Esperar mais uma semana | Nenhum atrito | O prazo se gasta calado |
+| Passar as perguntas a outra pessoa e avisar depois | Resolve hoje | Hélio descobre que foi trocado, e a colega responde sem o que ele sabe |
+| Perguntar de novo com uma saída pronta e um dia marcado | Respeita quem está cheio e protege a data | Alguém fica de sobreaviso por algo que talvez não use |
+
+Rute escolheu a terceira, e trocou a mensagem por uma ligação. "Hélio, as cinco perguntas da farmácia estão com você há doze dias, e não sei se chegaram bem. Dá para responder até sexta, ou ajuda mais se a Noemi escrever e você só conferir? Se eu não souber nada até quinta às 15h, peço a ela." Noemi já tinha aceitado. Como combinar isso antes, com quem vai assumir, está em [aula:dependencia].
+
+No relato às áreas, Rute escreveu: "Farmácia: **cinco respostas pendentes**, pedidas no dia 2. Decisão na quinta sobre quem responde. A data final não mudou." Leia como se fosse Hélio. Há um fato, um dia e nenhum retrato dele. O relógio combinado entre as equipes continua valendo. Esta conversa vem antes de ele tocar.
+
+**O preço da escolha.** Se Hélio andar em silêncio por meses, um relato tão cuidadoso pode esconder um problema que alguém precisa ver. Por isso o cuidado tem limite: na terceira vez, Rute fala com ele, em particular, sobre o padrão. Depois, os dois levam a quem decide a falta de gente em Redes.
+
+::: exercicio Reescreva o relato
+"O fornecedor sumiu, o jurídico está enrolando, e a Paula, como sempre, não respondeu." Reescreva para uma diretoria, em três linhas, sem esconder nenhum atraso.
+:::
+::: solucao
+"Fornecedor: sem resposta desde o dia 3; ligamos hoje, e a alternativa entra no dia 12. Jurídico: parecer pedido no dia 1º, previsto para o dia 10. Dados da Paula: uma pergunta pendente desde segunda; confirmo hoje se ela a recebeu."
+
+**Correção, de 0 a 5.** Cada linha traz o que falta e desde quando (2). Nenhuma palavra descreve o caráter ou a intenção de alguém (1). Cada linha diz o próximo passo com dia (1). Nenhum atraso foi suavizado (1).
+:::
+
+**Um degrau acima.** Uma diretora ouve "fulano não responde" muitas vezes por mês. A pergunta que ela devolve decide a cultura da casa: "o que ele está carregando?" traz informação, e "por que ele não responde?" traz defesa. Se o mesmo nome volta em três relatos, ela procura o que foi posto naquela mesa, e por quem.
+
 ## Subir junto, subir por cima
 Rute foi à chefia comum aos dois. É diferente de passar por cima da própria chefia. Jeffrey Kassing estudou esse segundo caso, que chama de **contornar** o superior. Pessoas contaram episódios em que fizeram isso. O resultado mais comum foi a piora da relação com a chefia. Mas houve também casos neutros, acordos e até relações que melhoraram. No nível da organização, os desfechos foram, na maioria, favoráveis a quem contornou [@kassing2007].
 

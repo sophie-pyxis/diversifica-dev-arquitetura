@@ -435,6 +435,70 @@ A primeira frase muda, e o papel é o mesmo. As três poderiam ler a tabela inte
 
 Avraham Kluger e Guy Itzchakov revisaram a pesquisa sobre escuta no trabalho. Ser ouvido anda junto com confiança, conhecimento do trabalho e desempenho, e eles consideram provável que seja uma das causas [@kluger2022]. Lemos o resumo. A revisão não testou três pontos na véspera. O que fazer no mesmo dia com o que se ouviu está em [aula:noventastaff].
 
+## A reunião de liderança de toda semana: pauta fixa e uma ficha sua
+Um mês depois, Rafaela tem outro tipo de encontro. Toda terça, por trinta minutos, Sueli, que dirige a rede, reúne as áreas. Rafaela não conduz. Fala por dois minutos, e deles depende boa parte do que a rede pensa do trabalho dela.
+
+Na terceira terça, Sueli pergunta: "quando a lista de alergias chega às oito cozinhas?". Rafaela conta a história do cadastro, dos três sistemas e da planilha antiga. São quatro minutos. A data ficou na cabeça dela. O pedido também: precisava que a secretaria liberasse uma pessoa.
+
+### A ordem que não muda
+Sueli aceita testar uma pauta com cinco blocos, sempre na mesma ordem. O modelo é da autora, e os minutos são uma sugestão.
+
+| Bloco | Minutos | O que entra |
+|---|---|---|
+| Decisões | 10 | O que se decide hoje, por quem, com uma recomendação |
+| Frentes | 6 | Uma linha para cada uma |
+| O que mudou | 4 | Só o que é novo desde a última terça |
+| Riscos | 5 | Até três, com quem destrava e a data |
+| Próximos passos | 5 | Pessoa, tarefa e dia, lidos em voz alta |
+
+As decisões vêm antes das novidades por causa da conta que você viu: o último assunto quase nunca recebe o seu tempo. Se algo vai perder minutos, que seja o relato, que pode ser lido depois.
+
+A ordem fixa também mexe com poder. Caio, das compras, costumava resolver os seus assuntos no "já que estamos aqui" do fim. Funcionava, e ele ouve a pauta nova como uma porta fechada. A cozinha, que nunca conseguia a palavra, ouve a mesma pauta como uma porta aberta. As duas leituras são justas. Sueli mantém a ordem e cria uma regra: qualquer área põe uma decisão na lista até segunda ao meio-dia. O preço é perder o assunto que nasce na hora, e alguns deles eram bons. O que cada rito precisa receber e devolver está em [aula:rituais].
+
+### A ficha de uma tela
+Para meia hora de reunião, prepare de um a dois minutos seus. O resto do preparo é prever perguntas. Esta é a ficha de Rafaela, com as oito partes do modelo da autora.
+
+| Parte | O que ela escreveu |
+|---|---|
+| 1. A frase que não pode faltar | "Preciso de uma pessoa da secretaria por três manhãs" |
+| 2. Como a reunião anda | Decisões primeiro: o pedido entra ali, e não no relato |
+| 3. Falas, com o tempo | Pedido, 40 segundos. Frente, 20. Risco, 30 |
+| 4. A frente em quatro campos | Próximo marco: duas cozinhas com a lista nova, dia 14. Fim: dia 30. Amarelo. Depende da secretaria |
+| 5. Perguntas prováveis | "Quando chega às oito?" Resposta: "Dia 30, se a pessoa vier nesta semana". Prova: o teste nas duas cozinhas |
+| 6. Trocas de frase | "Estamos integrando os cadastros" sai. Entra "a cozinha vai ver a alergia no dia em que a família avisar" |
+| 7. O que a sala precisa de mim | Sueli: saber se muda a data. Cozinha: saber o que fazer até lá. Compras: nada hoje |
+| 8. Depois | O que ficou comigo, e a comparação entre o plano e a fala |
+
+A parte 5 nasce de um **banco de perguntas**. Rafaela anota as que a sala faz e quantas vezes. "Quando chega às oito?" veio em três terças. Pergunta repetida mostra uma preocupação que a resposta anterior não resolveu. Para o que ela não souber, a saída já está escrita: "não sei; confirmo e escrevo hoje até as 17h".
+
+A parte 7 é a que pede mais cuidado. Ela descreve a informação de que cada papel precisa, e nunca o temperamento de alguém. "Sueli é impaciente" não entra. O teste é o de sempre: escreva só o que mostraria à própria pessoa.
+
+Falta uma regra para a hora da fala. Sueli pergunta a Rafaela por que as compras atrasaram. Caio está ao lado. "Isso é com o Caio", ela diz, e olha para ele. Se ele tivesse faltado, ela diria o que está registrado e ofereceria levar a pergunta. Responder por ele pareceria prestativo, e na terça seguinte a cobrança viria a ela.
+
+### Dez minutos depois: o que eu ia dizer e o que eu disse
+Na volta, Rafaela põe lado a lado o plano e a fala.
+
+| Planejei dizer | O que saiu | O que faço com isso |
+|---|---|---|
+| Uma pessoa, três manhãs | Disse, no primeiro bloco | Nada |
+| O dia 30 depende da secretaria | Disse o dia 30 e esqueci a condição | Escrevo hoje a Sueli; abre a minha linha na próxima terça |
+| "A cozinha vê a alergia no mesmo dia" | "O dado propaga em D mais zero" | Reescrevo a frase ao lado e leio em voz alta |
+
+É uma revisão da fala dela, e não um julgamento de quem estava na sala. A segunda linha é a mais importante: uma data que perdeu a condição já virou promessa.
+
+O que a pesquisa sustenta aqui é modesto. Kent Menzel e Lori Carrell filmaram 119 estudantes de oratória. A qualidade da fala andou junto com o tempo de preparo e com o número de ensaios em voz alta. Entre os melhores preditores estavam o tempo total de preparo e os ensaios diante de alguém [@menzel1994]. É correlação, em discursos de curso: quem se prepara mais também pode ser quem já falava melhor. Sobre rever depois, Scott Tannenbaum e Christopher Cerasoli reuniram 46 amostras, com 2.136 participantes, e acharam melhora média perto de 25% [@tannenbaum2012]. Eles mediram revisões conduzidas com método, e não dez minutos a sós. Lemos os dois resumos. Nenhum testou esta ficha.
+
+::: exercicio Preencha as três linhas que mais faltam
+Pense na sua próxima reunião de liderança, ou invente uma. Escreva as partes 1, 5 e 7 da ficha. Depois diga em voz alta a frase da parte 1 e conte os segundos.
+:::
+::: solucao
+Um exemplo, de quem cuida do transporte escolar. **1:** "Peço que decidam hoje se a linha 3 passa a sair às 6h30." **5:** "Quantas crianças isso afeta?" Resposta: "Dezoito, e onze famílias já concordaram". Prova: a lista de ontem. **7:** "A direção precisa do efeito no horário das aulas. A portaria precisa saber quem abre às 6h."
+
+**Correção, de 0 a 5.** A frase 1 é um pedido ou uma data, e cabe em 15 segundos (2). A pergunta 5 já foi feita antes, e a resposta tem prova (1). A parte 7 fala de informação, e não de personalidade (2).
+:::
+
+**Um degrau acima.** Quem é principal olha a pauta fixa e pergunta quem nunca aparece no primeiro bloco. Uma diretora vai além: a reunião que ela conduz ensina o que importa. Se ela gasta vinte minutos ouvindo novidades e dois decidindo, as áreas aprendem a trazer novidades. E, se uma pessoa precisa de ficha para lhe dizer uma data, vale perguntar o que acontece na sala com quem traz uma data ruim.
+
 ## A saída tem três frases
 A ata que Ivone leu em voz alta cabe em três frases, e cada uma impede um desentendimento conhecido.
 

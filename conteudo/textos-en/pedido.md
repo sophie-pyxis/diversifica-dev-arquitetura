@@ -353,6 +353,53 @@ Please tell me by 4 pm today whether that works. If it does not, I will ask the 
 
 It is about 130 words. Is anything missing? One thing: what to do with the vaccines already in the fridge. Benedita settled that by telephone with the central store before writing, because it was urgent. No message should be the first step while a risk is running.
 
+## Bring the answer you would give, and let it be changed
+So far, the action requested was to do something. Many requests want a **decision**, and in those an open question is expensive for whoever answers.
+
+The craft cooperative has signed with a chain of guest houses. Celina, who chairs the cooperative, approved the contract by message. While preparing the first delivery, Nair compares the message with the signed text and finds three differences: who pays for the packaging, how long the guest houses have to exchange pieces, and whether the label carries the maker's name.
+
+Her first draft is honest: "Celina, what do we do about the packaging, the exchanges and the label?". Those are three open questions, for someone who is travelling and does not have the papers. In the author's practice, the request carries **proposed answers**, and whoever decides approves or changes them.
+
+::: exemplo Nair's message (fictional case)
+"Celina, I need three decisions by Thursday at noon, for Monday's delivery. Your message and the contract disagree on three points. I show both and say what I would do.
+
+**1. Label (the one that weighs most).** Message: with the maker's name. Contract: only the cooperative's. **I propose** the maker's name, with an addition to the contract. Without it, 14 women lose the signature on their own work.
+
+**2. Packaging.** Message: we pay. Contract: does not say. **I propose** sharing it, because the cost of 6 reais a piece was not in the sums.
+
+**3. Exchanges.** Message: 30 days. Contract: 60. **I propose** 30, as you wrote.
+
+You can answer with the numbers alone: 'yes' or what changes."
+:::
+
+Celina answers in ten minutes: "1, yes. 2, no: I promised the owner of the guest houses that the packaging was ours. 3, yes". One of the three proposals was wrong, and the message worked. Whoever decides compares faster than they create. The refused proposal brought to light a promise nobody had recorded.
+
+### The power that travels with the proposal
+What the scene hides should be said. Whoever writes the proposal chooses which options exist. Philippe Aghion and Jean Tirole gave this a name, in an economic model: **formal** authority is the right to decide, and **real** authority is effective control, which follows information. Real authority moves down when the manager is overloaded and when there is urgency, among other factors [@aghion1997]. We read the abstract. Celina, travelling, with a Thursday deadline, is almost a portrait of both conditions.
+
+That does not make proposing wrong. It obliges you to propose in the open. Nair could have sent only the packaging item and settled the other two herself, because "Celina will approve it anyway". It would have been faster, and a decision about the names of 14 women would have been taken without the person who answers for them. She could also have sent the three questions blank. That would have been more neutral, and Celina would have decided less well, without the papers.
+
+The route she chose has a risk of its own: **approval out of tiredness**. Three precautions reduce it.
+
+- **The most important comes first**, with the reason why it weighs most.
+- **Both sources appear**, side by side, so that disagreeing does not mean hunting for papers.
+- **The best argument against** the proposal goes in when there is one. On the label, one was missing: the guest houses may ask for a lower price in return for the addition.
+
+When the answer comes back as "ok to everything" within a minute, and the decision cannot be undone, ask one more question: "on the label, the addition may reopen the price. Do we keep it?". It costs one message.
+
+And some decisions do not fit this format. If you do not yet know enough to propose, say so and ask for a conversation. A proposal invented to look prepared spends the trust that supports the next ones.
+
+::: exercicio Three questions become three proposals
+You organise the neighbourhood football tournament. You need to know from the association: the time of the finals, what to do if it rains and who keeps the keys. Write the message with three proposals and mark the one with the greatest consequence.
+:::
+::: solucao
+One version: "I need three answers by Wednesday. **1, the one that weighs most: rain.** I propose postponing to the following Saturday, because a wet pitch injures people. Against: the referee charges again, 200 reais. **2.** Finals at 4 pm, because of the heat. **3.** The keys stay with Beto, who lives across the road; he has already agreed. Answer with the number and 'yes' or what changes."
+
+**Marking, from 0 to 5.** Each item has a proposed answer and a reason (2). The most important is marked and comes first (1). It carries a real argument against (1). Beto was consulted before he became a proposal (1).
+:::
+
+**One step up.** A principal keeps the refused proposals: they show where she does not yet understand the criterion of the person who decides. A director who receives only finished proposals asks, from time to time, the question that puts the power back in its place: "which option did you discard before writing to me?". If she never changes anything, one of two things is true: either the team is always right, or she has stopped deciding and has not found out yet.
+
 # quebre
 The broken request in the first pass had no date. The failures in this section turn up in requests made by competent people, under pressure, to others who wanted to help.
 

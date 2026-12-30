@@ -331,6 +331,39 @@ Ficou em 26 meses no sistema novo, e o resto no arquivo. O número saiu dos leit
 
 Uma armadilha merece menção: o passado foi gravado por **versões anteriores** do antigo. Em 2024, a tarifa de pacote tinha outro código. As respostas de hoje batiam, e o extrato de 2024 saía sem nome. A sombra não viu, porque quase ninguém consulta 2024 em um dia comum. Foi a coleção de casos raros que achou.
 
+## Quantos campos carregar
+A captura do extrato já lia quatro cadastros do antigo. Somados, eles têm 310 campos. O extrato usa 27. Dora, analista de dados, fez um pedido que parecia economizar trabalho de todo mundo: "Já que a captura está aberta, tragam tudo. Depois a gente vê o que serve".
+
+O pedido dela tem história. Na última vez em que precisou de um campo novo, Dora esperou cinco semanas. Pedir tudo de uma vez é a resposta sensata de quem aprendeu que cada pedido entra em uma fila. Moacir, que opera a captura, também gostou: configurar "todos" leva um minuto. Rosa, do atendimento, lembrou que dois daqueles campos guardam o motivo de um bloqueio de conta, escrito à mão por quem atendeu. Iara precisava recomendar, e não mandava em nenhum dos três.
+
+| Caminho | O que se ganha | O que se paga |
+|---|---|---|
+| Levar os 310 | Nenhum pedido novo por um bom tempo | 283 campos sem leitor, que alguém precisa descrever, proteger e apagar no prazo |
+| Levar tudo menos o sensível | Quase o mesmo conforto | Alguém precisa achar cada campo sensível hoje, e adivinhar os de amanhã |
+| Levar, **pelo nome**, os que respondem a uma pergunta aprovada | O resto não entra, nem por acidente | Cada campo novo é um pedido, e a exploração livre acaba |
+
+A lei brasileira ajuda a escolher. O princípio da necessidade limita o tratamento ao mínimo para a finalidade, com dados pertinentes, proporcionais e não excessivos [@lgpd, art. 6º, III]. "Depois a gente vê" não é uma finalidade.
+
+Existe também uma razão para desconfiar da vontade de levar tudo, e ela vale para quem desenha tanto quanto para Dora. Jiwoong Shin e Dan Ariely fizeram quatro experimentos com um jogo de portas. Quando uma opção ameaçava sumir, as pessoas gastavam esforço e dinheiro para mantê-la, mesmo parecendo pouco interessante, e continuavam gastando depois de informadas sobre os resultados. O último experimento sugere que pesa mais a aversão a perder do que o gosto pela flexibilidade [@shin2004]. Lemos o resumo. Era um jogo de computador, e a ponte para os campos de um cadastro é nossa.
+
+O argumento tem um limite, e foi Dora quem o achou: **"o que não for capturado hoje não volta"**. Um campo que o antigo guarda sem histórico, como a situação atual do pacote de tarifas, muda e apaga o que havia antes. Recusar esse campo agora é perder o passado dele. Iara separou os pedidos por essa pergunta, e não por gosto. Havia três campos sem histórico com uso provável. Os três entraram, com finalidade escrita e uma data para sair se ninguém os usasse.
+
+A escolha final foi de 30 campos: os 27 do extrato e os três de Dora. E veio com um compromisso, porque uma lista curta só é justa quando o caminho para aumentá-la funciona. Pedido de campo tem resposta em **cinco dias úteis**. Se passar disso, vai para a pauta da diretora de dados, e não para uma segunda mensagem. Em três meses, chegaram nove pedidos. Seis entraram, dois já existiam com outro nome, e um esperou a área dizer para quê.
+
+Um grupo ficou de fora por outro motivo. Dora queria os campos de receita de tarifas, e havia dois sistemas com valores diferentes. Ninguém tinha decidido qual deles vale. Carregar os dois daria a impressão de que o assunto era de dados. Definição que falta se resolve com quem responde pelo número, e isso está em [aula:conflitonumero].
+
+::: exercicio Dora pede mais um
+Dora escreve: "Preciso do campo de profissão, para um estudo futuro sobre perfis". Responda em até cinco linhas.
+:::
+
+::: solucao
+"Dora, posso trazer em cinco dias úteis se me disser duas coisas: que pergunta o estudo responde e quem vai usar a resposta. Se o estudo ainda está em desenho, sugiro esperar, porque a profissão tem histórico no antigo e nada se perde até lá. Se quiser, marco uma conversa para ver se uma faixa mais larga já responderia. Fica registrado como pedido em aberto, com o seu nome e a data de hoje."
+
+**Critérios.** Diz o que falta para o sim, em vez de recusar? Verifica se esperar causa perda? Oferece uma versão com menos detalhe? Registra e dá data? Quem respondeu "a LGPD não permite" usou a lei como porta fechada, e errou: ela pede finalidade e proporção, e não proíbe o campo.
+:::
+
+Um degrau acima, quem é principal mede a fila: se o prazo de cinco dias estoura toda semana, a regra vira pedágio, e as pessoas voltam a pedir tudo. Quem dirige pergunta o contrário do costume. Em vez de "que dados temos?", "que dados paramos de guardar neste ano?".
+
 ## A captura precisa ter quase o tamanho do pico
 O programa do mês 6 mostrou um caso. A regra vale para qualquer pico constante.
 

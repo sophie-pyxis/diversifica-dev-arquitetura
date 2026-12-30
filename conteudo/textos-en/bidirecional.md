@@ -743,6 +743,52 @@ The last row shows the cheapest repair of all: **it was not the same data**. The
 
 The middle column comes from the query in "Watch it run". If there is no record to run the query on, that is the first task, and it depends on no new tool.
 
+## One more column: where each value comes from
+
+The technical echo, which the origin mark stops, has a relative that no tool stops. A team works out a number, writes it to another system and, months later, someone else on the same team reads that field as if it were news from outside. The change did not go round between two databases. It went round between two people who had not spoken.
+
+In the author's practice, which is experience and not research, Mercado Ipê's sheet gains a column before any debate about owners: the **direction** of the field, seen from whoever is reading. There are three marks.
+
+| Mark | What it means | What you may do with the field |
+|---|---|---|
+| **Born there** | Someone types or measures it in that system | Read it as a source |
+| **Passes through** | It came from a third system | Go to the third |
+| **Ours** | A process of this team wrote it | Do not read it back. Use the data that formed it |
+
+The W3C standard for describing provenance separates ideas close to these: generation, which is producing something new; derivation, which links the result to what was used; and attribution, which links the result to someone responsible [@provdm]. The sheet asks the three in meeting language. Who produced it? From what? Who answers for it?
+
+Filling it in took an afternoon. Four fields were done in ten minutes. The fifth brought the room to a halt.
+
+The field was called **customer class**: A, B or C. Jonas, from the shop, uses the class to decide who may pay later. Noemi, from delivery, uses it to choose who receives first. Jonas said that delivery writes it. Noemi said that the shop does. Both were telling the truth about what they knew. And neither wanted the field, because **whoever appears as the owner starts receiving the complaint** from the customer who dropped from A to C.
+
+Marshall Van Alstyne, Erik Brynjolfsson and Stuart Madnick studied why so many efforts to standardise databases fail. A typical reason, they say, is that departments lacked incentives or needed more local autonomy [@vanalstyne1993]. We read the abstract of the working paper. It helps you read the scene without accusing anyone: Jonas and Noemi were not running away from work. They were refusing a cost that came with nothing in return.
+
+Iolanda, who recommends the architecture and manages neither of them, saw three ways out.
+
+- **Name an owner on the spot.** It completes the sheet and creates an owner on paper, who does not know how to correct the value.
+- **Copy the field as it is, for now.** The report comes out on time, with a number nobody defends.
+- **Leave the field out, with a date**, until someone finds out who writes it.
+
+She chose the third. The report by class was three weeks late, and Noemi, who needed it, was unhappy with good reason. Iolanda wrote the reason on the sheet and the name of the person who would investigate: her own.
+
+The log of writes gave the answer. In thirty days, the class had changed 412 times, always at 2 a.m., always from the same account: a routine belonging to the integration team itself, built two years earlier, which worked out the class from late deliveries. **The field was ours.** The shop was refusing credit to customers because delivery had been late with them, and nobody in the cooperative had decided that.
+
+The next meeting was shorter. The question was no longer who would be left with a problem, but which rule the cooperative wanted. Jonas and Noemi found that they needed two classes, with two names. As with the notes on the sheet, here too **it was not the same data**.
+
+::: exercicio The line nobody wants
+In a meeting, two departments each say that the other writes the field "supplier status". The project is due on Friday. Write what you say in the room, in up to four sentences, and what you put on the sheet.
+:::
+
+::: solucao
+**In the room.** "So today we do not know who writes it, and that is already a finding. I will not put down anyone's name unless that person can correct the value. The field stays out of Friday's delivery. I will look in the log of writes and come back on Wednesday with the account that changes it."
+
+**On the sheet.** Direction: unknown. Owner: open. Who investigates and by when. What goes without the field, and who has been told.
+
+**Criteria.** Did you treat both answers as sincere? Did you refuse an owner for show? Did you take on the investigation with a date, instead of leaving it "to the departments"? Did you warn those who lose by waiting? Anyone who wrote "owner: to be defined" and stopped there has created a line that will look the same a year from now.
+:::
+
+A principal takes a rule from this case into the next design: every calculated field carries, in its name or description, the process that calculates it. A director worries about another part. For two years, a credit rule applied to the members of the cooperative without anyone having approved it.
+
 ## If both directions are unavoidable, seven items
 
 1. The reason is written down, with an end date. "Temporary" with no date is not temporary.

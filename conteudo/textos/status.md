@@ -381,6 +381,50 @@ Esta é a sexta de Vale do Ipê com tudo o que a aula juntou.
 
 São dez linhas, e a última é a que mais falta por aí. Um relatório que pede e nunca diz o que aconteceu com o pedido ensina as pessoas a não pedir. A linha da previsão é a única com uma chance, e será conferida no fim do mês.
 
+## Uma linha por frente, igual na folha, na fala e na mensagem
+A folha de Samir serve a quem lê. Na mesma semana, a diretora pede a situação em voz alta, em um minuto, e a comunicação copia um trecho para o portal. É assim que três versões do mesmo projeto passam a circular. Na prática da autora, cada frente cabe em **uma linha de quatro campos**, e a mesma linha serve aos três lugares.
+
+| Frente | Próximo marco | Data final | Situação | Depende de |
+|---|---|---|---|---|
+| Avisos | 500 avisos de teste entregues, 24 de junho | 18 de julho | Vermelho, 15 dias | Direção, sobre as cartas |
+| Agenda | Dois postos marcando no sistema novo, 27 de junho | 31 de julho | Amarelo, 7 dias | Rede, para abrir a ligação com os postos |
+| Cadastro | Carga final conferida, 20 de junho | 4 de julho | Verde | Ninguém de fora |
+
+O **próximo marco** é o campo que mais falta nos relatórios. A data final está longe demais para alguém agir, e a cor não conta o que vem agora. O marco é a próxima coisa que outra pessoa consegue ver acontecer. Se a folha e a fala divergirem, corrija a linha, e não um dos textos. Quando a frente diz que algo está pronto, a palavra leva o seu degrau: "pronto em teste" e "pronto em produção" são notícias diferentes, como mostra [aula:dod].
+
+### Quem muda a cor quando a espera é de outra equipe
+A régua de março mede dias e verba. A autora combina também um gatilho para a dependência: a frente pede atenção quando **o próximo marco precisa de outra equipe, e ela ainda não respondeu**. O critério parece neutro. Olhe o que ele faz com gente.
+
+Noêmia lidera a agenda. Na quinta, escreve "amarelo, esperando a rede". Aldo, que cuida da rede, descobre a frase na reunião, diante da própria chefia. "Ninguém me disse que era para agora."
+
+Os dois têm razão em algo. Noêmia pediu há oito dias, e a linha mostra que o atraso não nasceu na equipe dela. Aldo tem trinta pedidos na fila, e o dela chegou sem data. Para uma, a cor é proteção. Para o outro, é uma acusação pública a que ele não pode responder.
+
+| Caminho | O que se ganha | O que se perde |
+|---|---|---|
+| Tirar o nome da rede da folha | A reunião fica calma | A direção não sabe onde pode ajudar |
+| Escrever sem avisar | A pressão destrava depressa | Aldo passa a responder por medo, e a esconder a fila |
+| Escrever, com aviso na véspera | Aldo chega com uma data ou com um motivo | Um dia de espera, e atritos resolvidos na véspera que a direção nunca vê |
+
+A prefeitura fica com o terceiro e escreve três regras antes do relatório seguinte. **O fato:** pedido feito com data, marco em até dez dias úteis e nenhuma resposta. **Quem muda a cor:** a dona da frente, depois de avisar a outra equipe. **As palavras:** "resposta pendente desde 5 de junho", e nunca "a rede não coopera". Para compensar a perda, Samir conta por mês quantas esperas se resolveram na véspera. Se forem muitas, o problema é a fila, e ela merece uma linha.
+
+### Dizer de quem é o trabalho
+Na terça a ligação abre. A coordenadora anuncia: "destravamos a rede". A frase é gentil e apaga duas pessoas. A versão exata cabe no mesmo fôlego: "a equipe do Aldo abriu a ligação na terça; a Noêmia fez o teste que mostrou onde estava fechada".
+
+Quase ninguém exagera por vaidade. Juliana Schroeder, Eugene Caruso e Nicholas Epley mostraram que as partes que cada pessoa diz ter feito somam mais de 100%, e que o excesso cresce com o grupo. Ele diminui quando a pessoa pensa antes no que as outras fizeram [@schroeder2016]. Lemos o resumo, e os estudos são de autoria de artigos e de grupos de estudo. A passagem para o relatório é da aula: antes de falar, percorra a coluna "depende de" e diga um nome por linha.
+
+A exatidão vale também a seu favor. "Propus quatro textos para os avisos" informa mais do que "ajudei com os textos". E cada pessoa fala do que é seu. Se a diretora perguntar a Samir pela agenda, ele passa a palavra a Noêmia. Se ela faltou, ele lê a linha, diz a data dela e oferece levar a pergunta. Quem dá notícia do trabalho alheio toda semana vira, aos olhos da direção, o responsável por ele.
+
+::: exercicio A linha que acusa
+Você lidera uma frente. O próximo marco, em seis dias úteis, depende do jurídico. O pedido foi feito há nove dias, sem data. Escreva a linha de quatro campos, a mensagem da véspera ao jurídico e a frase que dirá se a direção perguntar "de quem é a culpa?".
+:::
+::: solucao
+**Linha:** "Contrato assinado, dia 20; término em 15 de agosto; amarelo; depende do parecer do jurídico, resposta pendente." **Véspera:** "Sofia, amanhã a frente aparece em amarelo, porque o dia 20 depende do parecer. Meu pedido foi sem data, e isso é falha minha. Você tem uma previsão, ou prefere que eu leve à direção a pergunta sobre a prioridade?" **Na sala:** "O pedido saiu sem prazo. Hoje a pergunta é se este parecer passa na frente de outros."
+
+**Correção, de 0 a 5.** A linha traz um marco que outra pessoa vê (1). A mensagem chega antes da reunião e oferece uma saída (2). Você assume a data que não pôs (1). A resposta devolve à direção uma escolha de prioridade, sem nomear culpado (1).
+:::
+
+**Um degrau acima.** Quem é principal nota que publicar a situação dos outros dá poder, e devolve esse poder: cada dona escreve a sua linha. Uma diretora lê a última coluna de cima a baixo. Se quatro frentes esperam a mesma equipe, a folha não achou uma equipe ruim. Achou uma decisão de capacidade ou de prioridade que só a diretoria pode tomar, e que ninguém lhe pediu com clareza. O que ela não faz é contar amarelos por equipe: no mês seguinte, ninguém mais escreveria de quem depende.
+
 # quebre
 ## O carimbo do PAC: atrasou, muda a data, volta a ficar adequado
 O PAC divulgava balanços periódicos com um carimbo em cada empreendimento: "adequado", "atenção" ou "preocupante". O TCU quis saber se o carimbo espelhava a realidade. As equipes que auditavam as obras refizeram a classificação, seguindo o método oficial da forma mais fiel que puderam.

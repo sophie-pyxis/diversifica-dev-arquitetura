@@ -357,6 +357,48 @@ Cinco escolhas do modelo pedem explicação.
 
 A linha dos documentos envolve dados pessoais de crianças. O prazo de guarda e o que se pode pedir são perguntas para a pessoa encarregada de proteção de dados ou para uma advogada, e o quadro só diz quem as faz.
 
+## "Posso olhar" não é um A
+Na sexta-feira, alguém pergunta quem cuida das famílias que não conseguem usar o site. Tomás diz: "posso olhar". Na segunda, o quadro circula com o nome dele em duas linhas novas. Uma delas tem um A.
+
+Tomás escreve a Inês: "eu ia contar quantas são, e não responder por isso". Caio, que preencheu o quadro, fica sem jeito. Ele ouviu um sim e quis ajudar: linha vazia assusta a direção.
+
+As duas leituras são honestas. Tomás ofereceu uma hora. Caio precisava de um nome. Inês tem de entregar o quadro na quarta. E a linha é séria: quem não consegue usar o site pode perder a vaga.
+
+| Saída | O que ganha | O que custa |
+|---|---|---|
+| Deixar Tomás no A e "ajustar depois" | O quadro sai completo | O primeiro nome fica, e ele aprende a não se oferecer mais |
+| Apagar o nome e deixar a célula em branco | Ninguém responde pelo que não aceitou | O branco parece esquecimento, e todos supõem que é de alguém |
+| Escrever o vazio, com prazo e com quem vai preenchê-lo | O quadro diz a verdade | A direção vê uma falta, e Inês precisa explicá-la |
+
+Inês escolheu a terceira. Na prática da autora, são dois passos, nesta ordem.
+
+**Primeiro, o que cada pessoa disse.** Antes de dividir o trabalho, uma lista de conferência, com a frase e a data. Ela não divide nada.
+
+| Quem | O que disse, e quando | O que isto parece ser |
+|---|---|---|
+| Tomás | "Posso olhar quantas famílias são", sexta | Um levantamento, uma vez |
+| Aline | "O texto às famílias é comigo", sexta | Um compromisso |
+| Caio | "Se ninguém pegar, eu vejo", quinta | Uma oferta com condição |
+
+A lista vai às três pessoas com uma pergunta: "entendi certo?". Tomás corrige: "conto até terça e digo o que achei. Quem decide o que fazer é outra pessoa". Só depois disso alguém escolhe. É a diferença entre **citar** uma pessoa e **escalar** uma pessoa.
+
+**Depois, o vazio de propósito.** A linha ficou assim: "Famílias sem internet. A: *sem responsável até quinta, dia 14. Inês pede à direção que escolha, com a contagem de Tomás na mão*. Até lá, a secretaria matricula por telefone." São quatro informações: que está vazio, até quando, quem vai resolver e o que vale enquanto isso. Sem a segunda, "sem dono" vira um dono.
+
+Por que o branco sozinho é perigoso? A psicologia estuda há décadas o que acontece quando várias pessoas veem o mesmo problema. Peter Fischer e colegas reuniram 105 medidas, com mais de 7.700 participantes: a presença de outras pessoas reduz a chance de alguém ajudar, com um efeito médio de $g = -0{,}35$ [@fischer2011]. O mesmo trabalho mostra o limite. O efeito é menor quando o perigo é claro. Uma linha em branco em um quadro não parece perigo nenhum, e aí mora o problema. Lemos o resumo. São situações de socorro, em geral entre desconhecidos, e não quadros de projeto. A ponte é nossa.
+
+**O preço da escolha.** O quadro chegou à direção com um buraco à vista, e a diretora perguntou se Inês "não tinha conseguido fechar". Um quadro completo e falso teria poupado essa pergunta até o dia em que a primeira família ficasse sem vaga.
+
+::: exercicio Três frases ditas na reunião
+Classifique cada fala como compromisso, oferta com condição ou interesse, e escreva a mensagem de conferência: "deixa comigo, sai na quarta"; "acho que o pessoal da secretaria poderia ver isso"; "eu até conheço alguém que já fez". Depois escreva a linha do quadro para o que sobrou sem dona.
+:::
+::: solucao
+A primeira é compromisso. A segunda não é nenhuma das três: fala de quem não está na sala, e pede uma pergunta à secretaria. A terceira é interesse, e o que ela oferece é um contato. Mensagem: "Anotei que você entrega na quarta e que você pode nos passar um contato. Entendi certo? Nada disso é divisão de tarefas ainda". Linha: "Sem responsável até dia 22. Aline leva à secretaria na segunda. Até lá, vale o formulário antigo".
+
+**Correção, de 0 a 5.** Separa o que foi dito do que foi suposto (2). Pergunta antes de escrever o nome (1). O vazio tem data e alguém encarregado de resolvê-lo (1). Diz o que vale enquanto isso (1).
+:::
+
+**Um degrau acima.** Quem é principal lê os vazios antes dos nomes: vazio com data é gestão, e vazio sem data é risco. Uma diretora cuida do que acontece com quem mostra um buraco. Se a pergunta dela for "por que não fechou?", o próximo quadro chegará cheio de "posso olhar" com um A ao lado.
+
 ## No fim do projeto, cada A precisa de um destino
 O quadro de projeto tem uma falha embutida: ele descreve um grupo que vai acabar. No dia seguinte à entrega, alguém ainda precisa decidir se o formulário muda, se o documento é apagado, se o site sai do ar para manutenção. Se o quadro não disser quem, a resposta será "o pessoal do projeto", que já não existe.
 

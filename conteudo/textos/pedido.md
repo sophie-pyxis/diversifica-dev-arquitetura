@@ -353,6 +353,53 @@ Me responda até hoje às 16h se dá. Se não der, peço à central para segurar
 
 São cerca de 110 palavras. Falta alguma coisa? Uma: o que fazer com as vacinas que já estão na geladeira. Benedita resolveu isso por telefone com a central antes de escrever, porque era urgente. Mensagem nenhuma deveria ser o primeiro passo quando há risco correndo.
 
+## Leve a resposta que você daria, e deixe trocar
+Até aqui, a ação pedida era fazer algo. Muitos pedidos querem uma **decisão**, e nesses a pergunta aberta sai cara para quem responde.
+
+A cooperativa de artesãs fechou com uma rede de pousadas. Celina, que preside a cooperativa, aprovou o contrato por mensagem. Ao preparar a primeira entrega, Nair compara a mensagem com o texto assinado e acha três diferenças: quem paga a embalagem, até quando a pousada pode trocar peças e se a etiqueta leva o nome da artesã.
+
+O primeiro rascunho dela é honesto: "Celina, o que fazemos com a embalagem, com as trocas e com a etiqueta?". São três perguntas abertas, para alguém que está em viagem e não tem os papéis. Na prática da autora, o pedido leva **respostas propostas**, e quem decide aprova ou troca.
+
+::: exemplo A mensagem de Nair (caso fictício)
+"Celina, preciso de três decisões até quinta, às 12h, para a entrega de segunda. A sua mensagem e o contrato discordam em três pontos. Mostro os dois e digo o que eu faria.
+
+**1. Etiqueta (a que mais pesa).** Mensagem: com o nome da artesã. Contrato: só o da cooperativa. **Proponho** o nome da artesã, com um acréscimo ao contrato. Sem isso, 14 mulheres perdem a assinatura do próprio trabalho.
+
+**2. Embalagem.** Mensagem: pagamos nós. Contrato: não diz. **Proponho** dividir, porque o custo de 6 reais por peça não estava na conta.
+
+**3. Trocas.** Mensagem: 30 dias. Contrato: 60. **Proponho** 30, como você escreveu.
+
+Pode responder só com os números: 'sim' ou o que muda."
+:::
+
+Celina responde em dez minutos: "1, sim. 2, não: prometi à dona da pousada que a embalagem era nossa. 3, sim". Uma das três propostas estava errada, e a mensagem funcionou. Quem decide compara mais depressa do que cria. A proposta recusada trouxe à tona uma promessa que ninguém tinha registrado.
+
+### O poder que vai junto com a proposta
+Convém dizer o que a cena esconde. Quem escreve a proposta escolhe quais opções existem. Philippe Aghion e Jean Tirole deram nome a isso, em um modelo econômico: a autoridade **formal** é o direito de decidir, e a **real** é o controle de fato, que segue a informação. A real desce para quem está embaixo quando a chefia está sobrecarregada e quando há urgência, entre outros fatores [@aghion1997]. Lemos o resumo. Celina em viagem, com prazo na quinta, é quase um retrato das duas condições.
+
+Isso não torna errado propor. Obriga a propor às claras. Nair poderia ter mandado só o item da embalagem e resolvido os outros dois sozinha, porque "Celina vai aprovar mesmo". Seria mais rápido, e uma decisão sobre o nome de 14 mulheres teria sido tomada sem quem responde por elas. Também poderia ter mandado as três perguntas em branco. Seria mais neutro, e Celina decidiria pior, sem os papéis.
+
+O caminho escolhido tem um risco próprio: **a aprovação por cansaço**. Três cuidados o reduzem.
+
+- **A mais importante vem primeiro**, com o motivo de ser a que mais pesa.
+- **As duas fontes aparecem**, lado a lado, para que discordar não exija procurar papel.
+- **A melhor razão contra** a proposta entra quando existe. Na etiqueta, faltou uma: a pousada talvez peça um preço menor pelo acréscimo.
+
+Quando a resposta volta como "ok para tudo" em um minuto, e a decisão não tem volta, faça uma pergunta a mais: "na etiqueta, o acréscimo pode reabrir o preço. Mantemos?". Custa uma mensagem.
+
+E há decisões que não cabem nesse formato. Se você ainda não sabe o bastante para propor, diga isso e peça uma conversa. Uma proposta inventada para parecer preparada gasta a confiança que sustenta as próximas.
+
+::: exercicio Três perguntas viram três propostas
+Você organiza o campeonato de futebol do bairro. Precisa saber da associação: o horário das finais, o que fazer se chover e quem guarda as chaves. Escreva a mensagem com três propostas e marque a que tem mais consequência.
+:::
+::: solucao
+Uma versão: "Preciso de três respostas até quarta. **1, a que mais pesa: chuva.** Proponho adiar para o sábado seguinte, porque o campo molhado machuca. O contra: o juiz cobra de novo, 200 reais. **2.** Finais às 16h, por causa do calor. **3.** As chaves ficam com o Beto, que mora em frente; ele já topou. Responda com o número e 'sim' ou o que muda."
+
+**Correção, de 0 a 5.** Cada item tem uma resposta proposta e um motivo (2). A mais importante está marcada e em primeiro (1). Traz um contra real (1). Beto foi consultado antes de virar proposta (1).
+:::
+
+**Um degrau acima.** Quem é principal guarda as propostas recusadas: elas mostram onde ela ainda não entende o critério de quem decide. Uma diretora que recebe só propostas prontas faz, de vez em quando, a pergunta que devolve o poder ao lugar: "que opção você descartou antes de me escrever?". Se nunca troca nada, das duas uma: ou a equipe acerta sempre, ou ela deixou de decidir e ainda não soube.
+
 # quebre
 O pedido quebrado da primeira passada não tinha data. As falhas desta parte aparecem em pedidos feitos por gente competente, sob pressão, para quem queria ajudar.
 

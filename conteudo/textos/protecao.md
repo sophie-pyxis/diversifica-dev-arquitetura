@@ -515,6 +515,41 @@ O mesmo guia lembra que publicações repetidas precisam ser vistas à luz das a
 
 Na corrida, a porta muda a resposta. Nilza publica no jornal, e a porta é a primeira: só totais. Uma pesquisadora que estuda horários de treino pode entrar pela quarta e ver linhas com token, em uma sala, por duas semanas. A técnica dela é mais fraca, e o risco pode ser menor.
 
+## Antes da porta, pergunte se o dado precisa viajar
+As quatro portas supõem que algo vai sair. Falta a pergunta anterior: **quais colunas precisam deixar a sala?** A empresa que mede os tempos da corrida precisa do número de peito, da onda de largada e da categoria. A base de inscrições guarda também documento, telefone de emergência, forma de pagamento e um campo livre em que algumas pessoas contaram de uma cirurgia.
+
+Wagner, da cronometragem, pediu a base inteira: "Manda tudo, a gente apaga o que não usar". Ele não estava sendo descuidado. No evento anterior faltou uma coluna, e a equipe dele passou a madrugada de sábado recortando planilhas. Quem já pagou por uma falta pede sobra.
+
+Mirela, que cuida da base, tinha três respostas possíveis.
+
+| Resposta | O que acontece com o dado | O que custa |
+|---|---|---|
+| Mandar tudo e esconder lá | Já saiu quando a proteção começa | Nada hoje. Depois, confiar em cada pessoa do outro lado |
+| Mandar tudo com máscara | Sai mascarado, e o campo livre escapa da regra | Uma regra por coluna, inclusive as que ninguém vai usar |
+| **Reduzir antes de copiar** | Só três colunas saem | Uma tabela a mais, uma tarefa diária, e coluna nova só com pedido |
+
+A terceira cria, ao lado da base, uma cópia pequena com as colunas aprovadas, e dá acesso **somente a essa cópia**. A credencial de Wagner nem existe na base de origem. Nenhuma técnica desta aula precisa funcionar para proteger o que não foi copiado.
+
+O setor de cartões conhece bem essa economia. O guia do conselho que mantém o padrão explica como separar os sistemas que tocam o dado do cartão reduz o que precisa ser avaliado, o custo e o risco, este por concentrar o dado em menos lugares e mais controlados [@pciescopo2017, p. 7]. O guia trata de redes, e o mesmo princípio vale aqui: cada sistema que não recebe o dado deixa de ser um problema.
+
+Dito assim, parece resolvido. Na mesa, costuma dar errado por um motivo humano. Awanthika Senarath e Nalin Arachchilage pediram a 24 pessoas que desenvolvem software um projeto com o mínimo de dados. Dezenove disseram ter dificuldade em limitar a coleta, porque naquele momento não conheciam todo o potencial dos dados. E a maioria das que tentaram acabou limitando o armazenamento, e não a coleta nem o compartilhamento [@senarath2018, p. 3]. É um estudo pequeno, com um sistema de saúde imaginário. Ele descreve bem a sala de Mirela: **guardar menos parece prudência, e pedir menos parece risco.**
+
+Mirela não respondeu com uma aula sobre a lei. Perguntou: "Que coluna faltou da outra vez?". Era a onda de largada. Ela pôs essa coluna na lista antes que ele pedisse e ofereceu o que Wagner queria de fato, que era não passar outra madrugada: um arquivo de ensaio, com inscrições inventadas, dez dias antes da prova. Se faltasse algo, haveria tempo.
+
+O preço ficou visível na semana seguinte. A organização decidiu, de última hora, premiar por equipe, e a coluna não estava na cópia. Foi preciso pedir, aprovar e refazer: um dia inteiro. Mirela contou esse dia no relatório final, junto com o que deixou de sair. Uma proteção que esconde o próprio custo perde a próxima discussão.
+
+::: exercicio "A gente apaga"
+Um parceiro escreve: "É mais rápido mandar a base completa. Temos contrato de sigilo e apagamos no fim". Responda em até cinco linhas.
+:::
+
+::: solucao
+"O contrato ajuda, e vamos mantê-lo. Mesmo assim, prefiro que vocês não precisem apagar nada: mando três colunas, número, onda e categoria. Na sexta vocês recebem um arquivo de ensaio com dados inventados. Se faltar uma coluna para a medição, me digam qual e para quê até terça, e respondo no mesmo dia. Assim a semana da prova não depende de planilha recortada."
+
+**Critérios.** Reconhece o que o contrato faz sem trocá-lo pela redução? Nomeia as colunas? Resolve o medo do outro lado, que é a falta? Dá prazo dos dois lados? Uma resposta que só diz "por segurança, não podemos" deixa o parceiro sem caminho e o ensina a pedir a outra pessoa.
+:::
+
+Quem é principal transforma a cópia reduzida em modelo pronto, para que o próximo parceiro a receba em um dia: a opção segura precisa ser também a mais rápida. Quem dirige pergunta quantas bases completas já estão com parceiros antigos, e quem confirmou que foram apagadas.
+
 ## A frase que o objetivo desta aula pede
 Escolher a técnica é meia tarefa. A outra metade é dizer o que sobra, sem adjetivo. A aula propõe uma frase com cinco lacunas:
 

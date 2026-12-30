@@ -515,6 +515,41 @@ The same guide reminds us that repeated releases have to be seen in the light of
 
 In the race, the door changes the answer. Nilza publishes in the newspaper, and hers is the first door: totals only. A researcher studying training times can go in through the fourth and see rows with a token, in a room, for two weeks. Her technique is weaker, and the risk may be smaller.
 
+## Before the door, ask whether the data needs to travel
+The four doors assume that something will leave. The earlier question is missing: **which columns need to leave the room?** The company that times the race needs the bib number, the starting wave and the category. The entries database also holds the identity document, an emergency telephone number, the payment method and a free-text field in which some people mentioned an operation.
+
+Wagner, from the timing company, asked for the whole database: "Send everything, we will delete what we do not use". He was not being careless. At the previous event a column was missing, and his team spent Saturday night cutting up spreadsheets. Someone who has already paid for a shortage asks for a surplus.
+
+Mirela, who looks after the database, had three possible answers.
+
+| Answer | What happens to the data | What it costs |
+|---|---|---|
+| Send everything and hide it there | It has already left when protection begins | Nothing today. Later, trusting every person on the other side |
+| Send everything masked | It leaves masked, and the free text escapes the rule | One rule per column, including those nobody will use |
+| **Reduce before copying** | Only three columns leave | One more table, a daily job, and a new column only on request |
+
+The third creates, beside the database, a small copy with the approved columns, and gives access **only to that copy**. Wagner's credential does not even exist in the source database. None of the techniques in this lesson has to work to protect what was not copied.
+
+The card industry knows this saving well. The guide from the council that maintains the standard explains how separating the systems that touch card data reduces what has to be assessed, the cost and the risk, the last one by gathering the data into fewer, more controlled places [@pciescopo2017, p. 7]. The guide is about networks, and the same principle holds here: each system that does not receive the data stops being a problem.
+
+It sounds plain once it has been said. At the table, it often goes wrong for a human reason. Awanthika Senarath and Nalin Arachchilage asked 24 software developers for a design with the minimum of data. Nineteen said they had trouble limiting collection, because at that moment they did not know the full potential of the data. And most of those who tried ended up limiting storage, and not collection or sharing [@senarath2018, p. 3]. It is a small study, with an imaginary healthcare system. It describes Mirela's room well: **keeping less looks prudent, and asking for less looks risky.**
+
+Mirela did not reply with a lesson on the law. She asked: "Which column was missing last time?". It was the starting wave. She put that column on the list before he asked for it and offered what Wagner really wanted, which was not to lose another night: a rehearsal file, with invented entries, ten days before the race. If something was missing, there would be time.
+
+The price became visible the following week. The organisers decided, at the last minute, to award team prizes, and the column was not in the copy. It had to be requested, approved and rebuilt: a whole day. Mirela reported that day in the final report, next to what had not left. A protection that hides its own cost loses the next argument.
+
+::: exercicio "We will delete it"
+A partner writes: "It is quicker to send the full database. We have a confidentiality contract and we delete it at the end". Answer in up to five lines.
+:::
+
+::: solucao
+"The contract helps, and we will keep it. Even so, I would rather you had nothing to delete: I am sending three columns, number, wave and category. On Friday you will receive a rehearsal file with invented data. If a column is missing for the timing, tell me which and what for by Tuesday, and I will answer the same day. That way race week does not depend on a cut-up spreadsheet."
+
+**Criteria.** Does it recognise what the contract does without trading the reduction for it? Does it name the columns? Does it settle the other side's fear, which is a shortage? Does it give dates on both sides? An answer that only says "for security reasons, we cannot" leaves the partner without a path and teaches them to ask somebody else.
+:::
+
+A principal turns the reduced copy into a ready-made pattern, so that the next partner gets it in a day: the safe option also has to be the quickest. A director asks how many full databases are already with former partners, and who confirmed that they were deleted.
+
 ## The sentence this lesson's objective asks for
 Choosing the technique is half the task. The other half is to say what remains, with no adjective. The lesson proposes a sentence with five gaps:
 

@@ -20,14 +20,14 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 <!-- niveis:top -->
 The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**508 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
+**524 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by level, at principal and doctoral depth.
 
 | Level | What you learn to do | Lessons | Up to research |
 |---|---|---:|---:|
-| [1. First steps in Python](https://sophie-pyxis.github.io/sopa-architecture-formation/#n1) | Start from zero and write short programs that display, calculate, decide and repeat. | 30 | 1 |
-| [2. Store and organise](https://sophie-pyxis.github.io/sopa-architecture-formation/#n2) | Choose the right structure for each piece of data and store it outside the program. | 24 | – |
+| [1. First steps in Python](https://sophie-pyxis.github.io/sopa-architecture-formation/#n1) | Start from zero and write short programs that display, calculate, decide and repeat. | 30 | 2 |
+| [2. Store and organise](https://sophie-pyxis.github.io/sopa-architecture-formation/#n2) | Choose the right structure for each piece of data and store it outside the program. | 24 | 1 |
 | [3. Functions, errors, tests and types](https://sophie-pyxis.github.io/sopa-architecture-formation/#n3) | Split a program into small parts that you can test and trust. | 34 | 1 |
 | [4. Objects](https://sophie-pyxis.github.io/sopa-architecture-formation/#n4) | Represent ideas from the problem with data and behaviour in the same place. | 20 | 1 |
 | [5. Tools of the trade](https://sophie-pyxis.github.io/sopa-architecture-formation/#n5) | Work as a team does: history, environments, automation and records. | 35 | – |
@@ -42,10 +42,10 @@ The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass o
 | [14. Distributed systems](https://sophie-pyxis.github.io/sopa-architecture-formation/#n14) | Reason about capacity, failure and consistency when there is more than one machine. | 32 | 32 |
 | [15. ERP and CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/#n15) | Connect and choose the systems almost every company already has: SAP, TOTVS and Salesforce. | 32 | – |
 | [16. Solution architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n16) | Make decisions that other people can understand, test and revisit. | 91 | 91 |
-| [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 37 |
+| [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 41 |
 | [18. Processes and agility](https://sophie-pyxis.github.io/sopa-architecture-formation/#n18) | Improve the flow of work with measurement and respect for people. | 52 | 52 |
 | [19. Business and leadership](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19) | Decide with money, risk and people at the same table. | 208 | 208 |
-| [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 35 |
+| [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 45 |
 
 You do not need to take them all. Pick the level that matches what you know today. Getting ready for an interview? Go to [exams and interviews](https://sophie-pyxis.github.io/sopa-architecture-formation/#provas) and to level 20.
 <!-- /niveis -->

@@ -1006,6 +1006,54 @@ SELECT count(*) AS linhas, sum(valor) AS total
 
 O total caiu de 95 para 30, e 30 é um número que ninguém estranharia.
 
+## O total que caiu e agradou
+O quinto defeito da tabela, visto de perto, tem uma versão que custa caro: a linha que não encontra o seu **preço**. A excursão agora é mensal. Uma tabela guarda quantas pessoas foram a cada atividade, e outra, o preço por pessoa. Em abril estreou o rapel, e ninguém o cadastrou na tabela de preços. Os valores são inventados.
+
+```sql rodar
+CREATE TABLE idas AS SELECT *
+  FROM (VALUES ('março', 'trilha', 30), ('março', 'canoa', 30),
+    ('abril', 'trilha', 32), ('abril', 'canoa', 24),
+    ('abril', 'rapel', 14)) AS t(mes, atividade, pessoas);
+CREATE TABLE precos AS SELECT *
+  FROM (VALUES ('trilha', 60), ('canoa', 90)) AS t(atividade, preco);
+
+SELECT mes, sum(pessoas * preco) AS total
+FROM idas JOIN precos USING (atividade)
+GROUP BY mes ORDER BY mes DESC;
+
+SELECT mes, count(*) AS itens, count(preco) AS com_preco,
+       CASE WHEN count(*) = count(preco)
+            THEN sum(pessoas * preco) END AS total
+FROM idas LEFT JOIN precos USING (atividade)
+GROUP BY mes ORDER BY mes DESC;
+```
+
+A primeira consulta diz que o gasto caiu de 4.500 para 4.080, uns 9%. O rapel saiu da conta porque a junção interna descarta quem não tem par. A segunda guarda todos os itens, conta quantos têm preço e só publica o total quando a cobertura está completa. Em abril, ela mostra 3 itens, 2 com preço e nenhum total.
+
+Agora a cena. Davi coordena as excursões e recebeu o primeiro número na sexta-feira. No sábado, contou à associação que tinha economizado. Célia cuida do relatório de custos: ela não escolhe as atividades nem os preços, e responde pelo número. Na segunda, achou o furo. O preço do rapel era 110, o que dá 1.540 a mais. Abril tinha custado 5.620: um **aumento** de quase 25%.
+
+Repare que ninguém estranhou a queda. Se o total tivesse subido 9%, alguém teria aberto a planilha no mesmo dia. Peter Ditto e David Lopez estudaram isso em três experimentos: informação que combina com a conclusão desejada é examinada com menos rigor, e quem recebia um resultado de exame ruim demorava mais a aceitá-lo e queria repeti-lo com mais frequência do que quem recebia um bom [@ditto1992]. Lemos o resumo. Eram exames e pessoas em laboratório, e a passagem para um relatório de custo é nossa. A regra que sai daí custa um minuto: **confira a boa notícia com o rigor que você daria à má.**
+
+Célia tinha uma escolha desconfortável. Podia corrigir o número em silêncio no relatório de maio, e deixar Davi descobrir em público. Podia escrever para todo mundo e corrigi-lo diante da associação. Ligou para ele primeiro. Contou o que houve, com o valor, e disse que o relatório corrigido sairia às 17h. Davi ficou bravo, e com alguma razão: o número errado tinha saído da mesa dela. Ela disse isso antes que ele dissesse. A correção saiu às 17h, assinada pelos dois.
+
+O custo de avisar primeiro é o tempo. Durante quatro horas, a associação continuou com a informação errada. Se alguém fosse decidir algo com ela nessa tarde, a ordem certa seria outra: avisar a todos já, e a Davi no mesmo minuto.
+
+Sobrou a pergunta que a consulta não responde: **de quem é a tabela de preços?** Bruno faz as contratações e disse que só negocia. Davi disse que só escolhe. Célia, que só usa, estava virando dona por falta de outra pessoa. É comum: quem recusa um dado costuma recusar a cobrança que vem com ele. O que destravou foi trocar "dono da tabela" por uma tarefa com tamanho conhecido: quem fecha a contratação grava o preço no mesmo dia, dois minutos, umas três vezes por mês. Bruno aceitou isso. Tinha recusado algo sem fim.
+
+Ficou combinado também o que a tela faz quando falta um preço. Ela não mostra um total menor. Mostra **o último mês fechado**, com o nome do mês e o aviso "abril em aberto: falta 1 preço de 3 itens". O relatório atrasa às vezes, e essa é a parte de que Davi não gosta. Na prática da autora, que é experiência e não pesquisa, atraso com motivo escrito desgasta menos a confiança do que um número que muda depois de comemorado. Quando bloquear e quando seguir com aviso está em [aula:gate].
+
+::: exercicio A ligação de Célia
+Escreva as três primeiras frases que Célia diz a Davi. Ele já contou a economia à associação.
+:::
+
+::: solucao
+"Davi, o número de abril que eu te mandei na sexta estava errado, e o erro foi do relatório. Faltou o preço do rapel: o gasto foi 5.620, e não 4.080, então subiu em vez de cair. Quero te contar antes de corrigir para os outros, às 17h, e combinar com você como a associação fica sabendo."
+
+**Critérios.** O fato vem na primeira frase? O valor certo aparece? Ela assume a parte dela sem culpar Bruno, que não está na conversa? Há uma hora marcada, que não depende de Davi concordar? Quem começou com "sabe aquele número?" fez o outro adivinhar. Quem perguntou "tudo bem se eu corrigir?" pôs em votação o que não se vota.
+:::
+
+Um degrau acima, quem é principal não procura o próximo furo na mão: põe a contagem de itens sem preço como teste em todo relatório que multiplica. Quem dirige faz a pergunta que ninguém fez no sábado, de preferência em voz alta e para as boas notícias: "e o que ficou de fora desta conta?".
+
 ## O pior plano vem de confiar demais em uma estimativa baixa
 Quando a estimativa diz "uma linha", laços aninhados parecem a escolha mais barata. Se vierem cem mil, o banco percorre a outra tabela cem mil vezes. Leis e colegas isolaram esse caso no PostgreSQL 9.4. As consultas que não terminavam em tempo razoável tinham quase todas uma junção por laços, sem índice, escolhida por causa de uma estimativa baixa demais. Proibir essa opção eliminou os casos sem fim e não deixou nenhuma consulta mais lenta. Com mais uma mudança, a tabela de hash que cresce durante a execução, menos de 4% das consultas ficaram acima de duas vezes o tempo obtido com os números verdadeiros [@leis2015, p. 209].
 

@@ -616,6 +616,54 @@ Copie, apague os exemplos e use. Cabe em uma página de propósito.
 
 O último espaço liga a última linha à primeira. Se ele ficar em branco em todas as decisões, a folha está sendo preenchida, e não usada.
 
+## Cinco sinais na segunda, e o que fazer com a resposta que não veio
+A lista do museu tem agora 38 linhas. Inês não relê todas. Na segunda, antes de abrir as mensagens, ela procura cinco sinais, em dez minutos. O hábito é prática da autora.
+
+| Sinal | O que Inês achou nesta segunda |
+|---|---|
+| Item parado há dias | O contrato da câmera, igual há oito dias |
+| Pedido sem dona | "Alguém precisa ver o seguro das caixas" |
+| Documento sem revisão perto do prazo | O texto de devolução das caixas, para quinta |
+| Semana acima das horas | Caio, com três linhas que vencem na quarta |
+| Decisão falada que não foi escrita | Abel disse no corredor que a sala 2 fecha em maio |
+
+Os cinco avisam **antes** do dia do prazo. Mas repare no nome de Caio. Inês pode levar a tabela à reunião e perguntar por que tudo está com ele. Seria um jeito rápido de ensinar as pessoas a não pôr o próprio nome em linha nenhuma.
+
+Ela vai até a mesa dele. "Três coisas suas vencem na quarta. Foi escolha, ou foi acúmulo?" Foi acúmulo. Duas linhas tinham caído ali porque ele falou do assunto primeiro. Uma volta para Abel, que tem a assinatura. A outra depende de uma resposta de fora.
+
+É aqui que a lista costuma travar. A fábrica das caixas ainda não disse que umidade elas aguentam. Naila quer parar a devolução até a resposta chegar: "se a caixa estraga a ficha, não tem volta". Abel quer seguir: "a transportadora está paga". Os dois protegem algo caro.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| Parar tudo até a fábrica responder | Nenhuma ficha corre risco | Quatro etapas esperam por uma pergunta que só afeta uma |
+| Seguir como se a resposta fosse boa | O calendário anda | O palpite vira fato, e ninguém lembra que era palpite |
+| Usar uma resposta provisória, a mais cuidadosa, e segurar só o que depende dela | Quase tudo anda | O provisório custa mais, e pode ficar para sempre |
+
+Escolheram a terceira. A linha deixou de ser "pergunta em aberto" e ganhou cinco partes:
+
+- **O que falta, e por quê:** a umidade máxima da caixa; o manual não diz.
+- **Quem fornece:** a fábrica, pelo contato de Naila, até dia 27.
+- **O que vale até lá:** o menor limite entre as caixas que o museu já usa.
+- **O que fica preso:** só a estante úmida. As outras três seguem.
+- **Quando o provisório acaba:** no dia 27. Se não houver resposta, Abel escolhe entre medir em um laboratório e trocar de caixa.
+
+A última parte impede que o cuidado vire hábito. Sem ela, em dois anos alguém perguntará por que a estante úmida nunca foi devolvida.
+
+Olhar toda semana ajuda? Há boa evidência de que **acompanhar o próprio progresso** ajuda a cumprir metas. Benjamin Harkin e colegas reuniram 138 estudos com sorteio e 19.951 participantes: o efeito médio foi de 0,40, que por convenção fica entre pequeno e médio. Era maior quando o progresso ficava registrado e quando era contado a outras pessoas [@harkin2016]. Lemos o resumo. São metas de cada pessoa, e não linhas de um projeto. O estudo também não pergunta o que acontece quando "contar aos outros" significa expor alguém à chefia. Por isso a ronda de Inês começa em uma mesa, e não em um telão.
+
+**O preço da escolha.** O limite provisório obrigou a equipe a usar um desumidificador que talvez não fosse preciso. E dez minutos toda segunda são de Inês. Eles entraram na descrição do trabalho dela, para que não virassem favor.
+
+::: exercicio A sua ronda de segunda
+Procure os cinco sinais em uma lista de trabalho de verdade. Escolha uma pergunta sem resposta e escreva as cinco partes da linha. Depois escreva a primeira frase que diria à pessoa cujo nome mais apareceu.
+:::
+::: solucao
+Um exemplo de linha: "Falta o número de inscritos, porque a inscrição fecha dia 30. Fornece: secretaria, até dia 31. Até lá vale 80, o máximo da sala. Fica presa só a compra dos lanches. Dia 31, sem número, compramos para 60 e avisamos." Primeira frase: "Vi quatro linhas suas nesta semana. O que você tiraria daqui, se pudesse?".
+
+**Correção, de 0 a 5.** Os sinais vêm da lista, e não da memória (1). A resposta provisória está marcada como provisória, com data para acabar (1). Diz o que fica preso e o que anda (1). O provisório erra para o lado menos perigoso (1). A frase abre uma conversa, e não uma cobrança (1).
+:::
+
+**Um degrau acima.** Quem é principal lê os provisórios vencidos de vários projetos: eles mostram onde a casa funciona à base de palpite. Uma diretora olha o sinal da semana acima das horas e faz a pergunta que ninguém abaixo pode fazer: qual destas três coisas eu paro de pedir?
+
 ## Um projeto de pesquisa que cabe em um semestre
 **Pergunta.** Em projetos que mantêm listas de suposições, com que frequência uma suposição cai, quanto tempo leva para virar problema registrado e o que acontece com as decisões que dependiam dela?
 

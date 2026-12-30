@@ -324,6 +324,44 @@ The fourth row is the most useful. Hardly anyone wants to refuse in front of the
 
 The rule also holds for those in charge. If the head says "I'll think about the budget", the line is "Olga answers about the budget by Friday". Many summaries record precisely the commitments of those lower down and leave vague those of the people above. Count, in an old summary, how many of the managers' tasks have a date.
 
+## Before sharing out the work, the list of what each person said
+The table above serves whoever writes afterwards. There is an earlier use, at the moment when the work is about to be shared out. In the author's practice, the first list does not say who does what. It says **what each person has already said aloud, and when**. It is material for checking, and the sharing out comes later.
+
+The fair's team meets again. There are five weeks to go, and Caio wants to leave with everything allocated. He puts up a draft with seven tasks and seven names. Lena suggests changing the column headings before anyone reads it.
+
+| Person | What they said, and when | What Caio's draft said | The correction |
+|---|---|---|---|
+| Rui | "I can look at the sound", the 3rd | Rui is in charge of the sound | "Looking means seeing whether the speaker works. Running it on the day, I don't know how" |
+| Lena | "I'll print the map", the 3rd | Lena does the map and the posters | "The map, yes. Nobody asked me about the posters" |
+| Alba | Nothing | Alba runs the juice stall | "That was last year. This year I can't" |
+| Olga, the head | "I'll talk to the town hall", the 10th | No line | "That's true. I'll answer by Friday" |
+
+Nobody lied, and Caio did not mean to push anything on anyone. He rounded up. Rui offered a look and was given an evening's work. Alba was given the stall because she looked after it last time.
+
+Notice what the second column does to the hierarchy. Olga's promise has a line too, in the same type as the others. For Caio, showing a list in which **everyone** appears costs less than chasing the head in private.
+
+### Two routes, and the price of each
+Sharing out on the spot has merit. The energy is there, and everyone leaves with a name beside a task. The price appears later: whoever did not want to refuse in front of the group refuses in silence, close to the date.
+
+Showing the list first and choosing the next day gives people time to say no. The price is a day, and some embarrassment: sound and stall are left **with no owner** in front of Olga. Caio is afraid of looking disorganised. He chooses the list all the same, and writes the gap with a deadline: "sound on the day of the fair: no owner until Thursday at noon, when we choose". That way nobody assumes it already belongs to someone.
+
+When the time comes to choose, Caio does not ask "who can?". You have seen why: the open question tends to find the same people every time, and in the laboratory of Babcock and colleagues that depended on whom the group **expected** to volunteer [@babcock2017]. He reads out the free tasks with the time each one takes and goes round the table. Each person picks one or says that they are taking none.
+
+There is a serious objection to the list. Lucy Suchman criticised, in the 1990s, the systems that classified each utterance as a request or a promise, because the category gives someone the power to monitor [@suchman1993]. A list of "what you said" can turn into that. Three precautions keep it honest. Each person corrects their own line, without justifying it. The corrected line **replaces** the old one, leaving no trail of accusation. And the list is thrown away once the work has been shared out.
+
+Whoever writes can look at themselves too. Compare what you meant to say in the meeting with what came out in the record. If your request is not there, perhaps the fault does not lie with the note-taker. That exercise is in [aula:reuniao].
+
+::: exercicio From offer to line
+In a meeting, these were heard: "if nobody else can, I'll see to the transport" (Davi); "Marta always does the spreadsheet" (Caio, with Marta absent); "I'm going to ask for money" (the manager, with no date). Write the checking list and what you would do with each line before sharing out the work.
+:::
+::: solucao
+**Davi:** he offered himself as a last resort. Ask the others first, and only then come back to him, with the time the task takes. **Marta:** she said nothing. The line is "nobody", and someone asks her, in private, with the freedom to refuse. **The manager:** she said she will ask. The date of the answer is missing: "by when will we know, whether it is a yes or a no?".
+
+**Marking, from 0 to 5.** Separates Davi's offer from a commitment (1). Records no task for the person who was absent (2). Asks for a date from the person in charge as well (1). Leaves in writing what has no owner, with a deadline (1).
+:::
+
+**One step up.** A principal reads two lists in a row and looks for the task that changes meaning between speech and paper, always in the same direction: the person said less than was attributed to them. A director takes the uncomfortable reading. If people refuse only when the list has had a night to rest, saying no in front of her is expensive. Theory calls this voice and silence, and the work is hers, not the note-taker's. See [aula:segpsico].
+
 ## By date or by person?
 The first pass sorted by deadline and warned that, with twenty tasks, grouping by person would help more. Let us check.
 

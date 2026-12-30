@@ -258,6 +258,51 @@ Nem tudo cabe em cada item. Medir o desempenho com volume real a cada mudança d
 
 Ter níveis traz um risco: a palavra "pronto" volta a ter três sentidos. Dois cuidados resolvem. Cada nível ganha um nome próprio, como "pronto do item" e "pronto para lançar". E o que falta entre um e outro fica visível, com tamanho, como na conta das 144 horas. O movimento desejado é sempre o mesmo: trazer linhas de cima para baixo, até que lançar deixe de ser um acontecimento.
 
+## A escada do pronto: uma palavra para cada degrau
+A lista responde sim ou não sobre um item. A liderança pergunta outra coisa: "onde isso está?". Na prática da autora, o time combina uma palavra para cada degrau, e ninguém diz "pronto" sem dizer em qual.
+
+| Degrau | O que já é verdade | O que ainda pode dar errado |
+|---|---|---|
+| Desenhado | Alguém revisou o desenho | Tudo o que só aparece ao construir |
+| Funcionando em teste | Roda, com dados de ensaio | Volume, dados reais, permissões |
+| Conferido por quem é dono | A área dona olhou o resultado e disse sim | O que acontece no dia a dia |
+| Em produção | As pessoas conseguem usar | Elas podem não usar, ou não entender |
+| Aceito por quem usa | Quem usa resolveu o que precisava | Manutenção e mudança |
+
+Na cooperativa de energia solar, o item já cumpre a definição de pronto do time. Falta o lançamento. Na reunião do conselho, Marcos diz: "a segunda via está no ar". Zuleica, que preside, pega o celular e procura a conta da própria casa. Não aparece. O sistema novo tem os dados de duas das seis cidades, e a dela não é uma delas.
+
+Marcos pode explicar que era quase isso. Pode dizer que o ambiente de teste confundiu todo mundo. As duas saídas têm um fundo de verdade. Ele escolhe uma terceira, em três frases: "Obrigado, eu disse errado. Está em teste, com duas cidades. Em produção, para as seis, no dia 22, se o faturamento conferir as contas até o dia 18."
+
+O preço é visível. O anúncio perdeu o brilho, e o conselho viu o erro. O preço da outra escolha apareceria no mês seguinte, quando Zuleica ouvisse "pronto" de qualquer equipe e pegasse o celular para conferir.
+
+### O que cada um ganha com a palavra vaga
+Convém olhar por que ela sobrevive. Marcos prometeu a entrega, e "está no ar" encerra a cobrança. Lia sabia das duas cidades e ficou calada, porque corrigir um colega diante do conselho parece deslealdade. Zuleica tinha interesse em ouvir a frase: ela falaria com os cooperados no sábado. Uma palavra imprecisa pode servir às três pessoas ao mesmo tempo, e por isso ninguém a conserta.
+
+O combinado muda depois daquele dia. Qualquer pessoa pode perguntar "em que degrau?", e a pergunta não conta como crítica. Lia ganha um jeito de corrigir sem expor.
+
+### Uma escada famosa, e onde ela range
+A NASA criou nos anos 1970 uma escala de maturidade de tecnologia, usada até hoje para decidir investimentos de muitos milhões. Alison Olechowski e colegas entrevistaram 19 pessoas de sete organizações que a aplicam e encontraram 15 dificuldades, em três grupos: a complexidade do sistema, o planejamento e a revisão, e a validade da avaliação. Quem usa a escala apontou as de **complexidade do sistema** como as mais críticas [@olechowski2020]. Lemos o resumo.
+
+A lição para o time é da aula. Um degrau descreve uma peça. A tela da cooperativa estava dois degraus à frente dos dados que ela mostra, e o degrau que Zuleica sentiu foi o dos dados. Quando várias peças entram na mesma frase, vale **o degrau da peça mais atrasada**, com o nome dela. A segunda lição vem do terceiro grupo: alguém precisa dizer quem confirma cada degrau. "Conferido por quem é dono" só existe se a dona disse sim, e não se o time achou que ela diria.
+
+### Pronto também é provar o que não está lá
+Alguns acordos são sobre ausência. A cooperativa decidiu que a gráfica que imprime as contas não recebe a data de nascimento de ninguém. "Não pedimos esse campo" não prova nada. O critério ganha uma busca pela data de nascimento no arquivo enviado, e o resultado precisa ser **zero**.
+
+Há uma armadilha: a busca com o nome errado também devolve zero. Por isso ela roda antes em um arquivo de ensaio que **contém** o campo, e ali precisa achar. Zero no arquivo de verdade só vale depois disso. A busca fica guardada e roda a cada envio, porque um campo pode voltar sem que ninguém decida.
+
+Quem pede essa linha costuma ser visto como quem atrasa. Diga em voz alta quem ela protege: a cooperada que nunca vai saber que esse risco existiu.
+
+::: exercicio Em que degrau?
+Diga o degrau de cada frase e o que falta para o próximo. (a) "O relatório novo já saiu certo no meu computador." (b) "A tela está publicada, e em duas semanas ninguém a abriu." (c) "O financeiro ainda não olhou, mas os números batem." Depois escreva como corrigiria, em reunião, uma colega que disse "está pronto" sobre a frase (c).
+:::
+::: solucao
+(a) Funcionando em teste; falta a conferência de quem é dono. (b) Em produção; falta saber se serve a alguém, e talvez perguntar por que não abriram. (c) Funcionando em teste, mesmo com os números batendo: a dona não disse sim. Correção possível: "Para eu anotar certo: está em teste, e o financeiro confere quando?".
+
+**Correção, de 0 a 5.** Acerta os três degraus (2). Em (c), não confunde estar certo com estar conferido (1). A correção é uma pergunta que dá à colega a chance de completar (1), e pede uma data (1).
+:::
+
+**Um degrau acima.** Quem é principal pede que o degrau apareça no relato de todas as equipes com as mesmas palavras, e aceita que alguma delas precise de um degrau a mais. Uma diretora repara no que faz com a palavra. Se ela anuncia fora o que ouviu dentro, pergunta antes: "posso dizer isso a quem vai tentar usar amanhã?". E, se só o último degrau rende elogio, as equipes vão subir a escada com a boca. A linha por frente, com marco e dependência, está em [aula:status].
+
 ## Requisito de qualidade: geral na lista, específico no item
 Segurança, privacidade, desempenho e acessibilidade são os que mais se perdem. Behutiye e colegas citam dois achados sobre o porquê: times têm dificuldade em escrever a definição de pronto para requisitos de qualidade, e parte da dificuldade vem de não os entenderem bem [@behutiye2020, p. 2]. Felipe Ramos, na tese que defendeu em Campina Grande, parte do mesmo diagnóstico: as práticas ágeis tendem a deixar requisitos não funcionais para os últimos estágios, e pôr esses requisitos na definição de pronto ainda deixa por conta do time **descobrir quais são** [@ramos2019, p. 5].
 

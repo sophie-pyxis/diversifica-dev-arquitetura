@@ -341,6 +341,44 @@ The report's best result is another one. In a group followed for two years, the 
 
 An idle server may also be the census one, which wakes up once a year. The lesson [aula:racional] works out the chance of a window missing an annual use. Here the short rule is enough: **the window has to be longer than the longest cycle of the business.** Strobl gives the same advice in his thesis, and adds another: start keeping usage logs now, and stop only on the day the system is switched off [@strobl2019, p. 84].
 
+## Two lists, and what only one of them saw
+The report-card system had a clear record. The reporting server of Rede Caminho Novo did not: it held hundreds of tables, and the move had to know which ones somebody read. Keila opened the **code** of the reports and followed each one to its tables. She found 52. Separately, Téo counted the **real reads** over eight weeks. He found 38.
+
+The room's first wish was to choose the better list. Sônia asked to cross them.
+
+| | In the reads | Not in the reads |
+|---|---|---|
+| **In the code** | 31 | 21 |
+| **Not in the code** | 7 | ? |
+
+Each cell tells a story. The 31 are confirmed by two paths. The 21 belong to reports nobody opened in eight weeks: abandoned, or yearly. The 7 are read and appear in no report at all: somebody queries them by hand. **The finding is in the two cells where the lists disagree**, and whoever chooses the better list throws one of them away.
+
+The fourth cell can be estimated too. If the two searches were independent, the proportion in one column would hold for the other, and the number of tables neither saw would be $21 \times 7 / 31 \approx 4.7$. The manual of the Dutch statistics office teaches this calculation, called capture-recapture, and a version corrected for small samples, which here gives $21 \times 7 / 32 \approx 4.6$ [@cbs2026, p. 4]. About five tables, then, outside the 59 known ones.
+
+::: limite Read the five as "probably more than five"
+The calculation assumes independent searches. Ours are not: a heavily used report appears in the code **and** in the reads. When the sources move together, the overlap goes up and the estimate of what is missing goes down [@cbs2026, p. 5-6]. It also assumes that every table had some chance of appearing in both searches, and a read made once a year had no chance at all in eight weeks. The number is good for not writing "the list is complete". It is no good as a budget.
+:::
+
+The 7 led to a name. They were queries by Nair, from a school office. In the interview, weeks earlier, she had answered: "I use everything". Valdir concluded that she was exaggerating to protect her corner. There was a closer explanation. In the previous move, Nair answered precisely, listed three reports, and the fourth, which she forgot, was switched off in the middle of enrolment. "Everything" was what she had learnt to say.
+
+Forgetting, here, is normal. In a 1984 review, Russell Bernard, Peter Killworth, David Kronenfeld and Lee Sailer gathered studies comparing what people report of their own behaviour with what was observed. Their conclusion is that, on average, about half of what is reported is wrong in some way. And they say whose responsibility it is: that of the person asking [@bernard1984, p. 503, 513]. The review is about food, health and conversations, and not about tables. But the lesson fits: the interview is for finding out **why** somebody uses something. To find out **what** they use, measure.
+
+Sônia recommends, and manages neither Nair nor Keila, who took the crossing personally: "So my tracing was wrong". It was not. It cannot see a query made by hand, and the count cannot see what is yearly. She wrote both blind spots under the table, with the same emphasis, so that neither method looked guilty.
+
+There remained a choice with a price. Waiting for the whole year's cycle would give the safest list and overrun the 40 weeks. Going ahead with the 31 confirmed ones would fit comfortably and would do to Nair again what had already been done. The network took all 59, with a written promise: **whoever finds a table missing gets it within two days**, for a year, with no need to justify its absence from the list. The price was keeping a copy of what was left behind for that year, and carrying 21 tables that perhaps nobody will open.
+
+::: exercicio The question Nair can answer
+Replace "Which reports do you use?" with three questions that help Nair to remember and do not punish her for forgetting.
+:::
+
+::: solucao
+"In which week of the year is your work tightest, and what do you open that week?" "What has somebody asked you for urgently, so that you had to go looking?" "I saw seven queries of yours in the log. Will you tell me what each one is for?" And, before the three: "If we forget something, it comes back in two days. You do not have to list everything today".
+
+**Criteria.** Do the questions use dates and situations, and not system categories? Does one of them start from what was measured, and does the person know there was measurement? Was the consequence of forgetting removed before the question? Anyone who began with "what can we switch off?" will hear "nothing".
+:::
+
+One step up, a principal asks for both methods to run every time, in every move, and keeps the disagreements as the result. A director learns from "I use everything": today's exaggerated answer is often the price of yesterday's badly made cut.
+
 ## Line 4: "retain" is the name of five situations
 The turnstiles stay because they talk to a box bolted to the gate. It is one of five reasons that turn up under the same label. Each expires in its own way.
 

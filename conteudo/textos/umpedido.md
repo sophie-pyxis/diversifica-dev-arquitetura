@@ -538,6 +538,52 @@ Hal Varian estudou a versão geral, e a resposta depende de como os esforços se
 
 Na Cais, as camadas de um mesmo caminho lembram o primeiro caso. Os caminhos paralelos, celular, balcão e parceira, são o segundo: o pior decide. Vêm daí dois remédios diferentes. Para camadas, some o dano das duas equipes antes de decidir, e pague a segunda com dinheiro comum. Para caminhos, fixe um mínimo que todos cumprem, porque premiar o melhor não muda o pior. O artigo é teoria, sem dado de empresa, e a passagem para a biblioteca é da aula.
 
+## Uma aprovação que nunca pôde ser não é camada
+O décimo controle da Cais não aparece no caminho do pedido. É uma pessoa: quem aprova. Olavo, da segurança, assina toda ligação nova com os sistemas da biblioteca. Em dois anos, assinou todas. O motivo pode ser que todas fossem boas. Pode ser também que dizer não tenha ficado caro demais.
+
+O caso novo chegou com pressa. A auditoria do estado quer acompanhar o pagamento das multas: data, valor e situação de cada um, uma vez por dia. O sistema de multas guarda também endereço, documento e um pedaço do número do cartão. Tainá, que recomendou o desenho, estudou quatro caminhos.
+
+| Caminho | O que preocupa |
+|---|---|
+| Dar acesso ao sistema de multas e esconder colunas na saída | O dado já saiu quando a proteção começa |
+| Um arquivo exportado por dia | Um programa novo, com permissão de ler tudo |
+| Ler uma visão com as três colunas | A ferramenta de cópia que a Cais usa lê tabelas, e não visões |
+| **Copiar as três colunas para um banco pequeno, ao lado, e ligar a auditoria só a ele** | Mais um banco e uma tarefa diária para vigiar |
+
+Ela propôs o quarto. Falta de coluna nova, ali, é custo e também proteção: nada passa sem que alguém peça.
+
+A parte que interessa a esta seção é outra. O primeiro rascunho terminava em "aguardamos a aprovação da Segurança até sexta, para não atrasar a auditoria". Leia como Olavo. Se ele disser não, o atraso é dele, diante da diretora Marisa e do estado. A frase não pressiona por mal; ela **põe todo o custo da recusa em uma pessoa só**.
+
+A pesquisa mostra o quanto isso pesa. Roseanna Sommers e Vanessa Bohns pediram a 103 pessoas, em laboratório, que desbloqueassem o celular e o entregassem para uma revista. Cem entregaram. Outras, a quem se perguntou o que uma pessoa sensata faria, acharam em geral que ela recusaria [@sommers2019, p. 1962]. Quem pede não percebe o tamanho da pressão que faz.
+
+O segundo experimento é o que mais ajuda quem escreve pedidos. As pesquisadoras avisaram às pessoas que elas tinham o direito de recusar. O aviso não reduziu de forma significativa a entrega nem fez as pessoas se sentirem mais livres [@sommers2019, p. 1962]. As participantes da primeira parte eram estudantes de graduação, e o pedido era sobre o próprio celular, e não um processo de aprovação. Mesmo com essa distância, a sugestão é clara: escrever "fique à vontade para recusar" no fim do e-mail **não resolve**. É preciso mexer no que acontece depois do não.
+
+Foi o que Tainá fez. O pedido ganhou uma parte com título próprio.
+
+::: exemplo Se a resposta for não
+**O que sai do projeto:** os pagamentos. As outras duas entregas à auditoria seguem na mesma data.
+**O que fica no lugar:** um total por agência e por mês, que a Cais já produz.
+**Quem avisa a auditoria:** Tainá, com o motivo, no mesmo dia.
+**O que faria a resposta mudar:** a parte do desenho que Olavo apontar, com nova data de até dez dias.
+**Se a resposta for "sim, com condição":** a condição entra no desenho, com o nome de quem confere.
+:::
+
+Olavo aprovou com uma condição: a credencial da tarefa diária troca a cada trinta dias. E contou que, em dois anos, era o primeiro pedido em que o não tinha sido planejado. A frase que ele usou depois virou regra da casa: "Se eu não posso recusar, a minha assinatura é enfeite".
+
+O custo existe. Escrever a alternativa levou um dia e enfraqueceu o argumento de urgência de Tainá: Marisa leu a página e perguntou se os pagamentos eram mesmo necessários agora. Era uma boa pergunta, e o projeto precisou respondê-la. Um plano que não aguenta ser lido junto com a própria alternativa já estava fraco.
+
+::: exercicio Reescreva a última linha
+Um pedido termina assim: "Precisamos do ok até amanhã, senão a entrega do trimestre fica comprometida". Reescreva o fim em até cinco linhas. O prazo é verdadeiro.
+:::
+
+::: solucao
+"O prazo é amanhã às 17h, e ele é real: a entrega fecha no dia 30. Se a resposta for não, entregamos sem a parte de pagamentos, e eu explico o motivo à diretoria. Se você precisar de mais tempo, me diga hoje, e já aciono esse plano. Se for sim com condição, escreva a condição aqui embaixo."
+
+**Critérios.** Mantém o prazo, sem fingir que não existe? Diz o que acontece com um não, e quem dá a notícia? Aceita "preciso de mais tempo" como resposta? O plano sem a aprovação é possível de verdade? Se ele foi inventado para parecer gentil, a pressão continua lá, e agora disfarçada.
+:::
+
+Quem é principal inclui a aprovação na contagem de camadas e pergunta de cada uma: quando foi a última recusa, e o que aconteceu com quem recusou? Quem dirige responde pela segunda metade da pergunta. A camada humana dura enquanto o não sair barato para quem o diz.
+
 ## Nove alarmes e uma pessoa de plantão
 O NIST citou alarmes em cascata entre os efeitos indesejados das camadas. A conta mostra por quê. Suponha 50 mil pedidos por dia na Cais, dos quais 10 são ataques. Cada um dos nove controles dá alarme falso em 1 pedido legítimo a cada mil, e um ataque dispara ao menos um alarme em 90% das vezes. Os números são inventados.
 
