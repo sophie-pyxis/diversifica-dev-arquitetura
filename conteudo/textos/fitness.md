@@ -558,6 +558,69 @@ Ponha as regras candidatas em ordem, da que protege mais para a que protege meno
 
 Os números são de mentira, e a forma se repete. A pergunta "que outra regra podemos criar?" não tem fim. A pergunta "qual das nossas é a mais fraca, e ela ainda se paga?" tem resposta, e quase ninguém a faz. Marque uma vez por ano o dia de **apagar** uma regra.
 
+## Quando a necessidade nova quebra a regra boa
+Quinta-feira. O clube quer que a portaria confira o ingresso direto no celular, no jogo de sábado. Para isso, o programa da portaria precisa ler a tabela `venda`. A regra "cada tabela pertence a um programa" fica vermelha, e a entrega para.
+
+"Apaga essa regra, ela é velha", diz Caio, da portaria. Ela é de Iara, que a escreveu depois de uma noite em que dois programas gravaram na mesma tabela e venderam a cadeira 14 duas vezes. Caio tem um jogo em dois dias e filas na rua. Iara tem uma lembrança ruim e o nome dela no arquivo. O vermelho parece uma briga entre os dois. É outra coisa: a regra guardava uma **suposição que ninguém tinha escrito**, a de que quem lê também grava.
+
+| caminho | ganha | perde |
+|---|---|---|
+| apagar a regra | sábado resolvido | a guarda de todas as outras tabelas |
+| abrir uma exceção com data para a portaria | sábado resolvido, e o prazo cobra | a exceção também libera gravar, que foi o que doeu |
+| ensinar o caso novo à regra | a proteção fica para os demais | uma hora de trabalho, e a regra ganha mais uma ideia para explicar |
+
+Na prática da autora, o terceiro é o padrão: **ampliar a regra testada, sem desligá-la**. A regra passa a separar gravar de ler. Só o dono grava. Quem lê precisa estar em uma lista curta, combinada com o dono.
+
+```python rodar
+dono = {"venda": "ingressos", "evento": "agenda"}
+leitura = {("portaria", "venda")}
+
+
+def confere(usos):
+    falhas = []
+    for programa, acao, tabela in usos:
+        if programa == dono[tabela]:
+            continue
+        combinada = (programa, tabela) in leitura
+        if acao == "lê" and combinada:
+            continue
+        falhas.append(f"{programa} {acao} {tabela}")
+    return falhas
+
+
+casos = {
+    "o caso novo": ("portaria", "lê", "venda"),
+    "o caso que doeu": ("portaria", "grava", "venda"),
+    "leitura sem combinar": ("agenda", "lê", "venda"),
+}
+for nome, uso in casos.items():
+    print(f"{nome}: {confere([uso]) or 'passa'}")
+```
+
+O primeiro caso passa, e os outros dois continuam falhando. O segundo é o que importa na conversa com Iara: a cadeira 14 continua protegida, e dá para ver. Sem ele, ninguém saberia se a regra foi ampliada ou esvaziada.
+
+A mudança tem preço. Uma lista de leituras pode crescer até ninguém mais dizer não. Quando a sexta entrada chegar, a pergunta será outra: por que tanta gente precisa olhar dentro desta tabela?
+
+### Quem mexe na regra do outro
+Caio poderia mudar o arquivo sozinho e pedir desculpas depois. Funciona uma vez. Ele prefere escrever a Iara: "a regra pegou uma coisa que a gente não tinha dito, que ler é diferente de gravar. Propus separar as duas. O teste da cadeira 14 continua lá. Você confere?". A frase não é um truque. É o que aconteceu, e dá à regra o mérito de ter mostrado a lacuna.
+
+Iara também cede algo. Ela gostaria de ter mais tempo, e o prazo de Caio é real. Combinam que ela revisa hoje, e que a lista de leituras tem dono: ela.
+
+Apagar testes, em si, é comum. Leandro Pinto, Saurabh Sinha e Alessandro Orso estudaram muitas versões de seis programas e dos seus testes. O conserto de testes foi uma razão entre outras para a mudança. A maior parte veio de reorganizações, remoções e acréscimos [@pinto2012]. Lemos o resumo, que não diz quantas remoções tiraram uma proteção de verdade. Por isso a pergunta não é "pode apagar?". É "**que caso deixa de ser pego, e quem aceitou isso?**".
+
+::: exercicio Amplie sem esvaziar
+Uma regra diz: "todo relatório roda uma vez por noite". O financeiro precisa de um relatório de hora em hora na semana do fechamento. Escreva a regra nova em uma frase, dois casos de controle que devem falhar e a mensagem para quem criou a regra.
+:::
+::: solucao
+Regra: "todo relatório roda uma vez por noite, exceto os da lista de fechamento, que rodam de hora em hora, só na última semana do mês". Devem falhar: um relatório fora da lista rodando de hora em hora; um relatório da lista rodando de hora em hora no dia 10.
+
+A mensagem diz o que a regra revelou, o que continua protegido e o que se pede.
+
+**Correção, de 0 a 5.** A regra nova ainda proíbe algo (1). Os dois casos falham por motivos diferentes (2). A mensagem mostra a proteção que ficou (1). Pergunta por que a regra era assim, antes de supor (1).
+:::
+
+**Um degrau acima.** Quem é principal lê uma regra que falha três vezes por mês como notícia de que o desenho mudou. Uma diretora faz duas perguntas: quem marcou o jogo de sábado sem falar com quem guarda a regra, e se alguém ali tem medo de dizer que ela ficou velha.
+
 ## Quando não escrever a regra
 - **Ninguém consegue dizer que decisão ela protege.** Falta a decisão, e não o programa.
 - **O caso acontece duas vezes por ano.** Uma lista curta na revisão custa menos.

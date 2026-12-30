@@ -449,6 +449,42 @@ Quatro caixas verdadeiras deixaram a figura. Para Nilo, uma delas é o trabalho 
 
 Diga o endereço em voz alta. "O Estoque está na folha 2, e Nilo fala dele às três." Tirar uma caixa sem dizer nada parece um julgamento sobre quem cuida dela.
 
+## Antes de cortar a caixa, fale com quem cuida dela
+Volte à véspera. Zuleica tem uma figura, uma frase e quatro caixas. Nilo acaba de saber que o Estoque ficou de fora. Ela é gestora do posto. Ele é da informática e responde a outra pessoa. **Zuleica não manda em Nilo, e precisa dele**: é ele quem confere as setas.
+
+Na conversa anterior, os dois discutiram caixas. Falta falar do que está em jogo. Zuleica tem um minuto por ano com a secretaria. Nilo pediu uma cópia para o Estoque duas vezes, por escrito, e ninguém respondeu. A figura dela é a primeira chance em meses de alguém importante ver esse nome. O "o Estoque também é importante!" era um argumento técnico fraco e um pedido legítimo.
+
+| caminho | ganha | perde |
+|---|---|---|
+| cortar e contar depois | um dia sem discussão | Nilo descobre na sala, e talvez não avise da próxima seta errada |
+| pôr as duas cadeias, para agradar | harmonia hoje | a frase de Zuleica, e provavelmente as duas verbas |
+| conversar na véspera, com a pergunta na mesa | uma figura que os dois defendem | uma hora, e o risco de Nilo ter razão |
+
+O terceiro caminho leva a sério a última célula. A prática da autora ajuda: escrever, junto da figura, a **pergunta** que ela responde, uma linha de **como ler** e a **conclusão**. Aqui a conclusão já é o título. A novidade é a pergunta, porque é sobre ela que dá para discordar sem falar do valor do trabalho de ninguém.
+
+"A pergunta da secretaria é qual parada tira mais gente da fila", diz Zuleica. "É essa mesmo?" Nilo pensa. "Não. Eles perguntaram o que comprar primeiro." São perguntas diferentes, e a dele está no e-mail da secretaria. Com ela, o Estoque pode ganhar: talvez a cópia dele custe um décimo do servidor.
+
+Os dois conferem. O Estoque parou uma vez no ano, por duas horas. O Cadastro, quatro vezes em um mês, com gente esperando. A figura continua a mesma, agora por um motivo que Nilo ajudou a testar. As três linhas ficam assim:
+
+- **Pergunta:** o que comprar primeiro?
+- **Como ler:** de cima para baixo. Quem está abaixo para junto.
+- **Conclusão:** sem o Cadastro, três peças param.
+
+E uma frase no subtítulo: "O Estoque é o segundo da lista; figura de Nilo na folha 2". Zuleica não prometeu a verba, porque não decide sobre ela. Prometeu o que está na mão dela: entregar a folha 2 e dizer o nome dele.
+
+Audrey Korsgaard, David Schweiger e Harry Sapienza testaram algo próximo com equipes de gestão já formadas. Quando a contribuição dos membros era **levada em consideração**, e quando influía na decisão, as pessoas viam o processo como mais justo. Com isso cresciam o compromisso com a decisão, o apego ao grupo e a confiança em quem lidera [@korsgaard1995]. Lemos o resumo. O cuidado é não transformar o achado em técnica. Ouvir para acalmar, com a figura já enviada, é teatro, e quem perdeu percebe. Se a figura não vai mudar em nenhum caso, diga isso e explique por quê.
+
+::: exercicio A conversa da véspera
+Você tem um slide amanhã. A parte de uma colega, que trabalhou nela por meses, vai sair. Você não é chefe dela. Escreva o que dirá em até cinco frases, e uma pergunta cuja resposta poderia mudar o slide.
+:::
+::: solucao
+Uma versão: "Amanhã tenho um minuto, e a pergunta deles é se renovamos o contrato. A sua parte não entra nessa resposta, e eu queria que você soubesse por mim. Ela vai como folha 2, com o seu nome. Tem algo nela que mudaria a decisão sobre o contrato? Se tiver, eu refaço hoje."
+
+**Correção, de 0 a 5.** Fala antes, e em particular (1). Dá o motivo pela pergunta, e não pela importância (1). Faz uma pergunta com consequência de verdade (2). Só promete o que depende de quem fala (1).
+:::
+
+**Um degrau acima.** Uma principal repara em quem fica sempre na folha 2, e leva o assunto a quem decide verba. Uma diretora sabe que um minuto por ano faz colegas disputarem uma caixa. Mudar isso é trabalho dela, e não de Zuleica.
+
 ## A figura pequena envelhece mais devagar
 Há um ganho do corte que não depende da psicologia. Suponha que cada seta de um sistema tenha 2% de chance de mudar em um mês, e que as mudanças sejam independentes. O número é inventado. Uma figura com $n$ setas continua inteira depois de $m$ meses com chance
 

@@ -449,6 +449,42 @@ Four true boxes left the figure. For Nilo, one of them is two years of work. The
 
 Say the address aloud. "Stock is on sheet 2, and Nilo will talk about it at three." Removing a box without a word looks like a judgement on whoever looks after it.
 
+## Before cutting the box, talk to whoever looks after it
+Go back to the day before. Zuleica has one figure, one sentence and four boxes. Nilo has only now learned that Stock was left out. She manages the health centre. He is from IT and reports to someone else. **Zuleica is not Nilo's manager, and she needs him**: he is the one who checks the arrows.
+
+In the earlier conversation, the two argued about boxes. What is at stake has not been mentioned. Zuleica has one minute a year with the health department. Nilo has asked for a copy of Stock twice, in writing, and nobody answered. Her figure is the first chance in months for someone important to see that name. "Stock matters too!" was a weak technical argument and a legitimate request.
+
+| route | gains | loses |
+|---|---|---|
+| cut it and say so later | a day without argument | Nilo finds out in the room, and may not mention the next wrong arrow |
+| put in both chains, to please everyone | harmony today | Zuleica's sentence, and probably both budgets |
+| talk the day before, with the question on the table | a figure that both defend | an hour, and the risk that Nilo is right |
+
+The third route takes its last cell seriously. The author's practice helps: write, beside the figure, the **question** it answers, one line on **how to read** it and the **conclusion**. Here the conclusion is already the title. What is new is the question, because it is something people can disagree about without discussing the worth of anyone's work.
+
+"The department's question is which stoppage takes most people out of the queue," says Zuleica. "Is that it?" Nilo thinks. "No. They asked what to buy first." Those are different questions, and his is in the department's e-mail. With it, Stock could win: perhaps its copy costs a tenth of the server.
+
+They both check. Stock stopped once in the year, for two hours. Records stopped four times in one month, with people waiting. The figure stays the same, now for a reason that Nilo helped to test. The three lines become:
+
+- **Question:** what should be bought first?
+- **How to read:** from top to bottom. Whatever is below stops as well.
+- **Conclusion:** without Records, three pieces stop.
+
+And one sentence in the subtitle: "Stock is second on the list; Nilo's figure on sheet 2". Zuleica did not promise the money, because it is not hers to decide. She promised what is in her hands: to hand over sheet 2 and to say his name.
+
+Audrey Korsgaard, David Schweiger and Harry Sapienza tested something close to this with existing management teams. When members' input was **taken into consideration**, and when it influenced the decision, people saw the process as fairer. With that grew commitment to the decision, attachment to the group and trust in its leader [@korsgaard1995]. We read the abstract. The care needed is not to turn the finding into a technique. Listening in order to calm someone, with the figure already sent, is theatre, and the person who lost can tell. If the figure is not going to change in any case, say so and explain why.
+
+::: exercicio The conversation the day before
+You have one slide tomorrow. The part belonging to a colleague, who worked on it for months, will be left out. You are not her manager. Write what you will say in up to five sentences, and one question whose answer could change the slide.
+:::
+::: solucao
+One version: "Tomorrow I have one minute, and their question is whether we renew the contract. Your part does not come into that answer, and I wanted you to hear it from me. It goes in as sheet 2, with your name. Is there anything in it that would change the decision on the contract? If there is, I will redo the slide today."
+
+**Marking, from 0 to 5.** Speaks beforehand, and in private (1). Gives the reason through the question, and not through importance (1). Asks a question with a real consequence (2). Promises only what depends on the speaker (1).
+:::
+
+**One step up.** A principal notices who always ends up on sheet 2, and takes the matter to whoever decides on funding. A director knows that one minute a year makes colleagues fight over a box. Changing that is her job, and not Zuleica's.
+
 ## The small figure ages more slowly
 There is a gain from the cut that does not depend on psychology. Suppose that each arrow in a system has a 2% chance of changing in a month, and that the changes are independent. The number is invented. A figure with $n$ arrows is still whole after $m$ months with chance
 

@@ -310,6 +310,48 @@ O quarto e o último campos vêm do método da RAND, que separa ações para **m
 
 Quantas anotar? O relatório brinca que não há regra, e que duas mil certamente são demais [@dewar2002, p. 12]. Para uma equipe pequena, três a sete por plano é um palpite razoável desta aula. O filtro é o segundo passo do método: fique com as que **podem cair dentro do prazo do plano** e que **mudariam o plano** se caíssem. "A cidade continuará existindo" não passa no primeiro filtro.
 
+## Antes de pedir que outra equipe corra o risco
+Algumas suposições pedem uma mudança grande no sistema de outra pessoa. Elas merecem um cuidado a mais: a prova de que não há caminho menor.
+
+Suponha que, na Serra Azul, um ensaio de bancada tenha falhado em janeiro. A catraca não enviou a cobrança. O rascunho do plano concluiu: "trocar o programa de todas as catracas da frota antes da parte 3". Quem cuida das catracas é Breno. Ele lê e responde: "não mexo em catraca que funciona".
+
+Rafa ouve resistência. Olhe os interesses. Rafa tem uma data e acha que perdeu semanas demais. Breno é quem recebe a ligação às 4h30, quando um ônibus não sai da garagem. O benefício da troca seria do projeto, e o risco, da equipe dele. A frase é seca e faz sentido.
+
+Lúcia faz três perguntas. "Que mensagem apareceu na bancada?" Ninguém anotou. "O manual do fabricante exige a versão nova?" Não exige. "Alguém repetiu o teste?" Não. Em um mês, **uma falha sem registro virou lenda, e a lenda virou requisito**.
+
+| caminho | a favor | contra |
+|---|---|---|
+| trocar todas já | uma obra só, e a dúvida acaba | o risco inteiro cai em quem não ganha nada, por um motivo que ninguém sabe explicar |
+| trocar só nas linhas do piloto | risco menor | continua sem saber se a troca era necessária |
+| repetir a prova em uma catraca de reserva, com o fabricante | mostra se existe caminho sem a troca | alguns dias a mais, e pode falhar de novo |
+
+A escolha foi a terceira, com a segunda pronta para o caso de falha. Quando o plano foi aprovado, o resultado ainda não existia, e o plano diz isso. É uma forma honesta de aprovar: a parte 3 tem dois começos possíveis, e a data em que um deles morre.
+
+O registro da prova segue uma ordem que quem conserta programas conhece bem. Em uma pesquisa com 466 respostas de pessoas que desenvolvem ou usam Apache, Eclipse e Mozilla, a maioria dos desenvolvedores apontou como úteis os passos para repetir o defeito, o rastro do erro e os casos de teste. São também os mais difíceis de fornecer para quem relata [@bettenburg2008]. Por isso, combine antes quem anota. Lemos o resumo, e o estudo trata de defeitos em programas abertos, não de pedidos entre equipes.
+
+Na prática da autora, o pedido de uma mudança grande leva cinco linhas:
+
+1. **O que falhou**, com a mensagem copiada, a data e a versão.
+2. **O que o fabricante exige**, com a página.
+3. **O que tentamos sem a mudança**, e o que aconteceu.
+4. **O que pode dar errado do seu lado**, escrito por quem conhece o seu lado.
+5. **Quem paga e quem atende** se der errado na madrugada.
+
+Rafa pediu a Breno que escrevesse a quarta. Veio uma linha que o projeto não tinha: a catraca parada trava a porta da frente. A prova passou a incluir a porta. O plano registra: "risco da porta apontado por Breno". Dar o crédito aqui é dizer a verdade, e também mostra ao resto da oficina que apontar risco não atrasa ninguém de propósito.
+
+**O preço da escolha.** Se a catraca de reserva funcionar, a prova parecerá tempo perdido para quem só olha a data. Se falhar, Breno terá de correr o risco mesmo assim. A diferença é que saberá por quê, e terá ajudado a escolher o dia.
+
+::: exercicio Fale com quem disse não
+Você precisa que a equipe de rede mude uma regra que afeta toda a empresa. A resposta foi: "isso a gente não faz". Escreva o que diria na primeira conversa, em até seis frases, e o que levaria por escrito.
+:::
+::: solucao
+Uma versão: "Vim entender antes de pedir de novo. O que quebra do seu lado se essa regra mudar? Do nosso, a falha é esta, com a mensagem e a hora. Tentamos dois caminhos sem mexer na regra, e estão aqui. Existe um terceiro que não vimos? Se não existir, o que precisaria ser verdade para vocês aceitarem um teste em um lugar só?" Por escrito, as cinco linhas, com a quarta em branco para a equipe de rede preencher.
+
+**Correção, de 0 a 5.** Pergunta pelo risco do outro antes de defender a data (2). Traz a falha com registro (1). Mostra que tentou caminhos menores (1). Aceita que a resposta final possa ser não, e diz a quem a decisão subiria (1).
+:::
+
+**Um degrau acima.** Quem é principal procura no plano toda frase do tipo "é preciso que a outra equipe..." e pede a prova de cada uma. Uma diretora olha a distribuição: se o ganho fica em uma área e o risco em outra, ela divide os dois, com meta, plantão ou orçamento em comum. Sem isso, o "não" de Breno é a única defesa que ele tem.
+
 ## Uma prova tem data de validade
 A catraca respondeu em 0,2 segundo em março. Em agosto, a fabricante atualizou o leitor. A suposição continua marcada como "provada", com uma marca verde ao lado, e já não vale.
 

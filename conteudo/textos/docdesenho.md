@@ -79,7 +79,7 @@ O detalhe que mais interessa está nas comparações. A queda foi grande para o 
 Troque "fechadura" por "sincronização entre o site e a portaria" e os quatro motivos continuam de pé. Daí sai a primeira previsão desta aula: **o maior beneficiado por um documento de design costuma ser quem o escreve, e o benefício aparece na frase que não sai.** Foi o que aconteceu com Lia no primeiro dia, na parte "Veja acontecer".
 
 ::: limite Até onde isso vai
-São objetos físicos, notas dadas pela própria pessoa e grupos pequenos por estudo. Ninguém ali projetou software. O salto para documentos de design é inferência desta aula. Ele tem um consolo: dá para testar na sua equipe em vinte minutos, com o exercício 1.
+São objetos físicos, notas dadas pela própria pessoa e grupos pequenos por estudo. Ninguém ali projetou software. O salto para documentos de design é inferência desta aula. Ele tem um consolo: dá para testar na sua equipe em vinte minutos, com o exercício 2.
 :::
 
 Há um corolário incômodo. A ilusão não apareceu para procedimentos. Quem escreve um manual de implementação, "primeiro cria a tabela, depois a rota", pode terminar com a mesma confiança com que começou, porque lista passos e nunca precisa explicar por que aquilo funciona. **Se o texto não abalou nenhuma certeza de quem escreveu, talvez ele tenha descrito o que fazer e pulado o como funciona.**
@@ -287,6 +287,59 @@ A primeira passada pediu quatro: a pergunta, a pessoa, o prazo e se impede o com
 A última linha muda a conversa. Uma dúvida sem resposta padrão transforma o silêncio em bloqueio. Com resposta padrão, o silêncio vira uma decisão conhecida de antemão, e quem não gostar dela tem um motivo para responder a tempo. Escolha como padrão a opção que mais protege quem não está na sala, e não a mais cômoda para a equipe.
 
 A quinta linha também ganhou um grau. "Impede a estreia, e não o começo" é a situação mais comum, e quem só conhece sim e não acaba classificando tudo como sim.
+
+## Numere as escolhas e diga de onde veio cada uma
+O rascunho do museu voltou com uma frase de Ivo, da portaria: "não gostei, isso não vai funcionar". Lia não consegue responder, porque não sabe do que ele fala.
+
+Na prática da autora, cada escolha do documento ganha um **número curto** e uma **marca de origem**. As marcas são três: *confirmado*, com a fonte; *deduzido*, com o caminho; e *decidido aqui*. A terceira é a que mais falta. Sem ela, uma escolha de quem escreveu circula como se fosse um fato do mundo, e ninguém percebe que podia discordar.
+
+| nº | o que o texto afirma | origem |
+|---|---|---|
+| 1 | metade do público compra na porta | confirmado: vendas de fevereiro |
+| 2 | quem compra na porta aceita escolher horário | deduzido: muita gente já volta mais tarde |
+| 3 | a reserva segura a vaga por 10 minutos | decidido aqui |
+| 4 | o caderno sai de uso na estreia | decidido aqui |
+
+Lia manda a tabela e pergunta: "qual número?". Ivo responde: "o 4". As outras três linhas seguem adiante, e a conversa passa a caber em uma linha.
+
+### A objeção do Ivo tem duas metades
+"Se a luz acabar, a tela não serve", diz ele. A lista impressa já responde a isso. Lia poderia parar aí e vencer. Em vez disso, pergunta: "o que o caderno faz que a lista não faz?". Ivo mostra uma seta verde: grupo que precisa da rampa. Está em toda página, e o documento não tem nenhuma linha sobre rampa. Era um fato, e só ele o tinha.
+
+A outra metade sai no fim: "hoje todo mundo me pergunta. Depois eu vou apertar botão". Repare no que cada um protege. Ivo quer continuar decidindo a porta. Lia quer acabar com os dois controles separados, que são a causa da fila. Nenhum dos dois quer atrapalhar. Seria um erro ouvir só o medo e descartar a rampa. Também seria um erro fingir que o assunto é só a rampa.
+
+Três respostas eram razoáveis:
+
+- **Manter o 4 e registrar a objeção.** A obra começa já. A rampa vira surpresa em maio.
+- **Deixar o caderno ao lado da tela por um mês.** Ivo fica tranquilo. Voltam os dois controles e a chance de vender a mesma vaga duas vezes.
+- **Levar as marcas do caderno para a agenda.** O 4 continua. A agenda ganha um campo de avisos, e Ivo decide quais avisos existem.
+
+Lia propôs a terceira. Custa uma semana, e o documento diz: "avisos da portaria: lista definida por Ivo". Ela também disse a parte ruim em voz alta: "o caderno acaba, e isso muda o seu dia". Esconder a perda para ganhar o sim teria sido manipulação.
+
+A comunidade que escreve os padrões da internet tem um texto sobre esse tipo de conversa. A objeção precisa ser **respondida**, e nem sempre atendida. E quem diz "façam o que quiserem", por cansaço, não concordou: a objeção continua aberta [@rfc7282, seções 2 e 3]. É a experiência de uma comunidade técnica, e não um experimento. O texto não mede se ela decide melhor assim.
+
+### O retrato com data e os dias fora do comum
+Duas partes pequenas completam o documento, também na prática da autora. A primeira vem logo depois do pedido e mostra a situação em três listas. "**Retrato de 9 de março.** *Pronto:* medida da fila. *Esperando outra pessoa:* Marlene, sobre as vagas para falta de rede; segura só a estreia. *Próximo passo:* ensaio de sábado na porta." O retrato é refeito quando um fato muda. A data avisa se ele envelheceu.
+
+A segunda é uma tabela do que acontece fora do dia comum, com uma pessoa em cada linha.
+
+| acontece | resposta | quem age |
+|---|---|---|
+| a rede cai no sábado | vale a lista impressa | Ivo |
+| duas escolas chegam para o mesmo horário | a segunda entra no seguinte | Marlene |
+| a impressora falha às 8h | ? | ? |
+
+A última linha é o motivo da tabela. Caio não trabalha aos sábados, e ninguém tinha notado. O modelo de proposta do projeto Kubernetes pede algo parecido: para cada falha conhecida, como percebê-la, como conter o estrago, que registros ajudam e se existe teste [@kep, seção Troubleshooting].
+
+::: exercicio Responda por escrito a um comentário vago
+Uma pessoa respeitada escreve no seu documento: "esse desenho é ingênuo". Responda em até três frases. Depois diga o que faria se ela não respondesse.
+:::
+::: solucao
+Uma resposta possível: "Obrigada por ler. Qual das escolhas você mudaria, pelo número? Se for algo que falta, me conte o caso em que ele aparece". Se vier silêncio, procure a pessoa uma vez, em particular, e registre: "comentário de 9 de março sem escolha apontada; perguntei no dia 11".
+
+**Correção, de 0 a 5.** Não se defende nem devolve a ironia (1). Pede uma escolha determinada (2). Abre espaço para algo que falta, e não só para o que está escrito (1). Diz o que o silêncio significará (1).
+:::
+
+**Um degrau acima.** Quem é principal olha o conjunto: três objeções da mesma área, em números diferentes, costumam falar de uma perda só. Uma diretora perguntaria quem contou à portaria que o trabalho dela vai mudar, e se foi alguém com poder para negociar essa mudança.
 
 ## Que tamanho o texto deve ter
 O tamanho certo é o que a pessoa leitora consegue terminar com atenção. Três referências ajudam, e nenhuma é uma lei.

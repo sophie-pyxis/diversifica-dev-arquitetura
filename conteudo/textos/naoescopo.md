@@ -408,6 +408,41 @@ A comparação tem outra consequência, sobre o momento. Uma função recusada a
 
 **A lista longa tem o defeito da conta da parte anterior.** Quanto mais completa ela parece, mais cada ausência é lida como "sim". Dez linhas com a frase sobre o não decidido protegem mais do que cem sem ela.
 
+## Tirar o que já estava desenhado
+Recusar um pedido novo é uma conversa. Tirar algo que já apareceu em uma apresentação é outra, porque alguém já contou com aquilo.
+
+No primeiro desenho da Rede Girassol havia um gráfico com a procura por livros nos próximos dez anos, bairro por bairro. Igor o fez em uma tarde, e Selma, da direção, o mostrou na prefeitura. O sistema novo, porém, só terá alguns meses de dados quando o gráfico entrar no ar. O sistema antigo contava empréstimo de outro jeito, e as duas séries não se juntam.
+
+"Isso é chute", diz Igor. "É a única folha que o prefeito entendeu", responde Selma. Os dois têm razão. Ela precisa defender o orçamento diante de quem tem três minutos. Ele sabe que o número vai circular sem ninguém ao lado para explicar. Repare que Igor critica um desenho que é dele: ajuda dizer "eu fiz isso cedo demais", em vez de "vocês pediram isso".
+
+| caminho | ganha | perde |
+|---|---|---|
+| manter, com um aviso embaixo | Selma cumpre o que mostrou | o aviso some na primeira cópia, e uma obra pode ser decidida por um chute |
+| tirar e não comentar | a tela fica honesta | Selma descobre na reunião |
+| trocar por um ano, com faixa, e escrever o que traria os dez de volta | um número que se defende | a sensação de controle que dez anos davam |
+
+Ficaram com a terceira. A linha foi para a lista de fora:
+
+**Procura para dez anos.** Motivo: o sistema novo tem poucos meses de dados, e a contagem antiga é diferente. Volta quando houver dois anos completos, e só até onde o erro medido couber na decisão. Enquanto isso, vale a estimativa de um ano, em faixa. Quem reabre: Selma, com Igor.
+
+Por que dois anos? Com um só, uma queda em janeiro pode ser férias ou tendência, e nada no dado separa as duas. Dois ainda são pouco. São o mínimo para ver um mês se repetir. É critério da aula, e não regra de estatística. Na prática da autora, **tirar um quadro também é uma decisão de arquitetura**, e merece motivo e condição como qualquer outra.
+
+### "Vão achar que não sabemos"
+É o medo de Selma, e é razoável. Anne Marthe van der Bles e colegas fizeram cinco experimentos, com 5.780 pessoas ao todo, sobre contar ao público que um número é incerto. As pessoas perceberam a incerteza. A confiança no número e em quem o deu caiu pouco, e sobretudo quando a incerteza vinha em palavras, e não em números [@vanderbles2020]. "De 38 a 46 mil empréstimos" arrisca menos do que "cerca de 42 mil, podendo variar bastante". O estudo tratava de fatos e notícias. Uma prefeitura que decide verba pode reagir de outro modo.
+
+Igor não entrega só a recusa. Senta com Selma e pergunta o que o prefeito decidiu olhando a folha antiga. Foi uma coisa: abrir ou não a biblioteca aos sábados. Para isso, um ano chega. A folha nova responde à pergunta, e quem corrige a anterior é Selma, com uma frase pronta: "aquela projeção ia longe demais para os dados que temos. Esta eu defendo". Igor vai junto e assume a autoria da primeira.
+
+::: exercicio Tire um item que já foi prometido
+Escolha algo que aparece em um plano seu e que os dados não sustentam. Escreva a linha para a lista de fora, com cinco campos, e a mensagem para a pessoa que mais contava com ele.
+:::
+::: solucao
+A linha traz item, motivo, condição, o que cobre a falta e quem reabre. A mensagem diz primeiro o que muda para a pessoa, depois o motivo, e termina com o que ela pode usar já.
+
+**Correção, de 0 a 5.** A condição descreve um fato que se verifica, e não "quando der" (1). A mensagem chega antes da reunião, e em particular (1). Quem escreveu o item original se inclui (1). Há um substituto que serve à mesma decisão (1). O motivo é o verdadeiro (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta que decisão cada quadro muda, e propõe a saída dos que não mudam nenhuma. Uma diretora aceita levar menos à reunião e protege quem disse "não sabemos": se o próximo Igor aprender que admitir custa caro, ela receberá mais gráficos bonitos e menos avisos.
+
 ## Quando não usar
 - **Em exploração.** Se o trabalho é descobrir o que fazer, defina o tempo e a pergunta, e deixe o conteúdo aberto. Uma lista de fora em um protótipo de duas semanas é cerimônia.
 - **No lugar de uma conversa difícil.** Se a diretoria acha que a multa está incluída, não deixe que ela descubra lendo. Conte antes e escreva depois.

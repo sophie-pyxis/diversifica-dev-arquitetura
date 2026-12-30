@@ -394,6 +394,45 @@ This is a dynamic limit in a new sense. What adjusts is not the number. It is th
 With few requests, they lose their way. In a service that receives 10 per hour, a single failure becomes a 10% error rate for that hour, and the alarm goes off [@srealerta]. The radio station at four in the morning is in that position. At those hours, count failures, and not rates, or use a longer window.
 :::
 
+## One craft, two timetables: checking the release and looking for drift
+Some checks do two jobs with the same program, and nobody notices. The one that compares the infrastructure with the text that describes it is a good example. It proves that the **release** worked. And it looks for **drift**, the change that someone made from outside.
+
+The radio station runs that whole comparison on every release. It takes 8 minutes. With 45 releases in the month, that is 360 minutes of waiting. Nico, who releases almost every day, wants it out: "it has never found anything". Dora, who looks after security, answers: "the day you take it out, it will".
+
+Each is defending something that would be missed. Nico sees the 6 o'clock programme waiting for a search that has nothing to do with his change. Dora knows that "we will check it later" often means never. She also fears losing the only point at which security is consulted, and that deserves to be said aloud.
+
+Look at each job with the questions from the beginning of this part. The release is born of a change of ours: it calls for a **triggered** check. Drift is born of someone else's hand, on any day: it calls for a **temporal** one. Tying the second to the first has a worse defect than the waiting. In a month with no release, nobody looks.
+
+| design | waiting per month | longest time without looking for drift |
+|---|---|---|
+| whole comparison on every release | 360 min | the longest gap between releases |
+| nothing on release, comparison every night | 0 | 1 day |
+| on release, only the pieces touched (2 min); every night, the whole | 90 min | 1 day |
+
+The third row is the author's practice. The numbers are invented.
+
+The documentation of Terraform, a tool that makes this comparison, shows both sides. The company's service has periodic assessments, with a timetable of their own, which do not depend on anyone releasing [@tfhealth]. And the option that skips reading the real state when planning is faster, but ignores what was changed from outside, and the plan may come out incomplete or wrong [@tfplan]. That is why the second row of the table is the riskiest: **having a nightly timetable does not entitle you to release blind**. This is a supplier's documentation. It says what the program does, and not how much drift each arrangement finds.
+
+### What you do with the first finding
+On the third night, the comparison finds an open network port. It was Zé, on Saturday, at 11 pm, to keep a live programme on air. He did not tell anyone.
+
+This is where the new timetable lives or dies. If Monday morning begins with "who opened this?", the next drift will be better hidden. Dora begins another way: "the port kept the programme on air. Shall we close it or put it in the text?". The next question, "what would have made it possible to tell us on Saturday?", shows that the only official route takes four hours. An emergency route now exists: open it, say so in one line, and the port closes by itself in a day.
+
+The arrangement has its price. Someone has to **read** the result every morning, and for up to a day there is drift that nobody has seen. For a port that faces the internet, a day is a long time: that piece gets an hourly check. Nico and Dora take turns reading, so that the benefit and the work stay with the same people.
+
+::: exercicio Separate the two jobs
+At every sale, a bookshop checks whether the stock on the shelves matches the whole system. The queue grows. Say what the two jobs are, give each its own moment and write what you would say to the person who created the check after a theft.
+:::
+::: solucao
+One job checks **this sale**: the book left and the system recorded it. It is triggered, and looks at one item. The other looks for **a difference made from outside**: theft, a book out of place, a typing error. It is temporal, for example one bookcase every night, and the whole shop every month.
+
+To the person: "the check stays, and will now find thefts on days with no sales too. Which bookcases would you look at every night?".
+
+**Marking, from 0 to 5.** Separates the jobs by cause (2). Gives each a longest interval (1). The message shows what improves for someone who fears losing the check (1). Says who reads the result and what they do with it (1).
+:::
+
+**One step up.** Faced with any slow step, a principal asks how many jobs it is doing. A director notices that Nico and Dora were arguing about minutes and talking about trust. If security is heard only when it can stop a release, it will want to stop releases.
+
 ## The journey turned red and the parts are green
 This is the situation that most alarms people who begin to use both scopes. Somebody always proposes switching off the holistic check, "which is faulty". Before that, go through three hypotheses, from the cheapest to the dearest.
 

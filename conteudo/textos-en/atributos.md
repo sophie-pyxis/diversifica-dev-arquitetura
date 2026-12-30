@@ -442,6 +442,50 @@ The number is right, and the environment is wrong. The clause treats every minut
 
 The last row is the most serious. No discount gives the place back. The contract divides the loss between companies, and the contingency plan takes care of people. One does not replace the other.
 
+### A promise is tested at the worst minute of the week
+A promise about time can be true in the middle of the afternoon and false on Saturday evening.
+
+After enrolment, Clearhill receives requests to change school. Vera, from the education office, said on the radio: "an answer within 5 hours". The program that checks the places runs from Monday to Saturday, at 8 am, noon and 4 pm, and takes 50 minutes.
+
+The sum uses the worst moment, which is the minute after a run begins. The request misses that one and waits for the whole of the next:
+
+$$ \text{worst wait} = \text{longest gap between runs} + \text{length of a run} $$
+
+| the request arrives right after | answer | wait |
+|---|---|---|
+| 8 am on Tuesday | 12.50 pm | 4 h 50 |
+| 4 pm on Tuesday | 8.50 am on Wednesday | 16 h 50 |
+| 4 pm on Saturday | 8.50 am on Monday | 40 h 50 |
+
+People who study systems that send updates call this the **age of information**. It grows by one second every second and falls only when something new arrives, in a sawtooth pattern. The peak comes in the instant before delivery [@yates2021, p. 2 and 3]. Whoever measures at 1 pm sees the bottom of the tooth.
+
+Tales shows the table, and the mood drops. "I have already said it on the radio," says Vera. She did not get the sum wrong: nobody told her that there was a sum. Tales knew the running times and kept quiet when he heard the sentence. Ruth, at the school desk, is the one who meets the family on Monday.
+
+| route | gains | loses |
+|---|---|---|
+| run day and night, every day | the radio sentence becomes true | money and a rota for hours with hardly any requests |
+| rewrite the promise | everyone knows what to expect | Vera has to correct herself in public, and the sentence gets longer |
+| leave it as it is | nothing to do today | Ruth pays for it, one Saturday at a time |
+
+The team rewrites it: "Requests made from Monday to Saturday, between 8 am and 4 pm, are answered within 5 hours. Outside those hours, the answer comes by 9 on the next working morning, Saturdays included". Before publishing, they check it against three times chosen by Ruth, who knows when people turn up.
+
+Ayelet Gneezy and Nicholas Epley studied hypothetical, remembered and actual promises. Breaking a promise was judged much worse than keeping it. Going beyond it brought almost nothing extra [@gneezy2014]. The lesson for a deadline is a prudent one: promise what holds in the worst case. Delivering in one hour what was promised in five does not make up for a lost Saturday. We read the abstract, and the study is about promises between people. Carrying it over to a public service is this lesson's reading.
+
+In the author's practice, **the rhythm and the promise are decided in the same conversation**, with whoever is going to say the sentence aloud. And the correction has an owner and has company: Vera announces it, and Tales writes beside it that the team knew the running times and did not say.
+
+::: exercicio Find the worst minute
+A program runs from Monday to Friday, at 7 am and 2 pm, and takes 30 minutes. The department announced "updated within 8 hours". Work out the worst case within the day and within the week. Then write, in up to three sentences, how to tell the person who made the announcement.
+:::
+::: solucao
+Right after 7 am, the wait is 7 hours until 2 pm, plus 30 minutes: 7 h 30, within the promise. Right after 2 pm on a Tuesday, the next run is at 7 am: 17 h 30. Right after 2 pm on a Friday, it is 65 hours until 7 am on Monday, plus 30 minutes: 65 h 30.
+
+One message: "The 8-hour sentence holds for people who ask in the morning. In the afternoon and at the weekend, it does not. I should have shown you the running times earlier; I have two versions of the sentence for you to choose from".
+
+**Marking, from 0 to 5.** The three sums (3). States the fact without blaming whoever announced it (1). Brings a way out, and not only the problem (1).
+:::
+
+**One step up.** A principal asks, for each public promise, who worked out the worst case. A director creates the habit that was missing here: before going on the radio, a two-minute call to the people who run the system, and no punishment for whoever says "that sentence will not survive Saturday".
+
 ## A completed record
 ::: exemplo Scenario CH-04, enrolment on the first day
 **Goal it serves.** No family loses a place, or the morning, because of the system.
@@ -645,7 +689,7 @@ Write an opinion of one page at most: accept, refuse or accept with a condition,
 ::: solucao
 There is more than one defensible opinion. The elements the panel looks for:
 
-**Reading the number.** 116 out of 120 is 96.7%, and does not demonstrate 95% with confidence: the lower limit is 92.5%, by the sum in exercise 3. The company's sentence describes the sample, and not the system.
+**Reading the number.** 116 out of 120 is 96.7%, and does not demonstrate 95% with confidence: the lower limit is 92.5%, by the sum in exercise 4. The company's sentence describes the sample, and not the system.
 
 **The group.** Among the free passes, 4 of 30 were left out: 13.3%. Among the rest, 0 of 90. If slowness had nothing to do with the type of ticket, the chance of all four falling into that group would be about 0.3%. The overall percentage is covered by the other readings. There is a likely cause, the query to the central register, and therefore an architecture decision: keeping a copy of the register on the bus, with a rule for updating it.
 

@@ -483,6 +483,51 @@ The board's drawing is a perfect place for the last two. A single box called "Pl
 
 A neutral name can also hide an effect on somebody. The box "Track the lorry" is, for the driver, a program that records where they were all day long. The name chosen by the board and by the team does not tell that. Somebody at the cooperative should ask the drivers what name they would give it.
 
+## The board's sheet is an extract, and says so
+At the assembly, the chair announces to the producers: "the new tracking will be ready in two weeks". At the back of the room, Caio goes cold. The technical drawing said: two weeks to **connect the devices**, with six of trial before trusting them. The board's sheet carried "replacement: 2 weeks".
+
+Nobody lied. Aline shortened the sentence to make it fit. The chair read what was written. And Caio now owed a date he had never given. The sheet had become a **second document**, with a statement that did not exist in the first.
+
+In the author's practice, the short sheet is an extract: it **adds nothing**, carries the version it came from and says which of the two holds if they differ. The footer that this lesson has already asked for gains a line:
+
+*Extract from the technical drawing, version 7, of 3 March. If they differ, the technical drawing holds, and whoever finds the difference tells Aline.*
+
+And the check gains a question. For each number and each date on the sheet, Aline writes beside it the place in the original where it appears. Whatever has no place is an invention, even if it is a good one.
+
+| on the sheet | in the technical drawing, version 7 |
+|---|---|
+| 300 farms a day | section 1 |
+| 2 stoppages in the last month | appendix of failures |
+| replacement: 2 weeks | **does not exist**; section 5 says 2 of installation and 6 of trial |
+
+The series that publishes the internet's standards works like this. Each document has **one definitive version**, and the others, as a web page, plain text or PDF, are made from it [@rfc9720, sections 1.3 and 2]. The difference is worth thinking about: there, all the versions have the same content, and here the sheet leaves things out on purpose. That is why ours also has to say what was left out.
+
+**The rule has a limit.** "The technical drawing holds" settles a difference of fact. It does not give the team the power to change the original in silence and then say that the board read the wrong version. The decision taken with the sheet is another record, with a date. If version 8 goes against what the board decided, the sheet returns to the table before the work moves on.
+
+### Whose fault was it?
+Aline can take three routes that afternoon.
+
+- **Wait.** Perhaps two weeks will be enough. If they are not, Caio will be the one called to account.
+- **Send everyone the corrected version, with no comment.** It is right on paper, and the chair finds out alone that she said something wrong in public.
+- **Ring the chair before writing.** "The sheet was wrong, and the mistake was mine. It is eight weeks. Would you like to tell the producers today, or shall I send the correction in my name?"
+
+The third costs Aline more, and leaves each thing with the person who did it. Her fear is real: admitting a mistake to the chair may cost her the invitation to the next meeting. Silence would cost her Caio's trust, and she would notice only when he stopped warning her.
+
+The chair has something at stake too. She gave her word. The way out that Aline brings includes what to say to the producers: "the devices arrive in two weeks; payment comes to depend on them in eight". It is true, and it is useful to anyone who heard the first sentence.
+
+**Credit** follows the same rule. When the sheet is praised, the footer shows Caio's name, because the hard part is his. Remember what Comi and Vaara saw in the disputed project: a drawing can expose a disagreement or hide it [@comi2022]. A sheet with no origin hides. We found no study that measures whether the footer prevents mistaken announcements.
+
+::: exercicio Find what the sheet invented
+The original says: "the trial with 12 lorries reduced delays; the 40 in the hills are still to come". The sheet says: "delays solved across the fleet". The board has already praised the sheet in a message. Write the corrected sentence and the message you would send.
+:::
+::: solucao
+Sentence: "in the trial with 12 lorries, delays fell; the 40 in the hills have not been tested yet". Message: "Thank you for your reply. The sheet said more than the trial showed, and I have corrected it: we still have to test the hills, where the signal is worse. Does that change any decision already taken?".
+
+**Marking, from 0 to 5.** Says how many and where (1). Does not turn "fell" into "solved" (1). Corrects it the same day and owns the mistake (1). Asks whether any decision leaned on the error (2).
+:::
+
+**One step up.** A principal checks the chain: which of the board's sentences have no origin in any document? A director creates the way out before the mistake. When she makes an announcement, she says "according to version 7", and thanks in public whoever corrects her.
+
 ## Those who feed the drawing and do not appear in it
 Miceli and colleagues spent two and a half years with workers at two companies, one in Argentina and one in Bulgaria, who classify data for artificial intelligence systems. The documentation of those projects came ready-made from above. When the people who do the work were able to give an opinion, they asked for something else: that information should **come back**, with room to say that an instruction does not work, and that the document should bring data on the task, the team and the pay [@miceli2022, p. 2].
 

@@ -394,6 +394,45 @@ Leia as linhas como histórias. Se tudo cai, o primeiro alarme toca em menos de 
 Com poucos pedidos, ela se perde. Em um serviço que recebe 10 por hora, uma única falha vira 10% de erro naquela hora, e o alarme dispara [@srealerta]. A rádio às quatro da manhã está nessa situação. Nesses horários, conte falhas, e não taxas, ou use uma janela maior.
 :::
 
+## Um ofício, duas agendas: conferir a entrega e procurar o desvio
+Algumas verificações fazem dois trabalhos com o mesmo programa, e ninguém percebe. A que compara a infraestrutura com o texto que a descreve é um bom exemplo. Ela prova que a **publicação** deu certo. E procura o **desvio**, a mudança que alguém fez por fora.
+
+A rádio roda essa comparação inteira a cada entrega. São 8 minutos. Com 45 entregas no mês, dá 360 minutos de espera. Nico, que publica quase todo dia, quer tirá-la: "nunca achou nada". Dora, que cuida da segurança, responde: "no dia em que tirarem, vai achar".
+
+Cada um defende algo que faz falta. Nico vê o programa das 18h esperar por uma busca que não tem a ver com a mudança dele. Dora sabe que "depois a gente confere" costuma querer dizer nunca. Ela também teme perder o único ponto em que a segurança é consultada, e isso merece ser dito em voz alta.
+
+Olhe cada trabalho com as perguntas do começo desta parte. A entrega nasce de uma mudança nossa: pede uma verificação **acionada**. O desvio nasce de uma mão alheia, em qualquer dia: pede uma **temporal**. Prender o segundo ao primeiro tem um defeito pior do que a espera. Em mês sem entrega, ninguém procura.
+
+| desenho | espera por mês | maior tempo sem procurar desvio |
+|---|---|---|
+| comparação inteira em cada entrega | 360 min | o maior intervalo entre entregas |
+| nada na entrega, comparação toda noite | 0 | 1 dia |
+| na entrega, só as peças tocadas (2 min); toda noite, a inteira | 90 min | 1 dia |
+
+A terceira linha é a prática da autora. Os números são inventados.
+
+A documentação do Terraform, uma ferramenta que faz essa comparação, mostra os dois lados. O serviço da empresa tem avaliações periódicas, com agenda própria, que não dependem de alguém publicar [@tfhealth]. E a opção que pula a leitura do estado real na hora de planejar é mais rápida, mas ignora o que foi mudado por fora, e o plano pode sair incompleto ou errado [@tfplan]. Por isso a segunda linha da tabela é a mais arriscada: **ter agenda noturna não autoriza a publicar às cegas**. É documentação de fornecedor. Ela diz o que o programa faz, e não quantos desvios cada arranjo encontra.
+
+### O que se faz com o primeiro achado
+Na terceira noite, a comparação encontra uma porta de rede aberta. Foi Zé, no sábado, às 23h, para um programa ao vivo não cair. Ele não contou a ninguém.
+
+É aqui que a agenda nova vive ou morre. Se a manhã de segunda começar com "quem abriu isso?", o próximo desvio será mais bem escondido. Dora começa de outro jeito: "a porta segurou o programa. Vamos fechar ou pôr no texto?". A pergunta seguinte, "o que teria tornado possível avisar no sábado?", mostra que o único caminho oficial leva quatro horas. O caminho de emergência passa a existir: abrir, avisar em uma linha, e a porta fecha sozinha em um dia.
+
+O arranjo cobra o seu preço. Alguém precisa **ler** o resultado toda manhã, e por até um dia há um desvio que ninguém viu. Para uma porta que dá para a internet, um dia é muito: essa peça ganha uma verificação de hora em hora. Nico e Dora se revezam na leitura, para que o benefício e o trabalho fiquem com as mesmas pessoas.
+
+::: exercicio Separe os dois trabalhos
+A cada venda, uma livraria confere se o estoque da prateleira bate com o sistema inteiro. A fila cresce. Diga quais são os dois trabalhos, dê a cada um o seu momento e escreva o que diria à pessoa que criou a conferência depois de um furto.
+:::
+::: solucao
+Um trabalho confere **esta venda**: o livro saiu e o sistema registrou. É acionado, e olha um item. O outro procura **diferença feita por fora**: furto, livro fora do lugar, erro de digitação. É temporal, por exemplo toda noite uma estante, e a loja inteira a cada mês.
+
+À pessoa: "a conferência continua, e passa a achar furto também em dia sem venda. Que estantes você olharia toda noite?".
+
+**Correção, de 0 a 5.** Separa os trabalhos pela causa (2). Dá um intervalo máximo a cada um (1). A mensagem mostra o que melhora para quem teme perder o controle (1). Diz quem lê o resultado e o que faz com ele (1).
+:::
+
+**Um degrau acima.** Uma principal pergunta, diante de qualquer etapa lenta, quantos trabalhos ela faz. Uma diretora nota que Nico e Dora discutiam minutos e falavam de confiança. Se a segurança só é ouvida quando pode travar uma entrega, ela vai querer travar entregas.
+
 ## Todo limite fixo deveria nascer com data
 O limite dinâmico tem fama de complicado, e o fixo, de honesto. O fixo tem uma mentira própria: ele parece uma verdade e é uma **fotografia**. "No máximo 5 servidores" era razoável com 400 ouvintes.
 

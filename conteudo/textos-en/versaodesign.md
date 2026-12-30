@@ -348,6 +348,50 @@ The second is the most treacherous. "Approved, as long as the name does not appe
 
 The fourth usually shows up as silence. The person has not understood, does not want to say so, and the request grows old in the inbox. Whoever asks for the approval can help: "if any information is missing, tell me which; that does not count as a refusal".
 
+## Proposing changes to someone else's design
+So far, the team itself has changed the design. There is a more delicate case: you want to change a design that another person made, without being their manager. The scene is composite and fictional, like the rest of the orchestra.
+
+The lending rules were written by Caetano, who looks after the store. In October Teresa arrives, a volunteer architect. She sees that the same register could tell people when an instrument needs repair. The conductor likes it and says: "sort that out". Caetano hears about it second-hand.
+
+Both have good reasons. Teresa wants to be useful soon and has had a request from the person in charge. Caetano spent months settling rules that work, and the conductor's sentence sounds like "what you did is no good".
+
+| route | what it gains | what is lost |
+|---|---|---|
+| rewrite it and present it finished | speed and a coherent text | Caetano stops being the owner, and the unwritten reasons go with him |
+| send loose comments | little work for Teresa | nobody knows what was answered |
+| say what stays, what she would extend and what she would change, with numbered proposals | one answer per item | time for both, and the chance of hearing no |
+
+Teresa chooses the third, which is the author's practice. First she undoes the message: "the conductor asked me for ideas. The design is yours, and you are the one who answers each of them". Her sheet begins with what **stays**: the loan period, the limit and the waiting list. Beginning this way shows that she has read it, and narrows the discussion to what differs.
+
+| proposal | Caetano's answer | reason |
+|---|---|---|
+| P1. Keep the date of the last repair | accepted | he already notes it in a notebook |
+| P2. Keep the photos for a year, to compare damage | accepted in another form | only the photo of the damage, without the name tag |
+| P3. Replace the reminder call with a message | refused | some families answer only the telephone; he has the list |
+| P4. Notify the repair shop without anyone in between | left for another version | the repair shop has not agreed, and the rest need not wait |
+
+**"Accepted in another form" is a legitimate answer**, and here it improved the proposal. The answers stay in the document, so that nobody reopens the same point in March. P2 touches photos of children: it goes back to Aisha before it takes effect, like any change to her part.
+
+### Why taking away hurts more than adding
+Markus Baer and Graham Brown ran experiments on this. People who felt that an idea was theirs were readier to accept suggestions that **expanded** it and resisted those that **shrank** it. Among people with little sense of ownership, the pattern reversed [@baer2012]. These were ideas developed in an experiment, and not designs of systems in use. We read the abstract and the university's news release, and not the paper.
+
+Use the finding honestly. It is not there to help you wrap a cut as though it were an addition. It is there to help you read a refusal. P3 was the only one that took something away, and it was refused. That may be attachment. It may be a fact. Teresa asks "how many families?", and Caetano shows her eleven names. It was a fact. Had he had no list, the next step would have been a trial with three families, and not insistence.
+
+The finding applies to Teresa too. The proposals are **her** ideas. The answer "in another form" shrinks P2, and her first reaction was to defend the whole year of photos.
+
+**Credit and blame** are agreed beforehand. The new version says: "written by Caetano; P1 and P2 proposed by Teresa". If the repairs register fails, both answer for it. If the conductor praises Teresa in public, she says whose design it is.
+
+::: exercicio Write the first message
+A director has given you the task of "improving" the design of a colleague who does not know about it. Write the first message to him, in up to five sentences.
+:::
+::: solucao
+One version: "Hello, Rui. The director asked me for ideas about the register, and the design is yours, so I have come to you first. I read version 3 and would like to understand why the period is 30 days. I have three suggestions in writing, and the answer to each is yours. Shall I send them today, or would you rather talk first?"
+
+**Marking, from 0 to 5.** Says who asked, without hiding the power involved (2). Shows that you read it, with a real question (1). Says who decides (1). Does not announce defects or praise as a tactic (1). If the director has already decided that the design will change, saying "the answer is yours" would be false: say what is open and what is not.
+:::
+
+**One step up.** A principal takes the request back to its source: "I can propose, and Caetano remains the owner; do you agree?". A director notices her own sentence. "Sort that out", said to the wrong person, took a piece of work away from its owner without anyone having decided to.
+
 ## When the person who approved is no longer there
 Hector approved the security and left in May. His part changes in July. There are three bad ways out and one reasonable one.
 

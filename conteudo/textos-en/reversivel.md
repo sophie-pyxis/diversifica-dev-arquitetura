@@ -509,6 +509,51 @@ The wrong path reaches the same place without the work: write "it is reversible"
 **This lesson's position.** Sort in order to distribute attention, and spend the attention on making the return cheaper. A choice in the expensive band should leave the meeting with one question answered: what would bring it down to the middle band, and how much does that cost? If nobody asked, the comparison of three options compared the destinations and forgot the routes.
 :::
 
+## Deciding the direction without closing the door
+"Reversible" often turns into an excuse for not deciding. There is a useful state in between, which the author uses in practice: the **direction**. It says where you are heading, what is still to be proved and on what date you decide.
+
+Customer service at Banco Alameda wants to see the history of alerts while talking to a customer. Bento has already built, in his evenings, a screen of his own, where the person can look things up and take notes. The bank's reporting tool offers a ready-made dashboard, which only shows.
+
+| option | gains | loses |
+|---|---|---|
+| our own screen | notes beside the alert | someone has to maintain it every month |
+| ready-made dashboard | live this week | no notes |
+| both, each with its own sums | everyone happy today | two totals for the same day, sooner or later |
+
+Rosa, from customer service, needs something now. Lia fears one more program without an owner. Bento defends the screen with technical arguments, all correct, and there is another he does not mention: he was the one who built it.
+
+Noemi proposes starting with the dashboard, and puts a piece in between. The dashboard does not read the table the program writes to. It reads a **published list**, with names that do not change: customer, day, channel, status. The team can redo the sums behind it without breaking the screen, and change the screen without redoing the sums. The PostgreSQL manual recommends making liberal use of this device, the view, because it hides table details that may change behind a stable interface [@pgviews]. The more general idea is in [aula:ocultar].
+
+The piece has a price. It is one more thing to maintain, and it protects only the name. If "status" comes to count scheduled alerts as well, the screen stays up and says something else. A change of **meaning** calls for telling the readers, even when the name is the same.
+
+Then Noemi writes the record:
+
+- **Today:** ready-made dashboard, reading the published list.
+- **Direction:** our own screen, if taking notes during the call is missed.
+- **Still to be proved:** in how many calls the person needed to take a note. Rosa counts for eight weeks.
+- **Rule:** above 1 in 10, the screen goes into the quarter's plan. Below that, the screen is closed, with thanks.
+- **Who decides:** Lia, on 20 May.
+
+### Who writes the rule for stopping?
+Itamar Simonson and Barry Staw compared ways of getting people to let go of a course that is going badly. Setting a **minimum target** beforehand, which changes the course if it is not reached, was among the most effective [@simonson1992]. William Boulding and colleagues tested something similar with executives and bring a serious limit. Committing to a rule **written by the person themselves** helped little. What helped more was a rule already determined, or bringing in another person when the moment came to decide. No device removed the attachment altogether [@boulding1997]. We read the two abstracts. The situations were investments and product launches, and not screens.
+
+That is why, in the rule above, Rosa counts, Lia decides, and the number does not come from Bento. This protects him too. If the screen comes back, nobody will say that it was because he insisted.
+
+What is missing is the conversation that the record does not hold. Bento heard "not for now" and understood "I wasted my time". Noemi tells him what remains of his work: the published list uses the four names he chose, and the record says so. She does not promise that the screen will return. A **direction** used to sweeten a no is a lie. If you already know that the screen will never come, the right word is "rejected".
+
+::: exercicio Direction or refusal?
+A colleague proposed replacing the sending tool. The team said "that is the direction, but not now". Write the record in five lines. Then say what sign would show that it was a refusal in disguise.
+:::
+::: solucao
+The five lines are: what holds today, the direction, what is still to be proved and who measures it, the rule with a number, who decides and when. An example of a rule: "if alerts run more than 30 minutes late on three days in a month, we try the replacement with 500 customers".
+
+The disguise shows when there is no number, when there is no date or when nobody was given the task of measuring.
+
+**Marking, from 0 to 5.** Separates what holds today from the direction (1). A rule with a number, written beforehand (1). The person who measures is not the one who proposed (1). A date and the name of whoever decides (1). Points out one sign of a disguised refusal (1).
+:::
+
+**One step up.** A principal counts how many directions the organisation has open and how many have passed their date. A director knows that each "for now" of hers is holding someone: she either sets a date or lets the person go free.
+
 ## What we did not find
 We looked for studies comparing teams that sort decisions by reversibility with teams that do not, measuring time or outcome. We did not find any in this search, made in Crossref, arXiv and the Brazilian library of theses. The company accounts support the claim that automatic return and gradual release go together with frequent releases. Economic theory supports the claim that being able to leave changes the willingness to enter. Logic supports the claim about when the way back exists. The link between "using the image of the two doors" and "deciding better" remains the experience of serious people, and not a measured result.
 

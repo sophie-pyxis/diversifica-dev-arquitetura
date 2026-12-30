@@ -483,6 +483,51 @@ O desenho da diretoria é um lugar perfeito para as duas últimas. Uma caixa ún
 
 O nome neutro também pode esconder um efeito sobre alguém. A caixa "Acompanhar caminhão" é, para quem dirige, um programa que registra onde a pessoa esteve o dia inteiro. O nome escolhido pela diretoria e pela equipe não conta isso. Alguém da cooperativa deveria perguntar aos motoristas que nome eles dariam.
 
+## A folha da diretoria é um recorte, e diz isso
+Na assembleia, a presidente anuncia aos produtores: "o acompanhamento novo fica pronto em duas semanas". Caio, no fundo da sala, gela. O desenho técnico dizia: duas semanas para **ligar os aparelhos**, com seis de ensaio antes de confiar neles. A folha da diretoria trazia "troca: 2 semanas".
+
+Ninguém mentiu. Aline encurtou a frase para caber. A presidente leu o que estava escrito. E Caio passou a dever uma data que nunca deu. A folha tinha virado um **segundo documento**, com uma afirmação que não existia no primeiro.
+
+Na prática da autora, a folha curta é um recorte: ela **não acrescenta nada**, traz a versão de onde saiu e diz qual das duas vale se divergirem. O rodapé que esta aula já pediu ganha uma linha:
+
+*Recorte do desenho técnico, versão 7, de 3 de março. Em caso de diferença, vale o desenho técnico, e quem achar a diferença avisa Aline.*
+
+E a conferência ganha uma pergunta. Para cada número e cada data da folha, Aline põe ao lado o lugar do original em que eles aparecem. O que não tem lugar é invenção, mesmo que seja uma boa invenção.
+
+| na folha | no desenho técnico, versão 7 |
+|---|---|
+| 300 fazendas por dia | seção 1 |
+| 2 paradas no último mês | anexo de falhas |
+| troca: 2 semanas | **não existe**; a seção 5 diz 2 de instalação e 6 de ensaio |
+
+A série que publica os padrões da internet trabalha assim. Cada documento tem **uma versão definitiva**, e as outras, em página da web, texto puro ou PDF, saem dela [@rfc9720, seções 1.3 e 2]. A diferença ajuda a pensar: lá, todas as versões têm o mesmo conteúdo, e aqui a folha omite de propósito. Por isso a nossa precisa dizer também o que ficou de fora.
+
+**A regra tem um limite.** "Vale o desenho técnico" resolve diferença de fato. Não dá à equipe o poder de mudar o original em silêncio e depois dizer que a diretoria leu a versão errada. A decisão tomada com a folha é outro registro, com data. Se a versão 8 contrariar o que a diretoria decidiu, a folha volta à mesa antes de a obra andar.
+
+### De quem foi a culpa?
+Aline pode seguir três caminhos naquela tarde.
+
+- **Esperar.** Talvez dê para fazer em duas semanas. Se não der, a cobrança cairá em Caio.
+- **Mandar a versão corrigida a todos, sem comentário.** Está certo no papel, e a presidente descobre sozinha que falou errado em público.
+- **Ligar para a presidente antes de escrever.** "A folha estava errada, e o erro foi meu. São oito semanas. Quer avisar os produtores hoje, ou prefere que eu mande a correção em meu nome?"
+
+A terceira custa mais a Aline, e deixa cada coisa com quem a fez. O medo dela é real: admitir um erro diante da presidente pode custar o convite para a próxima reunião. O silêncio custaria a confiança de Caio, que ela só notaria quando ele parasse de avisar.
+
+A presidente também tem interesse em jogo. Ela deu a palavra. A saída que Aline leva inclui o que dizer aos produtores: "os aparelhos chegam em duas semanas; o pagamento passa a depender deles em oito". É verdade, e serve para quem ouviu a primeira frase.
+
+O **crédito** segue a mesma regra. Quando a folha é elogiada, o rodapé mostra o nome de Caio, porque a parte difícil é dele. Lembre o que Comi e Vaara viram no projeto disputado: um desenho pode expor uma divergência ou escondê-la [@comi2022]. Uma folha sem origem esconde. Não encontramos estudo que meça se o rodapé evita anúncios errados.
+
+::: exercicio Ache o que a folha inventou
+O original diz: "o ensaio com 12 caminhões reduziu os atrasos; faltam os 40 da serra". A folha diz: "atrasos resolvidos em toda a frota". A diretoria já elogiou a folha por mensagem. Escreva a frase corrigida e a mensagem que você mandaria.
+:::
+::: solucao
+Frase: "no ensaio com 12 caminhões, os atrasos caíram; os 40 da serra ainda não foram testados". Mensagem: "Obrigada pelo retorno. A folha disse mais do que o ensaio mostrou, e eu a corrigi: falta testar a serra, onde o sinal é pior. Isso muda alguma decisão já tomada?".
+
+**Correção, de 0 a 5.** Diz quantos e onde (1). Não troca "caíram" por "resolvidos" (1). Corrige no mesmo dia e assume a autoria (1). Pergunta se alguma decisão se apoiou no erro (2).
+:::
+
+**Um degrau acima.** Uma principal confere a cadeia: que frases da diretoria não têm origem em documento nenhum? Uma diretora cria a saída antes do erro. Na hora de anunciar, ela diz "segundo a versão 7", e agradece em público a quem a corrigir.
+
 ## Quem alimenta o desenho e não aparece nele
 Miceli e colegas passaram dois anos e meio com trabalhadoras e trabalhadores de duas empresas, uma na Argentina e outra na Bulgária, que classificam dados para sistemas de inteligência artificial. A documentação desses projetos vinha pronta de cima. Quando as pessoas que fazem o trabalho puderam opinar, pediram outra coisa: que a informação **voltasse**, com espaço para dizer que uma instrução não funciona, e que o documento trouxesse dados sobre a tarefa, a equipe e o pagamento [@miceli2022, p. 2].
 

@@ -306,6 +306,47 @@ Most keys are a list of symbols in order of appearance. The method of Nicolas Ge
 
 The second step does a hidden service. By naming the group, you find out whether its symbols really answer the same question. "Service, database, critical" is not a group: the first two are types, and the third is a state. It is the moment to notice that "critical" needs another channel, because a database can be critical too.
 
+## Before the key, the question
+The workshop's sheet now has shape, text and a key. Even so, one morning in April, Edu stops in front of it and asks: "fine, and what do I do with this?".
+
+In the author's practice, every figure carries three lines with it: the **question** it answers, **how to read** it and what to **conclude**. For the workshop wall:
+
+- **Question:** the order has stopped. Whose turn is it?
+- **How to read:** follow the arrow. The bar with divisions is a queue: each division is waiting for someone.
+- **Conclusion:** it is almost always the Workshop's turn. The Queue does not move by itself.
+
+The key says what the symbol means. The question says **what the sheet is for**, and so it helps to choose the symbols. If the question is "whose turn is it?", the missing symbol is the one for the person responsible, and the one for the database could go. If the question does not fit in one sentence, the figure is doing too much work. "Whose turn is it, and what does each part cost?" makes two sheets.
+
+C4 asks for a title on every diagram, with its type and subject, and a key [@brownc4]. That identifies the sheet. The question is an extra request, from the author, and the two live together: the title at the top, the question right below.
+
+### The drawing is Samir's, and the question is Edu's
+Rute proposes changing three symbols to answer Edu's question. Samir says: "we have already been through this, it is fine". He spent two evenings on the new version.
+
+It is tempting to read attachment. There is indeed an effect like that. In four studies, Michael Norton, Daniel Mochon and Dan Ariely saw people place more value on what they had put together themselves, boxes, origami and bricks, and **expect others to agree**. The effect vanished when the piece was left incomplete or was taken apart [@norton2011]. We read the abstract. These are objects, and not diagrams.
+
+But the effect describes people on average, and proves nothing about Samir. He has reasons too: the team took a month to learn today's symbols, and each change costs that again. And the study applies to Rute, who likes **her** proposal. Whoever uses the word "attachment" for the other person tends to forget that part.
+
+| route | gains | loses |
+|---|---|---|
+| Rute redoes it and sticks it on top | the sheet improves today | Samir stops looking after it, and the next change will have nobody to make it |
+| leave it as it is | peace and familiar symbols | Edu goes on asking |
+| test both with the same question | an answer that is nobody's taste | an afternoon, and someone will lose |
+
+They run the test. They put the two sheets in front of four people from the shop, with the question "order 31 has stopped, whose turn is it?", and count correct answers and time. The rule comes **first**: if it is a tie, the familiar one stays, because changing has a cost. Rute's wins on one symbol, the one for the turn, and loses on the other two. The new sheet joins the two, and the footer says "Samir, Rute and Edu". Edu is there because the question is his. Four people reveal a large problem and measure nothing precisely.
+
+The cost that remains is Samir's. He saw part of his work lose in front of his colleagues. Rute speaks to him afterwards, with no false comfort: "two of the three symbols I wanted to change were worse than yours".
+
+::: exercicio Write the three lines
+Take a diagram that is on a wall or in a document of yours. Write the question, how to read it and the conclusion. Then show someone the figure alone, without the three lines, and ask them to say what question it answers.
+:::
+::: solucao
+There is no single answer. Three results are common. The person says your question: the figure works. The person says another: theirs may be better, and it is worth a conversation. The person says "it shows the system": the figure answers nothing in particular.
+
+**Marking, from 0 to 5.** The question fits in one sentence and there is someone who asks it (2). "How to read" names only one symbol, the most confusing (1). The conclusion could be false (1). The result of the test was written down, even against you (1).
+:::
+
+**One step up.** A principal takes care that arguments about taste become tests with a rule written beforehand. A director looks at something else: who, in that room, can say that the drawing by the longest-serving colleague does not help, and what happens to that person afterwards.
+
 ## The guessing test, with a score
 Show one symbol at a time, without a key, and the list of possible meanings. The person chooses one. That is how public signs are tested. The plain share of correct answers hides something: being wrong in scattered ways is different from being wrong **together**. Caire and colleagues proposed a score that goes from $-1$ to $1$ [@caire2013, p. 5-6]:
 

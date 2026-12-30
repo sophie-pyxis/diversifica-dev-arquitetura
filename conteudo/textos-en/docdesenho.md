@@ -79,7 +79,7 @@ The most interesting detail is in the comparisons. The fall was large for how th
 Swap "lock" for "keeping the website and the door in step" and the four reasons still stand. Out of this comes the first prediction of the lesson: **the person who gains most from a design document is usually the one who writes it, and the gain shows up in the sentence that will not come.** That is what happened to Leah on the first day, in the part "Watch it unfold".
 
 ::: limite How far this goes
-These are physical objects, ratings people gave themselves and small groups in each study. Nobody there designed software. The leap to design documents is this lesson's inference. It has one consolation: you can test it with your own team in twenty minutes, with exercise 1.
+These are physical objects, ratings people gave themselves and small groups in each study. Nobody there designed software. The leap to design documents is this lesson's inference. It has one consolation: you can test it with your own team in twenty minutes, with exercise 2.
 :::
 
 There is an awkward corollary. The illusion did not appear for procedures. Someone who writes an implementation manual, "first create the table, then the route", may finish as confident as they started, because they list steps and never have to explain why the thing works. **If the text has not shaken any of the writer's certainties, it may have described what to do and skipped how it works.**
@@ -287,6 +287,59 @@ The first pass asked for four: the question, the person, the deadline and whethe
 The last row changes the conversation. A question with no default answer turns silence into a blockage. With a default answer, silence becomes a decision known in advance, and anyone who dislikes it has a reason to reply in time. As the default, choose the option that best protects the people who are not in the room, and not the one most convenient for the team.
 
 The fifth row has gained a degree as well. "Blocks the launch, not the start" is the commonest situation, and people who know only yes and no end up classing everything as yes.
+
+## Number the choices and say where each one came from
+The museum's draft came back with one sentence from Ivo, at the door: "I do not like it, this will not work". Leah cannot answer, because she does not know what he is talking about.
+
+In the author's practice, each choice in the document gets a **short number** and a **mark of origin**. There are three marks: *confirmed*, with the source; *deduced*, with the reasoning; and *decided here*. The third is the one most often missing. Without it, a choice made by the writer travels as though it were a fact about the world, and nobody notices that they could have disagreed.
+
+| no. | what the text states | origin |
+|---|---|---|
+| 1 | half the visitors buy at the door | confirmed: February sales |
+| 2 | people who buy at the door will accept choosing a time | deduced: many already come back later |
+| 3 | a booking holds the place for 10 minutes | decided here |
+| 4 | the notebook is retired at the launch | decided here |
+
+Leah sends the table and asks: "which number?". Ivo answers: "number 4". The other three rows move on, and the conversation now fits on one line.
+
+### Ivo's objection has two halves
+"If the power goes, the screen is no use," he says. The printed list already answers that. Leah could stop there and win. Instead she asks: "what does the notebook do that the list does not?". Ivo shows her a green arrow: a group that needs the ramp. It is on every page, and the document has not one line about a ramp. It was a fact, and only he had it.
+
+The other half comes out at the end: "today everyone asks me. After this I shall be pressing a button". Notice what each of them is protecting. Ivo wants to go on deciding what happens at the door. Leah wants to end the two separate controls, which cause the queue. Neither wants to get in the way. It would be a mistake to hear only the fear and throw out the ramp. It would also be a mistake to pretend that the ramp is the whole subject.
+
+Three answers were reasonable:
+
+- **Keep number 4 and record the objection.** Work starts now. The ramp becomes a surprise in May.
+- **Leave the notebook beside the screen for a month.** Ivo is reassured. The two controls return, and with them the chance of selling the same place twice.
+- **Move the notebook's marks into the schedule.** Number 4 stands. The schedule gains a field for notes, and Ivo decides which notes exist.
+
+Leah proposed the third. It costs a week, and the document says: "door notes: list defined by Ivo". She also said the bad part aloud: "the notebook goes, and that changes your day". Hiding the loss in order to win the yes would have been manipulation.
+
+The community that writes the internet's standards has a text on this kind of conversation. An objection has to be **answered**, and not always accommodated. And someone who says "do what you want", out of tiredness, has not agreed: the objection is still open [@rfc7282, sections 2 and 3]. This is the experience of one technical community, and not an experiment. The text does not measure whether it decides better this way.
+
+### The dated snapshot and the days that are not ordinary
+Two small parts complete the document, also in the author's practice. The first comes right after the request and shows the situation in three lists. "**Snapshot of 9 March.** *Ready:* measurement of the queue. *Waiting for someone else:* Marlene, on the places kept for a network failure; blocks only the launch. *Next step:* Saturday's rehearsal at the door." The snapshot is redone when a fact changes. The date tells you whether it has aged.
+
+The second is a table of what happens outside the ordinary day, with a person on every row.
+
+| what happens | response | who acts |
+|---|---|---|
+| the network fails on a Saturday | the printed list holds | Ivo |
+| two schools arrive for the same time | the second goes in at the next one | Marlene |
+| the printer fails at 8 a.m. | ? | ? |
+
+The last row is the reason for the table. Chris does not work on Saturdays, and nobody had noticed. The proposal template of the Kubernetes project asks for something similar: for each known failure, how to detect it, how to contain the damage, which logs help and whether there is a test [@kep, section Troubleshooting].
+
+::: exercicio Answer a vague comment in writing
+Someone respected writes on your document: "this design is naive". Answer in up to three sentences. Then say what you would do if they did not reply.
+:::
+::: solucao
+One possible answer: "Thank you for reading it. Which of the choices would you change, by number? If it is something missing, tell me the case in which it shows up". If silence follows, go to the person once, in private, and record it: "comment of 9 March with no choice pointed out; I asked on the 11th".
+
+**Marking, from 0 to 5.** Does not get defensive or return the irony (1). Asks for one particular choice (2). Leaves room for something missing, and not only for what is written (1). Says what silence will mean (1).
+:::
+
+**One step up.** A principal looks at the whole: three objections from the same area, on different numbers, often speak of a single loss. A director would ask who told the door staff that their work is going to change, and whether it was someone with the power to negotiate that change.
 
 ## How long the text should be
 The right length is what the reader can finish with attention. Three references help, and none is a law.

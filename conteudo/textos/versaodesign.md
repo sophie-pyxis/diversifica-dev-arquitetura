@@ -348,6 +348,50 @@ A segunda é a mais traiçoeira. "Aprovado, desde que o nome não apareça" vira
 
 A quarta costuma aparecer como silêncio. A pessoa não entendeu, não quer dizer que não entendeu, e o pedido envelhece na caixa de entrada. Quem pede a aprovação pode facilitar: "se faltar alguma informação, me diga qual; isso não conta como recusa".
 
+## Propor mudanças no desenho de outra pessoa
+Até aqui, quem mudou o design foi a própria equipe. Há um caso mais delicado: você quer mudar o desenho que outra pessoa fez, sem mandar nela. A cena é composta e fictícia, como o resto da orquestra.
+
+Quem escreveu as regras de empréstimo foi Caetano, que cuida do depósito. Em outubro chega Teresa, arquiteta voluntária. Ela percebe que o mesmo cadastro poderia avisar quando um instrumento precisa de conserto. O maestro gosta e diz: "dá um jeito nisso". Caetano ouve por terceiros.
+
+Os dois têm razões boas. Teresa quer ser útil logo e recebeu um pedido de quem manda. Caetano passou meses acertando regras que funcionam, e a frase do maestro soa como "o que você fez não serve".
+
+| caminho | o que ganha | o que se perde |
+|---|---|---|
+| reescrever e apresentar pronto | rapidez e um texto coerente | Caetano deixa de ser dono, e com ele vão os motivos que não estão escritos |
+| mandar comentários soltos | pouco trabalho para Teresa | ninguém sabe o que foi respondido |
+| dizer o que fica, o que ampliaria e o que mudaria, com propostas numeradas | uma resposta por item | tempo dos dois, e a chance de ouvir não |
+
+Teresa escolhe o terceiro, que é a prática da autora. Antes, desfaz o recado: "o maestro me pediu ideias. O desenho é seu, e quem responde a cada uma é você". A folha dela começa pelo que **fica**: o prazo, o limite e a fila de espera. Começar assim mostra que ela leu, e reduz a discussão ao que difere.
+
+| proposta | resposta de Caetano | motivo |
+|---|---|---|
+| P1. Guardar a data do último conserto | aceita | já anota isso em um caderno |
+| P2. Guardar as fotos por um ano, para comparar estragos | aceita em outra forma | só a foto do estrago, sem a etiqueta com o nome |
+| P3. Trocar o telefonema de lembrete por mensagem | recusada | há famílias que só atendem telefone; ele tem a lista |
+| P4. Avisar a oficina de consertos sem passar por ninguém | fica para outra versão | falta o aceite da oficina, e o resto não precisa esperar |
+
+**"Aceita em outra forma" é uma resposta legítima**, e aqui melhorou a proposta. As respostas ficam no documento, para que ninguém reabra o mesmo ponto em março. A P2 mexe em foto de criança: volta para Aisha antes de valer, como qualquer mudança na parte dela.
+
+### Por que tirar dói mais do que somar
+Markus Baer e Graham Brown fizeram experimentos sobre isso. Quem sentia que uma ideia era sua aceitava melhor sugestões que a **ampliavam** e resistia às que a **encolhiam**. Entre quem se sentia pouco dono, o padrão se invertia [@baer2012]. Eram ideias desenvolvidas em experimento, e não desenhos de sistemas em uso. Lemos o resumo e a nota da universidade, e não o artigo.
+
+Use o achado com honestidade. Ele não serve para embrulhar um corte como se fosse acréscimo. Serve para ler melhor uma recusa. A P3 foi a única que tirava algo, e foi recusada. Pode ser apego. Pode ser um fato. Teresa pergunta "quantas famílias?", e Caetano mostra onze nomes. Era um fato. Se ele não tivesse a lista, o passo seguinte seria testar com três famílias, e não insistir.
+
+E o achado vale também para Teresa. As propostas são ideias **dela**. A resposta "em outra forma" encolhe a P2, e a primeira reação dela foi defender o ano inteiro de fotos.
+
+**Crédito e culpa** se combinam antes. A versão nova diz: "redação de Caetano; P1 e P2 propostas por Teresa". Se o cadastro de consertos falhar, os dois respondem por ele. Se o maestro elogiar Teresa em público, ela conta de quem é o desenho.
+
+::: exercicio Escreva a primeira mensagem
+Você recebeu de uma diretora a tarefa de "melhorar" o desenho de um colega que não sabe disso. Escreva a primeira mensagem a ele, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Oi, Rui. A diretora me pediu ideias sobre o cadastro, e o desenho é seu, então vim falar com você primeiro. Li a versão 3 e queria entender por que o prazo é de 30 dias. Tenho três sugestões por escrito, e a resposta a cada uma é sua. Posso mandar hoje, ou prefere conversar antes?"
+
+**Correção, de 0 a 5.** Conta quem pediu, sem esconder o poder envolvido (2). Mostra que leu, com uma pergunta de verdade (1). Diz quem decide (1). Não anuncia defeitos nem elogia por estratégia (1). Se a diretora já decidiu que o desenho muda, dizer "a resposta é sua" seria falso: diga o que está e o que não está aberto.
+:::
+
+**Um degrau acima.** Quem é principal devolve o pedido à origem: "posso propor, e o dono continua sendo Caetano; está de acordo?". Uma diretora repara na própria frase. "Dá um jeito nisso", dito à pessoa errada, tirou o dono de um trabalho sem que ninguém decidisse isso.
+
 ## Quando a pessoa que aprovou não está mais
 Heitor aprovou a segurança e saiu em maio. A parte dele muda em julho. Há três saídas ruins e uma razoável.
 

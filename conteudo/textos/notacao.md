@@ -306,6 +306,47 @@ A maioria das legendas é uma lista de símbolos em ordem de aparição. O méto
 
 O segundo passo faz um serviço escondido. Ao dar nome ao grupo, você descobre se os símbolos dele respondem mesmo à mesma pergunta. "Serviço, banco, crítico" não é um grupo: os dois primeiros são tipos, e o terceiro é um estado. É o momento de notar que "crítico" precisa de outro canal, porque um banco também pode ser crítico.
 
+## Antes da legenda, a pergunta
+A folha da oficina já tem forma, texto e legenda. Mesmo assim, em uma manhã de abril, Edu para diante dela e pergunta: "tá, e o que eu faço com isto?".
+
+Na prática da autora, toda figura leva três linhas junto: a **pergunta** que ela responde, **como ler** e o que se **conclui**. Para a parede da oficina:
+
+- **Pergunta:** o pedido parou. De quem é a vez?
+- **Como ler:** siga a seta. A barra com divisões é fila: cada divisão espera alguém.
+- **Conclusão:** quase sempre é a vez da Oficina. A Fila não anda sozinha.
+
+A legenda diz o que o símbolo significa. A pergunta diz **para que a folha existe**, e por isso ajuda a escolher os símbolos. Se a pergunta é "de quem é a vez?", o símbolo que falta é o da pessoa responsável, e o do banco poderia sair. Se a pergunta não cabe em uma frase, a figura faz trabalho demais. "De quem é a vez, e quanto custa cada peça?" são duas folhas.
+
+O C4 pede título em todo diagrama, com o tipo e o assunto dele, e uma legenda [@brownc4]. Isso identifica a folha. A pergunta é um pedido a mais, da autora, e as duas coisas convivem: o título no alto, a pergunta logo abaixo.
+
+### O desenho é de Samir, e a pergunta é de Edu
+Rute propõe trocar três símbolos para responder à pergunta de Edu. Samir diz: "já mexemos nisso, está bom". Passou duas noites na versão nova.
+
+É tentador ler apego. Existe mesmo um efeito assim. Em quatro estudos, Michael Norton, Daniel Mochon e Dan Ariely viram pessoas dar mais valor ao que elas próprias montaram, caixas, origamis e blocos, e **esperar que os outros concordassem**. O efeito sumia quando a peça ficava incompleta ou era desmontada [@norton2011]. Lemos o resumo. São objetos, e não diagramas.
+
+Só que o efeito explica uma pessoa em média, e não prova nada sobre Samir. Ele também tem razões: a equipe levou um mês para aprender os símbolos de hoje, e cada troca custa isso de novo. E o estudo vale para Rute, que gosta da proposta **dela**. Quem usa a palavra "apego" para o outro costuma esquecer essa parte.
+
+| caminho | ganha | perde |
+|---|---|---|
+| Rute refaz e cola por cima | a folha melhora hoje | Samir deixa de cuidar dela, e a próxima mudança não terá quem faça |
+| fica como está | paz e símbolos conhecidos | Edu continua perguntando |
+| testar as duas com a mesma pergunta | uma resposta que não é gosto de ninguém | uma tarde, e alguém vai perder |
+
+Fazem o teste. Colocam as duas folhas diante de quatro pessoas da loja, com a pergunta "o pedido 31 parou, de quem é a vez?", e contam acertos e tempo. A regra vem **antes**: se empatar, fica a conhecida, porque trocar custa. A de Rute ganha em um símbolo, o da vez, e perde nos outros dois. A folha nova junta as duas, e o rodapé diz "Samir, Rute e Edu". Edu entra porque a pergunta é dele. Quatro pessoas mostram um problema grande e não medem nada com precisão.
+
+O custo que sobra é de Samir. Ele viu parte do trabalho perder na frente dos colegas. Rute fala com ele depois, sem consolo falso: "dois dos três símbolos que eu queria trocar eram piores do que os seus".
+
+::: exercicio Escreva as três linhas
+Pegue um diagrama que esteja em uma parede ou em um documento seu. Escreva a pergunta, como ler e a conclusão. Depois mostre só a figura a alguém, sem as três linhas, e peça que diga que pergunta ela responde.
+:::
+::: solucao
+Não há uma resposta única. Três resultados são comuns. A pessoa diz a sua pergunta: a figura funciona. A pessoa diz outra: talvez a dela seja melhor, e vale conversar. A pessoa diz "mostra o sistema": a figura não responde a nada em particular.
+
+**Correção, de 0 a 5.** A pergunta cabe em uma frase e tem quem a faça (2). "Como ler" cita um símbolo só, o que mais confunde (1). A conclusão poderia ser falsa (1). O resultado do teste foi escrito, mesmo contra você (1).
+:::
+
+**Um degrau acima.** Uma principal cuida para que discussão de gosto vire teste com regra escrita antes. Uma diretora olha outra coisa: quem, naquela sala, pode dizer que o desenho do colega mais antigo não ajuda, e o que acontece com essa pessoa depois.
+
 ## O teste de adivinhar, com nota
 Mostre um símbolo por vez, sem legenda, e a lista dos significados possíveis. A pessoa escolhe um. É assim que se testam sinais públicos. O acerto simples esconde uma coisa: errar espalhado é diferente de errar **junto**. Caire e colegas propuseram uma nota que vai de $-1$ a $1$ [@caire2013, p. 5-6]:
 

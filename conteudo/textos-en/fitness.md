@@ -558,6 +558,69 @@ Put the candidate rules in order, from the one that protects most to the one tha
 
 The numbers are made up, and the shape repeats. The question "what other rule can we create?" has no end. The question "which of ours is the weakest, and does it still pay for itself?" has an answer, and hardly anyone asks it. Once a year, set a day for **deleting** a rule.
 
+## When a new need breaks a good rule
+Thursday. The club wants the gate staff to check tickets on a phone, at Saturday's match. For that, the gate program has to read the table `sale`. The rule "each table belongs to one program" turns red, and the release stops.
+
+"Delete that rule, it is old," says Caio, from the gate. It belongs to Iara, who wrote it after an evening when two programs wrote to the same table and sold seat 14 twice. Caio has a match in two days and queues in the street. Iara has a painful memory and her name on the file. The red looks like a quarrel between the two. It is something else: the rule was holding an **assumption nobody had written down**, that whoever reads also writes.
+
+| route | gains | loses |
+|---|---|---|
+| delete the rule | Saturday is sorted | the guard on all the other tables |
+| open a dated exception for the gate | Saturday is sorted, and the date will call it in | the exception also allows writing, which is what hurt |
+| teach the rule the new case | protection stays for the rest | an hour of work, and the rule gains one more idea to explain |
+
+In the author's practice, the third is the default: **widen the tested rule, without switching it off**. The rule now separates writing from reading. Only the owner writes. Whoever reads has to be on a short list, agreed with the owner.
+
+```python rodar
+owner = {"sale": "tickets", "event": "schedule"}
+reading = {("gate", "sale")}
+
+
+def check(uses):
+    failures = []
+    for program, action, table in uses:
+        if program == owner[table]:
+            continue
+        agreed = (program, table) in reading
+        if action == "reads" and agreed:
+            continue
+        failures.append(f"{program} {action} {table}")
+    return failures
+
+
+cases = {
+    "the new case": ("gate", "reads", "sale"),
+    "the case that hurt": ("gate", "writes", "sale"),
+    "reading not agreed": ("schedule", "reads", "sale"),
+}
+for name, use in cases.items():
+    print(f"{name}: {check([use]) or 'pass'}")
+```
+
+The first case passes, and the other two still fail. The second is the one that matters in the conversation with Iara: seat 14 is still protected, and anyone can see it. Without it, nobody would know whether the rule had been widened or emptied.
+
+The change has a price. A reading list can grow until nobody says no any more. When the sixth entry arrives, the question will be another: why do so many people need to look inside this table?
+
+### Touching someone else's rule
+Caio could change the file on his own and apologise later. That works once. He prefers to write to Iara: "the rule caught something we had never said, that reading is different from writing. I have proposed separating the two. The seat 14 test is still there. Will you check it?". The message is not a trick. It is what happened, and it gives the rule credit for showing the gap.
+
+Iara gives something up too. She would like more time, and Caio's deadline is real. They agree that she reviews it today, and that the reading list has an owner: her.
+
+Deleting tests is, in itself, common. Leandro Pinto, Saurabh Sinha and Alessandro Orso studied many versions of six programs and of their tests. Repairing tests was one reason for change among others. Most of the change came from reorganising, removing and adding [@pinto2012]. We read the abstract, which does not say how many removals took away a real protection. So the question is not "may we delete it?". It is "**which case will no longer be caught, and who accepted that?**".
+
+::: exercicio Widen without emptying
+A rule says: "every report runs once a night". Finance needs an hourly report in the week when the accounts close. Write the new rule in one sentence, two control cases that must fail and the message to whoever created the rule.
+:::
+::: solucao
+Rule: "every report runs once a night, except those on the closing list, which run hourly, only in the last week of the month". These must fail: a report that is not on the list running hourly; a report on the list running hourly on the 10th.
+
+The message says what the rule revealed, what is still protected and what you are asking for.
+
+**Marking, from 0 to 5.** The new rule still forbids something (1). The two cases fail for different reasons (2). The message shows the protection that stayed (1). Asks why the rule was like that, before assuming (1).
+:::
+
+**One step up.** A principal reads a rule that fails three times a month as news that the design has changed. A director asks two questions: who set Saturday's match without talking to the person who keeps the rule, and whether anyone there is afraid to say that it has grown old.
+
 ## When not to write the rule
 - **Nobody can say which decision it protects.** What is missing is the decision, and not the program.
 - **The case arises twice a year.** A short list at review costs less.

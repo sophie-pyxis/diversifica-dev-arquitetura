@@ -442,6 +442,50 @@ O número está certo, e o ambiente está errado. A cláusula trata todos os min
 
 A última linha é a mais séria. Nenhum desconto devolve a vaga. O contrato divide o prejuízo entre as empresas, e o plano de contingência cuida das pessoas. Um não substitui o outro.
 
+### A promessa se testa no pior minuto da semana
+Uma promessa de prazo pode ser verdadeira no meio da tarde e falsa no sábado à noite.
+
+Depois da matrícula, Serra Clara recebe pedidos de troca de escola. Vera, da secretaria, disse no rádio: "resposta em até 5 horas". O programa que confere as vagas roda de segunda a sábado, às 8h, às 12h e às 16h, e leva 50 minutos.
+
+A conta usa o pior momento, que é o minuto seguinte ao começo de uma rodada. O pedido perde aquela e espera a próxima inteira:
+
+$$ \text{pior espera} = \text{maior intervalo entre rodadas} + \text{duração da rodada} $$
+
+| o pedido chega logo depois das | resposta | espera |
+|---|---|---|
+| 8h de terça | 12h50 | 4 h 50 |
+| 16h de terça | 8h50 de quarta | 16 h 50 |
+| 16h de sábado | 8h50 de segunda | 40 h 50 |
+
+Quem estuda sistemas que mandam atualizações chama isso de **idade da informação**. Ela cresce um segundo por segundo e só cai quando chega algo novo, em um desenho de dentes de serra. O pico fica no instante anterior à entrega [@yates2021, p. 2 e 3]. Quem mede às 13h vê o fundo do dente.
+
+Tales mostra a tabela, e o clima pesa. "Eu já falei no rádio", diz Vera. Ela não errou a conta: ninguém lhe contou que havia uma conta. Tales sabia dos horários e ficou quieto quando ouviu a frase. Ruth, no balcão da escola, é quem recebe a família na segunda-feira.
+
+| caminho | ganha | perde |
+|---|---|---|
+| rodar dia e noite, todos os dias | a frase do rádio vira verdade | gasto e plantão para horas quase sem pedido |
+| reescrever a promessa | todos sabem o que esperar | Vera precisa se corrigir em público, e a frase fica mais longa |
+| deixar como está | nada a fazer hoje | Ruth paga por ela, um sábado de cada vez |
+
+A equipe reescreve: "Pedidos feitos de segunda a sábado, das 8h às 16h, têm resposta em até 5 horas. Fora desse horário, a resposta sai até as 9h da próxima manhã de atendimento". Antes de publicar, conferem com três horários escolhidos por Ruth, que sabe quando as pessoas aparecem.
+
+Ayelet Gneezy e Nicholas Epley estudaram promessas hipotéticas, lembradas e reais. Quebrar uma promessa foi avaliado bem pior do que cumpri-la. Ir além dela quase não rendeu nada a mais [@gneezy2014]. A lição para um prazo é prudente: prometa o que se cumpre no pior caso. Entregar em uma hora o que foi prometido em cinco não compensa um sábado perdido. Lemos o resumo, e o estudo trata de promessas entre pessoas. Levar isso a um serviço público é leitura da aula.
+
+Na prática da autora, **o ritmo e a promessa se decidem na mesma conversa**, com quem vai dizer a frase em voz alta. E a correção tem dona e tem companhia: Vera anuncia, e Tales escreve ao lado que a equipe sabia dos horários e não avisou.
+
+::: exercicio Ache o pior minuto
+Um programa roda de segunda a sexta, às 7h e às 14h, e leva 30 minutos. A área anunciou "atualizado em até 8 horas". Calcule o pior caso dentro do dia e o da semana. Depois escreva, em até três frases, como contar isso a quem fez o anúncio.
+:::
+::: solucao
+Logo depois das 7h, a espera é de 7 h até as 14h, mais 30 minutos: 7 h 30, dentro da promessa. Logo depois das 14h de uma terça, a próxima rodada é às 7h: 17 h 30. Logo depois das 14h de sexta, são 65 horas até segunda às 7h, mais 30 minutos: 65 h 30.
+
+Uma mensagem: "A frase das 8 horas vale para quem pede de manhã. À tarde e no fim de semana, não. Eu devia ter mostrado os horários antes; tenho duas versões da frase para você escolher".
+
+**Correção, de 0 a 5.** As três contas (3). Conta o fato sem culpar quem anunciou (1). Leva uma saída, e não só o problema (1).
+:::
+
+**Um degrau acima.** Uma principal pergunta, a cada promessa pública, quem fez a conta do pior caso. Uma diretora cria o hábito que faltou aqui: antes de ir ao rádio, uma ligação de dois minutos para quem opera, e nenhuma punição para quem disser "essa frase não aguenta o sábado".
+
 ## Uma ficha preenchida
 ::: exemplo Cenário SC-04, matrícula no primeiro dia
 **Objetivo que ele serve.** Nenhuma família perde a vaga nem a manhã por causa do sistema.
@@ -645,7 +689,7 @@ Escreva um parecer de até uma página: aceitar, recusar ou aceitar com condiç�
 ::: solucao
 Há mais de um parecer defensável. Os elementos que a banca procura:
 
-**A leitura do número.** 116 de 120 é 96,7%, e não demonstra 95% com confiança: o limite inferior é de 92,5%, pela conta do exercício 3. A frase da empresa descreve a amostra, e não o sistema.
+**A leitura do número.** 116 de 120 é 96,7%, e não demonstra 95% com confiança: o limite inferior é de 92,5%, pela conta do exercício 4. A frase da empresa descreve a amostra, e não o sistema.
 
 **O grupo.** Entre as gratuidades, 4 de 30 ficaram fora: 13,3%. Entre as demais, 0 de 90. Se a lentidão não tivesse relação com o tipo de passagem, a chance de as quatro caírem nesse grupo seria de cerca de 0,3%. O percentual geral está coberto pelas outras validações. Há uma causa provável, a consulta ao cadastro central, e portanto uma decisão de arquitetura: guardar uma cópia do cadastro no ônibus, com regra para atualizar.
 

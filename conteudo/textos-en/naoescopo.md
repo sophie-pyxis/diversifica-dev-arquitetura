@@ -408,6 +408,41 @@ The comparison has another consequence, about timing. A feature refused before i
 
 **A long list has the flaw shown by the earlier calculation.** The more complete it looks, the more each absence is read as "yes". Ten lines with the sentence about the undecided protect more than a hundred without it.
 
+## Taking out what had already been drawn
+Turning down a new request is one conversation. Taking out something that has already appeared in a presentation is another, because someone was already counting on it.
+
+The Sunflower network's first design had a chart of the demand for books over the next ten years, district by district. Igor made it in an afternoon, and Selma, from the board, showed it at the town hall. The new system, however, will have only a few months of data when the chart goes live. The old system counted loans in another way, and the two series do not join up.
+
+"That is a guess," says Igor. "It is the only sheet the mayor understood," answers Selma. Both are right. She has to defend the budget before someone who has three minutes. He knows that the number will travel with nobody beside it to explain. Notice that Igor is criticising a drawing of his own: it helps to say "I did this too early" instead of "you asked for this".
+
+| route | gains | loses |
+|---|---|---|
+| keep it, with a warning underneath | Selma delivers what she showed | the warning vanishes in the first copy, and building work may be decided on a guess |
+| take it out and say nothing | the screen is honest | Selma finds out in the meeting |
+| replace it with one year, as a range, and write what would bring the ten back | a number that can be defended | the feeling of control that ten years gave |
+
+They took the third. The line went to the outside list:
+
+**Demand over ten years.** Reason: the new system has a few months of data, and the old count is different. It comes back when there are two complete years, and only as far as the measured error fits the decision. Meanwhile, the one-year estimate holds, as a range. Who reopens it: Selma, with Igor.
+
+Why two years? With only one, a fall in January may be the holidays or a trend, and nothing in the data separates them. Two is still little. It is the minimum for seeing a month repeat itself. This is the lesson's criterion, and not a rule of statistics. In the author's practice, **taking out a chart is also an architecture decision**, and deserves a reason and a condition like any other.
+
+### "They will think we do not know"
+That is Selma's fear, and it is reasonable. Anne Marthe van der Bles and colleagues ran five experiments, with 5,780 people in all, on telling the public that a number is uncertain. People noticed the uncertainty. Trust in the number and in whoever gave it fell a little, and mostly when the uncertainty came in words rather than in figures [@vanderbles2020]. "Between 38,000 and 46,000 loans" risks less than "about 42,000, though it may vary a good deal". The study dealt with facts and news. A council deciding on funding may react in another way.
+
+Igor does not hand over only the refusal. He sits down with Selma and asks what the mayor decided when he looked at the old sheet. It was one thing: whether to open the library on Saturdays. For that, one year is enough. The new sheet answers the question, and the person who corrects the earlier one is Selma, with a sentence ready: "that projection went too far for the data we have. This one I can defend". Igor goes with her and says that he made the first.
+
+::: exercicio Take out an item that was already promised
+Choose something that appears in a plan of yours and that the data does not support. Write the line for the outside list, with five fields, and the message to the person who was counting on it most.
+:::
+::: solucao
+The line gives the item, the reason, the condition, what covers the gap and who reopens it. The message says first what changes for the person, then the reason, and ends with what they can use now.
+
+**Marking, from 0 to 5.** The condition describes a fact that can be checked, and not "when possible" (1). The message arrives before the meeting, and in private (1). Whoever wrote the original item includes themselves (1). There is a substitute that serves the same decision (1). The reason is the true one (1).
+:::
+
+**One step up.** A principal asks which decision each chart changes, and proposes removing those that change none. A director accepts taking less to the meeting and protects the person who said "we do not know": if the next Igor learns that admitting it is costly, she will receive more handsome charts and fewer warnings.
+
 ## When not to use it
 - **In exploration.** If the work is to find out what to do, set the time and the question, and leave the content open. An outside list in a two-week prototype is ceremony.
 - **In place of a difficult conversation.** If the board thinks fines are included, do not let it find out by reading. Tell people first and write afterwards.

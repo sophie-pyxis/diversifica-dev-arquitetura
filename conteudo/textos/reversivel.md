@@ -509,6 +509,51 @@ O caminho errado chega ao mesmo lugar sem trabalho: escrever "é reversível" e 
 **A posição desta aula.** Classifique para distribuir atenção, e gaste a atenção em baratear. Uma escolha da faixa cara deve sair da reunião com uma pergunta respondida: o que a traria para a faixa do meio, e quanto isso custa? Se ninguém perguntou, a comparação de três opções comparou os destinos e esqueceu os caminhos.
 :::
 
+## Decidir a direção sem fechar a porta
+"Reversível" costuma virar desculpa para não decidir. Há um estado intermediário e útil, que a autora usa na prática: a **direção**. Ela diz para onde se vai, o que falta provar e em que data se decide.
+
+O atendimento do Banco Alameda quer ver o histórico de avisos enquanto fala com o cliente. Bento já fez, nas noites dele, uma tela própria, em que a pessoa consulta e anota. A ferramenta de relatórios do banco oferece um painel pronto, que só mostra.
+
+| opção | ganha | perde |
+|---|---|---|
+| tela própria | anotar ao lado do aviso | alguém precisa mantê-la todo mês |
+| painel pronto | fica no ar nesta semana | nenhuma anotação |
+| as duas, cada uma com a sua conta | todos contentes hoje | dois totais para o mesmo dia, mais cedo ou mais tarde |
+
+Rosa, do atendimento, precisa de algo já. Lia teme mais um programa sem dono. Bento defende a tela com argumentos técnicos, todos corretos, e há outro que ele não diz: foi ele quem fez.
+
+Noemi propõe começar pelo painel, e põe uma peça no meio. O painel não lê a tabela em que o programa grava. Lê uma **lista publicada**, com nomes que não mudam: cliente, dia, canal, situação. A equipe pode refazer a conta por trás sem quebrar a tela, e trocar de tela sem refazer a conta. O manual do PostgreSQL recomenda usar bastante esse recurso, a visão, porque ela esconde detalhes da tabela que podem mudar atrás de uma interface estável [@pgviews]. A ideia mais geral está em [aula:ocultar].
+
+A peça tem preço. É mais uma coisa para manter, e protege só o nome. Se "situação" passar a contar também os avisos agendados, a tela continua no ar e diz outra coisa. Mudança de **sentido** pede aviso a quem lê, mesmo com o nome igual.
+
+Depois Noemi escreve o registro:
+
+- **Hoje:** painel pronto, lendo a lista publicada.
+- **Direção:** tela própria, se anotar durante a ligação fizer falta.
+- **O que falta provar:** em quantas ligações a pessoa precisou anotar. Rosa conta por oito semanas.
+- **Regra:** acima de 1 em cada 10, a tela entra no plano do trimestre. Abaixo, a tela é encerrada, com agradecimento.
+- **Quem decide:** Lia, em 20 de maio.
+
+### Quem escreve a regra de parar?
+Itamar Simonson e Barry Staw compararam maneiras de fazer as pessoas largarem um caminho que vai mal. Fixar antes um **mínimo a atingir**, que muda o rumo se não for alcançado, ficou entre as mais eficazes [@simonson1992]. William Boulding e colegas testaram algo parecido com executivos e trazem um limite sério. Comprometer-se com uma regra **escrita pela própria pessoa** ajudou pouco. Ajudaram mais uma regra já determinada e a entrada de outra pessoa na hora de decidir. Nenhum recurso eliminou o apego [@boulding1997]. Lemos os dois resumos. As situações eram de investimento e de lançamento de produto, e não de telas.
+
+Por isso, na regra acima, Rosa conta, Lia decide, e o número não sai da mão de Bento. Isso o protege também. Se a tela voltar, ninguém dirá que foi por insistência dele.
+
+Falta a conversa que o registro não faz. Bento ouviu "por enquanto, não" e entendeu "perdi meu tempo". Noemi conta o que ficou do trabalho dele: a lista publicada usa os quatro nomes que ele escolheu, e o registro diz isso. Ela não promete que a tela volta. Uma **direção** usada para adoçar um não é mentira. Se já se sabe que a tela nunca virá, a palavra certa é "recusada".
+
+::: exercicio Direção ou recusa?
+Um colega propôs trocar a ferramenta de envio. A equipe disse "é a direção, mas agora não". Escreva o registro em cinco linhas. Depois diga que sinal mostraria que era uma recusa disfarçada.
+:::
+::: solucao
+As cinco linhas são: o que vale hoje, a direção, o que falta provar e quem mede, a regra com número, quem decide e quando. Exemplo de regra: "se os avisos atrasarem mais de 30 minutos em três dias de um mês, testamos a troca com 500 clientes".
+
+O disfarce aparece quando falta número, quando falta data ou quando ninguém recebeu a tarefa de medir.
+
+**Correção, de 0 a 5.** Separa o que vale hoje da direção (1). Regra com número, escrita antes (1). Quem mede não é quem propôs (1). Data e nome de quem decide (1). Aponta um sinal de recusa disfarçada (1).
+:::
+
+**Um degrau acima.** Uma principal conta quantas direções a organização tem abertas e quantas passaram da data. Uma diretora sabe que cada "por enquanto" dela segura alguém: ou põe data, ou solta a pessoa.
+
 ## O que não encontramos
 Procuramos estudos que comparassem equipes que classificam decisões por reversibilidade com equipes que não classificam, medindo prazo ou resultado. Não encontramos nesta busca, feita no Crossref, no arXiv e na biblioteca brasileira de teses. Os relatos de empresa sustentam que volta automática e liberação aos poucos andam junto com publicação frequente. A teoria econômica sustenta que poder sair muda a disposição de entrar. A lógica sustenta quando a volta existe. O elo entre "usar a imagem das duas portas" e "decidir melhor" continua sendo experiência de gente séria, e não resultado medido.
 

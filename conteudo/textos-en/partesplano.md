@@ -310,6 +310,48 @@ The fourth and the last fields come from the RAND method, which separates action
 
 How many should you write down? The report jokes that there is no rule, and that two thousand is certainly too many [@dewar2002, p. 12]. For a small team, three to seven per plan is a reasonable guess by this lesson. The filter is the second step of the method: keep the ones that **may fall within the plan's time frame** and that **would change the plan** if they fell. "The city will go on existing" does not pass the first filter.
 
+## Before asking another team to take the risk
+Some assumptions ask for a large change in someone else's system. They deserve extra care: proof that there is no smaller way.
+
+Suppose that, at Blue Ridge, a bench test had failed in January. The turnstile did not send the charge. The draft plan concluded: "replace the software in every turnstile in the fleet before part 3". The person who looks after the turnstiles is Breno. He reads it and answers: "I do not touch a turnstile that works".
+
+Rafa hears resistance. Look at the interests. Rafa has a date and thinks he has lost too many weeks. Breno is the one who gets the call at 4.30 in the morning, when a bus cannot leave the depot. The benefit of the replacement would go to the project, and the risk to his team. The sentence is curt, and it makes sense.
+
+Lucia asks three questions. "What message appeared on the bench?" Nobody wrote it down. "Does the manufacturer's manual require the new version?" It does not. "Did anyone repeat the test?" No. In one month, **a failure with no record became a legend, and the legend became a requirement**.
+
+| route | in favour | against |
+|---|---|---|
+| replace them all now | one piece of work, and the doubt ends | the whole risk falls on people who gain nothing, for a reason nobody can explain |
+| replace only on the pilot routes | less risk | still no idea whether the replacement was needed |
+| repeat the test on a spare turnstile, with the manufacturer | shows whether there is a way without the replacement | a few more days, and it may fail again |
+
+The choice was the third, with the second ready in case of failure. When the plan was approved, the result did not yet exist, and the plan says so. It is an honest way to approve: part 3 has two possible beginnings, and a date on which one of them dies.
+
+The record of the test follows an order well known to people who repair programs. In a survey with 466 responses from people who develop or use Apache, Eclipse and Mozilla, most developers named as helpful the steps to repeat the defect, the trace of the error and the test cases. Those are also the hardest to supply for whoever reports it [@bettenburg2008]. So agree beforehand who takes notes. We read the abstract, and the study is about defects in open programs, not about requests between teams.
+
+In the author's practice, a request for a large change carries five lines:
+
+1. **What failed**, with the message copied, the date and the version.
+2. **What the manufacturer requires**, with the page.
+3. **What we tried without the change**, and what happened.
+4. **What may go wrong on your side**, written by someone who knows your side.
+5. **Who pays and who answers the phone** if it goes wrong before dawn.
+
+Rafa asked Breno to write the fourth. It brought a line the project did not have: a stopped turnstile locks the front door. The test came to include the door. The plan records: "door risk pointed out by Breno". Giving credit here is telling the truth, and it also shows the rest of the workshop that pointing out a risk is not a way of holding people up.
+
+**The price of the choice.** If the spare turnstile works, the test will look like lost time to anyone who sees only the date. If it fails, Breno will have to take the risk anyway. The difference is that he will know why, and will have helped to choose the day.
+
+::: exercicio Talk to the person who said no
+You need the network team to change a rule that affects the whole company. The answer was: "we do not do that". Write what you would say in the first conversation, in up to six sentences, and what you would bring in writing.
+:::
+::: solucao
+One version: "I have come to understand before asking again. What breaks on your side if this rule changes? On ours, this is the failure, with the message and the time. We tried two ways without touching the rule, and here they are. Is there a third that we missed? If there is not, what would have to be true for you to accept a trial in one place only?" In writing, the five lines, with the fourth left blank for the network team to fill in.
+
+**Marking, from 0 to 5.** Asks about the other side's risk before defending the date (2). Brings the failure with a record (1). Shows that smaller ways were tried (1). Accepts that the final answer may be no, and says to whom the decision would go up (1).
+:::
+
+**One step up.** A principal looks through the plan for every sentence of the kind "the other team must..." and asks for the proof of each. A director looks at the distribution: if the gain sits in one area and the risk in another, she shares the two out, with a common target, rota or budget. Without that, Breno's "no" is the only defence he has.
+
 ## A proof has an expiry date
 The turnstile answered in 0.2 seconds in March. In August, the manufacturer updated the reader. The assumption is still marked "proved", with a green tick beside it, and no longer holds.
 
