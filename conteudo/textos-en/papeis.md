@@ -416,6 +416,16 @@ The study's title quotes a participant, and the sentence works as a rule: accoun
 These are employees of the company that sells one of the tools, studied by researchers largely connected to it. The study acknowledges the limit of being a single organisation. The forecasts about roles are participants' opinions.
 :::
 
+One decision is still missing, the one about the tool itself: which AI may be used, with which data, by which team? It touches all four questions, and so it tends to have no owner. The split below is the author's practice, with no study behind it, told with the cinema chain. The last row is the lesson's own.
+
+| Decision | Who answers |
+|---|---|
+| Which tools are allowed, with which data, and how use and cost are observed | Architecture, after hearing security and legal |
+| Which model suits the case, and how to build with it | The team |
+| Whether the result is worth what each use costs | Product |
+
+Nara settles once that customers' names and cards do not go into an outside tool. Rui chooses the model that suggests films, and changes model without asking permission. It is the usual test: what crosses teams goes up, and the rest stays with whoever does the work.
+
 ## When not to separate the roles
 **Three people in a room.** With the whole team hearing everything, conversation is enough. Agree only two things: who breaks ties and who speaks to people outside.
 

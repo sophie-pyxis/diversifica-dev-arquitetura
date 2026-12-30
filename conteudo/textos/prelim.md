@@ -17,7 +17,7 @@ Elinor Ostrom chegou a uma separação parecida por outro caminho. Ela estudou c
 O andar de cima é o que mais falta. Uma equipe escreve três regras, elas falham em um caso, e aparece a pergunta que ninguém respondeu: quem pode mudá-las? Se a resposta for "quem estiver com mais pressa", as regras duram até o primeiro pedido difícil.
 
 ## O que o método oficial põe nesta fase
-O texto do TOGAF pede cadastro, e esta aula não o leu. Lemos quem o leu. Uma dissertação da PUC-Rio resume a fase, na versão 9.1, como as atividades de preparação que a direção precisa para começar, incluindo a definição de princípios e de uma moldura própria da organização [@chequer2013, p. 35]. Uma tese da Universidade de Tecnologia de Sydney a descreve como a montagem da prática, em que o método é ajustado às restrições de quem vai usá-lo [@kempegowda2018, p. 90]. A mesma tese sugere revisitá-la quando a organização se funde, encolhe ou se reorganiza [@kempegowda2018, p. 118].
+Da 10ª edição do TOGAF, esta aula leu a parte introdutória. Ela apresenta a fase como o preparo para criar a capacidade de arquitetura, o que inclui adaptar a própria moldura e definir princípios [@togaf10, seção 3.4]. A parte que detalha os passos de cada fase não foi lida. Para ela, usamos quem a leu. Uma dissertação da PUC-Rio resume a fase, na versão 9.1, como as atividades de preparação que a direção precisa para começar, incluindo a definição de princípios e de uma moldura própria da organização [@chequer2013, p. 35]. Uma tese da Universidade de Tecnologia de Sydney a descreve como a montagem da prática, em que o método é ajustado às restrições de quem vai usá-lo [@kempegowda2018, p. 90]. A mesma tese sugere revisitá-la quando a organização se funde, encolhe ou se reorganiza [@kempegowda2018, p. 118].
 
 Traduzimos isso em sete perguntas. A lista é da aula, e cabe em uma página.
 
@@ -30,6 +30,16 @@ Traduzimos isso em sete perguntas. A lista é da aula, e cabe em uma página.
 | Que partes do método ficam de fora? | A equipe preenche tudo por medo |
 | Com que gente, tempo e dinheiro? | A arquitetura vira favor |
 | Quem muda estas respostas, e quando? | Elas mudam no corredor |
+
+Deixar partes de fora, a quinta pergunta, não trai o método. O próprio texto recomenda adaptar o ciclo à organização e avisa que não impõe uma ordem fixa às fases [@togaf10, seção 3.4]. A prática da autora responde com três verbos. É a escolha de quem trabalha com pouca gente, sem estudo que a teste.
+
+| Verbo | Partes do método | No Banco Alameda |
+|---|---|---|
+| Usar | Princípios, visão, capacidades, dados e aplicações, tecnologia | Dois princípios e o desenho da abertura de contas |
+| Adaptar | Oportunidades e plano; governança da implementação | Roteiro com riscos no lugar do processo inteiro; registro e fórum no lugar do contrato formal |
+| Simplificar | Gestão da mudança | Revisão trimestral do roteiro; registro antigo marcado como substituído |
+
+A linha do meio é a que mais muda de casa para casa. Se quem constrói é um fornecedor, ou se uma norma pede prova, o contrato formal volta.
 
 O guia da série sobre montar a prática também existe, e vimos dele a ficha pública [@g184].
 
@@ -353,7 +363,7 @@ O Banco Alameda, fictício, criou um lugar para a dúvida "de quem é isto?". To
 ## Quantos princípios cabem em uma fundação
 A tentação da primeira semana é listar tudo o que se acredita. Kazem Haki e Christine Legner perguntaram a 26 especialistas o que pensavam dos princípios de arquitetura. Em uma escala de 1 a 5, a frase "devem ser poucos, para que se possa exigi-los e segui-los" recebeu 4,00. A ideia de que devem pesar nas decisões de projeto recebeu 4,38; na escolha de projetos, 4,31; e no **orçamento**, 4,08, com a maior discordância entre as pessoas [@haki2021, p. 1370].
 
-A opinião de especialistas não é prova de efeito. Ela aponta, porém, para o mesmo lugar que os outros estudos desta aula: o dinheiro é o ponto em que a concordância acaba. Se um princípio não muda a escolha de um projeto, ele é uma preferência de engenharia com nome solene.
+A opinião de especialistas não é prova de efeito. Ela aponta, porém, para o mesmo lugar que os outros estudos desta aula: o dinheiro é o ponto em que a concordância acaba. Se um princípio não muda a escolha de um projeto, ele é uma preferência de engenharia com nome solene. Se muda, ele ainda poupa trabalho: sem princípio escrito, cada registro de decisão rediscute o mesmo fundamento, como mostra [aula:principios]. Escreva junto o que cada um encarece. O primeiro princípio do Alameda encarece toda campanha que promete conta na hora.
 
 Para fundar, sugerimos **dois princípios, e no máximo quatro**, escolhidos por conflito, e não por importância. Pergunte: que discussão se repete aqui todo mês? O princípio que a resolveria entra na carta. "Os sistemas devem ser seguros" não resolve discussão nenhuma, porque ninguém é contra. "Nenhuma conta abre com verificação pendente" resolve, porque alguém quer o contrário. Os outros princípios podem nascer depois, dos casos, no ritmo que [aula:principios] descreve.
 
@@ -504,10 +514,11 @@ Este é o documento que a Preliminar entrega. Está preenchido para o Banco Alam
 | Dúvida de alçada | Mesa de quinze minutos, todo dia, 9h30 |
 | O que tiramos do método | Descrição completa do estado atual; catálogo de tecnologia |
 | Gente e tempo | Três pessoas por seis meses, metade da agenda; verba da diretoria de operações |
+| Onde fica guardado | Quatro prateleiras: princípios; decisões; modelos e mapas, com data e responsável; padrões prontos |
 | Quem muda esta carta | As áreas afetadas, com a direção; exemplos, a equipe de arquitetura |
 | Validade | Até 15 de março, com revisão sobre os casos registrados |
 
-Três campos têm mais evidência por trás: o que acontece quando ninguém responde, pelo caso da Constituinte; de onde sai a verba, pelos doze órgãos dos Estados Unidos; e a data de validade, pela Constituição e pelo Open Banking. Os outros são boa prática sem teste que tenhamos encontrado. **Quando não usar:** uma equipe só, ou menos de umas vinte decisões entre áreas pela frente.
+Três campos têm mais evidência por trás: o que acontece quando ninguém responde, pelo caso da Constituinte; de onde sai a verba, pelos doze órgãos dos Estados Unidos; e a data de validade, pela Constituição e pelo Open Banking. Os outros são boa prática sem teste que tenhamos encontrado. As quatro prateleiras são prática da autora, e a data nos mapas tem motivo: desenho velho engana mais do que a falta de desenho. **Quando não usar:** uma equipe só, ou menos de umas vinte decisões entre áreas pela frente.
 
 ## Uma semana, do convite à assinatura
 | Dia | O que fazer | O que não fazer |

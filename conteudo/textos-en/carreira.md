@@ -325,6 +325,10 @@ The fourth sentence is the one fewest people say. The answer may be unpleasant, 
 
 Notice what is not there: "I deserve". The phrase asks for a judgement on the person, and the conversation jams. "What was missing?" asks for a fact.
 
+The conversation changes when Inês has already been doing the work of the other level for months. Then she is not asking for a chance. She is asking for the post to reflect the work. In the author's practice, which is experience and not research, she brings four pieces of evidence: decisions approved, with the reach of each; a standard in use; a measured gain; and the plan for what comes next. And one sentence: "Here is what I have delivered. Judging by the reach of the decisions, it looks like the work of another level. What is the process for making it formal?". Comparison with colleagues stays out, because it turns the request into a contest.
+
+The answer may be no. A useful no says what is missing and by when it will be reviewed. Inês writes both down on the same day and sends them to Rute, so that the two of them remember it alike. If neither comes, even in the second conversation, that is an answer too.
+
 The promotion packet is born from this conversation. Larson's suggestion is to start writing it long before you feel ready, take the document to your manager while it is still empty and ask what is missing; then review the gaps with them from time to time [@larson2021]. The draft serves as a map. Only at the end does it become a request.
 
 ## The conversation with the mentor, from the first minute to the last
@@ -460,6 +464,8 @@ A plan that does not foresee shocks has a design flaw. The point is not to guess
 - **What would I take with me** if this job ended in thirty days? (Proof, contacts, something in writing that can leave the company without breaching confidentiality.)
 - **What would make me review everything?** (A new manager, a budget cut, illness in the family, an invitation.)
 
+The first line also describes what keeps someone useful for many years. The author's list, drawn from practice, has six items: documented decisions, standards that teams choose to use, relationships in several areas (and not only with whoever hired you), results with a number, people who learnt from you and, now and then, an article or a talk. "Being the only one who knows" is missing from it on purpose. People who document and teach stop being a bottleneck, and can take holidays or change jobs. The aim is to create value that lasts, and not to hold the company hostage.
+
 The pandemic gave this literature material, and the authors who wrote about it make an important reservation: the same shock weighs differently depending on the stage of life and the resources of each person. Some bad effects turn good over the years, for some people [@akkermans2020]. "For some" does not entitle anyone to tell a person who lost their job that it was for the best.
 
 ## When the pause is already in the diary
@@ -480,6 +486,8 @@ Offer all four to everyone who takes leave, for any reason, without asking which
 It is the advice most often repeated among people in technology. Matthew Bidwell compared, in an investment bank, people who reached a job from outside with people promoted from within. Those from outside came in earning about 18% more and had more experience and education. In the first two years, they received worse ratings [@bidwell2011].
 
 Both parts count. The higher salary is real. So is the drop in performance: someone who moves house loses relationships, shortcuts and context, and takes time to rebuild them. The review by Guan and colleagues reaches something similar in other words. Changing helps when the person chooses it, has resources and finds support, and helps less, or gets in the way, when they were pushed [@guan2019].
+
+For technology, Larson gives a rough picture. Of the people at staff level he surveyed, about two thirds reached the title by promotion where they already were, and a third by changing company. Among the women he spoke to, roughly half had to move [@larson2020, ch. "Getting the title where you are"]. The chapter does not say how many people answered or how they were chosen, and it only hears those who got there. Use the contrast as a question for your own company: who gets promoted here, and who has to leave for it?
 
 In Brazil, Higano and colleagues used the monthly employment survey, covering metropolitan areas between 2002 and 2016. Overall, changing occupation neither raised nor lowered earnings. Moving **up** raised them, and the gain for those already earning more was nearly six times that of those earning less. White people moved up more often and down less often [@higano2023, p. 3, 12]. The advice "move and you will grow" describes well the lives of those who were already well placed.
 

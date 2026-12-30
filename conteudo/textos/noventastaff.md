@@ -338,15 +338,25 @@ O primeiro sinal se mede com um exercício de cinco minutos. As duas escrevem, e
 
 # linhas
 ## A primeira semana: o que só dá para fazer agora
-Se o apoio cai e a surpresa se apaga, a primeira semana tem tarefas próprias. Esta é uma sugestão da aula, para uma pessoa em tempo integral.
+Se o apoio cai e a surpresa se apaga, a primeira semana tem tarefas próprias. Esta é uma sugestão da aula, para uma pessoa em tempo integral. A pergunta do dia 1 e o que se faz com a resposta são prática da autora: experiência, sem estudo que as teste.
 
-- **Dia 1.** Peça acesso a tudo o que as equipes usam, e cronometre. A sua espera é o primeiro dado sobre o tema do acesso, e ninguém precisa contá-lo a você.
+- **Dia 1.** Pergunte a quem contratou você: "quais são os três riscos que mais preocupam hoje?". Depois, peça acesso a tudo o que as equipes usam, e cronometre. A sua espera é o primeiro dado sobre o tema do acesso, e ninguém precisa contá-lo a você.
 - **Dia 2.** Acompanhe uma pessoa trabalhando por duas horas, sem ajudar. No caso, uma pessoa do caixa em um dia de movimento.
 - **Dia 3.** Leia os três últimos relatos de incidente. Eles mostram o que a casa considera grave e como fala do erro.
 - **Dia 4.** Marque as conversas das três semanas seguintes. Peça a cada pessoa que indique outra.
 - **Dia 5.** Escreva o acordo com a chefia e a primeira página do caderno de estranhezas.
 
 O segundo dia é o que mais gente pula, porque parece falta do que fazer. É também o único em que você vê o trabalho em vez de ouvir falar dele.
+
+A conversa do dia 1 rende mais quando vira texto no mesmo dia. A autora chama isso de **ata reversa**: em até duas horas, você manda de volta o que entendeu, para ser corrigida. Aruana escreve a Estela: "Entendi três riscos: o acesso demorado, a queda no fechamento de dezembro e a possível saída de Davi. O que está errado?". Estela responde: "O terceiro não é Davi sair. É só ele saber por que as regras existem". São dois riscos diferentes, e pedem trabalhos diferentes.
+
+Falta escolher o que pode circular cedo. Um papel novo é um campo vazio. Se Aruana não disser o que faz, cada equipe preenche por ela: suporte, para o caixa; mais uma programadora, para a entrega. Por isso, na prática da autora, algo curto circula já na primeira semana. O diagnóstico, não. **Circular cedo é diferente de opinar cedo.**
+
+| Circula na primeira semana | Espera a escuta |
+|---|---|
+| O que o papel decide e o que não é dele | O que ela acha de cada equipe |
+| O registro curto de algo já decidido, com o motivo contado por quem decidiu | A proposta de mudar essa decisão |
+| As perguntas que fará a todos, e a data da devolução | O rascunho do estado atual, que fica privado |
 
 ## Quatro perguntas iguais, e o que cada uma pega
 A primeira passada usou uma pergunta. Na revisão, ela sugeriu três. Aqui está um roteiro com quatro, que cabe em 40 minutos. As perguntas são proposta da aula; o que cada uma procura vem dos erros descritos na parte "Preveja".
@@ -482,6 +492,8 @@ O plano comum diz o que será **feito** em cada período. O plano abaixo diz o q
 | Entender o caro | Existe uma causa que alguém tentou derrubar e não conseguiu | Um teste pequeno, em uma equipe |
 | Propor | Quem protege a regra atual ajudou a escrever | A proposta vira pergunta |
 | Renegociar o papel | Chefia e staff escrevem as mesmas três prioridades | Nova conversa em duas semanas |
+
+A autora usa marcos mais cheios quando alguém assume a arquitetura. Em 30 dias, diagnóstico público e primeiro padrão. Em 60, um caminho pronto em uso por um time e um painel de custo. Em 90, mapa revisado e roteiro de doze meses. São uma mira tirada da experiência. Se a coluna do meio não aconteceu, o marco cumprido é só um documento com data.
 
 O último trecho é o que mais se esquece. Depois do dia 90, Aruana sabe coisas sobre o próprio papel que ninguém sabia quando a contrataram. O acordo da primeira semana envelheceu. Renovar o acordo é o verdadeiro fim da chegada.
 

@@ -2,7 +2,7 @@
 ## An archetype describes work, not a kind of person
 On the first pass, four words settled Dandara's case. Before trusting them to decide a title, an appraisal or a hire, it is worth knowing where they came from and how much they can bear.
 
-Will Larson, who published the list, says it grew out of conversations. The more people he heard talk about work at staff level, the more their accounts gathered into four patterns [@larson2021]. The page does not say how many people he heard, how they were chosen or what separated one group from another. He warns that the classification aims to be useful rather than complete. What we have, then, is an honest summary by a practitioner. It is not the result of a study with a stated method, and this lesson treats it accordingly.
+Will Larson, who published the list, says it grew out of conversations. The more people he heard talk about work at staff level, the more their accounts gathered into four patterns [@larson2021]. The page does not say how many people he heard. The book that grew out of it says a little more: over a dozen interviews, added to the author's experience as a manager who promotes and hires at this level [@larson2020, preface and "Overview"]. Fourteen accounts were printed, from technology companies. In the chapters we read, we did not find how the people were chosen or what separated one group from another. He warns that the classification aims to be useful rather than complete. What we have, then, is an honest summary by a practitioner. It is not the result of a study with a stated method, and this lesson treats it accordingly.
 
 The four patterns differ in more than name.
 
@@ -298,6 +298,14 @@ Three choices deserve a comment.
 
 **Who stays afterwards appears on the first day.** Katz and Tushman saw that the most useful bridging person was the one who made others able to talk to the outside [@katz1979, p. 18-19]. The equivalent here is to choose early who will learn, and to put that person on the repair, not in the final presentation.
 
+The letter gives notice, and requests from outside it keep coming: mending a team's mistake, reviewing code line by line, covering an on-call shift, putting together the directors' presentation. The author's practice answers in three steps. It is experience, not research.
+
+1. **Is there a pattern behind it?** For the third time, the shops ask Dandara to correct a receipt with the wrong price. Three times is a sign.
+2. **If there is, the request becomes a record or a ready-made path.** She writes half a page on which system rules on prices, and the next team starts from there.
+3. **If it is pure operations, she takes the person to the right team.** Taking them means introducing the two people and asking, the next day, whether it was solved.
+
+Her sentence fits in one message: "This quarter I look after the integration. If the mistake comes from a missing standard, I will write a record so that other teams do not go through this. If it does not, I will introduce you to whoever looks after it". The limit is an emergency. With the shop at a standstill, help first and talk about roles later.
+
 ## What is known about leaving the role up in the air
 The letter looks like bureaucracy until you see what its absence costs. Work psychology has studied this for decades under the name of **role ambiguity**: not knowing what is expected of you. It differs from **role conflict**, in which you do know, and the expectations fight each other.
 
@@ -317,7 +325,7 @@ Frederick Morgeson, Scott DeRue and Elizabeth Karam reviewed the research on lea
 
 Each quadrant breaks in its own way. The one named from inside loses strength when the project ends. The one consulted informally has no time set aside, because nobody counted those hours. The one who comes with a mandate is obeyed for what they represent, and may never find out that the team disagrees. The one who comes on reputation depends on the team having asked, and arrives as an intruder when it was the director who called.
 
-The right hand deserves a word more. Larson speaks of borrowed authority, which brings the obligation to stay aligned with whoever lent it [@larson2021]. The price shows on the day of disagreement. A tech lead who disagrees with the director represents the team. A right hand who disagrees in public hands back the loan. That is why the agreement on **how to disagree** has to exist beforehand: in which conversation, with how much notice, and what happens if the decision breaches ethics or the law. The limit of going along with a decision you do not agree with is in [aula:limitesdiscordar].
+The right hand deserves a word more. Larson speaks of borrowed authority, which brings the obligation to stay aligned with whoever lent it [@larson2021]. In the book he goes further: the authority that comes with any title is lent by someone above, and can be taken back [@larson2020, ch. "Stay aligned with authority"]. The right hand feels it first. The price shows on the day of disagreement. A tech lead who disagrees with the director represents the team. A right hand who disagrees in public hands back the loan. That is why the agreement on **how to disagree** has to exist beforehand: in which conversation, with how much notice, and what happens if the decision breaches ethics or the law. The limit of going along with a decision you do not agree with is in [aula:limitesdiscordar].
 
 ## A role that changed shape: two projects at Ericsson
 Nils Brede Moe, Darja Šmite, Maria Paasivaara and Casper Lassenius compared two large projects at the same telecommunications company and asked who decided what [@moe2021]. The story of one role, in each of them, is worth a course.
@@ -364,13 +372,15 @@ First, separate what holds: in both, teams in which leadership circulates tend t
 We read only the abstracts of these two meta-analyses, which prevents us from judging how each one classified complexity. It stands as a recorded doubt. The conclusion that can be used is modest: **do not argue for sharing leadership on the ground that the work is complex**. Argue for it from what you can observe, for example decisions that wait for a single person.
 
 ## How to read a staff-level job advertisement
-Advertisements mix the four roles in one paragraph. Five marks separate what will be demanded from what is ornament.
+Advertisements mix the four roles in one paragraph. Seven marks separate what will be demanded from what is ornament.
 
 1. **Verbs.** "Guide, coordinate, unblock" speaks of a tech lead. "Define, standardise, evolve" speaks of an architect. "Investigate, resolve, stabilise" speaks of a solver. "Support the director, connect initiatives" speaks of a right hand.
 2. **Plural.** "The team" or "the teams"? The reach is in the number.
 3. **Duration.** A project with a date, or a domain without one?
 4. **The first task.** Ask what is expected in the first three months. The answer usually brings the real role.
 5. **All of it together.** If all four appear with the same weight, the company has not chosen yet. It may be a chance to design the role, or a warning that each director will demand a different one.
+6. **Whom the post reports to.** In Larson's account, a tech lead usually reports to one team's manager, an architect to a more senior manager and a right hand to an executive; for solvers it varies [@larson2020, part "Resources"]. If the advertisement asks for a reach of ten teams and the post reports to the manager of one, ask how that works.
+7. **The word next to "architect".** "Solutions" usually asks for one project to succeed. "Enterprise" asks for every project to take less work. In a smaller company, one person does both. The comparison is in [aula:ea]; at interview, agree what the person does before discussing the name.
 
 A reminder of what people expect of those who lead. A study by researchers in Ceará, with a co-author in Italy, read 116 articles written by practitioners in a developers' community. The practices mentioned most were interpersonal skills, in 47.4% of the texts, and delegating, in 39.6%. Controlling every detail, known as micromanagement, was the one most condemned [@coelho2026, p. 1 and 4]. The authors conclude that leadership in software appears tied to people more than to technique. The sample is made of those who write in public and got a reaction, so it may reflect what earns applause. Even so, an advertisement that speaks only of technology is describing half the work.
 

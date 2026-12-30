@@ -338,15 +338,25 @@ The first sign is measured with a five-minute exercise. The two of them write do
 
 # linhas
 ## The first week: what can only be done now
-If support falls and surprise fades, the first week has tasks of its own. This is a suggestion from the lesson, for someone working full time.
+If support falls and surprise fades, the first week has tasks of its own. This is a suggestion from the lesson, for someone working full time. The question on day 1, and what is done with the answer, are the author's practice: experience, with no study that tests them.
 
-- **Day 1.** Request access to everything the teams use, and time it. Your own wait is the first piece of data on the subject of access, and nobody needs to tell you about it.
+- **Day 1.** Ask the person who hired you: "what are the three risks that worry you most today?". Then request access to everything the teams use, and time it. Your own wait is the first piece of data on the subject of access, and nobody needs to tell you about it.
 - **Day 2.** Watch one person work for two hours, without helping. In this case, someone at the tills on a busy day.
 - **Day 3.** Read the last three incident reports. They show what the place considers serious and how it talks about error.
 - **Day 4.** Book the conversations for the next three weeks. Ask each person to suggest another.
 - **Day 5.** Write the agreement with your manager and the first page of the notebook of oddities.
 
 The second day is the one most people skip, because it looks like having nothing to do. It is also the only one on which you see the work instead of hearing about it.
+
+The day 1 conversation yields more when it becomes text on the same day. The author calls this **reverse minutes**: within two hours you send back what you understood, to be corrected. Aruana writes to Estela: "I understood three risks: slow access, the outage at the December close and Davi possibly leaving. What have I got wrong?". Estela replies: "The third is not Davi leaving. It is that only he knows why the rules exist". Those are two different risks, and they call for different work.
+
+What remains is to choose what may circulate early. A new role is an empty field. If Aruana does not say what she does, each team fills it in for her: support, to the tills; one more programmer, to delivery. So, in the author's practice, something short circulates in the first week. The diagnosis does not. **Circulating early is different from giving opinions early.**
+
+| Circulates in the first week | Waits for the listening |
+|---|---|
+| What the role decides and what is not its own | What she thinks of each team |
+| A short record of something already decided, with the reason told by whoever decided it | The proposal to change that decision |
+| The questions she will ask everyone, and the date of the report | The draft of the current state, which stays private |
 
 ## Four identical questions, and what each one catches
 The first pass used one question. In the review, it suggested three. Here is a script with four, which fits into 40 minutes. The questions are proposed by the lesson; what each one looks for comes from the errors described in the part "Predict".
@@ -482,6 +492,8 @@ The usual plan says what will be **done** in each period. The plan below says wh
 | Understand the expensive one | There is a cause that someone tried to knock down and could not | A small test, in one team |
 | Propose | Those who protect the present rule helped to write it | The proposal becomes a question |
 | Renegotiate the role | Manager and staff engineer write the same three priorities | A new conversation in two weeks |
+
+The author uses fuller milestones when someone takes on architecture. By day 30, a public diagnosis and a first standard. By day 60, a ready-made path in use by one team and a cost dashboard. By day 90, a revised map and a twelve-month roadmap. They are an aim drawn from experience. If the middle column has not happened, a milestone met is only a document with a date.
 
 The last stretch is the one most often forgotten. After day 90, Aruana knows things about her own role that nobody knew when they hired her. The first-week agreement has aged. Renewing it is the true end of the arrival.
 

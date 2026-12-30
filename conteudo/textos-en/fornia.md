@@ -428,6 +428,8 @@ Fictional scenes, put together from pieces the documentation shows to be possibl
 
 None of these failures is about a clause. The data left through a five-minute technical decision, taken by someone who did not know they were contracting. The rule that helps fits on one line: **every new destination for a message is a new contract**.
 
+A one-line rule is also forgotten at six in the evening. In the author's practice, which is experience and not research, a catalogue of instructions for the model, the *prompts*, kept as a form ends up bypassed: filling it in is work, and it does not help whoever fills it in. The same content, as a repository template, gets used, because it moves the work forward. At Maré Alta, the template would have three pieces: the list of allowed destinations, with the contract for each; the assistant's instruction, with the mask already switched on; and an automatic check, which blocks publication when a destination outside the list appears. Samir does not have to remember the rule. He gets the warning at the moment he was about to break it.
+
 ## When the assistant stops talking and starts doing
 Maré Alta liked the result and wants the next step: the assistant rebooks the flight by itself. The sentence changes little, and the contract changes a great deal. A wrong answer can be corrected by whoever reads it. A wrong action has already happened.
 

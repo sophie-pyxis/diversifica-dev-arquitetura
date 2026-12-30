@@ -2,7 +2,7 @@
 ## Um arquétipo descreve um trabalho, e não um tipo de gente
 Na primeira passada, quatro palavras resolveram o caso de Dandara. Antes de confiar nelas para decidir cargo, avaliação ou contratação, vale saber de onde vieram e o que conseguem sustentar.
 
-Will Larson, que publicou a lista, conta que ela nasceu de conversas. Quanto mais gente ele ouvia sobre o trabalho em nível staff, mais os relatos se agrupavam em quatro padrões [@larson2021]. A página não diz quantas pessoas foram ouvidas, como foram escolhidas nem que critério separou um grupo do outro. Ele avisa que a classificação procura ser mais útil do que completa. Portanto, o que temos é uma síntese honesta de praticante. Não é o resultado de um estudo com método declarado, e esta aula vai tratá-la assim.
+Will Larson, que publicou a lista, conta que ela nasceu de conversas. Quanto mais gente ele ouvia sobre o trabalho em nível staff, mais os relatos se agrupavam em quatro padrões [@larson2021]. A página não diz quantas pessoas foram ouvidas. O livro que saiu dela diz um pouco mais: mais de uma dúzia de entrevistas, somadas à experiência do autor como gestor que promove e contrata nesse nível [@larson2020, prefácio e "Overview"]. Catorze relatos foram impressos, de empresas de tecnologia. Nos capítulos lidos, não achamos como as pessoas foram escolhidas nem que critério separou um grupo do outro. Ele avisa que a classificação procura ser mais útil do que completa. Portanto, o que temos é uma síntese honesta de praticante. Não é o resultado de um estudo com método declarado, e esta aula vai tratá-la assim.
 
 Os quatro padrões diferem em mais do que o nome.
 
@@ -298,6 +298,14 @@ Três escolhas merecem comentário.
 
 **Quem fica depois aparece no primeiro dia.** Katz e Tushman viram que a pessoa-ponte mais útil era a que tornava as outras capazes de conversar com fora [@katz1979, p. 18-19]. O equivalente aqui é escolher logo quem vai aprender, e pôr essa pessoa no conserto, e não na apresentação final.
 
+A carta avisa, e os pedidos de fora continuam chegando: consertar o erro de um time, revisar código linha a linha, cobrir um plantão, montar a apresentação da diretoria. A prática da autora responde em três passos. É experiência, e não pesquisa.
+
+1. **Há um padrão por trás?** A loja pede a Dandara, pela terceira vez, que corrija um cupom com preço errado. Três vezes é um sinal.
+2. **Se há, o pedido vira registro ou caminho pronto.** Ela escreve meia página sobre qual sistema manda no preço, e o próximo time parte dali.
+3. **Se é operação pura, ela leva a pessoa ao time certo.** Levar é apresentar as duas pessoas e perguntar, no dia seguinte, se resolveu.
+
+A frase dela cabe em uma mensagem: "Neste trimestre cuido da integração. Se o erro vier de uma falta de padrão, escrevo um registro para os outros times não passarem por isso. Se não vier, apresento você a quem cuida disso". O limite é a emergência. Com a loja parada, ajude primeiro e fale de papel depois.
+
 ## O que se sabe sobre deixar o papel no ar
 A carta parece burocracia até se olhar o que a falta dela custa. A psicologia do trabalho estuda isso há décadas com o nome de **ambiguidade de papel**: não saber o que se espera de você. Ela é diferente de **conflito de papel**, em que você sabe, e as expectativas brigam.
 
@@ -317,7 +325,7 @@ Frederick Morgeson, Scott DeRue e Elizabeth Karam revisaram a pesquisa sobre lid
 
 Cada quadrante quebra de um modo. A nomeada por dentro perde força quando o projeto acaba. A consultada informalmente não tem tempo reservado, porque ninguém contou aquelas horas. A que vem com mandato é obedecida pelo que representa, e pode nunca descobrir que o time discorda. A que vem pela reputação depende de o time ter pedido, e chega como intrusa quando foi a diretoria que chamou.
 
-A right hand merece uma palavra a mais. Larson fala em autoridade emprestada, que traz a obrigação de permanecer alinhada com quem emprestou [@larson2021]. O preço aparece no dia da discordância. Uma tech lead que discorda da diretoria representa o time. Uma right hand que discorda em público devolve o empréstimo. Por isso o combinado sobre **como discordar** precisa existir antes: em que conversa, com que antecedência, e o que acontece se a decisão ferir a ética ou a lei. O limite de acompanhar uma decisão com a qual não se concorda está em [aula:limitesdiscordar].
+A right hand merece uma palavra a mais. Larson fala em autoridade emprestada, que traz a obrigação de permanecer alinhada com quem emprestou [@larson2021]. No livro, ele vai além: a autoridade que vem com qualquer título é emprestada por alguém acima, e pode ser retomada [@larson2020, cap. "Stay aligned with authority"]. A right hand sente isso primeiro. O preço aparece no dia da discordância. Uma tech lead que discorda da diretoria representa o time. Uma right hand que discorda em público devolve o empréstimo. Por isso o combinado sobre **como discordar** precisa existir antes: em que conversa, com que antecedência, e o que acontece se a decisão ferir a ética ou a lei. O limite de acompanhar uma decisão com a qual não se concorda está em [aula:limitesdiscordar].
 
 ## Um papel que mudou de forma: dois projetos da Ericsson
 Nils Brede Moe, Darja Šmite, Maria Paasivaara e Casper Lassenius compararam dois projetos grandes da mesma empresa de telecomunicações e perguntaram quem decidia o quê [@moe2021]. A história de um papel, em cada um deles, vale por um curso.
@@ -364,13 +372,15 @@ Primeiro, separar o que resiste: nas duas, times em que a liderança circula ten
 Lemos só os resumos dessas duas metanálises, o que impede avaliar como cada uma classificou a complexidade. Fica como dúvida registrada. A conclusão que dá para usar é modesta: **não defenda a repartição da liderança dizendo que o trabalho é complexo**. Defenda pelo que você consegue observar, por exemplo, decisões que esperam uma única pessoa.
 
 ## Como ler uma descrição de vaga em nível staff
-Vagas misturam os quatro papéis em um parágrafo. Cinco marcas separam o que será cobrado do que é enfeite.
+Vagas misturam os quatro papéis em um parágrafo. Sete marcas separam o que será cobrado do que é enfeite.
 
 1. **Verbos.** "Conduzir, coordenar, destravar" fala de tech lead. "Definir, padronizar, evoluir" fala de architect. "Investigar, resolver, estabilizar" fala de solver. "Apoiar a diretoria, conectar iniciativas" fala de right hand.
 2. **Plural.** "O time" ou "os times"? O alcance está no número.
 3. **Duração.** Projeto com data ou domínio sem data?
 4. **A primeira tarefa.** Pergunte o que se espera nos primeiros três meses. A resposta costuma trazer o papel real.
 5. **Tudo junto.** Se os quatro aparecem com o mesmo peso, a empresa ainda não escolheu. Pode ser uma oportunidade de desenhar o papel, ou o aviso de que cada diretoria vai cobrar um.
+6. **A quem a vaga responde.** No relato de Larson, tech lead costuma responder à gerência de um time, architect a uma gerência mais alta e right hand à direção; com solver, varia [@larson2020, parte "Resources"]. Se a vaga pede alcance de dez times e responde à gerência de um, pergunte como isso funciona.
+7. **O sobrenome de "arquiteta".** "De soluções" costuma pedir que um projeto dê certo. "Corporativa", que todos os projetos deem menos trabalho. Em empresa menor, uma pessoa faz as duas. A comparação está em [aula:ea]; na entrevista, combine o que a pessoa faz antes de discutir o nome.
 
 Um lembrete sobre o que as pessoas esperam de quem lidera. Um estudo de pesquisadoras e pesquisadores do Ceará, com uma coautoria na Itália, leu 116 artigos escritos por praticantes em uma comunidade de desenvolvimento. As práticas mais citadas foram habilidades interpessoais, em 47,4% dos textos, e delegar, em 39,6%. O controle de cada detalhe, conhecido como micromanagement, foi o mais condenado [@coelho2026, p. 1 e 4]. Os autores concluem que a liderança em software aparece ligada mais a gente do que a técnica. A amostra é de quem escreve em público e recebeu reação, então pode refletir o que rende aplauso. Ainda assim, uma vaga que só fala de tecnologia está descrevendo metade do trabalho.
 

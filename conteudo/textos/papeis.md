@@ -416,6 +416,16 @@ O título desse estudo cita uma participante, e a frase serve de regra: a respon
 São funcionárias e funcionários da empresa que vende uma das ferramentas, estudados por pesquisadoras em boa parte ligadas a ela. O estudo reconhece o limite de ser uma organização só. As previsões sobre papéis são opiniões de participantes.
 :::
 
+Falta a decisão sobre a própria ferramenta: que IA pode ser usada, com que dados, por qual time? Ela toca as quatro perguntas, e por isso costuma ficar sem dono. A divisão abaixo é prática da autora, sem estudo por trás, contada com a rede de cinemas. A última linha é da aula.
+
+| Decisão | Quem responde |
+|---|---|
+| Que ferramentas valem, com quais dados, e como observar o uso e o custo | Arquitetura, depois de ouvir segurança e jurídico |
+| Que modelo serve ao caso, e como construir com ele | O time |
+| Se o resultado vale o que custa a cada uso | Produto |
+
+Nara define uma vez que nome e cartão de cliente não entram em ferramenta de fora. Rui escolhe o modelo que sugere filmes, e troca de modelo sem pedir licença. É o critério de sempre: o que cruza times sobe, e o resto fica com quem faz.
+
 ## Quando não separar os papéis
 **Três pessoas em uma sala.** Com o time inteiro ouvindo tudo, a conversa resolve. Combine só duas coisas: quem desempata e quem fala com quem está fora.
 

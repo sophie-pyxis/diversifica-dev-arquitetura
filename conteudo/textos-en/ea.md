@@ -128,6 +128,18 @@ The hospital's table is a federal arrangement, used for a few decisions. The res
 - **Strategy** chooses where the organisation wants to be. Enterprise architecture shows what that choice requires and what it rules out.
 - **A systems inventory** answers "what exists?". It becomes architecture only when somebody uses it to choose something. The lesson [aula:catalogos] goes from the decision to the artefact.
 
+The second confusion is the most stubborn, because both jobs often belong to the same person. Five questions separate them. The table is the author's practice, not a research result, filled in for the hospital.
+
+| | Solutions | Enterprise |
+|---|---|---|
+| Question | How does the pharmacy's new system succeed? | What makes every project take less work? |
+| Where the scope comes from | The project | The risk that crosses the areas |
+| What it delivers | The system in use at the counter | The identifier that all four areas use |
+| Time span | One or two quarters | One to three years |
+| Where the authority comes from | Technical knowledge, on that project | What she writes and the use others make of it |
+
+In a smaller organisation, one person does both. It works if she says which one is speaking: "as solutions, I want the pharmacy ready in March; as enterprise, I ask who will translate its number afterwards". The name of the post matters less than agreeing what the person does.
+
 # imagine
 ## Where the building helps and where it misleads
 The picture of the building is right on three points. The wall that holds everyone up exists before any discussion about it. Whoever touches it alone harms people who were not in the conversation. And most choices still belong to each household.

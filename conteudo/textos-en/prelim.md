@@ -17,7 +17,7 @@ It is the work of choosing and recording **the rules under which architecture de
 The top floor is the one most often missing. A team writes three rules, they fail in one case, and up comes the question nobody answered: who may change them? If the answer is "whoever is in most of a hurry", the rules last until the first hard request.
 
 ## What the official method places in this phase
-The TOGAF text asks for registration, and this lesson did not read it. We read people who did. A dissertation at PUC-Rio, in Rio de Janeiro, summarises the phase, in version 9.1, as the preparation that leadership needs in order to begin, including the definition of principles and of a framework specific to the organisation [@chequer2013, p. 35]. A thesis at the University of Technology Sydney describes it as setting up the practice, with the method tailored to the constraints of those who will use it [@kempegowda2018, p. 90]. The same thesis suggests revisiting it when the organisation merges, shrinks or reorganises [@kempegowda2018, p. 118].
+Of the 10th Edition of TOGAF, this lesson read the introductory part. It presents the phase as the preparation for creating the architecture capability, which includes tailoring the framework itself and defining principles [@togaf10, section 3.4]. The part that details the steps of each phase was not read. For that, we use people who did read it. A dissertation at PUC-Rio, in Rio de Janeiro, summarises the phase, in version 9.1, as the preparation that leadership needs in order to begin, including the definition of principles and of a framework specific to the organisation [@chequer2013, p. 35]. A thesis at the University of Technology Sydney describes it as setting up the practice, with the method tailored to the constraints of those who will use it [@kempegowda2018, p. 90]. The same thesis suggests revisiting it when the organisation merges, shrinks or reorganises [@kempegowda2018, p. 118].
 
 We translate this into seven questions. The list is this lesson's, and it fits on one page.
 
@@ -30,6 +30,16 @@ We translate this into seven questions. The list is this lesson's, and it fits o
 | Which parts of the method are left out? | The team fills in everything out of fear |
 | With what people, time and money? | Architecture becomes a favour |
 | Who changes these answers, and when? | They change in the corridor |
+
+Leaving parts out, the fifth question, does not betray the method. The text itself recommends adapting the cycle to the organisation and warns that it imposes no fixed order on the phases [@togaf10, section 3.4]. The author's practice answers with three verbs. It is the choice of someone working with few people, with no study that tests it.
+
+| Verb | Parts of the method | At Banco Alameda |
+|---|---|---|
+| Use | Principles, vision, capabilities, data and applications, technology | Two principles and the design for opening accounts |
+| Adapt | Opportunities and plan; implementation governance | A roadmap with risks in place of the whole process; a record and the forum in place of the formal contract |
+| Slim down | Change management | A quarterly review of the roadmap; an old record marked as superseded |
+
+The middle row changes most from house to house. If a supplier does the building, or if a regulation asks for proof, the formal contract comes back.
 
 The series guide on setting up the practice also exists, and we saw its public record [@g184].
 
@@ -353,7 +363,7 @@ The fictional Banco Alameda created a place for the doubt "whose is this?". Ever
 ## How many principles fit in a foundation
 The temptation of the first week is to list everything you believe in. Kazem Haki and Christine Legner asked 26 experts what they thought of architecture principles. On a scale from 1 to 5, the statement "they should be few, so that they can be enforced and traced" scored 4.00. The idea that they should weigh on project decisions scored 4.38; on the choice of projects, 4.31; and on the **budget**, 4.08, with the greatest disagreement between people [@haki2021, p. 1370].
 
-Expert opinion is not proof of effect. It does point, though, to the same place as the other studies in this lesson: money is where agreement ends. If a principle does not change the choice of a project, it is an engineering preference with a solemn name.
+Expert opinion is not proof of effect. It does point, though, to the same place as the other studies in this lesson: money is where agreement ends. If a principle does not change the choice of a project, it is an engineering preference with a solemn name. If it does, it also saves work: without a written principle, each decision record argues the same foundation again, as [aula:principios] shows. Write down beside each one what it makes dearer. Alameda's first principle makes every campaign that promises an instant account dearer.
 
 For a founding, we suggest **two principles, and four at most**, chosen by conflict, and not by importance. Ask: which argument repeats itself here every month? The principle that would settle it goes into the charter. "Systems must be secure" settles no argument at all, because nobody is against it. "No account opens with verification pending" does, because someone wants the opposite. The other principles can be born later, from the cases, at the pace that [aula:principios] describes.
 
@@ -504,10 +514,11 @@ This is the document that the Preliminary Phase delivers. It is filled in for Ba
 | Doubt about remit | Fifteen-minute desk, every day, 9.30 |
 | What we removed from the method | Full description of the current state; technology catalogue |
 | People and time | Three people for six months, half their diary; budget from the director of operations |
+| Where it is kept | Four shelves: principles; decisions; models and maps, with a date and an owner; ready-made standards |
 | Who changes this charter | The affected areas, with leadership; the examples, the architecture team |
 | Validity | Until 15 March, with a review based on the recorded cases |
 
-Three fields have more evidence behind them: what happens when nobody answers, from the Constituent Assembly; where the money comes from, from the twelve United States agencies; and the expiry date, from the Constitution and from Open Banking. The others are good practice with no test that we found. **When not to use it:** a single team, or fewer than about twenty decisions between areas ahead.
+Three fields have more evidence behind them: what happens when nobody answers, from the Constituent Assembly; where the money comes from, from the twelve United States agencies; and the expiry date, from the Constitution and from Open Banking. The others are good practice with no test that we found. The four shelves are the author's practice, and the date on the maps has a reason: an old drawing misleads more than a missing one. **When not to use it:** a single team, or fewer than about twenty decisions between areas ahead.
 
 ## One week, from invitation to signature
 | Day | What to do | What not to do |

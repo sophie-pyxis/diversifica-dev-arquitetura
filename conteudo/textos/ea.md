@@ -128,6 +128,18 @@ A mesa do hospital é um arranjo federal, usado para poucas decisões. O resto d
 - **Estratégia** escolhe onde a organização quer estar. A arquitetura corporativa mostra o que essa escolha exige e o que ela impede.
 - **Inventário de sistemas** responde "o que existe?". Só vira arquitetura quando alguém o usa para escolher algo. A aula [aula:catalogos] parte da decisão para o artefato.
 
+A segunda confusão é a mais persistente, porque muitas vezes as duas funções são da mesma pessoa. Cinco perguntas as separam. O quadro é prática da autora, e não resultado de pesquisa, preenchido para o hospital.
+
+| | De soluções | Corporativa |
+|---|---|---|
+| Pergunta | Como o sistema novo da farmácia dá certo? | O que faz todos os projetos darem menos trabalho? |
+| De onde vem o escopo | Do projeto | Do risco que atravessa as áreas |
+| O que entrega | O sistema em uso no balcão | O identificador que as quatro áreas usam |
+| Prazo | Um ou dois trimestres | De um a três anos |
+| De onde vem a autoridade | Do conhecimento técnico, naquele projeto | Do que ela escreve e do uso que os outros fazem |
+
+Em uma organização menor, uma pessoa só faz as duas. Funciona se ela disser de qual está falando: "como soluções, quero a farmácia pronta em março; como corporativa, pergunto quem vai traduzir o número dela depois". O nome do cargo importa menos do que combinar o que a pessoa faz.
+
 # imagine
 ## Onde o prédio ajuda e onde ele engana
 A imagem do prédio acerta em três pontos. A parede que sustenta todos existe antes da discussão sobre ela. Quem mexe sozinho causa dano a quem não estava na conversa. E a maior parte das escolhas continua sendo de cada família.

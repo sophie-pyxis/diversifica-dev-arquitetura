@@ -325,6 +325,10 @@ A quarta frase é a que menos gente diz. A resposta pode ser desagradável, e é
 
 Repare no que não está ali: "mereço". A palavra pede um julgamento sobre a pessoa, e a conversa trava. "O que faltou?" pede um fato.
 
+A conversa muda quando Inês já faz o trabalho do outro nível há meses. Aí ela não pede uma chance. Pede que o cargo reflita o trabalho. Na prática da autora, que é experiência e não pesquisa, ela leva quatro evidências: decisões aprovadas, com o alcance de cada uma; um padrão em uso; um ganho medido; e o roteiro do que vem depois. E uma frase: "Aqui está o que entreguei. Pelo alcance das decisões, parece o trabalho de outro nível. Qual é o processo para formalizar?". A comparação com colegas fica de fora, porque transforma o pedido em disputa.
+
+A resposta pode ser não. Um não útil diz o que falta e até quando será revisto. Inês escreve as duas coisas no mesmo dia e manda a Rute, para as duas lembrarem igual. Se nenhuma vier, nem na segunda conversa, isso também é uma resposta.
+
 O pacote de promoção nasce dessa conversa. A sugestão de Larson é começar a escrevê-lo muito antes de se sentir pronta, levar o documento ainda vazio à gestora e perguntar o que falta; depois, revisar as lacunas com ela de tempos em tempos [@larson2021]. O rascunho serve de mapa. Só no fim ele vira pedido.
 
 ## A conversa com a mentora, do primeiro minuto ao último
@@ -460,6 +464,8 @@ Um plano que não prevê choques tem um defeito de projeto. Não se trata de adi
 - **O que eu levaria comigo** se este emprego acabasse em trinta dias? (Provas, contatos, algo escrito que possa sair da empresa sem violar sigilo.)
 - **O que me faria rever tudo?** (Mudança de gestora, corte de verba, doença na família, um convite.)
 
+A primeira linha descreve também o que mantém alguém útil por muitos anos. A lista da autora, tirada da prática, tem seis itens: decisões documentadas, padrões que os times escolhem usar, relações em várias áreas (e não só com quem contratou), resultado com número, pessoas que aprenderam com você e, de vez em quando, um artigo ou uma fala. Falta nela, de propósito, "ser a única que sabe". Quem documenta e ensina deixa de ser gargalo e pode tirar férias ou mudar de função. O objetivo é criar valor que dura, e não deixar a empresa refém.
+
 A pandemia deu material para essa literatura, e os autores que escreveram sobre ela fazem uma ressalva importante: o mesmo choque pesa de modo diferente conforme a fase da vida e os recursos de cada pessoa. Alguns efeitos ruins viram bons com os anos, para algumas pessoas [@akkermans2020]. "Para algumas" não autoriza ninguém a dizer a quem perdeu o emprego que foi para o bem.
 
 ## Quando a pausa já está no calendário
@@ -480,6 +486,8 @@ Ofereça os quatro a todo mundo que se afasta, por qualquer motivo, sem pergunta
 É o conselho mais repetido entre pessoas de tecnologia. Matthew Bidwell comparou, em um banco de investimento, quem chegou a uma função vindo de fora com quem foi promovido por dentro. Os de fora entravam ganhando cerca de 18% a mais e tinham mais experiência e estudo. Nos dois primeiros anos, recebiam avaliações piores [@bidwell2011].
 
 As duas partes contam. O salário maior é real. A queda de desempenho também: quem muda de casa perde relações, atalhos e contexto, e leva tempo para reconstruí-los. A revisão de Guan e colegas chega a algo parecido com outras palavras. Mudar ajuda quando a pessoa escolhe, tem recursos e encontra apoio, e ajuda menos, ou atrapalha, quando ela foi empurrada [@guan2019].
+
+Em tecnologia, Larson dá um retrato aproximado. Das pessoas em nível staff que ele consultou, cerca de dois terços chegaram ao título por promoção onde já estavam, e um terço, mudando de empresa. Entre as mulheres com quem conversou, perto de metade precisou mudar [@larson2020, cap. "Getting the title where you are"]. O capítulo não diz quantas pessoas responderam nem como foram escolhidas, e só ouve quem chegou lá. Use o contraste como pergunta para a sua empresa: quem é promovida aqui, e quem precisa sair para ser?
 
 No Brasil, Higano e colegas usaram a pesquisa mensal de emprego, com regiões metropolitanas entre 2002 e 2016. No conjunto, mudar de ocupação não aumentou nem diminuiu os rendimentos. Mudar **para cima** aumentou, e o ganho de quem já recebia mais foi perto de seis vezes o de quem recebia menos. Pessoas brancas subiam com mais frequência e desciam com menos [@higano2023, p. 3, 12]. O conselho "mude que você cresce" descreve bem a vida de quem já estava em boa posição.
 

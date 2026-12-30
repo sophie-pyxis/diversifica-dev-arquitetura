@@ -428,6 +428,8 @@ Cenas fictícias, montadas com peças que as documentações mostram possíveis.
 
 Nenhuma dessas falhas é de cláusula. O dado saiu por uma decisão técnica de cinco minutos, tomada por alguém que não sabia que estava contratando. A regra que ajuda cabe em uma linha: **todo destino novo de mensagem é um contrato novo**.
 
+Uma regra de uma linha também é esquecida às seis da tarde. Na prática da autora, que é experiência e não pesquisa, um catálogo de instruções para o modelo, os *prompts*, em formulário acaba contornado: preencher dá trabalho e não ajuda quem preenche. O mesmo conteúdo, como modelo de repositório, é usado, porque adianta o serviço. Na Maré Alta, o modelo teria três peças: a lista de destinos permitidos, com o contrato de cada um; a instrução do assistente, com a máscara já ligada; e uma verificação automática, que barra a publicação quando aparece um destino fora da lista. Samir não precisa lembrar da regra. Ele recebe o aviso na hora em que ia quebrá-la.
+
 ## Quando o assistente para de falar e começa a fazer
 A Maré Alta gostou do resultado e quer o próximo passo: o assistente remarca o voo sozinho. A frase muda pouco, e o contrato muda muito. Uma resposta errada pode ser corrigida por quem a lê. Uma ação errada já aconteceu.
 
