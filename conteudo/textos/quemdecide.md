@@ -352,6 +352,13 @@ Dois estudos brasileiros usaram a matriz. Mendonça e colegas ouviram 44 gestore
 
 Os dois são retratos por questionário, respondidos por quem trabalha com TI, e não medem se um arranjo dá melhor resultado do que o outro. O que a matriz ensina é a granularidade certa. "Quem decide sobre tecnologia?" é uma pergunta sem resposta. "Quem decide a lista de bancos de dados permitidos?" e "quem decide quanto gastar em janeiro?" podem ter respostas diferentes na mesma empresa, e está bem que tenham.
 
+Um livro dos mesmos autores, com David Robertson, mostra a granularidade em um caso. Uma empresa de software e serviços entregou cada uma das cinco decisões a um grupo diferente. A direção ficou com os princípios, um comitê técnico ficou com a arquitetura, e um comitê de negócio e tecnologia ficou com a ordem dos investimentos [@ross2006, p. 137-139]. Dois detalhes interessam a quem preenche tabelas.
+
+- **Uma pessoa senta em duas mesas.** Quem chefia os projetos da empresa inteira participa da direção e preside o comitê de investimentos [@ross2006, p. 138-139]. A decisão de uma mesa chega à outra por alguém, e não por ata.
+- **A exceção tem endereço.** Quando a arquitetura do projeto precisa fugir do padrão, a pessoa responsável pede a uma de poucas chefias autorizadas ou leva ao comitê [@ross2006, p. 140]. Uma tabela sem essa linha diz quem decide a regra e deixa sem dono o caso que não cabe nela.
+
+O caso foi disfarçado a pedido da empresa, com datas e nomes de comitês trocados [@ross2006, p. 216]. Ninguém de fora consegue conferi-lo, e ele serve de ilustração. O próprio livro relata que, em quase 300 empresas, não apareceu um arranjo melhor que os outros. O melhor sinal de governança eficaz foi a direção **saber** como as decisões são tomadas, e em média só 38% de quem estava na gerência sênior sabia [@ross2006, p. 124]. Uma tabela que quase ninguém conhece ainda não distribuiu nada.
+
 # quebre
 ## Não há prova de que a tabela, sozinha, melhora o resultado
 Comece pelo que falta. Um trabalho de dezembro de 2026, de Huwyler, constrói uma RACI com 158 atividades para sistemas de inteligência artificial e revisa os estudos recentes sobre o tema. O balanço do autor é direto: a literatura apoia RACI como um jeito prático de deixar explícito quem responde, e ainda não traz evidência forte, em várias organizações, de que usar a matriz melhore o resultado por si só [@huwyler2026, p. 4-5]. É um manuscrito sem revisão por pares, de um autor que propõe a própria matriz. Quando quem propõe admite a lacuna, vale prestar atenção.

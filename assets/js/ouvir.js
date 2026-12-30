@@ -50,7 +50,9 @@
     return f ? [...saida, f] : saida;
   };
 
-  const colher = () => {
+  // A gravação cobre a parte principal; o texto longo (.fundo) fica com a voz do aparelho.
+  const colher = (principal) => {
+    const pula = principal ? `${PULA},.fundo` : PULA;
     const lista = [];
     let frase = 0, titulo = '';
     const por = (el, bruto) => {
@@ -67,7 +69,7 @@
       const soltar = () => { por(el, solto); solto = ''; formulas = 0; };
       const juntar = (no) => {
         if (no.nodeType === 3) { solto += no.data; return; }
-        if (no.nodeType !== 1 || no.matches(PULA)) return;
+        if (no.nodeType !== 1 || no.matches(pula)) return;
         const nome = no.nodeName.toUpperCase();
         if (nome === 'MATH') {
           // Um símbolo sozinho se lê; fórmula de verdade se olha na página.
@@ -98,8 +100,8 @@
     return h.toString(16);
   };
   window.sopaOuvir = () => {
-    const lista = colher();
-    return { versao: versao(lista), trechos: lista.map((x) => x.texto) };
+    const lista = colher(true);
+    return { versao: versao(lista), trechos: lista.map((x) => x.texto), frases: lista.map((x) => x.frase) };
   };
 
   // Vozes -------------------------------------------------------------------------------
@@ -205,6 +207,12 @@
   };
 
   // Gravação ----------------------------------------------------------------------------
+  // Troca a lista de trechos sem perder o lugar: volta ao mesmo elemento, ou ao começo.
+  const relistar = () => {
+    const onde = trechos[i]?.el;
+    trechos = colher(fonte === 'gravacao');
+    i = Math.max(0, trechos.findIndex((x) => x.el === onde));
+  };
   const cair = () => { // sem arquivo, sem tempos ou com texto diferente: segue com a voz do aparelho
     if (fonte !== 'gravacao') return;
     audio.pause();
@@ -212,6 +220,7 @@
     temGravacao = false;
     const queria = tocando;
     fonte = 'aparelho';
+    relistar();
     montarVozes();
     if (!escolhida) return pausar(T.sem_voz);
     if (queria) falar();
@@ -220,7 +229,7 @@
     if (!audio) {
       audio = new Audio();
       audio.preload = 'none';
-      audio.src = `${gravacao}.m4a`;
+      audio.src = `${gravacao}.mp4`;
       audio.onerror = cair;
       audio.onended = terminar;
       audio.ontimeupdate = () => {
@@ -278,11 +287,11 @@
     aviso.textContent = T.sem_voz;
   };
   const abrir = () => {
-    trechos = colher();
-    if (!trechos.length) return;
     const temVoz = vozes().length > 0;
     if (!temVoz && !temGravacao) return semVoz();
     fonte = temGravacao && (gosto.fonte !== 'aparelho' || !temVoz) ? 'gravacao' : 'aparelho';
+    trechos = colher(fonte === 'gravacao');
+    if (!trechos.length) return undefined;
     aviso.textContent = '';
     montarVozes();
     barra.hidden = false;
@@ -335,7 +344,9 @@
     }
     calar();
     fonte = gravada ? 'gravacao' : 'aparelho';
-    if (tocando) tocar();
+    relistar();
+    if (audio && inicios && gravada) audio.currentTime = inicios[i];
+    if (tocando) tocar(); else pintar();
   });
   barra.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); fechar(); } });
 

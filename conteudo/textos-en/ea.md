@@ -57,7 +57,7 @@ The definitions in the first table describe the object. Behind them lie theories
 | Enterprise integration | Removes contradictions between structure, pay, work and technology | Facilitating group inquiry | Perfect coherence for a poor strategy |
 | Adaptation to the environment | Helps the organisation to learn and to change with what surrounds it | Cultivating conversation and meaning | Asks for a company willing to question itself |
 
-Lapalme places in the first school the books by Spewak and by Ross, Weill and Robertson [@lapalme2012, p. 6-7]. Kotusev's study of documents, cited above, looks at another point: architecture as a **language** between communities that do not understand each other.
+Lapalme places in the first school the books by Spewak and by Ross, Weill and Robertson [@lapalme2012, p. 6-7]. The authors of the second book would refuse the place: for them, enterprise architecture is a business matter and not a technology one [@ross2006, p. viii]. The ratings that support the book, however, were given by heads of technology [@ross2006, p. 102]. Kotusev's study of documents, cited above, looks at another point: architecture as a **language** between communities that do not understand each other.
 
 The fourth theory does not ask what architecture should do. It asks what happens when architecture arrives. Kristian Hjort-Madsen, in a doctoral thesis with cases in Denmark, the Netherlands and the United States, concludes that adoption is a social production, shaped by culture, norms and competition for money and staff as much as by technical reasons. The most likely outcome, he says, is to **reinforce** the administrative arrangements that already exist [@hjortmadsen2009, p. 1]. Seen this way, architecture is also an instrument of power: whoever defines what is shared defines who has to ask permission.
 
@@ -108,6 +108,12 @@ The question "should this be the same everywhere?" has two questions inside it. 
 The hospital in this lesson needs coordination. The pharmacy and the wards do not work in the same way, and both need to know that the person is the same. A chain of franchised launderettes leans towards replication: the shop in one town follows the other's manual and has no need to know its customers.
 
 The table helps to avoid a frequent mistake, that of standardising steps when the problem was about data. A table that forces the pharmacy to use the wards' screen, in order to solve the lack of a shared identifier, charges a high price for something nobody asked for. The lesson [aula:capacidade] helps to separate what the organisation does from how it does it.
+
+The book the two wrote with David Robertson adds three cautions that the short report does not bring.
+
+- **To choose a model is also to refuse.** It helps the initiatives that fit its assumptions and hinders the others [@ross2006, p. 26]. A haulage company in the United States, highly standardised, wanted to sell made-to-measure logistics. The foundation that served the lorries did not serve the new business, and it built another one, with separate management and systems [@ross2006, p. 42-43].
+- **The model has a level.** A company can have one for the whole and another in each division [@ross2006, p. 30, 40]. The hospital can coordinate pharmacy and wards and, at the same time, replicate the same steps across its blood collection points. "What is our model?" only has an answer after "which part are we talking about?".
+- **The name is kept for the top.** The authors call the general logic enterprise architecture, and place beneath it the detailed architectures of process, data, applications and technology, which the book leaves out [@ross2006, p. 48-49]. Anyone citing it to defend a repository of diagrams is using the name for something else.
 
 ## Deciding together does not mean deciding at the centre
 In 1945 Hayek described the other side of the problem. There is a knowledge of particular circumstances, of time and place, that only the person on the spot has, and that is lost when it is summarised for a distant planner. That is why the decision should stay with that person. In the same text he adds that this person cannot decide only on the basis of what is visible nearby, because the choice has to be fitted to the rest of the system [@hayek1945]. Hayek was discussing whole economies, not companies. The dilemma is the same: information is scattered and consequences are shared.
@@ -175,7 +181,7 @@ The last row deserves attention. Those who wrote the norm think it is clear. Tho
 ## Four predictions that tend to fail
 **"If coordination matters, centralising is best."** It sounds self-evident and does not always hold. The part *Watch it unfold* shows a model in which leaving the decision with the areas wins even when coordination matters a great deal, provided that they care a little about one another.
 
-**"More maturity brings more results."** The article on Commerzbank summarises an MIT survey in which high levels of maturity did not correlate with achieving business objectives [@beese2022, p. 93]. An earlier report from the same centre described benefit ratings rising with the stage [@rossweill2005, p. 2-3]. The lesson [aula:maturidadeea] returns to this conflict.
+**"More maturity brings more results."** The article on Commerzbank summarises an MIT survey in which high levels of maturity did not correlate with achieving business objectives [@beese2022, p. 93]. An earlier report from the same centre described benefit ratings rising with the stage [@rossweill2005, p. 2-3]. The 2006 book shows that even there the climb is not smooth: on the way to the third of four stages, technology hardly becomes any faster and the strategic gain is smaller [@ross2006, p. 96, 100]. The lesson [aula:maturidadeea] returns to this conflict.
 
 **"Those who sit close to the chief executive achieve more."** An MIT dissertation with 18 Singapore government agencies plotted the distance between the head of architecture and the chief executive against declared maturity. No clear pattern appeared [@wong2013, p. 35]. There are few cases, and the agencies answered about themselves, so this does not prove that distance is irrelevant. It shows that the belief does not have the support there that people imagine.
 
@@ -509,6 +515,10 @@ Four threats appear in almost all of them.
 2. **Reverse causation.** An organisation that already works well can afford to keep an architecture team.
 3. **The same questionnaire measures cause and effect.** An optimistic person gives high marks on both sides and creates a correlation.
 4. **Attribution.** United States agencies said they did not know how to separate the effect of architecture from that of planning, budgeting and project management, which happened together [@gao2012, p. 20].
+
+All four apply to the book by Ross, Weill and Robertson. It rests on case studies and questionnaires from 1995 to 2005 [@ross2006, p. ix-xi]. The strategic gain is a measure of perception, taken from 103 companies [@ross2006, p. 211]. One point is in its favour: the profit people declared was checked, and it moves with three years of financial results [@ross2006, p. 209]. One is against: the list of sponsors of the research centre includes ING, MetLife and TD Banknorth, which the book presents as examples [@ross2006, p. ix, xii]. And the rule of never skipping a stage comes from observed cases, with no test [@ross2006, p. 81-82].
+
+Even so, one comparison in the book speaks to the Dutch research. In the 25 companies with the highest declared gain, 81% of projects had someone from architecture on the team. In the other 78, the figure was 49% [@ross2006, p. 110]. Both studies point to contact with the project. The difference lies with senior management: the book asks whether it defines, follows and can describe the architecture, and the Dutch study also measured **formal approval**, which came with less conformance. Presence and a rubber stamp are different things. This bridge between the two is the lesson's.
 
 Dissatisfaction is also data. In the Finnish survey, about 70% disagreed that they were satisfied with current practices, while 72.3% completely agreed that architecture is a possibility for their organisation [@tiitinen2024, p. 7]. People believe in the idea and do not like what they have.
 

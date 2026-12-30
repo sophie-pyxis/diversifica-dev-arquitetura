@@ -401,6 +401,18 @@ This changes how we read a much-quoted figure. The audit office of the United St
 
 One consequence is uncomfortable for anyone who likes ribbon-cuttings: **every evolution approved today is maintenance contracted for the years ahead**. With $m = 15\%$, the 35 for the new market brings 5.25 a year of upkeep. An evolution proposal that does not show this line is using its neighbour's band without asking.
 
+**The shared part does not save money by itself either.** Jeanne Ross, Peter Weill and David Robertson compared companies by stage of standardisation. The more standardised ones had a smaller technology budget and spent a larger part of it on shared things. The book's explanation is that the fall in the areas' spending offsets the rise in the central one [@ross2006, p. 94-95]. We redid the sum with the published averages, setting the first stage's budget at 100.
+
+| Stage | Budget | Shared part | Shared, in value | Local, in value |
+|---|---|---|---|---|
+| Each area for itself | 100 | 64% | 64 | 36 |
+| Standardised technology | 85 | 75% | 64 | 21 |
+| Shared data and processes | 75 | 84% | 63 | 12 |
+
+The last two columns are the lesson's own sum. In the averages, shared spending stood still in value. **What vanished was the local spending**, from 36 to 12. It is the formula's lesson again: building the shared foundation does not release money; switching off what it replaces does. A platform proposal that does not list what will be switched off promises the saving without the mechanism.
+
+The limit is a serious one. The book measures the shared part over technology investment, and we assumed that it holds for the budget. These are also different companies at each stage, and not the same one over time. At the fourth stage the budget rises to 120, with five companies answering, and the note to the figure says that this data is not reliable [@ross2006, p. 94].
+
 ## Innovation is approved by its question, not by its promise
 Caíque said "I don't know". What makes that "I don't know" worth money, and others not? Five fields settle most cases.
 
@@ -413,6 +425,8 @@ Caíque said "I don't know". What makes that "I don't know" worth money, and oth
 | Date | Three months | "Ongoing" |
 
 The second line is the most revealing. If no answer would change the action, the trial buys nothing. How much an answer is worth is calculated in [aula:opcoes], and how much an imperfect figure is worth in [aula:roiarmadilha].
+
+Compare it with the way out that BT, the British telecommunications company, adopted in the mid-2000s. There were 4,300 active projects. All of them went through a return model, and fewer than 30 programmes were left. Anything speculative, with no return to calculate, went ahead only with the chief executive's signature [@ross2006, p. 111]. The rule cuts quickly and admits that the ruler does not suit everything. It also swaps the question for a position: the signature says who is taking the risk, and not what they want to find out. The account comes from the person who introduced the model.
 
 Research helps to decide how many questions to ask at once. Ronald Klingebiel and Christian Rammer gathered data on almost 1,500 innovative German firms. Those that spread money over more projects sold more new products, and breadth mattered more than the amount put into each one. The effect was larger in uncertain markets and larger in firms that **closed** projects along the way [@klingebiel2011, p. 12-14]. Only 40% of the firms had closed any project in the period [@klingebiel2011, p. 10].
 

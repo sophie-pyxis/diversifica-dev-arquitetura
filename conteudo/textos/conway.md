@@ -68,6 +68,8 @@ A versão descritiva se apoia em correlação. A causal precisa de mais: compara
 
 A **manobra inversa de Conway** é a aposta de que a versão causal funciona como ferramenta: muda-se a organização para incentivar a arquitetura desejada. Martin Fowler atribui o termo a Jonny LeRoy e Matt Simons, em um artigo de dezembro de 2010, e avisa que mudar os times de um sistema que já existe não o conserta de imediato [@fowlerconway]. Volte a esta distinção sempre que ouvir uma citação confiante. A evidência é forte para a primeira versão, mista para a terceira e escassa para a segunda.
 
+O livro *Team Topologies* mostra como se passa de uma versão a outra sem perceber. Ele começa com estudos da versão **descritiva**, em software, veículos e motores de avião, e conclui que a tendência vale de modo amplo. Em seguida recomenda a manobra e afirma que ela funciona, com a experiência dos autores e uma citação do livro *Accelerate* como apoio [@skelton2019, cap. 2]. O salto é da primeira versão para a segunda, e os estudos do começo não o cobrem. O texto traz a ressalva certa algumas linhas antes: moldar os caminhos de conversa torna o desenho desejado mais provável, e não o garante [@skelton2019, cap. 2].
+
 ## Uma teoria rival: as organizações copiam umas às outras
 Há outra explicação para sistemas e organizações parecidos, e ela vem da sociologia. Em 1983, Paul DiMaggio e Walter Powell perguntaram por que organizações de um mesmo setor ficam cada vez mais iguais. A resposta deles dispensa a eficiência. As organizações se parecem por pressão de quem as regula ou financia, por imitação quando não sabem o que fazer, e porque os profissionais se formaram nos mesmos lugares [@dimaggio1983].
 
@@ -396,6 +398,16 @@ No nível dos arquivos, não havia buraco: quem mexia no mesmo módulo sentava n
 
 A lição para a sua lista de ligações é de escala. Faça a conta em dois níveis: arquivos e grandes partes. Um time pode parecer perfeito no primeiro e estar cego no segundo. É um estudo de caso, em que a falta de conversa foi identificada à mão.
 
+::: debate Conversa inesperada é defeito ou descoberta?
+**Para o livro *Team Topologies*, é um sinal a investigar.** Se dois times não deveriam precisar um do outro e vivem conversando, algo falhou: uma interface ruim, uma peça que falta. Ele recomenda reduzir a conversa entre times ao mínimo que permita entregar com segurança, e admite pôr dois times em andares ou prédios diferentes para firmar uma fronteira [@skelton2019, cap. 2].
+
+**Para a pesquisa citada aqui, o andar de distância foi o provável problema** [@amrit2012, p. 19]. E o espelhamento parcial, em que cada time sabe um pouco mais do que a sua parte exige, não aparece indo mal entre os casos que a revisão reuniu, com o viés de seleção já comentado [@colfer2016, p. 24, 26-27].
+
+**Onde cada lado tem razão.** O próprio livro separa descobrir de executar, e pede conversa na descoberta [@skelton2019, cap. 2]. A distância serve quando a ligação já é conhecida. Antes disso, ela esconde o que ninguém sabia que precisava perguntar. O conselho do livro vem da prática, sem medida. A síntese é da aula.
+
+O livro acrescenta uma pista barata: a **ferramenta** também desenha a conversa. Dois times que precisam colaborar e registram incidentes em sistemas separados vão conversar menos [@skelton2019, cap. 2]. Ao listar quem fala com quem, liste também quem enxerga a tela de quem.
+:::
+
 ## Quem mexe de passagem traz mais falha, e tem um bom motivo
 Bird e colegas olharam o Windows Vista e o Windows 7 por outro ângulo: a posse. Chamaram de contribuidor menor quem fez uma parte pequena das mudanças de um programa. Quanto mais contribuidores menores, mais falhas, mesmo descontando tamanho, volume de mudanças e complexidade [@bird2011, p. 7].
 
@@ -515,6 +527,8 @@ Três perguntas ajudam a perceber o abuso.
 - A mesma melhora sairia mudando a fronteira do **código**, sem mexer nas pessoas?
 
 A última é a mais esquecida. Se a dependência é um capricho do desenho, cortar a dependência custa menos do que mover gente. Conway olha a organização e pergunta que sistema ela fará. A pessoa que arquiteta pode também olhar o sistema e perguntar que conversas ele obriga.
+
+Há um uso que nem os defensores da manobra aceitam. O livro *Team Topologies* considera incompatíveis duas coisas que costumam chegar no mesmo anúncio: reorganizar para aproximar times e arquitetura, e reorganizar para cortar pessoal ou dar território a uma chefia [@skelton2019, cap. 2]. Se o anúncio traz as duas, a lei de Conway está ali como enfeite.
 
 # agora
 ## Exercícios, do caderno à banca

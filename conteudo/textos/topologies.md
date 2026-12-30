@@ -6,24 +6,24 @@ O Team Topologies descreve quatro tipos de time. A página oficial os define pel
 **Alinhado ao fluxo:** segue uma parte do negócio, do pedido ao uso. **Habilitador:** ajuda um time alinhado a vencer um obstáculo e percebe o que lhe falta. **Subsistema complicado:** existe onde há matemática, cálculo ou técnica muito especializada. **Plataforma:** oferece um produto interno que acelera os alinhados [@ttconceitos].
 :::
 
-Os quatro não estão no mesmo plano. O primeiro existe por causa do público. Os outros três existem por causa do primeiro, cada um com uma resposta diferente para o mesmo problema: um time que atende o público precisa saber coisas demais. O habilitador **ensina** e vai embora. A plataforma **esconde** o que é comum. O subsistema complicado **separa** o que é raro. Martin Fowler aponta aí a contribuição do modelo: dividir uma empresa entre times de negócio e times de apoio é antigo; tratar a carga de quem atende o público como a razão da divisão é a ideia nova [@fowlertt].
+Os quatro não estão no mesmo plano. O primeiro existe por causa do público. Os outros três existem por causa do primeiro, cada um com uma resposta diferente para o mesmo problema: um time que atende o público precisa saber coisas demais. O habilitador **ensina** e passa ao time seguinte: no livro, o que dura semanas ou meses é a ajuda, e o time habilitador continua existindo [@skelton2019, cap. 5]. A plataforma **esconde** o que é comum. O subsistema complicado **separa** o que é raro. Martin Fowler aponta aí a contribuição do modelo: dividir uma empresa entre times de negócio e times de apoio é antigo; tratar a carga de quem atende o público como a razão da divisão é a ideia nova [@fowlertt].
 
 A escolha do critério muda decisões. Uma plataforma pensada para padronizar ou cortar custo toma rumos diferentes de uma pensada para aliviar carga, observa o mesmo autor [@fowlertt]. A primeira tende a impor. A segunda precisa perguntar o que atrapalha. As duas podem ter o mesmo nome no organograma e as mesmas pessoas.
 
 O nome merece um aviso. Em matemática, topologia estuda propriedades de formas e continuidade. Dois matemáticos e dois praticantes de métodos ágeis que estudaram a lei de Conway a partir do livro notam que a palavra ali tem um sentido solto, de desenho de ligações, diferente do conceito rigoroso [@matsutani2023, p. 2]. Nada do que o modelo recomenda depende da matemática do nome.
 
 ## O modelo diz como deveria ser, e a pesquisa descreve como é
-Antes do livro de 2019, os mesmos autores mantinham um catálogo de arranjos entre desenvolvimento e operação, os *DevOps Topologies*, de 2013. Leonardo Leite comparou os dois com o que encontrou em campo, em sua tese de doutorado na Universidade de São Paulo. O livro sugere que os tipos vieram de observação, e lhe **falta um método científico**, diz a tese [@leitetese, p. 63].
+Antes do livro de 2019, os mesmos autores mantinham um catálogo de arranjos entre desenvolvimento e operação, os *DevOps Topologies*, de 2013. Leonardo Leite comparou os dois com o que encontrou em campo, em sua tese de doutorado na Universidade de São Paulo. O livro sugere que os tipos vieram de observação, e lhe **falta um método científico**, diz a tese [@leitetese, p. 63]. O livro confirma a origem: as ideias vieram de consultoria, de treinamento e do retorno de clientes, e os autores avisam que não oferecem uma fórmula universal [@skelton2019, prefácio]. Boa parte dos casos é contada por quem participou deles.
 
-A diferença de propósito importa mais do que a crítica. O livro apresenta como as coisas devem ser. A tese resume como elas são. Um arranjo comum, em que desenvolvimento e infraestrutura são departamentos separados que colaboram, aparece na tese e não no livro, porque os autores o desaconselham [@leitetese, p. 63]. Quem usa o Team Topologies para **descrever** a própria empresa vai achar que boa parte dela está errada, quando talvez só não caiba no vocabulário.
+A diferença de propósito importa mais do que a crítica. O livro apresenta como as coisas devem ser. A tese resume como elas são. Um arranjo comum, em que desenvolvimento e infraestrutura são departamentos separados que colaboram, fica fora dos quatro tipos porque os autores o desaconselham, diz a tese [@leitetese, p. 63]. O livro é menos duro do que isso: aceita times separados por especialidade em organizações de pouca maturidade técnica, contanto que colaborem de perto, enquanto elas aprendem [@skelton2019, cap. 4]. Quem usa o Team Topologies para **descrever** a própria empresa vai achar que boa parte dela está errada, quando talvez só não caiba no vocabulário.
 
 | O que se observa | Nome no Team Topologies | Diferença que os estudos registram |
 |---|---|---|
 | Time que cuida de um produto de ponta a ponta | Alinhado ao fluxo | Pouca: a tese o chama de time de produto [@leitetese, p. 63] |
-| Time que aconselha e fornece ferramentas, sem ser dono de serviço | Habilitador | O livro pede prazo; em campo, o prazo não apareceu [@leitetese, p. 63] |
+| Time que aconselha e fornece ferramentas, sem ser dono de serviço | Habilitador | O livro pede prazo para a ajuda; em campo, o prazo não apareceu [@leitetese, p. 63] |
 | Time que oferece infraestrutura pronta para uso | Plataforma | No livro, o termo cobre mais serviços do que na tese [@leitetese, p. 63] |
 | Time horizontal que empresta pessoas por um tempo | Não tem nome único | Visto em empresas multinacionais, ao lado de plataformas [@lopez2022, p. 6] |
-| Departamentos separados que colaboram | Desaconselhado | Comum: 10 das 28 organizações sem transição [@leite2021, p. 10] |
+| Departamentos separados que colaboram | Aceito só como passagem [@skelton2019, cap. 4] | Comum: 10 das 28 organizações sem transição [@leite2021, p. 10] |
 
 Um detalhe dá força às duas palavras mais usadas. Segundo a tese, "time de plataforma" e "time habilitador" surgiram na fala das pessoas entrevistadas, sem influência do livro [@leitetese, p. 63]. A prática já existia. O livro lhe deu nome e recomendação.
 
@@ -42,9 +42,9 @@ Para sair dali e chegar a "o time de Exames domina cinco assuntos", o raciocíni
 
 **Da pessoa ao time.** Um time não tem uma memória de trabalho. Kirschner, Sweller e colegas trataram desse salto em 2018. Eles propõem que pessoas trabalhando juntas formam uma memória de trabalho **coletiva**, maior do que a de cada uma. Formá-la exige comunicação e coordenação, e isso tem preço. A colaboração compensa quando a tarefa é complexa o bastante para pagar o tempo e o esforço extras [@kirschner2018, tabela 2].
 
-**Do esforço à contagem.** Contar assuntos supõe que todos pesam igual. Laudo e imagem pesam muito mais do que o horário da recepção, e a mesma tarefa pesa diferente para quem a faz há dez anos.
+**Do esforço à contagem.** Contar assuntos supõe que todos pesam igual. Laudo e imagem pesam muito mais do que o horário da recepção, e a mesma tarefa pesa diferente para quem a faz há dez anos. O livro sabe disso. Ele separa os assuntos por dificuldade, recomenda que o mais difícil ocupe um time sozinho e manda acreditar na sensação do time quando houver dúvida. Admite também que não existe fórmula, e não apresenta estudo para os limites que sugere [@skelton2019, cap. 3].
 
-A segunda ponte traz uma consequência que a versão popular do modelo costuma perder. Se o time é uma memória maior com custo de conversa, então a carga depende também de **como** o time trabalha. Na proposta dos autores, papéis claros e experiência de trabalho em comum diminuem o custo; mais gente e conhecimentos muito desiguais o aumentam [@kirschner2018, tabela 2]. Dois times com a mesma lista de assuntos podem estar em situações opostas.
+A segunda ponte traz uma consequência que a versão popular do modelo costuma perder. O próprio livro a perde: nele, a capacidade do time é a soma das capacidades das pessoas [@skelton2019, cap. 1]. Se o time é uma memória maior com custo de conversa, então a carga depende também de **como** o time trabalha. Na proposta dos autores, papéis claros e experiência de trabalho em comum diminuem o custo; mais gente e conhecimentos muito desiguais o aumentam [@kirschner2018, tabela 2]. Dois times com a mesma lista de assuntos podem estar em situações opostas.
 
 ::: debate A teoria aguenta esse peso?
 Mesmo na educação, ela é discutida. De Jong reuniu, em 2009, problemas de conceito, de método e de aplicação da teoria [@dejong2009]. Daniel Helgesson, que a levou para a engenharia de software em sua tese na Universidade de Lund, relata que os tipos de carga se sobrepõem e são difíceis de separar [@helgesson2021, p. 18]. Fora da compreensão de programas, ele achou pouca reflexão sobre carga cognitiva nessa área [@helgesson2021, p. 18].
@@ -59,7 +59,7 @@ Pouco depois, os pesquisadores encontraram outra aldeia, com **as mesmas máquin
 
 Daí saiu a ideia de **escolha organizacional**: a tecnologia não determina a divisão do trabalho. Ela convive com várias, com resultados humanos e econômicos diferentes. O time alinhado ao fluxo é parente direto do segundo grupo de mineiros: responde pelo ciclo inteiro, em vez de por uma etapa.
 
-A comparação também mostra o que se perdeu no caminho. A escola que nasceu ali, chamada de sociotécnica, defendia que o arranjo fosse concebido **com** quem trabalha, e Trist falava em democracia no local de trabalho [@biazzi1994, p. 32 e 37]. O Team Topologies herdou o desenho do time e fala pouco de quem o desenha. Se os quatro tipos chegam prontos da diretoria, a forma lembra a segunda aldeia, e o método lembra a primeira.
+A comparação também mostra o que se perdeu no caminho. A escola que nasceu ali, chamada de sociotécnica, defendia que o arranjo fosse concebido **com** quem trabalha, e Trist falava em democracia no local de trabalho [@biazzi1994, p. 32 e 37]. O Team Topologies herdou o desenho do time e deu a caneta a outras mãos. O livro defende que lideranças técnicas participem da decisão [@skelton2019, cap. 2], que se pergunte ao time se a carga cabe [@skelton2019, cap. 3] e que os motivos sejam explicados a todos. Entre os passos para começar, não está o time desenhar a própria fronteira [@skelton2019, conclusão]. Se os quatro tipos chegam prontos da diretoria, a forma lembra a segunda aldeia, e o método lembra a primeira.
 
 ## Uma tradição vizinha pergunta pelo sistema de times
 Enquanto a prática de software discutia tipos de time, a psicologia das organizações estudava **sistemas de vários times**: grupos com objetivos próprios que dependem uns dos outros para um objetivo maior. Luciano, DeChurch e Mathieu propuseram descrevê-los por dois traços. **Diferenciação** é o quanto os times são distintos e separados. **Dinamismo** é o quanto o sistema muda com o tempo. Os dois geram forças que reforçam as fronteiras entre times e atrapalham o conjunto, e pedem mecanismos de coordenação que compensem [@luciano2015].
@@ -208,7 +208,7 @@ A página de conceitos do modelo traz nove princípios e seis padrões, e foi li
 
 **"Usar só uma parte rende pouco."** Os tipos sem os modos de interação, por exemplo. A frase protege o modelo de uma crítica, porque todo fracasso pode ser atribuído a uma adoção incompleta. Guarde-a, e pergunte sempre o que contaria como fracasso de uma adoção completa.
 
-Vale dizer também quem fala. O mesmo site vende cursos, oficinas e certificação do modelo [@ttconceitos]. Isso não torna o conteúdo falso. Torna mais necessário procurar quem o testou sem vendê-lo.
+Vale dizer também quem fala. O mesmo site vende cursos, oficinas e certificação do modelo [@ttconceitos]. Isso não torna o conteúdo falso. Torna mais necessário procurar quem o testou sem vendê-lo. Do livro, lemos a primeira edição, de 2019; a segunda saiu em setembro de 2025, e a página oficial diz que ela trata a plataforma como um **agrupamento** de times [@skelton2019].
 
 ## Três perguntas de sim ou não produzem oito respostas
 O desafio da primeira passada classifica com três perguntas: ensina por um prazo? Oferece produto interno? Tem saber raro? Três perguntas de sim ou não têm $2^3 = 8$ combinações, e o modelo tem quatro nomes.
@@ -425,7 +425,7 @@ O estudo das 37 entrevistas também pegou organizações no meio do caminho. Nov
 ## Quando os outros dois tipos envelhecem mal
 Os riscos da plataforma são conhecidos. Os dos vizinhos são menos comentados, e a lista a seguir é observação desta aula, apoiada em um dado: em campo, os times habilitadores não vinham com prazo [@leitetese, p. 63].
 
-**O habilitador que não sai.** Ensinar dá prestígio, e sair dá trabalho. Em pouco tempo ele revisa tudo, e o time ensinado espera pela aprovação. Virou um portão. O sinal é a agenda: se o mesmo time aparece nela há seis meses, o ensino terminou ou nunca começou.
+**O habilitador que não sai.** Ensinar dá prestígio, e sair dá trabalho. Em pouco tempo ele revisa tudo, e o time ensinado espera pela aprovação. Virou um portão. O sinal é a agenda: se o mesmo time aparece nela há seis meses, o ensino terminou ou nunca começou. O livro traz um caso vizinho, o de uma transição que se alongou: uma empresa de dados financeiros previa doze meses para dois times de transição virarem um habilitador, e a passagem levou três anos a mais [@skelton2019, cap. 8].
 
 **O subsistema complicado que se protege.** Alguns assuntos são raros de verdade, como a dose de radiação. Outros foram feitos raros por falta de documentação. O nome dá uma justificativa elegante para nunca explicar nada. O teste é perguntar o que outra pessoa precisaria estudar, e por quanto tempo. "Dois anos de física médica" convence. "Ninguém além do Edu mexe nisso" descreve um risco, e não uma especialidade.
 
@@ -445,7 +445,7 @@ Uma folha de carga de time não é uma avaliação de risco ocupacional, e não 
 ## Um modelo para empresas grandes, usado por pequenas
 Volte à conta e às entrevistas. No modelo de horas, a plataforma se paga a partir do terceiro time. Na contagem de assuntos, a partir do quarto. No estudo de campo, nenhuma empresa com time de plataforma tinha menos de 200 pessoas [@leite2021, p. 12]. E na tese, a causa mais citada para ter um departamento só foi ser uma empresa nova e pequena, com foco no negócio e serviços de nuvem [@leitetese, p. 77].
 
-Uma empresa com dois times que desenha quatro tipos criou mais fronteiras do que tinha. Para ela, o papel da plataforma costuma ser cumprido por um **serviço comprado**, o de habilitador por alguém que visita, e o de subsistema complicado por uma biblioteca bem escolhida. Os papéis continuam úteis. Os times, não necessariamente.
+Uma empresa com dois times que desenha quatro tipos criou mais fronteiras do que tinha. Para ela, o papel da plataforma costuma ser cumprido por um **serviço comprado**, o de habilitador por alguém que visita, e o de subsistema complicado por uma biblioteca bem escolhida. Os papéis continuam úteis. Os times, não necessariamente. O próprio livro sugere de seis a nove times alinhados para cada time de outro tipo. Diz que é o que empresas bem-sucedidas relatam, sem citar a fonte [@skelton2019, cap. 5]. Tomada ao pé da letra, a proporção só permite o primeiro time de apoio a partir do sétimo time.
 
 # agora
 ## Exercícios, do caderno à banca

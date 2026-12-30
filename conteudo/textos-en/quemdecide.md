@@ -352,6 +352,13 @@ Two Brazilian studies used the matrix. Mendonça and colleagues surveyed 44 IT m
 
 Both are portraits by questionnaire, answered by people who work in IT, and they do not measure whether one arrangement gives better results than another. What the matrix teaches is the right level of detail. "Who decides about technology?" is a question with no answer. "Who decides the list of permitted databases?" and "who decides how much to spend in January?" may have different answers in the same company, and that is fine.
 
+A book by the same authors, with David Robertson, shows that level of detail in one case. A software and services company handed each of the five decisions to a different group. Senior management kept the principles, a technical committee kept the architecture, and a committee of business and technology kept the order of investments [@ross2006, p. 137-139]. Two details matter to anyone filling in tables.
+
+- **One person sits at two tables.** The head of company-wide projects takes part in the executive group and chairs the investment committee [@ross2006, p. 138-139]. The decision made at one table reaches the other through somebody, and not through minutes.
+- **The exception has an address.** When a project's architecture needs to depart from the standard, the person responsible asks one of a few authorised managers or takes it to the committee [@ross2006, p. 140]. A table without that row says who decides the rule and leaves the case that does not fit it without an owner.
+
+The case was disguised at the company's request, with dates and committee names changed [@ross2006, p. 216]. Nobody outside can check it, and it serves as an illustration. The book itself reports that, across almost 300 companies, no arrangement came out better than the others. The best sign of effective governance was senior management **knowing** how decisions are made, and on average only 38% of senior managers knew [@ross2006, p. 124]. A table that hardly anybody knows has not distributed anything yet.
+
 # quebre
 ## There is no proof that the table, on its own, improves the result
 Start with what is missing. A paper from December 2026, by Huwyler, builds a RACI with 158 activities for artificial intelligence systems and reviews recent studies on the subject. The author's assessment is direct: the literature supports RACI as a practical way of making explicit who answers for what, and does not yet bring strong evidence, across organisations, that using the matrix improves the result by itself [@huwyler2026, p. 4-5]. It is a manuscript without peer review, by an author who proposes a matrix of his own. When the person proposing it admits the gap, it is worth paying attention.

@@ -396,7 +396,7 @@ def test_indice_de_gravacoes():
     assert set(indice["aulas"]) <= set(mapa.todas())
     if not indice["base"]:
         for chave in indice["aulas"]:
-            assert (RAIZ / "assets/voz" / f"{chave}.m4a").exists(), chave
+            assert (RAIZ / "assets/voz" / f"{chave}.mp4").exists(), chave
             tempos = json.loads((RAIZ / "assets/voz" / f"{chave}.json").read_text(encoding="utf-8"))
             assert tempos["versao"] and tempos["inicios"] == sorted(tempos["inicios"]), chave
 

@@ -84,7 +84,7 @@ O segundo erro é ler o eixo como uma nota. Direita parece "bom" e esquerda pare
 O terceiro erro é a média. Com notas 1, 1 e 3, a tentação é escrever 1,67 e desenhar a peça "quase em produto". Os números são nomes de estágios em ordem. Se a gente os chamasse de 0, 1, 2 e 10, nada no mercado mudaria, e a média mudaria muito. A próxima parte prova por que a leitura do meio não sofre desse mal.
 
 ## Prever a direção é um pouco mais seguro que prever a data
-Há uma quarta previsão, a mais tentadora: "em dois anos isso vira commodity". Wardley é claro ao dizer que a curva dele não tem eixo de tempo. Ela permite antecipar **o que** acontece se a peça sobreviver, e não **quando** [@wardley2018, cap. 7].
+Há uma quarta previsão, a mais tentadora: "em dois anos isso vira commodity". Wardley é claro ao dizer que a curva dele não tem eixo de tempo. Ela permite antecipar **o que** acontece se a peça sobreviver, e não **quando** [@wardley2018, cap. 7]. Dois capítulos depois, ele tenta estimar também o quando, com outros sinais, e chama isso de trapacear um pouco [@wardley2018, cap. 9]. A parte *Quebre de propósito* volta a esse calendário.
 
 Quem estudou datas com dados mostra por que a cautela é boa. Doyne Farmer e François Lafond reuniram séries históricas de custo de 53 tecnologias e descreveram a distribuição dos erros de previsão. O ritmo de queda varia muito de uma tecnologia para outra, e a previsão honesta é uma faixa que se alarga com o horizonte, e não um número [@farmer2015, p. 1-2]. A lição serve para a reunião: quem disser "em dois anos" deve ser convidado a dizer com que chance.
 
@@ -261,7 +261,7 @@ Quem critica os mapas às vezes ataca promessas que o autor não fez. Três ress
 
 - **A posição exata só se conhece depois.** Não se sabe com precisão onde uma peça está na curva até que ela vire commodity. Antes disso, usa-se uma tabela de características e sinais fracos.
 - **O mapa atual é um consenso.** Ele pode ser influenciado pelo viés de quem participa, e por isso precisa ser transparente e aberto a contestação.
-- **O eixo não é tempo.** A curva não informa quando.
+- **O eixo não é tempo.** A curva não informa quando. Para datas, o autor recorre a sinais de fora do mapa, como a mudança de vocabulário das publicações, e fala em probabilidade [@wardley2018, cap. 9].
 
 Há uma quarta, no capítulo 3, que é notável. O autor reconhece que alguém pode achar o raciocínio **circular**: os estágios têm características diferentes, e a tabela que diz em que estágio a peça está foi montada com essas características. Ele chama a objeção de razoável e remete à origem do eixo como resposta [@wardley2018, cap. 3]. A resposta só vale tanto quanto o estudo dos artigos.
 
@@ -383,6 +383,8 @@ Compare com quem aceitou o risco. Farmer e Lafond mostram três fontes de energi
 Escolha hoje 30 peças. Escreva o estágio de cada uma com três leituras independentes e a data. Diga quais terão mudado de estágio em três anos e quais não. Daqui a três anos, peça a **outras** pessoas, sem mostrar a previsão, que posicionem as mesmas 30. Compare com um palpite ingênuo: "nada muda". Se o mapa não vencer esse palpite, ele serviu para conversar, e não para prever.
 :::
 
+Wardley deixou no papel algo próximo disso. Em 2014, publicou um calendário com dezenove tecnologias, da infraestrutura em nuvem aos novos materiais, e o período em que cada uma se industrializaria [@wardley2018, cap. 9]. É mais do que a maioria dos métodos de estratégia arrisca. Falta a conferência. O livro não traz o critério para dizer se uma linha se cumpriu, e o caso dos agentes inteligentes mostra o problema: o texto fala em algo entre 2025 e 2030, e a figura põe o rótulo da mudança no período seguinte. Sem critério escrito, as duas datas servem. Parte do calendário já venceu. Escrever o critério hoje e entregar as linhas vencidas a quem nunca viu a figura é uma pesquisa pequena, que cabe no roteiro acima.
+
 ## Talvez não seja uma estrada, e sim um ciclo
 Existe uma teoria rival do movimento. Fine e Whitney olharam a indústria de computadores e viram um vaivém. Nos anos 1970, poucas empresas faziam tudo, do processador ao programa. Nos anos 1980, com o computador pessoal montado de partes, o setor se abriu em camadas, cada uma com muitos concorrentes e peças intercambiáveis. Depois, quem dominou uma camada começou a avançar sobre as vizinhas e a juntar tudo de novo em um pacote próprio [@fine1996, p. 24-27].
 
@@ -450,10 +452,15 @@ Procuramos estudos que medissem se organizações decidem melhor com mapas de Wa
 | Hruby e Kiehn, 2021 | Comparação com uma ontologia de negócios | O mapa descreve transformação, e não troca de valor [@hruby2021, p. 3] |
 | Kay e Sun, 2024 | Artigo de ensino para medicina, com um exemplo | Ilustra o uso e lista riscos, como a subjetividade [@kay2024, p. 51] |
 | Findlay, 2014 | Relato de uso em uma empresa pública | Abriu conversa; cedo para falar de benefício [@findlay2014] |
+| Wardley, 2012, contado no próprio livro | Mais de 160 empresas do Vale do Silício, com notas de consciência do mercado e de iniciativa | As de nota alta nas duas valorizaram mais, na leitura do autor [@wardley2018, cap. 11] |
 
 O artigo de Hruby e Kiehn repete uma afirmação forte: empresas com mapa teriam se adaptado melhor ao começo da pandemia. A fonte é uma organização de consultoria ligada ao tema, citada sem estudo [@hruby2021, p. 1]. Quando essa frase aparecer em um slide, peça o método.
 
 A primeira linha merece uma observação. Um caso único analisado depois do fracasso corre o risco da retrospectiva: sabendo que o projeto falhou, qualquer ferramenta acha lacunas. O estudo que falta é o que desenha o mapa **antes**, guarda em envelope fechado e abre no fim.
+
+A última linha merece outra, porque o livro se apoia nela para dizer que consciência do cenário e desempenho andam juntos [@wardley2018, cap. 11]. Quem entrevistou, deu as notas e leu o gráfico foi a mesma pessoa. O valor de mercado comparado foi o dos sete anos **anteriores**, e uma empresa que já vinha crescendo pode parecer mais consciente na entrevista. A figura mostra regiões de alta e de queda, sem tamanho de efeito nem teste. O autor fala em evidência fraca [@wardley2018, cap. 11].
+
+O próprio livro traz o dado que muda a leitura. Em um levantamento informal com cerca de 600 empresas, só quatro tinham algo parecido com um mapa, e eram modelos mentais [@wardley2018, cap. 18]. Se quase ninguém mapeava, o estudo de 2012 mediu o quanto as empresas entendiam o próprio mercado. Ele não mediu o efeito de desenhar mapas. A dedução é da aula.
 
 ## O desenho convence mais do que explica
 Se não há prova de que o mapa melhora a decisão, há pistas sobre o que um desenho faz com uma sala. Sebastian Kernbach, Martin Eppler e Sabrina Bresciani apresentaram a mesma estratégia a 76 gerentes, com o mesmo texto em três formatos: lista de tópicos, metáfora visual e diagrama no tempo. Quem viu um desenho prestou mais atenção, lembrou melhor e **concordou mais** com a estratégia. Na compreensão, não houve diferença significativa [@kernbach2014].

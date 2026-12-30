@@ -22,7 +22,7 @@ The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass o
 
 **472 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
 
-**33 exams with 893 questions** test decisions, not memory, and give a reason for every answer. They include 10 technical exams and 10 technical interviews by level, at principal and doctoral depth.
+**35 exams with 943 questions** test decisions, not memory, and give a reason for every answer. They include 11 technical exams and 11 technical interviews by level, at principal and doctoral depth.
 
 | Level | What you learn to do | Lessons | Up to research |
 |---|---|---:|---:|

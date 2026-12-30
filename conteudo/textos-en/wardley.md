@@ -84,7 +84,7 @@ The second error is reading the axis as a mark out of ten. Right looks "good" an
 The third error is the average. With scores of 1, 1 and 3, the temptation is to write 1.67 and draw the piece "almost at product". The numbers are names of stages in order. If we called them 0, 1, 2 and 10, nothing in the market would change, and the average would change a lot. The next part proves why the middle reading does not suffer from this.
 
 ## Predicting the direction is a little safer than predicting the date
-There is a fourth prediction, the most tempting one: "in two years this will be a commodity". Wardley is clear that his curve has no time axis. It lets you anticipate **what** happens if the piece survives, and not **when** [@wardley2018, ch. 7].
+There is a fourth prediction, the most tempting one: "in two years this will be a commodity". Wardley is clear that his curve has no time axis. It lets you anticipate **what** happens if the piece survives, and not **when** [@wardley2018, ch. 7]. Two chapters later he tries to estimate the when as well, with other signals, and calls that cheating a little [@wardley2018, ch. 9]. The part *Break it on purpose* returns to that calendar.
 
 Those who studied dates with data show why caution is wise. Doyne Farmer and François Lafond gathered historical cost series for 53 technologies and described the distribution of forecast errors. The rate of decline varies a great deal from one technology to another, and the honest forecast is a band that widens with the horizon, not a number [@farmer2015, p. 1-2]. The lesson works in a meeting: whoever says "in two years" should be invited to say with what chance.
 
@@ -261,7 +261,7 @@ Critics of the maps sometimes attack promises the author never made. Three cavea
 
 - **The exact position is known only afterwards.** You cannot know precisely where a piece is on the curve until it becomes a commodity. Before that, you use a table of characteristics and weak signals.
 - **The current map is a consensus.** It can be influenced by the bias of those taking part, so it needs to be transparent and open to challenge.
-- **The axis is not time.** The curve does not say when.
+- **The axis is not time.** The curve does not say when. For dates, the author turns to signals from outside the map, such as the change of vocabulary in publications, and speaks of probability [@wardley2018, ch. 9].
 
 There is a fourth, in chapter 3, which is remarkable. The author recognises that someone may find the reasoning **circular**: the stages have different characteristics, and the table that tells you which stage a piece is in was built from those characteristics. He calls the objection reasonable and points to the origin of the axis as his answer [@wardley2018, ch. 3]. The answer is worth only as much as the study of the articles.
 
@@ -383,6 +383,8 @@ Compare it with people who did take the risk. Farmer and Lafond show three sourc
 Choose 30 pieces today. Write down each one's stage with three independent readings and the date. Say which will have changed stage in three years and which will not. Three years from now, ask **other** people, without showing them the prediction, to place the same 30. Compare the result with a naive guess: "nothing changes". If the map does not beat that guess, it was good for conversation, not for prediction.
 :::
 
+Wardley did leave something close to this on paper. In 2014 he published a calendar with nineteen technologies, from cloud infrastructure to new materials, and the period in which each would become industrialised [@wardley2018, ch. 9]. That is more than most strategy methods risk. What is missing is the checking. The book gives no criterion for saying whether a row came true, and the case of intelligent agents shows the problem: the text speaks of some time between 2025 and 2030, and the figure puts the label of the change in the period after that. With no written criterion, both dates will do. Part of the calendar is already due. Writing the criterion today and handing the rows that are due to people who have never seen the figure is a small piece of research, and it fits the plan above.
+
 ## Perhaps it is not a road but a cycle
 There is a rival theory of the movement. Fine and Whitney looked at the computer industry and saw it swing back and forth. In the 1970s, a few companies did everything, from the processor to the program. In the 1980s, with the personal computer assembled from parts, the sector opened into layers, each with many competitors and interchangeable pieces. Then whoever dominated one layer began to advance on its neighbours and to join everything up again in a package of their own [@fine1996, p. 24-27].
 
@@ -450,10 +452,15 @@ We looked for studies measuring whether organisations decide better with Wardley
 | Hruby and Kiehn, 2021 | A comparison with a business ontology | The map describes conversion, not the exchange of value [@hruby2021, p. 3] |
 | Kay and Sun, 2024 | A teaching article for medicine, with one example | It illustrates the use and lists risks, such as subjectivity [@kay2024, p. 51] |
 | Findlay, 2014 | An account of use in a public company | It opened a conversation; too early to speak of benefits [@findlay2014] |
+| Wardley, 2012, told in his own book | More than 160 Silicon Valley companies, scored for awareness of the market and for initiative | Those scoring high on both gained more value, in the author's reading [@wardley2018, ch. 11] |
 
 Hruby and Kiehn's article repeats a strong claim: companies with a map are said to have adapted better to the start of the pandemic. The source is a consulting body linked to the subject, cited with no study [@hruby2021, p. 1]. When that sentence turns up on a slide, ask for the method.
 
 The first row deserves a remark. A single case analysed after the failure runs the risk of hindsight: knowing that the project failed, any tool finds gaps. The missing study is the one that draws the map **before**, keeps it in a sealed envelope and opens it at the end.
+
+The last row deserves another, because the book leans on it to say that situational awareness and performance go together [@wardley2018, ch. 11]. The same person did the interviews, gave the scores and read the chart. The market value compared was that of the seven years **before**, and a company that was already growing may look more aware in an interview. The figure shows regions of rise and fall, with no effect size and no test. The author speaks of weak evidence [@wardley2018, ch. 11].
+
+The book itself holds the fact that changes the reading. In an informal survey of around 600 companies, only four had anything like a map, and those were mental models [@wardley2018, ch. 18]. If hardly anybody was mapping, the 2012 study measured how well companies understood their own market. It did not measure the effect of drawing maps. The deduction is the lesson's.
 
 ## A drawing persuades more than it explains
 If there is no proof that the map improves the decision, there are clues about what a drawing does to a room. Sebastian Kernbach, Martin Eppler and Sabrina Bresciani presented the same strategy to 76 managers, with the same text in three formats: a bulleted list, a visual metaphor and a diagram over time. Those who saw a drawing paid more attention, remembered better and **agreed more** with the strategy. In understanding, there was no significant difference [@kernbach2014].

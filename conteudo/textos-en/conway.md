@@ -68,6 +68,8 @@ The descriptive version rests on correlation. The causal one needs more: compari
 
 The **inverse Conway manoeuvre** is the bet that the causal version works as a tool: change the organisation to encourage the architecture you want. Martin Fowler credits the term to Jonny LeRoy and Matt Simons, in an article from December 2010, and warns that changing the teams of an existing system does not repair it at once [@fowlerconway]. Come back to this distinction whenever you hear a confident quotation. The evidence is strong for the first version, mixed for the third and scarce for the second.
 
+The book *Team Topologies* shows how one slides from one version to another without noticing. It begins with studies of the **descriptive** version, in software, vehicles and aircraft engines, and concludes that the tendency holds broadly. It then recommends the manoeuvre and states that it works, supported by the authors' experience and a quotation from the book *Accelerate* [@skelton2019, ch. 2]. The leap is from the first version to the second, and the studies at the start do not cover it. The text carries the right caveat a few lines earlier: shaping the paths of conversation makes the design you want more likely, and does not guarantee it [@skelton2019, ch. 2].
+
 ## A rival theory: organisations copy one another
 There is another explanation for systems and organisations that look alike, and it comes from sociology. In 1983, Paul DiMaggio and Walter Powell asked why organisations in the same field become more and more similar. Their answer does without efficiency. Organisations come to resemble one another through pressure from those who regulate or fund them, through imitation when they do not know what to do, and because their professionals were trained in the same places [@dimaggio1983].
 
@@ -396,6 +398,16 @@ At the level of files, there was no gap: those who touched the same module sat i
 
 The lesson for your own list of links is one of scale. Do the sum at two levels: files and large parts. A team may look perfect at the first and be blind at the second. It is a case study, in which the missing conversation was identified by hand.
 
+::: debate Is unexpected conversation a defect or a discovery?
+**For the book *Team Topologies*, it is a sign to investigate.** If two teams should not need each other and are always talking, something has failed: a poor interface, a missing part. It recommends reducing conversation between teams to the minimum that allows safe delivery, and accepts putting two teams on different floors or in different buildings to firm up a boundary [@skelton2019, ch. 2].
+
+**For the research cited here, the floor of distance was the likely problem** [@amrit2012, p. 19]. And partial mirroring, in which each team knows a little more than its part demands, does not appear going badly among the cases the review gathered, with the selection bias already discussed [@colfer2016, p. 24, 26-27].
+
+**Where each side is right.** The book itself separates discovering from executing, and asks for conversation during discovery [@skelton2019, ch. 2]. Distance serves when the link is already known. Before that, it hides what nobody knew they needed to ask. The book's advice comes from practice, with no measurement. The synthesis is the lesson's.
+
+The book adds one inexpensive clue: the **tool** also shapes the conversation. Two teams that need to collaborate and record incidents in separate systems will talk less [@skelton2019, ch. 2]. When listing who talks to whom, list as well who can see whose screen.
+:::
+
 ## Visitors bring more failures, and they have a good reason
 Bird and colleagues looked at Windows Vista and Windows 7 from another angle: ownership. They called anyone who made a small share of a binary's changes a minor contributor. The more minor contributors, the more failures, even after allowing for size, volume of changes and complexity [@bird2011, p. 7].
 
@@ -515,6 +527,8 @@ Three questions help to notice abuse.
 - Would the same improvement come from changing the boundary in the **code**, without touching the people?
 
 The last is the one most often forgotten. If the dependency is a whim of the design, cutting the dependency costs less than moving people. Conway looks at the organisation and asks what system it will make. An architect can also look at the system and ask what conversations it demands.
+
+There is one use that not even the manoeuvre's defenders accept. The book *Team Topologies* treats as incompatible two things that often arrive in the same announcement: reorganising to bring teams and architecture closer, and reorganising to cut staff or give a manager territory [@skelton2019, ch. 2]. If the announcement carries both, Conway's law is there as decoration.
 
 # agora
 ## Exercises, from the notebook to the examining board

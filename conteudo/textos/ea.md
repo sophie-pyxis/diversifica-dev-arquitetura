@@ -57,7 +57,7 @@ As definições da primeira tabela descrevem o objeto. Por trás delas há teori
 | Integração da empresa | Remove contradições entre estrutura, pagamento, trabalho e tecnologia | Facilitar a investigação em grupo | Coerência perfeita para uma estratégia ruim |
 | Adaptação ao ambiente | Ajuda a organização a aprender e a mudar com o que a cerca | Cultivar conversa e sentido | Pede uma empresa disposta a rever a si mesma |
 
-Lapalme coloca na primeira escola os livros de Spewak e de Ross, Weill e Robertson [@lapalme2012, p. 6-7]. O estudo de documentos de Kotusev, citado acima, olha para outro ponto: a arquitetura como **linguagem** entre comunidades que não se entendem.
+Lapalme coloca na primeira escola os livros de Spewak e de Ross, Weill e Robertson [@lapalme2012, p. 6-7]. Os autores do segundo livro recusariam o lugar: para eles, arquitetura corporativa é assunto do negócio, e não da tecnologia [@ross2006, p. viii]. As notas que sustentam o livro, porém, foram dadas por chefias de tecnologia [@ross2006, p. 102]. O estudo de documentos de Kotusev, citado acima, olha para outro ponto: a arquitetura como **linguagem** entre comunidades que não se entendem.
 
 A quarta teoria não pergunta o que a arquitetura deveria fazer. Pergunta o que acontece quando ela chega. Kristian Hjort-Madsen, em tese de doutorado com casos na Dinamarca, nos Países Baixos e nos Estados Unidos, conclui que a adoção é uma produção social, moldada por cultura, normas e disputa por dinheiro e pessoal tanto quanto por razões técnicas. O resultado mais provável, segundo ele, é **reforçar** os arranjos administrativos que já existem [@hjortmadsen2009, p. 1]. Vista assim, a arquitetura é também um instrumento de poder: quem define o que é comum define quem precisa pedir licença.
 
@@ -108,6 +108,12 @@ A pergunta "isto deve ser igual em toda parte?" tem duas perguntas dentro. Uma �
 O hospital da aula precisa de coordenação. A farmácia e a internação não trabalham do mesmo jeito, e as duas precisam saber que a pessoa é a mesma. Uma rede de franquias de lavanderia tende à replicação: a loja de uma cidade segue o manual da outra e não precisa conhecer a clientela dela.
 
 O quadro serve para evitar um erro frequente, o de padronizar passos quando o problema era de dados. A mesa que obriga a farmácia a usar a tela da internação, para resolver a falta de um identificador comum, cobra um preço alto por uma coisa que ninguém pediu. A aula [aula:capacidade] ajuda a separar o que a organização faz de como ela faz.
+
+O livro que os dois escreveram com David Robertson acrescenta três cuidados que o relatório curto não traz.
+
+- **Escolher um modelo é também recusar.** Ele facilita as iniciativas que combinam com suas premissas e atrapalha as outras [@ross2006, p. 26]. Uma transportadora dos Estados Unidos, muito padronizada, quis vender logística sob medida. A base que servia aos caminhões não servia ao negócio novo, e ela montou outra, com gestão e sistemas separados [@ross2006, p. 42-43].
+- **O modelo tem um nível.** A empresa pode ter um no conjunto e outro em cada divisão [@ross2006, p. 30, 40]. O hospital pode coordenar farmácia e internação e, ao mesmo tempo, replicar os mesmos passos em seus postos de coleta. "Qual é o nosso modelo?" só tem resposta depois de "de que parte estamos falando?".
+- **O nome fica reservado para o alto.** Os autores chamam de arquitetura corporativa a lógica geral, e põem abaixo dela as arquiteturas detalhadas de processo, dados, aplicações e tecnologia, que o livro deixa de fora [@ross2006, p. 48-49]. Quem o cita para defender um repositório de diagramas está usando o nome para outra coisa.
 
 ## Decidir junto não significa decidir no centro
 Hayek descreveu em 1945 o outro lado do problema. Existe um conhecimento de circunstâncias particulares, de tempo e lugar, que só quem está no local possui, e que se perde quando é resumido para um planejador distante. Por isso a decisão deveria ficar com essa pessoa. No mesmo texto ele acrescenta que ela não pode decidir só com o que enxerga em volta, porque precisa ajustar a escolha ao resto do sistema [@hayek1945]. Hayek discutia economias inteiras, e não empresas. O dilema é o mesmo: a informação está espalhada e a consequência é compartilhada.
@@ -175,7 +181,7 @@ A última linha merece atenção. Quem escreveu a norma acha que ela está clara
 ## Quatro previsões que costumam falhar
 **"Se coordenar é importante, o melhor é centralizar."** Parece óbvio e não vale sempre. A parte *Veja acontecer* mostra um modelo em que deixar a decisão com as áreas ganha mesmo quando coordenar importa muito, desde que elas se preocupem um pouco umas com as outras.
 
-**"Mais maturidade traz mais resultado."** O artigo sobre o Commerzbank resume um levantamento do MIT em que níveis altos de maturidade não se correlacionavam com o alcance dos objetivos de negócio [@beese2022, p. 93]. Um relatório anterior do mesmo centro descrevia notas de benefício subindo com o estágio [@rossweill2005, p. 2-3]. A aula [aula:maturidadeea] retoma o conflito.
+**"Mais maturidade traz mais resultado."** O artigo sobre o Commerzbank resume um levantamento do MIT em que níveis altos de maturidade não se correlacionavam com o alcance dos objetivos de negócio [@beese2022, p. 93]. Um relatório anterior do mesmo centro descrevia notas de benefício subindo com o estágio [@rossweill2005, p. 2-3]. O livro de 2006 mostra que nem ali a subida é lisa: na passagem para o terceiro de quatro estágios, a rapidez da tecnologia quase não melhora e o ganho estratégico é menor [@ross2006, p. 96, 100]. A aula [aula:maturidadeea] retoma o conflito.
 
 **"Quem fica perto da presidência consegue mais."** Uma dissertação do MIT com 18 agências do governo de Singapura cruzou a distância entre a chefia de arquitetura e a presidência com a maturidade declarada. Nenhum padrão claro apareceu [@wong2013, p. 35]. São poucos casos e respostas da própria agência, então isso não prova que a distância é irrelevante. Mostra que a crença não tem ali o apoio que se imagina.
 
@@ -509,6 +515,10 @@ Quatro ameaças aparecem em quase todos.
 2. **Causa invertida.** A organização que já funciona bem consegue manter uma equipe de arquitetura.
 3. **O mesmo questionário mede causa e efeito.** Uma pessoa otimista marca notas altas nos dois lados e cria uma correlação.
 4. **Atribuição.** As agências dos Estados Unidos disseram não saber separar o efeito da arquitetura do efeito do planejamento, do orçamento e da gestão de projetos, que aconteceram juntos [@gao2012, p. 20].
+
+As quatro valem para o livro de Ross, Weill e Robertson. São estudos de caso e questionários feitos entre 1995 e 2005 [@ross2006, p. ix-xi]. O ganho estratégico é uma medida de percepção, tirada de 103 empresas [@ross2006, p. 211]. Há um ponto a favor: o lucro que as pessoas declararam foi conferido e acompanha o resultado financeiro de três anos [@ross2006, p. 209]. Há um contra: a lista de patrocinadoras do centro de pesquisa inclui ING, MetLife e TD Banknorth, que o livro apresenta como exemplos [@ross2006, p. ix, xii]. E a regra de não pular estágios vem de casos observados, sem teste [@ross2006, p. 81-82].
+
+Mesmo assim, uma comparação do livro conversa com a pesquisa holandesa. Nas 25 empresas de maior ganho declarado, 81% dos projetos tinham alguém de arquitetura no time. Nas outras 78, eram 49% [@ross2006, p. 110]. Os dois estudos apontam para o contato com o projeto. A diferença aparece na direção: o livro pergunta se ela define, acompanha e sabe descrever a arquitetura, e o estudo holandês mediu também a **aprovação formal**, que veio com menos conformidade. Presença e carimbo são coisas diferentes. Essa ponte entre os dois é da aula.
 
 A insatisfação também é dado. Na pesquisa finlandesa, cerca de 70% discordaram de que estavam satisfeitos com as práticas atuais, enquanto 72,3% concordavam totalmente que a arquitetura é uma possibilidade para a organização [@tiitinen2024, p. 7]. As pessoas acreditam na ideia e não gostam do que têm.
 

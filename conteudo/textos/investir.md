@@ -401,6 +401,18 @@ Isso muda a leitura de um número muito citado. O órgão de auditoria do Congre
 
 Uma consequência incomoda quem gosta de inaugurar: **cada evolução aprovada hoje é manutenção contratada para os próximos anos**. Com $m = 15\%$, os 35 da nova praça trazem 5,25 por ano de conservação. Uma proposta de evolução que não mostra essa linha está usando a faixa vizinha sem pedir.
 
+**A parte comum também não economiza sozinha.** Jeanne Ross, Peter Weill e David Robertson compararam empresas por estágio de padronização. As mais padronizadas tinham orçamento de tecnologia menor e gastavam uma parte maior dele em coisas compartilhadas. A explicação do livro é que a queda do gasto das áreas compensa o aumento do central [@ross2006, p. 94-95]. Refizemos a conta com as médias publicadas, pondo em 100 o orçamento do primeiro estágio.
+
+| Estágio | Orçamento | Parte compartilhada | Compartilhado, em valor | Local, em valor |
+|---|---|---|---|---|
+| Cada área por si | 100 | 64% | 64 | 36 |
+| Tecnologia padronizada | 85 | 75% | 64 | 21 |
+| Dados e processos comuns | 75 | 84% | 63 | 12 |
+
+As duas últimas colunas são conta da aula. Nas médias, o compartilhado ficou parado em valor. **O que sumiu foi o gasto local**, de 36 para 12. É a mesma lição da fórmula: construir a base comum não libera dinheiro; desligar o que ela substitui, sim. Uma proposta de plataforma que não lista o que será desligado promete a economia sem o mecanismo.
+
+O limite é sério. O livro mede a parte compartilhada sobre o investimento em tecnologia, e supusemos que ela vale para o orçamento. São também empresas diferentes em cada estágio, e não a mesma ao longo do tempo. No quarto estágio, o orçamento sobe para 120, com cinco empresas respondendo, e a nota da figura diz que esse dado não é confiável [@ross2006, p. 94].
+
 ## A inovação se aprova por pergunta, e não por promessa
 Caíque disse "não sei". O que faz esse "não sei" merecer dinheiro e outros não? Cinco campos resolvem a maior parte dos casos.
 
@@ -413,6 +425,8 @@ Caíque disse "não sei". O que faz esse "não sei" merecer dinheiro e outros n�
 | Data | Três meses | "Contínuo" |
 
 A segunda linha é a mais reveladora. Se nenhuma resposta mudaria a ação, o teste não compra nada. O cálculo do quanto vale uma resposta está em [aula:opcoes] e o do quanto vale um dado imperfeito em [aula:roiarmadilha].
+
+Compare com a saída que a BT, empresa britânica de telecomunicações, adotou em meados dos anos 2000. Eram 4.300 projetos ativos. Todos passaram por um modelo de retorno, e sobraram menos de 30 programas. O que era especulativo, sem retorno calculável, só seguia com a assinatura da presidência [@ross2006, p. 111]. A regra corta depressa e reconhece que a régua não serve para tudo. Ela também troca a pergunta por um cargo: a assinatura diz quem se arrisca, e não o que se quer descobrir. O relato é de quem implantou o modelo.
 
 A pesquisa ajuda a decidir quantas perguntas fazer ao mesmo tempo. Ronald Klingebiel e Christian Rammer juntaram dados de quase 1.500 empresas alemãs inovadoras. Quem espalhava o dinheiro por mais projetos vendia mais produtos novos, e a largura pesava mais que o valor posto em cada um. O efeito era maior em mercados incertos e maior nas empresas que **encerravam** projetos pelo caminho [@klingebiel2011, p. 12-14]. Só 40% das empresas tinham encerrado algum projeto no período [@klingebiel2011, p. 10].
 
