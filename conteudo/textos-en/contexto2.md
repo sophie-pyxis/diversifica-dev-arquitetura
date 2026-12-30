@@ -73,6 +73,56 @@ print("kappa:", round((same - chance) / (1 - chance), 2))
 
 The data are made up. Seven equal answers in ten sound good, and the index falls to 0.55. The three disagreements are between core and supporting or between supporting and generic, that is, between neighbours. That is where the conversation is worth having.
 
+## 60, 45 and 50 per cent of the same thing
+Kappa measures how much two people disagree. It does not say in which direction each of them errs, and on this subject the direction tends to be predictable: we find what we look after more important. The scene is composite and fictional, with made-up numbers.
+
+A company maintains 3,200 lifts. Mirela, who answers for the architecture, has to propose what to build and what to buy. She asks three managers, separately: "of everything that makes a building renew with us, how much comes from your part?".
+
+| Part | Who answers | First answer | After writing down what the other two do |
+|---|---|---|---|
+| remote diagnosis | Valter | 60% | 45% |
+| contracts and billing | Celeste | 45% | 35% |
+| parts inventory | Horácio | 50% | 35% |
+| **total** | | **155%** | **115%** |
+
+Nobody exaggerated on purpose. Juliana Schroeder, Eugene Caruso and Nicholas Epley found the same among authors of articles and in study groups: the shares people claim for themselves add up to more than 100%, and to more still in larger groups [@schroeder2016]. We read the abstract and the university's note, in which some eight-person teams went past 140% [@chicagobooth2015]. The authors' explanation is almost mundane: I see everything I did, and a part of what you did. Thinking about other people's contribution first reduces the excess. That is what Mirela asked for in the second round. The study is about work done in groups, and the step to "which part is the core" is ours.
+
+### The label landed on six people
+The map is ready. Diagnosis: core. Contracts: supporting. Inventory: **generic, available off the shelf**. Technically, every line can be defended.
+
+Horácio built the inventory system eight years ago and manages the six people who look after it. The boundary of that context is also the boundary of his authority. On the slide, the word describes a piece of the problem. In the corridor, within the hour, it means "they're getting rid of Horácio's people". Two of them update their CVs that same evening, and one is the only person who understands the link to the supplier.
+
+Celeste suggests changing the word. "Call it *strategic support* and be done with it." The room would calm down. The map would stop saying what it has to say, and the purchase would come in six months, with no warning.
+
+### A conversation that changed the line, and not the tone
+Mirela goes to Horácio and starts with what she does not know: "what does your system decide that a bought shelf wouldn't?". He does not talk about shelves. He talks about the van.
+
+Every morning, a calculation picks which parts each technician carries. In 71% of call-outs, the right part was already in the van, and the lift was running again on the first visit. It used to be 48%. The renewal letters mention exactly that.
+
+The lesson's question, "do clients stay because of this?", has an answer with evidence, and the answer splits Horácio's system in two. **Choosing what the van carries** is core. Counting bolts on the shelf is still generic. The first classification was wrong because it followed the organisation chart: one manager, one box.
+
+This does not save everything, and pretending otherwise would be cruel. Two of the six people work on the van calculation. The other four look after what is going to be bought.
+
+### Three questions that do not fit on one label
+Mirela separates what the slide had joined together:
+
+1. **What sets the company apart?** She answers that, with evidence, and the map says it in so many words.
+2. **What gets bought, and when?** She decides that with Horácio, who knows the traps in the changeover.
+3. **What happens to the people?** She does not answer, nor hint. She takes the question to those who can, the director and the people team, and **does not publish the map until there is an answer**.
+
+The wait costs five weeks. Valter, who needed the money, complains with good reason. And the answer that comes is not the one anybody dreamed of: three of the four will run the changeover and then move to diagnosis, with paid training; for the fourth there is no settled place yet, and she hears that from the director, with a date for another conversation.
+
+::: exercicio Before the meeting
+You are about to present a map in which a colleague's system appears as "generic". She does not know. You have no power over anybody's job. Write what you say to her, in six sentences at most, the day before.
+:::
+::: solucao
+One version: "Tomorrow I'm showing a map where inventory control appears as generic, and I wanted you to hear it from me. Generic means there is a ready-made product that does it; it is no measure of how good your work is. My recommendation is to buy next year. Can you see anything the product would not do, and that clients would miss? If there is, I'll change the line today. As for the people in your team, I don't decide and I don't know; I've asked the director, and she will talk to you all by Thursday."
+
+**Marking, from 0 to 5.** Tells her beforehand, unprompted (1). Explains the word without sweetening it (1). States the recommendation instead of leaving it to be guessed (1). Asks a question capable of changing the map (1). Separates what is known about the people from what is not, with who will answer and when (1). Promising that "nobody will lose their job" forfeits the last point.
+:::
+
+**One step up.** A principal is wary of a map whose boxes match the managers, because the organisation chart may have drawn it. The director of this company gave the inventory system an award three years running, and asked for the map "to know where to invest" without saying what would become of whoever was left out. Both messages reached the same six people, and the second one arrived by slide.
+
 ## Three guesses that often fail
 **"It is critical, so it is core."** A case study published in 2026 followed the choice of a cross-border payments system for a monetary authority. The system was essential to the mission and was *not* meant to set the organisation apart. The structured analysis recommended buying. The security argument, which at first seemed to call for building in-house, lost its force once it was clear that both options would have to meet the same requirement [@misra2026, p. 6-7]. The case is reported by those who propose the decision tool, and it serves as an illustration, not as proof.
 

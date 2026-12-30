@@ -228,6 +228,51 @@ industry:
 
 What does it cost? At 20 minutes per piece for the first person and 10 for the second, 120 pieces take 60 hours. The numbers are made up; measure the first ten and redo the sum. If the total is alarming, label only what the next decision requires, such as the systems in a negotiation with a supplier.
 
+## The label that reached the board before it reached the team
+Step 5 of the method, asking a second person, looks like a luxury when there is a deadline. See what it prevents. The scene is composite and fictional, with made-up numbers.
+
+A rural credit union is negotiating with three suppliers. Aurélio, the enterprise architect, has two weeks to say what each product covers. He labels the 48 in-house systems with the sector's domains. He is alone, and marks the relation as `exact` on all of them, because the field was mandatory.
+
+The query works. Nine systems share a domain with one of the products. In the presentation to the board, they appear in a column headed "covered by the product". One of them is debt renegotiation, which Dirce maintains with three other people. She finds out from a photograph of the screen, sent by a colleague: "are they closing you down?".
+
+### Two lists nobody had written
+Dirce could have replied in kind, with a piece on the ignorance of architects. She asks for one hour, and for step 3.
+
+What the domain's definition includes and her system does not do: sending debts to the notary and selling the portfolio (a definition invented for this scene). What her system does and the domain does not include: rescheduling instalments by the **harvest**. In a drought year, the due date follows the crop, and not the month. Of the 3,900 renegotiated contracts, 1,130 are under that rule.
+
+Both lists have items. By the method's table, the relation is not exact; it is close. And two "almosts" in a row, from product to domain and from domain to system, do not license the word "covered".
+
+Dirce had something to swallow too. Payment slips, letters and reminders are half of her code, and the product does all three better. She had not told anybody that.
+
+### Why both of them were in a hurry
+Aurélio wanted to compare suppliers with one ruler. Without a common list, each describes its own product in the words that flatter it, and the credit union has already bought badly that way. His work protects every team, and none of them had ever come to thank him.
+
+Dirce wanted not to be the last to know. She deals with families in a bad year, and she watched that part of the work vanish inside a label.
+
+Beth Bechky studied engineers, technicians and assemblers in a manufacturing firm, around two objects: the drawings and the machines. They served to solve problems between the groups. They also served for something else: having authority over the drawing reinforced or redistributed **whose** each task was, and how legitimate each group's work appeared [@bechky2003]. We read the abstract. The step from an engineering drawing to a column in an inventory is ours, and it helps to explain why a wrong label hurt more than a typing error would. **Whoever applies the label describes the system and, without meaning to, says who can be replaced.**
+
+### Who signs the relation
+Letting each team label itself would give a house where everything is unique and nothing can be compared. Leaving it to Aurélio gives speed, and what has recently happened. They agree on the following:
+
+- every label used in a buying decision carries two signatures, from whoever looks after the vocabulary and whoever looks after the piece;
+- if the two disagree, both versions are shown, and the decision waits for a conversation with a date;
+- a label with one signature may stay in the inventory, and may not go on a slide that decides something.
+
+Doing this for 48 systems would take 48 hours, at half an hour from two people on each. They do it for the nine in the negotiation, in 9 hours. The result: five exact, three close and one that was a confusion of names.
+
+The meeting with the suppliers slips by eight days, and a discount of 40,000 reais expires. Aurélio takes that bill to the board along with the correction, and says that the mistake in the column was his. The other 39 systems still carry one signature, and one day somebody will forget the rule and put one of them on a slide.
+
+::: exercicio Rewrite the column heading
+The column said "covered by the product". You have five exact relations, three close ones and one doubt. Write the new heading and the footnote, in four sentences at most, for a board that reads the page in thirty seconds.
+:::
+::: solucao
+One version. Heading: "What the product can replace: 5 yes, 3 in part, 1 under study". Note: "In part means that something we use is missing. In debt renegotiation, what is missing is due dates set by the harvest, which apply to 1,130 contracts in a drought year. Each line was checked by architecture and by the team responsible, on 14 May. The version presented in April said 9, and it was wrong."
+
+**Marking, from 0 to 5.** The heading already carries the split, without leaning on the note (1). "In part" comes with the consequence for a member of the credit union, and not with the name of the relation (1). Says who checked it and when (1). Corrects in public what was public (1). Does not use the note to defend either side (1).
+:::
+
+**One step up.** A principal looks after the "relation" column more than the "domain" column, because that is where an "almost" becomes a "yes". A director notices what her own question did: asking, in two weeks, for "a list of what the product covers" produces a list, with or without the teams. The deadline had chosen who would be heard before Aurélio opened the spreadsheet.
+
 ## Generate the drawing or draw the inventory
 If the views have to agree, why not update one from the other, in both directions? Databases call this the view update problem. Nathan Foster and colleagues studied it with an object that, by a happy coincidence, they named a *lens*: a pair of functions. One, *get*, takes the view from the source. The other, *put*, receives the changed view **and the old source**, and returns the new source [@foster2007, p. 6].
 

@@ -69,6 +69,50 @@ Sávio Freire's thesis, at UFBA in Brazil, gathered answers from 653 professiona
 
 These are the opinions of respondents about a case they chose. Even so, the list has a lesson for anyone about to ask for time: the discussion that decides is about deadlines and interest. Bringing an argument about the elegance of the code answers a question nobody asked.
 
+## When the debt has an author, and she is in the room
+Deadlines and interest decide more than complexity does. There is one more thing on the table, which none of the survey's answers names: somebody made the debt. The scene is composite and fictional, and the numbers are made up.
+
+A company that maintains cold rooms hired Murilo to lead its technology. In his fifth week, he presents a list of eleven debts. The first says: "Technician dispatch: absurd bodge, done without thinking". Repair of 30 days, interest of 5 days a month. The sum is sound: it breaks even in six months.
+
+Rosângela wrote the dispatch. She is sitting two chairs away from him. Nobody looks at her, and that is how everyone notices.
+
+### The 19 days that are not on the list
+In 2020, a competitor closed, and 1,200 cold rooms passed to the company overnight. Calls were being handed out by telephone. Rosângela built the dispatch in 19 days, with three shortcuts, and sent an email saying which they were. She asked twice to go back to them. Both answers were "after the quarter". Today there are 4,700 cold rooms.
+
+It is the Cunningham case that opens this lesson, made worse by one thing: she **knew** which the shortcuts were, and said so. What was missing was someone to pay.
+
+Murilo hadn't read the email, because nobody told him it existed. He was hired to speed up deliveries and has a quarter to show results. He has learned, in other places, that lukewarm text wins no budget.
+
+Rosângela isn't spotless in this story either. Since March, the fixed table of technicians, one of the three shortcuts, has been sending calls to a person who left. She corrects it by hand every Monday and has told no one. After that slide, she is even less likely to.
+
+### The adjective works, and that is the trouble
+Nathan Cassee and colleagues showed 59 people who develop software some descriptions of technical debt, with and without negative language. Among those who agree with reading negativity as a sign of priority, the negative tone made the urgency score almost twice as likely to go up as to go down. Among those who disagree, the effect was close to none. And 67% said it was unacceptable to write like that to gain priority [@cassee2025, p. 18 to 22]. These are four descriptions, in an experiment, with a good deal of uncertainty in the estimates. The study looks at the tone about the **code**, and not about whoever wrote it.
+
+So Murilo is partly right about the budget. What he left out of the sum is the price. Whoever took the next shortcut will hide it, and a list of debts depends on the people who know them.
+
+| What to do with the line | Gains | Loses |
+|---|---|---|
+| Leave it as it is | quick attention from whoever decides | the information held by those who know |
+| Take it off the list, to spare Rosângela | peace for a week | 5 days a month, and the truth |
+| Rewrite it with a date, context and a number | a sum that stands up, and the email back on the table | time, and the image of the newcomer who sees everything |
+
+Murilo goes to Rosângela in private and asks: "what did you know in 2020 that I don't?". She shows him the email. The next day, she shows him the table. The interest rises to 6 days, because the Monday correction wasn't in the sum.
+
+The new line: "Dispatch. Built in 19 days, in 2020, to take on 1,200 cold rooms. Three shortcuts declared at the time. With 4,700, they cost 6 days a month. Repair: 30 days". At the next meeting, he says that the earlier sentence was his, and wrong.
+
+Who does the repair is still open. Murilo wants Rosângela, who knows all of it. She doesn't want to: it would be another year as the owner of dispatch. They agree that someone else repairs it and she answers questions, four hours a week. The repair goes from 30 to 38 days. That is the price of the knowledge no longer living in one head.
+
+::: exercicio Rewrite the line
+The list says: "Parts report: a horror, nobody knows who let this through". You know that it was built in 2022, in eight days, for an inspection, and that today it costs 2 days a month. Rewrite the line in up to four sentences and say what you would ask first.
+:::
+::: solucao
+One version: "Parts report. Built in 2022, in eight days, to satisfy an inspection, which it did. Today it costs about 2 days a month, because each new part means editing three places. Repair: to be estimated with whoever maintains it". First, I would ask whoever built it: "which shortcuts did you choose, and does any of them still protect something?".
+
+**Marking, from 0 to 5.** Says what the shortcut bought (1). Gives today's cost with a cause that can be checked (1). Doesn't invent what it doesn't know, such as the principal (1). Doesn't judge a person or use an adjective in place of a number (1). Asks whoever built it before publishing (1). The "three places" cause is an example: if you haven't checked it, write "cause to be confirmed".
+:::
+
+**One step up.** A principal adds a column to the list of debts: "what this bought, and who accepted it". A director reads that column and finds her own signature. She was the one who said "after the quarter", twice. A debt without the name of whoever authorised it always looks like the fault of whoever typed.
+
 # rodar
 ## When interest grows, the question changes from "whether" to "how often"
 The lesson's sum assumes constant interest. It may grow, because new code copies and works around what it finds. William Levén and colleagues tested this in an experiment with 29 people, who extended systems carrying a lot of debt or little. In the system with much debt, the chance of duplicating logic that already existed was estimated to be 102% higher, for somebody with ten years of experience, and the analysis tool found 117% more problems in what was written [@leven2024, p. 22-23]. People were partly aware of it [@leven2024, p. 26].

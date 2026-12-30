@@ -421,6 +421,45 @@ The lesson recommends separate commits, and almost nobody works like that. Both 
 
 **By hand or with the tool?** In 2009, 89% of the refactorings observed in Eclipse had no trace of a tool, even when one existed [@murphyhill2009, p. 8]. In 2016, 55% of people said they had done it by hand, and lack of trust led the reasons [@silva2016, p. 8-9]. With 66 silent faults on record [@wang2024, p. 3], the distrust is no whim. The sensible combination is to use the tool for what it knows how to check, such as renaming in a typed language, and to run the tests all the same.
 
+## The date spoken on stage and the work nobody sees
+The Windows case had a destination, an owner and a measure. Much refactoring keeps other company: a promise made in public by someone who didn't ask first. The scene is composite and fictional, and the numbers are made up.
+
+In May, at an industry fair, Leocádia, operations director of a coach company, said into the microphone: "in November, passengers will buy on a new system". The fare calculation is eleven years old and serves 84 coach routes. Dimas's team decided to change that calculation in small steps, with the tests green. By August they had delivered 61 steps. Every Friday report ended the same way: "no result changes".
+
+Leocádia reads the twelfth and asks: "what have you done since May?". Then she asks for everything to be switched at once on 1 November, two weeks before the busiest holiday of the year.
+
+### What each one is holding
+Leocádia spoke on stage because a competitor had recently launched its site, and the board wanted an answer. Going back costs her word in front of people she sees every month. And, going by what she received in writing, nothing has happened.
+
+Dimas knows that a single switch of 84 routes, right before the holiday, is the leap this lesson says to avoid. But he has a share in the knot too. Since June he had suspected that "a new system in November" wouldn't fit. He told his own team, and he didn't tell her. He wrote "refactoring in progress" and hoped she would understand.
+
+### Saying the date aloud changes the date
+Stephanie Pezzo, Mark Pezzo and Eric Stone asked people to predict how long a task would take them. Some said the prediction aloud, to an experimenter they knew. Others answered anonymously. The spoken predictions were too optimistic, and tracked the real time less well. The anonymous ones didn't show the optimism [@pezzo2006]. We read the abstract. It is a laboratory task, and not a system that takes months. Nor does the study say what to do with a promise already made.
+
+It does support a reasonable suspicion: the audience may have helped to choose November. And it suggests a precaution that serves both. The next estimate will be written by three people, separately, before anyone speaks.
+
+### Three possible answers
+| Path | Gains | Loses |
+|---|---|---|
+| Switch the 84 routes on 1 November | the sentence from the stage, whole | the chance of finding the cause if something breaks over the holiday |
+| Say that November is off | the steps keep their pace | the trust of Leocádia, who only heard in August |
+| Take 6 routes to the new calculation and the new screen in November, and the rest by March | something true to show, with a way back | five weeks of tidying, the loyalty points, and four months with two calculations live |
+
+Dimas recommends the third and starts with the part that is his: "I suspected this in June and didn't tell you. The mistake was mine". Only then does he show what the 61 steps bought. In April, adding a fare took nine days. The last three took four. That is what the report should have said every Friday.
+
+Leocádia doesn't like it. She will have to say in public that it is 6 routes, and that the loyalty points have moved to the following year. She accepts on one condition: any doubt about March reaches her in the same week. Dimas pays too. The remaining steps stop for five weeks, and two calculations side by side mean comparing answers every day.
+
+::: exercicio Report small steps to someone who promised a date
+You have delivered two months of refactoring and nothing has changed on the screen. Write the report, in up to six sentences, to a director who promised something new in public.
+:::
+::: solucao
+One version: "Leocádia, passengers can't see a difference yet, and that is expected at this stage. What has changed is the price of the next change: adding a fare took nine days in April, and four for each of the last three. The whole system won't be ready in November. Six routes will, with the new screen, if the loyalty points leave the scope. I need your decision by Thursday. What about that date can you not afford to lose?"
+
+**Marking, from 0 to 5.** Shows the gain through something she can check, and not through a count of commits (2). Says what won't fit, without hiding it at the end (1). Offers a piece that is true, with what goes in exchange (1). Asks what the promise protects (1). Lose a point for blaming the stage. If "nine to four" comes from three hand-picked cases, the report misleads; use them all.
+:::
+
+**One step up.** A principal puts into the plan of any invisible work one monthly measure that an outsider can understand. A director asks something else: why did June's doubt only arrive in August? The year before, the person who raised a delay early was moved off the project. The team saw it, and learned to write "in progress".
+
 ## Open problems
 ::: aberto Checking behaviour in a dynamic language
 The mapping study by AlOmar and colleagues concludes that there are kinds of refactoring whose behaviour preservation has been little studied, and that several strategies can be combined [@alomar2021, p. 1]. **Question:** in Python, how much is gained by adding up type analysis, a search for the name as text and a run of the tests? **Method:** apply automatic renames to projects with a good suite and count what each check reports on its own. **Threat:** projects with a good suite are the least representative.

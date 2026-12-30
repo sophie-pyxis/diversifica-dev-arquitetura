@@ -249,6 +249,48 @@ O campo `dono` diz quem responde pelo desvio. Falta dizer quem o aceitou. A MISR
 
 A mesma norma separa as regras em três classes. As *obrigatórias* não aceitam desvio nenhum. As *exigidas* aceitam, com registro. As *aconselháveis* podem ser violadas sem registro, desde que a violação seja identificada [@misra2020, p. 15]. Essa classificação poupa muita discussão. Um projeto que decide, com calma, quais regras nunca têm exceção não precisa decidir isso na véspera de uma entrega.
 
+## "Assina por mim": o desvio pedido por quem manda
+A regra das duas assinaturas funciona bem entre colegas. Ela é testada de verdade quando quem pede é o chefe de quem escreveria o registro. A cena é composta e fictícia, com números inventados.
+
+Um jornal tem uma regra: nenhum número de votação chega à primeira página sem passar pelo serviço de conferência, que compara com a fonte oficial e leva 40 segundos. Na quinta-feira antes da eleição, Heitor, o editor executivo, para na mesa de Samira, que lidera a equipe. "No domingo eu quero caminho direto. Na última, o concorrente deu dois minutos antes." Samira responde que isso é um desvio e precisa de registro. Ele já está saindo: "escreve qualquer coisa e assina por mim".
+
+### O que está em jogo para cada um
+Heitor responde pela audiência da noite, e os anúncios de domingo já foram vendidos. Ele viu a equipe perder uma corrida por causa de 40 segundos que ninguém lhe explicou.
+
+Samira pensa no erro. Um número trocado na primeira página, em noite de eleição, vira imagem que circula por anos. E ela sabe quem estará com o dedo no botão: Lauro, o editor de plantão, que não foi consultado.
+
+Lauro é o único que vai trabalhar **dentro** do desvio. Se der certo, foi agilidade do jornal. Se der errado, foi ele.
+
+### Quem fura a regra pelo bem da empresa costuma pagar sozinho
+Elizabeth Morrison estudou as quebras de regra feitas para ajudar: trabalhar com mais eficiência, socorrer um colega, atender bem um cliente. Em um experimento com cenários, elas foram mais prováveis com autonomia, com colegas que faziam o mesmo e em pessoas mais dispostas ao risco [@morrison2006]. Jason Dahling e colegas mediram como essas pessoas são avaliadas. Quem mais quebrava regras com boa intenção recebia notas de desempenho **piores**, tanto da chefia quanto dos pares [@dahling2010]. Lemos os dois resumos. É uma associação, e o caminho pode ser outro: talvez quem trabalha pior quebre mais regras.
+
+Mesmo com essa dúvida, a direção interessa a Lauro. A intenção de ajudar não garantiu boa nota. Um registro com o nome de quem decidiu protege quem executa. Ele também protege Heitor, porque diz o que ele autorizou, e que não foi mais do que isso.
+
+| Resposta de Samira | Ganha | Perde |
+|---|---|---|
+| "Não pode, é a regra" | a regra intacta até domingo | a conversa: Heitor pede a outra pessoa, que faz |
+| Fazer e não contar | a paz de quinta | Lauro, se algo falhar, e a regra na segunda-feira |
+| Registrar um desvio estreito, com o nome dele | um limite que se pode conferir | a sexta dela, e um pouco da boa vontade do chefe |
+
+Ela escreve cinco linhas e leva a ele. **Onde:** só o quadro de apuração, e não o resto da página. **Quando:** domingo, das 17h à meia-noite, e o caminho se fecha sozinho. **Por quê:** o concorrente publicou dois minutos antes. **Cuidado:** uma segunda pessoa lê cada número com Lauro, e o quadro traz o aviso "em conferência". **Quem aceita o risco:** Heitor.
+
+Ele lê e reclama do aviso, que "parece insegurança". Samira oferece uma troca: sem o aviso, ficam os 40 segundos. Heitor pensa, mantém o aviso e assina. A palavra "qualquer coisa" some da conversa quando há uma linha com o nome dele.
+
+No domingo saem 46 atualizações, e uma delas está errada por três minutos. Na segunda, Heitor quer deixar o caminho aberto: "funcionou". A próxima parte mostra essa mesma leitura em uma escala incomparavelmente maior. Samira não renova. Ela mostra onde foram os 40 segundos: 28 eram uma espera fixa, escrita anos antes para uma fonte lenta que nem existe mais. Sem ela, a conferência leva 12. A regra continua, e o motivo para furá-la quase some.
+
+O custo não some. Foram sete horas de duas pessoas, uma sexta perdida e um número errado no ar. E Samira engole uma verdade incômoda: a equipe dela conhecia a demora e nunca a mediu, até alguém importante querer passar por fora.
+
+::: exercicio Responda ao "assina por mim"
+Seu chefe pede uma exceção no corredor e diz para você assinar no lugar dele. Escreva a mensagem que manda em seguida, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Heitor, dá para abrir o caminho no domingo, das 17h à meia-noite, só no quadro de apuração. O risco é um número errado no ar sem conferência, e quem estará no botão é o Lauro. Escrevi o registro em cinco linhas, e o aceite precisa ser seu, porque eu não posso assumir isso no seu lugar. Se preferir não assinar, mantemos os 40 segundos, e eu procuro onde reduzi-los. Consegue responder até as 15h, para dar tempo de testar?"
+
+**Correção, de 0 a 5.** Diz o que é possível, com lugar e hora para acabar (1). Nomeia o risco e quem estará exposto (1). Devolve a assinatura sem acusar (2). Oferece uma saída se a resposta for não (1). Perde ponto quem ameaça com o registro. Se o pedido for ilegal ou esconder um erro, o caminho é o canal formal da empresa, e não um desvio bem escrito.
+:::
+
+**Um degrau acima.** Uma principal lê todo pedido de atalho vindo de cima como uma medida que faltava: a regra custa caro para alguém, e ninguém tinha contado quanto. Uma diretora se lembra de ter elogiado, no ano anterior, quem "resolveu sem burocracia" na noite do vazamento de um documento. O elogio foi público. A equipe entendeu qual regra valia de fato.
+
 # quebre
 ## Três mil exceções com assinatura
 A lista de nomes sem data parece um descuido de equipe pequena. Uma das organizações de engenharia mais conhecidas do mundo chegou ao mesmo lugar por outro caminho.

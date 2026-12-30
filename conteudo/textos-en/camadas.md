@@ -357,6 +357,48 @@ Lampson did the sum for interfaces in general: with six levels, each costing 50%
 
 The tax is also paid in reading. A layer that only passes the call along adds a file to every change and does not reduce the chance $p$ of its getting through. The test is direct: delete the layer on a branch of the project and see what got worse. If the answer is "nothing", it was a corridor.
 
+## The layer that exists because two teams don't talk
+The corridor test assumes that deleting a layer is a matter of code. Some are there for another reason, which no diagram shows. The scene is composite and fictional, and the numbers are made up.
+
+At an airport, the flights system belongs to Anselmo's team, and the baggage system to Yasmin's. Between them is a layer called `bridge`, with two people, Ulisses and Cida. It receives 38 fields for each flight and passes them to baggage. Now a large flight needs two belts. The change waits in three queues, one per team, and has already taken eleven weeks.
+
+Cecília, the architect, runs this lesson's test: she deletes the layer on a branch. For 31 fields, nothing gets worse. The other seven hide rules. One of them holds back any gate change for 20 minutes.
+
+"Whose rule is this?", she asks. Ulisses laughs: "it belongs to the bank holiday".
+
+### The bank holiday six years ago
+A gate change sent 140 bags to the wrong belt. In the report, each team blamed the other. The manager of the day grew tired of the quarrel and created a group in the middle, so that the two needn't speak. It worked: the quarrel ended. So did the conversation.
+
+Today everyone has a reason to keep the box. Anselmo gets no complaints from baggage, because they go to Ulisses. Yasmin doesn't depend on the word of Anselmo, whom she stopped trusting. Ulisses and Cida do difficult work, and do it well, and the layer is their job. Nobody is lying when they say "it keeps us safe". What goes unsaid is safe from what.
+
+### What gets measured when the conversation is missing
+Bilal Gokpinar, Wallace Hopp and Seyed Iravani compared, at a large car maker, the links between parts of the car with the conversations between teams. Where parts depended on each other and people talked less than that called for, there were more warranty repairs [@gokpinar2010]. The `bridge` has that shape: a strong dependency and no conversation.
+
+The result is no order to mirror the organisation chart in the code. Lyra Colfer and Carliss Baldwin reviewed 142 studies and found the match between ties and dependencies common in firms, and not universal. In open projects, most of them software, the idea didn't hold up [@colfer2016]. We read both abstracts. They allow us to say that separate teams **can** settle a boundary with a good contract. They don't allow us to say that a third team replaces the agreement.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Keep the `bridge` | nobody has to sit down with anybody | eleven weeks per change, and seven rules with no owner |
+| Delete it now | two fewer queues | the seven rules, and the quarrel returns with the first error |
+| Connect the 31 fields directly, by contract, and hand each rule back to one of the teams | changes in two queues, rules with owners | five weeks, tense conversations, and Ulisses and Cida's place |
+
+Cecília recommends the third and almost gets the order wrong. She was going to present the design at the general meeting. Yasmin stops her over coffee: "does Cida know you deleted her work in a test?". She didn't. Cecília goes to talk to the two of them first, with the manager present, because only he can say where they will work afterwards.
+
+Four rules go to baggage and three to flights. The 20-minute one takes work: Anselmo calls it absurd, and Yasmin tells him about the 140 bags, which he had never heard about **from her**. It ends up at 8 minutes, with a notice to both teams. Ulisses writes the contract, under his name, and runs the fortnightly conversations for three months. Then he joins the flights team. Cida chooses baggage.
+
+The cost shows up soon. Complaints that used to stop at Ulisses now ring Anselmo's on-call phone. The first two conversations end without agreement. And the sentence "it was your fault" comes back, in April. This time there is a place to answer it.
+
+::: exercicio Open the conversation the layer was avoiding
+You are going to bring together two teams that spent years speaking through a third. Write the opening, in up to six sentences, without deciding who was wrong in the past.
+:::
+::: solucao
+One version: "Thank you for coming. A belt change takes eleven weeks today, and much of that is waiting between us. We have seven rules in the middle of the path, and no team answers for them. Today we want to leave with an owner for two, starting with the 20-minute wait. It was born on a bad day, and I would like to hear from each team what it prevents, and not whose fault it was. Ulisses, could you tell us how it works?"
+
+**Marking, from 0 to 5.** States today's cost with a number that belongs to both (1). Proposes a small result for the day (1). Asks what the rule protects before removing it (1). Acknowledges that something happened, without judging it (1). Gives a voice to whoever kept the middle (1). If that person's future hasn't been discussed with them yet, the meeting is too early.
+:::
+
+**One step up.** A principal asks of every layer: "which conversation does it replace?". Sometimes the answer is good, and the layer stays. A director does the sum nobody has done: two salaries for six years so as not to close a quarrel from one bank holiday. Whoever put a box in the middle solved the board's discomfort. The problem of the bags was left to those who came later.
+
 ## Layers rot, and this has been measured
 The division drawn at the beginning drifts away from the one in the code. The name in the literature is erosion. Li and colleagues gathered 73 studies and found technical and non-technical causes: architecture violation appears as a reason in 18 of them, and loss of knowledge, in 11 [@li2022, section 5]. The conclusion asks for non-technical causes to receive the same attention.
 
@@ -460,7 +502,7 @@ for read in [read_dictionary, read_sqlite]:
         print("unknown:", missing)
 ```
 
-The name of the error lives with the rule, because the rule knows what "unknown" means. Both reads import it. By the count of arrows, the data now knows a name from the rule: it is arrow (c) of the first exercise. If that bothers you in your design, put the error on a level below both. Turning the direction round once and for all is the subject of [aula:inverter].
+The name of the error lives with the rule, because the rule knows what "unknown" means. Both reads import it. By the count of arrows, the data now knows a name from the rule: it is arrow (c) of the second exercise. If that bothers you in your design, put the error on a level below both. Turning the direction round once and for all is the subject of [aula:inverter].
 :::
 
 ## A two-week research plan

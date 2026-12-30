@@ -424,6 +424,45 @@ A aula recomenda commits separados, e quase ninguém trabalha assim. Os dois lad
 
 **À mão ou com a ferramenta?** Em 2009, 89% das refatorações observadas no Eclipse não tinham rastro de ferramenta, mesmo quando havia uma [@murphyhill2009, p. 8]. Em 2016, 55% das pessoas disseram ter feito à mão, e a falta de confiança liderava os motivos [@silva2016, p. 8-9]. Com 66 falhas silenciosas catalogadas [@wang2024, p. 3], a desconfiança não é capricho. A combinação sensata é usar a ferramenta para o que ela sabe conferir, como renomear em linguagem com tipos, e rodar os testes do mesmo jeito.
 
+## A data dita no palco e o trabalho que não aparece
+O caso do Windows tinha destino, dono e medida. Muita refatoração tem outra companhia: uma promessa feita em público por quem não perguntou antes. A cena é composta e fictícia, com números inventados.
+
+Em maio, em uma feira do setor, Leocádia, diretora de operações de uma viação, disse ao microfone: "em novembro, o passageiro compra em um sistema novo". O cálculo de tarifa tem onze anos e atende 84 linhas de ônibus. A equipe de Dimas decidiu mudar esse cálculo em passos pequenos, com os testes verdes. Em agosto eram 61 passos entregues. Todo relatório de sexta terminava igual: "nenhum resultado muda".
+
+Leocádia lê o décimo segundo e pergunta: "o que vocês fizeram desde maio?". Depois pede que tudo seja trocado de uma vez em 1º de novembro, duas semanas antes do feriado mais cheio do ano.
+
+### O que cada um está segurando
+Leocádia falou no palco porque uma concorrente tinha acabado de lançar o site dela, e o conselho cobrava resposta. Voltar atrás custa a palavra dela diante de gente que ela vê todo mês. E, pelo que recebeu por escrito, nada aconteceu.
+
+Dimas sabe que uma troca única de 84 linhas, na véspera do feriado, é o salto que esta aula manda evitar. Mas ele também tem uma parte no nó. Desde junho desconfiava de que "sistema novo em novembro" não caberia. Contou à própria equipe, e a ela, não. Escreveu "refatoração em andamento" e esperou que ela entendesse.
+
+### Falar a data em voz alta muda a data
+Stephanie Pezzo, Mark Pezzo e Eric Stone pediram a pessoas que previssem quanto levariam em uma tarefa. Umas disseram a previsão em voz alta, a um pesquisador conhecido. Outras responderam de forma anônima. As previsões faladas foram otimistas demais, e acompanharam pior o tempo real. As anônimas não mostraram o otimismo [@pezzo2006]. Lemos o resumo. É uma tarefa de laboratório, e não um sistema de meses. O estudo também não diz o que fazer com uma promessa já feita.
+
+Dele sai uma suspeita razoável: a plateia pode ter ajudado a escolher novembro. E sai um cuidado que serve aos dois. A próxima estimativa será escrita por três pessoas, em separado, antes de alguém falar.
+
+### Três respostas possíveis
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Trocar as 84 linhas em 1º de novembro | a frase do palco, inteira | a chance de achar a causa se algo quebrar no feriado |
+| Dizer que novembro acabou | os passos seguem no ritmo | a confiança de Leocádia, que só soube em agosto |
+| Levar 6 linhas ao novo cálculo e à nova tela em novembro, e as outras até março | algo verdadeiro para mostrar, com volta possível | cinco semanas de arrumação, o programa de pontos, e quatro meses com dois cálculos no ar |
+
+Dimas recomenda o terceiro e começa pela parte que é dele: "eu desconfiava disso em junho e não contei a você. O erro foi meu". Só então mostra o que os 61 passos compraram. Em abril, incluir uma tarifa levava nove dias. As três últimas levaram quatro. Era isso que o relatório devia ter dito toda sexta.
+
+Leocádia não gosta. Vai ter de dizer em público que são 6 linhas, e que o programa de pontos ficou para o ano seguinte. Ela aceita com uma condição: que qualquer dúvida sobre março chegue a ela na mesma semana. Dimas também paga. Os passos que faltavam param por cinco semanas, e os dois cálculos juntos exigem comparar respostas todo dia.
+
+::: exercicio Conte passos pequenos a quem prometeu uma data
+Você entregou dois meses de refatoração e nada mudou na tela. Escreva o relato, em até seis frases, a uma diretora que prometeu novidade em público.
+:::
+::: solucao
+Uma versão: "Leocádia, o passageiro ainda não vê diferença, e isso é esperado nesta fase. O que mudou foi o preço da próxima mudança: incluir uma tarifa levava nove dias em abril e levou quatro nas três últimas. O sistema inteiro não fica pronto em novembro. Seis linhas ficam, com a tela nova, se o programa de pontos sair do escopo. Preciso da sua decisão até quinta. O que nessa data você não pode perder?"
+
+**Correção, de 0 a 5.** Mostra o ganho por algo que ela pode conferir, e não por número de commits (2). Diz o que não vai caber, sem esconder no fim (1). Oferece um pedaço verdadeiro, com o que sai em troca (1). Pergunta o que a promessa protege (1). Perde ponto quem culpa o palco. Se "nove para quatro" vier de três casos escolhidos a dedo, o relato engana; use todos.
+:::
+
+**Um degrau acima.** Uma principal põe no plano de todo trabalho invisível uma medida mensal que alguém de fora entenda. Uma diretora faz outra pergunta: por que a dúvida de junho só chegou em agosto? No ano anterior, a pessoa que trouxe um atraso cedo foi trocada de projeto. A equipe viu, e aprendeu a escrever "em andamento".
+
 ## Problemas em aberto
 ::: aberto Conferir comportamento em linguagem dinâmica
 O mapeamento de AlOmar e colegas conclui que há tipos de refatoração cuja preservação de comportamento foi pouco estudada, e que várias estratégias podem ser combinadas [@alomar2021, p. 1]. **Pergunta:** em Python, quanto se ganha somando análise de tipos, busca do nome como texto e execução dos testes? **Método:** aplicar renomeações automáticas em projetos com boa suíte e contar o que cada verificação acusa sozinha. **Ameaça:** projetos com boa suíte são os menos representativos.

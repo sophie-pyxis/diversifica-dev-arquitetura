@@ -436,6 +436,46 @@ As duas lições têm nome técnico. A primeira: uma entrada só separa dois com
 
 **A foto atualizada sem leitura.** Ferramentas de *snapshot* regravam a referência com um comando. É cômodo e perigoso. Se a versão nova regrava a foto na mesma entrega em que muda o código, a comparação deixa de existir. A regra que funciona é social: mudança de foto é mudança de comportamento e precisa de alguém que diga "sim, é isso".
 
+## O verde ao lado do número errado
+Uma foto pode registrar um erro de propósito e ainda assim incomodar, com razão, quem responde pelo resultado. A cena é composta e fictícia, com números inventados.
+
+Um laboratório de análise de solo vai reescrever o cálculo que recomenda calcário. Ademir prepara a foto com 48 amostras antigas. Em quatro delas, todas com mais de 60% de argila, o programa recomenda 1,5 tonelada por hectare. O manual do laboratório pede 3. Ademir faz o que esta aula ensina: grava 1,5 como valor esperado e segue.
+
+Ivone, a agrônoma, abre a revisão e vê quatro sinais verdes ao lado de um número que ela sabe estar errado. Escreve: "vocês estão assinando embaixo do erro". Ademir responde: "o teste não diz que está certo, diz que não mudou". Os dois repetem a frase três vezes, cada vez mais curta.
+
+### O que cada um protege
+Ivone assina os laudos com o registro profissional dela. Se um agricultor perder a safra, é o nome dela que aparece. Para ela, "esperado" quer dizer "aprovado".
+
+Ademir já viu uma reescrita que consertava erros pelo caminho. Quando o total mudou, ninguém soube dizer se era conserto ou engano novo. Ele quer uma mudança de cada vez, e tem três semanas de prazo.
+
+Socorro, que gerencia o laboratório, foi ao histórico e contou 212 laudos emitidos para solos assim, em dois anos. Ela não disse isso na revisão. Contou aos dois no corredor, depois.
+
+### Deixar como está também é uma escolha
+"Era assim antes" soa neutro. Uma metanálise de Yeung, Yay e Feldman, com 21 amostras, achou que o dano por omissão costuma ser julgado com menos rigor que o mesmo dano por ação. O efeito médio foi de 0,45, com intervalo de 0,14 a 0,77, maior em julgamentos de culpa do que em decisões, e com algum sinal de viés de publicação [@yeung2022]. Lemos o resumo. São julgamentos sobre situações descritas, e não equipes de software. A ponte é desta aula, e ela pede uma vigilância: antes da foto, ninguém ali sabia do erro. Depois dela, cada laudo novo com 1,5 sai **com** conhecimento.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Corrigir dentro da reescrita | o número certo mais cedo | saber qual diferença é conserto e qual é engano |
+| Gravar 1,5 e abrir um chamado | o prazo de Ademir | três semanas de laudos que a equipe sabe serem ruins |
+| Gravar 1,5 com nome de erro conhecido, e tirar esses solos do cálculo automático | uma mudança por vez, sem laudo ruim novo | trabalho manual de Ivone |
+
+Eles escolhem o terceiro. Chegam nove laudos desses por semana, e Ivone gasta 15 minutos em cada um. Em três semanas são 27 laudos, ou 6 horas e 45 minutos, que saem do tempo dela no campo. O teste muda de nome: os quatro casos vão para um grupo à parte, "erro conhecido", com a data, o valor do manual e o nome de quem decide. O verde continua lá, e já não se confunde com aprovação.
+
+Na segunda semana aparece o que nenhum dos dois esperava. Uma nota de 2017 explica a metade: em solo muito argiloso, a dose era dividida em dois anos. O programa calculava a **primeira** aplicação, e uma troca de modelo do laudo apagou a frase "repetir no ano seguinte". O cálculo tinha um motivo. O documento é que mentia. Se Ademir tivesse dobrado o número na primeira tarde, o laudo passaria a mandar 3 toneladas de uma vez, contra a prática da casa.
+
+Sobram os 212 laudos. Ivone quer avisar todo mundo. Socorro teme perder clientes, e avisa assim mesmo. Dois trocam de laboratório. A foto não causou essa perda. Ela tornou impossível continuar sem saber.
+
+::: exercicio Escreva o que o teste não consegue dizer
+A sua foto gravou um resultado que parece errado, e quem responde pela regra não é você. Escreva a mensagem a essa pessoa, em até seis frases.
+:::
+::: solucao
+Uma versão: "Ivone, a foto do cálculo mostrou 1,5 tonelada para argila acima de 60%, e o manual pede 3. Gravei 1,5 porque preciso saber se a reescrita muda alguma coisa, e marquei como erro conhecido. Isso não é aprovação. Pode haver um motivo antigo que eu não achei; você conhece algum? Até você decidir, sugiro que esses laudos saiam do automático, e são uns nove por semana. Quem deve decidir sobre os que já foram entregues?"
+
+**Correção, de 0 a 5.** Mostra os dois números e de onde vem cada um (1). Separa "registrado" de "aprovado" (1). Admite que o valor estranho pode ter motivo (1). Diz o que acontece com os casos novos enquanto a decisão não vem (1). Pergunta pelo que já foi entregue, em vez de esconder o assunto (1). Perde ponto quem corrige sozinho e avisa depois.
+:::
+
+**Um degrau acima.** Uma principal pede que todo valor esperado diga o que é: regra conferida, comportamento registrado ou erro conhecido com dono. Uma diretora olha para o corredor em que Socorro falou. Ela tinha pedido, em janeiro, "nenhuma surpresa até o fim da safra". Queria calma, e ensinou o laboratório a dar más notícias em voz baixa.
+
 ## O que se mediu sobre *snapshots*
 Fujita e colegas estudaram 340 repositórios de JavaScript e ouviram 60 profissionais. Nos 249 em que deu para medir a cobertura, os testes comuns tinham mediana de 69,9%, os de *snapshot*, de 59,6%, e os dois juntos, de 86,7% [@fujita2026, p. 9]. Nos 51 em que deu para medir mutação, os dois tipos percebiam quantidades parecidas de mutantes, só que mutantes *diferentes*: 9,5% apenas pelo *snapshot*, 9,9% apenas pelos testes comuns, 12,4% pelos dois [@fujita2026, p. 10]. Entre as dificuldades, 28,3% citaram a revisão dos resultados, 21,7% os alarmes falsos, e 16,7% a facilidade de ignorar um problema e atualizar a foto por engano [@fujita2026, p. 18].
 

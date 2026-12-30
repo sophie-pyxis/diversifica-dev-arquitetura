@@ -389,6 +389,48 @@ Eles observam que alguns erros foram achados na lista de frases e outros nas fun
 
 Cada frase vira um teste de contrato, e o caderno na memória não cumpre a terceira. Está tudo bem, desde que isso esteja escrito: Trenk e Bly dizem que o dublê precisa ser fiel *do ponto de vista do teste*, e que deve falhar logo quando alguém pede o que ele não oferece [@trenk2020].
 
+## "O banco é um detalhe", dito a quem cuida do banco
+A lista de promessas precisa de alguém que saiba o que o banco já promete hoje, sem que ninguém tenha escrito. Essa pessoa costuma ser a última convidada. A cena é composta e fictícia, com números inventados.
+
+Uma cooperativa de café calcula o preço de cada lote em 38 procedimentos dentro do banco. Nair cuida deles há catorze anos. Igor, arquiteto, propõe portas e adaptadores: a suíte de testes leva 50 minutos, e com a regra fora do banco levaria menos de um. Na apresentação, um dos slides diz: "o banco é um detalhe".
+
+Nair não fala nada. Às 22h, manda nove objeções por e-mail, com cópia para três pessoas.
+
+### Por que o e-mail veio às 22h
+Igor lê as nove como defesa de território, e responde ponto a ponto, com pressa. A equipe dele espera 50 minutos, várias vezes ao dia, há dois anos. Ele citou uma frase comum entre arquitetos e não pensou em quem a ouviria.
+
+Nair ouviu "catorze anos de detalhe". Na safra, é ela quem atende quando duas filiais vendem o mesmo lote de 60 sacas. E ficou sem saber o que faria depois da mudança: cópias de segurança e mais nada? Ninguém disse que não.
+
+Entre as nove objeções, há duas que mudam o desenho. As planilhas de três filiais chamam os procedimentos **direto**, e ninguém na reunião sabia. E a garantia de que um lote não é vendido duas vezes mora em uma trava do banco. É o teorema desta parte, em café: com "consulte" e "venda" separados na porta, nenhuma regra na aplicação segura isso.
+
+### Ser ouvida antes, ser ouvida depois
+Allan Lind, Ruth Kanfer e Christopher Earley deram a 179 estudantes três situações: opinar antes de uma meta ser fixada, opinar depois, ou não opinar. Quem falou antes achou o procedimento mais justo. Quem falou depois, quando já não mudava nada, ainda o achou mais justo do que quem não falou [@lind1990]. Lemos o resumo. É uma tarefa de estudantes, sem emprego em jogo.
+
+A segunda metade é um aviso para quem conduz. Dá para melhorar a **sensação** de justiça com uma consulta que não decide nada. Funciona, e é uma forma de enganar. A regra que esta aula tira daí é de honestidade: ao convidar alguém, diga o que ainda está aberto e o que já foi decidido.
+
+Igor liga na manhã seguinte. "A frase do slide foi ruim, e estava errada: duas das suas objeções mudam o desenho. A decisão de testar a regra sem banco já foi tomada pela diretoria. O que vai para cada lado ainda não foi. Você decide isso comigo?"
+
+| Desenho | Ganha | Perde |
+|---|---|---|
+| Tirar os 38 do banco | uma regra em um lugar só | a trava do lote, e três filiais param |
+| Deixar tudo | nenhuma briga | 50 minutos por rodada, e tudo depende de Nair |
+| Separar pela promessa: 29 cálculos na aplicação, 9 decisões sobre conjuntos no banco, atrás da porta | teste rápido, e a garantia onde ela funciona | dois lugares para procurar, e 12 semanas em vez de 7 |
+
+Eles ficam com o terceiro. Nair escreve as promessas da porta, e a primeira é dela: "um lote nunca é vendido duas vezes, mesmo com dois pedidos no mesmo instante". Ela também aprende a escrever o teste que confere isso, o que lhe toma um mês de tardes. As planilhas das filiais ganham um caminho provisório, com data para acabar.
+
+O preço de Igor é o prazo. Ele tinha prometido sete semanas, e precisa explicar doze. O de Nair é outro. Em 29 procedimentos, quem erra e quem conserta deixa de ser ela. Ela diz que é um alívio, e fica de olho por algumas semanas.
+
+::: exercicio Convide antes de desenhar
+Você vai mover uma regra que hoje mora no banco. Escreva o convite a quem cuida dele, em até seis frases, sem prometer o que já está decidido.
+:::
+::: solucao
+Uma versão: "Nair, quero testar o cálculo de preço sem abrir o banco, porque cada rodada leva 50 minutos. Isso já foi aprovado. O que ainda está aberto é quais regras saem, quais ficam e como cada uma é garantida. Preciso saber quem mais chama esses procedimentos e o que o banco impede hoje sem que a gente perceba. Podemos passar pelos 38 na terça, antes de eu desenhar? O seu trabalho depois da mudança também precisa entrar na conversa, e a gerente vai estar lá para isso."
+
+**Correção, de 0 a 5.** Separa o decidido do aberto (2). Faz ao menos uma pergunta que só essa pessoa responde (1). Convida antes do desenho pronto (1). Toca no futuro do trabalho dela com quem pode decidir sobre ele (1). "O banco é um detalhe", mesmo como brincadeira, perde um ponto.
+:::
+
+**Um degrau acima.** Uma principal, a cada seta que inverte, pergunta quem perde autoridade com ela, e vai conversar antes do slide. Uma diretora encontra na própria gaveta o pedido de uma segunda pessoa para o banco, feito por Nair e negado duas vezes. Enquanto ela dava conta sozinha, a empresa chamava isso de dedicação. Quando o desenho mudou, chamou de resistência.
+
 # quebre
 ## A regra que mora só na aplicação, medida
 O buraco da corrida não é uma curiosidade de sala de aula. Bailis e colegas estudaram 67 aplicações Rails, em que é costume verificar a integridade na aplicação e não no banco. Em um teste de estresse, enviaram 64 pedidos simultâneos com a mesma chave, cem vezes. Sem verificação nenhuma, sobraram 6.300 registros repetidos. Com a verificação feita na aplicação e um só processo, zero. Com dois processos, 70. Com três, 249. Com um índice único no banco, zero outra vez [@bailis2015, p. 8].

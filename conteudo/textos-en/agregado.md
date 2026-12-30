@@ -474,6 +474,54 @@ Spree, an e-commerce program, offers a concrete case. Its stock count was protec
 
 Between different services the picture repeats. Rodrigo Laigner and colleagues analysed nine open microservice applications and heard from more than 120 practitioners. They found several cases in which a reference between services had to hold for the system to be correct, and nothing in the code enforced it, such as a deleted product that another service still assumes to exist [@laigner2021, p. 7]. It is the "delete record" row of our table.
 
+## The refusal lands on somebody, and that somebody finds a way
+At Spree, the people who touched the protection were the program's own team. There is a quieter version, in which the aggregate stays perfect and people go round the outside. The scene is composite and fictional, with made-up numbers.
+
+A distributor of cement and steel has a rule: the sum of a client's open orders never exceeds that client's credit limit. Ruan designed the `Client` aggregate with the open orders inside and a version on the root. The reach of the rule fits within the boundary. By this lesson's definition, it is correct.
+
+Osvaldo, in credit control, asked for the rule after a builder went under owing 410,000 reais. Cátia, in sales, earns commission on whatever she closes by the 30th.
+
+### The 30th, seen through the formula
+The screen reads the version when the order is **opened**. Putting a large order together takes about 6 minutes, or 0.1 hours. For the largest builder, with seven sites, 2 orders an hour arrive on an ordinary day. On the last two days of the month, 20.
+
+| Day | $\lambda d$ | Chance of meeting another order |
+|---|---|---|
+| ordinary | $2 \times 0.1 = 0.2$ | 18% |
+| end of the month | $20 \times 0.1 = 2$ | 86% |
+
+It is the sum from "Watch it run", with $m = 1$. On the worst day, almost nine orders in ten end like this: the saleswoman types 40 lines and reads "order refused, start again". Three times, while Cátia was starting again, the client bought from a competitor.
+
+The fourth time, she registers "Horizonte South Site", with the same owner and another code. The order goes through. Two colleagues learn. In four months there are five registrations for the same builder, each with its own limit of 300,000, and 780,000 in open orders.
+
+Notice what happened to the model. The invariant holds on every root, in every committed state, exactly as the theorem promises. And the company is exposed to more than double what it had decided. **Identity, which is the aggregate's first decision, was now being chosen by people who wanted to escape the refusal.**
+
+### Two refusals with the same face
+Osvaldo finds out and wants names. From where he sits, five registrations look like fraud. Cátia says "the system won't let us work". From where she sits, that is true.
+
+Ruan opens the log for the last month-end. There were 64 refusals: 57 for an old version and 7 for an exceeded limit. The screen showed the same sentence for both. The sales team had learned, with 57 proofs, that "refused" meant "try another way". By the time the refusal was Osvaldo's rule speaking, it had already lost its voice.
+
+Ross Koppel and colleagues studied something similar in five hospitals, where a barcode reader confirms the medicine and the patient. They found 15 types of workaround, among them sticking the patient's label on the cart or the door frame, and 31 types of cause: a crumpled label, a dying battery, a network that drops [@koppel2008]. We read the abstract. A hospital is not a cement business, and we claim one likeness only: the workaround **satisfies the check and empties out what it protected**, almost always for a reason that can be repaired.
+
+### What to repair first, and what to do about those who went round
+The technical part is short. The screen now reads the version on confirmation, in a single command. The interval drops from 6 minutes to about 0.2 seconds, and the chance on the worst day from 86% to around 0.1%. The 57 vanish. The 7 get their own text: "limit reached; Osvaldo replies within two hours". Registration now requires the company's official number, which is unique.
+
+What is left is the decision no command settles. Osvaldo proposes punishing all three. That would be consistent with the rule, and would teach the whole department to hide better. The sales manager proposes forgetting it. That would be kind, and would leave 780,000 in open orders without anyone understanding how.
+
+Ruan takes the log to both of them, and they agree on two weeks in which anybody may declare duplicate registrations, with no consequences. The window has one exception in writing: a registration created **right after a refusal for the limit** is no way round a bad screen, and goes to an inquiry. There is one such case among the five. It is not Cátia's.
+
+The price shows on both sides. The window forgives somebody who may have known perfectly well what they were doing. Merging the five registrations freezes the builder for ten days, because 780 is more than 300, and Cátia loses the commission on the month she tried to save. Osvaldo now owes a reply within two hours, on the 30th included.
+
+::: exercicio The notice that opens the window
+Write, in six sentences at most, the message that opens the two weeks. It is signed by Osvaldo and the sales manager. Those who read it have already heard talk of punishment.
+:::
+::: solucao
+One version: "Until yesterday, the screen refused orders for two reasons and showed the same sentence for both. That has changed: each refusal now gives its reason. Along the way, several clients ended up with more than one registration, and we need to merge them to know how much each one really owes. By the 18th, send the ones you know of to Osvaldo; nobody will be held to account for them. The exception is registrations opened after a refusal for the limit, which will be discussed one by one, with the manager present. When the limit blocks one of your sales, ring: the answer comes within two hours."
+
+**Marking, from 0 to 5.** Admits the screen's failure before asking for anything (1). Explains what merging is for (1). Gives a deadline and says what will not happen (1). States the exception clearly, instead of leaving it as a surprise (1). Offers a better path than the workaround (1). Anyone who promises a general pardon and investigates in secret scores 1.
+:::
+
+**One step up.** When approving an invariant, a principal asks who receives the refusal, on which day, and with what way out. A director realises that she was paying both sides of the quarrel: commission for what closes by the 30th, in one area, and pressure over what goes unpaid, in another. The screen was the place where her two targets met.
+
 ## What is known about the pattern itself
 Less than its popularity suggests. A systematic review from 2025 gathered 36 peer-reviewed studies on DDD and concluded that empirical evaluations are lacking [@ozkan2025, p. 1]. The study closest to our subject is by Susanne Braun and colleagues. They gave two developers a guide for classifying aggregates and designing operations that can happen in parallel. In the first model, the share of compatible operations went from 0 out of 2 to 4 out of 4 and 2 out of 3, in the two redesigns. In the second model, it was 21 out of 22 [@braun2021, p. 8].
 
@@ -490,7 +538,7 @@ Khononov closes that door. For him, needing to commit changes to several aggrega
 
 There is a way out that comes before all of these. For parts with simple rules, he does without the aggregate and points to one script per transaction or one object per row [@khononov2021, p. 161-162]. Two writes can still collide there, and the version on the row is still worth having.
 
-One criterion helps you decide. Changing two aggregates in the same transaction *does not break rules*, as long as both versions are checked (exercise 4 asks for the proof). What you lose is something else: the chance of refusal adds up the competition on both, and the two aggregates are tied to the same database. If you have a single database, little competition and no plan to separate, a transaction with two aggregates is honest and cheap. Record the decision, as in [aula:dividaregistro].
+One criterion helps you decide. Changing two aggregates in the same transaction *does not break rules*, as long as both versions are checked (exercise 5 asks for the proof). What you lose is something else: the chance of refusal adds up the competition on both, and the two aggregates are tied to the same database. If you have a single database, little competition and no plan to separate, a transaction with two aggregates is honest and cheap. Record the decision, as in [aula:dividaregistro].
 
 # agora
 ## Exercises

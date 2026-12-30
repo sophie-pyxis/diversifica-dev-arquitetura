@@ -143,6 +143,49 @@ A proteção vale o quanto o risco existe. Quatro medidas ajudam a dimensioná-l
 
 São quatro populações e quatro datas diferentes. Juntas, sustentam uma frase modesta: contar com a ausência de código malicioso é uma aposta ruim.
 
+## Quinta-feira, 17h: "isso não sai"
+As quatro medidas acima convencem quem já se preocupava. Em um projeto real, a conversa costuma chegar tarde e com prazo no meio. A cena é composta e fictícia, com números inventados.
+
+Uma rede de clínicas veterinárias vai lançar na segunda-feira uma página para as famílias acompanharem consultas. Trinta clínicas já treinaram as recepções. Na quinta, às 17h, Iara, da segurança, abre o navegador e encontra o token de renovação em `localStorage`, válido por 30 dias. Ela escreve no canal do projeto: "isso não sai".
+
+Caio, que lidera a interface, responde na frente de todos: "você só aparece para dizer não".
+
+### O que aconteceu em março
+Os dois têm razão, e a prova está no mesmo canal, meses antes. Em março, alguém da equipe de Caio perguntou: "onde a gente guarda o token?". A resposta veio 19 dias depois. Era o endereço de uma norma longa, sem uma palavra sobre o caso deles. A equipe já tinha seguido um tutorial.
+
+Iara atende sozinha 14 equipes. No último incidente, o relatório citou o nome dela, e não o de quem liberou o sistema. Ela aprendeu a escrever pouco e a não deixar dúvida.
+
+Lorena, a gerente do produto, prometeu a data às clínicas. Ela lê as duas mensagens e entende uma coisa: o lançamento morreu, e ninguém lhe disse o tamanho do risco.
+
+### A culpa não está onde se costuma pôr
+Hala Assal e Sonia Chiasson ouviram 123 pessoas que desenvolvem software no Canadá e nos Estados Unidos. A maioria não tratava segurança como problema dos outros. O obstáculo mais citado foi a falta de um plano ou processo formal [@assal2019, p. 8 e 10]. Sete pessoas contaram que, com o prazo em cima, entregavam sabendo da falha, para resolver depois [@assal2019, p. 10]. São respostas de quem aceitou falar de si, e podem embelezar.
+
+Hernan Palombo e colegas chegaram perto por outro caminho. Dois pesquisadores trabalharam dentro de uma empresa de software, somando um ano e meio. Viram falhas introduzidas ou ignoradas **de propósito**, pela dificuldade de conciliar as responsabilidades de cada parte interessada, e concluem que não dá para pôr tudo na conta da falta de conhecimento [@palombo2020]. Lemos o resumo, e é uma empresa só. Os dois trabalhos apontam para a mesma pergunta: quem devia ter respondido em março?
+
+### Entre "não sai" e "sai assim"
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Esperar o BFF, três semanas | o desenho certo | a palavra de Lorena com 30 clínicas |
+| Lançar como está | a data | um token de 30 dias ao alcance de qualquer script da página |
+| Lançar na segunda só a agenda, sem token de renovação, com acesso de uma hora na memória; o BFF em três semanas | a data, com um dano menor se algo der errado | a pessoa entra de novo a cada hora ou ao recarregar; receitas e pagamentos esperam |
+
+O terceiro não é seguro. É **menos** inseguro, e a diferença precisa ser dita em voz alta: um script malicioso ainda pode agir com a página aberta e levar um acesso que vale até uma hora. Iara escreve isso em três linhas. Ela não assina o risco, e Caio também não. Quem assina é Tadeu, o diretor da área, porque é ele quem pode dizer às clínicas que esperem. A folha tem uma data para acabar. Se o BFF não estiver no ar nela, a página sai do ar.
+
+Tadeu pergunta se não dava para "deixar como estava, são três semanas". Iara responde com a tabela, e não com a norma. Ele escolhe a terceira linha.
+
+O custo se espalha. As recepções ouvem reclamação de quem precisa entrar de novo. Caio refaz a entrada duas vezes em um mês. E Iara passa as três semanas construindo o BFF **com** a equipe, em forma de modelo que outra equipe possa copiar, enquanto quatro revisões de outros projetos esperam. Ela avisa as quatro no primeiro dia.
+
+::: exercicio Reescreva "isso não sai"
+Você achou uma falha séria a dois dias úteis do lançamento. Escreva a mensagem ao canal do projeto, em até seis frases.
+:::
+::: solucao
+Uma versão: "A página guarda um token de renovação de 30 dias onde qualquer script consegue ler. Se um script malicioso entrar, ele age em nome da pessoa durante um mês, mesmo com a página fechada. Não recomendo lançar assim. Dá para manter a segunda-feira só com a agenda, sem esse token, e com entrada a cada hora; o desenho completo leva três semanas. O risco que sobra precisa do aceite de quem responde pela área, até amanhã ao meio-dia. Vi que vocês perguntaram isso em março e a resposta não ajudou; posso sentar com o Caio hoje às 18h."
+
+**Correção, de 0 a 5.** Descreve o dano em consequência, e não em sigla (1). Recomenda com clareza (1). Oferece um caminho que cabe no prazo e diz o que se perde nele (1). Separa quem avisa de quem aceita o risco (1). Reconhece a própria parte no atraso, se houver (1). Se já houver sinal de invasão, a mensagem é outra: acione o plano de incidente, e não o canal do projeto.
+:::
+
+**Um degrau acima.** Uma principal conta quantas das 14 equipes têm o mesmo defeito, acha cinco e troca cinco recusas por um modelo pronto. Uma diretora lê as datas: 19 dias para uma resposta, e uma pessoa para 14 equipes. Ela tinha dado a Iara poder para parar um lançamento, e a ninguém o dever de responder em março. Colheu o que desenhou: segurança que só se vê na quinta-feira.
+
 # linhas
 ## O cookie, atributo por atributo
 O programa da aula põe três marcas no cookie. A norma pede mais, e cada item fecha uma porta específica [@rfc10017, seção 6.1.3.2].

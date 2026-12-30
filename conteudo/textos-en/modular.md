@@ -249,7 +249,7 @@ Put together what we have seen. An internal boundary can be crossed by different
 
 Carvalho and others name the root of the problem: the **enforcement gap**, the lack of a mechanism that turns the violation into an immediate failure. Between services, calling an address that does not exist breaks at once. Inside the process, the violation compiles and runs, and shows up only when someone tries to extract the module [@carvalho2026, p. 44]. The gap is per route and per language. Rust and .NET close it for calls, with visibility checked by the compiler, and leave it open for data.
 
-They also say where ready-made tools are missing. For imports and cycles, there are some. For queries on someone else's table, transactions that cross modules, foreign keys that cross modules and tables with two owners, you have to write the check [@carvalho2026, p. 45]. The gatekeeper above is one, and the fourth exercise brings another.
+They also say where ready-made tools are missing. For imports and cycles, there are some. For queries on someone else's table, transactions that cross modules, foreign keys that cross modules and tables with two owners, you have to write the check [@carvalho2026, p. 45]. The gatekeeper above is one, and the fifth exercise brings another.
 
 ## Three families of tools, and what each one asks of you
 The lesson's test has fifteen lines. Ready-made tools start from three ideas, compared by Passos and others on the same sample program [@passos2010, p. 82-88].
@@ -378,6 +378,55 @@ Shopify created Packwerk, a tool that checks dependencies between packages in Ru
 The last lesson goes against the current definition, which asks for modules by business domain [@su2024, p. 2; @alqoran2025]. Both may be right at different scales. With three modules and five people, subject and function nearly always coincide. With millions of lines, they stop coinciding. **If a module's violations keep growing despite the effort, suspect the map before blaming the people.**
 
 This is one company's account of its own tool, with no comparison group. Its value lies in going against the interest of those telling it.
+
+## `common`: the module left over when they split the managers
+Shopify's last lesson is about a mistaken map. There is a neighbouring case, where the map is right and one piece was left off it. The scene is composite and fictional, with made-up numbers.
+
+A chain of 14 hotels split its program into modules in the same month it split the department among three managers. Benício got `bookings`, Leocádia got `housekeeping`, Ugo got `billing`. All three boundaries pass the `import` test. Whatever belonged to nobody went into a folder called `common`: 11 tables, among them rooms, public holidays and cities.
+
+Samara looks after the program's architecture and manages nobody. She measures six months of history.
+
+| Who edits `common` | Changes | Faults a month that start there |
+|---|---|---|
+| `bookings` | 27 | 4 |
+| `housekeeping` | 18 | 3 |
+| `billing` | 15 | 2 |
+
+That is 60 changes, and 9 faults a month, in a place nobody answers for. When the Corpus Christi holiday was missing from the table, the nightly rate came out wrong in 6 hotels, and three people explained, correctly, that it was nothing to do with them.
+
+### The meeting where everyone talked technology
+"Common is infrastructure," said Benício. "It should go to whoever uses it most," said Ugo, who uses it less. "If it comes to me, I'll rewrite it," said Leocádia, and nobody could tell whether that was an offer or a threat.
+
+Samara asks each of them separately: "what gets worse for you on the day `common` becomes yours?". The answers change the subject. Each manager's target is to have at most 10 open faults at the end of the month. Benício has 8. If he takes the 9, he goes to 17 without having written one bad line. Leocádia lost someone in May, and the post has not been filled. Ugo once took on a module like this, with a promise that it was "for now". That was two years ago.
+
+Nobody there is dodging work. Each of them knows what happens, in that company, to the first person who puts a hand up.
+
+### Who tends to adopt what lost its owner
+Guilherme Avelino and colleagues looked at 1,932 popular open source projects. In 315 of them, or 16%, everyone who held the project up had left. Of those, 128 survived, almost always because **one** new person took over [@avelino2019, p. 4 and 5]. The reason named most by those who took over was using the project: 17 people, 53% of those who answered. The most common obstacle was lack of time, and after it came the difficulty of getting access to the repository [@avelino2019, p. 7 and 8].
+
+They are volunteers, and few of them answered. In a company, a manager can order somebody to take it. Even so, the study yields three questions that serve Samara: **who already uses it, with what time, and with what power to change it?** "Whoever uses it most" answers only the first.
+
+### Split the leftover instead of handing it over
+The quick way out would be to give everything to Benício. It can be defended technically, since he makes 45% of the changes, and it would teach the whole chain to hide what it uses. Another way out would be a new team of two, taken from the three managers. Leocádia has nobody to spare.
+
+Samara opens the folder and finds that `common` was never one thing. Four tables are touched almost only by `bookings`, three by `housekeeping`, two by `billing`. The most disputed one, rooms, has a `status` column in which one area writes "occupied" and the other writes "dirty", each wiping out the other. It becomes two columns, in two modules, each with its own owner. Two tables are left, holidays and cities, which change a few times a year.
+
+The proposal she takes along has one line that is not about code: **faults received in the split sit in a separate account for two quarters**, and stay out of the target of 10. The person who can sign that is the director, and she goes to him before the meeting. Without that line, all three would vote against, with arguments about infrastructure.
+
+Benício accepts the four. Leocádia accepts the three, with the vacancy filled by August. Ugo accepts his two, and holidays and cities as well, with a review date in writing, because he has met "for now" before.
+
+The price is concrete. It is six weeks of work with nothing new for the hotels. The separate account can turn into a hiding place for new faults, and somebody has to look at the date on each one. And the report that used to join "occupied" and "dirty" in one query now asks two modules.
+
+::: exercicio Accept with conditions
+You manage a team of four. You are asked to take on an old module, with 6 open faults, because "you're the ones who use it most". It is true that you do. Answer in six sentences at most, accepting or not.
+:::
+::: solucao
+One version: "It makes sense for this to sit with us, because we are the ones who notice when it fails. I can take it on the 3rd, with three things agreed. The 6 open faults are listed today and stay out of our target until March. The person who knows it best sets aside two hours a week for us, for a month. And we may change the module's entry point, giving the other two users a fortnight's notice. On our side the occupancy report slips by two weeks; I need you to confirm that trade."
+
+**Marking, from 0 to 5.** Says whether it accepts, without hiding behind "infrastructure" (1). Separates what is inherited from what will be created (1). Asks for time from the person who knows it (1). Asks for the power to change, and not only the duty to repair (1). Says what will stop being done and asks for confirmation (1). A refusal earns the same mark if it brings who should take it, and why.
+:::
+
+**One step up.** In every module map, a principal looks for the folder called common, base or utilities, and asks what the organisation chart preferred not to decide there. The director had a hand in this. He drew three managers in one afternoon and left the remainder "for the teams to agree". Then he measured each one by the number of open faults, and in doing so put a price on raising a hand.
 
 ## How the boundary gets lost, according to those who measured
 Maffort examined the history of large systems, two of them in use in the public sector and at a Brazilian university. The idea was to learn the rules from the history itself: a dependency that is rare, and that tends to be removed later, is probably a violation. In the two information systems, the method found 539 violations, with 62.7% and 53.8% of the warnings correct [@maffort2014, p. 79]. In one of them, about half of the repairs of each type fell in the first year; the author supposes that the team did not yet know the planned architecture well [@maffort2014, p. 61].

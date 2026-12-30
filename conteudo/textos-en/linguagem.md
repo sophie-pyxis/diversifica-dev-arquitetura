@@ -251,6 +251,59 @@ Much arguing about vocabulary belongs to the third row dressed up as the second.
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="78" y="26" font-size="16" fill="#6aaeff" text-anchor="middle">volume</text><text x="318" y="26" font-size="16" fill="#facc15" text-anchor="middle">work</text><rect x="36" y="42" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="66" font-size="16" fill="#e6edf3" text-anchor="middle">101</text><path d="M122 60L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 60L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="86" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="110" font-size="16" fill="#e6edf3" text-anchor="middle">102</text><path d="M122 104L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 104L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="130" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="154" font-size="16" fill="#e6edf3" text-anchor="middle">103</text><path d="M122 148L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 148L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="186" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="210" font-size="16" fill="#e6edf3" text-anchor="middle">104</text><path d="M122 204L236 204" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 204L236 204"/></circle><path d="M236 204l-11 -5v10z" fill="#a9b7c6"/><rect x="240" y="80" width="152" height="48" rx="8" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="316" y="110" font-size="16" fill="#e6edf3" text-anchor="middle">Dom Casmurro</text><rect x="240" y="180" width="152" height="48" rx="8" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="316" y="200" font-size="16" fill="#e6edf3" text-anchor="middle">Quarto de</text><text x="316" y="219" font-size="16" fill="#e6edf3" text-anchor="middle">Despejo</text><text x="316" y="152" font-size="15" fill="#fb8b8b" text-anchor="middle">which volume?</text></svg>
 ```
 
+## "Arrived" when? One call, two clocks
+The third row of the table deserves a whole scene, because it decides whether separating the meanings ever leaves the page. The scene is composite and fictional, with made-up numbers.
+
+Four towns share an ambulance service. The contract says: "for 75% of serious calls, the ambulance arrives within 12 minutes". Here is one call, on a Tuesday:
+
+| Time | What happened |
+|---|---|
+| 14:02:10 | the telephone rings |
+| 14:03:25 | the control room confirms the address |
+| 14:04:40 | the ambulance leaves |
+| 14:13:50 | it stops at the building's gate |
+| 14:17:05 | the crew is at the patient's side |
+
+By the control room's rule, which counts from the confirmed address to the gate, it took 10 min 25 s. Target met. For the daughter who rang, it took 14 min 55 s, from the first ring until somebody knelt beside her mother. Target missed.
+
+Thaís has been asked to create the `arrival` field in a new system. She works out the month again with both clocks, using the crews' paper forms. There were 410 serious calls. On the first clock, 338 are within 12 minutes: 82%. On the second, 213: 52%. The contract asks for 75%.
+
+### Nobody is lying
+**Nilton** coordinates the crews on the road. The clock at the gate measures what he controls. A broken lift, a porter who will not open up and a narrow staircase are not his, and the penalty in the contract would cost him an ambulance.
+
+**Zoraide** runs the control room. She knows there is a gap after the gate, and once wanted to measure it. To do so, somebody in the crew would have to touch a screen at the worst second of the call, wearing gloves.
+
+**The towns** signed "arrives" and pictured the patient. Nobody asked which door was meant, and the contract is three years old.
+
+Thaís discovers the size of the word when she suggests, in a meeting, renaming the field to `arrival_at_gate`. The room goes cold. Nilton asks: "who asked for this?". The current name is no oversight. It is the place where a disagreement was stored so that everyone could go on working.
+
+### What happened somewhere that counted this way
+Gwyn Bevan and Richard Hamblin studied the British target of reaching 75% of life-threatening calls within 8 minutes. The official definition stopped the clock when the vehicle arrived at the scene. In practice, different services started the clock at different moments, and the share of calls classed as life-threatening varied fivefold from one to another [@bevan2008, sections 3.4 and 4.1]. Where a poor result turned into a public rating, a fresh analysis of the data found times "corrected" by hand in about a third of the services [@bevan2008, section 3.5].
+
+The same article blocks the hasty conclusion that the target was worthless. The most glaring corrections would explain at most 6 points of the result, and the improvement reached 20 [@bevan2008, section 3.5]. The target sped ambulances up **and** put pressure on clocks. The British case is public and large, and reading it across to Thaís's four towns is our own step.
+
+### Two names, and the order in which you tell people
+Changing what the word means overnight would turn 82% into 52% in the middle of a contract. Keeping the short word lets the new system assert something the patient's daughter knows to be false. Thaís proposes three steps.
+
+1. Two fields, `stopped_at_scene` and `patient_contact`. There is no `arrival` in the system.
+2. The current contract goes on being measured by the first, with its full name in the report: "from confirmed address to stopping at the scene".
+3. The second is measured for three months, with no target and no penalty, on a single button. The crew presses it when they can, and any delay in pressing is noted too.
+
+The hardest part is still missing: who tells the towns, and when. Nilton wants to wait for the three months. Zoraide thinks that, if a newspaper finds out first, nobody will believe the intention was good. She writes the same day. It is costly: one mayor calls it a confession, and the renewal of the contract is delayed. For weeks, Nilton speaks to Thaís no more than he has to.
+
+In the third month something turns up that neither clock showed by itself. Between the gate and the patient the median is 2 min 40 s, and in one group of buildings it goes past 6. The crews agree on access with the porters. It was the first time those minutes had belonged to anybody.
+
+::: exercicio The note that goes with it
+Write the note, six sentences at most, that goes with the first report carrying both fields. It will be read by the town halls, which have never seen the second number.
+:::
+::: solucao
+One version: "Until today, 'arrival' in this report meant the ambulance stopping at the address. By that measure, the one in the contract, 82% of serious calls were within 12 minutes in March. We now also measure contact with the patient, counted from the first ring of the telephone: 52%, in an estimate made from the crews' forms. The service has not got worse; what changed is what we can see. The second number has no target yet, and we will propose one in July, with three months of data. If anybody publishes either of them, please use its full name."
+
+**Marking, from 0 to 5.** Says what the word used to mean (1). Gives both numbers, each with its own start and end (1). Neither buries the 52% at the end nor blames those who counted the other way (1). Tells a decline apart from a change of measure (1). Says what happens now, and when (1).
+:::
+
+**One step up.** Faced with a word that chills the room, a principal stops proposing names and asks what has been signed with it. Whoever runs one of the towns recognises their own signature: the 12-minute target was announced without saying from which instant to which instant. Each side chose, in good faith, the clock on which it could stand, and the choice looked like a trick only three years later.
+
 # quebre
 ## The defect grows in silence: a case told by those who lived it
 The `Book` class with everything in it is born of good intentions. Deissenboeck and Pizka tell how the same defect settled in little by little, in a project of theirs with 13,000 lines. The program compared *lines* of code. Later it moved on to comparing *units*, and many names went on saying `line`. For months that was only a synonym, with no great harm. Then line comparison came back, as an option. Now `line` meant a line in one place and a unit in another. The people working there no longer understood the original meaning in many passages, and began to invent names for both concepts. The clean-up was large and, when the article came out, unfinished [@deissenboeck2006, p. 274].

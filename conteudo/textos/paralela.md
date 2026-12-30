@@ -120,6 +120,44 @@ $$ h < \frac{c\,m}{k} \quad\Longleftrightarrow\quad k < \frac{c\,m}{h} $$
 
 No começo, com muitos usos, espere: alguém sai logo, de graça. No fim, faça. A regra dá uma razão econômica ao conselho de Wright de pôr a migração nas mãos de uma equipe só, em vez de mandar cada time fazer a sua [@wright2020dep]. Ela também mostra quando o conselho exagera: se manter a forma antiga quase não custa, $c$ é pequeno, e a cauda pode esperar. O modelo é da aula; troque os números pelos seus.
 
+## O último uso tem um nome, e quase sempre um motivo
+A conta acima chama de $h$ o custo de migrar um uso que é de outra pessoa. Do outro lado desse $h$ há alguém que recebeu quatro avisos e, pelo que consta, não respondeu. A cena é composta e fictícia, com números inventados.
+
+Uma rede de óticas trocou o pedido de lentes. A forma antiga, `pedir_lente(grau)`, aceita um grau para os dois olhos. A nova recebe um para cada olho. Nádia cuida dos pedidos e avisou os 20 programas que usavam a antiga. Dezenove migraram. Falta o de convênios, de Everaldo, há 14 semanas. Manter as duas formas custa 1,5 dia por semana, e já são 21 dias. Na reunião, Nádia diz: "ele não se importa".
+
+### Quatro avisos e uma pergunta
+Everaldo tem uma equipe de duas pessoas, e fecha a cobrança de onze convênios todo mês. Um campo diferente pode fazer um convênio recusar um lote inteiro. Por isso, qualquer mudança no pedido exige homologar de novo com cada um.
+
+Ao primeiro aviso ele respondeu: "quem paga a nova homologação?". Ninguém escreveu de volta. A resposta caiu em uma caixa de avisos que ninguém lia. Do lado dele, os três avisos seguintes repetiam a ordem e ignoravam a pergunta. Do lado de Nádia, houve silêncio.
+
+Seria tentador dar nome ao que Nádia fez: "explicamos os outros pelo caráter e a nós pela situação". A frase é famosa, e uma metanálise de Bertram Malle com 173 estudos não a sustentou em geral: o efeito médio ficou perto de zero. A diferença aparece em casos mais específicos, entre eles os acontecimentos negativos [@malle2006]. Lemos o resumo. Um atraso é um acontecimento negativo, então a suspeita é legítima **aqui**, e continua sendo suspeita. O que resolve não é diagnosticar Nádia. É abrir a caixa de avisos.
+
+### Quem muda paga a mudança?
+Titus Winters conta que o Google mudou de política em 2012. A equipe de infraestrutura passou a ter de migrar ela mesma os usuários internos, ou a atualizar sem quebrar ninguém. O argumento é de escala: um grupo aprende o problema uma vez, em vez de cada time aprender, resolver o seu caso e jogar o aprendizado fora [@winters2020]. É o relato de uma empresa sobre si mesma, em um repositório que todos podem editar. Em uma ótica com dois repositórios e onze contratos externos, a regra vale pela metade: Nádia pode escrever o código, e não pode homologar no lugar de Everaldo.
+
+A regra desta parte ajuda a decidir. Com $m = 8$ semanas, esperar custa $1{,}5 \times 8 = 12$ dias. Escrever a migração custa 9, já contando aprender o código de convênios.
+
+| Caminho | Quem paga | O que se perde |
+|---|---|---|
+| Desligar na data anunciada | Everaldo, no meio do fechamento | até um mês de cobrança recusada |
+| Esperar | a equipe de Nádia, 12 dias em média | a data, e a seriedade do próximo aviso |
+| A equipe de Nádia escreve; a de Everaldo revisa e homologa | as duas: 9 dias de um lado, 4 do outro | uma entrega de Nádia atrasa duas semanas |
+
+Eles vão pelo terceiro, com início depois do fechamento. Há um preço menos visível: Everaldo vai manter um código que não escreveu. Ele pede uma tarde com quem escreveu, e consegue. Nádia, que tinha dito "não se importa" diante de doze pessoas, corrige diante das mesmas doze: "ele tinha perguntado no primeiro dia, e fomos nós que não lemos".
+
+Ela também tira uma lição para as próximas retiradas. A saída de Everaldo não era a última por azar. Era a última porque era a mais cara, e ninguém tinha perguntado o preço a ninguém.
+
+::: exercicio Escreva o quinto aviso
+Uma equipe não migrou depois de quatro avisos. Escreva a mensagem à pessoa responsável, em até seis frases, sem repetir a ordem.
+:::
+::: solucao
+Uma versão: "Everaldo, você perguntou em agosto quem pagava a nova homologação, e não respondemos. Desculpe. Manter a forma antiga nos custa 1,5 dia por semana, então proponho que a gente escreva a mudança no seu programa. O que só vocês podem fazer é revisar e homologar; calculo quatro dias, e você me diz se errei. Podemos começar depois do fechamento do dia 5. Há algum convênio em que isso não pode mudar este ano?"
+
+**Correção, de 0 a 5.** Responde ao que a pessoa já disse, ou pergunta o que a impede (2). Diz de quem é o ganho e quanto custa esperar (1). Assume parte do trabalho e separa o que só o outro pode fazer (1). Propõe um momento que respeita o calendário dele (1). Copiar a chefia do outro na primeira linha tira um ponto; se já houve conversa e não houve acordo, avise que vai levar a escolha a quem responde pelas duas áreas.
+:::
+
+**Um degrau acima.** Uma principal põe os dias de migração dos outros no orçamento de quem propõe a mudança, antes de aprová-la. Uma diretora percebe que assinou as duas metas: "forma antiga desligada até dezembro" para Nádia e "nenhuma cobrança recusada" para Everaldo. Cada um cumpria a sua. O conflito já estava na folha dela em janeiro.
+
 ## Enquanto entra uso novo, a contagem não chega a zero
 Há uma torneira aberta no balde. Quem escreve código novo copia o código que encontra, e o que encontra usa a forma antiga. Wright relata isso como experiência do Google: os usos existentes puxam os novos, por mais que se peça o contrário [@wright2020dep]. Robbes e colegas viram o mesmo de fora: projetos ativos que *acrescentavam* usos da forma depreciada e nunca tiravam [@robbes2012, p. 8].
 

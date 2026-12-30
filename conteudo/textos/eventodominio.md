@@ -296,6 +296,60 @@ Isso também resolve boa parte da privacidade. Um dado pessoal copiado em um eve
 
 Falta decidir **quem pode ouvir**. Khononov separa eventos *privados*, de uso interno do contexto, de eventos *públicos*, desenhados para os outros, e aconselha usar com economia os de domínio para falar com quem está fora [@khononov2021, p. 140, 246]. O motivo é a seta virada. Se outro sistema ouve tudo o que a matrícula anuncia, cada detalhe interno vira contrato. Na escola, o financeiro ouve "matrícula feita", com o desconto e a regra que o gerou. A prefeitura, que paga parte das bolsas, recebe outro evento, "vaga ocupada", com turma e data. Uma função traduz o primeiro no segundo, e só ela conhece os dois. É a [aula:acl] vista do lado de quem publica.
 
+## Trinta e três reclamações, doze eventos
+Há um terceiro critério para o que vai dentro do evento, e ele não aparece no formato. Um fato anunciado conta a uma área o que aconteceu na outra. Às vezes, o que aconteceu foi um erro. A cena é composta e fictícia, com números inventados.
+
+Em um aeroporto regional, o programa da rampa anuncia `MalaNaoEmbarcada` quando um voo sai sem uma bagagem. O atendimento reage e manda mensagem à pessoa antes de ela pousar. Um painel da diretoria também reage: conta por turno.
+
+No mês da estreia houve 31 eventos e 31 reclamações. Três meses depois, 12 eventos e 33 reclamações.
+
+Perla, que mantém os eventos, procura o defeito no código. A fila está inteira, nada se perdeu. Os fatos é que **deixaram de ser registrados**.
+
+### O que o evento carregava
+```json
+{"tipo": "MalaNaoEmbarcada", "voo": "417", "mala": "B-2209",
+ "ocorreu": "14:12", "turno": "tarde",
+ "fechou_o_porao": "matrícula 3381", "motivo": "falha no carregamento"}
+```
+
+Cada campo tinha uma boa razão no dia em que entrou. Juntos, eles fazem outra coisa. A mensagem que chegava ao telefone da passageira dizia: "sua mala não embarcou por falha no carregamento". Quem escrevia "falha no carregamento" era a própria equipe da rampa, em uma lista de quatro opções, com o avião de portas fechadas e o próximo já no pátio. E o painel abria a reunião de segunda-feira com o turno da tarde em vermelho.
+
+**Wandson** chefia a rampa da tarde, o turno com mais conexões curtas. Ele não mandou ninguém esconder nada. Disse "antes de registrar, procurem bem". Procurar leva quarenta minutos, e a essa altura a mala ou apareceu ou já virou assunto do dia seguinte.
+
+**Irene** chefia o atendimento. Para ela, cada evento a menos é uma pessoa parada diante de uma esteira vazia, gritando com alguém da equipe dela que também não sabia.
+
+A primeira ideia de Irene é cobrar o registro por ordem da diretoria. Daria certo por umas semanas.
+
+### Por que mais cobrança traria menos fatos
+Tahira Probst e Armando Estrada perguntaram a 425 pessoas de cinco setores de risco sobre acidentes de trabalho. Para cada acidente comunicado à empresa, havia em média 2,48 não comunicados. A diferença era maior onde o clima de segurança era pior ou a chefia aplicava as regras de modo inconsistente [@probst2010]. Lemos o resumo. São acidentes com o próprio corpo, contados pela memória, e uma mala é outra coisa. A direção ajuda: **o número de fatos registrados mede também o que acontece com quem registra.** Um painel que cai de 31 para 12 pode ser uma ótima notícia ou a pior delas, e só a contagem de fora, as reclamações, separa as duas.
+
+### Dividir um fato em dois
+A regra desta aula manda levar "o que era verdade por causa do fato". O motivo escolhido às pressas não passa. Às 14h12 ninguém sabia por que a mala ficou; havia um palpite com formato de dado. A matrícula é verdadeira, e nenhuma reação precisa dela.
+
+Perla propõe:
+
+- `MalaNaoEmbarcada` leva voo, mala, instante e o **próximo voo previsto** para a mala. É público, e Irene ouve.
+- `CausaApurada` é outro fato. Acontece até dois dias depois, com a rampa e a manutenção à mesa, e só a operação ouve.
+- A matrícula sai dos dois. Fica no registro de acesso, por 90 dias, para uma apuração que tenha motivo escrito.
+- O painel deixa de contar malas por turno. Passa a mostrar em quantos minutos a passageira ficou sabendo.
+
+A última linha muda quem aparece bem na segunda-feira. Registrar cedo, que era confessar, vira o que o painel elogia.
+
+Irene não sai ganhando em tudo. No balcão, a pergunta "o que aconteceu?" agora tem uma resposta honesta e ruim: "ainda não sei; a mala segue no voo das 18h40". A diretora perde o gráfico de que mais gostava. E Perla sabe que uma falha repetida de uma mesma pessoa vai levar mais tempo para aparecer. Em dois meses, são 29 eventos para 30 reclamações, e a causa mais comum não estava na lista de quatro opções: a esteira do portão 3 parava com chuva.
+
+::: exercicio Que campos, e que recado
+Em uma lavanderia que atende hotéis, o evento `RoupaDevolvida` leva hotel, lote, hora, peça, "mancha não removida" e o nome de quem passou a peça. O comercial ouve o evento e avisa o hotel. As devoluções registradas caíram à metade, e as queixas, não. Diga que campos ficam, saem ou viram outro evento, e escreva três frases para a chefe da passadoria.
+:::
+::: solucao
+Ficam hotel, lote, hora, peça e a previsão da nova entrega. "Mancha não removida" descreve a peça e pode ficar, se quem registra vê a mancha; se a lista mistura estado e culpa ("lavagem errada"), a causa vai para outro evento, depois de apurada. O nome sai.
+
+À chefe: "O aviso ao hotel levava o nome de quem passou, e isso nunca foi necessário para refazer a peça. A partir de segunda, ele leva só o que o hotel precisa saber. Preciso da sua ajuda em uma coisa: a causa, vocês me contam na sexta, com calma, e ela fica entre nós e a manutenção".
+
+**Correção, de 0 a 5.** Usa as queixas para mostrar que o fato sumiu, e não o problema (1). Separa estado observado de causa suposta (1). Tira o nome sem perder a possibilidade de apurar (1). Acrescenta o que ajuda quem recebe, como a nova data (1). O recado reconhece o efeito do desenho antigo, sem insinuar que esconderam (1).
+:::
+
+**Um degrau acima.** Uma principal lê a lista de quem ouve um evento como uma lista de quem fica sabendo dos erros de quem, e decide isso antes do formato. A diretora do aeroporto pediu o painel por turno para ajudar a rampa a melhorar. Na reunião de segunda, a primeira pergunta dela era sempre "o que houve com a tarde?". O painel fez exatamente o que ela ensinou que ele fazia.
+
 ## Quem cria, quem guarda e quem entrega
 Entre a decisão do agregado e a reação há três papéis, e as bibliotecas os distribuem de modos diferentes.
 

@@ -407,6 +407,46 @@ Os autores contam de onde veio o engano: eles conheciam serviços parecidos dent
 O caso do Istio é contado por pessoas ligadas ao projeto. Uma revisão de 2023 procurou relatos de volta ao programa único e encontrou quatro empresas, com custo como motivo mais comum. Dos 29 textos reunidos, quase todos eram relatos fora da literatura científica, e os autores dizem que é cedo para falar em tendência [@su2023, p. 2, 5]. Quem voltou e se arrependeu, ou quem dividiu e ficou satisfeito, tem menos motivo para escrever. Use esses casos para aprender **quais perguntas fazer**, e não para estimar chances.
 :::
 
+## O serviço que alguém teria de deixar de ter
+No Istio, a mesma equipe cuidava de tudo. Quando a fronteira de rede coincide com a de uma equipe, tirar a primeira mexe com a segunda. A cena é composta e fictícia, com números inventados.
+
+Em uma gráfica, o serviço `calendario` calcula em que dia cada item de uma encomenda fica pronto. Um único programa o chama: o orçamento. Ele faz uma chamada por item, 52 em uma encomenda escolar comum, a 170 milissegundos cada. A tela leva perto de 9 segundos para abrir. Priscila, do orçamento, propõe trazer o cálculo como biblioteca, no mesmo processo.
+
+Valter, que lidera os três responsáveis pelo `calendario`, responde: "vocês vão perder a publicação independente". Ele repete isso em três reuniões.
+
+### O que a objeção traz junto
+Priscila faz a pergunta do Istio: quantas vezes o `calendario` foi publicado sozinho no último ano? Foram 3 de 41. Para ela, o assunto está encerrado, e a insistência de Valter parece vaidade.
+
+Ela não sabe de duas coisas. A primeira é técnica: em março, o sistema das impressoras, escrito em outra linguagem, vai precisar das mesmas datas. Uma biblioteca em Python não serve a ele. Valter citou isso uma vez, no meio de uma frase longa, e ninguém anotou.
+
+A segunda ele só diria a sós. Há dois anos, criar esse serviço lhe rendeu a promoção. A equipe dele existe, no organograma, porque existe um serviço com esse nome. Se virar uma biblioteca de outra equipe, o que acontece com três pessoas?
+
+### Perder um lugar custa mais a quem tinha mais
+Jennifer Marr e Stefan Thau estudaram o que acontece com o desempenho depois de uma perda de posição. Entre jogadores de beisebol, os de posição alta pioraram, e os de posição baixa, não. Um experimento em grupo foi na mesma direção. Em outro, dar às pessoas a chance de reafirmar o próprio valor devolveu a qualidade do trabalho [@marr2014]. Lemos o resumo. Beisebol não é arquitetura, e o estudo não autoriza ninguém a dizer "Valter reage assim porque perdeu status". Ele serve para planejar: se a proposta tira algo de uma pessoa respeitada, o que continua sendo dela precisa estar no papel, e ser verdadeiro.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Uma chamada só, com os 52 itens | a tela abre em menos de 1 segundo, e nada muda de dono | o servidor, o prazo e o plantão continuam, por um cliente |
+| Biblioteca, e fim do serviço | nenhuma travessia, nenhum plantão | em março, alguém refaz a borda às pressas |
+| Biblioteca agora; em março, uma borda remota fina sobre ela, se o outro sistema confirmar | cada chamada no lugar que a pede | a equipe de Valter muda de tarefa, e o orçamento passa a publicar junto |
+
+O primeiro merece respeito. Ele resolve a queixa de Priscila em dois dias, e dá para escolhê-lo com a cabeça tranquila. Quem o recusa deve dizer por quê. Aqui, o motivo é o plantão: onze chamados noturnos no ano, para um cálculo que caberia no programa de quem o usa.
+
+Edna, a gerente das duas equipes, escolhe o terceiro, e faz uma parte que Priscila não podia fazer. Conversa com Valter antes da reunião, a sós. A equipe continua dona do cálculo e das regras dele. Dois dos três passam, em abril, para a integração das impressoras. O serviço some do organograma. "Isso conta contra mim na avaliação?", ele pergunta. Edna responde que não sabe ainda, e que vai trazer a resposta em uma semana, por escrito. Traz: encerrar o serviço entra como entrega.
+
+A tela abre em meio segundo. Priscila ganha velocidade e uma obrigação: quando o cálculo muda, é ela quem publica. Valter ainda acha que a borda de março devia ter vindo primeiro. Pode estar certo.
+
+::: exercicio Proponha o fim de um serviço ao dono dele
+Você tem bons números para trazer uma função de outra equipe para dentro do seu programa. Escreva a primeira mensagem a quem cuida dela, em até seis frases.
+:::
+::: solucao
+Uma versão: "Valter, o orçamento faz 52 chamadas ao `calendario` por encomenda e leva 9 segundos. Vejo duas saídas: uma chamada em lote, ou o cálculo como biblioteca, com as regras ainda com vocês. A segunda tira o plantão e também tira o serviço, e sei que isso não é pouco. Não quero levar à Edna sem entender o que eu não vejo. Quem mais vai precisar dessas datas nos próximos seis meses? E o que teria de ficar com a sua equipe para a segunda fazer sentido?"
+
+**Correção, de 0 a 5.** Mostra o problema com número (1). Traz a alternativa que preserva o serviço, sem caricatura (1). Diz o que a outra pessoa perde (2). Pergunta por usos futuros (1). Não prometa cargo nem posição que você não pode garantir: isso é conversa de quem gerencia, e a mensagem perde um ponto se fizer.
+:::
+
+**Um degrau acima.** Uma principal separa três perguntas que chegam juntas: onde o código roda, quem o publica e de quem ele é. Uma diretora olha para a lista de promoções dos últimos quatro anos. Todas citam algo criado, e nenhuma cita algo encerrado. Ela pagou por serviços, e recebeu serviços.
+
 # agora
 ## Exercícios, do aquecimento à prova de qualificação
 

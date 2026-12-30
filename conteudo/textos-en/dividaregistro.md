@@ -249,6 +249,48 @@ The `owner` field says who answers for the deviation. It remains to say who acce
 
 The same document sorts rules into three classes. *Mandatory* ones accept no deviation at all. *Required* ones accept it, with a record. *Advisory* ones may be violated without a record, provided the violation is identified [@misra2020, p. 15]. That classification saves a great deal of argument. A project that decides calmly which rules never have exceptions does not have to decide it on the eve of a release.
 
+## "Sign it for me": the deviation requested by the person in charge
+The rule of two signatures works well among colleagues. It is properly tested when the request comes from the boss of whoever would write the record. The scene is composite and fictional, and the numbers are made up.
+
+A newspaper has a rule: no vote count reaches the front page without passing through the checking service, which compares it with the official source and takes 40 seconds. On the Thursday before the election, Heitor, the executive editor, stops at the desk of Samira, who leads the team. "On Sunday I want a direct route. Last time, the competition had it two minutes before us." Samira replies that this is a deviation and needs a record. He is already leaving: "write anything and sign it for me".
+
+### What is at stake for each of them
+Heitor answers for the night's audience, and Sunday's advertising has been sold. He saw the team lose a race because of 40 seconds nobody had explained to him.
+
+Samira is thinking about the error. A wrong number on the front page, on election night, becomes an image that circulates for years. And she knows whose finger will be on the button: Lauro, the duty editor, who hasn't been consulted.
+
+Lauro is the only one who will work **inside** the deviation. If it goes well, the newspaper was quick. If it goes badly, it was him.
+
+### Whoever breaks a rule for the company's good often pays alone
+Elizabeth Morrison studied rules broken in order to help: to work more efficiently, to assist a colleague, to serve a customer well. In an experiment with scenarios, this was more likely with autonomy, with colleagues who did the same, and in people more willing to take risks [@morrison2006]. Jason Dahling and colleagues measured how such people are rated. Those who most often broke rules with good intentions received **worse** performance ratings, from supervisors and from peers alike [@dahling2010]. We read both abstracts. It is an association, and the path may run another way: perhaps people who perform worse break more rules.
+
+Even with that doubt, the direction matters to Lauro. Meaning to help didn't guarantee a good rating. A record with the name of whoever decided protects whoever carries it out. It protects Heitor too, because it says what he authorised, and that it was no more than that.
+
+| Samira's answer | Gains | Loses |
+|---|---|---|
+| "You can't, it's the rule" | the rule intact until Sunday | the conversation: Heitor asks someone else, who does it |
+| Do it and say nothing | Thursday's peace | Lauro, if something fails, and the rule on Monday |
+| Record a narrow deviation, with his name | a limit that can be checked | her Friday, and some of the boss's goodwill |
+
+She writes five lines and takes them to him. **Where:** only the results panel, and not the rest of the page. **When:** Sunday, from 5 pm to midnight, and the route closes by itself. **Why:** the competition published two minutes earlier. **Safeguard:** a second person reads each number with Lauro, and the panel carries the label "being checked". **Who accepts the risk:** Heitor.
+
+He reads it and complains about the label, which "looks insecure". Samira offers a trade: without the label, the 40 seconds stay. Heitor thinks, keeps the label and signs. The word "anything" leaves the conversation once there is a line with his name on it.
+
+On Sunday, 46 updates go out, and one of them is wrong for three minutes. On Monday, Heitor wants to keep the route open: "it worked". The next part shows the same reading on a scale beyond comparison. Samira doesn't renew. She shows where the 40 seconds went: 28 were a fixed wait, written years before for a slow source that no longer exists. Without it, checking takes 12. The rule stays, and the reason for breaking it almost disappears.
+
+The cost doesn't disappear. It was seven hours for two people, a lost Friday and a wrong number live. And Samira swallows an awkward truth: her team knew about the delay and never measured it, until someone important wanted to go around it.
+
+::: exercicio Answer "sign it for me"
+Your boss asks for an exception in the corridor and tells you to sign it in his place. Write the message you send next, in up to five sentences.
+:::
+::: solucao
+One version: "Heitor, we can open the route on Sunday, from 5 pm to midnight, for the results panel only. The risk is a wrong number going out unchecked, and Lauro will be the one at the button. I have written the record in five lines, and the acceptance has to be yours, because I can't take that on in your place. If you would rather not sign, we keep the 40 seconds, and I look for where to cut them. Can you reply by 3 pm, so there is time to test?"
+
+**Marking, from 0 to 5.** Says what is possible, with a place and a time to end (1). Names the risk and who will be exposed (1). Hands the signature back without accusing (2). Offers a way out if the answer is no (1). Lose a point for using the record as a threat. If the request is illegal or hides an error, the way is the company's formal channel, and not a well-written deviation.
+:::
+
+**One step up.** A principal reads every shortcut requested from above as a missing measurement: the rule is expensive for someone, and nobody had said how much. A director remembers praising, the year before, the person who "sorted it out without red tape" on the night a document leaked. The praise was public. The team understood which rule was really in force.
+
 # quebre
 ## Three thousand exceptions, all signed
 The list of names without dates looks like the carelessness of a small team. One of the best-known engineering organisations in the world reached the same place by another road.

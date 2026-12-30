@@ -73,6 +73,56 @@ print("kappa:", round((iguais - acaso) / (1 - acaso), 2))
 
 Os dados são inventados. Sete respostas iguais em dez soam bem, e o índice cai para 0,55. As três divergências estão entre núcleo e apoio ou entre apoio e genérico, isto é, nas vizinhas. É onde a conversa vale a pena.
 
+## 60, 45 e 50 por cento da mesma coisa
+O kappa mede quanto duas pessoas discordam. Ele não diz para que lado cada uma erra, e nesse assunto o lado costuma ser previsível: a gente acha mais importante aquilo de que cuida. A cena é composta e fictícia, com números inventados.
+
+Uma empresa mantém 3.200 elevadores. Mirela, que responde pela arquitetura, precisa propor o que construir e o que comprar. Ela pergunta a três chefias, em separado: "de tudo o que faz um condomínio renovar conosco, quanto vem da sua parte?".
+
+| Parte | Quem responde | Primeira resposta | Depois de escrever o que as outras duas fazem |
+|---|---|---|---|
+| diagnóstico a distância | Valter | 60% | 45% |
+| contratos e cobrança | Celeste | 45% | 35% |
+| estoque de peças | Horácio | 50% | 35% |
+| **soma** | | **155%** | **115%** |
+
+Ninguém exagerou de propósito. Juliana Schroeder, Eugene Caruso e Nicholas Epley encontraram o mesmo em autoras de artigos e em grupos de estudo: as parcelas que cada pessoa diz ter feito somam mais de 100%, e mais ainda em grupos maiores [@schroeder2016]. Lemos o resumo e a nota da universidade, em que algumas equipes de oito pessoas passaram de 140% [@chicagobooth2015]. A explicação dos autores é quase banal: vejo tudo o que eu fiz, e uma parte do que você fez. Pensar primeiro na contribuição alheia reduz o exagero. Foi o que Mirela pediu na segunda rodada. O estudo trata de trabalho feito em grupo, e a passagem para "que parte é o núcleo" é nossa.
+
+### A etiqueta caiu em cima de seis pessoas
+O mapa fica pronto. Diagnóstico: núcleo. Contratos: apoio. Estoque: **genérico, existe pronto**. Tecnicamente, dá para defender cada linha.
+
+Horácio construiu o sistema de estoque há oito anos e chefia as seis pessoas que cuidam dele. A fronteira daquele contexto é também a da chefia dele. No slide, a palavra descreve um pedaço do problema. No corredor, em uma hora, ela quer dizer "vão mandar o pessoal do Horácio embora". Duas pessoas atualizam o currículo na mesma noite, e uma delas é a única que entende a ligação com o fornecedor.
+
+Celeste sugere trocar a palavra. "Põe *estratégico de suporte* e pronto." A sala se acalmaria. O mapa deixaria de dizer o que precisa dizer, e a compra viria em seis meses, sem aviso.
+
+### Uma conversa que mudou a linha, e não o tom
+Mirela procura Horácio e começa pelo que não sabe: "o que o seu sistema decide que uma prateleira comprada não decidiria?". Ele não fala de prateleira. Fala da van.
+
+Toda manhã, um cálculo escolhe que peças cada técnico leva. Em 71% dos chamados, a peça certa já estava na van, e o elevador voltou a andar na primeira visita. Antes disso, eram 48%. As cartas de renovação citam exatamente esse ponto.
+
+A pergunta da aula, "clientes ficam por causa disto?", tem resposta com prova, e a resposta parte o sistema de Horácio em dois. **Escolher a carga da van** é núcleo. Contar parafusos na prateleira continua genérico. A primeira classificação estava errada porque seguiu o organograma: um chefe, uma caixa.
+
+Isso não salva tudo, e fingir que salva seria crueldade. Duas das seis pessoas trabalham no cálculo da van. As outras quatro cuidam do que será comprado.
+
+### Três perguntas que não cabem na mesma etiqueta
+Mirela separa o que o slide tinha juntado:
+
+1. **O que diferencia a empresa?** Ela responde, com evidência, e o mapa diz isso com todas as letras.
+2. **O que se compra e quando?** A decisão é dela com Horácio, que conhece as armadilhas da troca.
+3. **O que acontece com as pessoas?** Ela não responde, nem insinua. Leva a pergunta a quem pode, a diretora e a área de pessoas, e **não publica o mapa antes de haver resposta**.
+
+A espera custa cinco semanas. Valter, que precisava da verba, reclama com razão. E a resposta que chega não é a dos sonhos: três das quatro pessoas vão conduzir a troca e depois passam para o diagnóstico, com formação paga; para a quarta, ainda não há lugar definido, e ela fica sabendo disso pela diretora, com data para uma nova conversa.
+
+::: exercicio Antes da reunião
+Você vai apresentar um mapa em que o sistema de uma colega aparece como "genérico". Ela não sabe. Você não tem poder sobre o emprego de ninguém. Escreva o que diz a ela, em até seis frases, na véspera.
+:::
+::: solucao
+Uma versão: "Amanhã vou mostrar um mapa em que o controle de estoque aparece como genérico, e eu queria que você soubesse por mim. Genérico quer dizer que há produto pronto que faz isso; não mede a qualidade do que vocês fizeram. A minha recomendação é comprar no ano que vem. Você vê algo que o produto não faria e de que o cliente sentiria falta? Se houver, mudo a linha hoje. Sobre as pessoas da equipe, eu não decido e não sei; perguntei à diretora, e ela fala com vocês até quinta."
+
+**Correção, de 0 a 5.** Conta antes, e por conta própria (1). Explica a palavra sem adoçá-la (1). Diz a recomendação, em vez de deixá-la ser adivinhada (1). Faz uma pergunta capaz de mudar o mapa (1). Separa o que sabe do que não sabe sobre as pessoas, com quem responde e quando (1). Prometer que "ninguém vai perder o emprego" zera o último ponto.
+:::
+
+**Um degrau acima.** Uma principal desconfia do mapa cujas caixas coincidem com as chefias, porque ele pode ter sido desenhado pelo organograma. A diretora desta empresa premiou o sistema de estoque três anos seguidos, e pediu o mapa "para saber onde investir" sem dizer o que seria de quem ficasse de fora. As duas mensagens chegaram às mesmas seis pessoas, e a segunda chegou por slide.
+
 ## Três palpites que costumam falhar
 **"É crítico, então é núcleo."** Um estudo de caso publicado em 2026 acompanhou a escolha de um sistema de pagamentos entre países para uma autoridade monetária. O sistema era essencial à missão e *não* se destinava a diferenciar a organização. A análise estruturada recomendou comprar. O argumento da segurança, que no início parecia pedir construção própria, perdeu força quando ficou claro que as duas opções teriam de cumprir a mesma exigência [@misra2026, p. 6-7]. O caso é relatado por quem propõe a ferramenta de decisão e serve de ilustração, e não de prova.
 

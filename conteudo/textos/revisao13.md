@@ -326,6 +326,49 @@ A tabela abaixo é uma rubrica desta aula para as cinco ideias da revisão. Ela 
 
 A última coluna pede um fato sobre mudanças. É ela que separa quem decorou o padrão de quem sabe quando dispensá-lo.
 
+## Duas pessoas experientes, dois vereditos, e alguém no meio
+A fórmula trata a discordância como erro que a média apaga. Na revisão de código não há média: há uma pessoa esperando para saber o que fazer. A cena é composta e fictícia, com números inventados.
+
+Um centro de meteorologia agrícola avisa produtores quando vai gear. Noel, há cinco meses na equipe, escreve a regra em 14 linhas: busca a temperatura na estação, compara com 3 graus, manda a mensagem. Dois comentários chegam na mesma tarde.
+
+**Sílvio:** "A regra está falando com a estação. Isto pede uma porta."
+
+**Marta:** "Por favor, sem porta para uma estação só. Deixe junto."
+
+Noel cria a porta. Marta reprova. Noel junta. Sílvio reprova. Na terceira versão, ele põe a porta em um arquivo à parte, com um texto de meia página para agradar aos dois, e os dois comentam o texto. Passaram-se 11 dias. A primeira frente fria está prevista para daqui a 9. São 23 comentários, e em nenhum deles Sílvio e Marta falaram um com o outro.
+
+### Cada veredito tem uma história
+Sílvio passou quatro meses, em outro projeto, trocando de fornecedor de estações com a regra espalhada pelo código. Marta herdou um sistema em que somar chuva exigia abrir oito classes. Os dois acertam a coluna "Reconhece" da rubrica. Nenhum preencheu a última, a que pede **uma mudança real e quem a pediria**.
+
+Noel, por sua vez, pensa que os dois discordam porque **ele** ainda não entendeu. É a leitura mais natural de quem chegou há pouco, e está errada. Ele também não perguntou, e tem razão de achar difícil: pedir que duas referências se entendam parece dizer que uma delas está atrapalhando.
+
+### O que se viu em revisões divididas
+Toshiki Hirao e colegas examinaram 49.694 revisões em duas comunidades de software aberto. Entre as versões que receberam mais de uma nota, de 15% a 37% tiveram notas contrárias. Quando as duas tinham a mesma força, 71% das mudanças acabaram entrando. Em 70% dos casos divididos, a nota negativa veio **depois** da positiva [@hirao2022, p. 1 e 2]. E em mais da metade das mudanças com notas fortes e opostas que entraram, a objeção se resolveu sem alterar o código: alguém convenceu alguém, ou bastou esperar a data certa [@hirao2022, p. 8].
+
+O artigo abre com o outro final. Dois revisores discutiram por cinco dias o tamanho de uma mudança e não chegaram a acordo. Quem a tinha escrito não participou da conversa. Um mês depois desistiu, e nunca mais enviou nada àquele projeto [@hirao2022, p. 1]. É um caso, e o estudo não prova por que a pessoa saiu. São comunidades abertas, onde ir embora custa pouco. Em uma empresa, quem desiste costuma continuar na cadeira.
+
+Juntos, os números tiram um peso de Noel. Divergir é comum, e boa parte se resolve **entre quem diverge**, e não com uma quarta versão.
+
+### Uma conversa de quinze minutos, e o que ela tira
+No décimo segundo dia, Noel escreve aos dois na mesma mensagem: "tenho dois pedidos contrários e consigo atender qualquer um. Que mudança cada um de vocês está tentando baratear? Podem me responder juntos até amanhã?".
+
+Sílvio e Marta falam por telefone. Ele conta que há uma segunda fornecedora em teste para agosto, o que Marta não sabia. Ela conta que o limite de 3 graus já mudou três vezes neste ano, conforme a cultura, o que Sílvio não sabia. As duas mudanças existem. A resposta volta com uma assinatura só: uma função que recebe a temperatura e o limite, e um único ponto que fala com a estação. São 17 linhas. Pela rubrica, isso é uma porta. Pelo tamanho, é o que Marta queria.
+
+A equipe tira dali três combinados. Todo comentário começa por **trava**, **sugestão** ou **gosto**, e só o primeiro segura a mudança. Trava traz a mudança real que ela protege. E, quando duas travas se contradizem, quem as escreveu tem um dia para se acertar, e quem escreveu o código espera sentado.
+
+Custa algo. Parte do que se aprendia lendo a discussão em público agora acontece ao telefone, e por isso os dois passam a deixar um resumo de três linhas. Sílvio sente falta de "ganhar" discussões na frente da equipe, e reconhece isso rindo, uma semana depois. E a frase "é gosto" às vezes vai diminuir uma objeção que era boa.
+
+::: exercicio Você é a segunda a comentar
+Uma colega já escreveu na mudança de Noel: "extraia uma classe para o envio". Você discorda: o envio tem uma linha e não muda há dois anos. Escreva o seu comentário, em até quatro frases, sabendo que Noel vai ler os dois.
+:::
+::: solucao
+Uma versão: "Noel, aguarde um pouco antes de mexer nisto. Renata, eu manteria o envio na função: é uma linha, e pelo histórico não muda há dois anos. Você está vendo alguma mudança chegando que eu não conheço? Se estiver, fico com a sua proposta; combinamos até amanhã às 12h e uma de nós escreve aqui a decisão."
+
+**Correção, de 0 a 5.** Fala com quem discorda, e não por cima de quem espera (1). Diz a Noel o que fazer agora (1). Traz um fato que dá para conferir (1). Pergunta pela mudança real e aceita perder (1). Marca prazo e quem escreve a decisão (1).
+:::
+
+**Um degrau acima.** Uma principal conta quantas mudanças ficaram paradas entre duas aprovações contrárias, e trata esse número como defeito do processo, e não de quem envia. A diretora do centro nomeou Sílvio e Marta "referências" no mesmo dia, com a mesma palavra, e não disse quem fecha a questão quando os dois discordam. Noel descobriu essa lacuna sozinho, com uma geada chegando.
+
 ## Reconhecer não é consertar, e o retorno precisa chegar na hora
 Keuning, Heeren e Jeuring registraram o que 133 estudantes fizeram em um tutor que pede para melhorar código já correto, dá dicas em camadas e confere cada passo. Quem já programava resolveu em média 92% dos problemas presentes [@keuning2020, p. 1]. A dificuldade ficou concentrada em simplificar decisões encadeadas [@keuning2020, p. 1]. E apareceu um custo: mesmo partindo de código que funcionava, erros de compilação e testes falhando continuaram comuns no caminho [@keuning2020, p. 9]. Reconhecer o problema não protege da quebra ao consertá-lo. Por isso o desafio desta aula manda fotografar as respostas antes.
 

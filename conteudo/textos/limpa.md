@@ -356,6 +356,47 @@ Rocha aplicou a verificação a seis sistemas da Universidade de Brasília, trê
 
 Juntos, os três trabalhos mudam o desenho da defesa. Uma regra curta, que cabe na mensagem de erro do teste, ataca a causa principal, que é não saber. Um documento de quarenta páginas a alimenta.
 
+## Um bloqueio de nove dias por um campo que avisa de amendoim
+Falta uma razão que os três estudos deixam na sombra: às vezes a pessoa cumpre a regra e perde algo que importa mais. A cena é composta e fictícia, com números inventados.
+
+Uma rede de doze cinemas mantém dois programas parecidos por fora. Um calcula o preço do ingresso, com meia-entrada, sessão de quarta e convênio. O outro guarda o cadastro da lanchonete: nome, preço, foto. Os dois seguem o mesmo padrão, de quatro anéis.
+
+Uma mãe reclama que a pipoca doce não avisa que tem amendoim. Tadeu, há dois meses na equipe, acrescenta o campo `alergenos` ao cadastro. Pela versão direta, seriam 2 arquivos. Pelo padrão, são 11. Ele faz 10 e envia. Volta uma linha de Ivone, a referência técnica: "falta o conversor de saída. Leia o padrão, seção 4". O padrão tem 38 páginas.
+
+O campo leva nove dias para ir ao ar. Enquanto isso, uma atendente cola um papel escrito à mão no vidro, em uma das doze lojas.
+
+### O que a regra guarda para cada um
+**Ivone** escreveu o padrão depois de um mês ruim. A regra da meia-entrada morava em três lugares, um deles ficou para trás, e a rede devolveu dinheiro de 2.140 ingressos. Ela atende cinco equipes, sozinha. Se cada uma decidir o que é "regra de verdade", o próximo erro vai nascer em um cadastro que alguém jurou ser inofensivo. O padrão único é o que permite que ela revise trinta mudanças por mês sem conhecer todas.
+
+**Tadeu** concorda com proteger o preço. Ele discorda de proteger a pipoca, e não disse isso a ninguém. Dois meses de casa lhe pareceram pouco para questionar 38 páginas. Aos colegas, comentou que "é burocracia". A Ivone, escreveu "ok, ajusto".
+
+O "ok" é a parte cara. Ivone lê concordância, e o padrão fica sem a única informação que poderia melhorá-lo.
+
+### Contar antes de discutir
+Tadeu troca o comentário de corredor por uma conta. Nos últimos seis meses, 46 mudanças passaram pela revisão. Em 31, ninguém tocou em decisão nenhuma: um campo atravessou os anéis e saiu igual. Em 15, havia regra, e em 4 delas Ivone pegou um erro de preço antes do cinema.
+
+O número dá razão aos dois. As 4 são o motivo de o padrão existir. As 31 são a fila em que o aviso de amendoim esperou.
+
+Existe pesquisa sobre cobrar um conjunto inteiro de regras. Cathal Boogerd e Leon Moonen compararam, em um programa em C para TV no celular, as violações de um padrão de codificação e os trechos que depois tiveram defeito consertado. De 72 regras violadas ali, 9 apontavam as linhas com defeito melhor do que um sorteio, e 29 não apontaram nenhuma [@boogerd2008, p. 14 e 17]. Como todo conserto tem alguma chance de introduzir um erro, os autores admitem que cumprir o padrão inteiro poderia ter deixado aquele programa **menos** confiável. É um projeto só, e o estudo mede defeitos. Ele não mede o que Ivone também quer, que é uma pessoa nova entender a pasta no primeiro dia.
+
+### Qual padrão sobra na segunda-feira
+Há duas respostas prontas, e as duas têm defesa. Manter os quatro anéis em tudo dispensa a conversa "aqui tem regra?", e cobra pelas 31. Deixar cada equipe escolher acaba com a fila, e joga fora o que as 4 ensinaram.
+
+Os dois escrevem uma terceira, em meia página. Dois anéis em todo lugar, com o teste de `import` cobrando a seta. Os outros dois entram quando o módulo passa neste teste: **duas pessoas da casa poderiam discordar do resultado?** Sobre o preço de uma quarta-feira com convênio, sim. Sobre o nome da pipoca, não. E mudança em cadastro deixa de esperar por Ivone: qualquer colega da equipe aprova.
+
+O que se perde: quem muda de equipe encontra dois formatos. Uma regra vai nascer escondida em um cadastro, porque sempre nasce, e por isso Ivone passa uma hora por mês procurando `if` novo nos módulos de dois anéis. Ela perde também uma coisa que só contou a Tadeu: gostava de ser consultada sobre tudo.
+
+::: exercicio Refaça o comentário que trava
+Você é Ivone, na primeira leitura da mudança de Tadeu. Falta um conversor, o padrão ainda vale, e o campo avisa sobre alergia. Escreva o comentário em até cinco frases.
+:::
+::: solucao
+Uma versão: "Obrigada, este aviso protege gente, então quero no ar hoje. Pelo padrão de hoje falta o conversor de saída; aqui está um exemplo de 6 linhas, e eu mesma acrescento se você preferir. Aprovo assim que o teste passar. Fiquei em dúvida se um cadastro sem regra precisa dessa peça. Você, que acabou de percorrer os 11 arquivos, viu alguma que proteja algo?"
+
+**Correção, de 0 a 5.** Trata a urgência como parte da revisão (1). Diz o que falta de modo que dê para fazer, sem mandar ler 38 páginas (1). Oferece ajuda sem tirar a mudança das mãos dele (1). Faz uma pergunta que pode derrubar a própria regra (1). Deixa claro o que ainda vale hoje (1). Quem dispensa a regra em silêncio, por pena ou pressa, perde o último ponto: a próxima pessoa vai ouvir outra coisa.
+:::
+
+**Um degrau acima.** Uma principal desconfia de toda regra que só uma pessoa consegue cobrar: o tamanho da fila passa a ser o tamanho da agenda dela. A diretora da rede tem uma lembrança a revisar. Depois dos 2.140 ingressos, foi ela quem disse "isso não pode acontecer nunca mais", sem dizer onde, até que custo e com que ajuda. As 38 páginas são a resposta que uma pessoa sozinha conseguiu dar.
+
 ## O benefício é menos medido do que se imagina
 Se a inversão de dependências reduz o acoplamento, deveria dar para ver nos números. As tentativas são instrutivas.
 

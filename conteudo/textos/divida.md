@@ -69,6 +69,50 @@ A tese de Sávio Freire, na UFBA, reuniu respostas de 653 profissionais de seis 
 
 São opiniões de quem respondeu, sobre um caso escolhido por elas. Ainda assim, a lista tem uma lição para quem vai pedir tempo: a discussão que decide é sobre prazo e interesse. Levar um argumento sobre elegância do código responde a uma pergunta que ninguém fez.
 
+## Quando a dívida tem autora, e ela está na sala
+Prazo e interesse decidem mais do que a complexidade. Há mais uma coisa na mesa, que nenhuma das respostas da pesquisa nomeia: a dívida foi feita por alguém. A cena é composta e fictícia, com números inventados.
+
+Uma empresa de manutenção de câmaras frias contratou Murilo para liderar a tecnologia. Na quinta semana, ele apresenta uma lista de onze dívidas. A primeira diz: "Despacho de técnicos: gambiarra absurda, feita sem pensar". Conserto de 30 dias, juros de 5 dias por mês. A conta é boa: empata em seis meses.
+
+Rosângela escreveu o despacho. Está sentada a duas cadeiras dele. Ninguém olha para ela, e por isso todo mundo percebe.
+
+### Os 19 dias que não estão na lista
+Em 2020, uma concorrente fechou, e 1.200 câmaras passaram para a empresa em uma noite. Os chamados eram distribuídos por telefone. Rosângela fez o despacho em 19 dias, com três atalhos, e mandou um e-mail dizendo quais eram. Pediu duas vezes para voltar a eles. As duas respostas foram "depois do trimestre". Hoje são 4.700 câmaras.
+
+É o caso de Cunningham que abre esta aula, com um agravante: ela **sabia** quais eram os atalhos e avisou. Faltou quem pagasse.
+
+Murilo não leu o e-mail, porque ninguém contou que existia. Ele foi contratado para acelerar entregas e tem um trimestre para mostrar resultado. Já aprendeu, em outros lugares, que texto morno não ganha verba.
+
+Rosângela também não está limpa na história. Desde março, a tabela fixa de técnicos, um dos três atalhos, manda chamados para uma pessoa que saiu. Ela corrige à mão toda segunda e não contou a ninguém. Depois daquele slide, conta menos ainda.
+
+### O adjetivo funciona, e esse é o problema
+Nathan Cassee e colegas mostraram a 59 pessoas que desenvolvem software descrições de dívidas técnicas, com e sem linguagem negativa. Entre quem concorda em ler negatividade como sinal de prioridade, o tom negativo tornou quase duas vezes mais provável a nota de urgência subir do que cair. Entre quem discorda, o efeito ficou perto de nenhum. E 67% disseram ser inaceitável escrever assim para ganhar prioridade [@cassee2025, p. 18 a 22]. São quatro descrições, em um experimento, com muita incerteza nas estimativas. O estudo avalia o tom sobre o **código**, e não sobre quem o fez.
+
+Murilo tem, então, um pouco de razão sobre a verba. O que ele não contabilizou é o preço. Quem fez o próximo atalho vai escondê-lo, e uma lista de dívidas depende de quem as conhece.
+
+| O que fazer com a linha | Ganha | Perde |
+|---|---|---|
+| Deixar como está | atenção rápida de quem decide | as informações de quem sabe |
+| Tirar da lista, para poupar Rosângela | paz por uma semana | 5 dias por mês, e a verdade |
+| Reescrever com data, contexto e número | uma conta que se sustenta, e o e-mail volta à mesa | tempo, e a imagem de quem chega vendo tudo |
+
+Murilo procura Rosângela a sós e pergunta: "o que você sabia em 2020 que eu não sei?". Ela mostra o e-mail. No dia seguinte, mostra a tabela. Os juros sobem para 6 dias, porque a correção de segunda não estava na conta.
+
+A linha nova: "Despacho. Feito em 19 dias, em 2020, para receber 1.200 câmaras. Três atalhos declarados na época. Com 4.700, custam 6 dias por mês. Conserto: 30 dias". Na reunião seguinte, ele diz que a frase anterior era dele e estava errada.
+
+Falta decidir quem conserta. Murilo quer Rosângela, que conhece tudo. Ela não quer: seria mais um ano como a dona do despacho. Acertam que outra pessoa conserta e ela responde perguntas, quatro horas por semana. O conserto passa de 30 para 38 dias. É o preço de o conhecimento deixar de morar em uma cabeça só.
+
+::: exercicio Reescreva a linha
+Na lista está escrito: "Relatório de peças: um horror, ninguém sabe quem deixou isso passar". Você sabe que ele foi feito em 2022, em oito dias, para uma fiscalização, e que hoje custa 2 dias por mês. Reescreva a linha em até quatro frases e diga o que perguntaria antes.
+:::
+::: solucao
+Uma versão: "Relatório de peças. Feito em 2022, em oito dias, para atender a uma fiscalização, que foi atendida. Hoje custa cerca de 2 dias por mês, porque cada peça nova exige mexer em três lugares. Conserto: a estimar com quem mantém". Antes, eu perguntaria a quem fez: "que atalhos vocês escolheram, e algum deles ainda protege alguma coisa?".
+
+**Correção, de 0 a 5.** Diz o que o atalho comprou (1). Traz o custo de hoje com uma causa que se pode conferir (1). Não inventa o que não sabe, como o principal (1). Não julga pessoa nem usa adjetivo no lugar de número (1). Pergunta a quem fez antes de publicar (1). A causa "três lugares" é exemplo: se você não a verificou, escreva "causa a confirmar".
+:::
+
+**Um degrau acima.** Uma principal acrescenta à lista de dívidas uma coluna: "o que isto comprou, e quem aceitou". Uma diretora lê essa coluna e acha a própria assinatura. Foi ela quem disse "depois do trimestre", duas vezes. Uma dívida sem o nome de quem a autorizou parece sempre culpa de quem digitou.
+
 # rodar
 ## Quando os juros crescem, a pergunta muda de "se" para "de quanto em quanto tempo"
 A conta da aula supõe juros constantes. Eles podem crescer, porque código novo copia e contorna o que encontra. William Levén e colegas testaram isso em um experimento com 29 pessoas, que estenderam sistemas com muita ou pouca dívida. No sistema com muita dívida, a chance de duplicar uma lógica que já existia foi estimada em 102% maior, para alguém com dez anos de experiência, e a ferramenta de análise achou 117% mais problemas no que foi escrito [@leven2024, p. 22-23]. As pessoas estavam, em parte, cientes disso [@leven2024, p. 26].

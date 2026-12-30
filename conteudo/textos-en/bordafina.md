@@ -416,6 +416,49 @@ Web route, command and agent come readily to mind. The other doors tend to be le
 
 The last two appear in the study by Yang and colleagues. One system had programs that bypassed the application's rules to import data from other forum programs, and four problems in another came from changes made directly in the database [@yang2020, p. 7]. A core written in Python protects neither of these paths. For what must never be broken, such as a unique or mandatory value, the database is the last edge, and repeating the rule there is a copy worth its price. Generate it from the same definition when you can.
 
+## "It's only in the app, it's one line"
+Edges have bosses too. Each channel answers to an area, with a target, and the copy of the rule is often born from a request in a corridor. The scene is composite and fictional, and the numbers are made up.
+
+A ferry company lets people cancel a car booking, with a refund, up to 24 hours before. The rule lives in the core, and three edges call it: app, telephone and counter. Breno, director of the digital channel, meets Kelly in the lift. "Can we make it 2 hours, only in the app? It's one line." Kelly replies: "yes, we can". That afternoon she writes an `if` in the app's edge.
+
+Three weeks later, Josué serves two families at the counter. Both were booked on the same ferry, and both gave up three hours before. One cancelled in the app and got the money back. The other came to him, and doesn't. "But isn't it the same company?", the mother asks. Josué has no answer, because nobody told him.
+
+### Each with their own sum
+Breno has a target for bookings through the app, and people complain about the 24-hour limit. His request is a good one, and there is data behind it.
+
+Odete, who looks after the telephone and the counter, saw the calls go up and thought it was the rain. When she finds out, she feels she has been cheated. Breno didn't think of her. That is not the same as thinking of harming her.
+
+Kelly knew the rule should live in the core. She said yes in four seconds, to a director, in a lift.
+
+### Whoever asks doesn't feel the weight of the request
+Vanessa Bohns, Mahdi Roghanizad and Amy Xu studied people who suggest a wrong action to others, such as telling a white lie or committing a small act of vandalism. In four studies, those who made the suggestion underestimated their own influence, because they didn't notice how uncomfortable saying no would be [@bohns2013]. We read the abstract. They were students and online participants, some of them facing imagined stories. Nor is Breno's request unethical. The lesson takes a hypothesis from it, and not a measurement: if a peer already weighs on people without knowing, a director may weigh more, and leave the lift thinking he has heard a technical assessment.
+
+Responsibility doesn't pass entirely to him. Kelly could have said a third thing, besides yes and no.
+
+### If the exception is the company's, it lives in the core
+| Path | Gains | Loses |
+|---|---|---|
+| Keep the `if` in the app | Breno's target, now | two answers to the same question, and Josué's word |
+| Go back to 24 hours everywhere | a single rule | what Breno found out about the people who book |
+| Take the limit to whoever answers for the rule, and change it in the core | a decision that holds in all three channels, or a difference someone owns | 12 days, and the app's exclusive advantage |
+
+The third path forces the sum nobody had done. A space cancelled 2 hours before departure is hardly ever taken by another car. That means, on average, 3 empty spaces per crossing, at £17, over 8 crossings a day: £408 a day. At 6 hours, most of them are sold again. Breno, Odete and the finance area choose 6 hours, in all three channels.
+
+Notice what architecture did here. It didn't decide the limit. Nor did it forbid the channels to differ: "in the app, 2 hours" would be a legitimate rule, if someone answered for it, and it would go into the core with the channel as part of the request. What it prevented was a rule with no owner.
+
+Kelly deletes the `if` and tells Breno: "I answered too fast in the lift. It was one line of code and a decision for three areas". He loses the exclusivity and waits 12 days for something he had got in an afternoon. Odete gains a place in the conversation, and some work with it: training 14 people at the counters. Josué's family gets the money, by her decision.
+
+::: exercicio Answer in the lift
+Someone senior asks for an exception in one channel only and says that "it's one line". Write your spoken answer, in up to four sentences, plus one question.
+:::
+::: solucao
+One version: "I can write the line today. What I don't know is what the counter will say to someone who asks for the same thing. If it is a company rule, I put it in one place and it holds wherever you decide. In an hour I'll send you what needs answering. Who else answers for that limit besides you?"
+
+**Marking, from 0 to 5.** Doesn't pretend it is technically hard (1). Shows the effect on someone who isn't in the lift (2). Offers a next step with a time (1). Asks whose rule it is (1). If you have already said yes, the version that counts is the message back on the same day: "I answered quickly, and something is missing".
+:::
+
+**One step up.** A principal creates a short route for "it's one line": who is asking, which channel, who answers for the rule, a reply within a day. Without it, the lift wins. A director in Breno's place learns something about his own sentence. Coming from him, "can we make it?" doesn't arrive as a question. It is worth adding: "and what would you need to tell me for me to drop it?".
+
 ## When the rule changes, old data becomes a channel
 The parity theorem assumes the same rule. Time breaks that condition. When you tighten a limit, you create two groups of data, and the old one starts speaking a language the new core refuses.
 

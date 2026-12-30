@@ -361,6 +361,47 @@ Rocha applied the check to six systems at the University of Brasília, three in 
 
 Together, the three studies change how the defence should be designed. A short rule that fits in the test's error message attacks the main cause, which is not knowing. A forty-page document feeds it.
 
+## A nine-day block over a field that warns about peanuts
+One reason stays in the shade in all three studies: sometimes a person obeys the rule and loses something that matters more. The scene is composite and fictional, with made-up numbers.
+
+A chain of twelve cinemas maintains two programs that look alike from the outside. One works out ticket prices, with half-price tickets, Wednesday sessions and partner discounts. The other holds the snack bar's catalogue: name, price, photograph. Both follow the same standard, with four rings.
+
+A mother complains that nothing on the sweet popcorn says it contains peanuts. Tadeu, two months into the team, adds an `allergens` field to the catalogue. The direct version would take 2 files. The standard takes 11. He does 10 and sends the change in. One line comes back from Ivone, the technical reference: "output converter missing. Read the standard, section 4". The standard has 38 pages.
+
+The field takes nine days to go live. Meanwhile, an attendant tapes a handwritten note to the glass, in one of the twelve cinemas.
+
+### What the rule guards for each of them
+**Ivone** wrote the standard after a bad month. The half-price rule lived in three places, one of them was left behind, and the chain refunded 2,140 tickets. She serves five teams, alone. If each of them decides what counts as "a real rule", the next mistake will be born in a catalogue that somebody swore was harmless. One standard for everything is what lets her review thirty changes a month without knowing each of them.
+
+**Tadeu** agrees with protecting the price. He disagrees with protecting the popcorn, and has told nobody. Two months in the job seemed too short to question 38 pages. To his colleagues, he said "it's bureaucracy". To Ivone, he wrote "ok, I'll fix it".
+
+The "ok" is the expensive part. Ivone reads agreement, and the standard goes without the one piece of information that could improve it.
+
+### Count before you argue
+Tadeu swaps the corridor remark for a count. Over the last six months, 46 changes went through review. In 31, nobody touched a decision of any kind: a field crossed the rings and came out the same. In 15 there was a rule, and in 4 of those Ivone caught a pricing mistake before the cinema did.
+
+The numbers prove both of them right. The 4 are why the standard exists. The 31 are the queue where the peanut warning stood waiting.
+
+There is research on enforcing a whole set of rules. Cathal Boogerd and Leon Moonen compared, in a C program for television on mobile devices, violations of a coding standard with the lines that later had a fault repaired. Of the 72 rules violated there, 9 pointed at faulty lines better than a random draw would, and 29 pointed at none [@boogerd2008, p. 14 and 17]. Since every repair has some chance of introducing a mistake, the authors admit that obeying the whole standard might have left that program **less** reliable. It is a single project, and the study measures faults. It does not measure the other thing Ivone wants, which is for a new person to understand the folder on day one.
+
+### Which standard is left on Monday morning
+Two answers come ready-made, and both can be defended. Keeping four rings everywhere saves the conversation "is there a rule here?", and charges for it in the 31. Letting each team choose clears the queue, and throws away what the 4 taught.
+
+The two of them write a third, on half a page. Two rings everywhere, with the `import` test enforcing the arrow. The other two come in when the module passes this test: **could two people here disagree about the result?** About the price of a Wednesday with a partner discount, yes. About the name of the popcorn, no. And a catalogue change no longer waits for Ivone: any colleague in the team can approve it.
+
+What is lost: people who move between teams find two shapes. Some rule will be born hidden in a catalogue, because one always is, and so Ivone spends an hour a month looking for new `if`s in the two-ring modules. She also loses something she told only Tadeu about: she liked being consulted on everything.
+
+::: exercicio Rewrite the blocking comment
+You are Ivone, on your first reading of Tadeu's change. A converter is missing, the standard still applies, and the field warns about an allergy. Write the comment in five sentences at most.
+:::
+::: solucao
+One version: "Thank you, this warning protects people, so I want it live today. Under today's standard the output converter is missing; here is a 6-line example, and I'll add it myself if you prefer. I'll approve as soon as the test passes. I'm now unsure that a catalogue with no rules needs that piece. You have been through all 11 files: did you see any that protects something?"
+
+**Marking, from 0 to 5.** Treats the urgency as part of the review (1). Says what is missing in a way that can be acted on, without sending anyone to 38 pages (1). Offers help without taking the change out of his hands (1). Asks a question that could bring down the rule itself (1). Makes clear what still applies today (1). Anyone who waives the rule in silence, out of pity or hurry, loses the last point: the next person will be told something else.
+:::
+
+**One step up.** A principal is wary of any rule that only one person can enforce: the length of the queue becomes the size of her diary. The director of the chain has a memory to revisit. After the 2,140 tickets, she was the one who said "this must never happen again", without saying where, at what cost, or with whose help. The 38 pages are the answer one person was able to give alone.
+
 ## The benefit is measured less than people imagine
 If inverting dependencies lowers coupling, it ought to show in the numbers. The attempts are instructive.
 

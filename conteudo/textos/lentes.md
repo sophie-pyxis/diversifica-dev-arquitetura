@@ -228,6 +228,51 @@ setor:
 
 Quanto custa? Com 20 minutos por peça para a primeira pessoa e 10 para a segunda, 120 peças pedem 60 horas. Os números são inventados; meça as dez primeiras e refaça a conta. Se o total assustar, etiquete só o que a próxima decisão exige, como os sistemas de uma negociação com fornecedor.
 
+## A etiqueta que chegou à diretoria antes de chegar ao time
+O passo 5 do método, pedir a uma segunda pessoa, parece um luxo quando há prazo. Veja o que ele evita. A cena é composta e fictícia, com números inventados.
+
+Uma cooperativa de crédito rural negocia com três fornecedores. Aurélio, arquiteto corporativo, tem duas semanas para dizer o que cada produto cobre. Ele etiqueta os 48 sistemas da casa com os domínios do setor. Está sozinho, e marca a relação como `exata` em todos, porque o campo era obrigatório.
+
+A consulta funciona. Nove sistemas têm o mesmo domínio que um dos produtos. Na apresentação ao conselho, eles aparecem em uma coluna com o título "cobertos pelo produto". Um deles é o de renegociação de dívidas, que Dirce mantém com três pessoas. Ela descobre por uma foto da tela, mandada por um colega: "vocês vão acabar?".
+
+### Duas listas que ninguém tinha escrito
+Dirce poderia ter respondido na mesma moeda, com um texto sobre a ignorância da arquitetura. Ela pede uma hora e o passo 3.
+
+O que a definição do domínio inclui e o sistema dela não faz: envio a cartório e venda de carteira (definição inventada para a cena). O que o sistema dela faz e o domínio não inclui: remarcar parcelas pela **colheita**. Em ano de seca, o vencimento segue a safra, e não o mês. Dos 3.900 contratos renegociados, 1.130 estão nessa regra.
+
+As duas listas têm itens. Pela tabela do método, a relação não é exata; é próxima. E dois "quase" em sequência, do produto ao domínio e do domínio ao sistema, não autorizam a palavra "cobertos".
+
+Dirce também precisou engolir uma parte. Boletos, cartas e lembretes são metade do código dela, e o produto faz os três melhor. Isso ela não tinha contado a ninguém.
+
+### Por que os dois tinham pressa
+Aurélio queria comparar fornecedores com a mesma régua. Sem uma lista comum, cada um descreve o próprio produto com as palavras que o favorecem, e a cooperativa já comprou mal assim. O trabalho dele protege todos os times, e nenhum deles o tinha procurado para agradecer.
+
+Dirce queria não ser a última a saber. Ela trata de famílias em ano ruim, e viu essa parte do trabalho desaparecer dentro de uma etiqueta.
+
+Beth Bechky estudou, em uma fábrica, engenheiros, técnicos e montadores em volta de dois objetos: os desenhos e as máquinas. Eles serviam para resolver problemas entre os grupos. Serviam também para outra coisa: ter autoridade sobre o desenho reforçava ou redistribuía **de quem era** cada tarefa, e quão legítimo parecia o trabalho de cada grupo [@bechky2003]. Lemos o resumo. A passagem de um desenho de engenharia para uma coluna de inventário é nossa, e ajuda a entender por que uma etiqueta errada doeu mais do que um erro de digitação. **Quem etiqueta descreve o sistema e, sem querer, diz quem é substituível.**
+
+### Quem assina a relação
+Deixar cada time etiquetar a si mesmo daria uma casa em que tudo é único e nada se compara. Deixar com Aurélio dá velocidade, e o que acabou de acontecer. Eles combinam o seguinte:
+
+- toda etiqueta usada em decisão de compra tem duas assinaturas, a de quem cuida do vocabulário e a de quem cuida da peça;
+- se as duas discordam, as duas versões aparecem, e a decisão espera por uma conversa com data;
+- etiqueta com uma assinatura só pode ficar no inventário, e não pode ir para slide que decida algo.
+
+Fazer isso com 48 sistemas tomaria 48 horas, contando meia hora de duas pessoas em cada um. Eles fazem com os nove da negociação, em 9 horas. O resultado: cinco exatas, três próximas e uma que era engano de nome.
+
+A reunião com os fornecedores escorrega oito dias, e um desconto de 40 mil reais expira. Aurélio leva a conta ao conselho junto com a correção, e diz que o erro da coluna foi dele. Os outros 39 sistemas continuam com uma assinatura, e um dia alguém vai esquecer a regra e pôr um deles em um slide.
+
+::: exercicio Reescreva o título da coluna
+A coluna dizia "cobertos pelo produto". Você tem cinco relações exatas, três próximas e uma dúvida. Escreva o novo título e a nota de rodapé, em até quatro frases, para um conselho que lê a página em trinta segundos.
+:::
+::: solucao
+Uma versão. Título: "O que o produto pode substituir: 5 sim, 3 em parte, 1 em estudo". Nota: "Em parte quer dizer que falta algo que usamos. Na renegociação de dívidas, falta o vencimento pela safra, que vale para 1.130 contratos em ano de seca. Cada linha foi conferida pela arquitetura e pelo time responsável, em 14 de maio. A versão apresentada em abril dizia 9 e estava errada."
+
+**Correção, de 0 a 5.** O título já traz a divisão, sem depender da nota (1). "Em parte" vem com a consequência para uma pessoa associada, e não com o nome da relação (1). Diz quem conferiu e quando (1). Corrige em público o que foi público (1). Não usa a nota para defender nenhum dos lados (1).
+:::
+
+**Um degrau acima.** Uma principal cuida da coluna "relação" mais do que da coluna "domínio", porque é nela que um "quase" vira um "sim". Uma diretora repara no que a pergunta dela fez: pedir, em duas semanas, "uma lista do que o produto cobre" produz uma lista, com ou sem os times. O prazo escolheu quem seria ouvido antes de Aurélio abrir a planilha.
+
 ## Gerar o desenho ou desenhar o inventário
 Se as visões precisam concordar, por que não atualizar uma a partir da outra, nos dois sentidos? Bancos de dados chamam isso de problema de atualização de visões. Nathan Foster e colegas o estudaram com um objeto que, por coincidência feliz, batizaram de *lens*: um par de funções. Uma, *get*, tira a visão da fonte. Outra, *put*, recebe a visão alterada **e a fonte antiga**, e devolve a fonte nova [@foster2007, p. 6].
 

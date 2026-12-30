@@ -326,6 +326,49 @@ The table below is this lesson's rubric for the five ideas in the review. It fol
 
 The last column asks for a fact about changes. It is what separates someone who memorised the pattern from someone who knows when to do without it.
 
+## Two experienced people, two verdicts, and somebody in the middle
+The formula treats disagreement as an error the average wipes out. In code review there is no average: there is a person waiting to know what to do. The scene is composite and fictional, with made-up numbers.
+
+An agricultural weather centre warns growers when frost is coming. Noel, five months into the team, writes the rule in 14 lines: fetch the temperature from the station, compare it with 3 degrees, send the message. Two comments arrive on the same afternoon.
+
+**Sílvio:** "The rule is talking to the station. This calls for a port."
+
+**Marta:** "Please, no port for a single station. Keep it together."
+
+Noel creates the port. Marta rejects it. Noel puts it back together. Sílvio rejects it. In the third version he puts the port in a separate file, with half a page of text to please them both, and both of them comment on the text. Eleven days have gone by. The first cold front is forecast for 9 days from now. There are 23 comments, and in none of them have Sílvio and Marta spoken to each other.
+
+### Each verdict has a history
+On another project, Sílvio spent four months changing station suppliers with the rule scattered through the code. Marta inherited a system in which adding up rainfall meant opening eight classes. Both get the rubric's "Recognises" column right. Neither filled in the last one, which asks for **a real change and who would request it**.
+
+Noel, for his part, believes that the two disagree because **he** has not understood yet. It is the most natural reading for somebody who arrived recently, and it is wrong. He has not asked, either, and he is right to find it hard: requesting that two senior people sort it out seems to say that one of them is in the way.
+
+### What was seen in divided reviews
+Toshiki Hirao and colleagues examined 49,694 reviews in two open source communities. Among versions that received more than one score, 15% to 37% had opposing scores. When the two were of equal strength, 71% of the changes went in eventually. In 70% of the divided cases, the negative score came **after** the positive one [@hirao2022, p. 1 and 2]. And in more than half of the changes with strong opposing scores that went in, the objection was settled without altering the code: somebody persuaded somebody, or it was enough to wait for the right date [@hirao2022, p. 8].
+
+The article opens with the other ending. Two reviewers argued for five days about the scope of a change and reached no agreement. The person who had written it took no part in the conversation. A month later they gave up, and never sent that project anything again [@hirao2022, p. 1]. It is one case, and the study does not prove why the person left. These are open communities, where leaving costs little. In a company, those who give up tend to stay in their chair.
+
+Together, the numbers take a weight off Noel. Diverging is common, and much of it is settled **between those who diverge**, and not with a fourth version.
+
+### A fifteen-minute conversation, and what it takes away
+On the twelfth day, Noel writes to both in the same message: "I have two opposite requests and can meet either. Which change is each of you trying to make cheaper? Could you answer me together by tomorrow?".
+
+Sílvio and Marta talk on the phone. He says there is a second supplier on trial for August, which Marta did not know. She says the 3-degree limit has already changed three times this year, depending on the crop, which Sílvio did not know. Both changes exist. The answer comes back with one signature: a function that takes the temperature and the limit, and a single point that talks to the station. It is 17 lines. By the rubric, that is a port. By its size, it is what Marta wanted.
+
+The team takes three agreements from it. Every comment starts with **blocker**, **suggestion** or **taste**, and only the first holds the change. A blocker brings the real change it protects. And when two blockers contradict each other, those who wrote them have a day to settle it, and whoever wrote the code waits without lifting a finger.
+
+It costs something. Part of what people learned by reading the argument in public now happens on the phone, and so the two of them start leaving a three-line summary. Sílvio misses "winning" arguments in front of the team, and admits it with a laugh a week later. And the word "taste" will sometimes shrink an objection that was a good one.
+
+::: exercicio You are the second to comment
+A colleague has already written on Noel's change: "extract a class for the sending". You disagree: the sending is one line and has not changed in two years. Write your comment, in four sentences at most, knowing that Noel will read both.
+:::
+::: solucao
+One version: "Noel, hold off on this for a moment. Renata, I would keep the sending in the function: it is one line, and the history shows no change in two years. Can you see a change coming that I don't know about? If so, I'll go with your proposal; let's settle it by noon tomorrow, and one of us writes the decision here."
+
+**Marking, from 0 to 5.** Talks to the person who disagrees, and not over the head of the one waiting (1). Tells Noel what to do now (1). Brings a fact that can be checked (1). Asks about the real change and accepts losing (1). Sets a deadline and says who writes the decision (1).
+:::
+
+**One step up.** A principal counts how many changes stood still between two opposing verdicts, and treats that number as a fault of the process, and not of whoever sent them. The centre's director named Sílvio and Marta "references" on the same day, with the same word, and did not say who closes the matter when they disagree. Noel discovered that gap by himself, with a frost on the way.
+
 ## Recognising is not fixing, and feedback has to arrive in time
 Keuning, Heeren and Jeuring recorded what 133 students did in a tutor that asks them to improve code that is already correct, gives layered hints and checks each step. Those who already programmed solved on average 92% of the problems present [@keuning2020, p. 1]. The difficulty was concentrated in untangling nested decisions [@keuning2020, p. 1]. And a cost appeared: even starting from code that worked, compiler errors and failing tests remained common along the way [@keuning2020, p. 9]. Recognising the problem does not protect you from breaking things as you fix it. That is why this lesson's challenge tells you to photograph the answers first.
 

@@ -251,6 +251,59 @@ Muita discussão de vocabulário é da terceira linha vestida de segunda. Se dua
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="78" y="26" font-size="16" fill="#6aaeff" text-anchor="middle">volume</text><text x="318" y="26" font-size="16" fill="#facc15" text-anchor="middle">obra</text><rect x="36" y="42" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="66" font-size="16" fill="#e6edf3" text-anchor="middle">101</text><path d="M122 60L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 60L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="86" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="110" font-size="16" fill="#e6edf3" text-anchor="middle">102</text><path d="M122 104L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 104L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="130" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="154" font-size="16" fill="#e6edf3" text-anchor="middle">103</text><path d="M122 148L236 104" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 148L236 104"/></circle><path d="M236 104l-11 -5v10z" fill="#a9b7c6"/><rect x="36" y="186" width="84" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="78" y="210" font-size="16" fill="#e6edf3" text-anchor="middle">104</text><path d="M122 204L236 204" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 204L236 204"/></circle><path d="M236 204l-11 -5v10z" fill="#a9b7c6"/><rect x="240" y="80" width="152" height="48" rx="8" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="316" y="110" font-size="16" fill="#e6edf3" text-anchor="middle">Dom Casmurro</text><rect x="240" y="180" width="152" height="48" rx="8" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="316" y="200" font-size="16" fill="#e6edf3" text-anchor="middle">Quarto de</text><text x="316" y="219" font-size="16" fill="#e6edf3" text-anchor="middle">Despejo</text><text x="316" y="152" font-size="15" fill="#fb8b8b" text-anchor="middle">qual volume?</text></svg>
 ```
 
+## "Chegou" quando? Um atendimento, dois relógios
+A terceira linha da tabela merece uma cena inteira, porque é ela que decide se a separação dos sentidos sai do papel. A cena é composta e fictícia, com números inventados.
+
+Quatro municípios dividem um serviço de ambulâncias. O contrato diz: "em 75% dos chamados graves, a ambulância chega em até 12 minutos". Este é um chamado de uma terça-feira:
+
+| Hora | O que aconteceu |
+|---|---|
+| 14:02:10 | o telefone toca |
+| 14:03:25 | a central confirma o endereço |
+| 14:04:40 | a ambulância sai |
+| 14:13:50 | ela para no portão do prédio |
+| 14:17:05 | a equipe está ao lado da paciente |
+
+Pela regra da central, que conta do endereço confirmado ao portão, foram 10 min 25 s. Cumpriu. Para a filha que ligou, foram 14 min 55 s, do toque até alguém se ajoelhar ao lado da mãe. Não cumpriu.
+
+Thaís recebeu a tarefa de criar o campo `chegada` em um sistema novo. Ela refaz a conta do mês com os dois relógios, usando as fichas de papel das equipes. São 410 chamados graves. Pelo primeiro, 338 ficam em até 12 minutos: 82%. Pelo segundo, 213: 52%. O contrato pede 75%.
+
+### Ninguém está mentindo
+**Nilton** coordena as equipes de rua. O relógio do portão mede o que ele controla. Elevador quebrado, porteiro que não abre e escada estreita não são dele, e a multa prevista no contrato pagaria uma ambulância a menos.
+
+**Zoraide** dirige a central. Ela sabe que há um intervalo depois do portão, e já quis medi-lo. Para isso, alguém da equipe teria de tocar em uma tela no pior segundo do atendimento, com luvas.
+
+**Os municípios** assinaram "chega" e pensaram na paciente. Ninguém perguntou de que porta se falava, e o contrato tem três anos.
+
+Thaís percebe o tamanho da palavra quando sugere, na reunião, renomear o campo para `chegada_no_portao`. A sala esfria. Nilton pergunta: "quem pediu isso?". O nome atual não é descuido. É o lugar onde um desacordo foi guardado para que todos pudessem continuar trabalhando.
+
+### O que houve em um lugar que contou assim
+Gwyn Bevan e Richard Hamblin estudaram a meta britânica de atender 75% dos chamados com risco de vida em 8 minutos. A definição oficial parava o relógio quando o veículo chegava ao local. Na prática, serviços diferentes davam partida no relógio em momentos diferentes, e a parcela de chamados classificados como graves variava cinco vezes de um para outro [@bevan2008, seções 3.4 e 4.1]. Onde o mau resultado virava nota pública, uma nova análise dos dados encontrou tempos "corrigidos" à mão em cerca de um terço dos serviços [@bevan2008, seção 3.5].
+
+O mesmo artigo impede a conclusão apressada de que a meta não prestava. As correções mais gritantes explicariam no máximo 6 pontos do resultado, e a melhora chegou a 20 [@bevan2008, seção 3.5]. A meta apressou ambulâncias **e** pressionou relógios. O caso britânico é público e grande, e a leitura para o consórcio de Thaís é nossa.
+
+### Dois nomes, e a ordem em que se conta
+Trocar o sentido da palavra de um dia para o outro transformaria 82% em 52% no meio de um contrato. Manter a palavra curta deixa o sistema novo afirmar algo que a filha da paciente sabe que é falso. Thaís propõe três passos.
+
+1. Dois campos, `parada_no_local` e `contato_com_paciente`. Não existe `chegada` no sistema.
+2. O contrato em vigor continua medido pelo primeiro, com o nome inteiro no relatório: "do endereço confirmado à parada no local".
+3. O segundo é medido por três meses, sem meta e sem multa, em um botão único. A equipe aperta quando puder, e o atraso do aperto também é anotado.
+
+Falta o mais difícil: quem conta aos municípios, e quando. Nilton quer esperar os três meses. Zoraide acha que, se um jornal descobrir antes, ninguém acreditará que a intenção era boa. Ela escreve no mesmo dia. Custa caro: uma prefeita chama aquilo de confissão, e a renovação do contrato atrasa. Nilton passa semanas sem falar com Thaís além do necessário.
+
+No terceiro mês aparece o que nenhum dos dois relógios mostrava sozinho. Entre o portão e a paciente, a mediana é de 2 min 40 s, e em um conjunto de prédios passa de 6. A equipe combina a entrada com a portaria. Foi a primeira vez que aqueles minutos pertenceram a alguém.
+
+::: exercicio A nota que vai junto
+Escreva a nota, de até seis frases, que acompanha o primeiro relatório com os dois campos. Quem lê é a prefeitura, que nunca viu o segundo número.
+:::
+::: solucao
+Uma versão: "Até hoje, 'chegada' neste relatório queria dizer a parada da ambulância no endereço. Por essa medida, a do contrato, 82% dos chamados graves ficaram em até 12 minutos em março. Passamos a medir também o contato com a paciente, contado desde o toque do telefone: 52%, em uma estimativa feita com as fichas das equipes. O serviço não piorou; o que mudou foi o que se vê. O segundo número ainda não tem meta, e vamos propor uma em julho, com três meses de dados. Se alguém divulgar um dos dois, peço que leve o nome completo."
+
+**Correção, de 0 a 5.** Diz o que a palavra queria dizer (1). Dá os dois números, cada um com o seu começo e o seu fim (1). Não esconde o 52% no fim nem culpa quem contava do outro jeito (1). Distingue piora de mudança de medida (1). Diz o que acontece agora e quando (1).
+:::
+
+**Um degrau acima.** Uma principal, diante de uma palavra que esfria a sala, para de propor nomes e pergunta o que está assinado com ela. Quem dirige um dos municípios reconhece a própria assinatura: a meta de 12 minutos foi anunciada sem dizer de que instante a que instante. Cada lado escolheu, de boa-fé, o relógio em que ficava em pé, e a escolha só pareceu um truque três anos depois.
+
 # quebre
 ## O defeito cresce em silêncio: um caso contado por quem o viveu
 A classe `Livro` com tudo dentro nasce de uma vontade boa. Deissenboeck e Pizka contam como o mesmo defeito se instala aos poucos, em um projeto deles de 13 mil linhas. O programa comparava *linhas* de código. Depois passou a comparar *unidades*, e muitos nomes continuaram dizendo `line`. Por meses foi só um sinônimo, sem grande dano. Então a comparação por linhas voltou, como opção. Agora `line` queria dizer linha em um lugar e unidade em outro. Quem trabalhava ali já não entendia o sentido original em muitos trechos e começou a inventar nomes para os dois conceitos. A limpeza foi grande e, quando o artigo saiu, não tinha terminado [@deissenboeck2006, p. 274].

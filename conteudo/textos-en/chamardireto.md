@@ -407,6 +407,46 @@ The authors say where the mistake came from: they knew similar services inside t
 The Istio case is told by people linked to the project. A 2023 review looked for accounts of returning to a single program and found four companies, with cost as the most common reason. Of the 29 texts gathered, almost all came from outside the scientific literature, and the authors say it is too early to speak of a trend [@su2023, p. 2, 5]. Those who went back and regretted it, or who divided and were satisfied, have less reason to write. Use these cases to learn **which questions to ask**, and not to estimate odds.
 :::
 
+## The service someone would have to stop having
+At Istio, the same team looked after everything. When the network boundary coincides with a team's boundary, removing the first disturbs the second. The scene is composite and fictional, and the numbers are made up.
+
+At a printing company, the `calendar` service works out the day each item in an order will be ready. A single program calls it: the budget. It makes one call per item, 52 for a typical school order, at 170 milliseconds each. The screen takes close to 9 seconds to open. Priscila, from budgets, proposes bringing the calculation in as a library, in the same process.
+
+Valter, who leads the three people responsible for `calendar`, replies: "you will lose independent releases". He repeats it in three meetings.
+
+### What the objection carries with it
+Priscila asks the Istio question: how many times was `calendar` released on its own last year? It was 3 out of 41. For her, the matter is closed, and Valter's insistence looks like vanity.
+
+There are two things she doesn't know. The first is technical: in March, the printing presses' system, written in another language, will need the same dates. A Python library is no use to it. Valter mentioned this once, in the middle of a long sentence, and nobody wrote it down.
+
+The second he would only say in private. Two years ago, creating this service earned him his promotion. His team exists, on the organisation chart, because a service with that name exists. If it becomes another team's library, what happens to three people?
+
+### Losing a place costs more to those who had more
+Jennifer Marr and Stefan Thau studied what happens to performance after a loss of standing. Among baseball players, those of high standing got worse, and those of low standing didn't. A group experiment pointed the same way. In another, giving people the chance to reaffirm their own worth restored the quality of their work [@marr2014]. We read the abstract. Baseball is not architecture, and the study doesn't entitle anyone to say "Valter reacts like this because he lost status". It is useful for planning: if the proposal takes something from a respected person, what remains theirs has to be on paper, and has to be true.
+
+| Path | Gains | Loses |
+|---|---|---|
+| A single call, with all 52 items | the screen opens in under 1 second, and nothing changes owner | the server, the time-out and the on-call rota remain, for one client |
+| A library, and the end of the service | no crossing, no on-call | in March, someone rebuilds the edge in a hurry |
+| A library now; in March, a thin remote edge over it, if the other system confirms | each kind of call where it is needed | Valter's team changes tasks, and budgets now release together with it |
+
+The first deserves respect. It settles Priscila's complaint in two days, and it can be chosen with a clear conscience. Whoever turns it down should say why. Here, the reason is the on-call rota: eleven night calls in the year, for a calculation that would fit in the program that uses it.
+
+Edna, who manages both teams, chooses the third, and does a part that Priscila couldn't do. She talks to Valter before the meeting, in private. The team still owns the calculation and its rules. Two of the three move, in April, to the printing press integration. The service disappears from the organisation chart. "Does this count against me in my review?", he asks. Edna replies that she doesn't know yet, and will bring the answer within a week, in writing. She does: closing the service counts as a delivery.
+
+The screen opens in half a second. Priscila gains speed and an obligation: when the calculation changes, she is the one who releases it. Valter still thinks the March edge should have come first. He may be right.
+
+::: exercicio Propose the end of a service to its owner
+You have good numbers for bringing another team's function inside your program. Write the first message to whoever looks after it, in up to six sentences.
+:::
+::: solucao
+One version: "Valter, the budget makes 52 calls to `calendar` per order and takes 9 seconds. I see two ways out: one batch call, or the calculation as a library, with the rules still yours. The second removes the on-call rota and also removes the service, and I know that is no small thing. I don't want to take it to Edna without understanding what I can't see. Who else will need these dates in the next six months? And what would have to stay with your team for the second to make sense?"
+
+**Marking, from 0 to 5.** Shows the problem with a number (1). Brings the alternative that keeps the service, without caricature (1). Says what the other person loses (2). Asks about future uses (1). Don't promise a role or a position you can't guarantee: that is a conversation for whoever manages, and the message loses a point if it does.
+:::
+
+**One step up.** A principal separates three questions that arrive together: where the code runs, who releases it and whose it is. A director looks at the list of promotions from the last four years. All of them cite something created, and none cites something closed. She paid for services, and she got services.
+
 # agora
 ## Exercises, from a warm-up to a qualifying exam
 

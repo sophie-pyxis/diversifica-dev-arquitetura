@@ -420,6 +420,49 @@ Página, comando e agente vêm logo à cabeça. As outras portas costumam ficar 
 
 As duas últimas aparecem no estudo de Yang e colegas. Um sistema tinha programas que contornavam as regras da aplicação para importar dados de outros programas de fórum, e quatro problemas de outro nasceram de alterações feitas direto no banco [@yang2020, p. 7]. Um núcleo em Python não protege nenhum desses dois caminhos. Para o que não pode ser violado de jeito nenhum, como um valor único ou obrigatório, o banco é a última borda, e repetir a regra nele é uma cópia que vale o preço. Gere-a a partir da mesma definição quando puder.
 
+## "É só no app, é uma linha"
+As bordas também têm chefes. Cada canal responde a uma área, com uma meta, e a cópia da regra muitas vezes nasce de um pedido no corredor. A cena é composta e fictícia, com números inventados.
+
+Uma empresa de balsas deixa cancelar a reserva de um carro, com devolução do dinheiro, até 24 horas antes. A regra mora no núcleo, e três bordas a chamam: aplicativo, telefone e balcão. Breno, diretor do canal digital, encontra Kelly no elevador. "Dá para pôr até 2 horas, só no app? É uma linha." Kelly responde: "dá, sim". À tarde, escreve um `if` na borda do aplicativo.
+
+Três semanas depois, Josué atende duas famílias no balcão. As duas iam na mesma balsa, e as duas desistiram três horas antes. Uma cancelou pelo aplicativo e recebeu de volta. A outra foi até ele, e não recebe. "Mas é a mesma empresa?", pergunta a mãe. Josué não tem resposta, porque ninguém lhe contou.
+
+### Cada um com a sua conta
+Breno tem uma meta de reservas pelo aplicativo, e as pessoas reclamam do prazo de 24 horas. O pedido dele é bom, e tem dado por trás.
+
+Odete, que cuida do telefone e do balcão, viu as ligações subirem e achou que era a chuva. Quando descobre, sente que foi passada para trás. Breno não pensou nela. Isso não é o mesmo que pensar em prejudicá-la.
+
+Kelly sabia que a regra devia morar no núcleo. Disse sim em quatro segundos, a um diretor, em um elevador.
+
+### Quem pede não sente o peso do pedido
+Vanessa Bohns, Mahdi Roghanizad e Amy Xu estudaram pessoas que sugerem a outras uma ação errada, como contar uma mentira leve ou fazer um pequeno ato de vandalismo. Em quatro estudos, quem sugeria subestimou a própria influência, porque não percebia o desconforto que seria dizer não [@bohns2013]. Lemos o resumo. Eram estudantes e participantes pela internet, parte deles diante de histórias imaginadas. O pedido de Breno também não é antiético. A aula leva daí uma hipótese, e não uma medida: se um colega já pesa sem saber, um diretor pode pesar mais, e sair do elevador achando que ouviu uma avaliação técnica.
+
+A responsabilidade não passa inteira para ele. Kelly podia ter dito uma terceira coisa, além de sim e não.
+
+### Se a exceção é da empresa, ela mora no núcleo
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Manter o `if` no aplicativo | a meta de Breno, já | duas respostas para a mesma pergunta, e a palavra de Josué |
+| Voltar às 24 horas em tudo | uma regra só | o que Breno descobriu sobre quem reserva |
+| Levar o prazo a quem responde pela regra, e mudar no núcleo | uma decisão que vale nos três canais, ou uma diferença assumida | 12 dias, e a vantagem exclusiva do aplicativo |
+
+O terceiro caminho obriga a fazer a conta que ninguém tinha feito. Um cancelamento a 2 horas da saída quase nunca é ocupado por outro carro. São, em média, 3 vagas vazias por viagem, a R\$ 85, em 8 viagens por dia: R\$ 2.040 por dia. A 6 horas, a maior parte volta a ser vendida. Breno, Odete e a área financeira escolhem 6 horas, nos três canais.
+
+Repare no que a arquitetura fez aqui. Ela não decidiu o prazo. Também não proibiu que os canais fossem diferentes: "no aplicativo, 2 horas" seria uma regra legítima, se alguém respondesse por ela, e entraria no núcleo com o canal como dado do pedido. O que ela impediu foi uma regra sem dono.
+
+Kelly apaga o `if` e diz a Breno: "eu respondi rápido demais no elevador. Era uma linha de código e uma decisão de três áreas". Ele perde a exclusividade e espera 12 dias por algo que teve em uma tarde. Odete ganha um lugar na conversa, e também um trabalho: treinar 14 pessoas de balcão. A família de Josué recebe o dinheiro, por decisão dela.
+
+::: exercicio Responda no elevador
+Uma pessoa com cargo alto pede uma exceção em um canal só e diz que "é uma linha". Escreva a resposta falada, em até quatro frases, e uma pergunta.
+:::
+::: solucao
+Uma versão: "A linha dá para escrever hoje. O que eu não sei é o que o balcão vai dizer a quem pedir a mesma coisa. Se for uma regra da empresa, ponho em um lugar só e vale onde vocês decidirem. Mando em uma hora o que precisa ser respondido. Quem mais responde por esse prazo além de você?"
+
+**Correção, de 0 a 5.** Não finge que é tecnicamente difícil (1). Mostra o efeito em alguém que não está no elevador (2). Oferece um próximo passo com hora (1). Pergunta de quem é a regra (1). Se você já disse sim, a versão que vale é a mensagem de volta no mesmo dia: "respondi rápido, e falta uma coisa".
+:::
+
+**Um degrau acima.** Uma principal cria um caminho curto para o "é uma linha": quem pede, que canal, quem responde pela regra, resposta em um dia. Sem isso, o elevador vence. Um diretor no lugar de Breno aprende algo sobre a própria frase. Dita por ele, "dá para pôr?" não chega como pergunta. Vale completar: "e o que você precisaria me dizer para eu desistir?".
+
 ## Quando a regra muda, o dado antigo vira um canal
 O teorema da paridade supõe a mesma regra. O tempo quebra essa condição. Ao apertar um limite, você cria dois grupos de dados, e o antigo passa a falar uma língua que o núcleo novo recusa.
 

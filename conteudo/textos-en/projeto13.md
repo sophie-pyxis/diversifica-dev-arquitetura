@@ -14,6 +14,21 @@ The definition has three dials, and each one changes the work.
 
 Whatever is left out of $V$ is free to change. Writing that list is half of the safety net; the other half is the subject of [aula:seguranca].
 
+## Five people around a change nobody is supposed to notice
+Jatobá School is the one from [aula:projeto7], a year later. It is fictional, like the people, and the numbers are made up. It is February, and the database will be replaced in July. You are the technical reference for four systems and manage nobody.
+
+| Who | What they do | What they want | What they fear |
+|---|---|---|---|
+| **Marina** | wrote the API and looks after it, 20 hours a week | a new database that does not wake her up | hearing that her work was the problem |
+| **Cauê** | arrived five months ago, to share the API with her | to change things without asking permission | breaking the register in front of everyone |
+| **Joana** | maintains the dashboard, in another team | nothing changing without notice | a repeat of the empty dashboard people still mention |
+| **Otávio** | runs the school | to know what the money was spent on | paying for something he cannot show |
+| **Selma** | coordinates the school office | the right register at 7:00 | ringing a family with false news |
+
+Your plan goes to the team's channel under the title "Rework the class API". Marina answers in one line: "I didn't know it was that bad".
+
+The title speaks of the code, and the code has an author. Go back to the definition: the change is invisible **to** the dashboard. For Marina, the file she knows by heart, even in the dark, disappears. You change two things that day. The title becomes "Prepare the API for the new database", which is the true reason. And the first conversation moves out of the channel: "what has this route learned over these two years that isn't written down anywhere?". She brings six answers. One of them, writing the total and the receipt together, comes back in "Break it on purpose" as the fault nobody can see.
+
 ## Three kinds of work share one word
 Teams say "rework" for things with very different risks.
 
@@ -182,6 +197,19 @@ In a small file, eight hand-picked mutants are readable. A tool generates hundre
 The team reversed the proportion: after six years of feedback from more than 20 thousand people, 89% of the mutants shown were useful [@petrovic2021b, p. 3]. The rules fit any project: mutate only the lines the change touched, at most one mutant per line, and skip code nobody would write a test for, such as log messages. One mutant per line loses little, since on more than 90% of lines either all the mutants died or all survived [@petrovic2021, p. 10].
 
 For a port with three operations, start with the questions that produced this lesson's list: what if the save reaches more rows than it should? What if it reaches none? What if half of it happens? What if the error becomes a value?
+
+## "If nothing changes, nobody will mind"
+This guess shows up in no test, and it fails with three people in the same week.
+
+**Joana** asks for the date of the swap. You answer "nothing changes for you", and she hears the sentence that came before the empty dashboard. What reassures her is the list $V$, with the replies the dashboard reads, and the invitation to add a line. She adds two.
+
+**Marina** is quick to accept the contract test and the second adapter. She digs in when it is time to take the SQL out of the route: "that works". Markus Baer and Graham Brown observed something like it in experiments with ideas. People who felt an idea was theirs welcomed whatever extended it and resisted whatever took a piece away [@baer2012]. We saw the university's note, and not the article; the subject returns in [aula:versaodesign]. The observation has an honest use: say early **what is going to come out**, so that she can argue it with you, instead of discovering it in review. And listen, because resistance carries information. Marina points out that the in-memory adapter will be a second thing to look after in 20 hours a week. Together you cut from it everything the contract does not ask for.
+
+**Otávio** does the sums. That is 72 hours, six weeks of Marina at 12 hours each. "And what will I see that's different at the end?" Nothing. That is the project's promise.
+
+Nelson Repenning and John Sterman studied why improvements that work get abandoned. Whoever puts out a fire is seen. Whoever prevented the fire has nothing to show, and the organisation goes on promoting the first kind [@repenning2001, p. 81]. These are cases from factories and product development, and the argument comes from interviews and a model. Otávio's scene fits it without forcing.
+
+The answer that serves him takes a few sentences: "In July the database will be replaced. If we swapped it as things are, four routes would be open at the same time, in report-card week. With the preparation, it is one setting, with a way back in minutes". He accepts, on one condition: being able to stop after each release. Notices in other languages, which eleven families asked for, are put off until August. Otávio rings them. It was his choice.
 
 # rodar
 ## The shortest sequence that tells two registers apart
@@ -546,6 +574,15 @@ A rule checked once is worth little. João Brunet Monteiro, in a thesis at UFCG 
 
 This changes where the check belongs. It is not the closing party of the refactoring. It is a test that runs on every push, next to the others, and that someone has to change on purpose when the exception is legitimate. The exception has a form of its own in [aula:dividaregistro].
 
+## You write it in four days; Cauê, in nine
+The rule has seven lines and the adapter about twenty. You have done this before. Writing it all yourself, in four days, is the most efficient proposal on the table, and it would leave the school with an API that two people maintain and only you understand.
+
+Erik Arisholm and colleagues hired 295 consultants for a day and compared people working alone and in pairs, on the same changes. On average, the pairs were no more often correct, and spent 84% more effort to reach correct solutions. On the more complex system, the share of correct solutions was 48% higher, and the gain went mainly to those who were starting out [@arisholm2007]. We read the abstract. The study measured one day's work, and not what each person could still do months later, which is the bet here. It contradicts anyone who says that working in pairs is free.
+
+You agree on this: **whoever will maintain it types**. Cauê writes, Marina sits beside him, and you ask questions. It takes nine days. On the second, he calls the port `logbook`, and you would have called it `register`. The name is good, only it is not yours. You keep quiet. On the fourth, he writes the total and the receipt in two separate commands. There you do not keep quiet, and you do not take the keyboard either: "what happens if the power goes between these two lines?". Marina answers before he does, with the story of a night in June.
+
+The difference between the two days is the same as in a good review: what is taste goes through, and what is a promise stops. The five extra days are the price of not becoming indispensable. If the database were being swapped next week, the choice would be another, and the right thing would be to say so to Cauê, instead of taking the work from him in silence.
+
 # quebre
 ## Two adapters, equal and wrong
 The challenge's explanation warns that Zoe, with the key Davi used, gets his receipt. See what that does to your proof.
@@ -571,6 +608,19 @@ Run the contract, the search over every sequence or the comparison in production
 Comparing implementations answers "did it change?". The question "is it right?" needs a source from outside. GitHub lived through both sides: of the differences the comparison flagged, two were old Git bugs, which nobody had noticed in years, and one was a step missing from the new library [@marti2015]. If both implementations had shared the same fault, the graph would have been clean.
 
 A cheap defence is to write into the contract properties that mention no implementation. For the register: *the reply given to one student never depends on another student's requests*. Zoe alone gets 1; Zoe after Davi, with the same key, should get 1 or a refusal. The property fails on both adapters, and points at the rule.
+
+## Marina already knew
+Cauê writes the property into the contract, runs it, and it fails on both adapters. Marina says nothing during the call. An hour later, she sends a message to you alone: "I saw this in October. I thought it almost never happened. Then it got too late to say".
+
+Before you answer, look at what led to it. In October she was looking after the API on her own, and the last fault she had reported in a meeting became the talk of the week. In one company, Repenning and Sterman heard a team's motto: never reveal that you have a problem until you also have the solution [@repenning2001, p. 80]. Marina followed that rule without anybody having written it.
+
+Three bad answers are within reach. Scolding teaches that telling costs more than keeping quiet. Saying "never mind, it happens" wipes out the fact that a student may have an absence nobody recorded. And telling Otávio without her turns a confession into a denunciation.
+
+One possible answer: "Thank you for telling me. We need to know today whether anybody was affected, and Otávio needs to hear about it today as well. Would you rather tell him yourself, with me there, or shall I tell him and say that you were the one who found it? Both are true".
+
+The query shows three receipts used by two students. That is three absences nobody recorded, and one of them is from an afternoon when the family was not told. Selma rings all three. Otávio is annoyed, and he has reason to be. Marina tells him herself, and he asks why only now. She says why.
+
+The technical part changes too. Correcting the rule means **changing what the API answers**, and the project promised not to change that. You do not use the building work to hide the repair inside it. It goes live first, by itself, with the date noted and Joana told. Only then are the photographs from release 1 taken again.
 
 ## The crash no test of replies can see
 The "no transaction" mutant survived every test. The program now brings the machine down between the two writes and lets the client repeat the request, as the repetition key tells it to.
@@ -646,6 +696,25 @@ Many teams never get as far as the contract. A study with four systems and 105 p
 
 The pressure has grown with agents that write code. Hora and Robbes analysed more than 1.2 million commits from 2025 in 2,168 repositories. Among test commits, 36% of those made by agents added doubles, against 26% of the others [@hora2026, p. 2]. Agents stayed almost always with a single kind of double, the *mock* (95%), while the others also turned often to working fakes (57%), such as `MemoryRegister` [@hora2026, p. 2]. The study counts doubles and does not measure bugs that escaped. This lesson's inference is that the contract test has become more important, because a double is now cheaper to create than to check.
 
+## At 6:52, the kitchen has no number
+In the fifth release, you move the SQLite file to another folder, and only the port knows the new address. It is a test: if nobody else uses the file, nothing happens. At 6:52, Selma rings: the kitchen does not know how many lunches to cook.
+
+Nestor, in the school office, has a spreadsheet that opens that file every day at 6:40, counts the previous day's attendance and prints the forecast. It has worked for two years. That day they cooked from the old list, and 38 meals were left over.
+
+Your list $V$ had the route, the dashboard and the tests. It was made by reading code, and Nestor's spreadsheet is not in the code. "Nobody asked," he says, and it is true. You asked the team who *calls* the API. He calls nothing. He reads.
+
+The first sentence that comes to mind is "he shouldn't have access". That is true as well: there are students' names in there, and the port was made so that this would not happen. But the spreadsheet exists because, two years ago, the kitchen needed a number and the API had no way to give it.
+
+| Way out | In favour | What it costs |
+|---|---|---|
+| close the file today | protects the students' data | the kitchen gets it wrong until somebody builds something else |
+| keep the file, copied from the new database | nobody notices the swap | the old database never dies, and the names stay exposed |
+| a new operation on the port, `present(day)`, which returns only the count | Nestor receives less data and the same answer | a week's delay, and one more line in the contract |
+
+You choose the third. The file comes back for ten days, read-only, with a removal date agreed with Nestor. Every morning he tests the new number against the old one, and he finds a difference: the API was counting those who had left early.
+
+The rule that remains holds for any swap: **the code shows who calls; only people show who reads.** Before the next one, go to the school office at 6:30 and ask what each person opens first.
+
 ## What the large swaps allow us to conclude
 The cases below turn up often in presentations. The last column is the one that tends to disappear.
 
@@ -714,6 +783,22 @@ The lesson's solution shows the destination. The way there, in a system the dash
 
 Two details of the order matter. The full contract comes *after* the old adapter exists, because that is where you discover what the system does today, including what nobody decided. And release 6 only has a cheap way back while both databases receive the writes. When the old one stops receiving them, going back means bringing the data back, and that is another project, covered in [aula:fonteverdade].
 
+## The same six releases, in each person's diary
+The table above says how to prove it and how to go back. This one says who decides to go on, who does the work and what each release asks of somebody.
+
+| Release | Who types | Who says "go ahead" | What is asked of a person |
+|---|---|---|---|
+| 1. Photograph | Cauê | Joana, owner of the replies the dashboard reads | that she read the list and point out what is missing |
+| 2. Extract the rule | Marina | Marina | that she remove her own SQL |
+| 3. Create the port | Cauê, with Marina beside him | Marina | that you do not correct the name |
+| 4. Whole contract | Cauê | Selma, who knows the register's odd cases | that she tell the cases nobody likes to tell |
+| 5. Second adapter | Marina | you | that somebody go and ask those who read, and not only those who call |
+| 6. Swap who answers | Cauê | Otávio, who accepts that morning's risk | that he be awake at 6:30 |
+
+Notice the second row. Marina could have been spared from taking apart what she wrote, and she asked to do it: "if it's coming out, I'll take it out". In another team, the author may prefer that somebody else does it. Ask.
+
+Notice too who does **not** appear in the third column: you, in most rows. Your signature sits on the release where the knowledge is yours. If every one of them went through you, the school would have swapped one indispensable person for another.
+
 ## Exercises, from the contract to the viva
 
 ::: exercicio 1. The list of what may change
@@ -758,6 +843,28 @@ A colleague claims: "the contract has 200 tests, the longest with 30 requests, a
 **(a)** Let $L$ be the length of the longest test. The adapter counts how many calls it has received. Up to $L$ times the maximum number of calls to the port per request, it passes everything on to the correct adapter. After that, it always returns 0 in `absences`. Each test starts with a new register and never reaches the point of failure, so they all pass. A sequence with enough requests to cross the point reveals the difference.
 **(b)** A limit on the states. If both are deterministic, with at most $n$ and $m$ states for the inputs considered, a difference, when there is one, appears within $n + m - 1$ inputs.
 **(c)** Not necessarily. The hypothesis guarantees that a short distinguishing sequence *exists*; it does not guarantee that it is among the 200. You have to go through every pair of reachable states, or generate the tests by a method with a proof of completeness. And the hypothesis itself needs defending: "the database has at most $m$ states" is only reasonable with class, keys and values limited in the test, which hands back the question of whether the large case behaves like the small one.
+:::
+
+::: exercicio 7. The report on what did not happen
+The swap was on a Tuesday, at 6:30, and nobody noticed. Otávio wants to know what the 72 hours, which became 86, were spent on. Write him the report, in seven sentences at most, with the credit in the right places.
+:::
+::: solucao
+One version: "On Tuesday we replaced the API's database, and the 7:00 register came out the same. We spent 86 hours, 14 more than planned: most of that was the kitchen's count, which nobody had mapped and which Nestor helped us to rebuild. Along the way, Marina found an error that had left three absences unrecorded; it is fixed, and Selma has spoken to the families. Cauê wrote most of the code and can now look after the API without Marina. A similar swap, from here on, should take days, and not weeks; we will only know when there is another. What stayed behind is notices in other languages, which start in August. What I would do differently: ask the school office before looking at the code."
+
+**Marking, from 0 to 5.** Says what was avoided without inventing a disaster that would have happened (1). Reports the overrun in hours and its cause (1). Reports the error of the three absences, with who found it (1). Gives credit by name and by thing done, Nestor included (1). Separates what is known from what is hoped for (1). Anyone who writes "I reworked the API" loses two marks.
+:::
+
+::: exercicio 8. The viva about people
+The end of release 3. Four pieces of news arrive on the same day. The supplier postpones the new database by three months. Otávio wants to use that time to move Cauê to another project. Marina writes: "then let's stop here, it's already much better". Joana asks whether the whole contract, in release 4, is still coming, because she stopped writing her own tests and was counting on it. Propose what to do, whom to talk to first and what is lost.
+:::
+::: solucao
+Stopping at release 3 can be defended: the rule is separate, the SQL lives in one place, and the reason for the swap has been postponed. So can going on: the contract is useful today, with a single database, and it catches the repeated-key error. Releases 5 and 6 can wait, because a second adapter standing idle grows old.
+
+One proposal: do 4, in two weeks, and freeze 5 and 6 with a written trigger, the date confirmed by the supplier. Talk to Marina first, because the hours in question are hers, and because "let's stop here" may be tiredness, or a better technical judgement than yours. Then to Joana, who made a decision relying on the promise. Only then to Otávio, taking him an option: Cauê stays until the end of 4, or leaves now and the API depends on one person again. The one who chooses between the two is Otávio, knowing the risk.
+
+Momentum is lost: in three months, part of what was learned will have to be read again. And, if Cauê leaves, the nine days of teaching brought little to the school, though not to him.
+
+**Marking, from 0 to 5.** Does not treat the original plan as an obligation (1). Chooses a stopping point with a technical reason (1). Notices the promise made to Joana (1). Takes Otávio a choice with a risk, instead of a cry for help (1). Asks Marina before interpreting her sentence (1).
 :::
 
 ## A research plan that fits into a month
@@ -811,6 +918,11 @@ Monteiro showed that fixed architecture violations reappear, and warned that the
 This lesson's contract assumes determinism. Real services choose among acceptable replies: the order of a list, which replica answered, the text of a language model. Hughes and colleagues created a technique for testing file synchronisers without seeing the choices they make inside, and found surprising behaviour in two of the three tested [@hughes2016, p. 1 and 10]. Defining "equally good replies" for your port is specification work, and is still done case by case.
 :::
 
+## One step up
+A **principal** notices that the project nearly failed in three places, and none of them was in the adapter's code: a title, a silence of four months and a spreadsheet at 6:40. She writes that in the decision record, beside the mutants, and takes the question to the other three systems: who reads without calling?
+
+A **director**, in Otávio's place, has two sums to do again. For two years, the school paid for 20 hours a week and called it courage when it was one person alone. And the meeting where Marina's fault became the talk of the week was chaired by him. October's silence began there. The sentence that does most to make the next project cheaper is not about architecture. It is the one he said to Marina the following week, in front of the others: "you brought me bad news on the same day you found it again. Always do that".
+
 ## What to take to the next swap
 1. Write $V$: what the client sees. Show the list to someone who uses the system.
 2. Make the change of shape and the change of technology in separate releases.
@@ -820,5 +932,8 @@ This lesson's contract assumes determinism. Real services choose among acceptabl
 6. In real use, compare the replies before swapping who answers, and translate silence into a ceiling.
 7. Choose the measure of success beforehand, and leave a part in the queue for comparison.
 8. Turn the boundary into a test on the same day it becomes clean.
+9. Name the plan after its reason, and not after the defect, and talk to whoever wrote the code before publishing it.
+10. Ask who **reads** the data, and not only who calls. Go there, at the hour the work begins.
+11. Leave the keyboard with whoever will maintain it, and tell whoever paid what was avoided, with names.
 
 What would change this lesson: a study with random allocation showing that teams with a contract between adapters have no fewer swap incidents than teams that test directly on the real database. In that case, the recommendation would stay with the shorter option. The theory behind the port is in [aula:hexagonal], and the agreement between versions of a class, in [aula:substituir].

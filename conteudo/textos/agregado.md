@@ -474,6 +474,54 @@ O programa Spree, de comércio eletrônico, dá um caso concreto. A contagem de 
 
 Entre serviços diferentes, o quadro se repete. Rodrigo Laigner e colegas analisaram nove aplicações abertas de microsserviços e ouviram mais de 120 profissionais. Encontraram vários casos em que uma referência entre serviços precisava valer para o sistema estar correto, e nada no código a garantia, como um produto excluído que outro serviço ainda supõe existir [@laigner2021, p. 7]. É a linha "apagar cadastro" da nossa tabela.
 
+## A recusa cai em alguém, e esse alguém dá um jeito
+No Spree, quem mexeu na proteção foi a equipe do programa. Há uma versão mais silenciosa, em que o agregado continua perfeito e as pessoas passam por fora. A cena é composta e fictícia, com números inventados.
+
+Uma distribuidora de cimento e ferro tem uma regra: a soma dos pedidos em aberto de um cliente não passa do limite de crédito dele. Ruan desenhou o agregado `Cliente` com os pedidos em aberto dentro e uma versão na raiz. O alcance da regra cabe na fronteira. Pela definição desta aula, está certo.
+
+Osvaldo, do crédito, pediu a regra depois que uma construtora fechou devendo 410 mil reais. Cátia, de vendas, ganha comissão sobre o que fecha até o dia 30.
+
+### O dia 30 visto pela fórmula
+A tela lê a versão quando o pedido é **aberto**. Montar um pedido grande leva uns 6 minutos, ou 0,1 hora. Para a maior construtora, com sete obras, chegam em um dia comum 2 pedidos por hora. Nos dois últimos dias do mês, 20.
+
+| Dia | $\lambda d$ | Chance de topar com outro pedido |
+|---|---|---|
+| comum | $2 \times 0{,}1 = 0{,}2$ | 18% |
+| fim do mês | $20 \times 0{,}1 = 2$ | 86% |
+
+É a conta de "Veja rodar", com $m = 1$. No pior dia, quase nove em cada dez pedidos terminam assim: a vendedora digita 40 linhas e lê: "pedido recusado, recomece". Três vezes, enquanto Cátia recomeçava, o cliente comprou do concorrente.
+
+Na quarta vez, ela cadastra "Horizonte Obra Sul", com o mesmo dono e outro código. O pedido passa. Duas colegas aprendem. Em quatro meses há cinco cadastros da mesma construtora, cada um com o seu limite de 300 mil, e 780 mil em aberto.
+
+Repare no que aconteceu com o modelo. A invariante vale em cada raiz, em todo estado confirmado, exatamente como o teorema promete. E a empresa está exposta a mais do que o dobro do que decidiu. **A identidade, que é a primeira decisão do agregado, passou a ser escolhida por quem queria fugir da recusa.**
+
+### Duas recusas com a mesma cara
+Osvaldo descobre e quer nomes. Do lugar dele, cinco cadastros parecem fraude. Cátia diz que "o sistema não deixa trabalhar". Do lugar dela, é verdade.
+
+Ruan abre o registro do último fim de mês. Foram 64 recusas: 57 por versão antiga e 7 por limite estourado. A tela mostrava a mesma frase para as duas. As vendedoras aprenderam, com 57 provas, que "recusado" queria dizer "tente de outro jeito". Quando a recusa era a regra de Osvaldo falando, ela já tinha perdido a voz.
+
+Ross Koppel e colegas estudaram algo parecido em cinco hospitais, onde um leitor de código de barras confirma o remédio e o paciente. Encontraram 15 tipos de contorno, entre eles colar a etiqueta do paciente no carrinho ou no batente da porta, e 31 tipos de causa: etiqueta amassada, bateria no fim, rede que cai [@koppel2008]. Lemos o resumo. Hospital não é venda de cimento, e a semelhança que apontamos é uma só: o contorno **satisfaz a conferência e esvazia o que ela protegia**, quase sempre por um motivo que se conserta.
+
+### O que consertar primeiro, e o que fazer com quem contornou
+A parte técnica é curta. A tela passa a ler a versão ao confirmar, em um comando só. O intervalo cai de 6 minutos para uns 0,2 segundo, e a chance no pior dia, de 86% para perto de 0,1%. As 57 somem. As 7 ganham texto próprio: "limite atingido; Osvaldo responde em até duas horas". O cadastro passa a exigir o número de registro da empresa, que é único.
+
+Sobra a decisão que nenhum comando resolve. Osvaldo propõe punir as três. Seria coerente com a regra, e ensinaria todo o setor a esconder melhor. A gerente de vendas propõe esquecer. Seria gentil, e deixaria 780 mil em aberto sem que ninguém entendesse como.
+
+Ruan leva o registro aos dois, e eles combinam duas semanas para qualquer pessoa declarar cadastros repetidos, sem consequência. A janela tem uma exceção escrita: cadastro criado **logo depois de uma recusa por limite** não é contorno de tela, e segue para apuração. Há um caso assim entre os cinco. Não é de Cátia.
+
+O preço aparece dos dois lados. A janela perdoa alguém que talvez soubesse muito bem o que fazia. Juntar os cinco cadastros trava a construtora por dez dias, porque 780 passa de 300, e Cátia perde a comissão do mês que tentou salvar. Osvaldo passa a dever duas horas de resposta, inclusive no dia 30.
+
+::: exercicio O aviso da janela
+Escreva, em até seis frases, a mensagem que abre as duas semanas. Quem assina são Osvaldo e a gerente de vendas. Quem lê já ouviu falar em punição.
+:::
+::: solucao
+Uma versão: "Até ontem, a tela recusava pedido por dois motivos e mostrava a mesma frase para os dois. Isso já mudou: cada recusa agora diz o motivo. No caminho, vários clientes ganharam mais de um cadastro, e precisamos juntá-los para saber quanto cada um deve de verdade. Até o dia 18, mande os que você conhece para Osvaldo; ninguém será cobrado por isso. A exceção são cadastros abertos depois de uma recusa por limite, que serão conversados um a um, com a gerente presente. Quando o limite travar uma venda sua, ligue: a resposta sai em até duas horas."
+
+**Correção, de 0 a 5.** Reconhece a falha da tela antes de pedir algo (1). Explica para que serve juntar (1). Dá prazo e diz o que não vai acontecer (1). Diz a exceção com clareza, em vez de deixá-la como surpresa (1). Oferece um caminho melhor do que o contorno (1). Quem promete perdão geral e apura em segredo fica com 1.
+:::
+
+**Um degrau acima.** Uma principal, ao aprovar uma invariante, pergunta quem recebe a recusa, em que dia e com que saída. Uma diretora percebe que pagou os dois lados da briga: comissão pelo que fecha até o dia 30, em uma área, e cobrança pelo que não é pago, em outra. A tela foi o lugar em que as duas metas dela se encontraram.
+
 ## O que se sabe sobre o próprio padrão
 Menos do que a popularidade sugere. Uma revisão sistemática de 2025 reuniu 36 estudos revisados sobre DDD e concluiu que faltam avaliações empíricas [@ozkan2025, p. 1]. O estudo que mais se aproxima do assunto é o de Susanne Braun e colegas. Eles deram a dois desenvolvedores um guia para classificar agregados e desenhar operações que podem ocorrer em paralelo. No primeiro modelo, a parcela de operações compatíveis foi de 0 em 2 para 4 em 4 e 2 em 3, nos dois redesenhos. No segundo modelo, foi de 21 em 22 [@braun2021, p. 8].
 
@@ -490,7 +538,7 @@ Khononov fecha essa porta. Para ele, precisar confirmar mudanças em vários agr
 
 Há uma saída anterior a todas. Para partes de regra simples, ele dispensa o agregado e indica um roteiro por transação ou um objeto por linha [@khononov2021, p. 161-162]. Ali, duas gravações ainda podem se atropelar, e a versão na linha continua valendo a pena.
 
-Um critério ajuda a decidir. Alterar dois agregados na mesma transação *não quebra regras*, desde que as duas versões sejam conferidas (o exercício 4 pede a prova). O que se perde é outra coisa: a chance de recusa soma as duas disputas, e os dois agregados ficam presos ao mesmo banco. Se você tem um banco só, pouca disputa e nenhuma intenção de separar, uma transação com dois agregados é honesta e barata. Registre a decisão, como em [aula:dividaregistro].
+Um critério ajuda a decidir. Alterar dois agregados na mesma transação *não quebra regras*, desde que as duas versões sejam conferidas (o exercício 5 pede a prova). O que se perde é outra coisa: a chance de recusa soma as duas disputas, e os dois agregados ficam presos ao mesmo banco. Se você tem um banco só, pouca disputa e nenhuma intenção de separar, uma transação com dois agregados é honesta e barata. Registre a decisão, como em [aula:dividaregistro].
 
 # agora
 ## Exercícios

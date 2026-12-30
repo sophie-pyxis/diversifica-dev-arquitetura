@@ -141,6 +141,49 @@ The protection is worth as much as the risk is real. Four measurements help to s
 
 These are four populations and four different dates. Together they support a modest sentence: counting on the absence of malicious code is a bad bet.
 
+## Thursday, 5 pm: "this is not going out"
+The four measurements above convince those who were already worried. In a real project, the conversation tends to arrive late, with a deadline in the middle. The scene is composite and fictional, and the numbers are made up.
+
+A chain of veterinary clinics is going to launch a page on Monday for families to follow appointments. Thirty clinics have already trained their receptions. On Thursday, at 5 pm, Iara, from security, opens the browser and finds the refresh token in `localStorage`, valid for 30 days. She writes in the project channel: "this is not going out".
+
+Caio, who leads the interface, replies in front of everyone: "you only turn up to say no".
+
+### What happened in March
+Both are right, and the proof is in the same channel, months earlier. In March, someone on Caio's team asked: "where do we keep the token?". The reply came 19 days later. It was the address of a long standard, without a word about their case. The team had already followed a tutorial.
+
+Iara serves 14 teams on her own. In the last incident, the report named her, and not whoever released the system. She learned to write little and to leave no doubt.
+
+Lorena, the product manager, promised the date to the clinics. She reads the two messages and understands one thing: the launch is dead, and nobody has told her the size of the risk.
+
+### The blame isn't where people usually put it
+Hala Assal and Sonia Chiasson surveyed 123 people who develop software in Canada and the United States. Most didn't treat security as someone else's problem. The most cited obstacle was the lack of a formal plan or process [@assal2019, p. 8 and 10]. Seven people said that, with the deadline close, they shipped knowing about the flaw, to deal with it later [@assal2019, p. 10]. These are answers from people who agreed to talk about themselves, and they may flatter.
+
+Hernan Palombo and colleagues came close by another route. Two researchers worked inside a software company, for a year and a half in total. They saw flaws introduced or overlooked **on purpose**, because of the difficulty of reconciling each stakeholder's responsibilities, and conclude that not everything can be put down to a lack of knowledge [@palombo2020]. We read the abstract, and it is a single company. Both works point to the same question: who should have answered in March?
+
+### Between "not going out" and "going out like this"
+| Path | Gains | Loses |
+|---|---|---|
+| Wait for the BFF, three weeks | the right design | Lorena's word with 30 clinics |
+| Launch as it is | the date | a 30-day token within reach of any script on the page |
+| Launch only the calendar on Monday, with no refresh token and one-hour access held in memory; the BFF in three weeks | the date, with less harm if something goes wrong | people sign in again every hour or when they reload; prescriptions and payments wait |
+
+The third isn't secure. It is **less** insecure, and the difference has to be said aloud: a malicious script can still act while the page is open and take an access that is valid for up to an hour. Iara writes that in three lines. She doesn't sign for the risk, and neither does Caio. The one who signs is Tadeu, the area's director, because he is the one who can tell the clinics to wait. The sheet has an end date. If the BFF isn't live by then, the page comes down.
+
+Tadeu asks whether they couldn't "leave it as it was, it's three weeks". Iara answers with the table, and not with the standard. He chooses the third row.
+
+The cost spreads. Receptions hear complaints from people who have to sign in again. Caio rebuilds the sign-in twice in a month. And Iara spends the three weeks building the BFF **with** the team, as a template another team can copy, while four reviews for other projects wait. She tells all four on the first day.
+
+::: exercicio Rewrite "this is not going out"
+You have found a serious flaw two working days before launch. Write the message to the project channel, in up to six sentences.
+:::
+::: solucao
+One version: "The page keeps a 30-day refresh token where any script can read it. If a malicious script gets in, it acts in the person's name for a month, even with the page closed. I don't recommend launching like this. We can keep Monday with the calendar only, without that token, and with a sign-in every hour; the full design takes three weeks. The risk that remains needs acceptance from whoever answers for the area, by noon tomorrow. I saw that you asked about this in March and the reply didn't help; I can sit down with Caio today at 6 pm."
+
+**Marking, from 0 to 5.** Describes the harm as a consequence, and not as an acronym (1). Recommends clearly (1). Offers a path that fits the deadline and says what is lost on it (1). Separates whoever warns from whoever accepts the risk (1). Acknowledges your own share in the delay, if there is one (1). If there are already signs of a break-in, the message is a different one: start the incident plan, and not the project channel.
+:::
+
+**One step up.** A principal counts how many of the 14 teams have the same defect, finds five, and swaps five refusals for one ready-made template. A director reads the dates: 19 days for a reply, and one person for 14 teams. She had given Iara the power to stop a launch, and given nobody the duty to answer in March. She reaped what she had designed: security that is only seen on a Thursday.
+
 # linhas
 ## The cookie, attribute by attribute
 The lesson's program puts three marks on the cookie. The standard asks for more, and each item closes a specific door [@rfc10017, section 6.1.3.2].

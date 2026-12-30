@@ -389,6 +389,48 @@ They observe that some errors were found in the list of sentences and others in 
 
 Each sentence becomes a contract test, and the in-memory ledger does not meet the third. That is all right, as long as it is written down: Trenk and Bly say that the double needs to be faithful *from the point of view of the test*, and that it should fail at once when someone asks for what it does not offer [@trenk2020].
 
+## "The database is a detail", said to the person who looks after it
+The list of promises needs someone who knows what the database already promises today, without anyone having written it down. That person is often the last to be invited. The scene is composite and fictional, and the numbers are made up.
+
+A coffee cooperative works out the price of each lot in 38 procedures inside the database. Nair has looked after them for fourteen years. Igor, an architect, proposes ports and adapters: the test suite takes 50 minutes, and with the rule outside the database it would take less than one. In the presentation, one of the slides says: "the database is a detail".
+
+Nair says nothing. At 10 pm, she sends nine objections by email, copying in three people.
+
+### Why the email came at 10 pm
+Igor reads the nine as a defence of territory, and answers point by point, in a hurry. His team has been waiting 50 minutes, several times a day, for two years. He quoted a sentence common among architects and didn't think about who would hear it.
+
+Nair heard "fourteen years of detail". At harvest time, she is the one who answers when two branches sell the same lot of 60 bags. And she was left not knowing what she would do after the change: backups and nothing else? Nobody said otherwise.
+
+Among the nine objections are two that change the design. The spreadsheets of three branches call the procedures **directly**, and nobody in the meeting knew. And the guarantee that a lot isn't sold twice lives in a database lock. It is the theorem from this part, in coffee: with "check" and "sell" separate in the port, no rule in the application can hold that.
+
+### Being heard before, being heard after
+Allan Lind, Ruth Kanfer and Christopher Earley gave 179 students three situations: a say before a goal was set, a say afterwards, or no say. Those who spoke before found the procedure fairer. Those who spoke afterwards, when it no longer changed anything, still found it fairer than those who didn't speak [@lind1990]. We read the abstract. It is a student task, with no job at stake.
+
+The second half is a warning to whoever is leading. The **feeling** of fairness can be improved by a consultation that decides nothing. It works, and it is a way of deceiving people. The rule this lesson draws from it is one of honesty: when you invite someone, say what is still open and what has already been decided.
+
+Igor rings the next morning. "The sentence on the slide was a poor one, and it was wrong: two of your objections change the design. The decision to test the rule without a database has already been made by the board. What goes on each side hasn't. Will you decide that with me?"
+
+| Design | Gains | Loses |
+|---|---|---|
+| Take all 38 out of the database | one rule in one place | the lock on the lot, and three branches stop |
+| Leave everything | no quarrel | 50 minutes per run, and everything depends on Nair |
+| Split by promise: 29 calculations in the application, 9 decisions about sets in the database, behind the port | quick tests, and the guarantee where it works | two places to look, and 12 weeks instead of 7 |
+
+They settle on the third. Nair writes the port's promises, and the first is hers: "a lot is never sold twice, even with two requests at the same instant". She also learns to write the test that checks it, which takes a month of her afternoons. The branches' spreadsheets get a temporary route, with an end date.
+
+Igor's price is the deadline. He had promised seven weeks, and has to explain twelve. Nair's is different. For 29 procedures, the person who gets it wrong and the person who fixes it is no longer her. She says it is a relief, and keeps an eye on them for a few weeks.
+
+::: exercicio Invite before you design
+You are going to move a rule that lives in the database today. Write the invitation to whoever looks after it, in up to six sentences, without promising what has already been decided.
+:::
+::: solucao
+One version: "Nair, I want to test the price calculation without opening the database, because each run takes 50 minutes. That has been approved. What is still open is which rules leave, which stay and how each one is guaranteed. I need to know who else calls these procedures and what the database prevents today without our noticing. Could we go through the 38 on Tuesday, before I draw anything? Your work after the change needs to be part of the conversation too, and the manager will be there for that."
+
+**Marking, from 0 to 5.** Separates what is decided from what is open (2). Asks at least one question that only this person can answer (1). Invites before the design is ready (1). Raises the future of her work with someone who can decide about it (1). "The database is a detail", even as a joke, loses a point.
+:::
+
+**One step up.** For every arrow she inverts, a principal asks who loses authority by it, and goes to talk before the slide. A director finds in her own drawer the request for a second person for the database, made by Nair and refused twice. While she coped alone, the company called it dedication. When the design changed, it called it resistance.
+
 # quebre
 ## The rule that lives only in the application, measured
 The hole left by the race is not a classroom curiosity. Bailis and colleagues studied 67 Rails applications, where it is customary to check integrity in the application rather than the database. In a stress test, they sent 64 simultaneous requests with the same key, a hundred times. With no check at all, 6,300 duplicate records were left. With the check made in the application and a single process, zero. With two processes, 70. With three, 249. With a unique index in the database, zero again [@bailis2015, p. 8].

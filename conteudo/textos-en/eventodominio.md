@@ -296,6 +296,60 @@ This also settles a good part of the privacy question. A piece of personal data 
 
 It remains to decide **who may listen**. Khononov separates *private* events, for use inside the context, from *public* events, designed for others, and advises using domain events sparingly to talk to those outside [@khononov2021, p. 140, 246]. The reason is the arrow that turned round. If another system listens to everything enrolment announces, every internal detail becomes a contract. At the school, finance hears "enrolment made", with the discount and the rule that produced it. The city council, which pays for some of the bursaries, receives another event, "place taken", with class and date. One function translates the first into the second, and it alone knows both. It is [aula:acl] seen from the side of whoever publishes.
 
+## Thirty-three complaints, twelve events
+There is a third criterion for what goes inside an event, and it does not show in the format. An announced fact tells one area what happened in another. Sometimes what happened was a mistake. The scene is composite and fictional, with made-up numbers.
+
+At a regional airport, the ramp's program announces `BagNotLoaded` when a flight leaves without a bag. Customer service reacts and sends the person a message before they land. A dashboard for the directors reacts too: it counts by shift.
+
+In the first month there were 31 events and 31 complaints. Three months later, 12 events and 33 complaints.
+
+Perla, who maintains the events, looks for the fault in the code. The queue is intact, nothing was lost. It is the facts that **were no longer being recorded**.
+
+### What the event was carrying
+```json
+{"type": "BagNotLoaded", "flight": "417", "bag": "B-2209",
+ "occurred": "14:12", "shift": "afternoon",
+ "closed_the_hold": "staff no. 3381", "reason": "loading failure"}
+```
+
+Each field had a good reason on the day it went in. Together, they do something else. The message on the passenger's phone said: "your bag was not loaded because of a loading failure". The person writing "loading failure" was the ramp crew itself, from a list of four options, with the aircraft's doors closed and the next one already on the apron. And the dashboard opened Monday's meeting with the afternoon shift in red.
+
+**Wandson** runs the afternoon ramp, the shift with the most tight connections. He did not tell anybody to hide anything. He said "before you record it, have a good look". Looking takes forty minutes, and by then the bag has either turned up or become tomorrow's business.
+
+**Irene** runs customer service. To her, each missing event is a person standing at an empty carousel, shouting at somebody in her team who did not know either.
+
+Irene's first idea is to have the directors order the ramp to record. That would work for a few weeks.
+
+### Why more pressure would bring fewer facts
+Tahira Probst and Armando Estrada asked 425 people in five high-risk industries about accidents at work. For every accident reported to the company there were, on average, 2.48 that were not. The gap was wider where the safety climate was poorer or supervisors enforced the rules inconsistently [@probst2010]. We read the abstract. Those are accidents to people's own bodies, counted from memory, and a bag is another matter. The direction helps: **the number of recorded facts also measures what happens to those who record.** A dashboard that falls from 31 to 12 may be excellent news or the worst kind, and only the count from outside, the complaints, tells the two apart.
+
+### Splitting one fact in two
+This lesson's rule says to carry "what was true because of the fact". A reason picked in a hurry does not pass. At 14:12 nobody knew why the bag stayed behind; there was a guess shaped like data. The staff number is true, and no reaction needs it.
+
+Perla proposes:
+
+- `BagNotLoaded` carries flight, bag, instant and the **next flight planned** for the bag. It is public, and Irene listens.
+- `CauseEstablished` is another fact. It happens up to two days later, with ramp and maintenance at the table, and only operations listens.
+- The staff number leaves both. It stays in the access log, for 90 days, for an inquiry with a written reason.
+- The dashboard stops counting bags by shift. It now shows how many minutes it took for the passenger to know.
+
+The last line changes who looks good on Monday. Recording early, which used to be a confession, becomes what the dashboard praises.
+
+Irene does not win on every count. At the counter, the question "what happened?" now has an honest and unsatisfying answer: "I don't know yet; the bag is on the 18:40 flight". The director loses the chart she liked best. And Perla knows that one person's repeated failure will take longer to show. After two months there are 29 events for 30 complaints, and the most common cause was not among the four options: the conveyor at gate 3 stopped when it rained.
+
+::: exercicio Which fields, and what message
+In a laundry that serves hotels, the event `LinenReturned` carries hotel, batch, time, item, "stain not removed" and the name of whoever ironed the item. Sales listens to the event and tells the hotel. Recorded returns have halved, and complaints have not. Say which fields stay, go or become another event, and write three sentences for the head of the ironing room.
+:::
+::: solucao
+Hotel, batch, time, item and the date of the new delivery stay. "Stain not removed" describes the item and may stay, if whoever records it can see the stain; if the list mixes state and blame ("wrong wash"), the cause goes into another event, once it has been established. The name goes.
+
+To the head of the room: "The notice to the hotel carried the name of whoever ironed the item, and that was never needed to do the item again. From Monday, it carries only what the hotel has to know. I need your help with one thing: the cause, you tell us on Friday, without rushing, and it stays between us and maintenance."
+
+**Marking, from 0 to 5.** Uses the complaints to show that the fact disappeared, and not the problem (1). Separates an observed state from a supposed cause (1). Removes the name without losing the possibility of an inquiry (1). Adds what helps the receiver, such as the new date (1). The message admits the effect of the old design, without hinting that anybody was hiding things (1).
+:::
+
+**One step up.** A principal reads the list of who listens to an event as a list of who learns about whose mistakes, and decides that before the format. The airport's director asked for the dashboard by shift to help the ramp improve. In Monday's meeting, her first question was always "what went wrong with the afternoon?". The dashboard did exactly what she had taught everyone it was for.
+
 ## Who creates, who keeps and who delivers
 Between the aggregate's decision and the reaction there are three roles, and libraries hand them out in different ways.
 

@@ -440,6 +440,46 @@ Both lessons have a technical name. The first: an input separates two behaviours
 
 **The photo updated without reading.** *Snapshot* tools rewrite the reference with one command. It is convenient and dangerous. If the new version rewrites the photo in the same delivery that changes the code, the comparison ceases to exist. The rule that works is a social one: a change of photo is a change of behaviour, and needs someone to say "yes, that is it".
 
+## The green tick beside the wrong number
+A photo can record an error on purpose and still trouble, with good reason, whoever answers for the result. The scene is composite and fictional, and the numbers are made up.
+
+A soil analysis laboratory is going to rewrite the calculation that recommends lime. Ademir prepares the photo with 48 old samples. In four of them, all with more than 60% clay, the program recommends 1.5 tonnes per hectare. The laboratory's manual asks for 3. Ademir does what this lesson teaches: he records 1.5 as the expected value and moves on.
+
+Ivone, the agronomist, opens the review and sees four green ticks beside a number she knows to be wrong. She writes: "you are signing off the mistake". Ademir replies: "the test doesn't say it is right, it says it hasn't changed". They repeat the two sentences three times, shorter each time.
+
+### What each one is protecting
+Ivone signs the reports with her professional registration. If a farmer loses a harvest, hers is the name that comes up. To her, "expected" means "approved".
+
+Ademir has seen a rewrite that fixed errors along the way. When the total changed, nobody could say whether it was a fix or a fresh mistake. He wants one change at a time, and he has a three-week deadline.
+
+Socorro, who manages the laboratory, went to the records and counted 212 reports issued for soils like these in two years. She didn't say so in the review. She told the two of them in the corridor, afterwards.
+
+### Leaving things as they are is a choice too
+"It was like that before" sounds neutral. A meta-analysis by Yeung, Yay and Feldman, with 21 samples, found that harm by omission tends to be judged less harshly than the same harm by action. The average effect was 0.45, with an interval from 0.14 to 0.77, larger in judgements of blame than in decisions, and with some sign of publication bias [@yeung2022]. We read the abstract. These are judgements about described situations, and not software teams. The bridge is this lesson's, and it calls for vigilance: before the photo, nobody there knew about the error. After it, every new report with 1.5 goes out **with** knowledge.
+
+| Path | Gains | Loses |
+|---|---|---|
+| Correct it inside the rewrite | the right number sooner | knowing which difference is a fix and which is a mistake |
+| Record 1.5 and open a ticket | Ademir's deadline | three weeks of reports the team knows to be bad |
+| Record 1.5 named as a known error, and take these soils out of the automatic calculation | one change at a time, with no new bad report | manual work for Ivone |
+
+They choose the third. Nine of these reports arrive each week, and Ivone spends 15 minutes on each. Over three weeks that is 27 reports, or 6 hours and 45 minutes, taken from her time in the field. The test gets a new name: the four cases move to a separate group, "known error", with the date, the manual's value and the name of whoever decides. The green is still there, and no longer passes for approval.
+
+In the second week, something turns up that neither of them expected. A note from 2017 explains the half: in very clayey soil, the dose was split over two years. The program worked out the **first** application, and a change of report template had wiped the sentence "repeat next year". The calculation had a reason. It was the document that lied. Had Ademir doubled the number on the first afternoon, the report would have started ordering 3 tonnes in one go, against the laboratory's practice.
+
+The 212 reports remain. Ivone wants to tell everyone. Socorro fears losing clients, and tells them anyway. Two move to another laboratory. The photo didn't cause that loss. It made it impossible to go on without knowing.
+
+::: exercicio Write what the test cannot say
+Your photo recorded a result that looks wrong, and you are not the person who answers for the rule. Write the message to that person, in up to six sentences.
+:::
+::: solucao
+One version: "Ivone, the photo of the calculation showed 1.5 tonnes for clay above 60%, and the manual asks for 3. I recorded 1.5 because I need to know whether the rewrite changes anything, and I marked it as a known error. That is not approval. There may be an old reason I haven't found; do you know of one? Until you decide, I suggest these reports leave the automatic route, and there are about nine a week. Who should decide about the ones already delivered?"
+
+**Marking, from 0 to 5.** Shows both numbers and where each comes from (1). Separates "recorded" from "approved" (1). Admits that the odd value may have a reason (1). Says what happens to new cases until the decision comes (1). Asks about what has already been delivered, instead of hiding the subject (1). Lose a point for correcting it alone and saying so later.
+:::
+
+**One step up.** A principal asks for every expected value to say what it is: a checked rule, recorded behaviour, or a known error with an owner. A director looks at the corridor where Socorro spoke. In January she had asked for "no surprises until the end of the season". She wanted calm, and she taught the laboratory to give bad news in a low voice.
+
 ## What has been measured about *snapshots*
 Fujita and colleagues studied 340 JavaScript repositories and heard from 60 professionals. In the 249 where coverage could be measured, ordinary tests had a median of 69.9%, *snapshot* tests 59.6%, and the two together 86.7% [@fujita2026, p. 9]. In the 51 where mutation could be measured, the two kinds noticed similar numbers of mutants, only *different* mutants: 9.5% by *snapshot* alone, 9.9% by ordinary tests alone, 12.4% by both [@fujita2026, p. 10]. Among the difficulties, 28.3% mentioned reviewing the results, 21.7% false alarms, and 16.7% how little it takes to ignore a problem and update the photo by mistake [@fujita2026, p. 18].
 

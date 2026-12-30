@@ -120,6 +120,44 @@ $$ h < \frac{c\,m}{k} \quad\Longleftrightarrow\quad k < \frac{c\,m}{h} $$
 
 At the start, with many uses, wait: somebody will leave soon, at no charge. At the end, do it. The rule gives an economic reason for Wright's advice to put the migration in the hands of a single team, instead of telling every team to do its own [@wright2020dep]. It also shows when the advice goes too far: if keeping the old form costs next to nothing, $c$ is small, and the tail can wait. The model is the lesson's; put your own figures in place of these.
 
+## The last use has a name, and almost always a reason
+The sum above calls $h$ the cost of migrating a use that belongs to someone else. On the other side of that $h$ is a person who received four notices and, as far as anyone knows, didn't reply. The scene is composite and fictional, and the numbers are made up.
+
+A chain of opticians changed the way it orders lenses. The old form, `order_lens(power)`, accepts one power for both eyes. The new one takes one for each eye. Nádia looks after orders and warned the 20 programs that used the old form. Nineteen migrated. The insurance program, run by Everaldo, is still missing after 14 weeks. Keeping both forms costs 1.5 days a week, which makes 21 days so far. In the meeting, Nádia says: "he doesn't care".
+
+### Four notices and one question
+Everaldo has a team of two, and closes the billing of eleven insurers every month. One different field can make an insurer reject a whole batch. So any change to the order means certifying again with each of them.
+
+To the first notice he replied: "who pays for the new certification?". Nobody wrote back. The reply landed in a notices inbox that no one read. From his side, the next three notices repeated the order and ignored the question. From Nádia's side, there was silence.
+
+It would be tempting to name what Nádia did: "we explain others by their character and ourselves by the situation". The sentence is famous, and a meta-analysis by Bertram Malle of 173 studies didn't support it in general: the average effect was close to zero. The difference appears in more specific cases, negative events among them [@malle2006]. We read the abstract. A delay is a negative event, so the suspicion is legitimate **here**, and it remains a suspicion. Diagnosing Nádia solves nothing. Opening the inbox does.
+
+### Does whoever changes it pay for the change?
+Titus Winters reports that Google changed its policy in 2012. The infrastructure team now had to move its internal users itself, or update without breaking anyone. The argument is about scale: one group learns the problem once, instead of each team learning it, solving its own case and throwing the learning away [@winters2020]. It is one company's account of itself, in a repository everyone can edit. In a chain of opticians with two repositories and eleven outside contracts, the rule holds by half: Nádia can write the code, and she can't certify in Everaldo's place.
+
+The rule in this part helps to decide. With $m = 8$ weeks, waiting costs $1.5 \times 8 = 12$ days. Writing the migration costs 9, including learning the insurance code.
+
+| Path | Who pays | What is lost |
+|---|---|---|
+| Switch off on the announced date | Everaldo, in the middle of closing | up to a month of rejected billing |
+| Wait | Nádia's team, 12 days on average | the date, and the weight of the next notice |
+| Nádia's team writes; Everaldo's reviews and certifies | both: 9 days on one side, 4 on the other | one of Nádia's deliveries slips two weeks |
+
+They take the third, starting after the monthly closing. There is a less visible price: Everaldo will maintain code he didn't write. He asks for an afternoon with the person who wrote it, and gets one. Nádia, who had said "he doesn't care" in front of twelve people, corrects it in front of the same twelve: "he asked on the first day, and we were the ones who didn't read it".
+
+She also draws a lesson for future removals. Everaldo's use wasn't last through bad luck. It was last because it was the most expensive, and nobody had asked anyone the price.
+
+::: exercicio Write the fifth notice
+A team hasn't migrated after four notices. Write the message to the person responsible, in up to six sentences, without repeating the order.
+:::
+::: solucao
+One version: "Everaldo, in August you asked who would pay for the new certification, and we didn't answer. I'm sorry. Keeping the old form costs us 1.5 days a week, so I propose that we write the change in your program. What only you can do is review and certify; I reckon four days, and you tell me if I'm wrong. We can start after closing on the 5th. Is there an insurer where this can't change this year?"
+
+**Marking, from 0 to 5.** Answers what the person has already said, or asks what is stopping them (2). Says who gains and what waiting costs (1). Takes on part of the work and separates what only the other can do (1). Proposes a moment that respects their calendar (1). Copying in the other person's manager on the first line loses a point; if you have talked and found no agreement, say you will take the choice to whoever answers for both areas.
+:::
+
+**One step up.** A principal puts other people's migration days into the budget of whoever proposes the change, before approving it. A director notices that she signed both targets: "old form switched off by December" for Nádia and "no billing rejected" for Everaldo. Each was meeting their own. The conflict was already on her sheet in January.
+
 ## While new uses keep arriving, the count never reaches zero
 There is a tap running into the bucket. People writing new code copy the code they find, and the code they find uses the old form. Wright reports this as experience at Google: existing uses pull in new ones, however often you ask for the opposite [@wright2020dep]. Robbes and colleagues saw the same from outside: active projects that *added* uses of the deprecated form and never removed any [@robbes2012, p. 8].
 

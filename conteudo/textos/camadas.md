@@ -354,6 +354,48 @@ Lampson fez a conta para interfaces em geral: com seis níveis, e cada um custan
 
 O imposto também é pago em leitura. Uma camada que só repassa a chamada acrescenta um arquivo a cada mudança e não reduz a chance $p$ de ela passar. O teste é direto: apague a camada em um ramo do projeto e veja o que ficou pior. Se a resposta for "nada", ela era um corredor.
 
+## A camada que existe porque duas equipes não conversam
+O teste do corredor supõe que apagar uma camada é uma questão de código. Algumas estão ali por outro motivo, que nenhum desenho mostra. A cena é composta e fictícia, com números inventados.
+
+Em um aeroporto, o sistema de voos é da equipe de Anselmo, e o de bagagem, da equipe de Yasmin. Entre os dois há uma camada chamada `ponte`, com duas pessoas, Ulisses e Cida. Ela recebe 38 campos de cada voo e entrega à bagagem. Agora um voo grande precisa usar duas esteiras. A mudança espera em três filas, uma por equipe, e já leva onze semanas.
+
+Cecília, a arquiteta, faz o teste desta aula: apaga a camada em um ramo. Em 31 campos, nada piora. Os outros sete escondem regras. Uma delas segura por 20 minutos qualquer mudança de portão.
+
+"De quem é essa regra?", ela pergunta. Ulisses ri: "é do feriado".
+
+### O feriado de seis anos atrás
+Uma troca de portão mandou 140 malas para a esteira errada. No relatório, cada equipe culpou a outra. O gerente da época cansou da briga e criou um grupo no meio, para que as duas não precisassem se falar. Funcionou: a briga acabou. A conversa também.
+
+Hoje todos têm um motivo para manter a caixa. Anselmo não recebe reclamação da bagagem, porque ela chega a Ulisses. Yasmin não depende da palavra de Anselmo, em quem deixou de confiar. Ulisses e Cida fazem um trabalho difícil e bem-feito, e a camada é o emprego deles. Ninguém mente quando diz "ela dá segurança". Falta dizer segurança contra o quê.
+
+### O que se mede quando a conversa falta
+Bilal Gokpinar, Wallace Hopp e Seyed Iravani compararam, em uma grande montadora, as ligações entre peças do carro com as conversas entre as equipes. Onde as peças dependiam uma da outra e as pessoas conversavam menos do que isso pedia, havia mais reparos na garantia [@gokpinar2010]. A `ponte` tem esse desenho: uma dependência forte e nenhuma conversa.
+
+O resultado não manda espelhar o organograma no código. Lyra Colfer e Carliss Baldwin revisaram 142 estudos e acharam a correspondência entre laços e dependências comum nas empresas, e não universal. Nos projetos abertos, a maioria de software, a ideia não se sustentou [@colfer2016]. Lemos os dois resumos. Eles permitem dizer que equipes separadas **podem** acertar uma fronteira com um bom contrato. Não permitem dizer que uma terceira equipe substitui o acordo.
+
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Manter a `ponte` | ninguém precisa se sentar com ninguém | onze semanas por mudança, e sete regras sem dono |
+| Apagar já | duas filas a menos | as sete regras, e a briga volta no primeiro erro |
+| Ligar os 31 campos direto, por contrato, e devolver cada regra a uma das equipes | mudança em duas filas, regra com dono | cinco semanas, conversas tensas, e o lugar de Ulisses e Cida |
+
+Cecília recomenda o terceiro e quase erra na ordem. Ela ia apresentar o desenho na reunião geral. Yasmin a interrompe no café: "a Cida sabe que você apagou o trabalho dela em um teste?". Não sabia. Cecília vai falar com os dois antes, com o gerente presente, porque só ele pode dizer onde vão trabalhar depois.
+
+Quatro regras vão para a bagagem e três para voos. A dos 20 minutos dá trabalho: Anselmo a chama de absurda, e Yasmin conta das 140 malas, que ele nunca tinha ouvido **dela**. Fica em 8 minutos, com aviso às duas equipes. Ulisses escreve o contrato, com o nome dele, e conduz as conversas quinzenais por três meses. Depois vai para a equipe de voos. Cida escolhe a de bagagem.
+
+O custo aparece logo. As reclamações que paravam em Ulisses agora tocam no plantão de Anselmo. As duas primeiras conversas terminam sem acordo. E a frase "a culpa foi de vocês" volta, em abril. Dessa vez há um lugar para respondê-la.
+
+::: exercicio Abra a conversa que a camada evitava
+Você vai reunir duas equipes que passaram anos falando por meio de uma terceira. Escreva a abertura, em até seis frases, sem decidir quem errou no passado.
+:::
+::: solucao
+Uma versão: "Obrigada por virem. Uma mudança de esteira leva hoje onze semanas, e boa parte é espera entre nós. Temos sete regras no meio do caminho, e nenhuma equipe responde por elas. Hoje queremos sair com o dono de duas, começando pela espera de 20 minutos. Ela nasceu de um dia ruim, e eu gostaria de ouvir de cada equipe o que ela evita, e não de quem foi a culpa. Ulisses, você pode contar como ela funciona?"
+
+**Correção, de 0 a 5.** Diz o custo atual com um número que é das duas (1). Propõe um resultado pequeno para o dia (1). Pergunta o que a regra protege antes de tirá-la (1). Reconhece que houve um episódio, sem julgá-lo (1). Dá voz a quem mantinha o meio (1). Se o destino dessa pessoa ainda não foi conversado com ela, a reunião está cedo demais.
+:::
+
+**Um degrau acima.** Uma principal pergunta de cada camada: "que conversa ela substitui?". Às vezes a resposta é boa, e a camada fica. Uma diretora faz a conta que ninguém fez: dois salários por seis anos para não encerrar uma briga de um feriado. Quem pôs uma caixa no meio resolveu o desconforto da diretoria. O problema das malas ficou com quem veio depois.
+
 ## Camadas apodrecem, e há medida disso
 A divisão desenhada no começo se afasta da que está no código. O nome na literatura é erosão. Li e colegas reuniram 73 estudos e encontraram causas técnicas e não técnicas: a violação da arquitetura aparece como razão em 18 deles, e a perda de conhecimento, em 11 [@li2022, seção 5]. A conclusão pede que as causas não técnicas recebam a mesma atenção.
 
@@ -457,7 +499,7 @@ for ler in [ler_dicionario, ler_sqlite]:
         print("desconhecido:", falta)
 ```
 
-O nome do erro mora com a regra, porque é ela que sabe o que "desconhecido" significa. As duas leituras o importam. Pela contagem de setas, os dados passaram a conhecer um nome da regra: é a seta (c) do primeiro exercício. Se isso incomoda no seu desenho, ponha o erro em um nível abaixo dos dois. Trocar a direção de uma vez é o assunto de [aula:inverter].
+O nome do erro mora com a regra, porque é ela que sabe o que "desconhecido" significa. As duas leituras o importam. Pela contagem de setas, os dados passaram a conhecer um nome da regra: é a seta (c) do segundo exercício. Se isso incomoda no seu desenho, ponha o erro em um nível abaixo dos dois. Trocar a direção de uma vez é o assunto de [aula:inverter].
 :::
 
 ## Um roteiro de pesquisa de duas semanas

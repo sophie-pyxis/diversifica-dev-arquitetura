@@ -14,6 +14,21 @@ A definição tem três botões, e cada um muda o trabalho.
 
 O que ficar fora de $V$ está liberado para mudar. Escrever essa lista é metade da rede de proteção; a outra metade é o assunto de [aula:seguranca].
 
+## Cinco pessoas em volta de uma mudança que ninguém deve notar
+A escola Jatobá é a de [aula:projeto7], um ano depois. É fictícia, como as pessoas, e os números são inventados. Estamos em fevereiro, e o banco será trocado em julho. Você é a referência técnica de quatro sistemas e não chefia ninguém.
+
+| Quem | O que faz | O que quer | O que teme |
+|---|---|---|---|
+| **Marina** | escreveu a API e cuida dela, 20 horas por semana | um banco novo que não a acorde | ouvir que o trabalho dela era o problema |
+| **Cauê** | chegou há cinco meses, para dividir a API com ela | poder mexer sem pedir licença | quebrar a chamada na frente de todos |
+| **Joana** | mantém o painel, em outro time | que nada mude sem aviso | repetir o painel vazio de que ainda se fala |
+| **Otávio** | dirige a escola | saber em que o dinheiro foi gasto | pagar por algo que não consegue mostrar |
+| **Selma** | coordena a secretaria | a chamada certa às 7h | ligar para uma família com notícia falsa |
+
+Seu plano vai para o canal da equipe com o título "Refazer a API da turma". Marina responde em uma linha: "não sabia que estava tão ruim assim".
+
+O título fala do código, e o código tem autora. Volte à definição: a mudança é invisível **para** o painel. Para Marina, some o arquivo que ela conhece de cor, inclusive no escuro. Você muda duas coisas naquele dia. O título passa a ser "Preparar a API para trocar de banco", que é o motivo verdadeiro. E a primeira conversa deixa de ser no canal: "o que essa rota aprendeu nestes dois anos que não está escrito em lugar nenhum?". Ela traz seis respostas. Uma delas, a gravação do total e do recibo juntos, volta em "Quebre de propósito" como o defeito que ninguém enxerga.
+
 ## Três trabalhos usam a mesma palavra
 Equipes dizem "refazer" para coisas com riscos muito diferentes.
 
@@ -184,6 +199,19 @@ Em um arquivo pequeno, oito mutantes escolhidos à mão são legíveis. Uma ferr
 A equipe inverteu a proporção: depois de seis anos de retorno de mais de 20 mil pessoas, 89% dos mutantes mostrados passaram a ser úteis [@petrovic2021b, p. 3]. As regras cabem em qualquer projeto: mutar só as linhas que a mudança tocou, no máximo um mutante por linha, e pular código em que ninguém escreveria teste, como mensagens de log. Um mutante por linha perde pouco, já que em mais de 90% das linhas ou todos os mutantes morriam ou todos sobreviviam [@petrovic2021, p. 10].
 
 Para uma porta com três operações, comece pelas perguntas que geraram a lista da aula: e se a gravação atingir mais linhas do que devia? E se não atingir nenhuma? E se metade acontecer? E se o erro virar um valor?
+
+## "Se nada muda, ninguém vai se incomodar"
+Este palpite não aparece em teste nenhum, e falha com três pessoas na mesma semana.
+
+**Joana** pergunta a data da troca. Você responde "não muda nada para você", e ela ouve a mesma frase de antes do painel vazio. O que a tranquiliza é a lista $V$, com as respostas que o painel lê, e o convite para acrescentar uma linha. Ela acrescenta duas.
+
+**Marina** aceita depressa o teste de contrato e o segundo adaptador. Trava na hora de tirar o SQL da rota: "isso funciona". Markus Baer e Graham Brown observaram algo assim em experimentos com ideias. Quem sentia que a ideia era sua acolhia o que a ampliava e resistia ao que tirava um pedaço dela [@baer2012]. Vimos a nota da universidade, e não o artigo; o assunto volta em [aula:versaodesign]. A observação tem um uso honesto: diga cedo **o que vai sair**, para que ela discuta isso com você, em vez de descobrir na revisão. E ouça, porque a resistência traz informação. Marina aponta que o adaptador na memória será uma segunda coisa para cuidar em 20 horas por semana. Vocês cortam dele tudo o que o contrato não pede.
+
+**Otávio** faz as contas. São 72 horas, seis semanas de Marina a 12 horas cada. "E o que eu vou ver de diferente no fim?" Nada. É a promessa do projeto.
+
+Nelson Repenning e John Sterman estudaram por que melhorias que funcionam são abandonadas. Quem apaga incêndio aparece. Quem evitou o incêndio não tem o que mostrar, e a organização vai promovendo o primeiro tipo [@repenning2001, p. 81]. São casos de fábricas e de desenvolvimento de produtos, e o argumento vem de entrevistas e de um modelo. A cena de Otávio cabe nele sem forçar.
+
+A resposta que serve a ele cabe em três frases: "Em julho o banco será trocado. Se trocarmos hoje, são quatro rotas abertas ao mesmo tempo, na semana dos boletins. Com o preparo, é uma configuração, com volta em minutos". Ele aceita e põe uma condição: poder parar depois de cada entrega. O aviso por idioma, que onze famílias pediram, fica para agosto. Otávio liga para elas. Foi ele quem escolheu.
 
 # rodar
 ## A menor sequência que separa dois diários
@@ -550,6 +578,15 @@ Uma regra verificada uma vez vale pouco. João Brunet Monteiro, em tese na UFCG,
 
 Isso muda o lugar da verificação. Ela não é a festa de encerramento da refatoração. É um teste que roda a cada envio, ao lado dos outros, e que alguém precisa alterar de propósito quando a exceção for legítima. A exceção tem forma própria em [aula:dividaregistro].
 
+## Você escreve em quatro dias; Cauê, em nove
+A regra tem sete linhas e o adaptador, umas vinte. Você já fez isso antes. Escrever tudo sozinha, em quatro dias, é a proposta mais eficiente da mesa, e deixaria a escola com uma API que duas pessoas mantêm e só você entende.
+
+Erik Arisholm e colegas contrataram 295 consultores por um dia e compararam pessoas sozinhas e em duplas, nas mesmas mudanças. Em média, as duplas não acertaram mais, e gastaram 84% mais esforço para chegar a soluções corretas. No sistema mais complexo, a parcela de soluções corretas foi 48% maior, e o ganho ficou principalmente com quem estava começando [@arisholm2007]. Lemos o resumo. O estudo mediu um dia de trabalho, e não o que cada pessoa ainda sabia fazer meses depois, que é a aposta aqui. Ele desmente quem diz que trabalhar em dupla sai de graça.
+
+Vocês combinam assim: **quem vai manter digita**. Cauê escreve, Marina ao lado, e você faz perguntas. São nove dias. No segundo, ele chama a porta de `caderno`, e você teria chamado de `diario`. O nome é bom, só não é o seu. Você fica quieta. No quarto, ele grava o total e o recibo em dois comandos separados. Aí você não fica quieta, e também não pega o teclado: "o que acontece se faltar luz entre estas duas linhas?". Marina responde antes dele, com a história de uma noite de junho.
+
+A diferença entre os dois dias é a mesma de uma boa revisão: o que é gosto passa, e o que é promessa para. Os cinco dias a mais são o preço de não virar indispensável. Se o banco trocasse na semana que vem, a escolha seria outra, e o certo seria dizer isso a Cauê, em vez de tirar dele o trabalho em silêncio.
+
 # quebre
 ## Dois adaptadores iguais e errados
 A explicação do desafio avisa que Zoe, com a chave que Davi usou, recebe o recibo dele. Veja o que isso faz com a sua prova.
@@ -575,6 +612,19 @@ Rode o contrato, a busca em todas as sequências ou a comparação em produção
 Comparar implementações responde "mudou?". A pergunta "está certo?" precisa de uma fonte de fora. O GitHub viveu os dois lados: das diferenças que a comparação acusou, duas eram defeitos antigos do Git, que ninguém havia notado em anos, e uma era um passo que faltava na biblioteca nova [@marti2015]. Se as duas implementações tivessem o mesmo defeito, o gráfico estaria limpo.
 
 Uma defesa barata é escrever no contrato propriedades que não citam nenhuma implementação. Para o diário: *a resposta dada a uma aluna nunca depende dos pedidos de outra*. Zoe sozinha recebe 1; Zoe depois de Davi, com a mesma chave, deveria receber 1 ou uma recusa. A propriedade falha nos dois adaptadores, e aponta para a regra.
+
+## Marina já sabia
+Cauê escreve a propriedade no contrato, roda, e ela falha nos dois adaptadores. Marina fica calada durante a chamada. Uma hora depois, manda uma mensagem só para você: "eu vi isso em outubro. Achei que quase nunca acontecia. Depois ficou tarde para contar".
+
+Antes de responder, veja o que levou a isso. Em outubro ela cuidava sozinha da API, e a última falha que contou em reunião virou o assunto da semana. Repenning e Sterman ouviram, em uma das empresas, o lema de uma equipe: nunca revele um problema antes de ter também a solução [@repenning2001, p. 80]. Marina seguiu essa regra sem que ninguém a tivesse escrito.
+
+Há três respostas ruins à mão. Ralhar ensina que contar custa mais do que calar. Dizer "imagina, acontece" apaga o fato de que uma aluna pode ter tido falta não registrada. E contar a Otávio sem ela transforma uma confissão em denúncia.
+
+Uma resposta possível: "Obrigada por contar. Precisamos saber hoje se alguém foi afetado, e Otávio precisa ouvir ainda hoje. Prefere contar você, comigo junto, ou prefere que eu conte e diga que foi você quem achou? As duas coisas são verdade".
+
+A consulta mostra três recibos usados por duas alunas. São três faltas que ninguém marcou, e uma delas é de uma tarde em que a família não foi avisada. Selma liga para as três. Otávio fica irritado, e tem razão para isso. Marina conta sozinha, e ele pergunta por que só agora. Ela diz.
+
+A parte técnica também muda. Corrigir a regra é **mudar o que a API responde**, e o projeto prometeu não mudar. Vocês não aproveitam a obra para esconder o conserto dentro dela. Ele vai ao ar antes, sozinho, com a data anotada e com Joana avisada. Só depois as fotografias da entrega 1 são refeitas.
 
 ## A queda que nenhum teste de respostas vê
 O mutante "sem transação" sobreviveu a todos os testes. O programa agora derruba a máquina entre as duas gravações e deixa o cliente repetir o pedido, como a chave de repetição manda fazer.
@@ -648,6 +698,25 @@ Muita equipe nem chega ao contrato. Um estudo com quatro sistemas e 105 profissi
 
 A pressão cresceu com os agentes que escrevem código. Hora e Robbes analisaram mais de 1,2 milhão de commits de 2025 em 2.168 repositórios. Entre os commits de teste, 36% dos feitos por agentes acrescentavam dublês, contra 26% dos demais [@hora2026, p. 2]. Os agentes ficaram quase sempre em um só tipo de dublê, o *mock* (95%), enquanto os demais também recorriam bastante a falsos que funcionam (57%), como a `DiarioNaMemoria` [@hora2026, p. 2]. O estudo conta dublês e não mede defeitos que escaparam. A inferência desta aula é que o teste de contrato ficou mais importante, porque o dublê ficou mais barato de criar do que de conferir.
 
+## Às 6h52, a cozinha não tem o número
+Na quinta entrega, vocês mudam o arquivo do SQLite de pasta, e só a porta sabe o endereço novo. É um teste: se mais ninguém o usa, nada acontece. Às 6h52, Selma liga: a cozinha não sabe quantos almoços fazer.
+
+Nestor, da secretaria, tem uma planilha que abre aquele arquivo todos os dias às 6h40, conta as presenças da véspera e imprime a previsão. Funciona há dois anos. Naquele dia, cozinharam pela lista antiga e sobraram 38 refeições.
+
+A sua lista $V$ tinha a rota, o painel e os testes. Foi feita lendo código, e a planilha de Nestor não está no código. "Ninguém perguntou", diz ele, e é verdade. Você perguntou à equipe quem *chama* a API. Ele não chama nada. Ele lê.
+
+A primeira frase que vem à cabeça é "ele não deveria ter acesso". Também é verdade: ali há nomes de alunos, e a porta foi feita para que isso não acontecesse. Só que a planilha existe porque, dois anos atrás, a cozinha precisava de um número e a API não tinha como dá-lo.
+
+| Saída | A favor | O que custa |
+|---|---|---|
+| fechar o arquivo hoje | protege os dados das alunas | a cozinha erra até alguém fazer outra coisa |
+| manter o arquivo, copiado do banco novo | ninguém percebe a troca | o banco antigo nunca morre, e os nomes continuam expostos |
+| nova operação na porta, `presentes(dia)`, que devolve só a contagem | Nestor recebe menos dados e a mesma resposta | uma semana de atraso, e mais uma linha no contrato |
+
+Vocês ficam com a terceira. O arquivo volta por dez dias, só para leitura, com data para sumir combinada com Nestor. Ele testa o número novo contra o antigo todas as manhãs, e acha uma diferença: a API contava quem tinha saído mais cedo.
+
+A regra que sobra vale para qualquer troca: **o código mostra quem chama; só as pessoas mostram quem lê.** Antes da próxima, vá à secretaria às 6h30 e pergunte o que cada uma abre primeiro.
+
 ## O que as grandes trocas permitem concluir
 Os casos abaixo aparecem muito em apresentações. A última coluna é a que costuma sumir.
 
@@ -716,6 +785,22 @@ A solução da aula mostra o ponto de chegada. O caminho até ele, em um sistema
 
 Dois detalhes da ordem importam. O contrato completo vem *depois* de o adaptador antigo existir, porque é nele que se descobre o que o sistema faz hoje, inclusive o que ninguém decidiu. E a entrega 6 só tem volta barata enquanto os dois bancos recebem as gravações. Quando o antigo para de receber, voltar significa trazer os dados de volta, e isso é outro projeto, tratado em [aula:fonteverdade].
 
+## As mesmas seis entregas, na agenda de cada um
+A tabela acima diz como provar e como voltar. Esta diz quem decide seguir, quem trabalha e o que cada entrega pede de alguém.
+
+| Entrega | Quem digita | Quem diz "pode seguir" | O que se pede a uma pessoa |
+|---|---|---|---|
+| 1. Fotografar | Cauê | Joana, dona das respostas que o painel lê | que ela leia a lista e aponte o que falta |
+| 2. Extrair a regra | Marina | Marina | que ela tire do lugar o próprio SQL |
+| 3. Criar a porta | Cauê, com Marina ao lado | Marina | que você não corrija o nome |
+| 4. Contrato inteiro | Cauê | Selma, que conhece os casos estranhos da chamada | que conte os casos que ninguém gosta de contar |
+| 5. Segundo adaptador | Marina | você | que se vá perguntar a quem lê, e não só a quem chama |
+| 6. Trocar quem responde | Cauê | Otávio, que aceita o risco daquela manhã | que esteja acordado às 6h30 |
+
+Note a segunda linha. Marina podia ter sido poupada de desmontar o que escreveu, e pediu para fazê-lo: "se é para tirar, tiro eu". Em outra equipe, a autora pode preferir que outra pessoa faça. Pergunte.
+
+Note também quem **não** aparece na terceira coluna: você, na maioria das linhas. A sua assinatura fica na entrega em que o conhecimento é seu. Se todas passassem por você, a escola teria trocado uma pessoa indispensável por outra.
+
 ## Exercícios, do contrato à banca
 
 ::: exercicio 1. A lista do que pode mudar
@@ -760,6 +845,28 @@ Um colega afirma: "o contrato tem 200 testes, o mais longo com 30 pedidos, e os 
 **(a)** Seja $L$ o tamanho do teste mais longo. O adaptador conta quantas chamadas recebeu. Até $L$ vezes o máximo de chamadas à porta por pedido, repassa tudo ao adaptador correto. Depois disso, devolve sempre 0 em `faltas`. Cada teste começa com um diário novo e não chega ao ponto de falha, então todos passam. A sequência com pedidos suficientes para cruzar o ponto revela a diferença.
 **(b)** Um limite para os estados. Se os dois são deterministas, com no máximo $n$ e $m$ estados para as entradas consideradas, uma diferença, quando existe, aparece em até $n + m - 1$ entradas.
 **(c)** Não necessariamente. A hipótese garante que *existe* uma sequência curta que distingue; não garante que ela esteja entre as 200. É preciso percorrer todos os pares de estados alcançáveis, ou gerar os testes por um método com prova de completude. E a hipótese em si precisa de defesa: "o banco tem no máximo $m$ estados" só é razoável com turma, chaves e valores limitados no teste, o que devolve a pergunta de se o caso grande se comporta como o pequeno.
+:::
+
+::: exercicio 7. O relato do que não aconteceu
+A troca foi numa terça-feira, às 6h30, e ninguém percebeu. Otávio quer saber em que foram gastas as 72 horas, que viraram 86. Escreva o relato a ele, em até sete frases, com o crédito certo.
+:::
+::: solucao
+Uma versão: "Na terça trocamos o banco da API, e a chamada das 7h saiu igual. Gastamos 86 horas, 14 a mais do que o previsto: a maior parte foi a contagem da cozinha, que ninguém tinha mapeado e que Nestor nos ajudou a refazer. No caminho, Marina encontrou um erro que deixou três faltas sem registro; está corrigido, e Selma falou com as famílias. Cauê escreveu a maior parte do código e já consegue cuidar da API sem Marina. Uma troca parecida, daqui para a frente, deve levar dias, e não semanas; só saberemos quando houver outra. Ficou para trás o aviso por idioma, que começa em agosto. O que eu faria diferente: perguntar à secretaria antes de olhar o código."
+
+**Correção, de 0 a 5.** Diz o que foi evitado sem inventar um desastre que teria ocorrido (1). Conta o estouro das horas e a causa (1). Relata o erro das três faltas, com quem o achou (1). Dá crédito por nome e por coisa feita, inclusive a Nestor (1). Separa o que se sabe do que se espera (1). Quem escreve "eu refiz a API" perde dois pontos.
+:::
+
+::: exercicio 8. A banca de pessoas
+Fim da entrega 3. Chegam quatro notícias no mesmo dia. O fornecedor adia o banco novo por três meses. Otávio quer usar esse tempo para passar Cauê a outro projeto. Marina escreve: "então paramos aqui, já está bem melhor". Joana pergunta se o contrato completo, da entrega 4, ainda vem, porque ela parou de escrever os próprios testes contando com ele. Proponha o que fazer, com quem falar primeiro e o que se perde.
+:::
+::: solucao
+Parar na entrega 3 é defensável: a regra está separada, o SQL tem um lugar só, e o motivo da troca foi adiado. Continuar também é: o contrato serve hoje, com um banco só, e pega o erro da chave repetida. As entregas 5 e 6 podem esperar, porque um segundo adaptador parado envelhece.
+
+Uma proposta: fazer a 4, em duas semanas, e congelar a 5 e a 6 com gatilho escrito, a data confirmada pelo fornecedor. Falar primeiro com Marina, porque é das horas dela que se trata, e porque "paramos aqui" pode ser cansaço, ou uma avaliação técnica melhor do que a sua. Depois com Joana, que tomou uma decisão contando com a promessa. Só então com Otávio, levando uma opção: Cauê fica até o fim da 4, ou sai já e a API volta a depender de uma pessoa. Quem escolhe entre as duas é ele, sabendo do risco.
+
+Perde-se o embalo: em três meses, parte do que se aprendeu terá de ser relida. E, se Cauê sair, os nove dias de ensino renderam pouco à escola, embora não a ele.
+
+**Correção, de 0 a 5.** Não trata o plano original como obrigação (1). Escolhe um ponto de parada com motivo técnico (1). Percebe a promessa feita a Joana (1). Leva a Otávio uma escolha com risco, em vez de um pedido de socorro (1). Pergunta a Marina antes de interpretar a frase dela (1).
 :::
 
 ## Um roteiro de pesquisa que cabe em um mês
@@ -813,6 +920,11 @@ Monteiro mostrou que consertos de arquitetura reaparecem, e avisou que os dados 
 O contrato da aula supõe determinismo. Serviços reais escolhem entre respostas aceitáveis: a ordem de uma lista, qual réplica atendeu, o texto de um modelo de linguagem. Hughes e colegas criaram uma técnica para testar sincronizadores de arquivos sem enxergar as escolhas internas deles, e acharam comportamentos surpreendentes em dois dos três testados [@hughes2016, p. 1 e 10]. Definir "respostas igualmente boas" para a sua porta é trabalho de especificação, e continua sendo feito caso a caso.
 :::
 
+## Um degrau acima
+Quem é **principal** repara que o projeto quase falhou em três lugares, e nenhum estava no código do adaptador: um título, um silêncio de quatro meses e uma planilha às 6h40. Ela escreve isso no registro da decisão, ao lado dos mutantes, e leva a pergunta aos outros três sistemas: quem lê sem chamar?
+
+Quem é **diretora** ou diretor, no lugar de Otávio, tem duas contas para refazer. Durante dois anos, a escola pagou 20 horas por semana e tratou como coragem o que era uma pessoa sozinha. E a reunião em que a falha de Marina virou o assunto da semana foi conduzida por ele. O silêncio de outubro começou ali. A frase que mais barateia o próximo projeto não é sobre arquitetura. É a que ele disse a Marina na semana seguinte, na frente dos outros: "você me contou uma notícia ruim no mesmo dia em que a encontrou de novo. Faça isso sempre".
+
 ## O que levar para a próxima troca
 1. Escreva $V$: o que o cliente vê. Mostre a lista a alguém que usa o sistema.
 2. Faça a mudança de forma e a mudança de tecnologia em entregas separadas.
@@ -822,5 +934,8 @@ O contrato da aula supõe determinismo. Serviços reais escolhem entre respostas
 6. Em uso real, compare as respostas antes de trocar quem responde, e traduza o silêncio em um teto.
 7. Escolha a medida de sucesso antes, e deixe uma parte na fila para comparar.
 8. Transforme a fronteira em teste, no mesmo dia em que ela ficar limpa.
+9. Dê ao plano o nome do motivo, e não o do defeito, e converse com quem escreveu o código antes de publicá-lo.
+10. Pergunte quem **lê** os dados, e não só quem chama. Vá ao lugar, na hora em que o trabalho começa.
+11. Deixe o teclado com quem vai manter, e diga o que evitou, com nomes, a quem pagou.
 
 O que mudaria esta aula: um estudo com sorteio mostrando que equipes com contrato entre adaptadores não têm menos incidentes de troca do que equipes que testam direto no banco real. Nesse caso, a recomendação ficaria com a opção mais curta. A teoria por trás da porta está em [aula:hexagonal], e o combinado entre versões de uma classe, em [aula:substituir].

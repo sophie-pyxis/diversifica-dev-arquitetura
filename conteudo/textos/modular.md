@@ -246,7 +246,7 @@ Junte o que vimos. Uma fronteira interna pode ser atravessada por caminhos difer
 
 Carvalho e outros dão nome ao fundo do problema: **lacuna de cobrança**, a falta de um mecanismo que transforme a violação em falha imediata. Entre serviços, chamar um endereço que não existe quebra na hora. Dentro do processo, a violação compila e roda, e só aparece quando alguém tenta extrair o módulo [@carvalho2026, p. 44]. A lacuna é por caminho e por linguagem. Rust e .NET a fecham na chamada, com visibilidade conferida pelo compilador, e a deixam aberta nos dados.
 
-Eles também dizem onde faltam ferramentas prontas. Para `import` e ciclo, há. Para consulta à tabela alheia, transação que cruza módulos, chave estrangeira que cruza módulos e tabela com dois donos, é preciso escrever a verificação [@carvalho2026, p. 45]. O porteiro acima é uma delas, e o quarto exercício traz outra.
+Eles também dizem onde faltam ferramentas prontas. Para `import` e ciclo, há. Para consulta à tabela alheia, transação que cruza módulos, chave estrangeira que cruza módulos e tabela com dois donos, é preciso escrever a verificação [@carvalho2026, p. 45]. O porteiro acima é uma delas, e o quinto exercício traz outra.
 
 ## Três famílias de ferramentas, e o que cada uma pede de você
 O teste da aula tem quinze linhas. As ferramentas prontas partem de três ideias, comparadas por Passos e outros sobre um mesmo programa de exemplo [@passos2010, p. 82-88].
@@ -375,6 +375,55 @@ A Shopify criou o Packwerk, uma ferramenta que confere dependências entre pacot
 A última lição contraria a definição corrente, que pede módulos por domínio de negócio [@su2024, p. 2; @alqoran2025]. As duas podem ter razão em escalas diferentes. Com três módulos e cinco pessoas, assunto e função coincidem quase sempre. Com milhões de linhas, deixam de coincidir. **Se as violações de um módulo não param de crescer apesar do esforço, desconfie do mapa antes de culpar as pessoas.**
 
 É um relato de uma empresa sobre a própria ferramenta, sem grupo de comparação. O valor está em ir contra o interesse de quem conta.
+
+## `comum`: o módulo que sobrou quando dividiram as chefias
+A última lição da Shopify fala de um mapa errado. Há um caso vizinho, em que o mapa está certo e uma peça ficou fora dele. A cena é composta e fictícia, com números inventados.
+
+Uma rede de 14 hotéis dividiu o programa em módulos no mesmo mês em que dividiu a área em três chefias. Benício ficou com `reservas`, Leocádia com `limpeza`, Ugo com `cobranca`. As três fronteiras passam no teste de `import`. O que não era de ninguém foi para uma pasta chamada `comum`: 11 tabelas, entre elas quartos, feriados e cidades.
+
+Samara cuida da arquitetura do programa e não chefia ninguém. Ela mede seis meses de histórico.
+
+| Quem mexe em `comum` | Mudanças | Defeitos por mês que nascem ali |
+|---|---|---|
+| `reservas` | 27 | 4 |
+| `limpeza` | 18 | 3 |
+| `cobranca` | 15 | 2 |
+
+São 60 mudanças e 9 defeitos por mês, em um lugar sem responsável. Quando o feriado de Corpus Christi faltou na tabela, a diária saiu errada em 6 hotéis, e três pessoas explicaram, com razão, que não era com elas.
+
+### A reunião em que todos falaram de técnica
+"Comum é infraestrutura", disse Benício. "Deveria ser de quem mais usa", disse Ugo, que usa menos. "Se vier para mim, eu reescrevo", disse Leocádia, e ninguém entendeu se era oferta ou ameaça.
+
+Samara pergunta a cada um, em separado: "o que piora para você no dia em que `comum` for seu?". As respostas mudam de assunto. A meta de cada chefia é ter no máximo 10 defeitos abertos no fim do mês. Benício tem 8. Se receber os 9, passa a 17 sem ter escrito uma linha ruim. Leocádia perdeu uma pessoa em maio, e a vaga não foi reposta. Ugo já recebeu um módulo assim uma vez, com a promessa de que seria "por enquanto". Faz dois anos.
+
+Ninguém ali foge de trabalho. Cada um sabe o que acontece, naquela empresa, com quem estende a mão primeiro.
+
+### Quem costuma adotar o que ficou sem dono
+Guilherme Avelino e colegas olharam 1.932 projetos abertos populares. Em 315, ou 16%, todas as pessoas que os sustentavam tinham ido embora. Desses, 128 sobreviveram, quase sempre porque **uma** pessoa nova assumiu [@avelino2019, p. 4 e 5]. O motivo mais citado por quem assumiu foi usar o projeto: 17 pessoas, 53% das que responderam. O obstáculo mais comum foi falta de tempo, e em seguida veio a dificuldade de conseguir acesso ao repositório [@avelino2019, p. 7 e 8].
+
+São voluntários, e poucos responderam. Em uma empresa, a chefia pode mandar alguém receber. Ainda assim o estudo dá três perguntas que servem a Samara: **quem já usa, com que tempo e com que poder de mudar?** "Quem mais usa" responde só à primeira.
+
+### Partir a sobra, e não entregá-la
+A saída rápida seria dar tudo a Benício. Tecnicamente se defende, porque ele faz 45% das mudanças, e ensinaria a rede inteira a esconder o que usa. Outra saída seria uma equipe nova, de duas pessoas, tiradas das três chefias. Leocádia não tem quem ceder.
+
+Samara abre a pasta e descobre que `comum` nunca foi uma coisa só. Quatro tabelas são tocadas quase só por `reservas`, três por `limpeza`, duas por `cobranca`. A mais disputada, a de quartos, tem uma coluna `situacao` em que uma área escreve "ocupado" e a outra escreve "sujo", uma apagando a outra. Viram duas colunas, em dois módulos, cada uma com a sua dona. Sobram duas tabelas, feriados e cidades, que mudam poucas vezes por ano.
+
+A proposta que ela leva tem uma linha que não é de código: **defeito recebido na partilha fica em uma conta à parte por dois trimestres**, e não entra na meta dos 10. Quem pode assinar isso é o diretor, e ela o procura antes da reunião. Sem a linha, os três votariam contra, com argumentos sobre infraestrutura.
+
+Benício aceita as quatro. Leocádia aceita as três, com a vaga reposta até agosto. Ugo aceita as duas dele e também feriados e cidades, com data escrita para rever, porque conhece o "por enquanto".
+
+O preço é concreto. São seis semanas de trabalho sem nenhuma novidade para os hotéis. A conta à parte pode virar esconderijo de defeito novo, e alguém precisa olhar a data de cada um. E o relatório que juntava "ocupado" e "sujo" em uma consulta agora pergunta a dois módulos.
+
+::: exercicio Aceite com condições
+Você chefia uma equipe de quatro pessoas. Pedem que ela receba um módulo antigo, com 6 defeitos abertos, porque "vocês são os que mais usam". É verdade que usam. Responda em até seis frases, aceitando ou não.
+:::
+::: solucao
+Uma versão: "Faz sentido ficar conosco, porque somos nós que percebemos quando ele falha. Consigo receber no dia 3, com três combinados. Os 6 defeitos abertos ficam listados hoje e não contam na nossa meta até março. A pessoa que mais o conhece reserva duas horas por semana para nós durante um mês. E podemos mudar a entrada do módulo, avisando os outros dois usuários com quinze dias. O que atrasa do nosso lado é o relatório de ocupação, em duas semanas; preciso que você confirme essa troca."
+
+**Correção, de 0 a 5.** Responde se aceita, sem se esconder atrás de "infraestrutura" (1). Separa o que herda do que vai criar (1). Pede tempo de quem conhece (1). Pede poder para mudar, e não só o dever de consertar (1). Diz o que deixa de ser feito e pede confirmação (1). Uma recusa vale a mesma nota se trouxer quem deveria receber e por quê.
+:::
+
+**Um degrau acima.** Uma principal procura, em todo mapa de módulos, a pasta que se chama comum, base ou utilidades, e pergunta o que o organograma não quis decidir ali. O diretor tem uma parte nisso. Ele desenhou três chefias em uma tarde e deixou a sobra "para as equipes combinarem". Depois mediu cada uma pelo número de defeitos abertos, e com isso pôs preço em estender a mão.
 
 ## Como a fronteira se perde, segundo quem mediu
 Maffort examinou o histórico de sistemas grandes, dois deles de uso no setor público e em uma universidade brasileira. A ideia era aprender as regras a partir do próprio histórico: uma dependência rara, e que costuma ser removida depois, provavelmente é uma violação. Nos dois sistemas de informação, o método achou 539 violações, com 62,7% e 53,8% de acerto entre os avisos [@maffort2014, p. 79]. Em um deles, cerca de metade das correções de cada tipo se concentrou no primeiro ano; o autor supõe que o time ainda não conhecia bem a arquitetura planejada [@maffort2014, p. 61].
