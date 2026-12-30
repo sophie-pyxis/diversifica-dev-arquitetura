@@ -53,7 +53,7 @@ Três vizinhos são confundidos com ela.
 
 - **Previsão** diz o que vai acontecer com a demanda. A estimativa diz o que decorre *se* a demanda for aquela. Um erro de previsão não se corrige refazendo a multiplicação.
 - **Medição de capacidade** observa um sistema que existe. A estimativa serve antes de ele existir, ou para saber qual medição vale a pena.
-- **Estimativa de esforço**, em dias ou pontos, trata de trabalho humano, com compromisso e negociação no meio. O nível 17 cuida dela.
+- **Estimativa de esforço**, em dias ou pontos, trata de trabalho humano, com compromisso e negociação no meio. O nível 18 cuida dela.
 
 # imagine
 ## A panela acerta na decisão e esconde a forma do erro

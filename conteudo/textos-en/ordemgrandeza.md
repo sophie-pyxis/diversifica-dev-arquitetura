@@ -53,7 +53,7 @@ Three neighbours are mistaken for it.
 
 - **A forecast** says what will happen to demand. The estimate says what follows *if* demand is that. Redoing the multiplication doesn't correct an error in the forecast.
 - **Capacity measurement** observes a system that exists. The estimate is for before it exists, or for finding out which measurement is worth making.
-- **Effort estimation**, in days or points, deals with human work, with commitment and negotiation in the middle. Level 17 takes care of it.
+- **Effort estimation**, in days or points, deals with human work, with commitment and negotiation in the middle. Level 18 takes care of it.
 
 # imagine
 ## The pot gets the decision right and hides the shape of the error
