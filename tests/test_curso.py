@@ -359,6 +359,48 @@ def test_links_e_ids(pagina):
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="https?:', texto), "recurso de fora"
 
 
+def test_tocador_so_nas_aulas_em_ingles():
+    """O botão e o script vão nas aulas em inglês e em nenhuma outra página."""
+    aulas_en = (RAIZ / TEXTOS["pasta_aulas"]["en"]).resolve()
+    gravadas = gerar.gravacoes()["aulas"]
+    for pagina in PAGINAS:
+        texto = pagina.read_text(encoding="utf-8")
+        tem = pagina.parent.resolve() == aulas_en
+        nome = str(pagina.relative_to(RAIZ))
+        assert texto.count(TEXTOS["ouvir"]["en"] + "</span></button>") == tem, nome
+        assert texto.count('<script src="../assets/js/ouvir.js" defer></script>') == tem, nome
+        assert "data-ouvir" in texto if tem else "ouvir.js" not in texto, nome
+        if tem:  # a página só fala de gravação quando ela existe: nada de pedido que termina em 404
+            chave = re.search(r'data-aula="(\w+)"', texto)[1]
+            assert ("data-gravacao=" in texto) == (chave in gravadas), nome
+
+
+def test_tocador_nao_chama_outro_site():
+    codigo = (RAIZ / "assets/js/ouvir.js").read_text(encoding="utf-8")
+    assert not re.search(r"https?:|//[\w-]+\.\w|\bimport\b|XMLHttpRequest|sendBeacon", codigo)
+    assert not re.search(
+        r"url\(|@import", (RAIZ / "assets/css/curso.css").read_text(encoding="utf-8")
+    )
+    gerar.usar("en")
+    assert not re.search(r"https?:", gerar.tocador("inexistente"))
+    gerar.usar("pt")
+    assert gerar.tocador("inexistente") == ""
+
+
+def test_indice_de_gravacoes():
+    """`base` vazia quer dizer assets/voz; se for outro endereço, é https e termina em barra."""
+    indice = json.loads((RAIZ / "assets" / "voz" / "indice.json").read_text(encoding="utf-8"))
+    assert set(indice) == {"base", "aulas"}
+    assert indice["base"] == "" or re.fullmatch(r"https://[^\s\"<>]+/", indice["base"])
+    assert len(set(indice["aulas"])) == len(indice["aulas"])
+    assert set(indice["aulas"]) <= set(mapa.todas())
+    if not indice["base"]:
+        for chave in indice["aulas"]:
+            assert (RAIZ / "assets/voz" / f"{chave}.m4a").exists(), chave
+            tempos = json.loads((RAIZ / "assets/voz" / f"{chave}.json").read_text(encoding="utf-8"))
+            assert tempos["versao"] and tempos["inicios"] == sorted(tempos["inicios"]), chave
+
+
 def test_todo_artigo_da_autora_tem_aula():
     ligados = {i for a in mapa.todas().values() for i in a.artigos}
     artigos = mapa.artigos()
