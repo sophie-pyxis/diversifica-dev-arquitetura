@@ -468,6 +468,50 @@ Two of the fields are unusual and deserve a defence.
 <svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><path d="M200 44V236" stroke="#facc15" stroke-width="3"/><text x="200" y="34" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">90 days</text><rect x="150" y="50" width="100" height="186" fill="#facc15" opacity=".12"/><text x="66" y="34" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">counts</text><text x="334" y="34" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">does not</text><circle cx="48" cy="211" r="7" fill="#34d399" opacity=".75"/><circle cx="87" cy="93" r="7" fill="#34d399" opacity=".75"/><circle cx="65" cy="214" r="7" fill="#34d399" opacity=".75"/><circle cx="78" cy="220" r="7" fill="#34d399" opacity=".75"/><circle cx="92" cy="76" r="7" fill="#34d399" opacity=".75"/><circle cx="95" cy="63" r="7" fill="#34d399" opacity=".75"/><circle cx="125" cy="180" r="7" fill="#34d399" opacity=".75"/><circle cx="51" cy="201" r="7" fill="#34d399" opacity=".75"/><circle cx="47" cy="109" r="7" fill="#34d399" opacity=".75"/><circle cx="109" cy="180" r="7" fill="#34d399" opacity=".75"/><circle cx="87" cy="200" r="7" fill="#34d399" opacity=".75"/><circle cx="78" cy="161" r="7" fill="#34d399" opacity=".75"/><circle cx="99" cy="98" r="7" fill="#34d399" opacity=".75"/><circle cx="47" cy="222" r="7" fill="#34d399" opacity=".75"/><circle cx="37" cy="193" r="7" fill="#34d399" opacity=".75"/><circle cx="67" cy="63" r="7" fill="#34d399" opacity=".75"/><path d="M351 70l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M286 205l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M271 131l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M365 61l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M371 122l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M326 206l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M358 153l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M357 163l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M316 201l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M322 88l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M312 78l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M270 88l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><circle cx="176" cy="92" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="176" y="97" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">82</text><circle cx="180" cy="150" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="180" y="155" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">88</text><circle cx="188" cy="206" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="188" y="211" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">90</text><circle cx="222" cy="120" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="222" y="125" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">95</text><circle cx="216" cy="178" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="216" y="183" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">92</text><text x="200" y="260" font-size="15" text-anchor="middle" fill="#e6edf3">write your examples from the yellow band</text></svg>
 ```
 
+## The row missing from the card: how to say it to someone outside
+The frequent member's card survives the questions of people at the club. In October it leaves the building. The chair is going to ask the council for money for the pool, and writes: "we have 260 frequent members". Zuleica checks: 260 is the right number, under the 90-day rule.
+
+The council's head of sport reads it and replies, delighted: "260 people swimming every week, how wonderful". That is not it. The rule counts anyone who went through the turnstile **once** in three months. Those who come every week are 80. The numbers are invented, and the misunderstanding is common: the definition was ready, written and right, and whoever received the number saw only the name.
+
+In the author's practice, the glossary has three columns: the term, what it is, and **how to say it to someone outside the field**. The third goes on the card as one more field.
+
+| term | what it is (for whoever does the counting) | how to say it to someone outside |
+|---|---|---|
+| frequent member (90 days) | came into the club at least once in the 90 days up to the reference date | "people who came to the club at least once in the last three months" |
+| paid-up member | fees paid on the reference date | "families whose fees are paid this month" |
+| pool occupancy | average number of people per hour open | "in an ordinary hour, there are about 12 people in the water" |
+
+Notice what happened to the first row. While writing the sentence, Zuleica saw that the **name** promised more than the rule. To an outsider, "frequent" means every week. The third column is a test of the term as well: if the honest sentence sounds much smaller than the name, the name is inflated.
+
+### "But it is right"
+The chair did not want to change it. "The number is right, and I did not lie. If she read more into it, is that my problem?" He has a reason that deserves respect: the pool needs repair, other organisations write in the same way, and a modest request may lose to an exaggerated one. Zuleica has another: in a year, the club will sign a report on how the money was spent. And the head of sport will defend the grant before the councillors with the sentence she read.
+
+| way | for | against |
+|---|---|---|
+| keep "260 frequent members" | true under the rule, and strong | whoever decides on the money decides with a false picture |
+| write the sentence from the third column | nobody is misled | the request looks smaller |
+| give both facts: 260 came at least once in three months, and 80 come every week | shows reach and use | two sentences, and the second is the one the chair wanted to hide |
+
+Zuleica drafted the third and gave him what the request had been missing: the reason why 180 people come so seldom, which was the cold water. The argument became weaker in size and better in aim, because the repair was to the heater. The chair signed without liking it much. The money might not come, and that was said beforehand.
+
+And Moacir asked to change the name of the term in version 2: "**member who came (90 days)**". The old reports keep the old name, with the change notice that this lesson shows further on.
+
+### Whoever writes the third column is not the person who wrote the second
+People who know the data struggle with precisely that column. Amy Heger and colleagues asked 14 professionals at a large technology company to document datasets. They stumbled over giving the information that someone unfamiliar with them would need [@heger2022]. We read the abstract. It is a small number of people, from a single company, and the subject was data for machine learning.
+
+The lesson's way out costs ten minutes. Moacir, who owns the term, says the sentence. Someone from outside repeats it in their own words **and gives an example of who is counted**. The question "is that clear?" will not do, because almost everyone says yes. If the outsider describes someone who swims every Tuesday, the sentence goes back to the table.
+
+::: exercicio Write the third column
+A library defines an **active reader** as "a registered person who made at least one loan or renewal in the last 12 months". There are 2,300. Write the sentence for a newspaper, say whether the name is inflated and propose the question you would ask someone who has read it.
+:::
+::: solucao
+One version: "2,300 people borrowed or renewed at least one book in the last year". The name is a little inflated: "active" suggests constant use, and the rule accepts a renewal made by phone. The question: "describe one of these people to me; how many times did they go to the library?". It is worth noting who is left out: those who read in the building and never take the book home.
+
+**Marking, from 0 to 5.** The sentence gives what the person did and the period (2). Does not use "active" (1). Judges the name with a reason (1). The question asks for an example, and not for agreement (1).
+:::
+
+**One step up.** A principal reads the glossary terms that leave the house, in grant requests, contracts and the press, and demands the third column on those first. A director knows that the handsome name will have been her choice, if anyone asks. She puts one question before signing: "what will the person who receives this imagine?".
+
 ## Five tests before publishing
 A short text can be examined the way you examine a program.
 

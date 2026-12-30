@@ -380,6 +380,70 @@ Ask permission to quote, and agree how. "According to the support team, which ha
 
 The rule applies to you as well. Your own survey is an origin, and your readers are entitled to the six questions. If you cannot say how you counted, do it again before publishing.
 
+## When two of the house's own documents contradict each other
+Not every origin is a study. Tainá is now preparing the rule for a form: how many signatures does a loan above £10,000 need? She finds two documents belonging to the credit union itself.
+
+| | Credit regulations | Service manual |
+|---|---|---|
+| What it says | two signatures | one signature |
+| Date | August 2023 | March 2026 |
+| Who approved it | the board | branch management |
+| Able to change the rule? | yes | I do not know |
+| Did I open the original? | yes, page 12 | yes, section 4 |
+
+Three shortcuts offer themselves. Keep the **newest**, because it must have corrected the other. Keep the **most convenient**, one signature, which is already built into the screen. Or keep the one **read first**, without noticing that there was a choice. All three may be right by luck. None answers the question: *who was able to change this rule, and did they?*
+
+In the author's practice, two sources that disagree **both** go into the record, with dates, and with the role that decides. If the answer changes what will be built, the doubt moves to the top of the list.
+
+Internal criticism, from the start of the lesson, helps here: a signed manual proves that management wrote it. It does not prove that the rule changed.
+
+### The author of the manual is in the next room
+The person who wrote the manual was Wagner, who coordinates the branches. Breno tells the story: the queue for signatures took four days, and people who needed the money gave up. Wagner cut one signature to solve that. He may have asked for authorisation. He may have thought the matter was his.
+
+Tainá has a choice with people in it.
+
+| way | for | against |
+|---|---|---|
+| take the contradiction straight to the risk manager | quick, and with the person who decides | Wagner finds out from his boss that his manual has become a problem |
+| ask Wagner first | he may have the minutes that settle everything | a day or two, and he may ask her to forget the matter |
+| build with one signature and warn in a footnote | the screen comes out on time | if the rule is the other one, loans have been granted outside it |
+
+She goes to Wagner first, with a real question: "I found two rules and I must have missed a document. Is there a board decision between 2023 and 2026?". She also says what she will do next: "on Thursday I will take both to Selma, in risk, with whatever reason for the change you give me". That way he is not taken by surprise, and the conversation does not become an agreement to stay silent.
+
+There were no minutes. There was a real problem, and it was written down too: "the second signature takes four days". Tainá notes one more fact, which nobody asked for: since March, the branches have already been lending with one. Selma needs to know that too.
+
+Until Selma decides, the screen asks for two, which is the side that can be undone without harming anyone later. The price is that the queue goes on for a few more weeks, and the people waiting in it do not appear in Tainá's table.
+
+The record fits in a few lines:
+
+```text
+CONFLICT 3   signatures above 10 thousand
+A SAYS       regulations, Aug. 2023, p. 12: two
+B SAYS       manual, Mar. 2026, section 4: one
+IT CHANGES   the screen and the loan's timing (top of the list)
+DECIDES      Selma, risk manager, by 20 May
+UNTIL THEN   two signatures
+NOT OPENED   board minutes for 2024: no access to the archive
+```
+
+The last line is the most honest. Saying what you could **not** open shows the reader where a missing answer may lie.
+
+### Disagreement is a useful warning
+Jason Braasch and colleagues followed people reading short news stories with two statements, each from one source. When the statements clashed, readers looked longer at the sources, and later remembered more of them, than when they agreed [@braasch2011]. We read the abstract. These are short laboratory texts, in which both statements were on the same page.
+
+At work, they usually sit in different folders, and the clash does not show itself. Hence the habit: for every rule that decides something, look for the **second** document before concluding. And be wary of the relief of finding only one.
+
+::: exercicio Answer in the interview
+"Tell me about a time when two sources disagreed and you had to move forward." Write the answer in up to six sentences, with a case of your own or an invented one that you say is invented.
+:::
+::: solucao
+One version, with an invented case: "I was designing how long to keep a register. The policy said five years, and one customer's contract, two. I recorded both with dates and asked legal which held for that customer. Until the answer came, I marked the records with the customer they belonged to, which served both cases, and deleted nothing. The contract held. What I would do differently: I would have asked about special contracts on the first day".
+
+**Marking, from 0 to 5.** Shows both sources, with date or authority (1). Says who was able to decide (1). Moved forward with something that can be undone (2). Tells what was learned without belittling whoever wrote the wrong document (1). "I used the most recent" without saying why gets 2 at most.
+:::
+
+**One step up.** A principal asks why a manual was able to contradict the regulations with nothing giving warning. A director looks at Wagner and sees two facts: he went over a rule, and the rule was hurting the people it was meant to protect. Dealing only with the first teaches the branches to hide the next shortcut.
+
 ## Line 5: the origin that was not on the list
 Tainá had four texts, and an origin was hiding behind them. The report turned up only because she followed the blog's citation. The last line of the sheet deserves to become routine: **when you finish, write down which origins you found that were not in the search**. If the answer is "none", you have assessed pages and not yet walked any roads.
 

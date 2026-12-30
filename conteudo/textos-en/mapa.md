@@ -306,6 +306,60 @@ The third separates a *customer* from a *conformist* better than any definition.
 
 The fourth usually stays blank. An automated test that runs on the upstream side, written together with the downstream side, fills the gap: the supplier changes without fear, and the break shows up before it leaves the house [@evans2015, p. 32]. That is the subject of [aula:contrato].
 
+## A map to be checked, and not applauded
+Célia is the technical lead across the school's four teams. She puts the conversations together, draws the map with nine arrows and posts it in the group: "what do you think?". Within an hour there are eleven replies. "Looks great!" "Very good, well done." Nobody corrects anything.
+
+The praise is sincere, and it checked nothing at all. The question asked for an opinion of the drawing. Besides, disagreeing in public with the person who reviews your code costs a little, and agreeing is free.
+
+In the author's practice, the map goes round **as rows**, and each row carries a label: *confirmed*, if someone on either side said so; *supposed*, if it was deduced. Each person receives only the arrows that touch their work and answers "right" or "change to".
+
+| arrow | label | who answers | right, or change to |
+|---|---|---|---|
+| marks → report card, conformist | confirmed | Duda | right |
+| marks → grants, with a layer | confirmed | Otto | right |
+| classes → marks, customer and supplier | confirmed | Nair | right |
+| report card → grants, resit notice | supposed | Otto | change: it ended last year |
+| marks → grants, monthly attendance | supposed | Otto | change: it does not come from marks |
+| classes → report card, class name | supposed | Duda | I do not know |
+
+At the top, one sentence: "the comment that helps most is the one that knocks down a **supposed** row". And a date: "please answer by Friday. A row with no answer stays supposed. Silence does not confirm". Four corrections came back. The map improved more with them than with the eleven compliments.
+
+### Why "what do you think?" does not work
+People who design questionnaires know the problem: questions of the "agree or disagree?" kind pull towards agreeing. Scott Clifford and Andrew Engelhardt show that this leaning inflates positive answers and can even reverse the direction of relationships between measures [@clifford2026]. We read the abstract. The study deals with political attitudes, and the step to a map of systems is ours.
+
+Interview research has a custom similar to Célia's, that of returning the result to the people who were heard. Linda Birt and colleagues sent a summary to 50 people, with a letter that said, in other words, that it could still change. Twenty-eight came back, or 56%. Most agreed, and a few pointed to statements that were not true of them [@birt2016, p. 16-17 of the manuscript]. Two lessons fit the map. Say that there is still time to change it. And count who did **not** answer, because the silence of part of the group is a result as well.
+
+### The map of subjects is not the map of systems
+The attendance row revealed a confusion. "Attendance" has two meanings at the school. For `classes`, it is the day's register: present or absent. For `grants`, it is the monthly percentage that keeps the benefit going. Both live in the same system, the Daybook. Célia had drawn a single box, with its name on it.
+
+She had three ways out. Choose one meaning for everybody. Draw by system, one box per program. Or draw by **subject** and accept that one system may serve two. She took the third and made a second sheet, a small one, that says in which system each subject lives. The system will be replaced one day, and the subject remains. What is lost is the comfortable phrase "one system, one owner". How to separate the two meanings without a quarrel is the theme of [aula:linguagem].
+
+### When a correction exposes someone
+Otto had written "it does not come from marks" and stopped there. Célia went to talk to him, without the group. The percentage arrived through a spreadsheet, which he downloaded every Friday and kept on his own computer. He had been doing it for two years. "If you put that on the map, they will say I am the one at fault."
+
+The worry was reasonable. The spreadsheet holds pupils' names, and the school has a rule about that. And without the spreadsheet, somebody would lose a grant by mistake. Otto had plugged a hole that nobody had seen.
+
+| what to draw | for | against |
+|---|---|---|
+| leave it out | Otto is left in peace | the map lies about its most fragile arrow |
+| "Otto's spreadsheet" | exact | becomes the name of a culprit |
+| "weekly file, no agreed owner; risk: pupils' data" | states the fact and what is missing | someone will ask who downloads it, and Otto will have to answer |
+
+Célia proposed the third and asked whether he wanted to present the row. He did: "I will show it, and ask for a direct feed from the Daybook". She told the head's office beforehand, together with Otto, because pupils' data on a personal computer does not wait for Friday's meeting. The price fell on Otto, who answered two awkward questions. The manual work ended within a month.
+
+**Replacing a piece of the work of someone who is still on the team begins like this:** with the gap the person was covering, and only then with the rule they went round.
+
+::: exercicio Rewrite the request
+A colleague sent the map of a clinic's systems with the message: "here is the map, feel free to comment". Rewrite the request in up to five sentences, so that people correct it and do not only praise it.
+:::
+::: solucao
+One version: "This map has 12 arrows, and 5 are my own suppositions, marked with an S. Each of you has received only the ones that touch your work. For each one, answer *right*, *change to...* or *I do not know*, by Thursday. What helps me most is knocking down a row with an S. If you cannot answer, let me know, because I will not count silence as right".
+
+**Marking, from 0 to 5.** Asks for an answer row by row (1). Shows what is supposed (1). Accepts "I do not know" (1). Has a date and says what silence means (1). Invites people to knock rows down, without apologising for the map (1).
+:::
+
+**One step up.** A principal keeps the corrections next to the map: they show where the house's knowledge lives in one person only. A director looks at Otto's row and sees a benefit that depended on a Friday and a computer. Her question is how many other rows on the map are like that.
+
 # quebre
 ## The river that flows uphill: when the consumer locks in the supplier
 The definition says that downstream has no significant effect on upstream. Research shows a frequent exception.

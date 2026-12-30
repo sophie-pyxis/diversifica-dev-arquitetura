@@ -409,6 +409,59 @@ The shared code benefits eight departments and gives work to one team. With no a
 
 One combination usually works: a central budget for what is **shared**, with a charge only for what a department **orders** for itself. Charging for the use of the identifier would be putting a toll on the street you want everyone to use. The study of the ways of sharing costs is in [aula:showback].
 
+## Naming the areas does not give the data an owner
+In the core team's second week, Teresa publishes the map of the chain's data areas. Nine subjects, each with a colour and an "owner" column. Where she did not know, she put the head of the department that uses the data most. Yara wants to take the sheet to the board on Thursday.
+
+Hugo opens the map and discovers that he is the owner of the **customer's address**. Nobody had asked him. "I use the address. The shop writes it, at the counter. If it comes out wrong, I will be held to something I cannot repair."
+
+Teresa's hurry was well meant: a map without names looks unfinished, and she knew that Yara would be asked about it. Hugo saw new work, with no budget, appear beside his name. He also knew, and said, that somebody had to look after that data, and that for now nobody did.
+
+| what to take on Thursday | for | against |
+|---|---|---|
+| all nine names, and settle it later | a complete sheet | six people are owners without knowing it, and the first demand ends their trust |
+| the map without the owner column | nobody complains | the gap disappears, and with it the reason to close it |
+| two columns: *department the map points to* and *person who accepted, with date* | shows what exists and what is missing | six blank spaces in front of the board |
+
+Yara takes the third. The part of the map that matters here:
+
+| subject | person who accepted | department the map points to | link |
+|---|---|---|---|
+| order delivered | Hugo, 3 June | Deliveries | confirmed |
+| customer's address | | Sales, which records it at the counter | supposed |
+| shelf price | | Sales | confirmed |
+| shop stock | Purchasing, 5 June | Purchasing | confirmed |
+
+**Three out of nine with an accepted name.** The number is ugly and true. And the address row changed department, because the question became *who is able to correct it at the origin?*, and not *who needs it most?*.
+
+### One system serves several departments, and that is not a defect
+The till system appears in three subjects: order, price and stock. In the first version, Teresa tried to give the whole system to Sales, so as to have "a single owner". It did not work, because whoever maintains the program does not decide what the price means.
+
+Martin Fadler and Christine Legner studied the subject through four company cases and separated three responsibilities: for the **data**, for the **platform** and for the **data product** made with it [@fadler2021]. We read the abstract. In the chain, those are three conversations about acceptance. The till team answers for the program. Sales answers for what "price" means. And the board's price dashboard has yet another person. The organisation chart changes, the system is replaced, and the subject remains: that is why the map is organised by subject. The system's row goes on another sheet.
+
+The same scene, at the size of four teams, is in [aula:mapa]. There, correcting row by row improves the drawing. Here, it also hands out work, and so a person's "right" is worth less than their "accepted".
+
+### What to say to someone being invited to become an owner
+Bode and colleagues heard that taking on data is seen as extra work, without compensation [@bode2024, p. 10]. An honest invitation starts there. Teresa rewrites the message to the Sales manager:
+
+- "What changes in your week: some two hours, to answer what the field means and approve changes."
+- "What you gain the power to do: say no to a use, and require the counter screen to ask for the house number."
+- "What does not come with it: repairing the system. That belongs to the till team."
+- "What I offer: a person from the core team for the first two months."
+- "You may refuse. In that case I take to Yara the question of who it should be, with your reason."
+
+The last sentence has to be true. The manager accepted the price and refused the address until the screen changed. The cost of the choice: the address went another month without an owner, with those words written on the map, and the board saw it.
+
+::: exercicio Read someone else's map
+A data map for a chain of schools has twelve subjects and twelve owners, all heads of department. It was published eight months ago, and three of those heads have since moved to other posts. Write four questions you would ask before trusting the owner column.
+:::
+::: solucao
+One version: "Which of these twelve people accepted, and when? What has each of them already decided about the data this year? Who is able to correct an error at the origin? Who took over from the three who moved?"
+
+**Marking, from 0 to 5.** Asks about acceptance, with a date (2). Asks for a fact that shows the responsibility in use, such as a decision or a no (1). Separates who uses from who corrects (1). Deals with the change of post (1). Questions about the map's colours, tool or format do not count.
+:::
+
+**One step up.** A principal follows a single measure: how many subjects have an accepted name **and** a decision made by that person in the quarter. A director reads six blank spaces as a request for money and time that nobody had made to her yet. Filling in the column in an afternoon would have saved that conversation, and the chain would only have had it at the first error.
+
 ## Five conditions before handing a subject to a department
 "Maturity" tends to become a mark on a scale. For this decision, five facts will do, and they can be checked in an afternoon. The full diagnosis is in [aula:maturdados].
 

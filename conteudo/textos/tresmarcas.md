@@ -311,6 +311,55 @@ Acreditamos que os pedidos aumentam na época de chuva **(H2)**. O relatório tr
 
 Repare em cinco escolhas. A **decisão pedida** vem antes de qualquer marca. A faixa aparece já no título, para que ninguém copie o 15. "Depende de H1" se repete três vezes, e o secretário percebe sozinho qual é a pergunta. F1 confessa o que não conta. E o texto termina com o que vai acontecer, e não com um pedido de desculpas.
 
+## As marcas em um levantamento, e a quarta que falta
+Em março, o secretário pede a Jurema um levantamento: como a poda funciona hoje, para comprar um sistema de pedidos. Ela ouve seis pessoas em quatro dias e escreve dez frases. A segunda diz: "As duplas trabalham por bairro". Everaldo copia para o edital: "o sistema **deve** separar os pedidos por bairro".
+
+Gilda lê o edital e estranha. "Quem proibiu uma dupla de atender dois bairros no mesmo dia?" Ninguém proibiu. Jurema tinha organizado o mapa assim, porque ficava mais claro na folha.
+
+As três marcas da aula não pegam esse caso. A frase não é fonte, nem conta, nem hipótese sobre o mundo. É uma **escolha de quem escreveu**. Na prática da autora, ela tem marca própria: *decidido aqui*. Ela diz a quem lê que aquilo não é uma restrição, e que pode ser contestado.
+
+| frase do levantamento | marca | de onde veio |
+|---|---|---|
+| Os pedidos chegam por telefone e no balcão | fonte | contagem própria, 9 e 10 de março, folha anexa |
+| Um em cada cinco pedidos é repetido | hipótese | impressão de Gilda; contar uma semana resolve |
+| Poda perto de fio espera a companhia de energia | fonte | agenda de Gilda, março de 2026 |
+| Os pedidos ficam agrupados por bairro | **decidido aqui** | escolha minha, para o mapa caber na folha |
+| Pedido de escola passa na frente | **não encontrado** | todos dizem que sim; não achei regra escrita |
+
+A última linha também é nova. *Não encontrado* é diferente de hipótese: diz que alguém procurou, onde, e voltou sem nada. Se a escolha é de um documento de desenho, com números e respostas por item, o método está em [aula:docdesenho].
+
+### O que não abriu e o que não foi medido
+O levantamento termina com duas listas curtas, que quase nunca aparecem:
+
+- **Não consegui abrir:** o contrato com a companhia de energia. Pedido em 11 de março, sem resposta.
+- **Não verifiquei:** o que acontece em semana de temporal. Fui em dias secos. *Troca a dúvida por medida:* acompanhar uma semana de chuva, sem custo.
+
+Uma prova pequena vale mais do que uma projeção bem escrita, e a segunda lista diz qual é a próxima prova.
+
+### Tirar o "deve" do edital
+Everaldo não fez por mal. O edital pede frases firmes, e o prazo era sexta. Se cada linha trouxer uma dúvida, ele não consegue comprar nada. Gilda vê o outro lado: com a separação obrigatória, a dupla que termina cedo no centro não poderia ajudar no bairro vizinho, e o sistema passaria a mandar no trabalho dela por causa do tamanho de uma folha.
+
+| caminho | a favor | contra |
+|---|---|---|
+| deixar o edital como está | sai na sexta | um acaso de desenho vira regra por anos |
+| tirar a frase | ninguém é obrigado a nada | o fornecedor não sabe que o bairro importa para quem lê o mapa |
+| escrever a escolha como escolha: "a tela mostra por bairro; a dupla pode atender mais de um" | preserva as duas necessidades | o edital sai na terça, e Jurema explica o atraso ao secretário |
+
+Ela escolheu a terceira e disse ao secretário, sem rodeio: "a frase era minha, e eu não avisei que era uma escolha". Assumir o próprio descuido custou uma conversa. Deixar que Everaldo levasse a culpa custaria mais, e só apareceria depois.
+
+Patricia Lago e Hans van Vliet descrevem o mesmo mecanismo em sistemas de computador. Requisitos e restrições costumam ser conscientes, porque alguém os pede. As **suposições** de quem projeta nascem no caminho, da experiência e do costume, e ficam caladas se ninguém as escrever [@lago2005, p. 207]. Um dos exemplos é o da alfândega holandesa. O sistema supunha que cada declaração seria tratada por uma pessoa só. Quando foi preciso pôr várias em paralelo, a mudança mexeu em quase todos os componentes [@lago2005, p. 208]. O artigo traz casos contados pelos autores, e não uma comparação entre projetos com e sem suposições escritas.
+
+::: exercicio Marque o levantamento de outra pessoa
+Dê uma marca a cada frase e diga o que perguntaria: (a) "a farmácia fecha às 20h", visto na placa; (b) "à noite quase ninguém compra", dito pelo gerente; (c) "o sistema novo encerra as vendas às 19h30", escrito pela analista; (d) "o conselho exige duas assinaturas na receita", sem documento.
+:::
+::: solucao
+(a) Fonte, com a data da visita. (b) Hipótese: pedir as vendas por hora de um mês. (c) Decidido aqui: perguntar por que 19h30, e quem perde meia hora de compra. (d) Não encontrado: dizer onde procurou e quem saberia; se for exigência legal, a resposta vem de quem responde por ela, e não do corredor.
+
+**Correção, de 0 a 5.** Separa (c) de um fato (2). Não aceita (d) como fonte nem a descarta (1). Pede um dado que decida (b) (1). Põe data em (a) (1).
+:::
+
+**Um degrau acima.** Quem é principal procura em um edital cada "deve" e pergunta de onde veio. Uma parte é lei, outra é necessidade, e outra é a folha de alguém. Uma diretora faz a mesma pergunta quando a equipe diz "não dá": quem decidiu, e quando? Se foi "decidido aqui", pode ser decidido de novo.
+
 ## A mesma página em quarenta segundos de fala
 Em uma entrevista, ou no corredor, não existe tabela. As marcas viram palavras curtas, e a ordem é a mesma.
 

@@ -311,6 +311,55 @@ We believe that requests rise in the rainy season **(H2)**. The report gives onl
 
 Notice five choices. The **decision asked for** comes before any label. The range appears in the title already, so that nobody copies the 15. "Depends on H1" is repeated three times, and the director sees for himself what the question is. S1 confesses what it does not count. And the text ends with what is going to happen, and not with an apology.
 
+## The labels in a survey, and the fourth one that is missing
+In March, the director asks Jurema for a survey: how pruning works today, in order to buy a system for requests. She listens to six people in four days and writes ten sentences. The second says: "The pairs work by district". Everaldo copies it into the tender: "the system **must** separate requests by district".
+
+Gilda reads the tender and is puzzled. "Who forbade a pair to cover two districts on the same day?" Nobody did. Jurema had organised the map that way because it was clearer on the page.
+
+The lesson's three labels do not catch this case. The sentence is not a source, nor a calculation, nor a hypothesis about the world. It is a **choice by the person writing**. In the author's practice, it has a label of its own: *decided here*. It tells the reader that this is not a constraint, and that it can be challenged.
+
+| sentence in the survey | label | where it came from |
+|---|---|---|
+| Requests arrive by phone and at the desk | source | own count, 9 and 10 March, sheet attached |
+| One request in five is repeated | hypothesis | Gilda's impression; counting for a week settles it |
+| Pruning near a cable waits for the power company | source | Gilda's diary, March 2026 |
+| Requests are grouped by district | **decided here** | my choice, so that the map would fit the page |
+| Requests from schools go first | **not found** | everyone says so; I found no written rule |
+
+The last row is new as well. *Not found* differs from a hypothesis: it says that someone looked, where, and came back with nothing. If the choice belongs to a design document, with numbers and an answer for each item, the method is in [aula:docdesenho].
+
+### What would not open and what was not measured
+The survey ends with two short lists that hardly ever appear:
+
+- **I could not open:** the contract with the power company. Requested on 11 March, no answer.
+- **I did not verify:** what happens in a week of storms. I went on dry days. *Turns the doubt into a measurement:* following one week of rain, at no cost.
+
+A small test is worth more than a well-written projection, and the second list says which test comes next.
+
+### Taking the "must" out of the tender
+Everaldo meant no harm. A tender asks for firm sentences, and the deadline was Friday. If every line brings a doubt, he cannot buy anything. Gilda sees the other side: with compulsory separation, the pair that finishes early in the centre could not help in the district next door, and the system would start running her work because of the size of a sheet of paper.
+
+| way | for | against |
+|---|---|---|
+| leave the tender as it is | it goes out on Friday | an accident of drawing becomes a rule for years |
+| remove the sentence | nobody is bound to anything | the supplier does not learn that the district matters to whoever reads the map |
+| write the choice as a choice: "the screen shows by district; a pair may cover more than one" | keeps both needs | the tender goes out on Tuesday, and Jurema explains the delay to the director |
+
+She chose the third and told the director plainly: "the sentence was mine, and I did not warn anyone that it was a choice". Owning her own slip cost one conversation. Letting Everaldo take the blame would have cost more, and would only have shown later.
+
+Patricia Lago and Hans van Vliet describe the same mechanism in computer systems. Requirements and constraints are usually conscious, because someone asks for them. The designer's **assumptions** are born along the way, out of experience and habit, and stay silent if nobody writes them down [@lago2005, p. 207]. One of the examples is Dutch Customs. The system assumed that each declaration would be handled by one person only. When several had to work in parallel, the change touched almost all the components [@lago2005, p. 208]. The article brings cases told by its authors, and not a comparison between projects with and without written assumptions.
+
+::: exercicio Label someone else's survey
+Give each sentence a label and say what you would ask: (a) "the pharmacy closes at 8 pm", seen on the sign; (b) "hardly anyone buys at night", said by the manager; (c) "the new system stops sales at 7.30 pm", written by the analyst; (d) "the council demands two signatures on the prescription", with no document.
+:::
+::: solucao
+(a) Source, with the date of the visit. (b) Hypothesis: ask for a month of sales by the hour. (c) Decided here: ask why 7.30, and who loses half an hour of shopping. (d) Not found: say where you looked and who would know; if it is a legal requirement, the answer comes from whoever answers for it, and not from the corridor.
+
+**Marking, from 0 to 5.** Separates (c) from a fact (2). Neither accepts (d) as a source nor throws it away (1). Asks for data that would settle (b) (1). Puts a date on (a) (1).
+:::
+
+**One step up.** A principal looks for every "must" in a tender and asks where it came from. Some are law, some are need, and some are somebody's sheet of paper. A director asks the same question when the team says "it cannot be done": who decided, and when? If it was "decided here", it can be decided again.
+
 ## The same page in forty seconds of speech
 In an interview, or in the corridor, there is no table. The labels become short words, and the order is the same.
 

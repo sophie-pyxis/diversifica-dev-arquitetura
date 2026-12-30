@@ -323,6 +323,54 @@ Each step changes **one** thing, and the right-hand column says which. Compare i
 
 The Princeton group did something similar with verbs. The early levels "learn" and "contribute"; the final ones "define" and "innovate" [@cosden2026, p. 2]. The team says it argued word by word, because the word decided where each person already working there would be placed [@cosden2026, p. 4-5]. It is slow work, and its time belongs in the project's budget.
 
+## The second list: what does not belong to this level yet
+The court's sheet says what is expected of each level. In the author's practice, it gains a list alongside: **what is not yours yet**. The one for newcomers is in [aula:integrar]. What matters here is what that list does to someone who is already in the house and wants to move up.
+
+Alba writes the one for Gil, who is at the level below senior: "Deciding how the court gives notice in a crisis. Not yours yet". Gil reads it and disagrees. "In April, the system went down at ten at night, and nobody in charge was answering. I was the one who decided the notice. Was it mine that night?"
+
+The question is fair. Alba wrote the line to protect him: in a crisis, a wrong notice reaches the press with the name of whoever signed it. What Gil hears is that he did the work of the level above, and that the sheet now says he should not have. **The same sentence is a relief for someone arriving and a ceiling for someone growing.**
+
+| what Alba can do | what is gained | what is lost |
+|---|---|---|
+| keep the line as it is | clarity about who answers in a crisis | Gil learns not to act next time |
+| delete the line | Gil is content today | in the next crisis, nobody knows who signs |
+| keep it, with a reason, an exception and what moves it across | the list becomes a path | it takes work, and raises a hope that may not become a post |
+
+She takes the third. Each line of the second list now has four parts:
+
+| part | in Gil's case |
+|---|---|
+| What is not yours yet | deciding the notice in a crisis |
+| Who does it today | Alba; in her absence, the director on call |
+| And if nobody answers | Gil sends the text already approved and records the time |
+| What brings it to you | leading two crisis rehearsals, with Alba in the room |
+
+The third row did not exist, and it was April that showed it was missing. The fourth is a promise about the **task**, and not about the post. Alba says so aloud: "if you come to decide the notice, that counts as evidence for senior. The post depends on the budget, and I do not have it today". It is worse to hear and better to remember.
+
+She does one more thing the sheet did not ask for. The night in April goes into Gil's evidence, with date and effect. If the work of the level above was done and the sheet records only that it should not have been, the company kept the result and handed back the telling-off.
+
+### What research says about knowing what is yours
+Travis Tubré and Judith Collins brought together the studies that link role and performance. Not knowing what is expected goes with worse performance: a correlation of −0.21, varying with the type of job and with who gives the rating. Receiving expectations that clash hardly goes with performance at all: −0.07 [@tubre2000]. We read the abstract.
+
+This favours writing both lists. It is modest support. The correlation is small, it does not prove cause, and none of those studies tested the second list. Nor does it measure what Gil felt: performance and a sense of injustice are different things.
+
+Three signs show that the list has become a wall:
+
+- the same line has been there for a year, and nobody knows what would remove it;
+- the person does the task when hands are short, and at the appraisal the task goes back to "not theirs";
+- one person's lines have a condition for changing, and those of another, at the same level, do not. Compare the sheets side by side before publishing.
+
+::: exercicio Repair the line
+A mid-level analyst's sheet says: "Talking to suppliers is not for your level". She has already solved three problems with a supplier because her senior colleague was on holiday. Rewrite the line with the four parts and say what to do with the three cases.
+:::
+::: solucao
+One version: "Agreeing **price and deadline** with a supplier is not yours yet. Today it is Iolanda's. If she is away, deal with the technical problem and bring me the rest the same day. It becomes yours after two negotiations with someone alongside". The three cases go into her sheet as evidence of problem solving, with dates.
+
+**Marking, from 0 to 5.** Separates the part that is hers from the part that is not, in place of forbidding the whole conversation (2). Says who does it today and what to do in their absence (1). Says what changes the line, without promising a post (1). Records the three cases (1). If the cases vanish, the answer gets 3 at most.
+:::
+
+**One step up.** A principal looks for the task that appears as "not yet" at one level and that no level above has on its list of expectations. It is work without an owner, done as a favour. A director does another sum: how many people met the condition this year, and for how many was there a post? If the distance grows, the problem is one of budget, and a better sheet only makes it more visible.
+
 ## How many rows fit
 | Who | How many | Note |
 |---|---|---|

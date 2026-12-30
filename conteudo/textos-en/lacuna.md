@@ -245,6 +245,70 @@ The last question is the one that decides. "Do you use it?" invites a polite yes
 
 Notice what changed in the decision. Putting the check right cost 15 thousand and was the cheap one on the list. With the report, it became dearer. The gap did not grow. It was the picture of today that was incomplete.
 
+## Ready for what? The readiness matrix, with the reason in the cell
+Closing the gap of the single check demands something the sheet did not show: reading the person's registration in seven different places. Pilar, the product director, has already told the board about the project. "May I say we are nearly there?" she asks. Iara asks for three days.
+
+She comes back with a matrix. Each row is a source of data, and the last four columns are conditions for starting: known technology, access to test, authorised use and an owner in the business. The cell holds the situation **and the short reason**. "I do not know" is a valid answer, and it shows. The letters say where the statement came from: **C**, confirmed in a document or by whoever looks after it; **D**, deduced by Iara. The case is fictional.
+
+| Source | Situation | Technology | Test | Use of personal data | Owner |
+|---|---|---|---|---|---|
+| Branch register | can start in test | yes (C) | yes (C) | yes (C) | Rosa (C) |
+| App register | can start in test | yes (C) | yes (C) | yes (C) | Rosa (C) |
+| Addresses | blocked | yes (D) | requested, no date (C) | no: nobody to authorise it (C) | I do not know |
+| Declared income | blocked | yes (C) | yes (C) | no: nobody to authorise it (C) | I do not know |
+| Customer service | blocked | yes (C) | yes (C) | no: nobody to authorise it (C) | I do not know |
+| Supplier's list | blocked | yes (D) | no: the contract does not allow copying (C) | yes (C) | Denise (C) |
+| Signatures | in progress | I do not know | no: still to be requested (C) | yes (C) | Denise (C) |
+
+Underneath, a line that is almost always missing: "**I could not open** the supplier's contract. What is here came from Denise, on 4 May".
+
+Two out of seven can start, and only in test. None is ready for production. That is the news Pilar did not want.
+
+There is a known proposal for grading how ready data is. Neil Lawrence borrowed NASA's technology readiness scale and suggested three bands for data: it can be accessed, it can be trusted, it serves this question. The lowest step is **hearsay** data: somebody said that it exists, and nobody has checked [@lawrence2017, p. 2-4]. The text is a proposal, and not a measurement showing that projects with the scale run less late. It also recalls that the same data may be ready for one question and not for another [@lawrence2017, p. 4]. That is why Iara's matrix carries at the top the words "ready for the single check".
+
+### The first question is the one that frees the most
+Iara came out of the survey with fourteen doubts, in the order they had turned up. Ten were small and quick: the size of a field, the format of a date. She could have answered them all by Thursday and still had two sources ready.
+
+She put them in order by what each one **blocks**, and set beside it the role that can close it.
+
+| Order | Question | What it holds up | Who can answer |
+|---|---|---|---|
+| 1 | Who is the owner, in the business, of addresses, income and customer service? | three sources, and the authorisation for each | Pilar |
+| 2 | Can the supplier's contract allow copying? | one source, with the longest wait | legal, with Denise |
+| 3 | When will test access to the addresses come through? | one source, after question 1 | Caio |
+| 4 | What technology are the signatures in? | one source | Caio |
+| 5 to 14 | formats and sizes | nothing, for now | the team, during the work |
+
+**One appointment** answers three question marks and puts someone in a position to authorise. With it, income and customer service can start, and the total goes from two to four. The last ten questions, together, move none. Question 2 sets off the same day, because it frees little and takes long: the order is by blockage, and the waiting time says what cannot wait its turn.
+
+The temptation to clear the list through the short questions was measured in another trade. Across 2.4 million radiology readings, putting the quickest scans first lowered productivity [@ibanez2018]. We read the abstract. There each scan is independent, and here one answer unlocks others, which makes the order matter even more. That last part is the lesson's reasoning.
+
+### To appoint someone is to give them work and power
+In the room, Pilar's first reaction was: "make Caio the owner and be done with it". Caio looks after the three systems, and he went quiet. He knew what was coming: deciding who may see a person's income, with no authority over it, and answering when it went wrong.
+
+Their interests were not the same. Pilar needs a date for the board. Caio does not want to become the owner for having been nearby. The credit manager, who uses income every day, preferred not to be mentioned, because an owner can be held to account. And Iara has a true matrix that makes the director look too far ahead of the facts.
+
+| What to take to Pilar | For | Against |
+|---|---|---|
+| the two sources that are ready, with a "nearly there" | she leaves content | within a month, the difference appears in front of the board |
+| postpone everything until all seven are ready | no promise is broken | two teams stop without needing to |
+| the whole matrix, and the three questions that free the most | she can act today | the project no longer looks advanced, and the appointment will bother someone |
+
+Iara chose the third and told Pilar **the day before**, alone, so that the meeting would not be the moment of surprise. She said: "two out of seven can start. One decision of yours takes it to four. I need a name for each source, someone who is able to say no". Pilar talked to the credit manager before announcing it, and agreed to take a weekly report off her in exchange. Caio went on being responsible for the systems, and only for them.
+
+What was lost was the impression that the project was already moving. The manager's neutrality was lost as well: she will now have to turn down requests from colleagues. What was gained has a shelf life: the matrix carries a date, and the next version starts with what has **changed** since the last.
+
+::: exercicio Put them in order
+A dashboard depends on five sources. The doubts: (a) does the date come with a slash or a hyphen? holds up nothing; (b) who authorises the use of health data? holds up four sources; (c) will the supplier accept a new clause? holds up one source, and legal asks for six weeks; (d) what is the test environment called? holds up two sources, and Caio knows. What do you do today, in this order, and what do you say to the person who promised the dashboard a month from now?
+:::
+::: solucao
+Today, the three that hold something up go out together, to different people: (b) first, because it holds up four; (c), because it is the longest; (d), which costs one message. (a) waits for the work itself. To the person who promised: "with the authorisation, four sources can move this month. The fifth depends on a contract that takes six weeks, so it does not fit the date. Would you rather launch with four or move the date?".
+
+**Marking, from 0 to 5.** Puts (b) at the top for what it holds up, and not for being the hardest (1). Sets (c) off the same day, because of the time (1). Does not start with (a) (1). Gives the bad news with a number and a choice (2). Promising five sources "if all goes well" scores zero on the last item.
+:::
+
+**One step up.** A principal keeps the matrices of several projects and looks for the column that fails in all of them. If it is always the owner's, the problem does not belong to this project. It is one of governance, and lives in [aula:donosdados3]. A director reads the same sheet and notices that the most expensive row had been waiting for her for weeks, and nobody had told her.
+
 ## When one part becomes two, or two become one
 Diefenthaler and Bauer, drawing on Stephan Aier and Bettina Gleichauf, of the University of St. Gallen, separate six relationships between what exists and what succeeds it [@diefenthaler2013, p. 213, 216-217]. The question for each, in the third column, is added by this lesson.
 

@@ -409,6 +409,59 @@ O número comum beneficia oito áreas e dá trabalho a uma equipe. Sem resposta 
 
 Uma combinação costuma funcionar: verba central para o que é **comum**, com cobrança só do que é **encomenda** de uma área. Cobrar pelo uso do identificador seria cobrar pedágio na rua que você quer que todos usem. O estudo das formas de repartir está em [aula:showback].
 
+## Dar nome às áreas não é dar dono aos dados
+Na segunda semana do núcleo, Teresa publica o mapa das áreas de dados da rede. Nove assuntos, cada um com uma cor e uma coluna "dono". Onde não sabia, ela pôs a chefia da área que mais usa o dado. Yara quer levar a folha à diretoria na quinta.
+
+Hugo abre o mapa e descobre que é dono do **endereço do cliente**. Ninguém lhe perguntou. "Eu uso o endereço. Quem escreve é a loja, no balcão. Se vier errado, vão me cobrar por uma coisa que eu não consigo consertar."
+
+Teresa tinha pressa boa: um mapa sem nomes parece inacabado, e ela sabia que Yara seria cobrada. Hugo viu trabalho novo, sem verba, aparecer ao lado do nome dele. Ele também sabia, e disse, que alguém precisava cuidar daquele dado, e que por enquanto ninguém cuidava.
+
+| o que levar na quinta | a favor | contra |
+|---|---|---|
+| os nove nomes, e acertar depois | uma folha completa | seis pessoas são donas sem saber, e a primeira cobrança acaba com a confiança |
+| o mapa sem a coluna de dono | ninguém reclama | a falta some, e com ela o motivo para resolver |
+| duas colunas: *área que o mapa indica* e *pessoa que aceitou, com data* | mostra o que existe e o que falta | seis espaços em branco diante da diretoria |
+
+Yara fica com a terceira. O pedaço do mapa que interessa aqui:
+
+| assunto | pessoa que aceitou | área que o mapa indica | ligação |
+|---|---|---|---|
+| pedido entregue | Hugo, 3 de junho | Entregas | confirmada |
+| endereço do cliente | | Vendas, que registra no balcão | suposta |
+| preço da prateleira | | Vendas | confirmada |
+| estoque da loja | Compras, 5 de junho | Compras | confirmada |
+
+**Três de nove com nome aceito.** O número é feio e verdadeiro. E a linha do endereço mudou de área, porque a pergunta passou a ser *quem consegue corrigir na origem?*, e não *quem mais precisa?*.
+
+### Um sistema serve a várias áreas, e isso não é defeito
+O sistema do caixa aparece em três assuntos: pedido, preço e estoque. Na primeira versão, Teresa tentou dar o sistema inteiro a Vendas, para ter "um dono só". Não funcionou, porque quem mantém o programa não decide o que o preço quer dizer.
+
+Martin Fadler e Christine Legner estudaram o assunto em quatro casos de empresas e separaram três responsabilidades: pelo **dado**, pela **plataforma** e pelo **produto de dados** feito com ele [@fadler2021]. Lemos o resumo. Na rede, são três conversas de aceite. A equipe do caixa responde pelo programa. Vendas responde pelo que "preço" significa. E o painel de preços da diretoria tem ainda outra pessoa. O organograma muda, o sistema é trocado, e o assunto fica: por isso o mapa se organiza por assunto. A linha do sistema vai em outra folha.
+
+A mesma cena, no tamanho de quatro times, está em [aula:mapa]. Lá, a correção linha por linha melhora o desenho. Aqui, ela também distribui trabalho, e por isso o "certo" de uma pessoa vale menos do que o "aceito" dela.
+
+### O que se diz a quem está sendo convidada a ser dona
+Bode e colegas ouviram que assumir um dado é visto como trabalho a mais, sem compensação [@bode2024, p. 10]. Um convite honesto começa por aí. Teresa refaz a mensagem para a gerente de Vendas:
+
+- "O que muda na sua semana: umas duas horas, para responder o que o campo quer dizer e aprovar mudanças."
+- "O que você passa a poder: dizer não a um uso, e exigir que a tela do balcão peça o número da casa."
+- "O que não vem junto: consertar o sistema. Isso é da equipe do caixa."
+- "O que eu ofereço: uma pessoa do núcleo nos dois primeiros meses."
+- "Você pode recusar. Então levo à Yara a pergunta de quem deve ser, com o seu motivo."
+
+A última frase precisa ser verdadeira. A gerente aceitou o preço e recusou o endereço até a tela mudar. O preço da escolha: o endereço ficou mais um mês sem dona, com essa palavra escrita no mapa, e a diretoria viu.
+
+::: exercicio Leia o mapa de outra pessoa
+Um mapa de dados de uma rede de escolas traz doze assuntos e doze donos, todos diretores de área. O mapa foi publicado há oito meses, e três desses diretores já mudaram de cargo. Escreva quatro perguntas que você faria antes de confiar na coluna de donos.
+:::
+::: solucao
+Uma versão: "Quem destas doze pessoas aceitou, e quando? O que cada uma já decidiu sobre o dado neste ano? Quem consegue corrigir o erro na origem? Quem assumiu no lugar das três que mudaram?"
+
+**Correção, de 0 a 5.** Pergunta pelo aceite, com data (2). Pede um fato que mostre a responsabilidade em uso, como uma decisão ou um não (1). Separa quem usa de quem corrige (1). Trata a mudança de cargo (1). Perguntas sobre cores, ferramenta ou formato do mapa não contam.
+:::
+
+**Um degrau acima.** Quem é principal acompanha uma medida só: quantos assuntos têm um nome aceito **e** uma decisão tomada por ele no trimestre. Uma diretora lê seis espaços em branco como um pedido de verba e de tempo que ainda não lhe tinham feito. Preencher a coluna em uma tarde teria economizado essa conversa, e a rede só a teria no primeiro erro.
+
 ## Cinco condições antes de entregar o assunto a uma área
 "Maturidade" costuma virar nota em uma escala. Para esta decisão, servem cinco fatos que se conferem em uma tarde. O diagnóstico completo está em [aula:maturdados].
 

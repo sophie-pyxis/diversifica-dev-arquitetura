@@ -281,6 +281,69 @@ History, mission and organisation chart can come later, when she has somewhere t
 
 The page is kept by **the last person who joined**, until the next one arrives. It is the only maintenance rule that pays for itself: she corrects what has recently got in her way, and the document is never older than the last arrival.
 
+## One page for everyone, and a track for each level
+The single page takes care of the first ten days. It does not take care of two very different people arriving. A year later, the company receives on the same Monday Zilda, an intern in her first job, and Renan, a specialist in water networks with sixteen years in the trade. The scene is composite and fictional, like the rest of the lesson.
+
+Márcio thinks of three ways:
+
+| way | for | against |
+|---|---|---|
+| send both the same guide | one text to maintain | Zilda is lost by page 9; Renan looks for what he can decide and does not find it |
+| leave it to each one's support person | a conversation made to measure | each support person describes a different company |
+| a shared beginning and a track per level | each reads what they will use | somebody has to maintain the tracks |
+
+He takes the third, which is the author's practice. **What the service does, for whom, and three or four habits of the house are the same for everybody.** What is expected changes with the level. Tools and rhythm change with the team. Whoever opens the page chooses both and sees a small part of the guide.
+
+| level | week 1 is for | not yours yet | at 90 days |
+|---|---|---|---|
+| intern | learning the basics, in a pair | publishing with nobody alongside | does small tasks and asks for review |
+| junior or mid-level | gaining context and closing one well-written request | choosing a new tool | takes a request from the start to the evidence |
+| senior | understanding the decisions already made | rebuilding what they have not yet seen fail | leads a delivery and unblocks someone |
+| specialist or principal | listening to teams and reading the system | changing a standard before hearing those who use it | leaves a written direction that someone follows |
+| director | in one hour: purpose, milestones, who decides, controls | choosing the technique for the team | decides on time and asks for evidence |
+
+The 90-day results are the author's model, to be adjusted with each person. They are not a mark.
+
+### "It is not yours, and that is fine"
+Zilda reads the third column and breathes out. She had spent the weekend afraid of cutting off the water supply. Renan reads his and frowns. "Changing the valve routine is not mine? That is what you brought me in for."
+
+Both sides are right about something. Renan needs to show why he was hired, and the list seems to say that nobody trusts him. Márcio remembers that, the year before, a very good person changed a pump schedule in their second week without knowing about the contract with the hospital. He does not want to silence Renan. He wants Renan's first change to work.
+
+Márcio could remove the row, to please him. He could keep it and say the rule applies to all. He chose to change the text: "**Not yet** yours: the valve routine. It becomes yours when you have heard the three teams that use it and written down what each would lose. We have set day 40". The list gained a condition and a date. The price is real: for forty days, a good idea of Renan's may be kept waiting. If people are at risk it does not wait, and the page says whom to ring.
+
+One study helps us understand them both. At an insurer, earlier experience in the same occupation brought knowledge, and that helped. Once knowledge was accounted for, a negative effect on performance remained. The authors attribute it to habits formed in another firm [@dokko2009, p. 2, 9]. It is a single company, in call centres. The study suggests that experience does not replace context. It does not say that the newcomer should keep quiet.
+
+### Sentences that show whether week one worked
+Counting pages read measures reading. On Friday, Márcio asks each of them to complete aloud:
+
+- "I can explain the service with an example: ..."
+- "I know who decides an exception: ..."
+- "I know three things I never do alone: ..."
+- "What I still do not know and need: ..."
+
+Zilda explains the path of a leak, from the phone call to the repair, and gets stuck on the second sentence. Renan gets the second right and finds that he does not know the first: he talks about the network, and not about whoever turns on the tap. They are sentences for a conversation, and not an exam. The example is the part that matters, because saying "I understand" costs little. The first task is agreed **after** that conversation.
+
+### The same AI tool, with a different request
+In the author's practice, the guidance on AI changes too. Beginners ask it to explain before it writes. Those who already deliver may ask it to build, and answer for the result. A principal sets where it acts alone and where someone signs. The director asks what a person read and approved.
+
+Research supports one part and corrects another. Judy Hanwen Shen and Alex Tamkin randomly assigned 52 people who program to learn a new library, with or without an assistant. With it, the quiz score was 15.4% lower, with no significant gain in time [@shen2026, p. 2]. And the average without the assistant was higher in **every** band of experience, including those who had been coding for seven years or more [@shen2026, p. 10]. It was a single task, with the quiz straight afterwards.
+
+The correction applies to Renan. He is a specialist in networks and a beginner in this house's register. The question that decides how to use the tool is "**is this new to me?**", and not "what is my job title?". The level still serves for something else: saying who answers for what came out.
+
+### What the tracks cost
+Six months later, the specialist's track mentioned a dashboard that had been switched off. The person following the rule of the last to arrive was Zilda, and she had never opened that track. Now each track carries the name of somebody at that level and the date it was last read. If a company takes on two people a year, one page and a good conversation may yield more than five tracks.
+
+::: exercicio Write the two lists
+A mid-level person, coming from another company, joins your team on Monday. Write three things you expect of them in the first month and three that are not theirs yet. For one of the last three, say when it becomes theirs.
+:::
+::: solucao
+One version. **I expect you to:** explain the service with an example; close a small request with review; note what struck you as odd. **Not yours yet:** approving someone else's change; answering an incident alone; replacing the testing tool. "Approving becomes yours after five reviews in a pair, around week six."
+
+**Marking, from 0 to 5.** The three expectations can be seen happening (1). The three refusals have a reason that can be said aloud (2). One of them has a condition and a date (1). None uses the list to hide a problem in the team, such as "do not comment on the delays" (1).
+:::
+
+**One step up.** A principal reads the second lists of every level side by side. If something appears on all of them, nobody there has the authority for it, and the hole belongs to the organisation. A director notices that there is a list for her as well. The hard part is keeping to it: the first exception she asks for on the stairs teaches Zilda that the page is decoration. The scene is in [aula:delegar].
+
 ## Someone joining architecture needs the why, and the diagram does not tell it
 Months later, the same company takes on Ivo. He will look after architecture: how the systems talk to each other. Olavo is the support once again. The access came through beforehand, and Ivo is given a handsome diagram with fourteen boxes.
 

@@ -380,6 +380,70 @@ Peça licença para citar, e combine como. "Segundo a equipe de suporte, que aco
 
 A regra vale para você também. O seu próprio levantamento é uma origem, e quem lê tem direito às seis perguntas. Se você não consegue responder como contou, refaça antes de publicar.
 
+## Quando dois documentos da casa se contradizem
+Nem toda origem é um estudo. Tainá prepara agora a regra de um formulário: quantas assinaturas pede um empréstimo acima de R\$ 10 mil? Ela acha dois documentos da própria cooperativa.
+
+| | Regulamento de crédito | Manual de atendimento |
+|---|---|---|
+| O que diz | duas assinaturas | uma assinatura |
+| Data | agosto de 2023 | março de 2026 |
+| Quem aprovou | o conselho | a gerência das agências |
+| Pode mudar a regra? | sim | não sei |
+| Abri o original? | sim, página 12 | sim, seção 4 |
+
+Três atalhos se oferecem. Ficar com o **mais novo**, porque deve ter corrigido o outro. Ficar com o **mais conveniente**, uma assinatura, que já está pronta na tela. Ou ficar com o que foi **lido primeiro**, sem notar que houve escolha. Os três podem acertar por sorte. Nenhum responde à pergunta: *quem podia mudar esta regra, e mudou?*
+
+Na prática da autora, duas fontes que discordam entram **as duas** no registro, com data, e com o nome do papel que decide. Se a resposta muda o que será construído, a dúvida sobe para o topo da lista.
+
+A crítica interna, do começo da aula, ajuda aqui: um manual assinado prova que a gerência o escreveu. Não prova que a regra mudou.
+
+### O autor do manual está na sala ao lado
+Quem escreveu o manual foi Wagner, que coordena as agências. Breno conta a história: a fila de assinaturas levava quatro dias, e gente que precisava do dinheiro desistia. Wagner cortou uma assinatura para resolver isso. Pode ter pedido autorização. Pode ter achado que o assunto era dele.
+
+Tainá tem uma escolha com gente dentro.
+
+| caminho | a favor | contra |
+|---|---|---|
+| levar a contradição direto à gerente de risco | rápido, e com quem decide | Wagner descobre pela chefe que o manual dele virou problema |
+| perguntar antes a Wagner | ele pode ter a ata que resolve tudo | um ou dois dias, e ele pode pedir que ela esqueça o assunto |
+| construir com uma assinatura e avisar no rodapé | a tela sai no prazo | se a regra for a outra, há empréstimos concedidos fora dela |
+
+Ela procura Wagner primeiro, com uma pergunta de verdade: "achei duas regras e devo ter perdido um documento. Existe uma decisão do conselho entre 2023 e 2026?". Diz também o que fará depois: "na quinta levo as duas a Selma, do risco, com o motivo da mudança que você me contar". Assim ele não é surpreendido, e a conversa não vira um acordo para calar.
+
+Não havia ata. Havia um problema real, e ele foi escrito junto: "a segunda assinatura leva quatro dias". Tainá anota mais um fato, que ninguém pediu: desde março, as agências já concedem com uma. Selma precisa saber disso também.
+
+Enquanto Selma não decide, a tela pede duas, que é o lado que se desfaz sem prejudicar ninguém depois. O preço é que a fila continua por mais algumas semanas, e quem espera por ela não aparece na tabela de Tainá.
+
+O registro cabe em poucas linhas:
+
+```text
+CONFLITO 3   assinaturas acima de 10 mil
+DIZ A        regulamento, ago. 2023, p. 12: duas
+DIZ B        manual, mar. 2026, seção 4: uma
+MUDA O QUÊ   a tela e o prazo do empréstimo (topo da lista)
+DECIDE       Selma, gerente de risco, até 20 de maio
+ATÉ LÁ       duas assinaturas
+NÃO ABRI     ata do conselho de 2024: arquivo sem acesso
+```
+
+A última linha é a mais honesta. Dizer o que **não** se conseguiu abrir mostra a quem lê onde pode haver uma resposta que falta.
+
+### Discordância é um aviso útil
+Jason Braasch e colegas acompanharam pessoas lendo notícias curtas com duas afirmações, cada uma de uma fonte. Quando as afirmações se chocavam, quem lia olhava mais tempo para as fontes, e depois lembrava mais delas, do que quando concordavam [@braasch2011]. Lemos o resumo. São textos curtos de laboratório, em que as duas afirmações estavam na mesma página.
+
+No trabalho, elas costumam estar em pastas diferentes, e o choque não aparece sozinho. Daí o hábito: para toda regra que decide algo, procure o **segundo** documento antes de concluir. E desconfie do alívio de achar um só.
+
+::: exercicio Responda na entrevista
+"Conte uma vez em que duas fontes discordavam e você precisava seguir em frente." Escreva a resposta em até seis frases, com um caso seu ou inventado e dito como tal.
+:::
+::: solucao
+Uma versão, com caso inventado: "Eu desenhava o prazo de guarda de um cadastro. A política dizia cinco anos, e o contrato de um cliente, dois. Registrei os dois com data e perguntei ao jurídico qual valia para aquele cliente. Até a resposta, marquei os registros com o cliente a que pertenciam, o que servia aos dois casos, e não apaguei nada. Valia o contrato. O que eu faria diferente: teria perguntado por contratos especiais no primeiro dia".
+
+**Correção, de 0 a 5.** Mostra as duas fontes, com data ou autoridade (1). Diz quem podia decidir (1). Seguiu com algo que se desfaz (2). Conta o que aprendeu sem diminuir quem escreveu o documento errado (1). "Usei o mais recente" sem dizer por quê vale no máximo 2.
+:::
+
+**Um degrau acima.** Quem é principal pergunta por que um manual pôde contrariar um regulamento sem que nada avisasse. Uma diretora olha para Wagner e vê dois fatos: ele passou por cima de uma regra, e a regra estava machucando quem ela devia proteger. Tratar só o primeiro ensina as agências a esconder o próximo atalho.
+
 ## Linha 5: a origem que não estava na lista
 Tainá tinha quatro textos, e havia uma origem escondida atrás deles. O relatório só apareceu porque ela seguiu a citação do blogue. A última linha da folha merece virar rotina: **ao terminar, escreva quais origens você encontrou que não estavam na busca**. Se a resposta for "nenhuma", você avaliou páginas e ainda não percorreu caminhos.
 

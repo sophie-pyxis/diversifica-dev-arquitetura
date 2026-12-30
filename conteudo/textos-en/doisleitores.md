@@ -323,6 +323,45 @@ The first row has a trap: "the server is down", said to a patient in a clinic th
 
 Keep the explanations that worked. At the next stoppage, "the place where appointments are kept" has already been tested on Davi, and nobody needs to invent another in a hurry.
 
+## The third column: how to say it to whoever runs the place
+There is a reader that Lúcia's two texts do not reach. Months later, on a Friday, she reports on the week to Augusto, who runs the clinic. "The replica took over, failover took four minutes, and we are reprocessing the queue." Augusto nods. In the afternoon, he tells the board: "we were left with no copy of the data". It was the opposite.
+
+Neither of them behaved badly. Augusto has seven people waiting to speak to him and did not want to interrupt. Lúcia was sitting beside two technical colleagues and was afraid of sounding shallow. The silence suited both of them for ten minutes. **The room agreed without having understood.**
+
+In the author's practice, whoever reports to directors carries a short list with three columns: the term, what it is, and **how to say it to someone outside the field**. Lúcia added a fourth, because a handsome sentence can lie as well.
+
+| term | what it is | how to say it to the director | what the sentence does not promise |
+|---|---|---|---|
+| replica | a second copy of the database, updated all the time | "we have a copy that takes over if the main one stops" | that the copy keeps something deleted by mistake |
+| failover | the switch from the main one to the copy | "the switch took four minutes" | that nobody lost what they were typing |
+| reprocessing the queue | redoing the requests that were left waiting | "30 reminders are still to go, and they will be out by 6 pm" | that the reminders arrive in time |
+
+The second column is there so that Lúcia does not slip. The third is the one spoken. And the fourth is the test from the section "Three possible errors, and the rule catches one", applied before the meeting: the plain sentence may not claim more than the fact sheet.
+
+### Explain in brackets, or change the word?
+Lúcia's first thought was to keep the terms and put the definition beside them. It looks like the most respectful way, because it teaches. Hillary Shulman and colleagues tested this with 650 people, on science texts. Jargon got in the way of reading **even when the definition came with it**, and left readers with less interest and with the sense of understanding less [@shulman2020]. We read the abstract. It is a general audience reading about science, and not a director hearing about their own business.
+
+| way | for | against |
+|---|---|---|
+| the term with its definition beside it | Augusto learns the word | the sentence grows heavy, and what he has to decide arrives at the end |
+| the director's sentence only | he understands and decides | if a supplier says "failover", he does not recognise it |
+| the director's sentence when speaking, the term on the sheet he keeps | both things, one at a time | Lúcia prepares one more page |
+
+She chose the third. She put it like this: "the main system stopped on Tuesday. The copy took over in four minutes, and no existing appointment was lost in the 200 we checked. Thirty reminders are still to go. I need a decision: do we pay for a test of that switch every three months?". The price was half an hour on Thursday, and a colleague told her she was "talking like a leaflet". Lúcia answered that the fact sheet was attached, with every number.
+
+Augusto changes something as well, and it is what weighs most. The person in charge can say "I did not understand *failover*, tell me again in other words" in front of everyone. Said by someone with less power, that sentence is costly. The beginner's scene is in [aula:projeto1]. Said by him, it frees the room.
+
+::: exercicio Fill in the row
+The term is **latency**: the time the system takes to answer. Last month it went from 1 to 4 seconds on Monday mornings. Fill in the four columns for a head teacher and write the sentence you would say, with a request.
+:::
+::: solucao
+*What it is:* the time between the click and the answer. *How to say it:* "on Monday mornings, the school office screen takes four seconds to open, and it used to take one". *What the sentence does not promise:* that the reason is known, nor that other days are fine. *With a request:* "we would like a week to measure the cause. In the meantime, can enrolment start at ten on Mondays?".
+
+**Marking, from 0 to 5.** The sentence uses neither the term nor another technical word in its place (1). Says who feels it and when (1). Gives the number with the comparison (1). The fourth column points to a true limit (1). There is a request the head teacher can answer (1).
+:::
+
+**One step up.** A principal keeps a single list for all the technical areas, so that two teams do not say "the copy" for different things at the same meeting. A director notices who is always translating. If it is the same person, she is doing work that nobody has measured, and the room's fluency depends on her never being away.
+
 ## Saying that you do not know costs little
 Lúcia may fear that "we do not yet know why" will alarm reception. There is a large test of that fear. Anne Marthe van der Bles and colleagues ran five experiments with 5,780 people, one of them on the BBC's news site. They showed numbers with and without the uncertainty around them.
 

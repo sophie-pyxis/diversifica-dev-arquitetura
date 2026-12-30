@@ -534,6 +534,49 @@ Three details make the sheet work. The two columns prevent the balance from hidi
 
 The announcement changes with it. "Of the 118 difference, 108 are explained" becomes "between the two lists there are 168 orders that do not coincide; 133 have a cause, and 35 are still being checked". The first sentence was true and looked better than the situation.
 
+## One home per question
+Samira's sheet explains November. In January another quarrel appears, and this time there are **three** numbers. "How many orders were late in December?" Igor has 64 on the Sales dashboard. Benta, from delivery, has 41. Customer service counts 90. Samira could reconcile again. She realises that she will be doing it every month.
+
+The author's practice is a short list: **each question has a home, where the number is calculated, and the other screens read the published result**. Before creating a report, you look for the question on the list.
+
+| Question | Home | Who reads from it | Why there |
+|---|---|---|---|
+| How many orders were paid? | Finance | the board, Sales | the money is recorded there |
+| How many orders were placed? | Sales | stock, the board | the click is recorded there |
+| How many orders were late? | Delivery | Sales, customer service | the time of delivery is recorded there |
+| How many people complained of a delay? | Customer service | Delivery, Sales | the complaint is recorded there |
+| How many collections in store were late? | **not yet measured** | nobody | the time at which the parcel is ready is not recorded |
+
+Notice the fourth row. The 90 from customer service was not an error: it answered another question, which has now gained a name. And the last one stays on the list on purpose. Zero would look like a good result, and deleting the row would look like forgetting. What to write in a cell with no measurement is in [aula:null].
+
+The test for the home is the place where the **fact is recorded**, and not the area that suffers most from it. The Basel Committee asks banks for something close: to strive for a single authoritative source for each type of risk [@bcbs2013, par. 36]. Its word is *strive*, and the table by question is our adaptation.
+
+### A home is also a territory
+Igor loses a screen. He built it over two Sundays, and on it "late" starts counting a day before the promised date, because that is when the big customer rings. He says: "delivery's number is the number of someone who does not want to look bad".
+
+It is an accusation, and it is also an argument. Benta calculates her own team's delay. On her side, the sentence is: "Sales promises without asking, and then measures my delay". Each protects something legitimate. Igor protects the customer who warns in advance. Benta protects a team held to deadlines it did not choose.
+
+| Way out | For | Against |
+|---|---|---|
+| switch off Igor's screen | a single number, tomorrow | he loses a useful warning and rebuilds the spreadsheet in secret |
+| leave all three screens | nobody quarrels today | the February meeting starts the same way |
+| home in Delivery, with the rule in view, Igor's view under another name, and a check from outside | the question has one answer, and the warning goes on | two months of work, and Benta is now checked |
+
+Noêmia decides on the third. "Late orders" lives in Delivery. Igor's sum becomes "**orders at risk of delay**", comes out of the same record and is still his. And Samira draws twenty orders a month at random to check at the origin, because whoever calculates the number about their own work should not be the only one to look at it. Benta did not like the last part. She accepted it on learning that the check would also show how many deadlines Sales had promised without asking.
+
+The price is written down. For two months the two screens live side by side, with an end date. And a single home carries a risk: if it is wrong, everyone is wrong in the same way and with conviction. That is why this lesson's design rule keeps a second measure for the numbers that hurt.
+
+::: exercicio Choose the home
+"How many people took part in the training?" is answered by three areas: the people team counts enrolments, the course platform counts who opened the lesson, and each manager counts who says they finished. Write the list of homes, with at least two questions, and the sentence you would say to the manager who is going to lose the spreadsheet.
+:::
+::: solucao
+One version. "How many people enrolled?" lives with the people team. "How many opened the lesson?" lives on the platform. "How many completed it?": not yet measured, because the platform does not record the end; the record has to be switched on, with a date. To the manager: "your spreadsheet showed that nobody was measuring completion. Once the record exists, you read from there and stop counting by hand. Until then your number stays, under the name *completion reported by the team*".
+
+**Marking, from 0 to 5.** Separates questions in place of electing one number (2). Gives the home by where the record is made (1). Keeps what is not measured, with what is missing (1). Acknowledges the spreadsheet and says what happens to it (1).
+:::
+
+**One step up.** A principal reads the list looking for the home whose owner is also the person held to the number. On those rows, they ask for a check from outside from the very beginning, the same for every area, so that it does not look like suspicion of one person. A director looks at the hidden spreadsheet and asks what need it met. The answer is usually a question that nobody put on the list.
+
 ## When not to reconcile
 Some differences do not deserve an afternoon. Leave them alone, in writing, in three situations.
 

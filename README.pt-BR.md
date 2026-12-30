@@ -20,7 +20,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**524 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
+**528 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por nível, na altura de principal e de doutorado.
 
@@ -32,8 +32,8 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 | [4. Objetos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n4) | Representar ideias do problema com dados e comportamento no mesmo lugar. | 20 | 1 |
 | [5. Ferramentas do ofício](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Trabalhar como em um time: histórico, ambiente, automação e registro. | 35 | – |
 | [6. Front-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Construir páginas acessíveis que conversam com um serviço. | 46 | – |
-| [7. Back-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Oferecer um serviço confiável, seguro e observável. | 54 | 1 |
-| [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 114 | 16 |
+| [7. Back-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Oferecer um serviço confiável, seguro e observável. | 54 | 2 |
+| [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 114 | 17 |
 | [9. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Processar dados que não cabem em uma máquina e explicar cada segundo e cada real. | 51 | – |
 | [10. AWS, Azure e Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Entender os conceitos uma vez e reconhecê-los em três nuvens. | 79 | – |
 | [11. Kubernetes, IaC, CI/CD, observabilidade e SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Levar mudança à produção com segurança e saber o que acontece lá. | 86 | 2 |
@@ -42,7 +42,7 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 | [14. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
 | [15. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 32 | – |
 | [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 91 | 91 |
-| [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 41 |
+| [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 43 |
 | [18. Processos e agilidade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Melhorar o fluxo de trabalho com medida e respeito às pessoas. | 52 | 52 |
 | [19. Negócio e liderança](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Decidir com dinheiro, risco e pessoas na mesma mesa. | 208 | 208 |
 | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 45 |

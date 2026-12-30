@@ -301,6 +301,60 @@ A terceira separa *cliente* de *conformista* melhor do que qualquer definição.
 
 A quarta costuma ficar em branco. Um teste automático que roda do lado de quem está acima, escrito com quem está abaixo, preenche a lacuna: o fornecedor muda sem medo, e a quebra aparece antes de sair de casa [@evans2015, p. 32]. É o assunto de [aula:contrato].
 
+## Um mapa para validar, e não para aplaudir
+Célia é a referência técnica dos quatro times da escola. Ela junta as conversas, desenha o mapa com nove setas e manda no grupo: "o que acharam?". Em uma hora chegam onze respostas. "Ficou ótimo!" "Muito bom, parabéns." Ninguém corrige nada.
+
+O elogio é sincero, e não conferiu coisa nenhuma. A pergunta pedia uma opinião sobre o desenho. Além disso, discordar em público de quem revisa o seu código custa um pouco, e concordar é de graça.
+
+Na prática da autora, o mapa circula **em linhas**, e cada linha vem com uma marca: *confirmada*, se alguém dos dois lados disse; *suposta*, se foi deduzida. Cada pessoa recebe só as setas que tocam o seu trabalho e responde "certo" ou "muda para".
+
+| seta | marca | quem responde | certo, ou muda para |
+|---|---|---|---|
+| notas → boletim, conformista | confirmada | Duda | certo |
+| notas → bolsas, com camada | confirmada | Otto | certo |
+| turmas → notas, cliente e fornecedor | confirmada | Nair | certo |
+| boletim → bolsas, aviso de recuperação | suposta | Otto | muda: acabou no ano passado |
+| notas → bolsas, frequência do mês | suposta | Otto | muda: não vem de notas |
+| turmas → boletim, nome da turma | suposta | Duda | não sei |
+
+No alto, uma frase: "o comentário que mais ajuda é o que derruba uma linha **suposta**". E uma data: "respondam até sexta. Linha sem resposta continua suposta. Silêncio não confirma". Vieram quatro correções. O mapa melhorou mais com elas do que com os onze elogios.
+
+### Por que "o que acharam?" não funciona
+Quem faz questionários conhece o problema: perguntas do tipo "concorda ou discorda?" puxam para o concordo. Scott Clifford e Andrew Engelhardt mostram que essa inclinação infla as respostas positivas e pode até inverter o sentido de relações entre medidas [@clifford2026]. Lemos o resumo. O estudo trata de atitudes políticas, e a passagem para um mapa de sistemas é nossa.
+
+A pesquisa com entrevistas tem um costume parecido com o de Célia, o de devolver o resultado a quem foi ouvido. Linda Birt e colegas mandaram um resumo a 50 pessoas, com uma carta que dizia, em outras palavras, que aquilo ainda podia mudar. Voltaram 28, ou 56%. A maioria concordou, e poucas apontaram frases que não eram o caso delas [@birt2016, p. 16-17 do manuscrito]. Duas lições cabem no mapa. Diga que dá tempo de mudar. E conte quem **não** respondeu, porque o silêncio de uma parte do grupo também é um resultado.
+
+### O mapa de assuntos não é o mapa de sistemas
+A linha da frequência revelou uma confusão. "Frequência" tem dois sentidos na escola. Para `turmas`, é a chamada do dia: veio ou não veio. Para `bolsas`, é a porcentagem do mês que mantém o benefício. As duas moram no mesmo sistema, o Diário. Célia tinha desenhado uma caixa só, com o nome dele.
+
+Ela tinha três saídas. Escolher um sentido para todo mundo. Desenhar por sistema, uma caixa por programa. Ou desenhar por **assunto** e aceitar que um sistema sirva a dois. Ficou com a terceira e fez uma segunda folha, pequena, que diz em que sistema mora cada assunto. O sistema será trocado um dia, e o assunto continua. O que se perde é a frase cômoda "um sistema, um dono". Como separar os dois sentidos sem briga é o tema de [aula:linguagem].
+
+### Quando a correção expõe alguém
+Otto tinha escrito "não vem de notas" e parado aí. Célia foi falar com ele, sem o grupo. A porcentagem chegava por uma planilha, que ele baixava toda sexta e guardava no próprio computador. Ele fazia isso havia dois anos. "Se você puser isso no mapa, vão dizer que o errado sou eu."
+
+A preocupação era razoável. A planilha tem nomes de alunos, e a escola tem regra para isso. E sem a planilha, alguém perderia a bolsa por engano. Otto tapou um buraco que ninguém tinha visto.
+
+| o que desenhar | a favor | contra |
+|---|---|---|
+| deixar de fora | Otto fica tranquilo | o mapa mente na seta mais frágil |
+| "planilha do Otto" | exato | vira o nome de um culpado |
+| "arquivo semanal, sem dono combinado; risco: dados de alunos" | diz o fato e o que falta | alguém vai perguntar quem baixa, e Otto terá de responder |
+
+Célia propôs a terceira e perguntou se ele queria apresentar a linha. Ele quis: "eu mostro, e peço uma saída direta do Diário". Ela contou antes à coordenação, com Otto junto, porque dado de aluno em um computador pessoal não espera a reunião de sexta. O preço ficou com Otto, que respondeu a duas perguntas incômodas. O trabalho manual acabou em um mês.
+
+**Trocar um pedaço do trabalho de quem ainda está no time começa assim:** pela falta que a pessoa cobria, e só depois pela regra que ela contornou.
+
+::: exercicio Reescreva o pedido
+Uma colega mandou o mapa dos sistemas de uma clínica com a mensagem: "segue o mapa, fiquem à vontade para comentar". Reescreva o pedido em até cinco frases, para que as pessoas corrijam em vez de elogiar.
+:::
+::: solucao
+Uma versão: "Este mapa tem 12 setas, e 5 são suposições minhas, marcadas com S. Cada pessoa recebeu só as que tocam o seu trabalho. Para cada uma, responda *certo*, *muda para...* ou *não sei*, até quinta. O que mais me ajuda é derrubar uma linha com S. Quem não puder responder me avise, porque silêncio eu não vou contar como certo".
+
+**Correção, de 0 a 5.** Pede resposta por linha (1). Mostra o que é suposto (1). Aceita "não sei" (1). Tem data e diz o que o silêncio significa (1). Convida a derrubar, sem se desculpar pelo mapa (1).
+:::
+
+**Um degrau acima.** Quem é principal guarda as correções ao lado do mapa: elas mostram onde o conhecimento da casa mora em uma pessoa só. Uma diretora olha a linha de Otto e vê um benefício que dependia de uma sexta-feira e de um computador. A pergunta dela é quantas outras linhas do mapa são assim.
+
 # quebre
 ## O rio que sobe: quando o consumidor prende o fornecedor
 A definição diz que o de baixo não afeta o de cima de modo relevante. A pesquisa mostra uma exceção frequente.

@@ -323,6 +323,54 @@ Cada degrau muda **uma** coisa, e a coluna da direita diz qual. Compare com a es
 
 O grupo de Princeton fez algo parecido com verbos. Os níveis iniciais "aprendem" e "contribuem"; os finais "definem" e "inovam" [@cosden2026, p. 2]. A equipe conta que discutiu palavra por palavra, porque a palavra decidia onde cada pessoa que já trabalhava lá seria encaixada [@cosden2026, p. 4-5]. É um trabalho lento, e o tempo dele cabe no orçamento do projeto.
 
+## A segunda lista: o que ainda não é deste nível
+A folha do tribunal diz o que se espera de cada nível. Na prática da autora, ela ganha uma lista ao lado: **o que ainda não é seu**. A de quem chega está em [aula:integrar]. Aqui interessa o que essa lista faz com quem já está na casa e quer subir.
+
+Alba escreve a de Gil, que está no nível abaixo do sênior: "Decidir como o tribunal avisa em caso de crise. Ainda não é seu". Gil lê e discorda. "Em abril, o sistema caiu às dez da noite, e a coordenação não atendia. Quem decidiu o aviso fui eu. Naquela noite era meu?"
+
+A pergunta é justa. Alba escreveu a linha para protegê-lo: em uma crise, um aviso errado chega à imprensa com o nome de quem o assinou. Gil ouve que fez o trabalho do nível de cima e que a folha agora diz que não era para ter feito. **A mesma frase é um alívio para quem chega e um teto para quem está crescendo.**
+
+| o que Alba pode fazer | o que ganha | o que se perde |
+|---|---|---|
+| manter a linha como está | clareza sobre quem responde na crise | Gil aprende a não agir na próxima |
+| apagar a linha | Gil fica satisfeito hoje | na próxima crise, ninguém sabe quem assina |
+| manter, com motivo, exceção e o que a faz mudar de lado | a lista vira caminho | dá trabalho, e cria uma expectativa que pode não virar vaga |
+
+Ela fica com a terceira. Cada linha da segunda lista passa a ter quatro partes:
+
+| parte | no caso de Gil |
+|---|---|
+| O que ainda não é seu | decidir o aviso de uma crise |
+| Quem faz hoje | Alba; na falta dela, a diretora de plantão |
+| E se ninguém atender | Gil avisa com o texto já aprovado e registra a hora |
+| O que a traz para você | conduzir dois ensaios de crise, com Alba na sala |
+
+A terceira linha não existia, e foi abril que mostrou a falta. A quarta é uma promessa sobre a **tarefa**, e não sobre o cargo. Alba diz isso em voz alta: "se você passar a decidir o aviso, isso conta como prova para sênior. A vaga depende do orçamento, e eu não a tenho hoje". É pior de ouvir e melhor de lembrar.
+
+Ela faz ainda uma coisa que a folha não pedia. A noite de abril entra nas provas de Gil, com data e efeito. Se o trabalho do nível de cima foi feito e a folha só registra que não devia, a empresa ficou com o resultado e devolveu a bronca.
+
+### O que a pesquisa diz sobre saber o que é seu
+Travis Tubré e Judith Collins juntaram os estudos que ligam papel e desempenho. Não saber o que se espera anda com desempenho pior: correlação de −0,21, com variação conforme o tipo de trabalho e quem dá a nota. Receber expectativas que se chocam quase não anda com o desempenho: −0,07 [@tubre2000]. Lemos o resumo.
+
+Isso favorece escrever as duas listas. É um apoio modesto. A correlação é pequena, não prova causa, e nenhum desses estudos testou a segunda lista. Também não mede o que Gil sentiu: desempenho e sensação de injustiça são coisas diferentes.
+
+Três sinais mostram que a lista virou muro:
+
+- a mesma linha está lá há um ano, e ninguém sabe o que a tira;
+- a pessoa faz a tarefa quando falta gente, e a tarefa volta a "não ser dela" na avaliação;
+- as linhas de uma pessoa têm condição para mudar, e as de outra, no mesmo nível, não têm. Compare as folhas lado a lado antes de publicar.
+
+::: exercicio Conserte a linha
+A folha de uma analista plena diz: "Falar com fornecedores não é do seu nível". Ela já resolveu três problemas com um fornecedor porque a colega sênior estava de férias. Reescreva a linha com as quatro partes e diga o que fazer com os três casos.
+:::
+::: solucao
+Uma versão: "Combinar **preço e prazo** com fornecedor ainda não é seu. Hoje é da Iolanda. Se ela não estiver, trate do problema técnico e leve o resto a mim no mesmo dia. Passa a ser seu depois de duas negociações acompanhadas". Os três casos entram na folha dela como prova de solução de problema, com data.
+
+**Correção, de 0 a 5.** Separa a parte que é dela da que não é, em vez de proibir a conversa inteira (2). Diz quem faz hoje e o que fazer na falta (1). Diz o que muda a linha, sem prometer cargo (1). Registra os três casos (1). Se os casos somem, a resposta fica no máximo em 3.
+:::
+
+**Um degrau acima.** Quem é principal procura a tarefa que aparece como "ainda não" em um nível e que nenhum nível acima tem na lista de esperados. É trabalho sem dono, feito de favor. Uma diretora faz outra conta: quantas pessoas cumpriram a condição no ano, e para quantas havia vaga? Se a distância cresce, o problema é de orçamento, e uma folha melhor só o deixa mais visível.
+
 ## Quantas linhas cabem
 | Quem | Quantas | Observação |
 |---|---|---|

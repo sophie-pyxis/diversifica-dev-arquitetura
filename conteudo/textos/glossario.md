@@ -468,6 +468,50 @@ Dois campos são incomuns e merecem defesa.
 <svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><path d="M200 44V236" stroke="#facc15" stroke-width="3"/><text x="200" y="34" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">90 dias</text><rect x="150" y="50" width="100" height="186" fill="#facc15" opacity=".12"/><text x="66" y="34" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">conta</text><text x="334" y="34" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">não conta</text><circle cx="48" cy="211" r="7" fill="#34d399" opacity=".75"/><circle cx="87" cy="93" r="7" fill="#34d399" opacity=".75"/><circle cx="65" cy="214" r="7" fill="#34d399" opacity=".75"/><circle cx="78" cy="220" r="7" fill="#34d399" opacity=".75"/><circle cx="92" cy="76" r="7" fill="#34d399" opacity=".75"/><circle cx="95" cy="63" r="7" fill="#34d399" opacity=".75"/><circle cx="125" cy="180" r="7" fill="#34d399" opacity=".75"/><circle cx="51" cy="201" r="7" fill="#34d399" opacity=".75"/><circle cx="47" cy="109" r="7" fill="#34d399" opacity=".75"/><circle cx="109" cy="180" r="7" fill="#34d399" opacity=".75"/><circle cx="87" cy="200" r="7" fill="#34d399" opacity=".75"/><circle cx="78" cy="161" r="7" fill="#34d399" opacity=".75"/><circle cx="99" cy="98" r="7" fill="#34d399" opacity=".75"/><circle cx="47" cy="222" r="7" fill="#34d399" opacity=".75"/><circle cx="37" cy="193" r="7" fill="#34d399" opacity=".75"/><circle cx="67" cy="63" r="7" fill="#34d399" opacity=".75"/><path d="M351 70l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M286 205l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M271 131l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M365 61l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M371 122l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M326 206l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M358 153l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M357 163l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M316 201l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M322 88l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M312 78l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><path d="M270 88l12 12m0 -12l-12 12" stroke="#fb8b8b" stroke-width="3"/><circle cx="176" cy="92" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="176" y="97" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">82</text><circle cx="180" cy="150" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="180" y="155" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">88</text><circle cx="188" cy="206" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="188" y="211" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">90</text><circle cx="222" cy="120" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="222" y="125" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">95</text><circle cx="216" cy="178" r="14" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="216" y="183" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">92</text><text x="200" y="260" font-size="15" text-anchor="middle" fill="#e6edf3">tire os exemplos da faixa amarela</text></svg>
 ```
 
+## A linha que falta na ficha: como dizer a quem é de fora
+A ficha do sócio frequente resiste às perguntas de quem é do clube. Em outubro ela sai pela porta. O presidente vai pedir à prefeitura uma verba para a piscina e escreve: "temos 260 sócios frequentes". Zuleica confere: 260 é o número certo, pela regra de 90 dias.
+
+A secretária de esportes lê e responde, contente: "260 pessoas nadando toda semana, que maravilha". Não é isso. A regra conta quem passou pela catraca **uma vez** em três meses. Quem vem toda semana são 80. Os números são inventados, e o mal-entendido é comum: a definição estava pronta, escrita e certa, e quem recebeu o número só viu o nome.
+
+Na prática da autora, o glossário tem três colunas: o termo, o que é, e **como dizer a quem não é da área**. A terceira entra na ficha como mais um campo.
+
+| termo | o que é (para quem faz a conta) | como dizer a quem é de fora |
+|---|---|---|
+| sócio frequente (90 dias) | entrou no clube ao menos uma vez nos 90 dias até a data de referência | "pessoas que vieram ao clube pelo menos uma vez nos últimos três meses" |
+| sócio em dia | mensalidade paga na data de referência | "famílias com a mensalidade paga neste mês" |
+| ocupação da piscina | média de pessoas por hora aberta | "em uma hora comum, há cerca de 12 pessoas na água" |
+
+Repare no que aconteceu com a primeira linha. Ao escrever a frase, Zuleica viu que o **nome** prometia mais do que a regra. "Frequente", para quem está de fora, é toda semana. A terceira coluna é também um teste do termo: se a frase honesta soa bem menor do que o nome, o nome está inflado.
+
+### "Mas está certo"
+O presidente não queria trocar. "O número está certo, e eu não menti. Se ela entendeu mais, o problema é dela?" Ele tem um motivo que merece respeito: a piscina precisa de conserto, outras entidades escrevem do mesmo jeito, e um pedido modesto pode perder para um exagerado. Zuleica tem outro: o clube assinará uma prestação de contas em um ano. E a secretária vai defender a verba na câmara com a frase que leu.
+
+| caminho | a favor | contra |
+|---|---|---|
+| manter "260 sócios frequentes" | verdadeiro pela regra, e forte | quem decide a verba decide com uma imagem falsa |
+| escrever a frase da terceira coluna | ninguém se engana | o pedido parece menor |
+| dar os dois fatos: 260 vieram ao menos uma vez em três meses, e 80 vêm toda semana | mostra o alcance e o uso | duas frases, e a segunda é a que o presidente queria esconder |
+
+Zuleica redigiu a terceira e deu a ele o que faltava ao pedido: o motivo de 180 pessoas virem pouco, que era a água fria. O argumento ficou mais fraco no tamanho e melhor no destino, porque o conserto era o do aquecedor. O presidente assinou sem gostar muito. A verba podia não sair, e isso foi dito antes.
+
+E Moacir pediu para trocar o nome do termo na versão 2: "**sócio que veio (90 dias)**". Os relatórios antigos guardam o nome velho, com o aviso de troca que esta aula mostra adiante.
+
+### Quem escreve a terceira coluna não é quem escreveu a segunda
+Quem conhece o dado tem dificuldade justamente nessa coluna. Amy Heger e colegas pediram a 14 profissionais de uma grande empresa de tecnologia que documentassem conjuntos de dados. Eles tropeçaram em dar a informação de que alguém sem familiaridade precisaria [@heger2022]. Lemos o resumo. São poucas pessoas, de uma empresa só, e o assunto eram dados para aprendizado de máquina.
+
+A saída da aula custa dez minutos. Moacir, dono do termo, diz a frase. Alguém de fora repete com as próprias palavras **e dá um exemplo de quem entra na conta**. A pergunta "ficou claro?" não serve, porque quase todo mundo diz que sim. Se a pessoa de fora descreve alguém que nada toda terça, a frase volta para a mesa.
+
+::: exercicio Escreva a terceira coluna
+Uma biblioteca define **leitor ativo** como "pessoa com cadastro que fez ao menos um empréstimo ou uma renovação nos últimos 12 meses". São 2.300. Escreva a frase para um jornal, diga se o nome está inflado e proponha a pergunta que faria a quem leu.
+:::
+::: solucao
+Uma versão: "2.300 pessoas pegaram ou renovaram pelo menos um livro no último ano". O nome está um pouco inflado: "ativo" sugere uso constante, e a regra aceita uma renovação feita pelo telefone. A pergunta: "me descreva uma dessas pessoas; quantas vezes ela foi à biblioteca?". Vale notar quem fica de fora: quem lê no salão e nunca leva o livro.
+
+**Correção, de 0 a 5.** A frase traz o que a pessoa fez e o prazo (2). Não usa "ativo" (1). Julga o nome com um motivo (1). A pergunta pede exemplo, e não concordância (1).
+:::
+
+**Um degrau acima.** Quem é principal lê os termos do glossário que saem da casa, em pedido de verba, contrato e imprensa, e exige a terceira coluna primeiro neles. Uma diretora sabe que o nome bonito terá sido escolha dela, se alguém cobrar. Ela pergunta uma coisa antes de assinar: "o que a pessoa que recebe isto vai imaginar?".
+
 ## Cinco testes antes de publicar
 Um texto curto pode ser examinado como se examina um programa.
 

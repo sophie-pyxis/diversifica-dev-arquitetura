@@ -245,6 +245,70 @@ A última pergunta é a que decide. "Vocês usam?" convida a um sim por educaç�
 
 Repare no que mudou na decisão. A correção da verificação custava 15 mil e era a barata da lista. Com o relatório, ficou mais cara. A lacuna não cresceu. O retrato de hoje é que estava incompleto.
 
+## Pronto para quê? A matriz de prontidão, com o motivo na célula
+Fechar a lacuna da verificação única exige uma coisa que a ficha não mostrou: ler o cadastro da pessoa em sete lugares diferentes. Pilar, diretora de produtos, já falou do projeto ao conselho. "Posso dizer que falta pouco?", pergunta ela. Iara pede três dias.
+
+Ela volta com uma matriz. Cada linha é uma origem de dado, e as quatro últimas colunas são condições para começar: tecnologia conhecida, acesso ao teste, uso autorizado e uma dona no negócio. A célula traz a situação **e o motivo curto**. "Não sei" é uma resposta válida, e aparece. As letras dizem de onde veio a afirmação: **C**, confirmado em um documento ou por quem cuida; **D**, deduzido por Iara. O caso é fictício.
+
+| Origem | Situação | Tecnologia | Teste | Uso do dado pessoal | Dona |
+|---|---|---|---|---|---|
+| Cadastro da agência | pode começar em teste | sim (C) | sim (C) | sim (C) | Rosa (C) |
+| Cadastro do aplicativo | pode começar em teste | sim (C) | sim (C) | sim (C) | Rosa (C) |
+| Endereços | bloqueada | sim (D) | pedido, sem data (C) | não: ninguém para autorizar (C) | não sei |
+| Renda declarada | bloqueada | sim (C) | sim (C) | não: ninguém para autorizar (C) | não sei |
+| Atendimento | bloqueada | sim (C) | sim (C) | não: ninguém para autorizar (C) | não sei |
+| Lista do fornecedor | bloqueada | sim (D) | não: o contrato não prevê cópia (C) | sim (C) | Denise (C) |
+| Assinaturas | em andamento | não sei | não: falta pedir (C) | sim (C) | Denise (C) |
+
+Embaixo, uma linha que quase sempre falta: "**Não consegui abrir** o contrato do fornecedor. O que está aqui veio de Denise, em 4 de maio".
+
+Duas de sete podem começar, e só em teste. Nenhuma está pronta para produção. Essa é a notícia que Pilar não queria.
+
+A ideia de graduar a prontidão de um dado tem uma proposta conhecida. Neil Lawrence tomou emprestada a escala de prontidão de tecnologia da NASA e sugeriu três faixas para dados: dá para acessar, dá para confiar, serve para esta pergunta. O degrau mais baixo é o dado de **ouvir dizer**: alguém contou que ele existe, e ninguém conferiu [@lawrence2017, p. 2-4]. O texto é uma proposta, e não uma medida de que projetos com a escala atrasem menos. Ele lembra ainda que o mesmo dado pode estar pronto para uma pergunta e não para outra [@lawrence2017, p. 4]. Por isso a matriz de Iara tem no alto a frase "pronto para a verificação única".
+
+### A primeira pergunta é a que solta mais coisas
+Iara saiu do levantamento com catorze dúvidas, na ordem em que surgiram. Dez eram miúdas e rápidas: o tamanho de um campo, o formato de uma data. Dava para responder todas até quinta e continuar com duas origens prontas.
+
+Ela reordenou pelo que cada uma **bloqueia**, e pôs ao lado o papel que pode fechar.
+
+| Ordem | Pergunta | O que segura | Quem pode responder |
+|---|---|---|---|
+| 1 | Quem é a dona, no negócio, de endereços, renda e atendimento? | três origens, e a autorização de cada uma | Pilar |
+| 2 | O contrato do fornecedor pode permitir cópia? | uma origem, com a espera mais longa | jurídico, com Denise |
+| 3 | Quando sai o acesso de teste aos endereços? | uma origem, depois da pergunta 1 | Caio |
+| 4 | Em que tecnologia estão as assinaturas? | uma origem | Caio |
+| 5 a 14 | formatos e tamanhos | nada, por enquanto | a equipe, durante a obra |
+
+**Uma nomeação** responde a três interrogações e põe alguém em condição de autorizar. Com ela, renda e atendimento podem começar, e o total passa de duas para quatro. As dez últimas perguntas, somadas, não movem nenhuma. A pergunta 2 parte no mesmo dia, porque solta pouco e demora muito: a ordem é por bloqueio, e o prazo diz o que não pode esperar a vez.
+
+A tentação de limpar a lista pelas perguntas curtas foi medida em outro ofício. Em 2,4 milhões de laudos de radiologia, passar os exames mais rápidos na frente reduziu a produtividade [@ibanez2018]. Lemos o resumo. Ali cada exame é independente, e aqui uma resposta destrava outras, o que torna a ordem ainda mais importante. Essa última parte é raciocínio da aula.
+
+### Nomear alguém é dar trabalho e poder
+Na sala, a primeira reação de Pilar foi: "põe o Caio como dono e pronto". Caio cuida dos três sistemas e ficou quieto. Ele sabia o que viria: decidir quem pode ver a renda de uma pessoa, sem ter autoridade sobre isso, e responder quando desse errado.
+
+Os interesses não eram iguais. Pilar precisa de uma data para o conselho. Caio não quer virar dono por ser quem estava perto. A gerente de crédito, que usa a renda todo dia, preferia não ser citada, porque quem é dona passa a poder ser cobrada. E Iara tem uma matriz verdadeira que faz a diretora parecer adiantada demais.
+
+| O que levar a Pilar | A favor | Contra |
+|---|---|---|
+| as duas origens prontas, com um "falta pouco" | ela sai satisfeita | em um mês, a diferença aparece na frente do conselho |
+| adiar tudo até as sete estarem prontas | nenhuma promessa quebra | duas equipes param sem necessidade |
+| a matriz inteira, e as três perguntas que mais soltam | ela pode agir hoje | o projeto deixa de parecer adiantado, e a nomeação vai incomodar alguém |
+
+Iara escolheu a terceira e avisou Pilar **na véspera**, sozinha, para que a reunião não fosse a hora da surpresa. Disse: "duas de sete podem começar. Uma decisão sua leva a quatro. Preciso de um nome por origem, de quem possa dizer não". Pilar conversou com a gerente de crédito antes de anunciar, e aceitou tirar dela um relatório semanal em troca. Caio continuou responsável pelos sistemas, e só por eles.
+
+O que se perdeu foi a impressão de que o projeto já andava. Também se perdeu a neutralidade da gerente, que agora terá de recusar pedidos de colegas. O que se ganhou tem prazo de validade: a matriz leva data, e a versão seguinte começa pelo que **mudou** desde a anterior.
+
+::: exercicio Ponha em ordem
+Um painel depende de cinco origens. As dúvidas: (a) a data vem com barra ou com traço? segura nada; (b) quem autoriza o uso de dados de saúde? segura quatro origens; (c) o fornecedor aceita uma cláusula nova? segura uma origem, e o jurídico pede seis semanas; (d) qual o nome do ambiente de teste? segura duas origens, e Caio sabe. O que você faz hoje, nesta ordem, e o que diz a quem promete o painel para daqui a um mês?
+:::
+::: solucao
+Hoje, as três que seguram algo saem juntas, para pessoas diferentes: (b) primeiro, porque segura quatro; (c), porque é a mais longa; (d), que custa uma mensagem. A (a) espera a obra. A quem prometeu: "com a autorização, quatro origens podem avançar neste mês. A quinta depende de um contrato que leva seis semanas, e por isso não cabe na data. Prefere lançar com quatro ou mudar a data?".
+
+**Correção, de 0 a 5.** Põe (b) no alto pelo que segura, e não por ser a mais difícil (1). Parte (c) no mesmo dia, pelo tempo (1). Não começa por (a) (1). Diz a má notícia com número e com uma escolha (2). Prometer cinco origens "se tudo correr bem" zera o último item.
+:::
+
+**Um degrau acima.** Quem é principal guarda as matrizes de vários projetos e procura a coluna que falha em todos. Se é sempre a da dona, o problema não é deste projeto. É de governança, e mora em [aula:donosdados3]. Uma diretora lê a mesma folha e nota que a linha mais cara dependia dela havia semanas, sem que ninguém tivesse lhe dito.
+
 ## Quando uma peça vira duas, ou duas viram uma
 Diefenthaler e Bauer, apoiados em Stephan Aier e Bettina Gleichauf, da Universidade de São Galo, separam seis relações entre o que existe e o que sucede [@diefenthaler2013, p. 213, 216-217]. A pergunta de cada uma, na terceira coluna, é acréscimo desta aula.
 

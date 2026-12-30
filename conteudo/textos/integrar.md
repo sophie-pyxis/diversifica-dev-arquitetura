@@ -281,6 +281,69 @@ História, missão e organograma podem vir depois, quando ela tiver onde pendur�
 
 Quem mantém a página é **a última pessoa que chegou**, até chegar a próxima. É a única regra de manutenção que se paga sozinha: ela corrige o que acabou de atrapalhá-la, e o documento nunca fica mais velho do que a última chegada.
 
+## Uma página para todos, e uma trilha para cada nível
+A página única resolve os primeiros dez dias. Ela não resolve a chegada de duas pessoas muito diferentes. Um ano depois, a empresa recebe na mesma segunda-feira Zilda, estagiária, no primeiro emprego, e Renan, especialista em redes de água, com dezesseis anos de ofício. A cena é composta e fictícia, como o resto da aula.
+
+Márcio pensa em três caminhos:
+
+| caminho | a favor | contra |
+|---|---|---|
+| mandar o mesmo guia aos dois | um texto só para manter | Zilda se perde na página 9; Renan procura o que decide e não acha |
+| deixar com a pessoa de apoio de cada um | conversa sob medida | cada apoio conta uma empresa diferente |
+| um começo comum e uma trilha por nível | cada um lê o que vai usar | alguém precisa manter as trilhas |
+
+Ele fica com o terceiro, que é a prática da autora. **O que o serviço faz, para quem, e três ou quatro hábitos da casa são iguais para todo mundo.** O que se espera muda com o nível. As ferramentas e o ritmo mudam com a equipe. Quem abre a página escolhe os dois e vê uma parte pequena do guia.
+
+| nível | a semana 1 serve para | ainda não é com você | aos 90 dias |
+|---|---|---|---|
+| estágio | aprender a base, em dupla | publicar sem alguém ao lado | faz tarefas pequenas e pede revisão |
+| júnior ou pleno | ganhar contexto e fechar um pedido bem escrito | escolher ferramenta nova | leva um pedido do começo à prova |
+| sênior | entender as decisões já tomadas | refazer o que ainda não viu falhar | conduz uma entrega e destrava alguém |
+| especialista ou principal | ouvir equipes e ler o sistema | mudar um padrão antes de ouvir quem o usa | deixa uma direção escrita que alguém segue |
+| direção | em uma hora: propósito, marcos, quem decide, controles | escolher a técnica pela equipe | decide no prazo e pede evidência |
+
+Os resultados de 90 dias são modelo da autora, para ajustar com cada pessoa. Não são nota.
+
+### "Não é com você, e tudo bem"
+Zilda lê a terceira coluna e respira. Ela passara o fim de semana com medo de derrubar o abastecimento. Renan lê a dele e fecha a cara. "Mudar a rotina das manobras não é comigo? Foi para isso que me chamaram."
+
+Os dois lados têm razão em algo. Renan precisa mostrar por que foi contratado, e a lista parece dizer que não confiam nele. Márcio lembra que, no ano anterior, uma pessoa muito boa trocou um horário de bomba na segunda semana, sem saber do contrato com o hospital. Ele não quer calar Renan. Quer que a primeira mudança dele dê certo.
+
+Márcio podia tirar a linha, para agradar. Podia mantê-la e dizer que a regra vale para todos. Escolheu mudar o texto: "**Ainda** não é com você: a rotina das manobras. Passa a ser quando você tiver ouvido as três equipes que a usam e escrito o que cada uma perderia. Marcamos para o dia 40". A lista ganhou condição e data. O preço é real: por quarenta dias, uma ideia boa de Renan pode ficar esperando. Se houver risco a pessoas, ela não espera, e a página diz a quem ligar.
+
+Um estudo ajuda a entender os dois. Em uma seguradora, a experiência anterior na mesma ocupação trazia conhecimento, e isso ajudava. Descontado o conhecimento, sobrava um efeito negativo no desempenho. As autoras o atribuem a hábitos formados em outra empresa [@dokko2009, p. 2, 9]. É uma empresa só, em centrais de atendimento. O estudo sugere que experiência não dispensa contexto. Ele não diz que o recém-chegado deve ficar calado.
+
+### Frases que mostram se a semana um funcionou
+Contar páginas lidas mede leitura. Na sexta-feira, Márcio pede a cada um que complete em voz alta:
+
+- "Sei explicar o serviço com um exemplo: ..."
+- "Sei quem decide uma exceção: ..."
+- "Sei três coisas que nunca faço sozinha ou sozinho: ..."
+- "O que ainda não sei e me faz falta: ..."
+
+Zilda explica o caminho de um vazamento, do telefonema ao conserto, e trava na segunda frase. Renan acerta a segunda e descobre que não sabe a primeira: fala da rede, e não de quem abre a torneira. São frases para conversar, e não uma prova. O exemplo é a parte que importa, porque dizer "entendi" custa pouco. A primeira tarefa se combina **depois** dessa conversa.
+
+### A mesma ferramenta de IA, com um pedido diferente
+Na prática da autora, a orientação sobre IA também muda. Quem começa pede que ela explique antes de escrever. Quem já entrega pode pedir que ela construa, e responde pelo resultado. Quem é principal define onde ela age sozinha e onde alguém assina. A direção pergunta o que uma pessoa leu e aprovou.
+
+A pesquisa apoia uma parte e corrige outra. Judy Hanwen Shen e Alex Tamkin sortearam 52 pessoas que programam para aprender uma biblioteca nova, com ou sem assistente. Com ela, a nota na prova ficou 15,4% menor, sem ganho significativo de tempo [@shen2026, p. 2]. E a média sem assistente foi maior em **todas** as faixas de experiência, inclusive em quem programava havia sete anos ou mais [@shen2026, p. 10]. Foi uma tarefa só, com prova logo em seguida.
+
+A correção vale para Renan. Ele é especialista em redes e iniciante no cadastro desta casa. A pergunta que decide o modo de usar é "**isto é novo para mim?**", e não "qual é o meu cargo?". O nível continua servindo para outra coisa: dizer quem responde pelo que saiu.
+
+### O preço das trilhas
+Seis meses depois, a trilha do especialista citava um painel desligado. Quem seguia a regra da última pessoa a chegar era Zilda, e ela nunca abriu aquela trilha. Agora cada trilha tem o nome de alguém daquele nível e a data da última leitura. Se a empresa recebe duas pessoas por ano, talvez uma página e uma boa conversa rendam mais do que cinco trilhas.
+
+::: exercicio Escreva as duas listas
+Uma pessoa plena, vinda de outra empresa, entra no seu time na segunda. Escreva três coisas que você espera dela no primeiro mês e três que ainda não são com ela. Para uma das três últimas, diga quando passa a ser.
+:::
+::: solucao
+Uma versão. **Espero:** que explique o serviço com um exemplo; que feche um pedido pequeno com revisão; que anote o que estranhou. **Ainda não é com você:** aprovar mudança de outra pessoa; responder sozinha a incidente; trocar a ferramenta de testes. "Aprovar passa a ser com você depois de cinco revisões em dupla, por volta da sexta semana."
+
+**Correção, de 0 a 5.** As três expectativas podem ser vistas acontecendo (1). As três recusas têm motivo que se possa dizer em voz alta (2). Uma delas tem condição e data (1). Nenhuma usa a lista para esconder um problema do time, como "não comente os atrasos" (1).
+:::
+
+**Um degrau acima.** Quem é principal lê as segundas listas de todos os níveis, uma ao lado da outra. Se algo aparece em todas, ninguém ali tem autoridade para aquilo, e o buraco é da organização. Uma diretora repara que também há uma lista para ela. O difícil é cumpri-la: a primeira exceção pedida por ela na escada ensina a Zilda que a página é enfeite. A cena está em [aula:delegar].
+
 ## Quem chega à arquitetura precisa do porquê, e o desenho não conta
 Meses depois, a mesma empresa recebe Ivo. Ele vai cuidar da arquitetura: de como os sistemas conversam entre si. Olavo é o apoio outra vez. Os acessos saíram antes, e Ivo recebe um desenho bonito, com catorze caixas.
 

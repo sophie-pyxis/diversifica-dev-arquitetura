@@ -313,6 +313,42 @@ Aghion and Tirole's model explains the point. The alignment $\alpha$ that matter
 
 In technology teams, the scene is common. The security specialist who is supposed to block a release, and is appraised by the manager who wants to release. The analyst who checks the quality of her own team's data. Before delegating a "no", ask who appraises the person who will have to say it. Separating whoever wants the deadline from whoever accepts the risk is in [aula:alcada].
 
+## The exception asked for on the stairs
+One scene is missing: the one where the pressure comes from above, and from someone likeable. Davi is choosing the publisher for the May club, with a limit of 8,000. Regina, who runs the library network and is Lúcia's boss, passes him on the stairs: "will you include the books from that festival publisher? I promised. It goes a little over the limit, but Lúcia will not mind".
+
+Nobody there means any harm. Regina has agreed a partnership that brings authors to the library free of charge, and this struck her as a detail. Davi has been there two months and has a chance to please the person who signs everything. Lúcia, who is not on the stairs, handed over a decision with a limit and will find out later that the limit was another one.
+
+| Davi's answer | what is gained | what is lost |
+|---|---|---|
+| "leave it with me" | Regina is pleased | the agreement with Lúcia ends without her knowing, and the bill is his |
+| "I cannot, it is over the limit" | the agreement stands | he spends an argument that is not his, and the partnership vanishes without being weighed |
+| "that goes beyond what I agreed with Lúcia. I will take it to her today, with your reason" | the request reaches someone who can answer | Regina waits a day, and may find Davi bureaucratic |
+
+The third is possible only because the sheet has the line **"tell me first if someone asks for an exception"**. Without it, saying that sentence would be personal courage, and an organisation should not depend on that. Davi writes three lines: who asked, what goes over and the reason. Lúcia approves part of it: two titles, within the 8,000, in place of two others. The rest is left for the June budget, with Regina's signature.
+
+The price showed up the following week. Regina remarked that "the young man is a bit stiff". Lúcia could have let it pass. She answered: "the rule is mine, and he did what I asked". Whoever hands over a limit has to defend it when it gets in the way. If the person who pays for saying "I need to take this to her" is the one with least power, next time they will not take it.
+
+### The list for whoever is at the top
+In the author's practice, the "not yours" list exists for directors too. Regina's would have three lines: choosing the supplier for a purchase that already has an owner; asking for an exception from whoever does the work, and not from whoever answers for it; changing a priority without saying what comes out. The relief is similar to a newcomer's: she does not need an opinion on the publisher. She needs to say that the partnership matters, and how much.
+
+### Why a passing request weighs so much
+George Baker, Robert Gibbons and Kevin Murphy start from a hard idea: whoever is at the top **can** always overturn the decision of whoever is below. The formal right to decide stays at the top. What is handed to Davi is informal, and it holds only while the relationship is worth more to the person in charge than what they would gain by breaking their word that day [@baker1999]. It is a mathematical model, of which we read the abstract, and not a measurement in companies.
+
+Read this way, the request on the stairs is small in money and large as a signal. It tests whether the agreement survives someone who could ignore it. It also marks the limit of Aghion and Tirole's model seen above, in which the right really does pass to someone else. In a library, one reading describes the paper, and the other the stairs. The conclusion is the lesson's: delegation lasts as long as exceptions are handled well.
+
+Exceptions also inform. If three people ask for the same one in a quarter, the rule has aged, and the conversation is about the rule.
+
+::: exercicio Answer on the stairs
+You look after the access list for a database with customer data. The director of another department says in the lift: "open the database for my consultant until Friday, and we will do the paperwork afterwards". Write what you answer on the spot, in up to three sentences, and what you write later.
+:::
+::: solucao
+On the spot: "I understand the hurry. Access to customer data is authorised by Marisa, and I can take the request to her today. What does the consultant need to see, and what for?" Later, in writing, to Marisa and the director: who asked, which data, for what reason, until when, and the question "is there a sample without names that would do?".
+
+**Marking, from 0 to 5.** Does not open access before it is authorised (2). Takes the request forward in place of ending it with a no (1). Asks about the need, which may fit in less access (1). Records it with names, without irony (1). Here "paperwork afterwards" is not a matter of style: with personal data, the order counts.
+:::
+
+**One step up.** A director who wants autonomous teams makes her own requests by the ordinary route, in plain view, and accepts hearing "I will take it to Lúcia". A principal counts exceptions by origin. If most come from above and off the record, what is missing there is an acceptable place for directors to ask. Training the team in delegation would not solve it.
+
 ## Between letting go and holding on there are several distances
 When people talk about following up, imagination offers two scenes: the boss over your shoulder and the boss who vanished. The trauma centre shows the ones in between. Those with more experience appear doing four things: giving direction, watching, teaching and lending a hand [@klein2006, p. 18-19]. They can be separated, and each can be handed over without the others.
 

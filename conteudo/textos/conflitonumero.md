@@ -534,6 +534,49 @@ Três detalhes fazem a folha funcionar. As duas colunas impedem que o saldo esco
 
 O aviso muda com ela. "Dos 118 de diferença, 108 estão explicados" passa a ser "entre as duas listas há 168 pedidos que não coincidem; 133 têm causa, e 35 seguem em análise". A primeira frase era verdadeira e parecia melhor do que a situação.
 
+## Uma casa por pergunta
+A folha de Samira explica novembro. Em janeiro aparece outra briga, e desta vez há **três** números. "Quantos pedidos atrasaram em dezembro?" Igor tem 64 no painel do Comercial. Benta, da entrega, tem 41. O atendimento conta 90. Samira poderia conciliar de novo. Ela percebe que vai fazer isso todo mês.
+
+A prática da autora é uma lista curta: **cada pergunta tem uma casa, onde o número é calculado, e as outras telas leem o resultado publicado**. Antes de criar um relatório, procura-se a pergunta na lista.
+
+| Pergunta | Casa | Quem lê de lá | Por que ali |
+|---|---|---|---|
+| Quantos pedidos foram pagos? | Finanças | diretoria, Comercial | o dinheiro é registrado ali |
+| Quantos pedidos foram feitos? | Comercial | estoque, diretoria | o clique é registrado ali |
+| Quantos pedidos atrasaram? | Entrega | Comercial, atendimento | a hora da entrega é registrada ali |
+| Quantas pessoas reclamaram de atraso? | Atendimento | Entrega, Comercial | a reclamação é registrada ali |
+| Quantas retiradas em loja atrasaram? | **ainda não medido** | ninguém | falta registrar a hora em que o pacote fica pronto |
+
+Repare na quarta linha. Os 90 do atendimento não eram um erro: respondiam a outra pergunta, que ganhou nome. E a última fica na lista de propósito. Zero pareceria um bom resultado, e apagar a linha pareceria esquecimento. O que escrever em uma célula sem medida está em [aula:null].
+
+O critério da casa é o lugar onde o **fato é registrado**, e não a área que mais sofre com ele. O Comitê de Basileia pede algo próximo aos bancos: buscar uma única fonte autorizada para cada tipo de risco [@bcbs2013, par. 36]. A palavra dali é *buscar*, e a tabela por pergunta é adaptação nossa.
+
+### A casa é também um território
+Igor perde uma tela. Ele a montou em dois domingos, e nela "atraso" começa a contar um dia antes do prazo prometido, porque é quando o cliente grande telefona. Ele diz: "o número da entrega é o número de quem não quer aparecer mal".
+
+É uma acusação, e também é um argumento. Benta calcula o atraso da própria equipe. Do lado dela, a frase é: "o Comercial promete o que não pergunta, e depois mede o meu atraso". Cada um protege uma coisa legítima. Igor protege o cliente que avisa antes. Benta protege uma equipe cobrada por prazos que não escolheu.
+
+| Saída | A favor | Contra |
+|---|---|---|
+| desligar a tela de Igor | um número só, amanhã | ele perde um aviso útil e refaz a planilha em segredo |
+| deixar as três telas | ninguém briga hoje | a reunião de fevereiro começa igual |
+| casa na Entrega, com a regra à vista, a visão de Igor com outro nome, e conferência de fora | a pergunta tem uma resposta, e o aviso continua | dois meses de trabalho, e Benta passa a ser conferida |
+
+Noêmia decide pela terceira. "Pedidos atrasados" mora na Entrega. A conta de Igor vira "**pedidos em risco de atraso**", sai do mesmo registro e continua sendo dele. E Samira sorteia vinte pedidos por mês para conferir na origem, porque quem calcula o número sobre o próprio trabalho não deveria ser a única a olhá-lo. Benta não gostou da última parte. Aceitou quando soube que a conferência também mostraria quantos prazos o Comercial tinha prometido sem perguntar.
+
+O preço fica escrito. Por dois meses, as duas telas convivem, com data para acabar. E uma casa só tem um risco: se ela errar, todo mundo erra igual e com convicção. É por isso que a regra de projeto desta aula guarda uma segunda medida para os números que doem.
+
+::: exercicio Escolha a casa
+"Quantas pessoas participaram do treinamento?" é respondida por três áreas: pessoal conta inscrições, a plataforma de cursos conta quem abriu a aula, e cada gerência conta quem diz ter terminado. Escreva a lista de casas, com pelo menos duas perguntas, e a frase que diria à gerência que vai perder a planilha.
+:::
+::: solucao
+Uma versão. "Quantas pessoas se inscreveram?" mora em pessoal. "Quantas abriram a aula?" mora na plataforma. "Quantas concluíram?": ainda não medido, porque a plataforma não registra o fim; falta ligar o registro, com data. À gerência: "a sua planilha mostrou que ninguém media a conclusão. Quando o registro existir, você lê de lá e deixa de contar à mão. Até lá, o seu número continua, com o nome *conclusão informada pela equipe*".
+
+**Correção, de 0 a 5.** Separa perguntas em vez de eleger um número (2). Dá a casa pelo lugar do registro (1). Mantém o que não é medido, com o que falta (1). Reconhece a planilha e diz o que acontece com ela (1).
+:::
+
+**Um degrau acima.** Quem é principal lê a lista procurando a casa cujo dono é também quem é cobrado pelo número. Nessas linhas, pede uma conferência de fora desde o começo, igual para todas as áreas, para que não pareça suspeita de uma pessoa. Uma diretora olha para a planilha escondida e pergunta que necessidade ela atendia. Em geral, a resposta é uma pergunta que ninguém pôs na lista.
+
 ## Quando não conciliar
 Há diferenças que não merecem uma tarde. Deixe-as em paz, por escrito, em três situações.
 

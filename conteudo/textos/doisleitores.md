@@ -81,7 +81,7 @@ O estudo mede intenção em uma situação imaginada. A direção combina com o 
 ## Prevemos que simplificar é encurtar
 Quem recebe a ordem "simplifique" corta. Mas os dois textos da clínica têm quase o mesmo tamanho: 20 palavras o técnico, 19 o da recepção. O que mudou foi a escolha. Às vezes, o texto simples até precisa crescer. "Banco de dados" tem três palavras; "o lugar onde as marcações ficam guardadas" tem sete, e é a versão de que Davi precisa.
 
-Neha Srikanth e Junyi Jessy Li foram procurar esse acréscimo em notícias reescritas para crianças e jovens por uma editora. Em pouco mais de mil textos, confirmaram 1.299 frases novas, que não estavam no original e serviam para explicar: o que é uma artéria, por que mudar de escola atrapalha [@srikanth2021, p. 1, 5]. Simplificar, na mão de quem faz isso por profissão, também é **acrescentar**.tem sete, e é a versão de que Davi precisa.
+Neha Srikanth e Junyi Jessy Li foram procurar esse acréscimo em notícias reescritas para crianças e jovens por uma editora. Em pouco mais de mil textos, confirmaram 1.299 frases novas, que não estavam no original e serviam para explicar: o que é uma artéria, por que mudar de escola atrapalha [@srikanth2021, p. 1, 5]. Simplificar, na mão de quem faz isso por profissão, também é **acrescentar**.
 
 A confusão tem consequência. Se a meta é o tamanho, a primeira coisa a sair é a ressalva, porque ela não acrescenta um fato novo e "atrapalha a leitura". A segunda é a condição: "se você tentou entre 9h10 e 9h52". A terceira é o caminho para saber mais. As três são exatamente o que protege o leitor que não conhece o assunto.
 
@@ -322,6 +322,45 @@ Sublinhar "timeout", como pediu o exercício da primeira passada, é metade do t
 A primeira linha tem uma armadilha conhecida da clínica: "o banco caiu". A palavra comum parece mais simples e tem dois donos. Antes de trocar, pergunte o que a palavra nova significa **para este leitor**, e não no dicionário.
 
 Guarde as explicações que funcionaram. Na próxima parada, "o lugar onde as marcações ficam guardadas" já foi testada com Davi, e ninguém precisa inventar outra às pressas.
+
+## A terceira coluna: como dizer a quem dirige
+Há um leitor que os dois textos de Lúcia não alcançam. Meses depois, em uma sexta-feira, ela relata a semana a Augusto, que dirige a clínica. "A réplica assumiu, o failover levou quatro minutos, e estamos reprocessando a fila." Augusto faz que sim com a cabeça. À tarde, ele diz ao conselho: "ficamos sem cópia dos dados". Era o contrário.
+
+Nenhum dos dois agiu mal. Augusto tem sete pessoas esperando para falar com ele e não quis interromper. Lúcia estava ao lado de dois colegas da técnica e teve medo de parecer rasa. O silêncio serviu aos dois por dez minutos. **A sala concordou sem ter entendido.**
+
+Na prática da autora, quem relata para a direção leva uma lista curta com três colunas: o termo, o que ele é, e **como dizer a quem não é da área**. Lúcia acrescentou uma quarta, porque a frase bonita também mente.
+
+| termo | o que é | como dizer à direção | o que a frase não promete |
+|---|---|---|---|
+| réplica | segunda cópia do banco, atualizada o tempo todo | "temos uma cópia que assume se a principal parar" | que a cópia guarde algo apagado por engano |
+| failover | a troca da principal pela cópia | "a troca levou quatro minutos" | que ninguém tenha perdido o que digitava |
+| reprocessar a fila | refazer os pedidos que ficaram esperando | "faltam 30 lembretes, que saem até as 18h" | que os lembretes cheguem a tempo |
+
+A segunda coluna é para Lúcia não errar. A terceira é a que se fala. E a quarta é o teste da seção "Três erros possíveis, e a regra pega um", aplicado antes da reunião: a frase simples não pode afirmar mais do que a ficha.
+
+### Explicar entre parênteses, ou trocar a palavra?
+Lúcia pensou primeiro em manter os termos e pôr a definição ao lado. Parece o mais respeitoso, porque ensina. Hillary Shulman e colegas testaram isso com 650 pessoas, em textos de ciência. O jargão atrapalhou a leitura **mesmo quando vinha com a definição**, e deixou quem lia com menos interesse e com a sensação de entender menos [@shulman2020]. Lemos o resumo. É público geral, lendo sobre ciência, e não uma direção ouvindo o próprio negócio.
+
+| caminho | a favor | contra |
+|---|---|---|
+| termo com a definição ao lado | Augusto aprende a palavra | a frase fica pesada, e o que ele precisa decidir chega no fim |
+| só a frase da direção | ele entende e decide | se um fornecedor disser "failover", ele não reconhece |
+| frase da direção na fala, termo na folha que fica com ele | as duas coisas, uma de cada vez | Lúcia prepara mais uma página |
+
+Ela escolheu a terceira. Falou assim: "o sistema principal parou na terça. A cópia assumiu em quatro minutos, e nenhuma marcação já feita foi perdida nas 200 que conferimos. Faltam 30 lembretes. Preciso de uma decisão: pagamos por um teste dessa troca a cada três meses?". O preço foi de meia hora na quinta, e um colega disse que ela estava "falando como folheto". Lúcia respondeu que a ficha estava anexa, com todos os números.
+
+Augusto também muda uma coisa, e é a que mais pesa. Quem dirige pode dizer "não entendi *failover*, repete com outras palavras" na frente de todos. Dita por quem tem menos poder, essa frase custa. A cena de quem começa está em [aula:projeto1]. Dita por ele, ela libera a sala.
+
+::: exercicio Preencha a linha
+O termo é **latência**: o tempo que o sistema leva para responder. No mês passado, passou de 1 para 4 segundos nas manhãs de segunda. Preencha as quatro colunas para a diretora de uma escola e escreva a frase que você diria, com um pedido.
+:::
+::: solucao
+*O que é:* tempo entre o clique e a resposta. *Como dizer:* "nas manhãs de segunda, a tela da secretaria leva quatro segundos para abrir, e antes levava um". *O que a frase não promete:* que o motivo já seja conhecido, nem que outros dias estejam bons. *Com pedido:* "queremos uma semana para medir a causa. Enquanto isso, a matrícula pode começar às dez na segunda?".
+
+**Correção, de 0 a 5.** A frase não usa o termo nem outra palavra técnica no lugar (1). Diz quem sente e quando (1). Traz o número com a comparação (1). A quarta coluna aponta um limite verdadeiro (1). Há um pedido que a diretora pode responder (1).
+:::
+
+**Um degrau acima.** Quem é principal mantém uma lista só para todas as áreas técnicas, para que duas equipes não digam "a cópia" para coisas diferentes na mesma reunião. Uma diretora repara em quem traduz sempre. Se é a mesma pessoa, ela faz um trabalho que ninguém mediu, e a fluência da sala depende de ela não faltar.
 
 ## Dizer que não se sabe custa pouco
 Lúcia pode temer que "ainda não sabemos por quê" assuste a recepção. Há um teste grande sobre o medo dela. Anne Marthe van der Bles e colegas fizeram cinco experimentos com 5.780 pessoas, um deles no site de notícias da BBC, a emissora pública britânica. Mostraram números com e sem a incerteza que os cercava.

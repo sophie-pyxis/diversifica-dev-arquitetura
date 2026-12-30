@@ -313,6 +313,42 @@ O modelo de Aghion e Tirole explica o ponto. O alinhamento $\alpha$ que importa 
 
 Nas equipes de tecnologia, a cena é comum. A pessoa de segurança que deve barrar uma publicação, e é avaliada pela gerente que quer publicar. A analista que confere a qualidade do dado do próprio time. Antes de delegar um "não", pergunte quem avalia a pessoa que vai dizê-lo. A separação entre quem quer o prazo e quem aceita o risco está em [aula:alcada].
 
+## A exceção pedida na escada
+Falta a cena em que a pressão vem de cima, e de alguém simpático. Davi está escolhendo a editora do clube de maio, com o limite de 8.000. Regina, que dirige a rede de bibliotecas e é chefe de Lúcia, cruza com ele na escada: "inclui os livros daquela editora do festival? Eu prometi. Passa um pouco do limite, mas a Lúcia não vai se importar".
+
+Ninguém ali quer fazer mal. Regina combinou uma parceria que traz autoras de graça à biblioteca, e aquilo lhe pareceu um detalhe. Davi tem dois meses de casa e uma chance de agradar a quem assina tudo. Lúcia, que não está na escada, entregou uma decisão com limite e descobrirá depois que o limite era outro.
+
+| resposta de Davi | o que ganha | o que se perde |
+|---|---|---|
+| "pode deixar" | Regina fica contente | o acordo com Lúcia acaba sem que ela saiba, e a conta é dele |
+| "não posso, está fora do limite" | o acordo fica de pé | ele gasta uma discussão que não é dele, e a parceria some sem ser avaliada |
+| "isso passa do que combinei com a Lúcia. Levo a ela hoje, com o seu motivo" | o pedido chega a quem pode responder | Regina espera um dia, e pode achar Davi burocrático |
+
+A terceira só é possível porque a ficha traz a linha **"avise antes se alguém pedir exceção"**. Sem ela, dizer essa frase seria coragem pessoal, e uma organização não deveria depender disso. Davi escreve três linhas: quem pediu, o que ultrapassa e o motivo. Lúcia aprova parte: dois títulos, dentro dos 8.000, no lugar de outros dois. O resto fica para o orçamento de junho, com a assinatura de Regina.
+
+O preço apareceu na semana seguinte. Regina comentou que "o rapaz é meio duro". Lúcia podia deixar passar. Respondeu: "a regra é minha, e ele fez o que eu pedi". Quem entrega um limite precisa defendê-lo quando ele incomoda. Se quem paga por dizer "preciso levar" é a pessoa com menos poder, na próxima ela não leva.
+
+### A lista de quem está em cima
+Na prática da autora, a lista "o que não é com você" existe também para a direção. A de Regina teria três linhas: escolher o fornecedor de uma compra que já tem dona; pedir exceção a quem executa, e não a quem responde; mudar uma prioridade sem dizer o que sai. O alívio é parecido com o de quem chega: ela não precisa ter opinião sobre a editora. Precisa dizer que a parceria importa e quanto.
+
+### Por que um pedido de passagem pesa tanto
+George Baker, Robert Gibbons e Kevin Murphy partem de uma ideia dura: quem está no alto sempre **pode** desfazer a decisão de quem está abaixo. O direito formal de decidir fica no topo. O que se entrega a Davi é informal, e só se sustenta enquanto a relação vale mais para quem manda do que o ganho de quebrar a palavra naquele dia [@baker1999]. É um modelo matemático, do qual lemos o resumo, e não uma medida em empresas.
+
+Lido assim, o pedido na escada é pequeno em dinheiro e grande em sinal. Ele testa se o combinado resiste a quem poderia ignorá-lo. É também o limite do modelo de Aghion e Tirole visto acima, em que o direito passa de fato para outra pessoa. Em uma biblioteca, uma leitura descreve o papel, e a outra, a escada. A conclusão é da aula: a delegação dura o que durarem as exceções bem tratadas.
+
+Exceção também informa. Se três pessoas pedem a mesma no trimestre, a regra envelheceu, e a conversa é sobre a regra.
+
+::: exercicio Responda na escada
+Você cuida da lista de acessos a uma base com dados de clientes. O diretor de outra área diz no elevador: "libera a base para o meu consultor até sexta, depois a gente formaliza". Escreva o que responde na hora, em até três frases, e o que escreve depois.
+:::
+::: solucao
+Na hora: "Entendi a pressa. Acesso a dado de cliente quem autoriza é a Marisa, e eu consigo levar o pedido a ela hoje. O que o consultor precisa ver, e para quê?" Depois, por escrito, a Marisa e ao diretor: quem pediu, que dado, com que motivo, até quando, e a pergunta "existe uma amostra sem nomes que resolva?".
+
+**Correção, de 0 a 5.** Não libera antes da autorização (2). Leva o pedido em vez de encerrá-lo com um não (1). Pergunta pela necessidade, que talvez caiba em menos acesso (1). Registra com nomes, sem ironia (1). Aqui o "depois a gente formaliza" não é estilo: com dado pessoal, a ordem importa.
+:::
+
+**Um degrau acima.** Uma diretora que quer times autônomos faz os próprios pedidos pelo caminho comum, à vista de todos, e aceita ouvir "levo à Lúcia". Quem é principal conta as exceções por origem. Se a maioria vem de cima e fora do registro, o que falta ali é um lugar aceitável para a direção pedir. Um treinamento de delegação para a equipe não resolveria.
+
 ## Entre largar e segurar há várias distâncias
 Quando se fala em acompanhar, a imaginação oferece duas cenas: a chefe por cima do ombro e a chefe sumida. O centro de trauma mostra as que ficam no meio. Quem tem mais experiência aparece fazendo quatro coisas: dar a direção, vigiar, ensinar e pôr a mão [@klein2006, p. 18-19]. São separáveis, e cada uma pode ser entregue sem as outras.
 
