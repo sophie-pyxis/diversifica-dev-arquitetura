@@ -20,9 +20,9 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**448 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
+**460 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
 
-**13 provas, com 361 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. As mais difíceis, por nível, estão a caminho: provas técnicas e entrevistas na altura de principal e de doutorado.
+**23 provas, com 643 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 5 provas técnicas e 5 entrevistas técnicas por nível, na altura de principal e de doutorado.
 
 | Nível | O que você aprende a fazer | Aulas | Até a pesquisa |
 |---|---|---:|---:|
@@ -41,8 +41,8 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 | [13. Desenho de código](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Organizar o código para que a próxima mudança seja barata. | 31 | 30 |
 | [14. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
 | [15. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 32 | – |
-| [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 91 | 88 |
-| [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 20 |
+| [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 91 | 91 |
+| [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 29 |
 | [18. Processos e agilidade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Melhorar o fluxo de trabalho com medida e respeito às pessoas. | 52 | 52 |
 | [19. Negócio e liderança](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Decidir com dinheiro, risco e pessoas na mesma mesa. | 208 | 208 |
 | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | – |

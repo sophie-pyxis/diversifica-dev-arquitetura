@@ -1,0 +1,1115 @@
+tipo = "tecnica"
+niveis = [14]
+minutos = 90
+corte = 90
+pontos = [5, 3, 1, 0]
+conferido = "2026-12-30"
+modelo = "https://web.stanford.edu/~ouster/cgi-bin/quals.php"
+[pt]
+arquivo = "tecnica-distribuidos"
+titulo = "Prova técnica: sistemas distribuídos"
+resumo = "Trinta questões de prova, leitura, projeto e pesquisa, 90 minutos, 90 pontos de 150 para passar"
+calibre = """A altura desta prova é a de um exame de qualificação de doutorado. A referência é a página pública do exame de sistemas operacionais e sistemas distribuídos da Universidade Stanford, no link abaixo. Lá, a prova é uma conversa de 30 minutos sobre uma lista de 20 artigos, com consulta permitida, e pergunta como o sistema funciona, onde é forte, onde é fraco e como se compara a outro. A lista inclui o artigo do Dynamo e o do Raft. Daqui veio o tipo de raciocínio: usar o resultado em um caso novo, em vez de repetir a definição.
+O formato é deste curso: 30 questões de múltipla escolha, com três minutos para cada uma. São 10 de raciocínio formal, 10 de leitura de código e de registros, 5 de projeto com números e 5 de leitura crítica de pesquisa. O corte é de 60% dos pontos. Calculadora e papel ajudam.
+As questões são originais, e os casos, os números e os estudos citados são inventados. Esta prova não é oficial, ninguém da Universidade Stanford a aprovou, e ela não vale como certificação nem prepara para um exame específico."""
+[en]
+arquivo = "technical-distributed-systems"
+titulo = "Technical exam: distributed systems"
+resumo = "Thirty questions on proofs, reading, design and research, 90 minutes, 90 points out of 150 to pass"
+calibre = """This exam is pitched at the height of a doctoral qualifying exam. The reference is the public page of Stanford University's qualifying exam in operating systems and distributed systems, in the link below. There, the exam is a 30-minute conversation about a list of 20 papers, which may be consulted, and it asks how a system works, where it is strong, where it is weak and how it compares with another. The list includes the Dynamo paper and the Raft paper. What we took from it is the kind of reasoning: using a result in a new case, rather than repeating the definition.
+The format is this course's own: 30 multiple-choice questions, with three minutes for each. There are 10 on formal reasoning, 10 on reading code and logs, 5 on design with numbers and 5 on the critical reading of research. The pass mark is 60% of the points. A calculator and paper help.
+The questions are original, and the cases, the numbers and the studies quoted are invented. This exam is not official, nobody at Stanford University has approved it, and it neither counts as a certification nor prepares you for a specific exam."""
+[dominios.pt]
+capacidade = "Capacidade e filas"
+falha = "Falha e repetição"
+consistencia = "Réplica, consenso e ordem"
+mensageria = "Mensagens, outbox e saga"
+[dominios.en]
+capacidade = "Capacity and queues"
+falha = "Failure and retries"
+consistencia = "Replicas, consensus and order"
+mensageria = "Messages, outbox and saga"
+
+# 1 a 10: raciocínio formal
+
+[[questoes]]
+dominio = "capacidade"
+aulas = ["little"]
+[questoes.pt]
+titulo = "Quatrocentos reembolsos que não fecham"
+caso = "Um serviço de reembolso recebe 50 pedidos por segundo e conclui 50 por segundo. O painel mostra 400 pedidos em andamento, um número que não mudou durante toda a semana. O mesmo painel mostra tempo médio de 2 segundos, da entrada à conclusão, calculado sobre os pedidos concluídos. As três medidas foram conferidas por outra equipe, com outra ferramenta, e estão certas. Pela lei de Little, a equipe esperava 100 em andamento."
+pergunta = "O que explica a diferença?"
+opcoes = [
+  ["As chegadas vêm em rajadas. A lei exige chegadas de Poisson e atendimento em ordem, e com rajadas o número em andamento passa da conta.", 0, "A lei não pede distribuição nem ordem de atendimento. Pede médias de longo prazo e a mesma fronteira nas três medidas. Rajadas mudariam o tempo medido também, e a igualdade continuaria."],
+  ["A janela de medida corta pedidos na borda. Quem estava dentro no começo e no fim entra na lotação e não entra inteiro no tempo, o que gera um termo extra.", 3, "O termo de borda existe, e lembrar dele é bom sinal. Mas, com pedidos de 2 segundos, ele some em uma semana. Só não some se alguém ficou na borda a semana inteira, e isso a resposta não diz."],
+  ["Cerca de 300 pedidos entraram e nunca saem. Eles contam na lotação e ficam fora da média, que só olha concluídos. A média de quem chegou seria de 8 segundos.", 5, "São 400 menos 100. Em um período T, os 300 presos somam 300T segundos, divididos por 50T chegadas: 6 segundos a mais por chegada, para qualquer T. Com 2 + 6 = 8, a conta fecha: 50 × 8 = 400."],
+  ["O tempo do painel exclui uma espera de 6 segundos antes do atendimento, então a fronteira do tempo começa depois da fronteira da contagem.", 1, "Fronteiras diferentes produzem esse sintoma, e 6 segundos fechariam a conta. Mas o caso diz que o tempo vai da entrada à conclusão e foi conferido com outra ferramenta. Uma espera escondida apareceria nele."],
+]
+[questoes.en]
+titulo = "Four hundred refunds that do not add up"
+caso = "A refund service receives 50 requests per second and completes 50 per second. The dashboard shows 400 requests in progress, a number that has not moved all week. The same dashboard shows an average time of 2 seconds, from entry to completion, calculated over completed requests. All three measurements were checked by another team, with another tool, and they are right. By Little's law, the team expected 100 in progress."
+pergunta = "What explains the difference?"
+opcoes = [
+  ["Arrivals come in bursts. The law requires Poisson arrivals and service in order, and with bursts the number in progress exceeds the calculation.", 0, "The law asks for no distribution and no order of service. It asks for long-run averages and the same boundary for all three measurements. Bursts would change the measured time as well, and the equality would still hold."],
+  ["The measurement window cuts requests at the edge. Those inside at the start and at the end count in the occupancy but not in full in the time, which adds an extra term.", 3, "The edge term exists, and remembering it is a good sign. But with 2-second requests it vanishes over a week. It only survives if something sat at the edge all week, and the answer does not say so."],
+  ["About 300 requests came in and never leave. They count in the occupancy but not in the average of completed ones. Over arrivals, the average would be 8 seconds.", 5, "That is 400 minus 100. Over a period T, the 300 stuck requests add 300T seconds, divided by 50T arrivals: 6 extra seconds per arrival, for any T. With 2 + 6 = 8, it adds up: 50 × 8 = 400."],
+  ["The dashboard's time leaves out a 6-second wait before service, so the boundary for time starts later than the boundary for the count.", 1, "Different boundaries do produce this symptom, and 6 seconds would close the gap. But the case says the time runs from entry to completion and was checked with another tool. A hidden wait would show up in it."],
+]
+
+[[questoes]]
+dominio = "capacidade"
+aulas = ["cauda"]
+[questoes.pt]
+titulo = "Sessenta chamadas e nenhuma hipótese"
+caso = "Uma tela só aparece quando 60 chamadas em paralelo terminam. Cada uma passa de 100 ms em 1% das vezes. Um relatório previu 45% de telas lentas, com a conta 1 menos 0,99 elevado a 60. A medição mostrou 9%. A direção quer uma meta para os 60 times que garanta no máximo 1% de telas lentas, e avisou: os serviços vão mudar de máquina, e ninguém sabe como a lentidão deles vai se relacionar depois."
+pergunta = "Que meta por serviço dá essa garantia?"
+opcoes = [
+  ["Cada serviço passa de 100 ms em no máximo 1 em 6.000 chamadas. A soma das chances limita a tela em 1%, seja qual for a relação entre eles.", 5, "A chance de alguma chamada atrasar nunca passa da soma das chances: 60 × 1/6.000 = 1%. O argumento não usa independência, e por isso sobrevive à mudança de máquinas."],
+  ["Cada serviço passa de 100 ms em no máximo 1 em cerca de 930 chamadas. Os 9% medidos mostram que as 60 se comportam como 9,4 chamadas independentes.", 3, "A conta do número equivalente está certa para o dia da medição. Mas ela congela uma relação que o caso avisa que vai mudar. Se as lentidões se separarem, a meta deixa passar mais de 6% de telas lentas."],
+  ["Cada serviço mantém 1%. Como o p99 de todos é 100 ms, o da tela também é, e os 9% medidos indicam erro no relógio da tela.", 0, "O percentil do máximo não é o máximo dos percentis. Com 60 chamadas a 1%, a tela lenta pode ficar em qualquer ponto entre 1% e 60%, conforme os atrasos coincidam ou não."],
+  ["Cada serviço reduz a lentidão de 1% para 0,2%, na mesma proporção em que a tela precisa ir de 45% para perto de 9%, e a direção revê o número depois da mudança.", 1, "Tem revisão marcada, o que é bom. Mas 0,2% em 60 chamadas permite até 12% de telas lentas, e a proporção foi tirada de um número previsto que a medição já tinha desmentido."],
+]
+[questoes.en]
+titulo = "Sixty calls and no assumption"
+caso = "A screen only appears when 60 parallel calls have finished. Each one exceeds 100 ms 1% of the time. A report predicted 45% slow screens, using 1 minus 0.99 to the power of 60. The measurement showed 9%. The directors want a target for the 60 teams that guarantees at most 1% slow screens, and they gave a warning: the services are about to move to other machines, and nobody knows how their slowness will be related afterwards."
+pergunta = "Which target per service gives that guarantee?"
+opcoes = [
+  ["Each service exceeds 100 ms in at most 1 in 6,000 calls. The sum of the chances limits the screen to 1%, whatever the relationship between them.", 5, "The chance that some call is late never exceeds the sum of the chances: 60 × 1/6,000 = 1%. The argument does not use independence, so it survives the change of machines."],
+  ["Each service exceeds 100 ms in at most 1 in about 930 calls. The measured 9% shows that the 60 behave like 9.4 independent calls.", 3, "The equivalent number is right for the day of the measurement. But it freezes a relationship the case says will change. If the slow moments drift apart, the target lets through more than 6% slow screens."],
+  ["Each service stays at 1%. As everyone's p99 is 100 ms, the screen's is too, and the measured 9% points to a fault in the screen's clock.", 0, "The percentile of the maximum is not the maximum of the percentiles. With 60 calls at 1%, slow screens can lie anywhere between 1% and 60%, depending on whether the delays coincide."],
+  ["Each service cuts slowness from 1% to 0.2%, in the same proportion by which the screen must go from 45% to about 9%, and the directors review the number after the move.", 1, "It has a review planned, which is good. But 0.2% over 60 calls allows up to 12% slow screens, and the proportion came from a predicted number that the measurement had already contradicted."],
+]
+
+[[questoes]]
+dominio = "falha"
+aulas = ["cascata", "pressao"]
+[questoes.pt]
+titulo = "A demonstração de que o pico passa"
+caso = '''
+Um serviço faz 1.000 atendimentos por segundo, medidos também sob sobrecarga. Chegam 420 pedidos novos por segundo. Quem espera mais de 2 segundos desiste e tenta de novo, até três tentativas, e o serviço termina também o que foi abandonado. Uma equipe escreveu:
+
+"(a) Um pico deixa uma fila finita. (b) As repetições causadas pelo pico são no máximo o triplo dela, logo finitas. (c) Sobram 580 atendimentos por segundo. (d) Uma quantidade finita, com sobra positiva, acaba. Logo o sistema sempre volta sozinho."
+
+Na terça, ele ficou preso por três horas depois de um pico de um minuto.'''
+pergunta = "Qual passo falha?"
+opcoes = [
+  ["O passo (c). Sob sobrecarga, a troca de contexto e a memória derrubam a capacidade, e a sobra de 580 deixa de existir quando a fila cresce.", 3, "É a segunda forma conhecida de um sistema ficar preso, e vale conferir. Só que o caso diz que os 1.000 por segundo foram medidos também sob sobrecarga. Aqui a capacidade ficou, e a carga subiu."],
+  ["O passo (d). Uma quantidade finita só acaba se as repetições tiverem espera sorteada, porque chegadas juntas anulam a sobra.", 1, "O sorteio espalha as repetições e evita ondas. Ele não muda quantas são. Com três tentativas por pedido, a média continua acima da capacidade, mesmo espalhada."],
+  ["Nenhum. A prova vale, e três horas mostram que o pico não tinha terminado ou que a média de 420 esconde horas bem mais altas.", 0, "Desconfiar da média é razoável, mas a prova tem mesmo um furo. Ela trata como finita uma quantidade que a própria fila produz, e o colapso se sustenta com os 420 de sempre."],
+  ["O passo (b). Com espera acima de 2 segundos, todo pedido novo também vira três. São 1.260 por segundo contra 1.000, e a fila se sustenta.", 5, "As repetições não vêm só do pico: vêm de todo pedido que encontra a fila longa. O estado preso se mantém com a chegada normal. Por esse modelo, a volta só é garantida abaixo de 1.000 / 3, uns 333 por segundo."],
+]
+[questoes.en]
+titulo = "The proof that the spike passes"
+caso = '''
+A service completes 1,000 requests per second, a figure also measured under overload. New requests arrive at 420 per second. Anyone who waits more than 2 seconds gives up and tries again, up to three attempts, and the service also finishes what was abandoned. A team wrote:
+
+"(a) A spike leaves a finite queue. (b) The retries caused by the spike are at most three times that queue, so they are finite. (c) There are 580 completions per second to spare. (d) A finite amount, with a positive surplus, runs out. So the system always recovers by itself."
+
+On Tuesday, it stayed stuck for three hours after a one-minute spike.'''
+pergunta = "Which step fails?"
+opcoes = [
+  ["Step (c). Under overload, context switching and memory bring the capacity down, and the surplus of 580 disappears as the queue grows.", 3, "It is the second known way for a system to get stuck, and worth checking. But the case says the 1,000 per second was also measured under overload. Here the capacity held, and the load went up."],
+  ["Step (d). A finite amount only runs out if the retries wait for a random time, because arrivals that come together cancel the surplus.", 1, "Randomness spreads the retries and avoids waves. It does not change how many there are. With three attempts per request, the average is still above capacity, even when spread out."],
+  ["None. The proof holds, and three hours show that the spike had not ended or that the average of 420 hides much busier hours.", 0, "Doubting the average is reasonable, but the proof does have a hole. It treats as finite an amount that the queue itself produces, and the collapse sustains itself on the usual 420."],
+  ["Step (b). With a wait above 2 seconds, every new request also becomes three. That is 1,260 per second against 1,000.", 5, "The retries do not come only from the spike: they come from every request that meets the long queue. The stuck state lives on normal arrivals. In this model, recovery is only guaranteed below 1,000 / 3, about 333 per second."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum"]
+[questoes.pt]
+titulo = "Confirmar com três de sete"
+caso = "Um registro replicado tem sete servidores e líder única. Hoje, eleger e confirmar pedem quatro votos cada um. Para esperar menos, a equipe quer confirmar com três e eleger com cinco. As trocas de líder são raras. O protocolo de eleição recupera tudo o que encontra nos servidores que votaram. O sistema precisa continuar funcionando mesmo que três servidores quaisquer se percam, inclusive a líder."
+pergunta = "O que você conclui sobre a proposta?"
+opcoes = [
+  ["Não é segura. Dois grupos de três podem não ter ninguém em comum, e aí dois valores diferentes são confirmados para a mesma posição.", 1, "É verdade que dois grupos de três podem não se cruzar. Mas quem confirma é uma líder só, que não propõe dois valores para a mesma posição. O cruzamento que protege é entre confirmar e eleger."],
+  ["É segura, porque todo grupo de cinco cruza todo grupo de três. Mas, com três servidores perdidos, sobram quatro, e nenhuma líder nova é eleita.", 5, "Como 3 + 5 passa de 7, a líder nova sempre encontra o que foi confirmado, e dois grupos de cinco também se cruzam. O dado fica certo e o sistema para: a eleição só tolera duas perdas, e o caso exige três."],
+  ["É segura e pode ir além: eleger com quatro já serve, porque 3 + 4 é igual a 7, e assim a eleição volta a tolerar três perdas.", 0, "Soma igual a sete permite grupos separados: três confirmam e os outros quatro elegem uma líder que nunca ouviu falar do dado. O cruzamento exige soma maior que o total."],
+  ["É segura, porque 3 + 5 passa de 7, e aumenta a tolerância: como confirmar pede três, o sistema aguenta quatro servidores perdidos em vez de três.", 3, "A parte da segurança está certa, e uma líder que sobrevive confirma mesmo com quatro perdas. Mas o caso inclui perder a líder. Nessa hora vale o grupo de eleição, e a tolerância cai para duas."],
+]
+[questoes.en]
+titulo = "Committing with three out of seven"
+caso = "A replicated log has seven servers and a single leader. Today, electing and committing each need four votes. To wait less, the team wants to commit with three and elect with five. Changes of leader are rare. The election protocol recovers everything it finds on the servers that voted. The system must keep working even if any three servers are lost, including the leader."
+pergunta = "What do you conclude about the proposal?"
+opcoes = [
+  ["It is not safe. Two groups of three may have nobody in common, and then two different values are committed for the same position.", 1, "It is true that two groups of three may not overlap. But commits come from a single leader, which does not propose two values for the same position. The overlap that protects is the one between committing and electing."],
+  ["It is safe, because every group of five overlaps every group of three. But with three servers lost, four remain, and no new leader can be elected.", 5, "As 3 + 5 exceeds 7, a new leader always finds what was committed, and two groups of five overlap as well. The data stays right and the system stops: an election tolerates only two losses, and the case demands three."],
+  ["It is safe and can go further: electing with four is enough, because 3 + 4 equals 7, and so elections tolerate three losses again.", 0, "A sum equal to seven allows separate groups: three commit and the other four elect a leader that has never heard of the data. Overlap needs a sum greater than the total."],
+  ["It is safe, because 3 + 5 exceeds 7, and it raises the tolerance: as committing needs three, the system survives four lost servers instead of three.", 3, "The safety part is right, and a leader that survives does commit even with four losses. But the case includes losing the leader. At that point the election group counts, and the tolerance falls to two."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum"]
+[questoes.pt]
+titulo = "Dez milhões de eleições contra um teorema"
+caso = "Uma equipe escreve um relatório sobre o seu protocolo de consenso, que sorteia o prazo de cada eleição. O texto diz: \"Fischer, Lynch e Paterson provaram que, sem limite de atraso na rede, nenhum protocolo determinístico tolera uma queda e sempre termina. Fizemos 10 milhões de eleições com servidores caindo, e todas terminaram. Logo o nosso protocolo contradiz o teorema.\" Você revisa o texto antes de ele sair."
+pergunta = "Qual correção é a mais precisa?"
+opcoes = [
+  ["Dez milhões de testes sem falha só limitam a taxa a cerca de 3 em 10 milhões, com 95% de confiança. Para contradizer o teorema, seria preciso testar bem mais.", 3, "A conta está certa e é um bom hábito de leitura. Mas o teorema diz que existe uma execução sem fim, e não que ela seja frequente. Nenhuma quantidade de testes o contradiz."],
+  ["O teorema trata de mensagens perdidas e de servidores que mentem. Como nos testes os servidores só caem, o caso está fora do alcance dele.", 1, "É o contrário: o teorema supõe que toda mensagem chega um dia e que ninguém mente. Uma única queda, com atraso sem limite, já produz a impossibilidade."],
+  ["Não há contradição. O teorema afirma que existe uma ordem de atrasos sem decisão, e o teste vê as prováveis. O sorteio ainda muda a hipótese.", 5, "São duas diferenças: existir não é ser provável, e o sorteio muda o modelo. Terminar com probabilidade 1 é compatível com o teorema. Por isso a segurança do protocolo não pode depender de a eleição acabar logo."],
+  ["Com três servidores, uma queda deixa só dois, e o teorema vale. Com cinco, uma queda deixa quatro, maioria folgada, e a impossibilidade deixa de existir.", 0, "O resultado vale para qualquer número de servidores, bastando que um possa cair. Mais réplicas ajudam a formar maioria, e não a distinguir uma máquina lenta de uma parada."],
+]
+[questoes.en]
+titulo = "Ten million elections against a theorem"
+caso = "A team is writing a report on its consensus protocol, which draws a random timeout for each election. The text says: \"Fischer, Lynch and Paterson proved that, with no bound on network delay, no deterministic protocol tolerates one crash and always terminates. We ran 10 million elections with servers crashing, and all of them terminated. Therefore our protocol contradicts the theorem.\" You review the text before it goes out."
+pergunta = "Which correction is the most precise?"
+opcoes = [
+  ["Ten million tests without failure only bound the rate at about 3 in 10 million, with 95% confidence. Contradicting the theorem would take many more tests.", 3, "The sum is right and is a good reading habit. But the theorem says that an endless execution exists, not that it is frequent. No number of tests contradicts it."],
+  ["The theorem is about lost messages and servers that lie. As the servers in the tests only crash, this case is outside its reach.", 1, "It is the other way round: the theorem assumes that every message arrives one day and that nobody lies. A single crash, with unbounded delay, is enough for the impossibility."],
+  ["There is no contradiction. The theorem states that some order of delays never decides, and tests see the likely ones. The random draw also changes the premise.", 5, "There are two differences: existing is not the same as being likely, and randomness changes the model. Terminating with probability 1 is compatible with the theorem. That is why the protocol's safety must not depend on an election ending soon."],
+  ["With three servers, one crash leaves only two, and the theorem holds. With five, one crash leaves four, a comfortable majority, and the impossibility no longer exists.", 0, "The result holds for any number of servers, as long as one may crash. More replicas help to form a majority, not to tell a slow machine from a stopped one."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["relogio"]
+[questoes.pt]
+titulo = "O aviso que o relógio não viu"
+caso = "Um banco de dados de cartões carimba cada transação com a hora do servidor, que erra até 7 ms para cada lado. Antes de confirmar, ele espera 14 ms, para que a hora já tenha passado em todos os servidores. A equipe quer cortar a espera e usar um relógio híbrido, que nunca anda para trás e avança quando recebe uma mensagem com marca maior. A regra exigida pelo regulador é: se a compra só foi enviada depois que alguém viu a confirmação do bloqueio do cartão, o bloqueio tem marca menor. Quem vê o bloqueio é o sistema de um lojista. Ele avisa os caixas em 3 ms, por uma rede própria que não carrega marca nenhuma."
+pergunta = "A troca preserva a regra?"
+opcoes = [
+  ["Não. O relógio híbrido ordena o que se liga por mensagens do sistema. O aviso do lojista não leva marca, e a compra em outro servidor pode receber uma menor.", 5, "O servidor da compra pode estar até 14 ms atrás e não ter ouvido falar do bloqueio. Um aviso de 3 ms cabe nessa folga. A espera cobria o caso, porque só mostrava a confirmação quando nenhum relógio estava atrás da marca."],
+  ["Sim. No relógio híbrido, marca menor quer dizer que um fato veio antes do outro, então a comparação das marcas responde exatamente à pergunta do regulador.", 0, "A implicação vale no outro sentido: se um fato causou o outro, a marca é menor. Dois fatos sem ligação também recebem marcas diferentes, e a ordem delas não prova nada."],
+  ["Não, porque dois servidores podem gerar a mesma marca. Com o número do servidor como desempate, as marcas ficam únicas, e a regra passa a valer.", 1, "O desempate cria uma fila única, e isso é útil. Mas ele resolve empates, e o problema é uma compra posterior com marca menor. Uma fila única pode estar na ordem errada."],
+  ["Sim, se cada aplicativo devolver ao servidor, em toda chamada, a maior marca que já viu. Assim a ligação entre os fatos volta a passar pelo sistema.", 3, "É uma técnica real, e resolve quando o mesmo aplicativo faz as duas ações. Aqui quem vê o bloqueio e quem compra são programas diferentes, ligados por uma rede sem marca, e o caixa não viu nenhuma."],
+]
+[questoes.en]
+titulo = "The notice the clock did not see"
+caso = "A card database stamps each transaction with the server's time, which is wrong by up to 7 ms either way. Before confirming, it waits 14 ms, so that the time has already passed on every server. The team wants to drop the wait and use a hybrid clock, which never goes backwards and moves forward when it receives a message with a larger stamp. The rule the regulator requires is: if a purchase was sent only after someone saw the confirmation that the card was blocked, the block has the smaller stamp. The one who sees the block is a retailer's system. It tells the tills within 3 ms, over a network of its own that carries no stamp at all."
+pergunta = "Does the change preserve the rule?"
+opcoes = [
+  ["No. A hybrid clock orders what is linked by messages in the system. The retailer's notice carries no stamp, and the purchase may get a smaller one.", 5, "The purchase server may be up to 14 ms behind and may not have heard of the block. A 3 ms notice fits inside that gap. The wait covered this case, because it only showed the confirmation once no clock was behind the stamp."],
+  ["Yes. In a hybrid clock, a smaller stamp means that one event came before the other, so comparing the stamps answers the regulator's question exactly.", 0, "The implication works the other way: if one event caused the other, its stamp is smaller. Two unrelated events also get different stamps, and their order proves nothing."],
+  ["No, because two servers may generate the same stamp. With the server's number as a tie-breaker, stamps become unique, and the rule holds.", 1, "The tie-breaker creates a single line, and that is useful. But it settles ties, and the problem is a later purchase with a smaller stamp. A single line can be in the wrong order."],
+  ["Yes, if every app sends back to the server, in each call, the largest stamp it has seen. That way the link between the events passes through the system again.", 3, "It is a real technique, and it works when the same app takes both actions. Here the one that sees the block and the one that buys are different programs, linked by a network without stamps, and the till has seen none."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum", "replica"]
+[questoes.pt]
+titulo = "O lance que apareceu e sumiu"
+caso = "Um leilão guarda o maior lance em três réplicas. A gravação espera duas confirmações, e a leitura pergunta a duas e fica com a versão maior. A equipe garante: \"2 + 2 passa de 3, então toda leitura é atual\". Ontem, com a gravação de 900 ainda em andamento e só uma réplica atualizada, Lia leu 900. Um segundo depois, Davi leu 850. O serviço precisa continuar com uma réplica fora do ar, e ninguém pode ver o leilão andar para trás."
+pergunta = "Que mudança conserta isso?"
+opcoes = [
+  ["Ler das três réplicas, para que a réplica atualizada sempre participe. A gravação segue com duas confirmações, e a soma passa a ser cinco.", 3, "Acaba com o caso de ontem, porque toda leitura inclui a réplica nova. Mas exige as três no ar. Com uma fora, ninguém lê, e o caso proíbe essa parada."],
+  ["Antes de responder, a leitura grava a versão maior que achou em uma segunda réplica. Lia só veria 900 depois de ele estar em duas.", 5, "Depois da resposta a Lia, 900 está em duas réplicas, e qualquer par que Davi consulte inclui uma delas. A leitura passa a escrever, e continua funcionando com duas réplicas no ar."],
+  ["Prender cada pessoa a um par fixo de réplicas durante o leilão, para que ninguém compare respostas vindas de conjuntos diferentes.", 1, "Cada pessoa deixa de ver recuo na própria tela. Mas são duas pessoas no mesmo leilão, com pares diferentes, e a diferença entre as duas é justamente a queixa."],
+  ["Escolher a resposta pela hora da gravação, em vez da versão. A hora mais recente vence, e a leitura de Davi traria 900 como a de Lia.", 0, "As duas réplicas que Davi consultou nem conhecem o 900. Trocar o critério de desempate não ajuda quando o valor novo não está entre as respostas, e ainda traz o erro dos relógios."],
+]
+[questoes.en]
+titulo = "The bid that appeared and vanished"
+caso = "An auction keeps the highest bid on three replicas. A write waits for two confirmations, and a read asks two and keeps the larger version. The team insists: \"2 + 2 exceeds 3, so every read is current\". Yesterday, while the write of 900 was still in progress and only one replica had been updated, Lia read 900. One second later, Davi read 850. The service must keep going with one replica down, and nobody may see the auction go backwards."
+pergunta = "Which change fixes it?"
+opcoes = [
+  ["Read from all three replicas, so that the updated one always takes part. Writes keep two confirmations, and the sum becomes five.", 3, "It ends yesterday's case, because every read includes the new replica. But it needs all three up. With one down nobody can read, and the case forbids that stop."],
+  ["Before answering, a read writes the larger version it found to a second replica. Lia would only see 900 once it was on two.", 5, "After Lia's answer, 900 is on two replicas, and any pair Davi asks includes one of them. Reads now write, and they still work with two replicas up."],
+  ["Tie each person to a fixed pair of replicas during the auction, so that nobody compares answers from different sets.", 1, "Each person stops seeing steps backwards on their own screen. But there are two people in the same auction, with different pairs, and the difference between them is the very complaint."],
+  ["Choose the answer by the time of the write instead of the version. The most recent time wins, and Davi's read would bring 900 like Lia's.", 0, "The two replicas Davi asked do not even know about 900. Changing the tie-breaker does not help when the new value is not among the answers, and it adds the error of the clocks."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["crdt"]
+[questoes.pt]
+titulo = "O livro baixado que voltou"
+caso = "Doze tablets de bibliotecas móveis guardam o acervo em um conjunto que se junta sem coordenação. Cada livro que entra ganha um identificador único, e a baixa deixa uma marca de retirada. Para economizar espaço, cada tablet apaga as marcas com mais de 30 dias. Um tablet passou 45 dias em uma gaveta, sincronizou, e 60 livros baixados voltaram ao acervo. A equipe já provou que a função de juntar é comutativa, associativa e idempotente. Não há prazo máximo para um tablet ficar sem sinal."
+pergunta = "Que hipótese faltou, e como garanti-la?"
+opcoes = [
+  ["Faltou a comutatividade no caso das baixas. Tratando a baixa e a entrada em uma ordem fixa, com a baixa por último, a união volta a convergir.", 1, "A função de juntar foi provada e continua certa. O tablet da gaveta trouxe entradas verdadeiras, e as outras cópias não tinham mais como saber que eram antigas."],
+  ["Faltou um relógio comum. Com a hora em cada entrada e a regra da mais recente, a cópia da gaveta perde para as baixas feitas depois dela.", 0, "Depois de apagada a marca, não há baixa com que comparar: a entrada antiga é a única que existe para aquele livro. Um relógio perfeito não devolve a informação jogada fora."],
+  ["Faltou folga no prazo. O maior tempo de ausência visto foi 45 dias, então guardar as marcas por 90 dias cobre o dobro do pior caso.", 3, "Reduz bem o risco, e um prazo com folga é o que muita equipe faz. Mas o caso diz que não há limite de ausência. Sem recusar o tablet que passou do prazo, 90 dias é uma aposta maior, e não uma garantia."],
+  ["Faltou saber que todas as cópias viram a baixa. A marca sai com a confirmação dos doze, e quem se ausenta demais recomeça de uma cópia nova.", 5, "Apagar a marca só é seguro quando nenhuma entrada anterior a ela pode chegar, e isso depende de quem já viu, e não do calendário. A expulsão impede que um ausente trave a limpeza para sempre."],
+]
+[questoes.en]
+titulo = "The withdrawn book that came back"
+caso = "Twelve tablets in mobile libraries keep the collection in a set that merges without coordination. Every book added gets a unique identifier, and withdrawing one leaves a removal mark. To save space, each tablet deletes marks older than 30 days. One tablet spent 45 days in a drawer, synchronised, and 60 withdrawn books returned to the collection. The team has already proved that the merge function is commutative, associative and idempotent. There is no maximum time for a tablet to be without a signal."
+pergunta = "Which assumption was missing, and how do you guarantee it?"
+opcoes = [
+  ["Commutativity was missing for withdrawals. Handling additions and withdrawals in a fixed order, with the withdrawal last, makes the merge converge again.", 1, "The merge function was proved and is still right. The tablet in the drawer brought genuine additions, and the other copies no longer had any way to know they were old."],
+  ["A shared clock was missing. With a time on each addition and the most recent one winning, the copy from the drawer loses to later withdrawals.", 0, "Once the mark is deleted, there is no withdrawal to compare with: the old addition is all that exists for that book. A perfect clock does not bring back information that was thrown away."],
+  ["Slack in the time limit was missing. The longest absence seen was 45 days, so keeping marks for 90 days covers twice the worst case.", 3, "It cuts the risk a good deal, and a generous limit is what many teams use. But the case says absence has no limit. Without refusing a tablet that is past the limit, 90 days is a bigger bet, not a guarantee."],
+  ["Knowing that every copy saw the withdrawal was missing. The mark goes once all twelve confirm, and a tablet away too long restarts from a new copy.", 5, "Deleting the mark is only safe when no earlier addition can still arrive, and that depends on who has seen it, not on the calendar. Expulsion stops one absent tablet from blocking the clean-up for ever."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["saga"]
+[questoes.pt]
+titulo = "A volta que desfaz e deixa troco"
+caso = "Um passo de uma saga aplica 20% de desconto ao saldo devedor de um contrato: multiplica por 0,8. A volta divide por 0,8. A equipe provou que a volta desfaz o passo para qualquer saldo. Em um contrato de 200, o passo deixou 160. Antes da volta, outra área somou uma taxa de 40, e a volta terminou em 250. Sem a saga, seriam 240. A saga dura até seis horas, e outras áreas só somam ou subtraem valores fixos, sem consultar o saldo, e não podem esperar."
+pergunta = "O que faltou na prova, e qual volta serve?"
+opcoes = [
+  ["Faltou que a volta comute com o que acontece no meio. Gravar que o desconto foi de 40 e somar 40 na volta dá 240.", 5, "Dividir e somar não comutam; somar e somar, sim. Dá para trocar a ordem até a volta encostar no passo, e aí os dois se anulam. Só vale porque ninguém no meio multiplica nem decide pelo saldo."],
+  ["Faltou o estado anterior. Gravar 200 antes do passo e restaurar esse valor na volta devolve o contrato exatamente ao que era.", 1, "Devolve ao que era antes do passo, e apaga a taxa de 40 que outra área lançou. O resultado seria 200, e a diferença ficaria sem dono."],
+  ["Faltou isolamento. Travar o contrato do passo até o fim da saga impede que alguém mexa no saldo enquanto a volta ainda é possível.", 3, "Com a trava, nada acontece no meio, e a volta original fica certa. Mas são até seis horas com o contrato parado, e o caso diz que as outras áreas não podem esperar."],
+  ["Não faltou nada. A volta é o inverso exato do passo, e os 10 de diferença são o desconto que deveria mesmo incidir sobre a taxa nova.", 0, "Sem a saga, a taxa de 40 seria cobrada inteira, e o total seria 240. A divisão aumentou para 50 uma taxa que nunca teve desconto. Ser o inverso não alcança o que entrou no meio."],
+]
+[questoes.en]
+titulo = "The undo that leaves loose change"
+caso = "One step of a saga applies a 20% discount to the balance owed on a contract: it multiplies by 0.8. The compensation divides by 0.8. The team proved that the compensation undoes the step for any balance. On a contract of 200, the step left 160. Before the compensation, another department added a fee of 40, and the compensation ended at 250. Without the saga, it would be 240. The saga lasts up to six hours, and other departments only add or subtract fixed amounts, without looking at the balance, and cannot wait."
+pergunta = "What was missing from the proof, and which compensation works?"
+opcoes = [
+  ["That the compensation commutes with what happens in between. Recording that the discount was 40 and adding 40 back gives 240.", 5, "Dividing and adding do not commute; adding and adding do. You can swap the order until the compensation sits next to the step, and then they cancel out. It only holds because nobody in between multiplies or decides by the balance."],
+  ["The earlier state. Recording 200 before the step and restoring that value in the compensation returns the contract exactly to what it was.", 1, "It returns to what it was before the step, and wipes out the fee of 40 that another department entered. The result would be 200, and nobody would own the difference."],
+  ["Isolation. Locking the contract from the step to the end of the saga stops anyone from touching the balance while the compensation is still possible.", 3, "With the lock, nothing happens in between, and the original compensation is right. But that is up to six hours with the contract frozen, and the case says the other departments cannot wait."],
+  ["Nothing. The compensation is the exact inverse of the step, and the difference of 10 is the discount that should apply to the new fee anyway.", 0, "Without the saga, the fee of 40 would be charged in full, and the total would be 240. The division turned a fee that never had a discount into 50. Being the inverse does not cover what came in between."],
+]
+
+[[questoes]]
+dominio = "falha"
+aulas = ["falhaparcial"]
+[questoes.pt]
+titulo = "Não achei, logo não aconteceu"
+caso = "Um aplicativo manda uma ordem de compra de passagem e, em 5% das vezes, não recebe resposta em 10 segundos. A medição dividiu esses silêncios, em pontos do total: em 1,00 a ordem se perdeu na ida; em 3,75 ela foi executada e a resposta se perdeu; em 0,25 ficou retida em um intermediário e será executada depois, em até seis horas. No silêncio, o aplicativo consulta o servidor, que lê do banco principal e nunca erra sobre o que já foi executado. Se vier \"não achei\", ele diz à pessoa, que está no balcão: \"não foi comprada, tente de novo\"."
+pergunta = "Quão errada é essa frase, e o que você muda?"
+opcoes = [
+  ["Erra em 0,25% dos casos, que é a parte retida. É menos que a taxa de defeito do próprio aplicativo, e um aviso na tela cobre o resto.", 1, "O 0,25 é sobre todas as ordens. Quem lê a frase já está no grupo do \"não achei\", que soma 1,25 ponto. Dentro desse grupo, a parte retida pesa muito mais."],
+  ["Erra em 20% dos \"não achei\". Repetir a consulta por seis horas, o limite medido, e só então liberar a pessoa para uma compra nova.", 3, "A conta está certa, e a espera pelo limite conhecido também torna a frase verdadeira. Mas a pessoa está no balcão, e existe uma saída que não depende do tempo."],
+  ["Erra em 20% dos \"não achei\". Em vez de consultar, mandar encerrar a ordem: o servidor grava que ela está cancelada e recusa a que chegar depois.", 5, "São 0,25 em 1,25. A consulta fala do passado e não impede o futuro. Encerrar escreve no mesmo lugar em que a ordem seria executada, e a retida encontra a posição ocupada."],
+  ["Não erra. A consulta lê do banco principal, sem réplica atrasada, então \"não achei\" é definitivo, e a compra nova pode seguir com outra chave.", 0, "A leitura é atual, e a ordem ainda pode estar a caminho. Com outra chave, a compra nova e a retida são duas ordens diferentes para o servidor, e a pessoa paga duas passagens."],
+]
+[questoes.en]
+titulo = "Not found, so it did not happen"
+caso = "An app sends an order to buy a ticket and, 5% of the time, gets no reply within 10 seconds. A measurement split those silences, in points of the total: in 1.00 the order was lost on the way; in 3.75 it was carried out and the reply was lost; in 0.25 it was held by an intermediary and will be carried out later, within six hours. After a silence, the app queries the server, which reads from the main database and is never wrong about what has already been done. If the answer is \"not found\", it tells the person, who is at the counter: \"not bought, please try again\"."
+pergunta = "How wrong is that sentence, and what do you change?"
+opcoes = [
+  ["It is wrong in 0.25% of cases, the share that is held. That is less than the app's own defect rate, and a warning on the screen covers the rest.", 1, "The 0.25 is out of all orders. Whoever reads the sentence is already in the \"not found\" group, which adds up to 1.25 points. Inside that group, the held share weighs far more."],
+  ["It is wrong in 20% of the \"not found\" answers. Repeat the query for six hours, the measured limit, and only then let the person buy again.", 3, "The sum is right, and waiting for the known limit does make the sentence true. But the person is at the counter, and there is a way out that does not depend on time."],
+  ["It is wrong in 20% of the \"not found\" answers. Instead of a query, close the order: the server marks it as cancelled and refuses it if it arrives.", 5, "That is 0.25 out of 1.25. A query speaks of the past and does not prevent the future. Closing writes in the same place where the order would be carried out, and the held one finds the position taken."],
+  ["It is not wrong. The query reads from the main database, with no late replica, so \"not found\" is final, and the new purchase can go ahead with another key.", 0, "The read is current, and the order may still be on its way. With another key, the new purchase and the held one are two different orders to the server, and the person pays for two tickets."],
+]
+
+# 11 a 20: leitura de código, de registros e de medidas
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["lockdist"]
+[questoes.pt]
+titulo = "Duas gravações aceitas e uma perdida"
+caso = '''
+Duas rotinas retiram peças do mesmo estoque. Cada uma pega uma trava com prazo, que vem com um número crescente. Ana pegou a trava 33, leu o estoque e congelou por 40 segundos. O prazo venceu, Bia pegou a 34 e leu também. Depois Ana voltou. O destino confere o número:
+
+```python
+destino = {"pecas": 10, "visto": 0}
+
+def gravar(token, pecas):
+    if token < destino["visto"]:
+        return "recusada"
+    destino.update(pecas=pecas, visto=token)
+    return "aceita"
+
+ana = destino["pecas"]
+bia = destino["pecas"]
+print(gravar(33, ana - 3))
+print(gravar(34, bia - 4))
+print(destino["pecas"])
+```
+
+Uma peça contada errado para a linha de montagem, e pausas de 40 segundos acontecem toda semana.'''
+pergunta = "O que o programa mostra, e o que fecha a falha?"
+opcoes = [
+  ["Mostra 6, com as duas aceitas. Trocar `<` por `<=` faz o destino recusar a segunda gravação quando os números disputam a mesma peça.", 0, "34 é maior que 33, então `<=` também aceita as duas, e o resultado segue 6. A mudança só faria Ana ser recusada ao gravar duas vezes com o próprio número."],
+  ["Mostra 6, com as duas aceitas. Cada rotina registra o seu número no destino antes de ler, e o destino recusa gravação com número menor que o registrado.", 5, "O certo seriam 3 peças. Com o registro antes da leitura, o 34 já está no destino quando Ana volta, e o 33 é recusado. Bia leu um valor que ninguém mais pode mudar por trás dela."],
+  ["Mostra 7, porque a gravação de Bia é recusada: ela leu o valor antigo. Falta Bia ler de novo e repetir a retirada.", 1, "Reler e repetir seria a reação certa a uma recusa. Só que não há recusa: o destino compara números de trava e não sabe quando cada uma leu. O programa mostra 6."],
+  ["Mostra 6, com as duas aceitas. Um prazo de 5 minutos, renovado por uma tarefa de fundo, mantém a trava com Ana durante a pausa.", 3, "O prazo longo cobriria as pausas de 40 segundos vistas até hoje, e é uma melhora real. Mas a renovação congela junto com o processo, uma pausa maior reabre a falha, e uma queda de verdade prende o estoque por 5 minutos."],
+]
+[questoes.en]
+titulo = "Two writes accepted and one lost"
+caso = '''
+Two jobs take parts from the same stock. Each one gets a lock with a time limit, which comes with an increasing number. Ana got lock 33, read the stock and froze for 40 seconds. The limit expired, Bia got lock 34 and read as well. Then Ana came back. The destination checks the number:
+
+```python
+target = {"parts": 10, "seen": 0}
+
+def write(token, parts):
+    if token < target["seen"]:
+        return "refused"
+    target.update(parts=parts, seen=token)
+    return "accepted"
+
+ana = target["parts"]
+bia = target["parts"]
+print(write(33, ana - 3))
+print(write(34, bia - 4))
+print(target["parts"])
+```
+
+One part counted wrongly stops the assembly line, and 40-second pauses happen every week.'''
+pergunta = "What does the program show, and what closes the gap?"
+opcoes = [
+  ["It shows 6, with both accepted. Changing `<` to `<=` makes the destination refuse the second write when the numbers compete for the same part.", 0, "34 is greater than 33, so `<=` accepts both as well, and the result is still 6. The change would only refuse Ana when she writes twice with her own number."],
+  ["It shows 6, with both accepted. Each job registers its number at the destination before reading, and the destination refuses a write with a number below the registered one.", 5, "The right answer would be 3 parts. With registration before the read, 34 is already at the destination when Ana returns, and 33 is refused. Bia read a value that nobody else can change behind her back."],
+  ["It shows 7, because Bia's write is refused: she read the old value. What is missing is for Bia to read again and repeat the withdrawal.", 1, "Reading again and repeating would be the right reaction to a refusal. But there is no refusal: the destination compares lock numbers and does not know when each one read. The program shows 6."],
+  ["It shows 6, with both accepted. A 5-minute limit, renewed by a background task, keeps the lock with Ana during the pause.", 3, "The long limit would cover the 40-second pauses seen so far, and it is a real improvement. But the renewal freezes along with the process, a longer pause reopens the gap, and a real crash holds the stock for 5 minutes."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["outbox", "canal"]
+[questoes.pt]
+titulo = "Dois publicadores e um limite antigo"
+caso = '''
+Um banco grava mudanças de limite de cartão em uma tabela de saída. Dois publicadores idênticos levam as linhas ao canal com esta consulta:
+
+```sql
+begin;
+select n, conta, limite from saida
+where enviado = 0
+order by n
+limit 100
+for update skip locked;
+-- publica as linhas, marca como enviadas
+commit;
+```
+
+O registro do canal mostra, para a conta 7:
+
+```texto
+10:02:11.480  publicador B  n=144  conta=7  limite=800
+10:02:11.910  publicador A  n=41   conta=7  limite=500
+```
+
+Dois sistemas de parceiros leem o canal e aplicam o que chega por último. Eles não vão mudar neste ano. Um publicador leva no máximo 500 linhas por segundo, e o pico é de 900.'''
+pergunta = "Qual conserto você aplica?"
+opcoes = [
+  ["Cada consumidor guarda o maior `n` que já aplicou em cada conta e ignora números menores, venham de que publicador vierem.", 3, "É a defesa certa para um valor que traz o estado inteiro, como o limite, e valeria a pena em consumidores próprios. Mas os dois leitores são de parceiros que não vão mudar neste ano."],
+  ["Um publicador só, com o outro de reserva, para que as linhas saiam uma a uma na ordem de `n` e a disputa por linhas acabe.", 1, "A ordem volta a valer. Mas um publicador leva 500 por segundo, e o pico é de 900: a fila cresce 400 linhas a cada segundo de pico, e o atraso vira o novo defeito."],
+  ["Ordenar por `conta, n` em vez de `n`, para que as linhas de cada conta fiquem juntas e saiam no mesmo lote, já em ordem.", 0, "O lote corta em 100 linhas, muitas vezes no meio de uma conta, e o outro publicador pega o resto. Além disso, com movimento constante, as contas de número alto esperariam sem limite."],
+  ["Dividir as contas entre os publicadores por um cálculo fixo, com a condição no `where`, e deixar só um deles responsável por cada conta de cada vez.", 5, "`skip locked` pula a linha presa e segue: B pulou a 41 e publicou a 144. Com cada conta em um publicador só, a ordem volta onde o negócio precisa dela, e os dois juntos chegam a 1.000 por segundo se a divisão for equilibrada."],
+]
+[questoes.en]
+titulo = "Two publishers and an old limit"
+caso = '''
+A bank records changes to card limits in an outgoing table. Two identical publishers take the rows to the channel with this query:
+
+```sql
+begin;
+select n, account, card_limit from outgoing
+where sent = 0
+order by n
+limit 100
+for update skip locked;
+-- publish the rows, mark them as sent
+commit;
+```
+
+The channel's log shows, for account 7:
+
+```texto
+10:02:11.480  publisher B  n=144  account=7  limit=800
+10:02:11.910  publisher A  n=41   account=7  limit=500
+```
+
+Two partner systems read the channel and apply whatever arrives last. They will not change this year. One publisher handles at most 500 rows per second, and the peak is 900.'''
+pergunta = "Which fix do you apply?"
+opcoes = [
+  ["Each consumer keeps the largest `n` it has applied for each account and ignores smaller numbers, whichever publisher they come from.", 3, "It is the right defence for a value that carries the whole state, like the limit, and it would be worth having in your own consumers. But both readers belong to partners who will not change this year."],
+  ["A single publisher, with the other on standby, so that rows go out one by one in the order of `n` and the contest for rows ends.", 1, "Order holds again. But one publisher handles 500 per second, and the peak is 900: the queue grows by 400 rows for every second of peak, and the delay becomes the new fault."],
+  ["Order by `account, n` instead of `n`, so that each account's rows stay together and leave in the same batch, already in order.", 0, "The batch cuts at 100 rows, often in the middle of an account, and the other publisher takes the rest. Besides, under constant traffic, accounts with high numbers would wait without limit."],
+  ["Divide the accounts between the publishers by a fixed calculation, with the condition in the `where`, and make only one of them responsible for each account at a time.", 5, "`skip locked` skips the locked row and carries on: B skipped 41 and published 144. With each account in a single publisher, order returns where the business needs it, and the two together reach 1,000 per second if the split is even."],
+]
+
+[[questoes]]
+dominio = "falha"
+aulas = ["breaker"]
+[questoes.pt]
+titulo = "O disjuntor que nunca abriu"
+caso = '''
+Quarenta instâncias de um serviço chamam um parceiro de cotação, que recebe 12 chamadas por segundo no total, repartidas por igual. Cada instância tem o seu disjuntor:
+
+```texto
+janela            = 10 s
+minimo_de_chamadas = 20
+abre_com_falha_de = 50 %
+prazo_da_chamada  = 3 s
+```
+
+Na quinta, o parceiro parou por 7 minutos. Cada chamada esperou os 3 segundos, e nenhum disjuntor abriu. O negócio quer o corte em até 15 segundos. No dia normal, 5% das chamadas falham. As chamadas já passam por quatro intermediários de rede da casa, que aceitam a mesma configuração.'''
+pergunta = "O que você muda?"
+opcoes = [
+  ["Passar o disjuntor para os quatro intermediários. Cada um vê 30 chamadas por janela, acima do mínimo, e percebe a parada em uns 7 segundos.", 5, "Cada instância via 0,3 por segundo, 3 por janela, e nunca chegava ao mínimo de 20. Nos intermediários são 3 por segundo: a janela chega à metade em falha aos 6,5 segundos, contando o prazo de cada chamada."],
+  ["Baixar o mínimo para 3 chamadas, que é o que cada instância vê em uma janela, e manter o limite de 50% de falhas.", 1, "Abriria na parada. No dia normal, porém, duas falhas em três têm chance de 0,7% por janela. Com 40 instâncias e 8.640 janelas por dia, são cerca de 2.500 aberturas falsas."],
+  ["Baixar o limite de 50% para 10% de falhas, o dobro do normal, para que o disjuntor reaja muito antes de o parceiro parar de vez.", 0, "O limite nem chega a ser consultado. Com 3 chamadas por janela e mínimo de 20, a proporção não é calculada, e uma parada total continuaria invisível com qualquer porcentagem."],
+  ["Alongar a janela para 70 segundos em cada instância, o que junta 21 chamadas, e manter o mínimo e o limite como estão.", 3, "Agora há amostra, e o disjuntor funciona sem alarme falso. Mas a janela guarda os sucessos de antes: são uns 36 segundos até metade dela ser falha, mais que o dobro do que o negócio pediu."],
+]
+[questoes.en]
+titulo = "The circuit breaker that never opened"
+caso = '''
+Forty instances of a service call a pricing partner, which receives 12 calls per second in total, shared evenly. Each instance has its own circuit breaker:
+
+```texto
+window          = 10 s
+minimum_calls   = 20
+opens_at_failure = 50 %
+call_timeout    = 3 s
+```
+
+On Thursday, the partner stopped for 7 minutes. Every call waited the full 3 seconds, and no breaker opened. The business wants the cut-off within 15 seconds. On a normal day, 5% of calls fail. The calls already pass through four in-house network proxies, which accept the same configuration.'''
+pergunta = "What do you change?"
+opcoes = [
+  ["Move the breaker to the four proxies. Each one sees 30 calls per window, above the minimum, and notices in about 7 seconds.", 5, "Each instance saw 0.3 per second, 3 per window, and never reached the minimum of 20. At the proxies it is 3 per second: half of the window is failing after 6.5 seconds, counting each call's timeout."],
+  ["Lower the minimum to 3 calls, which is what each instance sees in one window, and keep the limit of 50% failures.", 1, "It would open during the stop. On a normal day, though, two failures out of three have a 0.7% chance per window. With 40 instances and 8,640 windows a day, that is about 2,500 false openings."],
+  ["Lower the limit from 50% to 10% failures, twice the normal rate, so that the breaker reacts long before the partner stops altogether.", 0, "The limit is never even consulted. With 3 calls per window and a minimum of 20, the proportion is not calculated, and a total stop would remain invisible at any percentage."],
+  ["Lengthen the window to 70 seconds in each instance, which gathers 21 calls, and keep the minimum and the limit as they are.", 3, "Now there is a sample, and the breaker works without false alarms. But the window remembers the earlier successes: it takes some 36 seconds for half of it to be failures, more than twice what the business asked for."],
+]
+
+[[questoes]]
+dominio = "capacidade"
+aulas = ["cauda"]
+[questoes.pt]
+titulo = "Nove mil medidas e um segundo ruim"
+caso = '''
+Um teste de carga dura 100 segundos. O programa quer mandar um pedido a cada 10 ms, mas espera a resposta antes do próximo:
+
+```python
+while agora < 100_000:
+    envio = agora
+    agora = atender(envio)
+    tempos.append(agora - envio)
+    agora = max(agora, envio + 10)
+```
+
+O serviço leva 1 ms por pedido e, dos 40 aos 50 segundos, trava por completo. O relatório diz:
+
+```texto
+medidas 9001   p95 1 ms   p99 1 ms   p99,9 1 ms
+```
+
+Em produção, os pedidos chegam 100 por segundo, sem esperar uns pelos outros. O contrato promete p99 de até 200 ms.'''
+pergunta = "O que o mesmo travamento causaria em produção?"
+opcoes = [
+  ["Um pedido lento, de 10 segundos, em 9 mil. O contrato é cumprido, e o defeito do relatório foi não publicar o máximo ao lado dos percentis.", 3, "Publicar o máximo é um bom conselho: ele mostraria os 10 segundos e provocaria a pergunta certa. Mas o único pedido lento é efeito do programa, que parou de mandar enquanto o serviço estava travado."],
+  ["Um p99 perto de 100 ms, porque o travamento de 10 segundos se dilui entre os 100 segundos do teste. O contrato é cumprido com folga.", 0, "Diluir é o que a média faz, e mesmo ela passaria de 500 ms aqui. O p99 pergunta quanto espera o 1% mais lento, e nesse travamento mais de 10% dos pedidos esperam."],
+  ["Um p99 perto de 9 segundos. Os mil pedidos que chegariam no travamento esperam, e o programa deixou de mandar todos menos um.", 5, "Com chegada fixa, uns 1.100 de 10 mil pedidos passam de 100 ms, e o p99 dá 9,1 segundos. O teste precisa medir desde a hora em que o pedido deveria sair, e não desde a hora em que saiu."],
+  ["Não dá para saber. Com 9 mil medidas, o p99 se apoia em 90 valores, e seria preciso repetir o teste muitas vezes antes de concluir.", 1, "Cuidado com amostra pequena é justo para o p99,9. Aqui, porém, repetir mil vezes daria o mesmo 1 ms, porque o erro está na forma de mandar os pedidos, e não na quantidade."],
+]
+[questoes.en]
+titulo = "Nine thousand measurements and one bad moment"
+caso = '''
+A load test lasts 100 seconds. The program wants to send one request every 10 ms, but it waits for the reply before the next one:
+
+```python
+while now < 100_000:
+    sent = now
+    now = serve(sent)
+    times.append(now - sent)
+    now = max(now, sent + 10)
+```
+
+The service takes 1 ms per request and, from second 40 to second 50, freezes completely. The report says:
+
+```texto
+samples 9001   p95 1 ms   p99 1 ms   p99.9 1 ms
+```
+
+In production, requests arrive at 100 per second, without waiting for one another. The contract promises a p99 of up to 200 ms.'''
+pergunta = "What would the same freeze cause in production?"
+opcoes = [
+  ["One slow request, of 10 seconds, out of 9,000. The contract is met, and the report's fault was not publishing the maximum next to the percentiles.", 3, "Publishing the maximum is good advice: it would show the 10 seconds and prompt the right question. But the single slow request is an effect of the program, which stopped sending while the service was frozen."],
+  ["A p99 of about 100 ms, because the 10-second freeze is diluted across the 100 seconds of the test. The contract is met with room to spare.", 0, "Diluting is what the average does, and even that would exceed 500 ms here. The p99 asks how long the slowest 1% wait, and in this freeze more than 10% of requests wait."],
+  ["A p99 of about 9 seconds. The thousand requests that would arrive during the freeze have to wait, and the program sent only one.", 5, "With fixed arrivals, some 1,100 of 10,000 requests exceed 100 ms, and the p99 is 9.1 seconds. The test must measure from the moment a request should have left, not from the moment it did."],
+  ["There is no way to know. With 9,000 samples, the p99 rests on 90 values, and the test would have to be repeated many times before concluding.", 1, "Care with small samples is fair for the p99.9. Here, though, repeating it a thousand times would give the same 1 ms, because the error is in how requests are sent, not in how many."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum"]
+[questoes.pt]
+titulo = "Três cópias de cinco e um dado que some"
+caso = '''
+Um registro replicado usa líder e termos. Quem vota só aceita uma candidata cujo registro seja pelo menos tão atual quanto o seu: último termo maior ou, no empate, registro mais longo. Cada número abaixo é o termo de uma entrada:
+
+```texto
+posição      1  2  3
+S1 (líder)   1  1  2
+S2           1  1  2
+S3           1  1  2
+S4           1  1
+S5           1  1  3
+```
+
+S1 lidera agora o termo 4. Acabou de copiar para S3 a entrada da posição 3, criada no termo 2, e ainda não gravou nada do termo 4. O programa contou três cópias em cinco e respondeu ao cliente: "gravado". S1 cai. O sistema precisa aceitar gravações com um servidor fora.'''
+pergunta = "A resposta ao cliente estava certa?"
+opcoes = [
+  ["Sim. Três de cinco é maioria, e qualquer nova líder precisa de três votos, então ao menos um eleitor conhece a entrada e a transmite.", 0, "O eleitor em comum existe, mas nesse protocolo ele não transmite nada: só compara termos. S2 tem termo 2 no fim, S5 tem 3, e S2 vota em S5 mesmo conhecendo a entrada."],
+  ["Não. S5 pode ganhar e apagar a entrada. A líder deveria esperar uma quarta cópia, porque quatro de cinco deixam S5 sem votos.", 1, "O risco foi visto. A quarta cópia, porém, não tira voto nenhum: S4 passaria a terminar em termo 2, que continua menor que o 3 de S5, e os quatro ainda votariam nele."],
+  ["Não. S5 pode ganhar e apagar a entrada. A líder deveria esperar que os cinco servidores tivessem a posição 3 igual antes de responder.", 3, "Quando S5 perde a entrada do termo 3, o perigo acaba, então a espera funciona. Mas ela pede os cinco no ar, e o caso exige aceitar gravações com um servidor fora."],
+  ["Não. S5 pode ganhar e apagar a entrada. A líder só pode responder depois que uma entrada do termo 4 chegar à maioria.", 5, "Com uma entrada do termo 4 em três servidores, S5 junta dois votos e perde. As entradas antigas ficam confirmadas por consequência. Contar cópias só vale para o termo atual."],
+]
+[questoes.en]
+titulo = "Three copies out of five and data that vanishes"
+caso = '''
+A replicated log uses a leader and terms. A voter only accepts a candidate whose log is at least as current as its own: a larger last term or, in a tie, a longer log. Each number below is the term of an entry:
+
+```texto
+position      1  2  3
+S1 (leader)   1  1  2
+S2            1  1  2
+S3            1  1  2
+S4            1  1
+S5            1  1  3
+```
+
+S1 now leads term 4. It has copied to S3 the entry in position 3, created in term 2, and has not yet written anything from term 4. The program counted three copies out of five and told the client: "saved". S1 crashes. The system must accept writes with one server down.'''
+pergunta = "Was the reply to the client right?"
+opcoes = [
+  ["Yes. Three out of five is a majority, and any new leader needs three votes, so at least one voter knows the entry and passes it on.", 0, "The shared voter exists, but in this protocol it passes nothing on: it only compares terms. S2 ends in term 2, S5 in term 3, and S2 votes for S5 even though it knows the entry."],
+  ["No. S5 may win and erase the entry. The leader should wait for a fourth copy, because four out of five leave S5 without votes.", 1, "The risk was seen. The fourth copy, though, removes no vote: S4 would now end in term 2, still below S5's 3, and all four would go on voting for it."],
+  ["No. S5 may win and erase the entry. The leader should wait until all five servers have the same position 3 before replying.", 3, "Once S5 loses its entry from term 3, the danger is over, so the wait works. But it needs all five up, and the case demands accepting writes with one server down."],
+  ["No. S5 may win and erase the entry. The leader may only reply after an entry from term 4 has reached the majority.", 5, "With an entry from term 4 on three servers, S5 gathers two votes and loses. The older entries become committed as a consequence. Counting copies is only valid for the current term."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["lerescrita", "replica"]
+[questoes.pt]
+titulo = "O saldo de pontos que andou para trás"
+caso = '''
+Um programa de fidelidade lê de cópias que recebem as mudanças em ordem, cada uma no seu ritmo. A sessão guarda a versão mínima que aceita:
+
+```python
+class Sessao:
+    minimo = 0
+
+    def gravar(self, lider, valor):
+        self.minimo = lider.gravar(valor)
+
+    def ler(self, copias):
+        for c in copias:
+            if c.versao >= self.minimo:
+                return c.valor
+```
+
+O registro de uma sessão, com a versão de cada resposta:
+
+```texto
+gravou   versão 8
+leu      versão 11   cópia 2
+leu      versão 9    cópia 1
+```
+
+As pessoas reclamam que os pontos sobem e descem. As cópias são trocadas várias vezes por dia, e o líder não tem folga para receber leituras.'''
+pergunta = "O que falhou, e qual é o menor conserto?"
+opcoes = [
+  ["Falhou ler a própria gravação. Durante cinco segundos depois de gravar, a sessão deveria ler só do líder, até as cópias alcançarem.", 0, "A gravação foi a versão 8, e as duas leituras a contêm. O defeito aparece entre duas leituras, em qualquer momento da sessão, e o líder não tem folga para esse desvio."],
+  ["Falhou não voltar no tempo. A leitura também deve subir o mínimo para a maior versão já vista, e recusar a cópia em 9.", 5, "A sessão só aprendia com as gravações. Guardando o maior entre o mínimo e a versão lida, a cópia 1 é recusada até chegar à 11. É uma linha, e vale para qualquer cópia, até uma recém-trocada."],
+  ["Falhou não voltar no tempo. Cada sessão deve ficar presa à mesma cópia, que aplica as mudanças em ordem e por isso nunca regride.", 3, "Uma cópia só avança, então prender a sessão resolve enquanto a cópia existir. Aqui elas são trocadas várias vezes por dia, e na troca a sessão pode cair em uma cópia mais atrasada."],
+  ["Falhou a replicação. O líder deve confirmar uma gravação só depois que todas as cópias a tiverem aplicado, para que estejam iguais.", 1, "Entre a chegada à primeira e à última cópia, as leituras ainda veem versões diferentes. O recuo continua possível, e uma cópia parada passaria a impedir toda gravação."],
+]
+[questoes.en]
+titulo = "The points balance that went backwards"
+caso = '''
+A loyalty scheme reads from copies that receive changes in order, each at its own pace. The session keeps the minimum version it accepts:
+
+```python
+class Session:
+    minimum = 0
+
+    def write(self, leader, value):
+        self.minimum = leader.write(value)
+
+    def read(self, copies):
+        for c in copies:
+            if c.version >= self.minimum:
+                return c.value
+```
+
+The log of one session, with the version of each reply:
+
+```texto
+wrote   version 8
+read    version 11   copy 2
+read    version 9    copy 1
+```
+
+People complain that their points go up and down. Copies are replaced several times a day, and the leader has no room for reads.'''
+pergunta = "What failed, and what is the smallest fix?"
+opcoes = [
+  ["Reading your own write failed. For five seconds after a write, the session should read only from the leader, until the copies catch up.", 0, "The write was version 8, and both reads contain it. The fault appears between two reads, at any point in the session, and the leader has no room for that detour."],
+  ["Never going back in time failed. A read must also raise the minimum to the largest version seen, and refuse the copy at 9.", 5, "The session only learned from writes. By keeping the larger of the minimum and the version read, copy 1 is refused until it reaches 11. It is one line, and it holds for any copy, even one replaced a moment ago."],
+  ["Never going back in time failed. Each session should stay tied to the same copy, which applies changes in order and so never regresses.", 3, "A copy only moves forward, so tying the session works for as long as the copy exists. Here they are replaced several times a day, and at that point the session may land on a copy that is further behind."],
+  ["Replication failed. The leader should confirm a write only after every copy has applied it, so that they are all equal.", 1, "Between its arrival at the first copy and at the last, reads still see different versions. Going backwards remains possible, and one stopped copy would now block every write."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["relogio"]
+[questoes.pt]
+titulo = "O preço novo e a venda pelo preço velho"
+caso = '''
+Uma cliente pagou 100 por um produto que baixou para 90 e pede a diferença. Cada registro tem a hora da máquina, que erra até 15 ms para cada lado, e um vetor com quantos fatos ela conhece de (estoque, preço, caixa):
+
+```texto
+10:00:00.120  preço    baixou para 90      (1, 4, 0)
+10:00:00.131  estoque  liberou a unidade   (3, 2, 0)
+10:00:00.140  caixa    vendeu por 100      (3, 2, 5)
+```
+
+O jurídico quer saber se o caixa cobrou o preço antigo já conhecendo o novo, e se a venda veio depois da baixa.'''
+pergunta = "O que o registro permite afirmar?"
+opcoes = [
+  ["O caixa não conhecia o preço novo, e a ordem entre a baixa e a venda não pode ser provada. O caso pede uma regra de negócio, e não mais análise.", 5, "O caixa conhecia 2 fatos do preço, e a baixa é o quarto. A baixa também não conhecia a venda, então nenhuma influenciou a outra. Os 20 ms de diferença cabem no erro somado de 30 ms das duas máquinas."],
+  ["O caixa não conhecia o preço novo, mas a venda veio depois: a diferença de 20 ms é maior que o erro de 15 ms do relógio.", 3, "A leitura do vetor está certa e responde à primeira pergunta. Na segunda, os dois relógios erram, cada um para um lado. É preciso comparar 20 com 30, e a ordem fica em aberto."],
+  ["O caixa conhecia o preço novo, porque a baixa tem soma 5 no vetor e a venda tem soma 10. Quem soma mais vem depois e já viu o que somava menos.", 0, "Se um fato vê o outro, a soma dele é maior, mas a volta não vale. O vetor se compara posição a posição: 3 passa de 1 no estoque, e 2 fica abaixo de 4 no preço."],
+  ["Nada sobre a ordem, porque vetores e horas são de máquinas diferentes. Seria preciso um relógio atômico em cada loja para responder às duas perguntas.", 1, "É prudente não confiar na hora. Mas o vetor existe justamente para comparar máquinas diferentes, e já responde à primeira pergunta sem relógio nenhum."],
+]
+[questoes.en]
+titulo = "The new price and the sale at the old one"
+caso = '''
+A customer paid 100 for a product that had dropped to 90 and asks for the difference. Each record has the machine's time, which is wrong by up to 15 ms either way, and a vector with how many events it knows of from (stock, price, till):
+
+```texto
+10:00:00.120  price   dropped to 90      (1, 4, 0)
+10:00:00.131  stock   released the unit  (3, 2, 0)
+10:00:00.140  till    sold for 100       (3, 2, 5)
+```
+
+The legal team wants to know whether the till charged the old price while already knowing the new one, and whether the sale came after the drop.'''
+pergunta = "What does the log allow you to state?"
+opcoes = [
+  ["The till did not know the new price, and the order of the drop and the sale cannot be proved. The case needs a business rule, not more analysis.", 5, "The till knew 2 events from price, and the drop is the fourth. The drop did not know of the sale either, so neither influenced the other. The 20 ms difference fits within the combined 30 ms error of the two machines."],
+  ["The till did not know the new price, but the sale came afterwards: the 20 ms difference is larger than the clock's 15 ms error.", 3, "The reading of the vector is right and answers the first question. On the second, both clocks are wrong, possibly in opposite directions. The comparison is 20 with 30, and the order stays open."],
+  ["The till knew the new price, because the drop adds up to 5 in its vector and the sale adds up to 10. The larger sum comes later and has seen the smaller one.", 0, "If one event has seen another, its sum is larger, but the reverse does not hold. Vectors are compared position by position: 3 exceeds 1 in stock, and 2 is below 4 in price."],
+  ["Nothing about order, because the vectors and times are from different machines. It would take an atomic clock in every shop to answer both questions.", 1, "It is prudent not to trust the time. But the vector exists precisely to compare different machines, and it already answers the first question without any clock."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["canal"]
+[questoes.pt]
+titulo = "A mensagem 102 que ninguém processou"
+caso = '''
+Um consumidor pega quatro mensagens e trabalha nelas ao mesmo tempo. Ao terminar cada uma, salva a posição de leitura. O programa abaixo repete o que houve na queda, com durações em segundos:
+
+```python
+duracao = {101: 1, 102: 9, 103: 2, 104: 3}
+salvo, feitas = 100, []
+for n in sorted(duracao, key=duracao.get):
+    if duracao[n] > 5:
+        break  # o processo caiu aos 5 s
+    feitas.append(n)
+    salvo = max(salvo, n)
+print(feitas, "volta em", salvo + 1)
+```
+
+As mensagens são avisos independentes, cada um com um número único, e o banco de destino é da própria equipe. Uma mensagem por vez não dá conta do volume.'''
+pergunta = "O que acontece na volta, e como corrigir?"
+opcoes = [
+  ["Volta em 102 e repete 103 e 104. Falta só o destino descartar repetidas pelo número único, e o programa pode ficar como está.", 1, "Descartar repetidas é metade do conserto. Mas o programa mostra \"volta em 105\": a posição foi para a maior terminada, e a 102 fica para trás sem erro nenhum."],
+  ["Volta em 105 e perde a 102. Processar uma por vez, salvando a posição depois de cada uma, elimina o buraco e a repetição quase toda.", 3, "Fica correto: sem trabalho simultâneo, a maior terminada é também a última sem buraco. Mas o caso diz que uma por vez não dá conta do volume, e a fila passaria a crescer."],
+  ["Volta em 105 e perde a 102. Salvar só até onde não há buraco, aqui 101, e fazer o destino descartar números que já aplicou.", 5, "Na volta, 102 é feita, e 103 e 104 chegam de novo. O destino reconhece as duas pelo número, gravado na mesma transação do efeito. Continua a haver quatro trabalhos simultâneos."],
+  ["Volta em 105 e perde a 102. Salvar a posição antes de começar cada mensagem, para que o registro nunca fique atrás do trabalho.", 0, "Salvar antes aumenta a perda: na queda, tudo o que estava começado já consta como lido. A posição tem de ficar atrás do trabalho, porque repetir se conserta, e pular não."],
+]
+[questoes.en]
+titulo = "Message 102, which nobody processed"
+caso = '''
+A consumer takes four messages and works on them at the same time. On finishing each one, it saves the reading position. The program below replays what happened in the crash, with durations in seconds:
+
+```python
+duration = {101: 1, 102: 9, 103: 2, 104: 3}
+saved, done = 100, []
+for n in sorted(duration, key=duration.get):
+    if duration[n] > 5:
+        break  # the process crashed at 5 s
+    done.append(n)
+    saved = max(saved, n)
+print(done, "resumes at", saved + 1)
+```
+
+The messages are independent notices, each with a unique number, and the destination database belongs to the same team. One message at a time cannot keep up with the volume.'''
+pergunta = "What happens on restart, and how do you fix it?"
+opcoes = [
+  ["It resumes at 102 and repeats 103 and 104. All that is missing is for the destination to discard repeats by the unique number, and the program can stay as it is.", 1, "Discarding repeats is half of the fix. But the program shows \"resumes at 105\": the position moved to the largest one finished, and 102 is left behind with no error at all."],
+  ["It resumes at 105 and loses 102. Processing one at a time, saving the position after each, removes the gap and nearly all repetition.", 3, "It becomes correct: without simultaneous work, the largest one finished is also the last one without a gap. But the case says one at a time cannot keep up, and the queue would start to grow."],
+  ["It resumes at 105 and loses 102. Save only up to where there is no gap, here 101, and make the destination discard numbers it has already applied.", 5, "On restart, 102 is done, and 103 and 104 arrive again. The destination recognises both by their number, recorded in the same transaction as the effect. There are still four jobs at the same time."],
+  ["It resumes at 105 and loses 102. Save the position before starting each message, so that the record never lags behind the work.", 0, "Saving first makes the loss larger: in a crash, everything that had been started already counts as read. The position must stay behind the work, because repeating can be fixed and skipping cannot."],
+]
+
+[[questoes]]
+dominio = "falha"
+aulas = ["catalogopadroes", "cascata"]
+[questoes.pt]
+titulo = "Disjuntor por fora, defeito por dentro"
+caso = '''
+Um serviço faz 600 consultas por segundo a uma base de endereços que suporta 1.000 e passa a falhar mais quando recebe além disso. As proteções foram montadas assim:
+
+```python
+def consultar(cep):
+    return disjuntor(lambda: repetir(
+        lambda: base.buscar(cep), tentativas=3))
+```
+
+O disjuntor abre quando 50% do que ele observa falha. Desde as 9h, cada busca falha em 60% das vezes, ao acaso. Às 11h, o disjuntor continua fechado, e a base não se recupera. Existe uma resposta guardada de ontem, aceitável para a tela. Quando a base está bem, 0,1% das buscas falham.'''
+pergunta = "O que o disjuntor está vendo, e o que você muda?"
+opcoes = [
+  ["Vê 60% e deveria ter aberto, então há um defeito nele. Trocar as repetições imediatas por espera crescente com sorteio dá tempo para a base respirar.", 0, "Ele vê o resultado das três tentativas juntas, e não cada uma. A espera crescente adia as buscas sem reduzir a quantidade: em regime, a base continua recebendo 1.176 por segundo."],
+  ["Vê 21,6%, e a base recebe 1.176 buscas por segundo. Pôr o disjuntor em volta de cada busca, dentro das tentativas, com a resposta guardada.", 5, "Três falhas seguidas têm chance de 0,6³. Por dentro ele vê 60% e abre, e circuito aberto não se repete. A carga era 600 × (1 + 0,6 + 0,36), acima dos 1.000, e as próprias tentativas mantinham a base doente."],
+  ["Vê 21,6%, e a base recebe 1.176 buscas por segundo. Baixar para duas tentativas leva a carga a 960, abaixo do que ela suporta.", 3, "Ataca a causa da sobrecarga e é uma mudança de um número. Mas 960 deixa 4% de folga, e o disjuntor, agora vendo 36%, segue fechado: ninguém usa a resposta guardada, e um pouco mais de tráfego traz o problema de volta."],
+  ["Vê 21,6%. Baixar o limite do disjuntor de 50% para 20% faz com que ele abra hoje, sem mexer na ordem das proteções.", 1, "Hoje abriria, por pouco. Só que o de fora chega a 20% quando 58% das buscas falham. Com 50% de falhas, a base já recebe 1.050 por segundo, e ele ficaria fechado de novo."],
+]
+[questoes.en]
+titulo = "Breaker on the outside, fault on the inside"
+caso = '''
+A service makes 600 queries per second to an address database that supports 1,000 and starts failing more when it receives more than that. The protections were assembled like this:
+
+```python
+def look_up(postcode):
+    return breaker(lambda: retry(
+        lambda: base.find(postcode), attempts=3))
+```
+
+The breaker opens when 50% of what it observes fails. Since 09:00, each search has been failing 60% of the time, at random. At 11:00, the breaker is still closed, and the database is not recovering. There is a stored answer from yesterday, acceptable for the screen. When the database is well, 0.1% of searches fail.'''
+pergunta = "What is the breaker seeing, and what do you change?"
+opcoes = [
+  ["It sees 60% and should have opened, so the breaker itself is faulty. Replacing immediate retries with growing, randomised waits gives the database time to breathe.", 0, "It sees the result of the three attempts together, not each one. Growing waits postpone the searches without reducing how many there are: in steady state, the database still receives 1,176 per second."],
+  ["It sees 21.6%, and the database receives 1,176 searches per second. Put the breaker around each search, inside the attempts, with the stored answer.", 5, "Three failures in a row have a chance of 0.6³. On the inside it sees 60% and opens, and an open circuit is not retried. The load was 600 × (1 + 0.6 + 0.36), above 1,000, and the attempts themselves were keeping the database ill."],
+  ["It sees 21.6%, and the database receives 1,176 searches per second. Going down to two attempts brings the load to 960, below what it supports.", 3, "It tackles the cause of the overload and changes a single number. But 960 leaves 4% to spare, and the breaker, now seeing 36%, stays closed: nobody uses the stored answer, and a little more traffic brings the problem back."],
+  ["It sees 21.6%. Lowering the breaker's limit from 50% to 20% makes it open today, without touching the order of the protections.", 1, "Today it would open, only barely. But the outer one reaches 20% when 58% of searches fail. At 50% failures, the database already receives 1,050 per second, and it would stay closed again."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["crdt"]
+[questoes.pt]
+titulo = "O tablet que voltou do backup"
+caso = '''
+Uma campanha conta árvores plantadas. Cada tablet só aumenta a própria linha, e juntar é ficar com o maior valor de cada linha. O tablet T1 quebrou e foi restaurado de uma cópia antiga:
+
+```python
+def juntar(a, b):
+    return {k: max(a.get(k, 0), b.get(k, 0))
+            for k in a | b}
+
+central = {"T1": 40, "T2": 12}
+t1 = {"T1": 25, "T2": 8}
+t1["T1"] += 10
+central = juntar(central, t1)
+print(sum(central.values()))
+```
+
+As 10 árvores novas são de verdade. O tablet fica dias sem sinal, começa a contar assim que liga, e as mensagens podem chegar repetidas.'''
+pergunta = "O que sai, e qual regra evita isso?"
+opcoes = [
+  ["Sai 62, porque a central soma as 10 novas às 52 que já tinha. O risco está só na linha T2, que o tablet conhece com atraso.", 1, "Seria o resultado certo, mas o programa imprime 52. O maior entre 40 e 35 é 40, e as 10 árvores somem sem erro. Já a linha T2 atrasada não faz mal: o maior valor vence."],
+  ["Sai 52, e 10 árvores somem. Somar as linhas em vez de ficar com a maior faz com que nenhuma contagem nova seja engolida.", 0, "Somando, a linha T1 iria a 75, com 25 árvores contadas duas vezes. E cada mensagem repetida somaria tudo de novo. O maior valor existe justamente para aguentar repetição."],
+  ["Sai 52, e 10 árvores somem. Antes de contar, o tablet restaurado busca a sua linha na central e continua do 40.", 3, "Com sinal, dá certo: 40 mais 10. Mas este tablet passa dias sem sinal e começa a contar assim que liga. Ou ele fica parado, ou conta a partir do valor velho."],
+  ["Sai 52, e 10 árvores somem. Toda restauração ganha uma linha de nome novo, que começa do zero, e a linha antiga nunca mais aumenta.", 5, "Com T1b valendo 10, a soma dá 40 + 10 + 12 = 62, sem precisar de sinal. A conta supõe que uma linha nunca diminui, e a cópia antiga quebrou isso. O nome novo devolve a hipótese."],
+]
+[questoes.en]
+titulo = "The tablet that came back from a backup"
+caso = '''
+A campaign counts trees planted. Each tablet only increases its own line, and merging means keeping the largest value of each line. Tablet T1 broke and was restored from an old copy:
+
+```python
+def merge(a, b):
+    return {k: max(a.get(k, 0), b.get(k, 0))
+            for k in a | b}
+
+central = {"T1": 40, "T2": 12}
+t1 = {"T1": 25, "T2": 8}
+t1["T1"] += 10
+central = merge(central, t1)
+print(sum(central.values()))
+```
+
+The 10 new trees are real. The tablet spends days without a signal, starts counting as soon as it is switched on, and messages may arrive more than once.'''
+pergunta = "What comes out, and which rule prevents it?"
+opcoes = [
+  ["It gives 62, because the centre adds the 10 new ones to the 52 it had. The only risk is in line T2, which the tablet knows with a delay.", 1, "That would be the right result, but the program prints 52. The larger of 40 and 35 is 40, and the 10 trees vanish without an error. The late T2 line does no harm: the largest value wins."],
+  ["It gives 52, and 10 trees vanish. Adding the lines instead of keeping the largest makes sure that no new count is swallowed.", 0, "By adding, line T1 would go to 75, with 25 trees counted twice. And every repeated message would add everything again. Keeping the largest value exists precisely to withstand repetition."],
+  ["It gives 52, and 10 trees vanish. Before counting, the restored tablet fetches its line from the centre and carries on from 40.", 3, "With a signal, it works: 40 plus 10. But this tablet spends days without one and starts counting as soon as it is switched on. Either it stands idle, or it counts from the old value."],
+  ["It gives 52, and 10 trees vanish. Every restore gets a new line name, which starts from zero, and the old line never grows again.", 5, "With T1b at 10, the sum is 40 + 10 + 12 = 62, with no signal needed. The count assumes that a line never goes down, and the old copy broke that. The new name restores the assumption."],
+]
+
+# 21 a 25: projeto com números
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["shard", "cascata"]
+[questoes.pt]
+titulo = "De oito para dez, com o banco na conta"
+caso = "Um cache dividido em 8 máquinas atende 50 mil leituras por segundo e acerta 95%. O que ele não tem vai ao banco, que aguenta 9 mil leituras por segundo. A memória está no limite, e é preciso chegar a 10 máquinas hoje. O tráfego é igual ao longo das 24 horas. Uma máquina nova entra vazia e leva cerca de 20 minutos para se encher com o uso. A chave é distribuída por um círculo consistente, que move só a parte da máquina que entra. Uma réplica de leitura do banco dobraria a capacidade dele, mas fica pronta em cinco dias."
+pergunta = "Como você faz a mudança?"
+opcoes = [
+  ["Uma máquina, espera até o acerto voltar a 95%, e depois a outra. O banco recebe perto de 7.800 leituras por segundo na primeira entrada e 7.250 na segunda.", 5, "Com 9 máquinas, 1/9 das chaves muda: o acerto cai para 95% × 8/9, ou 84,4%, e 7.778 leituras vão ao banco. Na segunda, muda 1/10. As duas ficam abaixo de 9 mil, e a espera entre elas é o que impede a soma."],
+  ["As duas de uma vez, porque o círculo move só 20% das chaves, o mínimo possível para ir de 8 a 10, e assim há uma única janela de risco.", 1, "Vinte por cento é mesmo o mínimo. Mas o acerto cai para 76%, e 12 mil leituras por segundo chegam a um banco que aguenta 9 mil. O mínimo de chaves movidas ainda é demais de uma vez."],
+  ["Esperar a réplica do banco ficar pronta e então pôr as duas máquinas juntas. As 12 mil leituras por segundo cabem nos 18 mil da nova capacidade.", 3, "A conta fecha, e é a folga mais confortável. Só que a réplica leva cinco dias, a memória está no limite, e o caso pede a mudança hoje, com um caminho que já cabe no banco atual."],
+  ["Trocar o círculo pelo resto da divisão por 10, que reparte as chaves por igual entre todas, e pôr as duas máquinas de uma vez.", 0, "De 8 para 10, o resto mantém só 20% das chaves no lugar. O acerto cai para 19%, e cerca de 40 mil leituras por segundo derrubam o banco."],
+]
+[questoes.en]
+titulo = "From eight to ten, with the database in the sum"
+caso = "A cache divided across 8 machines serves 50,000 reads per second with a 95% hit rate. What it does not hold goes to the database, which can take 9,000 reads per second. Memory is at its limit, and you need to reach 10 machines today. Traffic is the same throughout the 24 hours. A new machine starts empty and takes about 20 minutes to fill up through use. Keys are spread by a consistent ring, which moves only the share of the machine being added. A read replica of the database would double its capacity, but it will be ready in five days."
+pergunta = "How do you make the change?"
+opcoes = [
+  ["One machine, wait until the hit rate returns to 95%, and then the other. The database receives about 7,800 reads per second for the first and 7,250 for the second.", 5, "With 9 machines, 1/9 of the keys move: the hit rate falls to 95% × 8/9, or 84.4%, and 7,778 reads go to the database. For the second, 1/10 move. Both stay below 9,000, and the wait in between is what stops them adding up."],
+  ["Both at once, because the ring moves only 20% of the keys, the minimum possible to go from 8 to 10, and so there is a single window of risk.", 1, "Twenty per cent is indeed the minimum. But the hit rate falls to 76%, and 12,000 reads per second reach a database that can take 9,000. The minimum number of keys moved is still too many at once."],
+  ["Wait until the database replica is ready and then add both machines together. The 12,000 reads per second fit within the new capacity of 18,000.", 3, "The sum works, and it leaves the most comfortable margin. But the replica takes five days, memory is at its limit, and the case asks for the change today, with a path that already fits the current database."],
+  ["Replace the ring with the remainder of a division by 10, which shares the keys evenly among all of them, and add both machines at once.", 0, "From 8 to 10, the remainder keeps only 20% of the keys in place. The hit rate falls to 19%, and about 40,000 reads per second bring the database down."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum", "cap"]
+[questoes.pt]
+titulo = "Onde mora a líder"
+caso = '''
+Um registro tem uma réplica em cada região, com líder e maioria de três em cinco. A gravação vai do cliente à líder, e a líder espera as duas respostas mais rápidas. Os tempos de ida e volta, em milissegundos:
+
+```texto
+         Norte  Sul  Leste  Oeste  Centro
+Norte      2     90    60     70     40
+Sul       90      2    50     55     30
+Leste     60     50     2     65     25
+Oeste     70     55    65      2     35
+Centro    40     30    25     35      2
+```
+
+Das gravações, 60% vêm do Sul, 30% do Norte e 10% do Leste. A meta é média de até 70 ms, com o Norte em até 90 ms. O sistema precisa eleger uma líder nova mesmo com duas regiões fora.'''
+pergunta = "Que arranjo cumpre tudo?"
+opcoes = [
+  ["Líder no Sul, onde estão 60% das gravações, com maioria de três. A maior parte dos clientes fica a 2 ms da líder.", 3, "É a escolha mais intuitiva, e o Sul grava em 52 ms. Mas a líder ali espera 50 ms pela maioria: a média vai a 83 ms, e o Norte leva 140. Perto do cliente não quer dizer perto das outras réplicas."],
+  ["Líder no Centro, com confirmação por duas réplicas e eleição por quatro. A espera pela segunda resposta some, e a média cai para 57,5 ms.", 1, "É seguro, porque 2 + 4 passa de 5, e é o mais rápido. Mas eleger pede quatro réplicas. Com duas regiões fora sobram três, e o sistema para sem líder, o que o caso proíbe."],
+  ["Líder no Centro, com maioria de três. O Centro não faz gravações, mas fica perto de todos, e espera 30 ms pela maioria.", 5, "Sul: 30 + 30. Norte: 40 + 30. Leste: 25 + 30. A média é 62,5 ms, com o Norte em 70, e três réplicas ainda elegem líder. O tempo da gravação soma dois trechos, e o Centro é bom nos dois."],
+  ["Uma líder no Sul e outra no Norte, cada uma com as gravações da sua região, trocando as mudanças em segundo plano.", 0, "Grava rápido, mas deixa de ser um registro único: as duas podem dar a mesma posição a fatos diferentes. Uma líder por região só serve quando os dados têm dono, e o caso fala de um registro só."],
+]
+[questoes.en]
+titulo = "Where the leader lives"
+caso = '''
+A log has one replica in each region, with a leader and a majority of three out of five. A write goes from the client to the leader, and the leader waits for the two fastest replies. Round-trip times, in milliseconds:
+
+```texto
+         North  South  East  West  Centre
+North      2     90    60    70     40
+South     90      2    50    55     30
+East      60     50     2    65     25
+West      70     55    65     2     35
+Centre    40     30    25    35      2
+```
+
+Of the writes, 60% come from the South, 30% from the North and 10% from the East. The target is an average of up to 70 ms, with the North within 90 ms. The system must be able to elect a new leader even with two regions down.'''
+pergunta = "Which arrangement meets everything?"
+opcoes = [
+  ["Leader in the South, where 60% of the writes are, with a majority of three. Most clients are 2 ms from the leader.", 3, "It is the most intuitive choice, and the South writes in 52 ms. But a leader there waits 50 ms for the majority: the average goes to 83 ms, and the North takes 140. Close to the client does not mean close to the other replicas."],
+  ["Leader in the Centre, with commits by two replicas and elections by four. The wait for the second reply disappears, and the average falls to 57.5 ms.", 1, "It is safe, because 2 + 4 exceeds 5, and it is the fastest. But an election needs four replicas. With two regions down three remain, and the system stops without a leader, which the case forbids."],
+  ["Leader in the Centre, with a majority of three. The Centre writes nothing, but it is close to everyone and waits 30 ms for the majority.", 5, "South: 30 + 30. North: 40 + 30. East: 25 + 30. The average is 62.5 ms, with the North at 70, and three replicas can still elect a leader. The write time adds up two legs, and the Centre is good at both."],
+  ["One leader in the South and another in the North, each with its own region's writes, exchanging changes in the background.", 0, "It writes fast, but it is no longer a single log: the two may give the same position to different events. One leader per region only works when the data has an owner, and the case is about one log."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["saga"]
+[questoes.pt]
+titulo = "Quem pode dizer não primeiro"
+caso = '''
+Uma empresa de eventos reserva quatro coisas antes de cobrar. Cada passo pode ser recusado, de forma independente, e desfazer um passo já feito custa dinheiro. Uma recusa cancela o pedido:
+
+```texto
+passo              custo de desfazer   chance de recusa
+A  cobertura              40                50 %
+B  taxa da praça           2                10 %
+C  equipe                 30                25 %
+D  brindes                 4                 2 %
+```
+
+Nenhum passo depende de outro, e eles têm de ser feitos em sequência. A diretoria aceita perder, em média, até 7 por pedido com cancelamentos.'''
+pergunta = "Em que ordem você põe os passos?"
+opcoes = [
+  ["A, C, B, D: do que mais recusa para o que menos recusa. Descobrir cedo o \"não\" evita fazer o que será desfeito.", 3, "É uma boa regra, e fica perto: perde 8,1 em média, acima do limite. Ela esquece o preço. Fazer antes a taxa, que custa 2 para desfazer, quase nada pesa e ainda filtra 10% dos pedidos."],
+  ["B, A, C, D: em ordem crescente de custo vezes a chance de aceite, dividido pela chance de recusa.", 5, "Os índices são 18, 40, 90 e 196, e a perda média é 6,1. Trocar dois vizinhos fora dessa ordem nunca piora, e daí sai a prova. As 24 ordens, testadas uma a uma, confirmam o mínimo."],
+  ["B, D, C, A: do mais barato de desfazer para o mais caro. O passo caro fica por último, quando quase tudo já deu certo.", 1, "Deixar o caro para o fim parece prudente, mas ele recusa metade dos pedidos. A cada recusa se desfazem os outros três, e a perda média vai a 13,3, a mais que o dobro da melhor."],
+  ["Qualquer uma. A chance de os quatro aceitarem é 33% em todas as ordens, então o custo médio dos cancelamentos também é o mesmo.", 0, "A chance de chegar ao fim não depende da ordem, e isso está certo. O que muda é quanto já foi feito na hora da recusa: entre a melhor e a pior ordem, a perda vai de 6,1 a 16,2."],
+]
+[questoes.en]
+titulo = "Who can say no first"
+caso = '''
+An events company books four things before charging. Each step may be refused, independently, and undoing a step already done costs money. A refusal cancels the order:
+
+```texto
+step              cost of undoing   chance of refusal
+A  marquee              40                50 %
+B  square fee            2                10 %
+C  crew                 30                25 %
+D  gifts                 4                 2 %
+```
+
+No step depends on another, and they must be done in sequence. The directors accept losing, on average, up to 7 per order through cancellations.'''
+pergunta = "In what order do you put the steps?"
+opcoes = [
+  ["A, C, B, D: from the most often refused to the least. Finding out the \"no\" early avoids doing what will be undone.", 3, "It is a good rule, and it comes close: it loses 8.1 on average, above the limit. It forgets the price. Doing the fee first, which costs 2 to undo, weighs next to nothing and still filters out 10% of the orders."],
+  ["B, A, C, D: in ascending order of cost times the chance of acceptance, divided by the chance of refusal.", 5, "The indices are 18, 40, 90 and 196, and the average loss is 6.1. Swapping two neighbours that are out of this order never makes it worse, and the proof follows. The 24 orders, tested one by one, confirm the minimum."],
+  ["B, D, C, A: from the cheapest to undo to the most expensive. The expensive step comes last, when nearly everything has worked.", 1, "Leaving the expensive one for last looks prudent, but it refuses half the orders. Each refusal undoes the other three, and the average loss goes to 13.3, more than twice the best."],
+  ["Any of them. The chance of all four accepting is 33% in every order, so the average cost of cancellations is the same as well.", 0, "The chance of reaching the end does not depend on the order, and that is right. What changes is how much has been done when the refusal comes: between the best order and the worst, the loss goes from 6.1 to 16.2."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["dlq", "breaker"]
+[questoes.pt]
+titulo = "Dez tentativas contra dezoito minutos"
+caso = "Um consumidor de boletos recebe 40 mensagens por segundo e consegue fazer 100. Quando uma falha, ele espera 2, 4, 8, 16, 32 e depois 60 segundos entre as tentativas. São dez, e a última acontece 302 segundos depois da primeira. Aí a mensagem vai para a fila do que falhou, tratada à mão. Duas vezes por mês, o sistema do banco fica fora por 18 minutos, e milhares de mensagens boas vão parar lá. O contrato dá uma hora para registrar cada boleto. Uma ou duas mensagens por dia são defeituosas de verdade, e a equipe quer vê-las em minutos."
+pergunta = "Que mudança resolve?"
+opcoes = [
+  ["Tirar o teto de 60 segundos e deixar a espera dobrar sempre. As dez tentativas passam a cobrir 1.022 segundos, quase os 18 minutos.", 1, "\"Quase\" ainda manda umas 2.300 mensagens para a fila manual, as que chegam no primeiro minuto da queda. E a última espera, de mais de 8 minutos, atrasa boletos com o banco já de volta."],
+  ["Desviar na primeira falha e reenviar tudo o que está na fila do que falhou a cada cinco minutos, sem limite de vezes.", 0, "As defeituosas voltariam para sempre, misturadas às boas, e ninguém as veria. E a fila que deveria pedir atenção vira um laço de repetição sem dono."],
+  ["Subir para 23 tentativas, com o mesmo teto. A janela vai a 1.082 segundos, e nenhuma mensagem boa se perde em uma queda de 18 minutos.", 3, "Cobre a queda conhecida por 2 segundos, sem mexer no código. O preço é que a mensagem defeituosa também leva 18 minutos para aparecer, e uma queda de 25 traz de volta o mesmo problema."],
+  ["Se o banco falha para todas, parar de consumir e testar de tempos em tempos. Contar tentativas só para a mensagem que falha sozinha.", 5, "Na parada, 43.200 mensagens esperam na fila de origem e escoam em 12 minutos, a 60 por segundo de sobra. A mais atrasada fica perto de 18 minutos, dentro da hora. E a defeituosa aparece em 5 minutos."],
+]
+[questoes.en]
+titulo = "Ten attempts against eighteen minutes"
+caso = "A consumer of payment slips receives 40 messages per second and can handle 100. When one fails, it waits 2, 4, 8, 16, 32 and then 60 seconds between attempts. There are ten, and the last happens 302 seconds after the first. The message then goes to the failure queue, handled by hand. Twice a month, the bank's system is down for 18 minutes, and thousands of good messages end up there. The contract allows one hour to register each slip. One or two messages a day are truly faulty, and the team wants to see them within minutes."
+pergunta = "Which change solves it?"
+opcoes = [
+  ["Remove the 60-second ceiling and let the wait double every time. The ten attempts then cover 1,022 seconds, nearly the 18 minutes.", 1, "\"Nearly\" still sends some 2,300 messages to the manual queue, those that arrive in the first minute of the outage. And the last wait, of more than 8 minutes, delays slips when the bank is already back."],
+  ["Divert on the first failure and resend everything in the failure queue every five minutes, with no limit on the number of times.", 0, "Faulty messages would come back for ever, mixed with the good ones, and nobody would see them. The queue that should call for attention becomes a retry loop without an owner."],
+  ["Go up to 23 attempts, with the same ceiling. The window becomes 1,082 seconds, and no good message is lost in an 18-minute outage.", 3, "It covers the known outage by 2 seconds, without touching the code. The price is that a faulty message also takes 18 minutes to show up, and a 25-minute outage brings the same problem back."],
+  ["If the bank fails for all of them, stop consuming and test from time to time. Count attempts only for a message that fails alone.", 5, "During the stop, 43,200 messages wait in the source queue and drain in 12 minutes, with 60 per second to spare. The latest one is about 18 minutes behind, inside the hour. And a faulty message shows up within 5 minutes."],
+]
+
+[[questoes]]
+dominio = "falha"
+aulas = ["descarte", "pressao"]
+[questoes.pt]
+titulo = "O preço de dizer não"
+caso = "Um serviço de ingressos tem 16 núcleos. Atender custa 10 ms de processador, então o teto é de 1.600 por segundo. Na abertura das vendas chegam 6 mil por segundo durante 20 minutos. O serviço já recusa o excesso, mas só depois de autenticar e ler o pedido, e cada recusa custa 2 ms. A meta é atender 1.400 por segundo na abertura, daqui a dez dias. A empresa tem na entrada um gateway, em outras máquinas e com folga, que consegue recusar por um contador antes de repassar. O que ele deixa passar sem necessidade é recusado no serviço, agora na primeira linha, por 0,1 ms."
+pergunta = "Qual caminho atinge a meta?"
+opcoes = [
+  ["Recusar na entrada, pelo gateway, e na primeira linha do serviço. Mesmo que todo o excesso chegasse ao serviço, ele atenderia uns 1.555 por segundo.", 5, "Hoje sobram (16.000 − 2 × 6.000) / 8, só 500 por segundo: recusar consome a maior parte da máquina. Com a recusa a 0,1 ms, são (16.000 − 600) / 9,9. O gateway melhora ainda mais, e a conta não depende dele."],
+  ["Dobrar para 32 núcleos e manter o código. A capacidade vai a 3.200 por segundo, e a sobra paga as recusas.", 3, "Funciona: (32.000 − 12.000) / 8 dá 2.500 por segundo, acima da meta. Mas paga o dobro para continuar gastando com recusas, e a 16 mil por segundo as recusas levariam tudo de novo. A outra saída usa o que já existe."],
+  ["Diminuir a fila do serviço para 100 lugares. Com fila curta, o excesso é recusado mais cedo e a espera de quem entra diminui.", 1, "A espera melhora, e isso é bom para quem entra. Mas cada recusa continua custando 2 ms, porque acontece depois da leitura. A vazão útil segue perto de 500 por segundo."],
+  ["Parar de recusar e pôr todos em uma fila longa. Sem gastar com recusas, os 16 núcleos atendem 1.600 por segundo durante os 20 minutos.", 0, "Entram 4.400 a mais do que saem por segundo. Em 20 minutos, a fila passa de 5 milhões, e o último esperaria quase uma hora. As pessoas desistem antes, e o serviço passa a trabalhar para quem já foi embora."],
+]
+[questoes.en]
+titulo = "The price of saying no"
+caso = "A ticketing service has 16 cores. Serving a request costs 10 ms of processor time, so the ceiling is 1,600 per second. When sales open, 6,000 per second arrive for 20 minutes. The service already refuses the excess, but only after authenticating and reading the request, and each refusal costs 2 ms. The target is to serve 1,400 per second at the opening, ten days from now. At its entrance the company has a gateway, on other machines and with room to spare, which can refuse by a counter before passing requests on. Whatever it lets through unnecessarily is refused in the service, now on the first line, for 0.1 ms."
+pergunta = "Which path meets the target?"
+opcoes = [
+  ["Refuse at the entrance, in the gateway, and on the service's first line. Even if all the excess reached the service, it would serve some 1,555 per second.", 5, "Today what is left is (16,000 − 2 × 6,000) / 8, only 500 per second: refusing consumes most of the machine. With refusals at 0.1 ms, it is (16,000 − 600) / 9.9. The gateway improves it further, and the sum does not depend on it."],
+  ["Double to 32 cores and keep the code. Capacity goes to 3,200 per second, and the surplus pays for the refusals.", 3, "It works: (32,000 − 12,000) / 8 gives 2,500 per second, above the target. But it pays double to go on spending on refusals, and at 16,000 per second they would take everything again. The other path uses what already exists."],
+  ["Shorten the service's queue to 100 places. With a short queue, the excess is refused earlier and those who get in wait less.", 1, "The wait improves, and that is good for those who get in. But each refusal still costs 2 ms, because it happens after the reading. Useful output stays at about 500 per second."],
+  ["Stop refusing and put everyone in a long queue. With nothing spent on refusals, the 16 cores serve 1,600 per second for the 20 minutes.", 0, "Each second, 4,400 more come in than go out. In 20 minutes the queue passes 5 million, and the last person would wait nearly an hour. People give up sooner, and the service ends up working for those who have left."],
+]
+
+# 26 a 30: leitura crítica de pesquisa
+
+[[questoes]]
+dominio = "falha"
+aulas = ["cascata"]
+[questoes.pt]
+titulo = "Os doze piores melhoraram"
+caso = "Estudo fictício. Uma empresa com 90 serviços parecidos teve 180 incidentes no primeiro trimestre. Os 12 serviços com mais incidentes, que somaram 54, receberam um orçamento de repetições, que limita as novas tentativas a 10% dos pedidos. No trimestre seguinte, esses 12 tiveram 24 incidentes. Os outros 78 foram de 126 para 154. O texto conclui: \"o orçamento reduziu os incidentes em 56%\" e pede verba para levá-lo a todos os serviços."
+pergunta = "O que esse desenho permite concluir?"
+opcoes = [
+  ["Que o orçamento funciona, e ainda mais do que o texto diz. Os outros serviços pioraram 22% no mesmo período, então o efeito real passa de 56%.", 0, "A comparação com os outros parece reforçar o resultado, mas os dois grupos foram separados pelo próprio número de incidentes. Quem ficou de fora por ter tido um bom trimestre tende a piorar, com ou sem orçamento."],
+  ["Que há um efeito, de tamanho incerto. Com 54 e 24 incidentes, falta um intervalo de confiança, e mais dois trimestres o deixariam mais estreito.", 3, "Pedir o intervalo é correto. Mas ele mede o acaso dentro do grupo, e não a forma como o grupo foi escolhido. Mais trimestres dos mesmos 12 dariam um número preciso para uma comparação que continua torta."],
+  ["Que nada foi aprendido. Sem sorteio, um estudo em produção não serve de evidência, e o mecanismo teria de ser testado do zero em laboratório.", 1, "O sorteio seria melhor, mas a conclusão vai longe demais. Dá para comparar com serviços igualmente ruins que não mudaram, e a empresa já tem os dados do próximo grupo da lista."],
+  ["Quase nada sobre o orçamento. Escolher os piores de um trimestre já traz melhora no seguinte: 12 serviços médios teriam os mesmos 24.", 5, "A média é 2 por serviço, e 12 × 2 = 24, exatamente o que se viu. Se os 90 fossem iguais e só a sorte variasse, os 12 piores somariam perto de 54 em um trimestre e 24 no outro. Falta um grupo tão ruim quanto, sem o orçamento."],
+]
+[questoes.en]
+titulo = "The twelve worst improved"
+caso = "Fictional study. A company with 90 similar services had 180 incidents in the first quarter. The 12 services with the most incidents, 54 between them, were given a retry budget, which limits new attempts to 10% of requests. In the following quarter, those 12 had 24 incidents. The other 78 went from 126 to 154. The text concludes: \"the budget reduced incidents by 56%\" and asks for money to extend it to every service."
+pergunta = "What does this design allow you to conclude?"
+opcoes = [
+  ["That the budget works, even better than the text says. The other services got 22% worse in the same period, so the real effect exceeds 56%.", 0, "The comparison with the others seems to strengthen the result, but the two groups were separated by the number of incidents itself. Those left out because they had a good quarter tend to get worse, with or without a budget."],
+  ["That there is an effect of uncertain size. With 54 and 24 incidents, a confidence interval is missing, and two more quarters would make it narrower.", 3, "Asking for the interval is right. But it measures chance inside the group, not the way the group was chosen. More quarters of the same 12 would give a precise number for a comparison that is still skewed."],
+  ["That nothing was learned. Without random assignment, a study in production is not evidence, and the mechanism would have to be tested from scratch in a laboratory.", 1, "Random assignment would be better, but the conclusion goes too far. You can compare with equally bad services that did not change, and the company already has the data for the next group on the list."],
+  ["Almost nothing about the budget. Choosing a quarter's worst already brings an improvement in the next: 12 average services would have the same 24 incidents.", 5, "The average is 2 per service, and 12 × 2 = 24, exactly what was seen. If all 90 were alike and only luck varied, the worst 12 would add up to about 54 in one quarter and 24 in the next. What is missing is an equally bad group without the budget."],
+]
+
+[[questoes]]
+dominio = "capacidade"
+aulas = ["cauda"]
+[questoes.pt]
+titulo = "A cópia que fez milagre a 25%"
+caso = "Estudo fictício. Os autores mandam uma segunda cópia de cada consulta que passa de 90 ms, o p95 do banco em repouso, e ficam com a primeira resposta. Com o banco a 25% de uso e lentidão causada por pausas de cada máquina, o p99 caiu de 480 para 120 ms, com 5% de carga a mais. Foram seis horas, com repetições e intervalo estreito. Seu banco roda a 70% nos horários de pico. Nessas horas, 40% das consultas passam de 90 ms, porque todas esperam na mesma fila. A diretoria quer ligar a técnica com os mesmos 90 ms."
+pergunta = "O que o estudo autoriza para o seu caso?"
+opcoes = [
+  ["Ligar com os 90 ms. O estudo tem repetição e intervalo estreito, e a carga extra medida, de 5%, levaria seu banco de 70% para menos de 74%.", 0, "Os 5% vêm da definição de p95 no banco em repouso. No seu pico, 40% das consultas pedem cópia, e 70% × 1,4 dá 98% de uso. A técnica criaria a fila que deveria esconder."],
+  ["Concluir que ela funciona quando a lentidão é de uma máquina e há folga. Para a sua fila comum, falta um teste a 70% de uso, com um limite para o total de cópias.", 5, "O estudo é bom dentro das condições dele. No seu pico, a causa é a fila, que as cópias alongam: sem limite, o uso iria perto de 98%. O teste precisa reproduzir essa condição e ter uma trava contra ela."],
+  ["Ligar com o disparo recalculado a cada minuto pelo p95 do momento, o que mantém as cópias em 5% e o banco em cerca de 74%.", 3, "É a versão prudente, e evita o desastre dos 98%. Mas o estudo não mediu esse caso: quando a espera vem de uma fila de todos, a segunda cópia entra na mesma fila, e o ganho pode ser nenhum."],
+  ["Descartar o estudo. Um teste em condição controlada não diz nada sobre produção, e a decisão deve esperar um artigo com um banco igual ao seu.", 1, "A cautela aponta para o lado certo, mas perde o que o estudo ensina: o mecanismo e a condição em que ele vale. Um artigo com o seu banco não vai aparecer; o teste, você pode fazer."],
+]
+[questoes.en]
+titulo = "The copy that worked wonders at 25%"
+caso = "Fictional study. The authors send a second copy of every query that exceeds 90 ms, the p95 of the database at rest, and keep the first reply. With the database at 25% utilisation and slowness caused by pauses in individual machines, the p99 fell from 480 to 120 ms, with 5% more load. The runs lasted six hours, with repetitions and a narrow interval. Your database runs at 70% at peak times. At those times, 40% of queries exceed 90 ms, because they all wait in the same queue. The directors want to switch the technique on with the same 90 ms."
+pergunta = "What does the study authorise in your case?"
+opcoes = [
+  ["Switching it on with the 90 ms. The study has repetitions and a narrow interval, and the extra load measured, 5%, would take your database from 70% to under 74%.", 0, "The 5% comes from the definition of the p95 with the database at rest. At your peak, 40% of queries ask for a copy, and 70% × 1.4 gives 98% utilisation. The technique would create the queue it was meant to hide."],
+  ["Concluding that it works when slowness belongs to one machine and there is room to spare. For your shared queue, you need a test at 70% utilisation, with a cap on total copies.", 5, "The study is good within its own conditions. At your peak, the cause is the queue, which copies make longer: without a cap, utilisation would approach 98%. The test must reproduce that condition and have a brake against it."],
+  ["Switching it on with the trigger recalculated every minute from the current p95, which keeps copies at 5% and the database at about 74%.", 3, "It is the prudent version, and it avoids the disaster of 98%. But the study did not measure this case: when the wait comes from a queue shared by all, the second copy joins the same queue, and the gain may be nil."],
+  ["Discarding the study. A test in controlled conditions says nothing about production, and the decision should wait for a paper with a database like yours.", 1, "The caution points the right way, but it loses what the study teaches: the mechanism and the condition in which it holds. A paper with your database will not turn up; the test is one you can run."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["quorum"]
+[questoes.pt]
+titulo = "Dezoito milhões de estados sem defeito"
+caso = "Estudo fictício. Um grupo descreve em um modelo o seu protocolo de consenso e manda um verificador visitar todos os estados possíveis com 3 servidores, 2 valores e até 2 quedas. São 18 milhões de estados, e em nenhum deles duas líderes confirmam valores diferentes. No modelo, um servidor que volta lembra o voto que deu. O produto roda com 5 servidores. Para ganhar velocidade, ele responde ao pedido de voto antes de forçar a gravação em disco. O texto conclui: \"provamos que o produto nunca perde dados\"."
+pergunta = "Qual crítica é a mais importante?"
+opcoes = [
+  ["O modelo tem 3 servidores, e o produto tem 5. A verificação deveria ser repetida com 5 e mais valores antes de qualquer afirmação sobre o produto.", 3, "O limite é real, e repetir com 5 é um bom pedido. Mas o modelo maior ainda suporia um disco que lembra, e daria \"sem defeito\" de novo. O produto continuaria fora do que foi verificado."],
+  ["Um verificador de modelos não prova nada, porque ninguém executa o modelo. Só testes do programa real, com quedas de verdade, servem de evidência.", 1, "É certo que o modelo não é o programa, e os testes reais são necessários. Mas visitar todos os estados é uma prova para aquele tamanho e aquelas hipóteses, e acha defeitos de ordem que testes raramente encontram."],
+  ["O modelo supõe que o voto sobrevive à queda, e o produto pode esquecê-lo. Um servidor que vota duas vezes no mesmo termo permite duas líderes.", 5, "É a hipótese que sustenta a segurança, e o produto a viola. Nenhum estado visitado contém essa falha, então o resultado não a exclui. O conserto é gravar antes de responder, ou pôr o esquecimento no modelo e ver o que quebra."],
+  ["Nenhuma grave. Se três servidores não divergem em 18 milhões de estados, cinco são ainda mais seguros, porque a maioria fica maior.", 0, "Mais servidores toleram mais quedas, mas também criam ordens que o modelo menor não tem. E o tamanho da maioria não ajuda quando quem vota esquece que votou."],
+]
+[questoes.en]
+titulo = "Eighteen million states without a fault"
+caso = "Fictional study. A group describes its consensus protocol in a model and has a checker visit every possible state with 3 servers, 2 values and up to 2 crashes. There are 18 million states, and in none of them do two leaders commit different values. In the model, a server that comes back remembers the vote it gave. The product runs with 5 servers. To gain speed, it replies to a vote request before forcing the write to disk. The text concludes: \"we have proved that the product never loses data\"."
+pergunta = "Which criticism matters most?"
+opcoes = [
+  ["The model has 3 servers, and the product has 5. The check should be repeated with 5 and with more values before any claim about the product.", 3, "The limit is real, and repeating it with 5 is a good request. But the larger model would still assume a disk that remembers, and would say \"no fault\" again. The product would remain outside what was checked."],
+  ["A model checker proves nothing, because nobody runs the model. Only tests of the real program, with real crashes, count as evidence.", 1, "It is true that the model is not the program, and real tests are needed. But visiting every state is a proof for that size and those assumptions, and it finds ordering faults that tests rarely meet."],
+  ["The model assumes that a vote survives a crash, and the product may forget it. Voting twice in the same term makes two leaders possible.", 5, "It is the assumption that holds up safety, and the product breaks it. No state visited contains this failure, so the result does not rule it out. The fix is to write before replying, or to put forgetting in the model and see what breaks."],
+  ["None that is serious. If three servers do not diverge in 18 million states, five are safer still, because the majority is larger.", 0, "More servers tolerate more crashes, but they also create orderings the smaller model does not have. And the size of the majority does not help when a voter forgets that it has voted."],
+]
+
+[[questoes]]
+dominio = "mensageria"
+aulas = ["sagatempo"]
+[questoes.pt]
+titulo = "Quarenta por cento mais rápido na segunda semana"
+caso = "Estudo fictício. Vinte e quatro profissionais procuram defeitos em um sistema de pedidos. Na primeira semana, todos usam a versão coreografada, em que cada serviço reage aos eventos dos outros. Na segunda, todos usam a versão com coordenador, no mesmo sistema e com defeitos do mesmo tipo. O tempo médio cai 40%, com p de 0,002. Os autores concluem que o coordenador torna a depuração 40% mais rápida. Sua empresa quer usar esse número para decidir uma migração."
+pergunta = "Qual é a falha que mais pesa?"
+opcoes = [
+  ["A ordem foi igual para todos. Na segunda semana, as pessoas já conheciam o sistema e os defeitos, e isso se mistura ao coordenador.", 5, "O estilo e a prática mudaram juntos, em 100% dos casos. Um p pequeno diz que a queda não é acaso, e não diz de onde ela vem. Metade das pessoas deveria ter começado pela outra versão."],
+  ["A amostra é pequena. Com 24 pessoas, uma ou duas muito rápidas puxam a média, e o estudo precisaria de cem ou mais para sustentar os 40%.", 3, "Amostra maior daria um número mais firme, e olhar as pessoas uma a uma é boa ideia. Mas cem pessoas na mesma ordem repetiriam a mesma mistura, só que com mais precisão."],
+  ["O estudo mede depuração, e a migração envolve também custo, prazo e operação. O número está certo, mas responde só a uma parte da decisão.", 1, "É verdade que a decisão é maior que esse número. Só que a frase aceita os 40% como medida do coordenador, e é justamente isso que o desenho não sustenta."],
+  ["Nenhuma que mude a conclusão. Cada pessoa foi comparada consigo mesma, o que elimina as diferenças de habilidade, e o p de 0,002 afasta o acaso.", 0, "Comparar a pessoa consigo mesma remove a habilidade, e é uma força do desenho. Mas a pessoa da segunda semana sabe mais que a da primeira. Esse aprendizado entra inteiro na conta do coordenador."],
+]
+[questoes.en]
+titulo = "Forty per cent faster in the second week"
+caso = "Fictional study. Twenty-four professionals look for faults in an ordering system. In the first week, all of them use the choreographed version, in which each service reacts to the others' events. In the second, all of them use the version with a coordinator, on the same system and with faults of the same kind. The average time falls by 40%, with a p of 0.002. The authors conclude that the coordinator makes debugging 40% faster. Your company wants to use this number to decide on a migration."
+pergunta = "Which flaw weighs most?"
+opcoes = [
+  ["The order was the same for everyone. In the second week, people already knew the system and the faults, and that mixes with the coordinator.", 5, "Style and practice changed together, in 100% of cases. A small p says that the fall is not chance; it does not say where it comes from. Half of the people should have started with the other version."],
+  ["The sample is small. With 24 people, one or two very fast ones pull the average, and the study would need a hundred or more to support the 40%.", 3, "A larger sample would give a firmer number, and looking at people one by one is a good idea. But a hundred people in the same order would repeat the same mixture, only more precisely."],
+  ["The study measures debugging, and a migration also involves cost, time and operation. The number is right, but it answers only one part of the decision.", 1, "It is true that the decision is larger than this number. But the sentence accepts the 40% as a measure of the coordinator, and that is exactly what the design does not support."],
+  ["None that changes the conclusion. Each person was compared with themselves, which removes differences in skill, and the p of 0.002 rules out chance.", 0, "Comparing people with themselves removes skill, and that is a strength of the design. But the person in the second week knows more than in the first. All of that learning is credited to the coordinator."],
+]
+
+[[questoes]]
+dominio = "consistencia"
+aulas = ["replica", "lerescrita"]
+[questoes.pt]
+titulo = "Uma leitura antiga em cinco mil"
+caso = "Estudo fictício. Um banco replicado é medido com 100 milhões de operações, com a conta sorteada por igual entre 10 milhões e sem ligação entre uma operação e a próxima. Em 0,02% das leituras, a cópia ainda não tinha a última gravação daquela conta. O atraso da cópia é exponencial, com média de 100 ms, e bate com o do seu ambiente. No seu aplicativo, a pessoa grava e a tela relê a mesma conta 300 ms depois, 1,2 milhão de vezes por dia. Um gerente calcula 240 leituras antigas por dia e propõe aceitar."
+pergunta = "Como você responde ao cálculo?"
+opcoes = [
+  ["O cálculo serve, com uma margem. Como o atraso médio é o mesmo, dobrar a taxa para 0,04% cobre as diferenças de ambiente, e são menos de 500 por dia.", 0, "O atraso é igual, mas a taxa não é uma propriedade do banco. Ela depende de quanto tempo passa entre gravar e ler a mesma conta. A margem de duas vezes esconde uma diferença de 250."],
+  ["A taxa não se transfere. Pelo atraso medido, uma leitura 300 ms depois da gravação é antiga em 5% das vezes: perto de 60 mil por dia.", 5, "Com média de 100 ms, a chance de a cópia ainda não ter a mudança depois de 300 ms é e elevado a −3, ou 5%. No teste, duas operações seguidas quase nunca tocavam a mesma conta. O que se transfere é o atraso, e não a taxa."],
+  ["A taxa pode não se transferir, porque contas reais são desiguais. Repetir o teste com poucas contas concentrando a maior parte das operações dará o número certo.", 3, "A desigualdade importa, e o novo teste chegaria mais perto. Mas o que manda no seu caso é a tela que relê logo depois de gravar. Sem reproduzir essa sequência, a taxa continua a de outro uso."],
+  ["Não dá para dizer nada sem medir em produção. Um teste sintético, com qualquer distribuição, não serve para prever a experiência de uma pessoa.", 1, "Medir em produção é mesmo o passo seguinte. Mas o atraso medido já permite uma previsão, e ela muda a decisão hoje: 60 mil por dia, e não 240."],
+]
+[questoes.en]
+titulo = "One stale read in five thousand"
+caso = "Fictional study. A replicated database is measured with 100 million operations, with the account drawn evenly from 10 million and no link between one operation and the next. In 0.02% of reads, the copy did not yet have that account's last write. The copy's delay is exponential, with an average of 100 ms, and it matches your environment's. In your app, a person writes and the screen reads the same account again 300 ms later, 1.2 million times a day. A manager calculates 240 stale reads a day and proposes accepting them."
+pergunta = "How do you answer the calculation?"
+opcoes = [
+  ["The calculation will do, with a margin. As the average delay is the same, doubling the rate to 0.04% covers differences in environment, and that is under 500 a day.", 0, "The delay is the same, but the rate is not a property of the database. It depends on how much time passes between writing and reading the same account. A margin of two hides a difference of 250 times."],
+  ["The rate does not transfer. From the measured delay, a read 300 ms after the write is stale 5% of the time: about 60,000 a day.", 5, "With an average of 100 ms, the chance that the copy still lacks the change after 300 ms is e to the power of −3, or 5%. In the test, two operations in a row almost never touched the same account. What transfers is the delay, not the rate."],
+  ["The rate may not transfer, because real accounts are uneven. Repeating the test with a few accounts taking most of the operations will give the right number.", 3, "Unevenness matters, and the new test would come closer. But what rules your case is the screen that reads again right after writing. Without reproducing that sequence, the rate still belongs to another use."],
+  ["Nothing can be said without measuring in production. A synthetic test, with any distribution, cannot predict what a person will experience.", 1, "Measuring in production is indeed the next step. But the measured delay already allows a prediction, and it changes today's decision: 60,000 a day, not 240."],
+]

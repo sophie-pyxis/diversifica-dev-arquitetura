@@ -1,0 +1,1465 @@
+tipo = "tecnica"
+niveis = [8]
+minutos = 120
+corte = 120
+pontos = [5, 3, 1, 0]
+conferido = "2026-12-30"
+modelo = "https://dais.cs.illinois.edu/education/qual-information/past-qualifying-exams/spring-2020-dais-phd-qualification-exam-reading-list/"
+[pt]
+arquivo = "tecnica-dados"
+titulo = "Prova técnica: dados"
+resumo = "Quarenta questões de demonstração, leitura, conta e pesquisa, 120 minutos, 120 pontos de 200 para passar"
+calibre = "A altura é a de um exame de qualificação de doutorado. A referência é a lista de leitura do exame do grupo de dados e sistemas inteligentes da Universidade de Illinois, da primavera de 2020, no link abaixo. De lá vêm os assuntos de bancos de dados que esta prova também cobra: modelagem, dependências e normalização, controle de concorrência, replicação, índices, otimização de consultas, SQL e análise. Vem também a regra de aplicar o conceito em vez de defini-lo. A página não informa tempo, número de questões nem corte, e esses três são deste curso. As questões de fluxo, qualidade e governança seguem as aulas daqui. Sete questões partem de repositórios públicos da autora, que usam dados sintéticos; o trecho necessário está no enunciado. Os outros casos, nomes e números são inventados, e os estudos fictícios avisam isso. Esta prova não é oficial, não prepara para nenhum exame em particular, e ninguém daquela universidade a revisou ou aprovou."
+[en]
+arquivo = "technical-data"
+titulo = "Technical exam: data"
+resumo = "Forty questions on proofs, reading, sums and research, 120 minutes, 120 points out of 200 to pass"
+calibre = "The level is that of a doctoral qualifying exam. The reference is the reading list for the exam of the data and information systems group at the University of Illinois, spring 2020, in the link below. From it come the database subjects that this exam also covers: modelling, dependencies and normal forms, concurrency control, replication, indexes, query optimisation, SQL and analytics. So does the rule of applying a concept instead of defining it. The page gives no duration, number of questions or pass mark, and those three are this course's own. The questions on streams, quality and governance follow the lessons here. Seven questions start from the author's public repositories, which use synthetic data; the extract you need is in the question. All other cases, names and numbers are invented, and the fictional studies say so. This exam is not official, does not prepare for any particular exam, and nobody at that university has reviewed or approved it."
+[dominios.pt]
+sql = "SQL, planos e transações"
+modelagem = "Modelagem e chaves"
+lakehouse = "Arquivos e tabelas abertas"
+ingestao = "Ingestão e reprocesso"
+qualidade = "Qualidade e contratos"
+fluxo = "Eventos e fluxo"
+consumo = "Métricas, linhagem e governança"
+[dominios.en]
+sql = "SQL, plans and transactions"
+modelagem = "Modelling and keys"
+lakehouse = "Files and open tables"
+ingestao = "Ingestion and reprocessing"
+qualidade = "Quality and contracts"
+fluxo = "Events and streams"
+consumo = "Metrics, lineage and governance"
+
+[[questoes]]
+dominio = "sql"
+aulas = ["null", "join"]
+[questoes.pt]
+titulo = "A troca que o revisor chamou de óbvia"
+caso = '''Uma revisão de código quer trocar a primeira consulta pela segunda, porque `NOT EXISTS` costuma receber um plano melhor:
+
+```sql
+SELECT a FROM r WHERE a NOT IN (SELECT b FROM s);
+
+SELECT a FROM r
+WHERE NOT EXISTS (SELECT 1 FROM s WHERE s.b = r.a);
+```
+
+A justificativa escrita foi: "`s.b` está declarada `NOT NULL`, então as duas são equivalentes para quaisquer dados". A coluna `r.a` aceita nulos, e `s` às vezes está vazia.'''
+pergunta = "A justificativa se sustenta?"
+opcoes = [
+  ["Não. As duas diferem sempre que `r.a` tem nulos, então a troca só vale depois de declarar `r.a` também como `NOT NULL`.", 3, "Acha a coluna culpada, e a condição proposta é segura. Mas o “sempre” é falso: com `s` vazia, `NOT IN` é verdadeiro até para `a` nula, e as consultas coincidem."],
+  ["Não. Se `r.a` é nula e `s` tem linhas, a primeira descarta a linha e a segunda a mantém. Falta exigir `r.a` sem nulos ou `s` vazia.", 5, "Com `a` nula, `a NOT IN (2)` é desconhecido e o `WHERE` descarta. No `NOT EXISTS`, a subconsulta não acha par e a linha fica. Com `s` vazia, as duas devolvem tudo. Rodamos os dois casos no DuckDB e no SQLite."],
+  ["Sim, desde que o banco siga o padrão. O único caso conhecido de diferença é um nulo na lista da direita, e a restrição de `s.b` o elimina.", 1, "O nulo à direita é o caso famoso e foi mesmo eliminado. A comparação tem dois lados, e o nulo da esquerda produz o mesmo desconhecido."],
+  ["Não. O `NOT EXISTS` conta repetições de `s.b`, então uma linha de `r` com dois pares sairia duas vezes, e falta exigir que `s.b` seja única.", 0, "Confunde a condição com uma junção. `NOT EXISTS` só responde se há par ou não, e nunca multiplica linhas de `r`."],
+]
+[questoes.en]
+titulo = "The swap the reviewer called obvious"
+caso = '''A code review wants to replace the first query with the second, because `NOT EXISTS` tends to get a better plan:
+
+```sql
+SELECT a FROM r WHERE a NOT IN (SELECT b FROM s);
+
+SELECT a FROM r
+WHERE NOT EXISTS (SELECT 1 FROM s WHERE s.b = r.a);
+```
+
+The written justification was: "`s.b` is declared `NOT NULL`, so the two are equivalent for any data". The column `r.a` accepts nulls, and `s` is sometimes empty.'''
+pergunta = "Does the justification hold?"
+opcoes = [
+  ["No. The two differ whenever `r.a` has nulls, so the swap is only valid after `r.a` is declared `NOT NULL` as well.", 3, "It finds the guilty column, and the proposed condition is safe. But “whenever” is false: with `s` empty, `NOT IN` is true even for a null `a`, and the queries agree."],
+  ["No. If `r.a` is null and `s` has rows, the first drops the row and the second keeps it. It must also require `r.a` without nulls or `s` empty.", 5, "With `a` null, `a NOT IN (2)` is unknown and the `WHERE` drops it. In `NOT EXISTS` the subquery finds no match and the row stays. With `s` empty, both return everything. We ran both cases in DuckDB and SQLite."],
+  ["Yes, provided the database follows the standard. The only known case of difference is a null in the list on the right, and the constraint on `s.b` removes it.", 1, "The null on the right is the famous case and has indeed been removed. The comparison has two sides, and the null on the left produces the same unknown."],
+  ["No. `NOT EXISTS` counts repeats of `s.b`, so a row of `r` with two matches would come out twice, and `s.b` must also be required to be unique.", 0, "This confuses the condition with a join. `NOT EXISTS` only answers whether there is a match, and never multiplies rows of `r`."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["join", "null"]
+[questoes.pt]
+titulo = "O passo que esqueceu a linha sem par"
+caso = '''Um otimizador caseiro reagrupa junções à esquerda: troca `(R ⟕ S) ⟕ T` por `R ⟕ (S ⟕ T)`. A condição `p` liga R a S, e `q` liga S a T.
+
+A demonstração separa dois casos para cada linha `r`. Caso 1: `r` tem par em S; os dois lados produzem as mesmas linhas. Caso 2: `r` não tem par em S; "os dois lados produzem `r` completada com nulos". A demonstração não usa nenhuma hipótese sobre `q`.
+
+Em produção, com `q` igual a `coalesce(s.grupo, 'geral') = t.grupo`, as duas formas deram resultados diferentes.'''
+pergunta = "Que hipótese conserta a demonstração, e onde ela entra?"
+opcoes = [
+  ["No caso 2: T não pode estar vazia nem ter grupos sem par em S, porque aí o lado direito perde as linhas de S que seriam completadas.", 0, "`S ⟕ T` guarda todas as linhas de S, mesmo com T vazia. A diferença nasce da linha de nulos criada à esquerda, e não de linhas perdidas à direita."],
+  ["No caso 1: a coluna de S usada em `p` precisa ser única, para que cada linha de R tenha no máximo um par nos dois lados.", 1, "A unicidade evita multiplicar linhas, um cuidado útil em relatórios. Mas no caso 1 os dois lados repetem do mesmo jeito, com ou sem chave única."],
+  ["No caso 2: `q` não pode ser verdadeira quando todas as colunas de S são nulas, senão `r` sem par ainda casa com T.", 5, "O `coalesce` transforma o nulo criado pela junção em `'geral'`, e T casa. À direita, S e T se juntam antes, e essa linha só de nulos nunca existe. Rodamos o contraexemplo, e só a forma da esquerda trouxe T preenchida."],
+  ["No caso 2: `q` precisa ser uma igualdade direta entre uma coluna de S e uma de T, sem função nenhuma em volta das colunas.", 3, "Uma igualdade direta rejeita nulos, então a troca fica correta. É mais forte que o necessário: `upper(s.grupo) = t.grupo` tem função e também é segura."],
+]
+[questoes.en]
+titulo = "The step that forgot the unmatched row"
+caso = '''A home-made optimiser regroups left joins: it replaces `(R ⟕ S) ⟕ T` with `R ⟕ (S ⟕ T)`. The condition `p` links R to S, and `q` links S to T.
+
+The proof splits into two cases for each row `r`. Case 1: `r` has a match in S; both sides produce the same rows. Case 2: `r` has no match in S; "both sides produce `r` padded with nulls". The proof uses no hypothesis about `q`.
+
+In production, with `q` equal to `coalesce(s.team, 'general') = t.team`, the two forms gave different results.'''
+pergunta = "Which hypothesis repairs the proof, and where does it enter?"
+opcoes = [
+  ["In case 2: T must not be empty or hold teams with no match in S, because then the right-hand side loses the rows of S that would be padded.", 0, "`S ⟕ T` keeps every row of S, even with T empty. The difference comes from the row of nulls created on the left, and not from rows lost on the right."],
+  ["In case 1: the column of S used in `p` must be unique, so that each row of R has at most one match on both sides.", 1, "Uniqueness avoids multiplying rows, a useful care in reports. But in case 1 both sides repeat in the same way, with or without a unique key."],
+  ["In case 2: `q` must not be true when every column of S is null, or an unmatched `r` still matches T.", 5, "The `coalesce` turns the null created by the join into `'general'`, and T matches. On the right, S and T are joined first, and that all-null row never exists. We ran the counterexample, and only the left-hand form filled in T."],
+  ["In case 2: `q` must be a direct equality between a column of S and a column of T, with no function at all around the columns.", 3, "A direct equality rejects nulls, so the swap becomes correct. It is stronger than needed: `upper(s.team) = t.team` has a function and is also safe."],
+]
+
+[[questoes]]
+dominio = "modelagem"
+aulas = ["joindup", "grao"]
+[questoes.pt]
+titulo = "A média que perdoa a repetição"
+caso = '''Depois de uma junção errada, cada pedido aparece `m` vezes, uma por item. A soma do valor sai inflada, e todos concordam. Sobre a média, um analista escreve:
+
+"A média está a salvo. A repetição multiplica o numerador e o denominador, então o fator se cancela."
+
+Três pedidos servem de teste: valores 100, 100 e 400, com 1, 1 e 4 itens. A média verdadeira é 200.'''
+pergunta = "O que a conta mostra sobre a afirmação?"
+opcoes = [
+  ["A média sai 300. O desvio é a covariância entre `m` e o valor, dividida pela média de `m`; só some quando essa covariância é zero.", 5, "A soma repetida é 1.800, e as linhas são 6. A covariância é 200 e a média de `m` é 2, então o desvio é 100. Repetição igual para todos zera a covariância, e repetição sem relação com o valor também."],
+  ["A média sai 300, e `AVG(DISTINCT valor)` conserta, porque devolve a cada pedido o peso de uma linha antes de dividir.", 0, "`DISTINCT` tira valores repetidos, e não pedidos repetidos. Os dois pedidos de 100 viram um, e a média sai 250."],
+  ["A média sai 300. O fator só se cancela quando todos os pedidos têm exatamente o mesmo número de itens, e aqui um deles tem quatro.", 3, "A conta está certa, e a condição garante a média correta. Mas ela é suficiente, e não necessária: com `m` diferente e sem relação com o valor, o desvio também é zero."],
+  ["A média sai 200, porque a repetição é um peso, e pesos positivos preservam qualquer medida de centro calculada sobre as mesmas entidades.", 1, "Pesos positivos mantêm a média entre o menor e o maior valor, e só isso. O pedido de 400 passou a valer quatro linhas em seis."],
+]
+[questoes.en]
+titulo = "The average that forgives repeats"
+caso = '''After a faulty join, each order appears `m` times, once per item. The sum of the amount comes out inflated, and everybody agrees on that. About the average, an analyst writes:
+
+"The average is safe. The repetition multiplies the numerator and the denominator, so the factor cancels out."
+
+Three orders serve as a test: amounts 100, 100 and 400, with 1, 1 and 4 items. The true average is 200.'''
+pergunta = "What does the sum show about the claim?"
+opcoes = [
+  ["The average comes out as 300. The gap is the covariance between `m` and the amount over the mean of `m`; it vanishes only when that is zero.", 5, "The repeated sum is 1,800 over 6 rows. The covariance is 200 and the mean of `m` is 2, so the gap is 100. Equal repetition for everyone makes the covariance zero, and so does repetition unrelated to the amount."],
+  ["The average comes out as 300, and `AVG(DISTINCT amount)` repairs it, because it gives each order the weight of one row again before dividing.", 0, "`DISTINCT` removes repeated values, not repeated orders. The two orders of 100 become one, and the average comes out as 250."],
+  ["The average comes out as 300. The factor only cancels when every order has exactly the same number of items, and here one of them has four, unlike the rest.", 3, "The sum is right, and the condition guarantees a correct average. But it is sufficient, not necessary: with a varying `m` that is unrelated to the amount, the gap is also zero."],
+  ["The average comes out as 200, because repetition is a weight, and positive weights preserve any measure of centre calculated over the same entities.", 1, "Positive weights keep the average between the smallest and the largest value, and nothing more. The 400 order now counts for four rows out of six."],
+]
+
+[[questoes]]
+dominio = "modelagem"
+aulas = ["normal", "rel"]
+[questoes.pt]
+titulo = "Um fornecedor por categoria"
+caso = '''Uma rede de mercados tem a tabela `abastece(loja, categoria, fornecedor)`. Duas regras valem sempre: cada loja tem um só fornecedor por categoria, e cada fornecedor atende uma só categoria.
+
+Um projetista nota que a categoria de um fornecedor se repete em várias linhas. Ele propõe dividir em `forn(fornecedor, categoria)` e `contrato(loja, fornecedor)`, com chaves primárias `fornecedor` e `(loja, fornecedor)`, e afirma: "a divisão não perde informação, então todas as regras continuam garantidas pelas chaves".'''
+pergunta = "O que se pode afirmar?"
+opcoes = [
+  ["A divisão perde informação: na junção de volta aparecem combinações de loja e categoria que nunca existiram na tabela original.", 1, "Isso acontece quando a coluna comum não é chave de nenhum dos lados. Aqui `fornecedor` é a chave de `forn`, então cada contrato encontra uma só linha."],
+  ["A divisão é correta e as duas regras ficam garantidas, desde que `contrato.fornecedor` seja chave estrangeira de `forn`, para não haver contrato sem categoria.", 3, "A chave estrangeira é necessária e boa. Ela garante que o fornecedor existe, mas não impede que uma loja contrate dois da mesma categoria."],
+  ["A tabela original nem está na terceira forma normal, porque `fornecedor` determina `categoria` sem ser chave; dividir é obrigatório antes de falar em regras.", 0, "`categoria` faz parte da chave `(loja, categoria)`, e a terceira forma aceita esse caso. O que ela viola é a forma de Boyce-Codd, mais exigente."],
+  ["A junção recupera os dados, mas a regra da loja se perde: dois fornecedores da mesma categoria entram na mesma loja sem violar chave nenhuma.", 5, "A divisão é sem perda, porque `fornecedor` determina a categoria. Já “uma loja, uma categoria, um fornecedor” atravessa as duas tabelas. Aqui não há forma que tire toda repetição e guarde as duas regras só com chaves; é preciso escolher."],
+]
+[questoes.en]
+titulo = "One supplier per category"
+caso = '''A supermarket chain has the table `supplies(shop, category, supplier)`. Two rules always hold: each shop has a single supplier per category, and each supplier serves a single category.
+
+A designer notices that a supplier's category is repeated over many rows. He proposes splitting into `sup(supplier, category)` and `contract(shop, supplier)`, with primary keys `supplier` and `(shop, supplier)`, and claims: "the split loses no information, so every rule is still guaranteed by the keys".'''
+pergunta = "What can be said?"
+opcoes = [
+  ["The split loses information: joining back produces combinations of shop and category that never existed in the original table.", 1, "That happens when the shared column is a key on neither side. Here `supplier` is the key of `sup`, so each contract finds a single row."],
+  ["The split is correct and both rules are guaranteed, provided `contract.supplier` is a foreign key to `sup`, so that no contract lacks a category.", 3, "The foreign key is necessary and good. It guarantees that the supplier exists, but does not stop a shop from contracting two of the same category."],
+  ["The original table is not even in third normal form, because `supplier` determines `category` without being a key; splitting is compulsory before discussing rules.", 0, "`category` is part of the key `(shop, category)`, and third normal form accepts that case. What it breaks is Boyce-Codd normal form, which is stricter."],
+  ["The join recovers the data, but the shop's rule is lost: two suppliers of the same category can enter the same shop without breaking any key.", 5, "The split is lossless, because `supplier` determines the category. But “one shop, one category, one supplier” now spans both tables. Here no form removes all repetition and keeps both rules through keys alone; a choice is needed."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["mvcc"]
+[questoes.pt]
+titulo = "A leitura que não podia fazer mal"
+caso = '''Uma pessoa tem conta corrente e poupança, ambas com 0. Se um saque deixa a soma negativa, cobra-se 1 de multa. O banco usa isolamento por fotografia: cada transação lê o estado do instante em que começou, e só conflita quem grava a mesma linha.
+
+T2 começa e lê (0, 0). T1 deposita 20 na poupança e confirma. T3 lê as duas contas, vê (0, 20) e imprime um extrato. T2 grava o saque de 10 com multa e confirma. Final: corrente -11, poupança 20.
+
+Uma engenheira argumenta: "T1 e T2 sozinhas são serializáveis. T3 só lê, e quem só lê não altera nada. Logo, as três juntas também são serializáveis".'''
+pergunta = "O argumento vale?"
+opcoes = [
+  ["Sim. O isolamento por fotografia só falha quando duas transações leem o mesmo dado e gravam em linhas diferentes que uma regra liga, e aqui só T2 lê as duas contas.", 0, "Descreve a anomalia mais conhecida, como se fosse a única. Esta usa três transações, e uma delas não grava nada."],
+  ["Não. T2 calculou a multa com um saldo velho. Falta travar a poupança com uma leitura para atualização, e então T3 deixa de importar.", 3, "A trava resolveria o caso, porque T2 esperaria ou falharia. Mas o motivo está errado: sem T3, a ordem T2, T1 explica tudo, multa inclusive."],
+  ["Não. A multa exige T2 antes de T1; o extrato exige T1 antes de T3 e T3 antes de T2. As exigências formam um ciclo.", 5, "T3 não muda os dados, mas mostra a alguém uma ordem que a multa contradiz: com 20 na poupança, sacar 10 não geraria multa. Reproduzimos a sequência no DuckDB. O conserto é isolamento serializável, que inclui as leituras de T3."],
+  ["Sim. O extrato foi impresso em um instante intermediário, e todo extrato pode ficar velho. Os saldos finais correspondem a uma ordem válida.", 1, "Os saldos finais correspondem mesmo à ordem T2, T1. A serialização, porém, precisa explicar também o que cada transação leu, e nenhuma ordem das três produz esse extrato."],
+]
+[questoes.en]
+titulo = "The read that could do no harm"
+caso = '''A person has a current account and a savings account, both at 0. If a withdrawal makes the sum negative, a penalty of 1 is charged. The database uses snapshot isolation: each transaction reads the state at the moment it began, and only writers of the same row conflict.
+
+T2 begins and reads (0, 0). T1 deposits 20 into savings and commits. T3 reads both accounts, sees (0, 20) and prints a statement. T2 writes the withdrawal of 10 with the penalty and commits. Final: current -11, savings 20.
+
+An engineer argues: "T1 and T2 on their own are serialisable. T3 only reads, and a reader changes nothing. Therefore the three together are serialisable too".'''
+pergunta = "Is the argument valid?"
+opcoes = [
+  ["Yes. Snapshot isolation only fails when two transactions read the same data and write to different rows linked by a rule, and here only T2 reads both accounts.", 0, "It describes the best-known anomaly as if it were the only one. This one uses three transactions, and one of them writes nothing."],
+  ["No. T2 worked out the penalty from an old balance. Savings should be locked with a read for update, and then T3 stops mattering.", 3, "The lock would solve the case, because T2 would wait or fail. But the reason is wrong: without T3, the order T2, T1 explains everything, penalty included."],
+  ["No. The penalty requires T2 before T1; the statement requires T1 before T3 and T3 before T2. The requirements form a cycle.", 5, "T3 does not change the data, but it shows somebody an order that the penalty contradicts: with 20 in savings, withdrawing 10 would bring no penalty. We reproduced the sequence in DuckDB. The remedy is serialisable isolation, which includes T3's reads."],
+  ["Yes. The statement was printed at an intermediate moment, and any statement can go out of date. The final balances match a valid order.", 1, "The final balances do match the order T2, T1. Serialisation, however, must also explain what each transaction read, and no order of the three produces that statement."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["marca", "tempo"]
+[questoes.pt]
+titulo = "Noventa e nove vírgula nove por cento"
+caso = '''Um fluxo fecha janelas de um minuto com folga de 2 minutos. A medição diz que 99,9% dos eventos chegam dentro da folga. Uma janela típica tem 5.000 eventos. O relatório para a diretoria afirma: "99,9% das janelas saem completas no primeiro fechamento".
+
+Considere que os atrasos são independentes entre eventos. A diretoria pede que 95% das janelas saiam completas.'''
+pergunta = "O que está certo dizer?"
+opcoes = [
+  ["Só 0,7% das janelas saem completas. Para chegar a 95%, a parte atrasada teria de cair para perto de 1 evento em 100 mil.", 5, "Uma janela só é completa se os 5.000 eventos chegarem: 0,999 elevado a 5.000 dá 0,0067. Para 95%, cada evento pode atrasar com chance de 0,00001. É folga muito maior, ou uma correção depois do fechamento."],
+  ["Perto de 99,9% das janelas saem completas, porque a proporção medida nos eventos passa para qualquer grupo formado por eles ao acaso.", 1, "O que passa para o grupo é a proporção média: cada janela recebe em média 99,9% dos seus eventos. Estar completa pede que nenhum falte."],
+  ["Nada, porque a medição foi feita por evento; com janelas grandes, os atrasos se compensam e a completude tende a 100%.", 0, "Em médias, erros de sinais opostos se compensam. Aqui nada compensa um evento que falta, e janelas maiores pioram a chance."],
+  ["Só 0,7% das janelas saem completas. Para chegar a 95%, reduza a janela para 1.000 eventos e mantenha a mesma folga de 2 minutos.", 3, "A primeira conta está certa, e janelas menores ajudam. Mas 0,999 elevado a 1.000 dá 37%, ainda longe dos 95%."],
+]
+[questoes.en]
+titulo = "Ninety-nine point nine per cent"
+caso = '''A stream closes one-minute windows with an allowance of 2 minutes. Measurements say that 99.9% of events arrive within the allowance. A typical window has 5,000 events. The report to the directors states: "99.9% of windows are complete at first close".
+
+Assume that delays are independent between events. The directors ask for 95% of windows to be complete.'''
+pergunta = "What is it right to say?"
+opcoes = [
+  ["Only 0.7% of windows are complete. To reach 95%, the late share would have to fall to around 1 event in 100,000.", 5, "A window is complete only if all 5,000 events arrive: 0.999 to the power of 5,000 is 0.0067. For 95%, each event may be late with a chance of 0.00001. That means a much larger allowance, or a correction after the close."],
+  ["Close to 99.9% of windows are complete, because the proportion measured on events carries over to any group formed from them at random.", 1, "What carries over to the group is the average proportion: each window receives 99.9% of its events on average. Being complete requires that none is missing."],
+  ["Nothing, because the measurement was made per event; with large windows the delays offset each other and completeness tends to 100%.", 0, "In averages, errors of opposite signs offset each other. Here nothing offsets a missing event, and larger windows make the chance worse."],
+  ["Only 0.7% of windows are complete. To reach 95%, shrink the window to 1,000 events and keep the same 2-minute allowance.", 3, "The first sum is right, and smaller windows help. But 0.999 to the power of 1,000 is 37%, still far from 95%."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["cdc", "vault2", "entrega"]
+[questoes.pt]
+titulo = "Repetir cada passo não faz mal"
+caso = '''Um destino guarda o último estado de cada cliente. Cada mensagem traz o estado completo e a posição dela no log da origem, sempre crescente. A gravação é "substituir a linha do cliente pelo que chegou".
+
+A equipe quer reler as últimas duas horas do tópico depois de cada queda, enquanto o fluxo normal continua entregando. A prova escrita: "gravar duas vezes a mesma mensagem dá o mesmo resultado que gravar uma vez; logo, reler um trecho inteiro também não muda nada".'''
+pergunta = "Qual é a falha, e qual a menor correção?"
+opcoes = [
+  ["A prova está certa para o estado final. O risco é gravar mais do que o necessário, e isso se resolve com um filtro das mensagens das últimas duas horas já vistas.", 1, "O filtro evita trabalho e ajuda por acaso. Mas a prova está errada: um trecho relido no meio do fluxo novo recoloca estados antigos."],
+  ["A gravação não é idempotente, porque muda a linha a cada vez. Troque a substituição por somar a diferença entre o estado novo e o guardado.", 0, "A substituição pela mesma mensagem é idempotente. Somar diferenças é que deixa de ser: uma mensagem repetida ou fora de ordem corrompe o valor."],
+  ["Idempotência de cada gravação não cobre repetir A depois de B: o estado velho volta. Pare o fluxo normal durante a releitura e leia o trecho em ordem até o fim.", 3, "Reler em ordem até o fim termina no estado certo, então protege. Custa uma parada a cada queda, e no meio da releitura quem consulta vê estados antigos."],
+  ["Idempotência de cada gravação não cobre repetir A depois de B: o estado velho volta. Grave só se a posição que chega for maior que a guardada.", 5, "Com `f` igual a gravar A e `g` igual a gravar B, `f` repetida é `f`, mas A, B, A termina em A. Guardar a maior posição é tomar um máximo: não importa ordem, agrupamento nem repetição."],
+]
+[questoes.en]
+titulo = "Repeating each step does no harm"
+caso = '''A target keeps the latest state of each customer. Each message carries the full state and its position in the source log, always increasing. The write is "replace the customer's row with what arrived".
+
+The team wants to read the last two hours of the topic again after each crash, while the normal flow keeps delivering. The written proof: "writing the same message twice gives the same result as writing it once; therefore reading a whole stretch again changes nothing either".'''
+pergunta = "What is the flaw, and what is the smallest correction?"
+opcoes = [
+  ["The proof is right about the final state. The risk is writing more than necessary, and a filter of messages already seen in the last two hours resolves that.", 1, "The filter avoids work and helps by accident. But the proof is wrong: a stretch replayed in the middle of the new flow puts old states back."],
+  ["The write is not idempotent, because it changes the row every time. Replace the substitution with adding the difference between the new state and the stored one.", 0, "Replacing with the same message is idempotent. Adding differences is what stops being so: a repeated or out-of-order message corrupts the value."],
+  ["Idempotence of each write does not cover repeating A after B: the old state returns. Stop the normal flow during the replay and read the stretch in order to the end.", 3, "Replaying in order to the end finishes in the right state, so it protects. It costs a stop at every crash, and during the replay anybody querying sees old states."],
+  ["Idempotence of each write does not cover repeating A after B: the old state returns. Write only if the incoming position is greater than the stored one.", 5, "With `f` as writing A and `g` as writing B, `f` repeated is `f`, but A, B, A ends in A. Keeping the greatest position is taking a maximum: order, grouping and repetition stop mattering."],
+]
+
+[[questoes]]
+dominio = "modelagem"
+aulas = ["vault2"]
+[questoes.pt]
+titulo = "Quantos bits, e entre quem"
+caso = '''Uma plataforma atende mil empresas. O modelo guarda 100 bilhões de eventos, 100 milhões por empresa. A chave é um hash da identificação do evento. O risco aceito é de 1 em 1 bilhão de haver qualquer colisão que prejudique um dado.
+
+O limite do aniversário diz: com `n` textos e `b` bits, a chance de colisão é no máximo o número de pares comparados dividido por 2 elevado a `b`. Cortar o hash de 128 para 96 bits economiza espaço em toda tabela. As junções são sempre feitas por empresa e hash, nunca só pelo hash.'''
+pergunta = "Os 96 bits cumprem o risco aceito?"
+opcoes = [
+  ["Não. São 5 × 10^21 pares, e a chance com 96 bits fica perto de 6 em 100 milhões, acima do limite. Mantenha os 128 bits em todas as tabelas.", 3, "A conta está certa para um hash usado sozinho, e 128 bits é seguro. Mas o caso diz que toda junção leva a empresa, e pares de empresas diferentes nunca se confundem."],
+  ["Sim, com a empresa na chave: só importam pares da mesma empresa, e a chance fica perto de 6 em 100 bilhões. Sem ela, 96 bits passariam do limite.", 5, "São mil vezes 5 quatrilhões de pares, 5 × 10^18, contra 5 × 10^21 na tabela inteira. Divididos por 2^96, dão 6 × 10^-11 e 6 × 10^-8. O limite aceito é 10^-9, e a empresa na chave decide."],
+  ["Não. O limite do aniversário mostra que a colisão se torna provável com a raiz quadrada dos valores possíveis, e a raiz de 2^96 já é menor que 100 bilhões.", 0, "A regra da raiz está certa, e a conta não: a raiz de 2^96 é 2^48, cerca de 281 trilhões, muito maior que 100 bilhões."],
+  ["Sim. Com 2^96 valores e 10^11 eventos, a chance de um evento novo repetir um hash existente é de uma em cem quatrilhões, muito abaixo do limite.", 1, "Essa é a chance de um evento só. O risco pedido é de haver qualquer colisão, e ela cresce com o número de pares, e não com o de eventos."],
+]
+[questoes.en]
+titulo = "How many bits, and between whom"
+caso = '''A platform serves a thousand companies. The model stores 100 billion events, 100 million per company. The key is a hash of the event's identification. The accepted risk is 1 in 1 billion of any collision that would damage data.
+
+The birthday bound says: with `n` texts and `b` bits, the chance of a collision is at most the number of pairs compared divided by 2 to the power of `b`. Cutting the hash from 128 to 96 bits saves space in every table. Joins are always made on company and hash, never on the hash alone.'''
+pergunta = "Do 96 bits meet the accepted risk?"
+opcoes = [
+  ["No. There are 5 × 10^21 pairs, and the chance with 96 bits is about 6 in 100 million, above the limit. Keep 128 bits in every table.", 3, "The sum is right for a hash used on its own, and 128 bits is safe. But the case says every join carries the company, and pairs from different companies are never confused."],
+  ["Yes, with the company in the key: only pairs from the same company matter, and the chance is about 6 in 100 billion. Without it, 96 bits would exceed the limit.", 5, "That is a thousand times 5 quadrillion pairs, 5 × 10^18, against 5 × 10^21 in the whole table. Divided by 2^96, they give 6 × 10^-11 and 6 × 10^-8. The accepted limit is 10^-9, and the company in the key decides."],
+  ["No. The birthday bound shows that a collision becomes likely at the square root of the possible values, and the root of 2^96 is already smaller than 100 billion.", 0, "The root rule is right and the sum is not: the root of 2^96 is 2^48, about 281 trillion, far larger than 100 billion."],
+  ["Yes. With 2^96 values and 10^11 events, the chance of a new event repeating an existing hash is one in a hundred quadrillion, far below the limit.", 1, "That is the chance for a single event. The risk stated is of any collision at all, and that grows with the number of pairs, not the number of events."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["particao"]
+[questoes.pt]
+titulo = "O piso que alguém furou"
+caso = '''Um teorema: uma tabela tem uma linha para cada par (x, y), com x e y de 1 a L, dividida em `n` arquivos do mesmo tamanho. Então, para qualquer arranjo, a média de arquivos abertos entre os filtros "x = um valor" e "y = um valor" é ao menos a raiz de `n`.
+
+Uma equipe tem 64 arquivos com data do pedido e data da entrega. O piso seria 8. Ordenando só pela data do pedido, ela mediu 1,0 arquivo para o filtro por pedido e 1,85 para o filtro por entrega. As entregas ocorrem de 0 a 7 dias depois do pedido. As médias foram conferidas.'''
+pergunta = "Como isso é possível?"
+opcoes = [
+  ["A hipótese de que todo par (x, y) existe falha: a entrega fica a até 7 dias do pedido, e ordenar por uma data quase ordena a outra.", 5, "O teorema usa a grade cheia ao trocar o número de linhas por L ao quadrado. Aqui só há 8 entregas possíveis por pedido. Refizemos a conta com 512 dias e 8 entregas por dia: 1,0 e 1,85."],
+  ["A hipótese de arquivos do mesmo tamanho falha: dias com mais pedidos geram arquivos maiores, e os filtros passam a abrir menos arquivos.", 3, "Tamanhos desiguais de fato fogem do enunciado. Mas nada no caso diz isso, e a desigualdade sozinha não levaria a média de 8 para menos de 2."],
+  ["O piso vale para o pior filtro, e não para a média. Com datas recentes consultadas com mais frequência, a média observada pode ficar abaixo de 8.", 1, "A frequência das consultas muda a média ponderada em um sistema real. O teorema, porém, fala da média sobre todos os valores, e foi ela que a equipe mediu."],
+  ["O piso supõe ordenação simples. Uma leitura por mínimo e máximo de cada arquivo escapa dele, porque descarta arquivos sem abri-los.", 0, "O teorema vale para qualquer arranjo, mesmo com metadados perfeitos. Mínimo e máximo são o meio de atingir o piso, e não de passar por baixo dele."],
+]
+[questoes.en]
+titulo = "The floor somebody went below"
+caso = '''A theorem: a table has one row for each pair (x, y), with x and y from 1 to L, split into `n` files of equal size. Then, for any arrangement, the average number of files opened between the filters "x = a value" and "y = a value" is at least the square root of `n`.
+
+A team has 64 files with an order date and a delivery date. The floor would be 8. Sorting by order date alone, they measured 1.0 file for the order filter and 1.85 for the delivery filter. Deliveries happen 0 to 7 days after the order. The averages were checked.'''
+pergunta = "How is this possible?"
+opcoes = [
+  ["The hypothesis that every pair (x, y) exists fails: delivery is within 7 days of the order, and sorting by one date almost sorts the other.", 5, "The theorem uses the full grid when it replaces the number of rows with L squared. Here there are only 8 possible deliveries per order date. We repeated the sum with 512 days and 8 deliveries per day: 1.0 and 1.85."],
+  ["The hypothesis of files of equal size fails: days with more orders produce larger files, and the filters then open fewer files.", 3, "Unequal sizes do fall outside the statement. But nothing in the case says so, and that alone would not bring the average from 8 to below 2."],
+  ["The floor applies to the worst filter, not to the average. With recent dates queried more often, the observed average can fall below 8.", 1, "Query frequency changes the weighted average in a real system. The theorem, however, speaks of the average over all values, and that is what the team measured."],
+  ["The floor assumes plain sorting. Reading by the minimum and maximum of each file escapes it, because it discards files without opening them.", 0, "The theorem holds for any arrangement, even with perfect metadata. Minimum and maximum are the way to reach the floor, not to go below it."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["backfill", "incremental"]
+[questoes.pt]
+titulo = "O alerta de março que chegou em agosto"
+caso = '''O repositório público [case-deforestation-monitoring](https://github.com/sophie-pyxis/case-deforestation-monitoring) mede desmate em uma floresta sintética. Cada área conta só no primeiro mês em que foi vista. Assim, o novo de um mês é o que se viu nele menos a união de tudo o que se viu antes:
+
+```texto
+novo(t) = visto(t) - (visto(1) + ... + visto(t-1))
+```
+
+Aqui o sinal `+` é união de conjuntos. Em agosto, chega um alerta atrasado com data de março. O histórico tem dez anos, e refazer um mês custa caro. Ninguém quer refazer tudo.'''
+pergunta = "Qual regra refaz o mínimo sem arriscar um mês errado?"
+opcoes = [
+  ["Refazer de março em diante e parar no primeiro mês cujo resultado novo ficar igual ao antigo, já que a correção deixou de se propagar.", 1, "A ideia de parar cedo é boa, com o sinal errado. Abril pode ficar igual, e maio mudar, se foi em maio que aquela área tinha sido contada."],
+  ["Refazer a partir de março, em ordem, e parar no primeiro mês em que a união acumulada nova ficar igual à união acumulada antiga.", 5, "Um mês só depende do que viu e da união anterior. Se as uniões acumuladas coincidem em um mês, todos os seguintes recebem a mesma entrada, e nada mais muda. Antes disso, uma área pode sair de um mês posterior."],
+  ["Refazer só março, com os outros meses em paralelo quando houver folga, porque o total dos dez anos continua sendo a mesma união.", 0, "O total é uma união, mas a área passa a contar em março e continua contada no mês posterior. A soma dos meses fica maior que o total."],
+  ["Refazer de março em diante, em ordem, até o mês atual, porque cada mês depende de todos os meses anteriores a ele.", 3, "Correto e seguro, com o motivo certo. Só faz mais trabalho que o necessário: se a área atrasada já tinha sido vista em maio, nada muda a partir de junho."],
+]
+[questoes.en]
+titulo = "The March alert that arrived in August"
+caso = '''The public repository [case-deforestation-monitoring](https://github.com/sophie-pyxis/case-deforestation-monitoring) measures clearing in a synthetic forest. Each area counts only in the first month in which it was seen. So what is new in a month is what was seen in it minus the union of everything seen before:
+
+```text
+new(t) = seen(t) - (seen(1) + ... + seen(t-1))
+```
+
+Here the `+` sign is set union. In August, a late alert arrives with a March date. The history covers ten years, and redoing a month is expensive. Nobody wants to redo everything.'''
+pergunta = "Which rule redoes the minimum without risking a wrong month?"
+opcoes = [
+  ["Redo from March onwards and stop at the first month whose new result equals the old one, since the correction has stopped spreading.", 1, "Stopping early is a good idea with the wrong signal. April may stay the same and May change, if May was where that area had been counted."],
+  ["Redo from March, in order, and stop at the first month in which the new running union equals the old running union.", 5, "A month depends only on what it saw and on the union before it. If the running unions agree at some month, all later ones receive the same input, and nothing else changes. Before that, an area may leave a later month."],
+  ["Redo March alone, with the other months in parallel when there is spare capacity, because the ten-year total is still the same union.", 0, "The total is a union, but the area now counts in March and is still counted in the later month. The months add up to more than the total."],
+  ["Redo from March onwards, in order, up to the current month, because each month depends on all of the months before it.", 3, "Correct and safe, for the right reason. It only does more work than necessary: if the late area had already been seen in May, nothing changes from June on."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["janela"]
+[questoes.pt]
+titulo = "Empurrar o filtro ou não"
+caso = '''Esta consulta soma o acumulado de cada loja e depois filtra. A tabela pode ter vários movimentos por dia.
+
+```sql
+SELECT * FROM (
+  SELECT loja, dia, valor,
+    sum(valor) OVER (PARTITION BY loja ORDER BY dia) AS ac
+  FROM mov)
+WHERE dia <= 181;
+```
+
+Um teorema diz: se o filtro mantém ou elimina partições inteiras, ele pode ir para dentro, antes da janela, sem mudar o resultado. Um revisor conclui: "`dia <= 181` corta a partição ao meio, então não pode ir para dentro".'''
+pergunta = "A conclusão está certa?"
+opcoes = [
+  ["Não, mas só porque `sum` é uma soma. Com `row_number` ou `max` no lugar dela, o mesmo filtro por dentro mudaria o resultado.", 0, "A função pouco importa aqui; importa a moldura. `row_number` e o máximo acumulado também só dependem de linhas anteriores ou empatadas."],
+  ["Sim. Com o filtro por dentro, o acumulado começaria de zero em cada loja, e as primeiras linhas mostradas ficariam com valores menores.", 1, "Isso ocorre com `dia >= 181`, que tira o começo da história. O filtro do caso tira o fim, e nenhuma linha restante dependia dele."],
+  ["Sim, na prática. Sem partições inteiras, o banco não tem garantia nenhuma, e o correto é filtrar por fora mesmo lendo dias a mais.", 3, "Filtrar por fora dá sempre o resultado certo, então a cautela é válida. Mas ela custa a leitura do resto da tabela, e há garantia: a moldura só olha para trás."],
+  ["Não. A condição do teorema é suficiente, e não necessária. Este acumulado só olha para trás, e o filtro mantém tudo o que cada linha restante enxerga.", 5, "Cada linha com dia até 181 soma linhas de dias menores ou iguais, e todas passam no filtro, inclusive as empatadas no dia. Testamos no DuckDB e no SQLite: iguais. Com `dia >= 3` ou com `lead`, o resultado mudou."],
+]
+[questoes.en]
+titulo = "To push the filter down or not"
+caso = '''This query works out each shop's running total and then filters. The table may hold several movements per day.
+
+```sql
+SELECT * FROM (
+  SELECT shop, day, amount,
+    sum(amount) OVER (PARTITION BY shop ORDER BY day) AS rt
+  FROM mov)
+WHERE day <= 181;
+```
+
+A theorem says: if the filter keeps or removes whole partitions, it can move inside, before the window, without changing the result. A reviewer concludes: "`day <= 181` cuts the partition in half, so it cannot move inside".'''
+pergunta = "Is the conclusion right?"
+opcoes = [
+  ["No, but only because `sum` is a sum. With `row_number` or `max` in its place, the same filter moved inside would change the result.", 0, "The function matters little here; the frame matters. `row_number` and the running maximum also depend only on earlier or tied rows."],
+  ["Yes. With the filter inside, the running total would start from zero in each shop, and the first rows shown would have smaller values.", 1, "That happens with `day >= 181`, which removes the beginning of the history. The filter in the case removes the end, and no remaining row depended on it."],
+  ["Yes, in practice. Without whole partitions the database has no guarantee at all, and the correct choice is to filter outside even if extra days are read.", 3, "Filtering outside always gives the right result, so the caution is valid. But it costs reading the rest of the table, and there is a guarantee: the frame only looks back."],
+  ["No. The theorem's condition is sufficient, not necessary. This running total only looks back, and the filter keeps all that each remaining row can see.", 5, "Each row with a day up to 181 adds rows from earlier or equal days, and all of them pass the filter, including ties on the day. We tested in DuckDB and SQLite: equal. With `day >= 3` or with `lead`, the result changed."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["replicaskafka", "produtor"]
+[questoes.pt]
+titulo = "Duas máquinas perdidas para sempre"
+caso = '''Um tópico guarda ordens de pagamento e é a única cópia delas. O produtor só recebe a confirmação quando todas as réplicas em dia gravaram, e a gravação é recusada se houver menos réplicas em dia que o mínimo configurado. Réplica atrasada nunca vira líder.
+
+O requisito tem duas partes. Com quaisquer duas máquinas destruídas ao mesmo tempo, nenhuma ordem confirmada pode sumir. E, com duas máquinas paradas, o tópico ainda precisa aceitar ordens.'''
+pergunta = "Qual é a menor configuração que cumpre as duas partes?"
+opcoes = [
+  ["Quatro réplicas, mínimo de três. Uma ordem confirmada sobrevive à perda de duas máquinas, e o custo de armazenamento é menor que com cinco.", 3, "Cumpre a primeira parte, que é a mais grave. Com duas máquinas paradas, porém, restam duas réplicas, e o mínimo de três recusa as ordens."],
+  ["Cinco réplicas, mínimo de dois. Como a confirmação espera todas as réplicas em dia, cada ordem está em cinco máquinas, e a perda de duas é inofensiva.", 0, "A espera é pelas que estão em dia naquele momento. Se três se atrasaram, a confirmação sai com duas cópias, e as duas podem estar nas máquinas destruídas."],
+  ["Cinco réplicas, mínimo de três. Perder duas ainda deixa uma cópia, e com duas paradas sobram as três exigidas.", 5, "Uma ordem confirmada pode estar só no mínimo de réplicas, então o mínimo tem de passar de dois. Para gravar com duas paradas, réplicas menos mínimo tem de ser ao menos dois. Daí 3 e 5; em geral, `f + 1` e `2f + 1`."],
+  ["Três réplicas, mínimo de dois, com aviso automático quando uma réplica se atrasa e reposição da máquina em poucos minutos.", 1, "É a configuração usual e suporta uma falha. Com duas máquinas destruídas, as duas únicas cópias em dia podem ir juntas."],
+]
+[questoes.en]
+titulo = "Two machines lost for good"
+caso = '''A topic stores payment orders and is their only copy. The producer is acknowledged only when every in-sync replica has written, and a write is refused if there are fewer in-sync replicas than the configured minimum. A lagging replica never becomes leader.
+
+The requirement has two parts. With any two machines destroyed at the same time, no acknowledged order may disappear. And, with two machines down, the topic must still accept orders.'''
+pergunta = "What is the smallest configuration that meets both parts?"
+opcoes = [
+  ["Four replicas, minimum of three. An acknowledged order survives the loss of two machines, and storage costs less than with five.", 3, "It meets the first part, which is the more serious one. With two machines down, however, two replicas remain, and the minimum of three refuses orders."],
+  ["Five replicas, minimum of two. As the acknowledgement waits for all in-sync replicas, each order is on five machines, and losing two is harmless.", 0, "The wait is for those in sync at that moment. If three have fallen behind, the acknowledgement comes with two copies, and both may be on the destroyed machines."],
+  ["Five replicas, minimum of three. Losing two still leaves one copy, and with two down the required three remain.", 5, "An acknowledged order may exist only on the minimum number of replicas, so the minimum must exceed two. To write with two down, replicas minus minimum must be at least two. Hence 3 and 5; in general, `f + 1` and `2f + 1`."],
+  ["Three replicas, minimum of two, with an automatic warning when a replica lags and the machine replaced within a few minutes.", 1, "This is the usual configuration and withstands one failure. With two machines destroyed, the only two in-sync copies may go together."],
+]
+
+[[questoes]]
+dominio = "consumo"
+aulas = ["medallion", "semantica", "groupby"]
+[questoes.pt]
+titulo = "O que ainda cabe na tabela pronta"
+caso = '''A camada bruta será apagada depois de 90 dias. Fica a tabela pronta, com uma linha por loja e dia e seis medidas do valor das vendas: contagem, soma, soma dos quadrados, mínimo, máximo e mediana.
+
+A área de finanças lista o que vai querer daqui a dois anos, sempre para a rede inteira em um mês: média, desvio padrão, maior venda e mediana. O critério é formal: uma pergunta cabe na tabela se duas histórias com a mesma tabela dão sempre a mesma resposta.'''
+pergunta = "Quais das quatro medidas cabem?"
+opcoes = [
+  ["Média e maior venda. O desvio padrão e a mediana não, porque nenhum dos dois é aditivo: não se somam nem se combinam entre lojas.", 3, "A mediana está certa. O desvio não se soma, mas cabe assim mesmo: contagem, soma e soma dos quadrados somam, e ele é calculado delas."],
+  ["Média, desvio padrão e maior venda. A mediana não: histórias diferentes têm as mesmas linhas prontas e medianas mensais diferentes.", 5, "A média sai de soma e contagem; o desvio sai das duas e da soma dos quadrados; o máximo de máximos é o máximo. Para a mediana, falta a posição dos valores. Se ela importa, guarde um resumo da distribuição antes de apagar."],
+  ["As quatro. A mediana do mês é a mediana das medianas diárias, desde que cada uma entre com o peso da contagem de vendas daquele dia e loja.", 1, "O peso melhora a aproximação e não garante o valor. Os grupos (1, 1, 9) e (1, 9, 9) têm medianas 1 e 9, e a do conjunto depende dos valores que a tabela perdeu."],
+  ["Só a maior venda. Média, desvio e mediana dependem de cada venda individual, e a tabela pronta já misturou as vendas do dia.", 0, "Misturar não apaga tudo. Contagem e soma por grupo recuperam exatamente a média geral, que não precisa das vendas uma a uma."],
+]
+[questoes.en]
+titulo = "What still fits in the finished table"
+caso = '''The raw layer will be deleted after 90 days. What stays is the finished table, with one row per shop and day and six measures of sale value: count, sum, sum of squares, minimum, maximum and median.
+
+The finance department lists what it will want two years from now, always for the whole chain in a month: mean, standard deviation, largest sale and median. The criterion is formal: a question fits the table if two histories with the same table always give the same answer.'''
+pergunta = "Which of the four measures fit?"
+opcoes = [
+  ["Mean and largest sale. Not the standard deviation or the median, because neither is additive: they cannot be added or combined across shops.", 3, "The median is right. The deviation does not add up, yet it still fits: count, sum and sum of squares do add up, and it is worked out from them."],
+  ["Mean, standard deviation and largest sale. Not the median: different histories share the same finished rows and have different monthly medians.", 5, "The mean comes from sum and count; the deviation from those two and the sum of squares; the maximum of maxima is the maximum. For the median, the position of the values is missing. If it matters, store a summary of the distribution before deleting."],
+  ["All four. The monthly median is the median of the daily medians, provided each one enters with the weight of the number of sales for that day and shop.", 1, "The weight improves the approximation and does not guarantee the value. The groups (1, 1, 9) and (1, 9, 9) have medians 1 and 9, and the overall one depends on values the table has lost."],
+  ["Only the largest sale. Mean, deviation and median depend on every individual sale, and the finished table has already mixed the day's sales.", 0, "Mixing does not erase everything. Count and sum per group recover the overall mean exactly, without the sales one by one."],
+]
+
+[[questoes]]
+dominio = "consumo"
+aulas = ["catalogo"]
+[questoes.pt]
+titulo = "Noventa e sete por cento das setas"
+caso = '''Uma ferramenta de linhagem registra cada ligação entre tabelas com chance de 97%, de modo independente. O fornecedor apresenta: "97% de cobertura da linhagem".
+
+Um relatório do regulador nasce de três fontes. Cada uma chega a ele por um caminho próprio de seis ligações, sem trechos em comum. O regulador quer a lista completa das fontes. A equipe precisa dizer com que chance a ferramenta entrega essa lista inteira.'''
+pergunta = "Qual é a resposta, e o que ela muda?"
+opcoes = [
+  ["Quase 100%, porque são três caminhos separados; a chance de os três falharem ao mesmo tempo é menor que 1%.", 0, "Caminhos separados se protegem quando levam à mesma fonte. Aqui levam a fontes diferentes, e a falha de qualquer um deixa a lista incompleta."],
+  ["Cerca de 97%, porque ligações independentes têm a mesma chance em qualquer amostra, e 18 ligações são uma amostra pequena do mapa.", 1, "Em média, 97% das 18 ligações aparecem. Uma lista completa não aceita a média: uma única ligação ausente apaga uma fonte."],
+  ["Cerca de 58%, porque as 18 ligações precisam estar todas lá. Meça a cobertura por caminho completo.", 5, "0,97 elevado a 18 dá 0,578. A cobertura por ligação não conta caminhos. Se as falhas se concentram em um sistema sem captura, a independência cai, e a mesma fonte some sempre. Por isso a medida precisa ser feita no caminho real."],
+  ["Cerca de 83%, porque cada caminho tem seis ligações. Vale pedir ao fornecedor a captura de 99% por ligação antes de assinar.", 3, "0,97 elevado a 6 dá 0,833, a chance de achar uma fonte dada. A pergunta é pelas três ao mesmo tempo, o que eleva de novo ao cubo."],
+]
+[questoes.en]
+titulo = "Ninety-seven per cent of the arrows"
+caso = '''A lineage tool records each link between tables with a chance of 97%, independently. The supplier presents it as "97% lineage coverage".
+
+A report for the regulator is born from three sources. Each reaches it by its own path of six links, with no stretch in common. The regulator wants the complete list of sources. The team must say how likely the tool is to deliver that whole list.'''
+pergunta = "What is the answer, and what does it change?"
+opcoes = [
+  ["Almost 100%, because there are three separate paths; the chance of all three failing at the same time is below 1%.", 0, "Separate paths protect each other when they lead to the same source. Here they lead to different sources, and the failure of any one leaves the list incomplete."],
+  ["About 97%, because independent links have the same chance in any sample, and 18 links are a small sample of the map.", 1, "On average, 97% of the 18 links appear. A complete list does not accept the average: a single missing link erases a source."],
+  ["About 58%, because all 18 links must be there. Measure coverage by complete path.", 5, "0.97 to the power of 18 is 0.578. Coverage per link does not count paths. If the failures cluster in a system with no capture, independence breaks and the same source always vanishes. That is why the measure must be taken on the real path."],
+  ["About 83%, because each path has six links. It is worth asking the supplier for 99% capture per link before signing.", 3, "0.97 to the power of 6 is 0.833, the chance of finding one given source. The question asks for all three at once, which cubes it again."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["janela"]
+[questoes.pt]
+titulo = "O dia que nunca ficou negativo"
+caso = '''A conta 42 tem quatro movimentos, com `id` na ordem em que ocorreram: dia 1, +100; dia 2, -130; dia 2, +50; dia 3, +40. O contrato cobra tarifa se o saldo ficar negativo em qualquer momento. O alerta roda no DuckDB e não acusou nada:
+
+```sql
+SELECT id FROM (
+  SELECT id, sum(valor) OVER (ORDER BY dia) AS saldo
+  FROM mov WHERE conta = 42)
+WHERE saldo < 0;
+```'''
+pergunta = "Por que o alerta calou, e qual é o conserto?"
+opcoes = [
+  ["Sem moldura escrita, linhas do mesmo dia entram juntas na soma: as duas do dia 2 mostram 20. Ordene por `dia, id`.", 5, "A moldura padrão vai até o último empatado na ordem. Os saldos saíram 100, 20, 20 e 60. Com `ORDER BY dia, id` não há empate, e aparecem 100, -30, 20 e 60, como no SQL padrão."],
+  ["Falta `PARTITION BY conta`. Sem ela, a soma mistura contas, e os créditos das outras cobriram o saldo negativo da conta 42.", 0, "O filtro da conta está dentro da subconsulta, antes da janela, então só há uma conta na soma. Se o filtro estivesse fora, seria esse o defeito."],
+  ["Sem moldura escrita, linhas do mesmo dia entram juntas na soma: as duas do dia 2 mostram 20. Mantenha `ORDER BY dia` e escreva `ROWS UNBOUNDED PRECEDING`.", 3, "O diagnóstico está certo, e `ROWS` separa as linhas. Mas a ordem entre as duas do dia 2 continua sem definição, e o resultado pode mudar de uma execução para outra."],
+  ["A janela é calculada depois do `WHERE saldo < 0`, então o filtro atuou antes de existir saldo. Troque a subconsulta por `QUALIFY`.", 1, "A subconsulta já garante a janela antes do filtro de fora. `QUALIFY` deixaria o texto mais curto e com o mesmo defeito."],
+]
+[questoes.en]
+titulo = "The day that never went negative"
+caso = '''Account 42 has four movements, with `id` in the order they happened: day 1, +100; day 2, -130; day 2, +50; day 3, +40. The contract charges a fee if the balance goes negative at any moment. The alert runs in DuckDB and flagged nothing:
+
+```sql
+SELECT id FROM (
+  SELECT id, sum(amount) OVER (ORDER BY day) AS balance
+  FROM mov WHERE account = 42)
+WHERE balance < 0;
+```'''
+pergunta = "Why was the alert silent, and what is the correction?"
+opcoes = [
+  ["With no frame written, rows of the same day enter the sum together: both rows of day 2 show 20. Order by `day, id`.", 5, "The default frame runs to the last row tied in the ordering. The balances came out as 100, 20, 20 and 60. With `ORDER BY day, id` there is no tie, and 100, -30, 20 and 60 appear, as in standard SQL."],
+  ["`PARTITION BY account` is missing. Without it the sum mixes accounts, and other accounts' credits covered the negative balance of account 42.", 0, "The account filter is inside the subquery, before the window, so there is only one account in the sum. If the filter were outside, this would be the defect."],
+  ["With no frame written, rows of the same day enter the sum together: both rows of day 2 show 20. Keep `ORDER BY day` and write `ROWS UNBOUNDED PRECEDING`.", 3, "The diagnosis is right, and `ROWS` separates the rows. But the order between the two rows of day 2 is still undefined, and the result may change from one run to the next."],
+  ["The window is worked out after `WHERE balance < 0`, so the filter acted before any balance existed. Replace the subquery with `QUALIFY`.", 1, "The subquery already guarantees the window before the outer filter. `QUALIFY` would make the text shorter with the same defect."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["indice"]
+[questoes.pt]
+titulo = "A ordenação que sobrou no plano"
+caso = '''No SQLite, uma tabela tem 200 mil vendas de 50 lojas, 4 mil por loja. A tela mostra as 5 maiores vendas de uma loja, quase sempre no ano todo:
+
+```sql
+SELECT id, valor FROM vendas
+WHERE loja = 7 AND dia BETWEEN 1 AND 360
+ORDER BY valor DESC LIMIT 5;
+```
+
+O índice é `(loja, dia, valor)`, e o plano diz:
+
+```texto
+SEARCH vendas USING COVERING INDEX ix
+  (loja=? AND dia>? AND dia<?)
+USE TEMP B-TREE FOR ORDER BY
+```
+
+O filtro de dia aprova 9 em cada 10 linhas. A escrita é pouca, e só cabe um índice.'''
+pergunta = "Que índice você cria no lugar deste?"
+opcoes = [
+  ["Nenhum outro: mantenha `(loja, dia, valor)`, que filtra pelas duas condições e cobre a consulta, e aumente a memória da ordenação.", 1, "O índice é bom para períodos curtos. Neste uso, lê perto de 3.600 entradas e ordena todas para mostrar cinco, e mais memória não diminui a leitura."],
+  ["`(loja, valor)`. A leitura já vem na ordem pedida e para depois de poucas linhas, e o índice fica menor por não levar o dia.", 3, "Também tira a ordenação e lê pouco. Mas o dia não está no índice, então cada candidata exige uma visita à tabela para conferir o filtro."],
+  ["`(dia, loja, valor)`. O dia tem mais valores distintos que a loja, e a coluna mais seletiva deve vir primeiro em um índice composto.", 0, "A regra popular ignora o tipo de condição. Um intervalo na primeira coluna impede que loja e valor limitem o trecho, e a ordenação continua."],
+  ["`(loja, valor, dia)`. A leitura já vem na ordem pedida, confere o dia dentro do índice e para depois de poucas linhas.", 5, "Com a loja fixa, o índice fica em ordem de valor. Como 90% passam no filtro, cinco aprovadas aparecem em cerca de seis leituras. Testamos: a ordenação sumiu do plano, e o índice continuou cobrindo a consulta."],
+]
+[questoes.en]
+titulo = "The sort left over in the plan"
+caso = '''In SQLite, a table has 200 thousand sales from 50 shops, 4 thousand per shop. The screen shows a shop's 5 largest sales, almost always for the whole year:
+
+```sql
+SELECT id, amount FROM sales
+WHERE shop = 7 AND day BETWEEN 1 AND 360
+ORDER BY amount DESC LIMIT 5;
+```
+
+The index is `(shop, day, amount)`, and the plan says:
+
+```text
+SEARCH sales USING COVERING INDEX ix
+  (shop=? AND day>? AND day<?)
+USE TEMP B-TREE FOR ORDER BY
+```
+
+The day filter lets 9 in every 10 rows through. There are few writes, and there is room for one index only.'''
+pergunta = "Which index do you create in place of this one?"
+opcoes = [
+  ["None other: keep `(shop, day, amount)`, which filters on both conditions and covers the query, and raise the memory for sorting.", 1, "The index is good for short periods. In this use it reads about 3,600 entries and sorts all of them to show five, and more memory does not reduce the reading."],
+  ["`(shop, amount)`. The read already comes in the requested order and stops after a few rows, and the index is smaller without the day.", 3, "It also removes the sort and reads little. But the day is not in the index, so each candidate needs a visit to the table to check the filter."],
+  ["`(day, shop, amount)`. The day has more distinct values than the shop, and the most selective column should come first in a composite index.", 0, "The popular rule ignores the type of condition. A range on the first column stops shop and amount from limiting the stretch, and the sort remains."],
+  ["`(shop, amount, day)`. The read already comes in the requested order, checks the day inside the index and stops after a few rows.", 5, "With the shop fixed, the index is in order of amount. As 90% pass the filter, five approved rows appear in about six reads. We tested it: the sort left the plan, and the index still covered the query."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["viagem", "tabelaaberta"]
+[questoes.pt]
+titulo = "A limpeza que apagou a versão boa"
+caso = '''No repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), feito com dados sintéticos, toda carga grava versões novas das tabelas. Uma auditoria decide, e só então a tabela `release` passa a apontar para elas. Quem lê segue o ponteiro. Imagine esta sequência, com a limpeza comum em vez da que o repositório traz:
+
+```texto
+fct_sales versão 8   apontada por release   arquivos A, B
+fct_sales versão 9   auditoria recusou      arquivos C, D
+VACUUM fct_sales, retenção de 7 dias        dia 10
+leitura da release                          dia 11
+```
+
+A versão 9 substituiu a 8 inteira. O conserto da origem demorou, e nenhuma carga nova entrou. No dia 11, o painel falhou com arquivo não encontrado.'''
+pergunta = "O que aconteceu, e o que evita a repetição?"
+opcoes = [
+  ["O painel leu durante o `VACUUM`, e leitura e limpeza não podem se cruzar. Rode a limpeza de madrugada, com os painéis fora do ar.", 0, "A leitura falhou no dia seguinte, e não durante a limpeza. Os arquivos não existem mais, a qualquer hora em que se leia."],
+  ["Para a tabela, a atual é a 9, e A e B já estavam fora dela havia mais de 7 dias. Aumente a retenção para 30 dias em todas as tabelas.", 3, "A causa está certa, e o prazo maior dá folga. Continua sendo uma aposta: um conserto de 31 dias repete a queda, e todas as versões recusadas ocupam disco por um mês."],
+  ["Para a tabela, a atual é a 9, e A e B já estavam fora dela havia mais de 7 dias. A limpeza precisa proteger as versões que o ponteiro usa.", 5, "O `VACUUM` guarda o que a última versão usa e apaga o resto depois do prazo. Ele não conhece a tabela `release`. O repositório lista as versões apontadas e as preserva. Reproduzimos a perda com uma tabela Delta."],
+  ["A versão 9 foi recusada, e uma carga recusada deveria apagar os próprios arquivos. Faça a auditoria remover C e D assim que reprovar.", 1, "Remover C e D economiza espaço, mas não salva A e B. Se o registro da versão 9 continua no log, a tabela ainda aponta para arquivos que sumiram."],
+]
+[questoes.en]
+titulo = "The clean-up that deleted the good version"
+caso = '''In the public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), built with synthetic data, every load writes new versions of the tables. An audit decides, and only then does the `release` table point to them. Readers follow the pointer. Imagine this sequence, with an ordinary clean-up instead of the one in the repository:
+
+```text
+fct_sales version 8   pointed to by release   files A, B
+fct_sales version 9   refused by the audit    files C, D
+VACUUM fct_sales, 7-day retention             day 10
+read through the release                      day 11
+```
+
+Version 9 replaced the whole of version 8. The repair at the source took long, and no new load came in. On day 11 the dashboard failed with a file not found.'''
+pergunta = "What happened, and what prevents it from happening again?"
+opcoes = [
+  ["The dashboard read during the `VACUUM`, and reading and cleaning cannot overlap. Run the clean-up overnight, with the dashboards offline.", 0, "The read failed the day after, not during the clean-up. The files no longer exist, whatever the time of the read."],
+  ["To the table, the current version is 9, and A and B had been out of it for over 7 days. Raise the retention to 30 days on every table.", 3, "The cause is right, and a longer period gives slack. It is still a bet: a 31-day repair repeats the failure, and every refused version takes up disk for a month."],
+  ["To the table, the current version is 9, and A and B had been out of it for over 7 days. The clean-up must protect the versions the pointer uses.", 5, "`VACUUM` keeps what the latest version uses and deletes the rest after the period. It knows nothing about the `release` table. The repository lists the versions pointed to and preserves them. We reproduced the loss with a Delta table."],
+  ["Version 9 was refused, and a refused load should delete its own files. Make the audit remove C and D as soon as it fails them.", 1, "Removing C and D saves space but does not save A and B. If the record of version 9 stays in the log, the table still points to files that are gone."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["tabelaaberta", "mvcc"]
+[questoes.pt]
+titulo = "A nova tentativa que venceu demais"
+caso = '''No repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), cada carga parte de uma publicação, `base`, soma o seu lote a ela e regrava silver e gold inteiras. No fim, troca o ponteiro; se outra carga publicou antes, a troca é recusada.
+
+As cargas de julho e de agosto partem juntas da publicação 7. Julho publica a 8. As doze versões de agosto já estavam gravadas, sem o lote de julho, e agosto recebe `ReleaseConflict`. Para "não perder o trabalho", alguém escreve:
+
+```python
+try:
+    publish(lake, base, lote, versoes)
+except ReleaseConflict:
+    base = begin(lake)
+    publish(lake, base, lote, versoes)
+```'''
+pergunta = "O que quem lê vê depois dessa mudança?"
+opcoes = [
+  ["Agosto sem julho. As versões foram montadas sobre a 7, e só o ponteiro foi renovado. A nova tentativa tem de refazer a carga a partir da 8.", 5, "O conflito avisa que a base envelheceu. Trocar só o número da base cala o aviso e publica um retrato sem julho, sem erro nenhum. É a atualização perdida, na escala de doze tabelas."],
+  ["Julho e agosto. O `begin` lê a publicação 8, e a gravação soma as versões de agosto às que o ponteiro já tem.", 1, "O ponteiro é trocado inteiro, e `versoes` tem uma versão para cada tabela, todas nascidas da 7. Nada é somado."],
+  ["Uma mistura: algumas tabelas de julho e outras de agosto, conforme a ordem em que cada uma foi gravada no armazenamento.", 0, "É o que se veria lendo a versão mais nova de cada tabela. O ponteiro existe para impedir a mistura: o conjunto publicado é inteiro, e é o errado."],
+  ["Agosto sem julho até a próxima carga, que parte do ponteiro novo e recupera julho sozinha, porque a bronze guarda todos os lotes.", 3, "O sintoma está certo. A recuperação, não: a próxima carga restaura a bronze para a versão apontada, que foi gravada sem julho."],
+]
+[questoes.en]
+titulo = "The retry that won too much"
+caso = '''In the public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), each load starts from a release, `base`, adds its batch to it and rewrites silver and gold in full. At the end it swaps the pointer; if another load published first, the swap is refused.
+
+The July and August loads both start from release 7. July publishes 8. August's twelve versions were already written, without the July batch, and August receives `ReleaseConflict`. "So as not to lose the work", somebody writes:
+
+```python
+try:
+    publish(lake, base, batch, versions)
+except ReleaseConflict:
+    base = begin(lake)
+    publish(lake, base, batch, versions)
+```'''
+pergunta = "What do readers see after this change?"
+opcoes = [
+  ["August without July. The versions were built on 7, and only the pointer was renewed. The retry must run the load again starting from 8.", 5, "The conflict warns that the base has gone stale. Changing only the base number silences the warning and publishes a picture without July, with no error at all. It is a lost update, on the scale of twelve tables."],
+  ["July and August. `begin` reads release 8, and the write adds August's versions to those the pointer already has.", 1, "The pointer is replaced whole, and `versions` holds one version for each table, all born from 7. Nothing is added."],
+  ["A mixture: some tables from July and others from August, depending on the order in which each was written to storage.", 0, "That is what reading the newest version of each table would show. The pointer exists to prevent the mixture: the published set is whole, and it is the wrong one."],
+  ["August without July until the next load, which starts from the new pointer and recovers July by itself, because bronze keeps every batch.", 3, "The symptom is right. The recovery is not: the next load restores bronze to the version pointed to, which was written without July."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["cdc", "compactar"]
+[questoes.pt]
+titulo = "O cadastro que voltou depois de apagado"
+caso = '''Um consumidor aplica mudanças de um banco. Cada uma traz `lsn`, a posição crescente no log da origem. Depois de uma queda, parte do tópico é relida.
+
+```python
+def aplicar(tabela, evento):
+    lsn, op, chave, valor = evento
+    if op == "d":
+        tabela.pop(chave, None)
+    elif (chave not in tabela
+          or lsn > tabela[chave][0]):
+        tabela[chave] = (lsn, valor)
+```
+
+Chegam, nesta ordem: `(10, "i", "c1", 50)`, `(12, "u", "c1", 70)`, `(15, "d", "c1", None)` e, relida, `(12, "u", "c1", 70)`.'''
+pergunta = "Como fica `c1`, e qual correção vale para qualquer releitura?"
+opcoes = [
+  ["Volta com 70, porque a releitura trouxe um evento antigo. Confirme a posição do consumidor depois de cada evento, e a releitura deixa de ocorrer.", 1, "Confirmar mais vezes encurta a releitura e não a elimina: a queda pode vir entre aplicar e confirmar. O destino continua frágil."],
+  ["Continua apagado. O teste `lsn > tabela[chave][0]` recusa a posição 12, porque a exclusão já tinha registrado a 15.", 0, "A exclusão usa `pop`, que não registra nada. Sem a chave na tabela, a primeira parte da condição já é verdadeira."],
+  ["Volta com 70. Apagar jogou fora também o `lsn` 15. Guarde um `lsn` máximo para a tabela toda e ignore tudo o que for menor que ele.", 3, "Barra este caso. Mas o tópico só garante ordem por partição, e um evento novo de outra chave, com posição menor, seria jogado fora."],
+  ["Volta com 70. Apagar jogou fora também o `lsn` 15. Guarde a exclusão como uma marca com o `lsn` dela e compare antes de qualquer operação.", 5, "Sem a marca, a chave parece nunca vista, e a mudança 12 entra. A marca faz da exclusão um estado como outro. A comparação também precisa proteger o próprio `d`, que hoje apaga sem olhar a posição."],
+]
+[questoes.en]
+titulo = "The record that came back after deletion"
+caso = '''A consumer applies changes from a database. Each one carries `lsn`, the increasing position in the source log. After a crash, part of the topic is read again.
+
+```python
+def apply(table, event):
+    lsn, op, key, value = event
+    if op == "d":
+        table.pop(key, None)
+    elif (key not in table
+          or lsn > table[key][0]):
+        table[key] = (lsn, value)
+```
+
+These arrive, in this order: `(10, "i", "c1", 50)`, `(12, "u", "c1", 70)`, `(15, "d", "c1", None)` and, read again, `(12, "u", "c1", 70)`.'''
+pergunta = "What happens to `c1`, and which correction holds for any replay?"
+opcoes = [
+  ["It comes back with 70, because the replay brought an old event. Commit the consumer's position after each event, and the replay stops happening.", 1, "Committing more often shortens the replay and does not remove it: the crash may come between applying and committing. The target is still fragile."],
+  ["It stays deleted. The test `lsn > table[key][0]` refuses position 12, because the deletion had already recorded 15.", 0, "The deletion uses `pop`, which records nothing. Without the key in the table, the first part of the condition is already true."],
+  ["It comes back with 70. Deleting also threw away `lsn` 15. Keep one maximum `lsn` for the whole table and ignore anything lower.", 3, "It stops this case. But the topic only guarantees order within a partition, and a new event for another key, with a lower position, would be thrown away."],
+  ["It comes back with 70. Deleting also threw away `lsn` 15. Keep the deletion as a marker with its `lsn` and compare before any operation.", 5, "Without the marker the key looks never seen, and change 12 gets in. The marker makes the deletion a state like any other. The comparison must also guard `d` itself, which today deletes without looking at the position."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["consumidor", "entrega"]
+[questoes.pt]
+titulo = "Quatro tarefas e uma posição"
+caso = '''Para ir mais rápido, um consumidor passou a processar mensagens da mesma partição em paralelo. Cada tarefa, ao terminar, faz isto:
+
+```python
+def ao_terminar(posicao):
+    global confirmada
+    confirmada = max(confirmada, posicao + 1)
+    consumidor.confirmar(confirmada)
+```
+
+As mensagens 0, 1, 2 e 4 terminaram. A 3 ainda estava na metade quando o processo caiu. As mensagens gravam em um banco que reconhece repetições pelo número.'''
+pergunta = "O que acontece no reinício?"
+opcoes = [
+  ["A leitura recomeça na 5, e a 3 se perde. Volte a processar uma mensagem por vez em cada partição.", 3, "Resolve a perda e devolve a lentidão que motivou a mudança. Dá para manter o paralelismo confirmando só o trecho contínuo."],
+  ["A leitura recomeça na 5, e a 3 se perde. Confirme só até o fim do trecho contínuo já terminado, que aqui é 3.", 5, "A posição confirmada promete que tudo antes dela foi feito. Com 0, 1 e 2 prontas, a promessa honesta é 3. A 4 será repetida, e o banco reconhece. A troca é repetir em vez de perder."],
+  ["A leitura recomeça na 5, sem perda: a 3 tinha sido entregue ao consumidor, e o banco reconhece as repetições pelo número.", 0, "O banco protege contra repetir, e não contra faltar. A 3 foi entregue e nunca gravada, e ninguém vai entregá-la outra vez."],
+  ["A leitura recomeça na 3, porque o servidor guarda quais mensagens não foram confirmadas e as entrega de novo na volta do consumidor.", 1, "Filas de tarefas fazem isso, mensagem por mensagem. Em um log por partição, só há um número, e ele diz 5."],
+]
+[questoes.en]
+titulo = "Four tasks and one position"
+caso = '''To go faster, a consumer began to process messages from the same partition in parallel. Each task, when it finishes, does this:
+
+```python
+def on_finish(position):
+    global committed
+    committed = max(committed, position + 1)
+    consumer.commit(committed)
+```
+
+Messages 0, 1, 2 and 4 finished. Message 3 was still halfway through when the process crashed. The messages write to a database that recognises repeats by number.'''
+pergunta = "What happens on restart?"
+opcoes = [
+  ["Reading resumes at 5, and 3 is lost. Go back to processing one message at a time in each partition.", 3, "It resolves the loss and brings back the slowness that prompted the change. The parallelism can stay if only the unbroken stretch is committed."],
+  ["Reading resumes at 5, and 3 is lost. Commit only up to the end of the unbroken stretch already finished, which here is 3.", 5, "A committed position promises that everything before it is done. With 0, 1 and 2 ready, the honest promise is 3. Message 4 will be repeated, and the database recognises it. The trade is to repeat instead of losing."],
+  ["Reading resumes at 5, with no loss: message 3 had been delivered to the consumer, and the database recognises repeats by number.", 0, "The database protects against repeating, not against missing. Message 3 was delivered and never written, and nobody will deliver it again."],
+  ["Reading resumes at 3, because the server keeps track of which messages were not committed and delivers them again when the consumer returns.", 1, "Task queues do that, message by message. In a partitioned log there is a single number, and it says 5."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["gatilho", "tempo"]
+[questoes.pt]
+titulo = "O clique que juntou duas visitas"
+caso = '''Um fluxo agrupa cliques em visitas: até 10 minutos entre cliques é a mesma visita. A cada mudança, ele grava o total em uma tabela, inserindo ou atualizando pela chave (pessoa, início da visita).
+
+Os cliques de Iara chegam nesta ordem, pelo minuto do fato: 0, 4, 18, 22 e, atrasado, 11. O painel soma a tabela.
+
+O estado interno do fluxo termina certo: uma visita, do minuto 0 ao 22, com 5 cliques.'''
+pergunta = "O que a tabela mostra, e qual é o conserto?"
+opcoes = [
+  ["Duas linhas: início 0 com 5 cliques e início 18 com 2, total 7. Ao fundir visitas, o fluxo precisa mandar apagar a linha da que deixou de existir.", 5, "O clique 11 liga 4 e 18, e as duas visitas viram uma. A gravação por chave corrige a linha 0 e não sabe que a 18 morreu. Falta uma retratação. Simulamos a sequência: 5 e 2."],
+  ["Duas linhas: início 0 com 5 cliques e início 18 com 2, total 7. Refaça a tabela em lote toda noite a partir dos cliques brutos.", 3, "Diagnóstico certo, e o lote corrige. Durante o dia, porém, o painel mostra 7 em vez de 5, e o fluxo já sabe a resposta certa."],
+  ["Uma linha: início 0 com 5 cliques. A gravação por chave é idempotente, então a versão final da visita cobre as anteriores.", 1, "Cobre as que têm a mesma chave. A visita que começava em 18 tinha outra chave, e nada passa por cima dela."],
+  ["Duas linhas, porque o início da visita muda. Troque a chave por (pessoa, fim da visita), que só cresce e se estabiliza no último clique.", 0, "O fim muda a cada clique, e cada mudança cria outra linha: sobrariam as de fim 0, 4 e 18, além da certa."],
+]
+[questoes.en]
+titulo = "The click that joined two visits"
+caso = '''A stream groups clicks into visits: up to 10 minutes between clicks is the same visit. On every change it writes the total to a table, inserting or updating by the key (person, visit start).
+
+Iara's clicks arrive in this order, by the minute of the event: 0, 4, 18, 22 and, late, 11. The dashboard adds up the table.
+
+The stream's internal state ends up right: one visit, from minute 0 to 22, with 5 clicks.'''
+pergunta = "What does the table show, and what is the correction?"
+opcoes = [
+  ["Two rows: start 0 with 5 clicks and start 18 with 2, total 7. When merging visits, the stream must send a delete for the one that ceased to exist.", 5, "Click 11 links 4 and 18, and the two visits become one. Writing by key corrects row 0 and does not know that 18 has died. A retraction is missing. We simulated the sequence: 5 and 2."],
+  ["Two rows: start 0 with 5 clicks and start 18 with 2, total 7. Rebuild the table in a batch every night from the raw clicks.", 3, "The diagnosis is right, and the batch corrects it. During the day, however, the dashboard shows 7 instead of 5, and the stream already knows the right answer."],
+  ["One row: start 0 with 5 clicks. Writing by key is idempotent, so the final version of the visit covers the earlier ones.", 1, "It covers those with the same key. The visit that began at 18 had another key, and nothing is written over it."],
+  ["Two rows, because the visit start changes. Switch the key to (person, visit end), which only grows and settles on the last click.", 0, "The end changes with every click, and each change creates another row: those with end 0, 4 and 18 would be left over, besides the right one."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["join", "indice"]
+[questoes.pt]
+titulo = "Vinte vezes em todos os andares"
+caso = '''Uma consulta filtra clientes por `cidade = 'Olinda' AND uf = 'PE'` e junta pedidos e devoluções. São 100 mil clientes, 200 cidades de mesmo tamanho e 20 estados, e cada cidade fica em um só estado. O banco multiplica as seletividades das duas condições. O plano, com linhas estimadas e reais:
+
+```texto
+passo                      estimadas     reais
+clientes filtrados                25       500
+  com pedidos                  1.000    20.000
+    com devoluções               100     2.000
+```
+
+Com 25 linhas esperadas, ele escolheu laços aninhados sem índice, e a consulta leva minutos. As estatísticas foram refeitas hoje.'''
+pergunta = "O que você corrige primeiro?"
+opcoes = [
+  ["As estatísticas: aumente a amostra e o número de faixas do histograma de `cidade` e de `uf`, porque os dois filtros foram subestimados.", 1, "Cada coluna sozinha está bem estimada: 1/200 e 1/20. O erro está em multiplicar as duas, e nenhum histograma separado mostra isso."],
+  ["A estimativa do primeiro passo: a cidade já determina o estado. Crie uma estatística conjunta das duas colunas.", 5, "O fator é 20 nos três passos, então o erro nasce uma vez e só é carregado. É 1/20 contado a mais: 100.000/200 dá 500. Corrigido na origem, os andares de cima se acertam, aqui e em outras consultas com esse par."],
+  ["A junção com pedidos, onde o erro é maior: são 19 mil linhas de diferença, contra 475 no filtro e 1.900 nas devoluções.", 0, "A diferença absoluta cresce porque cada cliente traz 40 pedidos. A razão entre real e estimado é a mesma, sinal de que esse passo não errou nada."],
+  ["O tipo da junção: force a junção por hash nesta consulta, que aguenta bem 500 ou 20 mil linhas, e deixe a estimativa como está.", 3, "Resolve esta consulta hoje. A estimativa continua 20 vezes baixa e vai escolher mal em toda consulta que use as duas colunas."],
+]
+[questoes.en]
+titulo = "Twenty times on every floor"
+caso = '''A query filters customers by `city = 'York' AND region = 'North'` and joins orders and returns. There are 100 thousand customers, 200 cities of equal size and 20 regions, and each city lies in a single region. The database multiplies the selectivities of the two conditions. The plan, with estimated and actual rows:
+
+```text
+step                       estimated    actual
+filtered customers                25       500
+  with orders                  1,000    20,000
+    with returns                 100     2,000
+```
+
+Expecting 25 rows, it chose nested loops without an index, and the query takes minutes. The statistics were refreshed today.'''
+pergunta = "What do you correct first?"
+opcoes = [
+  ["The statistics: enlarge the sample and the number of histogram buckets for `city` and for `region`, because both filters were underestimated.", 1, "Each column alone is well estimated: 1/200 and 1/20. The error lies in multiplying the two, and no separate histogram shows that."],
+  ["The estimate of the first step: the city already determines the region. Create a joint statistic on the two columns.", 5, "The factor is 20 in all three steps, so the error is born once and only carried along. It is 1/20 counted too many: 100,000/200 is 500. Corrected at the source, the upper floors come right, here and in other queries with this pair."],
+  ["The join with orders, where the error is largest: 19 thousand rows of difference, against 475 in the filter and 1,900 in the returns.", 0, "The absolute difference grows because each customer brings 40 orders. The ratio between actual and estimated is the same, a sign that this step made no error."],
+  ["The type of join: force a hash join in this query, which copes well with 500 or 20 thousand rows, and leave the estimate as it is.", 3, "It resolves this query today. The estimate stays 20 times too low and will choose badly in every query that uses both columns."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["particao", "tempo"]
+[questoes.pt]
+titulo = "A noite que ficou na outra pasta"
+caso = '''Um lago guarda vendas em pastas por `dia_utc`. A empresa trabalha no horário de Brasília, três horas atrás do UTC. As vendas perto do dia 10 de março, em UTC:
+
+```texto
+dia_utc=2026-03-10  02:30 (R$ 10)  13:00 (R$ 20)
+dia_utc=2026-03-11  01:15 (R$ 40)  02:59 (R$ 80)
+                    12:00 (R$ 160)
+```
+
+O relatório do dia 10 convertia a hora e lia a tabela inteira. Para gastar menos, alguém acrescentou um filtro:
+
+```sql
+WHERE CAST(utc - INTERVAL 3 HOUR AS DATE) = '2026-03-10'
+  AND dia_utc = '2026-03-10'
+```'''
+pergunta = "Qual total o relatório mostra agora, e o que você faz?"
+opcoes = [
+  ["R$ 140, sem mudança. A primeira condição já define o dia local, e a segunda só ajuda o motor a pular pastas que não teriam linhas.", 0, "A segunda condição também decide linhas. Ela só seria inofensiva se toda venda do dia local estivesse naquela pasta, e as da noite não estão."],
+  ["R$ 30, em vez de R$ 140. Grave a tabela de novo com a pasta pelo dia de Brasília, e o filtro simples passa a servir.", 1, "A pasta local é uma opção de projeto, com custo de regravar. Mas a conta falha: a venda das 2h30 é do dia 9 em Brasília e já é recusada pela primeira condição."],
+  ["R$ 20, em vez de R$ 140. Retire o filtro de pasta e volte a ler a tabela inteira, que dava o número certo.", 3, "O número volta a ficar certo, e isso vem primeiro. O custo também volta, quando duas pastas já contêm tudo o que o dia local pode ter."],
+  ["R$ 20, em vez de R$ 140. O dia local cobre duas pastas: filtre `dia_utc` em 10 e 11 de março e mantenha a condição exata da hora.", 5, "Das 21h em diante, a venda local já caiu na pasta do dia seguinte: 40 e 80. O filtro de pasta pode sobrar, e nunca faltar; quem decide é a condição exata. No DuckDB, saíram 20 e 140, lendo só as pastas necessárias."],
+]
+[questoes.en]
+titulo = "The night that stayed in the other folder"
+caso = '''A lake stores sales in folders by `day_utc`. The company works in Brasília time, three hours behind UTC. The sales around 10 March, in UTC:
+
+```text
+day_utc=2026-03-10  02:30 (£10)  13:00 (£20)
+day_utc=2026-03-11  01:15 (£40)  02:59 (£80)
+                    12:00 (£160)
+```
+
+The report for the 10th used to convert the time and read the whole table. To spend less, somebody added a filter:
+
+```sql
+WHERE CAST(utc - INTERVAL 3 HOUR AS DATE) = '2026-03-10'
+  AND day_utc = '2026-03-10'
+```'''
+pergunta = "Which total does the report show now, and what do you do?"
+opcoes = [
+  ["£140, unchanged. The first condition already defines the local day, and the second only helps the engine skip folders that would have no rows.", 0, "The second condition also decides rows. It would be harmless only if every sale of the local day were in that folder, and the evening ones are not."],
+  ["£30, instead of £140. Rewrite the table with folders by the Brasília day, and the plain filter will then do.", 1, "Local folders are a design option, with the cost of rewriting. But the sum fails: the 02:30 sale belongs to the 9th in Brasília and is already refused by the first condition."],
+  ["£20, instead of £140. Remove the folder filter and go back to reading the whole table, which gave the right number.", 3, "The number becomes right again, and that comes first. The cost returns as well, when two folders already hold everything the local day can have."],
+  ["£20, instead of £140. The local day covers two folders: filter `day_utc` on 10 and 11 March and keep the exact condition on the time.", 5, "From 9 p.m. onwards, a local sale already falls in the next day's folder: 40 and 80. The folder filter may include too much, never too little; the exact condition decides. In DuckDB we got 20 and 140, reading only the folders needed."],
+]
+
+[[questoes]]
+dominio = "modelagem"
+aulas = ["scd"]
+[questoes.pt]
+titulo = "O dia que pertence aos dois planos"
+caso = '''Uma dimensão guarda o plano de cada cliente com vigência. O cliente 1 foi `básico` de 1º de janeiro a 10 de março e `pleno` a partir de 10 de março, com `ate` nulo. A nova linha vale desde o começo do dia 10. Ele fez compras de R$ 100 nos dias 9, 10 e 11.
+
+```sql
+SELECT d.plano, sum(f.valor)
+FROM fatos f JOIN dim d ON d.cliente = f.cliente
+ AND f.dia BETWEEN d.de
+         AND coalesce(d.ate, DATE '9999-12-31')
+GROUP BY d.plano;
+```
+
+No mês que vem, as compras passam a ter hora, e as mudanças de plano também.'''
+pergunta = "Que resultado sai, e que correção serve também para o mês que vem?"
+opcoes = [
+  ["200 e 200, com o dia 10 nos dois planos. Mantenha o `BETWEEN` e grave `ate` como 9 de março, o dia anterior ao da mudança.", 3, "Funciona enquanto tudo é em dias. Com hora, uma compra às 15h do dia 9 passa de `ate` à meia-noite e não encontra plano nenhum."],
+  ["200 e 200, porque a junção repete a compra do dia 10. Troque `sum(f.valor)` por `sum(DISTINCT f.valor)` e a repetição sai.", 0, "As três compras têm o mesmo valor, então cada plano ficaria com 100. A repetição está entre os dois grupos, onde o `DISTINCT` não alcança."],
+  ["200 e 200, com o dia 10 nos dois planos. Use `f.dia >= d.de AND f.dia < d.ate`, com o mesmo tratamento do nulo.", 5, "`BETWEEN` inclui as duas pontas, e o total vira 400 em vez de 300. Com o fim de fora, cada instante cai em uma linha só, em dias, horas ou milissegundos. O dia 10 fica com o plano novo, como o caso pede."],
+  ["200 e 200, com o dia 10 nos dois planos. Use `f.dia > d.de AND f.dia <= d.ate`, que também evita a repetição.", 1, "O total volta a 300 neste exemplo. Mas o dia 10 vai para o plano antigo, e uma compra no primeiro dia de qualquer cliente some."],
+]
+[questoes.en]
+titulo = "The day that belongs to both plans"
+caso = '''A dimension stores each customer's plan with validity dates. Customer 1 was `basic` from 1 January to 10 March and `full` from 10 March, with a null `until`. The new row is valid from the start of the 10th. The customer made purchases of £100 on the 9th, 10th and 11th.
+
+```sql
+SELECT d.plan, sum(f.amount)
+FROM facts f JOIN dim d ON d.customer = f.customer
+ AND f.day BETWEEN d.since
+         AND coalesce(d.until, DATE '9999-12-31')
+GROUP BY d.plan;
+```
+
+Next month, purchases will carry a time, and so will plan changes.'''
+pergunta = "What result comes out, and which correction also serves next month?"
+opcoes = [
+  ["200 and 200, with the 10th in both plans. Keep the `BETWEEN` and store `until` as 9 March, the day before the change.", 3, "It works while everything is in days. With times, a purchase at 3 p.m. on the 9th is past an `until` of midnight and finds no plan at all."],
+  ["200 and 200, because the join repeats the purchase of the 10th. Replace `sum(f.amount)` with `sum(DISTINCT f.amount)` and the repeat goes away.", 0, "The three purchases have the same value, so each plan would be left with 100. The repeat is between the two groups, where `DISTINCT` does not reach."],
+  ["200 and 200, with the 10th in both plans. Use `f.day >= d.since AND f.day < d.until`, with the same handling of the null.", 5, "`BETWEEN` includes both ends, and the total becomes 400 instead of 300. With the end left out, each instant falls in a single row, in days, hours or milliseconds. The 10th stays with the new plan, as the case requires."],
+  ["200 and 200, with the 10th in both plans. Use `f.day > d.since AND f.day <= d.until`, which also avoids the repetition.", 1, "The total returns to 300 in this example. But the 10th goes to the old plan, and a purchase on any customer's first day vanishes."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["incremental", "null", "dbtteste"]
+[questoes.pt]
+titulo = "Dois meses de verde e zero linhas"
+caso = '''Uma equipe abriu um ambiente novo, com a tabela de destino criada vazia. A carga roda toda noite sem erro:
+
+```sql
+INSERT INTO destino
+SELECT * FROM origem
+WHERE mudou > (SELECT max(mudou) FROM destino);
+```
+
+Depois dela, dois testes: nenhum `id` nulo e nenhum `id` repetido. Os dois passam há dois meses. Hoje alguém abriu a tabela: zero linhas. Em produção, o mesmo código funciona desde o ano passado.'''
+pergunta = "Qual é a causa, e o que muda para isso não se repetir em outra tabela?"
+opcoes = [
+  ["O máximo de uma tabela vazia é nulo, e nada é maior que nulo. Use `coalesce` com uma data antiga, para que a primeira carga traga tudo.", 3, "Conserta esta carga, e é a mudança certa no SQL. Mas os testes continuam aceitando tabela vazia, e a próxima causa de vazio também passará em silêncio."],
+  ["O máximo de uma tabela vazia é nulo, e nada é maior que nulo. Trate a primeira carga e teste a contagem do destino contra a da origem.", 5, "A comparação é desconhecida em toda linha, para sempre. Testes que procuram linhas ruins passam quando não há linha alguma. Só um teste de presença, como contagem ou idade do último dado, reprova o vazio."],
+  ["A tabela nova nasceu sem uma carga inicial. Copie os dados de produção para ela uma vez, e o incremental passa a ter de onde partir.", 1, "Resolve este ambiente à mão. O próximo ambiente criado pelo mesmo código repete o problema, e ninguém será avisado."],
+  ["O `>` perde as linhas com hora igual à da marca, e em uma tabela nova todas são iguais. Troque por `>=` e tire as repetidas pela chave.", 0, "O `>=` ajuda em empates reais. Aqui não há marca nenhuma para empatar: `mudou >= NULL` também é desconhecido, e nada entra."],
+]
+[questoes.en]
+titulo = "Two months of green and zero rows"
+caso = '''A team opened a new environment, with the target table created empty. The load runs every night without error:
+
+```sql
+INSERT INTO target
+SELECT * FROM source
+WHERE changed > (SELECT max(changed) FROM target);
+```
+
+After it, two tests: no null `id` and no repeated `id`. Both have passed for two months. Today somebody opened the table: zero rows. In production, the same code has worked since last year.'''
+pergunta = "What is the cause, and what changes so that it does not happen in another table?"
+opcoes = [
+  ["The maximum of an empty table is null, and nothing is greater than null. Use `coalesce` with an old date, so that the first load brings everything.", 3, "It repairs this load, and it is the right change in the SQL. But the tests still accept an empty table, and the next cause of emptiness will also pass in silence."],
+  ["The maximum of an empty table is null, and nothing is greater than null. Handle the first load and test the target's count against the source's.", 5, "The comparison is unknown for every row, for ever. Tests that look for bad rows pass when there are no rows at all. Only a test of presence, such as a count or the age of the latest data, fails an empty table."],
+  ["The new table was born without an initial load. Copy the production data into it once, and the incremental load will have somewhere to start from.", 1, "It resolves this environment by hand. The next one created by the same code repeats the problem, and nobody will be warned."],
+  ["The `>` misses rows whose time equals the mark, and in a new table all of them are equal. Switch to `>=` and remove repeats by key.", 0, "`>=` helps with real ties. Here there is no mark to tie with: `changed >= NULL` is unknown too, and nothing gets in."],
+]
+
+[[questoes]]
+dominio = "qualidade"
+aulas = ["gate", "dimensoes"]
+[questoes.pt]
+titulo = "A conta que sempre fecha"
+caso = '''O repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), com dados sintéticos, conta que a sua primeira versão conferia a carga assim:
+
+```sql
+SELECT recebidas, validas, recusadas,
+  recebidas - validas - recusadas AS duplicadas,
+  recebidas = validas + recusadas
+    + (recebidas - validas - recusadas) AS fecha
+FROM contagem;
+```
+
+Imagine um arquivo de 100 linhas que o leitor entrega duas vezes: 200 recebidas, 90 válidas, 10 recusadas. A conferência dá `true`, com 100 duplicadas, e a carga é publicada.'''
+pergunta = "Que conferência nova teria parado essa carga?"
+opcoes = [
+  ["Comparar a soma dos valores das válidas com a soma da tabela final, porque um total em dinheiro denuncia linha repetida.", 0, "As duas somas saem depois da retirada das repetidas e concordam entre si. A conferência olha um trecho em que o defeito já passou."],
+  ["Limitar as duplicadas a 5% das recebidas, com um alerta para a equipe de plantão quando a proporção passar disso.", 1, "Um limite acusaria os 50% deste caso. Ele continua calculado por subtração, então uma perda de 3% das linhas também se passaria por duplicata, sem alarme."],
+  ["Contar as linhas do arquivo por outro caminho, antes do leitor, e comparar com as recebidas. O leitor não pode ser a única testemunha dele mesmo.", 5, "A equação se reduz a `recebidas = recebidas` e nunca reprova. Uma contagem independente dá 100 contra 200 e para. O repositório faz isso com outro módulo, e ainda guarda o destino de cada linha."],
+  ["Gravar cada duplicada em uma tabela própria, com a linha que ficou no lugar dela, e contar essa tabela em vez de subtrair.", 3, "Tira a tautologia, e uma linha perdida passa a aparecer. Neste caso, porém, haveria mesmo 100 duplicadas gravadas, e 90 + 10 + 100 fecharia com 200."],
+]
+[questoes.en]
+titulo = "The sum that always balances"
+caso = '''The public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), with synthetic data, tells how its first version checked a load:
+
+```sql
+SELECT received, valid, refused,
+  received - valid - refused AS duplicates,
+  received = valid + refused
+    + (received - valid - refused) AS balances
+FROM counts;
+```
+
+Imagine a file of 100 lines that the reader delivers twice: 200 received, 90 valid, 10 refused. The check returns `true`, with 100 duplicates, and the load is published.'''
+pergunta = "Which new check would have stopped this load?"
+opcoes = [
+  ["Compare the sum of the valid amounts with the sum of the final table, because a total in money gives away a repeated row.", 0, "Both sums are taken after the repeats are removed, and they agree with each other. The check looks at a stretch where the defect has already gone by."],
+  ["Limit duplicates to 5% of those received, with an alert to the team on call when the proportion goes above that.", 1, "A limit would flag the 50% in this case. It is still worked out by subtraction, so a loss of 3% of the rows would also pass as duplicates, with no alarm."],
+  ["Count the file's lines by another route, before the reader, and compare with those received. The reader cannot be the only witness to itself.", 5, "The equation reduces to `received = received` and never fails. An independent count gives 100 against 200 and stops. The repository does this with another module, and also stores the destination of each row."],
+  ["Write each duplicate to a table of its own, with the row that took its place, and count that table instead of subtracting.", 3, "It removes the tautology, and a lost row would now show. In this case, however, there would indeed be 100 stored duplicates, and 90 + 10 + 100 would balance with 200."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["lag", "observarfluxo"]
+[questoes.pt]
+titulo = "A partição que não andou uma posição"
+caso = '''Três partições, um consumidor para cada. Nenhum caiu, e os três usam pouca CPU. A tabela traz a posição confirmada e a última publicada:
+
+```texto
+        10h00            10h10            10h20
+p0   5.000/ 5.010   11.000/11.012   17.000/17.009
+p1   4.800/ 4.806   10.800/10.811   16.900/16.905
+p2   5.100/ 5.900    5.100/11.950    5.100/18.000
+```
+
+A chave é a conta bancária, e a ordem por conta importa. O alerta de atraso total disparou às 10h20.'''
+pergunta = "Qual é a causa mais provável, e qual é o conserto?"
+opcoes = [
+  ["Uma mensagem na posição 5.100 falha e é repetida sem fim. Isole a conta dela em uma fila à parte.", 5, "A posição parada, com o consumidor vivo e ocioso, aponta para uma mensagem, e não para volume. Isolar a conta inteira preserva a ordem dela. Um alerta por partição parada teria avisado dez minutos antes."],
+  ["Uma conta concentra o tráfego e sobrecarrega a p2. Divida a chave dessa conta em partes e some os resultados depois.", 0, "A p2 recebe perto de 6 mil mensagens a cada dez minutos, igual às outras. Sem concentração, dividir a chave só quebraria a ordem."],
+  ["Uma mensagem na posição 5.100 falha e é repetida sem fim. Avance a posição para 5.101 à mão e registre o que foi pulado.", 3, "Acha a causa e destrava. Mas a mensagem pulada pode ser de uma conta com outras na fila, que seriam aplicadas fora de ordem, e a próxima falha igual para tudo de novo."],
+  ["O consumidor da p2 está lento. Acrescente partições e consumidores até a capacidade passar da entrada, com folga para o pico.", 1, "Um consumidor lento avança pouco; este avançou zero. Mais partições ainda mudariam a partição das contas, sem tocar na mensagem que trava."],
+]
+[questoes.en]
+titulo = "The partition that did not move one position"
+caso = '''Three partitions, one consumer each. None has crashed, and all three use little CPU. The table gives the committed position and the last one published:
+
+```text
+        10:00            10:10            10:20
+p0   5,000/ 5,010   11,000/11,012   17,000/17,009
+p1   4,800/ 4,806   10,800/10,811   16,900/16,905
+p2   5,100/ 5,900    5,100/11,950    5,100/18,000
+```
+
+The key is the bank account, and order per account matters. The alert on total lag went off at 10:20.'''
+pergunta = "What is the most likely cause, and what is the correction?"
+opcoes = [
+  ["A message at position 5,100 fails and is retried without end. Isolate its account in a separate queue.", 5, "A frozen position, with the consumer alive and idle, points to a message, not to volume. Isolating the whole account preserves its order. An alert per stalled partition would have warned ten minutes earlier."],
+  ["One account concentrates the traffic and overloads p2. Split that account's key into parts and add the results up later.", 0, "p2 receives about 6 thousand messages every ten minutes, like the others. With no concentration, splitting the key would only break the order."],
+  ["A message at position 5,100 fails and is retried without end. Move the position to 5,101 by hand and record what was skipped.", 3, "It finds the cause and unblocks. But the skipped message may belong to an account with others in the queue, which would be applied out of order, and the next similar failure stops everything again."],
+  ["The p2 consumer is slow. Add partitions and consumers until capacity exceeds the inflow, with slack for the peak.", 1, "A slow consumer moves a little; this one moved zero. More partitions would also change where accounts go, without touching the message that blocks."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["join", "rel"]
+[questoes.pt]
+titulo = "Noventa mil linhas, nenhuma nula"
+caso = '''O repositório público [lol-win-prediction](https://github.com/sophie-pyxis/lol-win-prediction), com partidas simuladas, conta que a primeira versão juntou uma chave de jogador com uma de partida. Refizemos o defeito com 9.000 partidas e 10 participantes em cada uma; os `id` dos participantes vão de 1 a 90.000, e os das partidas, de 1 a 9.000.
+
+```sql
+SELECT p.partida, p.lugar, r.venceu
+FROM participantes p
+JOIN resultados r ON r.participante = p.partida;
+```
+
+O certo seria `r.participante = p.id`. O resultado errado tem 90.000 linhas, nenhum nulo, e metade das linhas diz que venceu.'''
+pergunta = "Qual teste sobre o resultado pega o erro?"
+opcoes = [
+  ["Exigir que todo `r.participante` exista em `participantes`, com chave estrangeira, para que um resultado órfão pare a carga.", 1, "É uma boa restrição para a tabela de origem, e ela está cumprida. O erro está na condição da junção, que usa números válidos do tipo errado."],
+  ["Sortear 20 partidas e comparar com a origem à mão antes de publicar, porque nenhuma contagem geral mostra diferença.", 3, "Pegaria: metade dos jogadores está com o resultado trocado. Só depende de alguém repetir o trabalho em toda carga, quando a regra cabe em uma consulta."],
+  ["Testar que o par (partida, lugar) é único no resultado, porque uma junção pela chave errada multiplica linhas.", 0, "Aqui ela não multiplica: cada linha encontra exatamente um participante com aquele número. O par é único nas 90.000 linhas, e o teste passa."],
+  ["Contar vencedores por partida: tem de dar 5 em todas. No resultado errado, dá 0 ou 10, porque os dez jogadores herdam a mesma linha.", 5, "Cada partida buscou o resultado de um só participante, o de número igual ao dela. Contagem, nulos e média global ficam perfeitos. A regra que sobra é a do assunto: em cada partida, um lado vence e o outro perde."],
+]
+[questoes.en]
+titulo = "Ninety thousand rows, none of them null"
+caso = '''The public repository [lol-win-prediction](https://github.com/sophie-pyxis/lol-win-prediction), with simulated matches, tells how its first version joined a player key to a match key. We recreated the defect with 9,000 matches and 10 participants in each; participant `id`s run from 1 to 90,000, and match ones from 1 to 9,000.
+
+```sql
+SELECT p.match, p.seat, r.won
+FROM participants p
+JOIN results r ON r.participant = p.match;
+```
+
+The right condition would be `r.participant = p.id`. The wrong result has 90,000 rows, no nulls, and half of the rows say they won.'''
+pergunta = "Which test on the result catches the error?"
+opcoes = [
+  ["Require every `r.participant` to exist in `participants`, with a foreign key, so that an orphan result stops the load.", 1, "It is a good constraint for the source table, and it is met. The error is in the join condition, which uses valid numbers of the wrong kind."],
+  ["Pick 20 matches at random and compare them with the source by hand before publishing, because no overall count shows a difference.", 3, "It would catch it: half of the players carry the wrong result. But it depends on somebody repeating the work for every load, when the rule fits in one query."],
+  ["Test that the pair (match, seat) is unique in the result, because a join on the wrong key multiplies rows.", 0, "Here it does not multiply: each row finds exactly one participant with that number. The pair is unique in the 90,000 rows, and the test passes."],
+  ["Count the winners per match: it must be 5 in all of them. In the wrong result it is 0 or 10, because the ten players inherit the same row.", 5, "Each match fetched the result of a single participant, the one whose number equals its own. Count, nulls and overall average are perfect. The rule left is that of the subject: in each match, one side wins and the other loses."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["lag", "chave"]
+[questoes.pt]
+titulo = "Vinte minutos para alcançar"
+caso = '''Um tópico recebe 12.000 mensagens por segundo. Cada consumidor processa 1.500 por segundo e cuida de uma partição. As chaves se espalham bem, mas a partição mais carregada recebe 15% acima da média.
+
+O contrato: depois de uma parada de 30 minutos do grupo inteiro, todas as partições precisam estar em dia em até 20 minutos, com a entrada no mesmo ritmo. Cada consumidor custa dinheiro, e o tópico será recriado para isso.'''
+pergunta = "Quantas partições, com um consumidor cada?"
+opcoes = [
+  ["12, com 24 consumidores. Dobrar os consumidores dobra a capacidade sem recriar o tópico nem mudar a ordem por chave.", 0, "Em um grupo, cada partição tem um só consumidor. Doze ficariam parados, e a recuperação levaria 60 minutos em média."],
+  ["20. São 21,6 milhões acumulados, e 30.000 por segundo de capacidade recuperam tudo em exatos 20 minutos.", 3, "A conta do grupo está certa e supõe partições iguais. A mais pesada recebe 690 por segundo e só fica em dia depois de quase 26 minutos."],
+  ["24. A mais carregada recebe 575 por segundo, acumula 1,035 milhão e alcança em cerca de 19 minutos.", 5, "O tempo é a parada vezes entrada/(capacidade − entrada). Para 20 minutos, a partição pesada pode receber até 600 por segundo, o que pede ao menos 23 partições. Com 24, sobra pouco mais de um minuto."],
+  ["16. A capacidade de 24.000 por segundo é o dobro da entrada, folga suficiente para qualquer parada curta.", 1, "Com o dobro da entrada, alcançar leva o mesmo tempo da parada: 30 minutos em média e 41 na partição pesada."],
+]
+[questoes.en]
+titulo = "Twenty minutes to catch up"
+caso = '''A topic receives 12,000 messages per second. Each consumer processes 1,500 per second and looks after one partition. The keys spread well, but the busiest partition receives 15% above the average.
+
+The contract: after a 30-minute stop of the whole group, every partition must be up to date within 20 minutes, with the inflow at the same pace. Each consumer costs money, and the topic will be recreated for this.'''
+pergunta = "How many partitions, with one consumer each?"
+opcoes = [
+  ["12, with 24 consumers. Doubling the consumers doubles the capacity without recreating the topic or changing the order per key.", 0, "In a group, each partition has a single consumer. Twelve would sit idle, and the recovery would take 60 minutes on average."],
+  ["20. There are 21.6 million built up, and 30,000 per second of capacity recover everything in exactly 20 minutes.", 3, "The group's sum is right and assumes equal partitions. The busiest one receives 690 per second and is only up to date after almost 26 minutes."],
+  ["24. The busiest one receives 575 per second, builds up 1.035 million and catches up in about 19 minutes.", 5, "The time is the stop times inflow/(capacity − inflow). For 20 minutes, the busy partition may receive up to 600 per second, which needs at least 23 partitions. With 24 there is a little over a minute to spare."],
+  ["16. A capacity of 24,000 per second is twice the inflow, enough slack for any short stop.", 1, "With twice the inflow, catching up takes as long as the stop: 30 minutes on average and 41 on the busy partition."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["estadofluxo", "exatofluxo"]
+[questoes.pt]
+titulo = "Quanto tempo lembrar de cada evento"
+caso = '''Um fluxo credita pontos de fidelidade: 8.000 eventos por segundo, e 0,2% chegam repetidos. Das repetições, 99,9% vêm em até 1 hora; as outras aparecem até 3 dias depois. Cada identificador ocupa 80 bytes no estado, e há 4 GB para ele.
+
+O destino é um banco relacional com folga de escrita. A pessoa pode gastar os pontos no mesmo minuto, e ponto gasto não volta. Um evento legítimo perdido gera reclamação formal.'''
+pergunta = "Que desenho você defende?"
+opcoes = [
+  ["Estado de 1 hora, 2,3 GB, e identificador único no banco, na mesma transação do crédito.", 5, "Uma hora são 28,8 milhões de identificadores. Escapam cerca de 1.400 repetições por dia, e o banco recusa cada uma antes do crédito. O estado corta o volume; a garantia mora no destino."],
+  ["Estado de 24 horas em disco, com 55 GB, para reconhecer sozinho quase todas as repetições sem depender do banco de destino.", 1, "Paga quase catorze vezes a memória disponível, com acessos mais lentos, e ainda deixa passar o que chega entre 1 e 3 dias."],
+  ["Estado de 3 dias em um filtro probabilístico de 0,1% de erro, que cabe na memória e nunca deixa passar uma repetição.", 0, "Ele de fato não deixa passar repetição. O erro é do outro lado: 0,1% de 691 milhões são cerca de 690 mil eventos legítimos por dia tomados por repetidos."],
+  ["Estado de 1 hora, 2,3 GB, e uma conferência noturna que acha as repetições tardias e estorna os pontos creditados a mais.", 3, "O tamanho está certo, e a conferência acha as 1.400 do dia. Mas chega tarde: os pontos podem ter sido gastos no mesmo minuto."],
+]
+[questoes.en]
+titulo = "How long to remember each event"
+caso = '''A stream credits loyalty points: 8,000 events per second, and 0.2% arrive repeated. Of the repeats, 99.9% come within 1 hour; the others appear up to 3 days later. Each identifier takes 80 bytes of state, and there are 4 GB for it.
+
+The target is a relational database with write capacity to spare. A person can spend the points within the same minute, and spent points do not come back. A lost legitimate event leads to a formal complaint.'''
+pergunta = "Which design do you defend?"
+opcoes = [
+  ["A 1-hour state, 2.3 GB, and a unique identifier in the database, in the same transaction as the credit.", 5, "One hour is 28.8 million identifiers. About 1,400 repeats a day escape, and the database refuses each one before the credit. The state cuts the volume; the guarantee lives in the target."],
+  ["A 24-hour state on disk, at 55 GB, to recognise almost all repeats on its own without depending on the target database.", 1, "It pays almost fourteen times the memory available, with slower access, and still lets through what arrives between 1 and 3 days."],
+  ["A 3-day state in a probabilistic filter with 0.1% error, which fits in memory and never lets a repeat through.", 0, "It does not let a repeat through, indeed. The error is on the other side: 0.1% of 691 million is about 690 thousand legitimate events a day taken for repeats."],
+  ["A 1-hour state, 2.3 GB, and a nightly check that finds the late repeats and takes back the points credited in excess.", 3, "The size is right, and the check finds the day's 1,400. But it comes late: the points may have been spent within the same minute."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["arquivosfluxo", "particao"]
+[questoes.pt]
+titulo = "Setenta mil arquivos por dia"
+caso = '''Um fluxo grava 120 GB por dia em uma tabela aberta, sem picos fortes. São 48 tarefas de escrita, e cada uma fecha um arquivo por minuto: 69.120 arquivos por dia, de 1,7 MB. Uma tarefa dá conta de 20 MB por segundo.
+
+Os painéis aceitam dado com até 15 minutos de atraso e leem sempre a última hora, que chega a eles em 2.880 arquivos. Quase todo o tempo da consulta é abrir arquivo. O alvo da plataforma é ao menos 128 MB por arquivo.'''
+pergunta = "O que você muda?"
+opcoes = [
+  ["Fechar os arquivos a cada 10 minutos com as mesmas 48 tarefas, o que reduz a contagem em dez vezes sem mexer na capacidade de escrita.", 1, "Vai na direção certa e para no meio: 6.912 arquivos por dia, de 17 MB. O número de tarefas continua muito acima do que o volume pede."],
+  ["Partir a tabela por hora e por minuto, para que cada painel abra a pasta dos minutos que mostra e pule os arquivos das outras.", 0, "A última hora continua com os mesmos 2.880 arquivos, e todos serão abertos. Pasta mais fina nunca junta arquivos; no máximo, os divide mais."],
+  ["Manter a gravação e compactar a cada hora, juntando os arquivos pequenos da hora anterior em arquivos de 128 MB ou mais.", 3, "Compactar ajuda o histórico, e muitas plataformas precisam disso. Mas os painéis leem a última hora, que é justamente a que ainda não foi compactada, e o dado é gravado duas vezes."],
+  ["Quatro tarefas de escrita e um fechamento a cada 10 minutos: 576 arquivos por dia, de cerca de 208 MB.", 5, "A média é 1,4 MB por segundo, e quatro tarefas dão conta com folga. Escrita e intervalo multiplicam o número de arquivos, então é preciso baixar os dois. A última hora cabe em 24 arquivos, dentro dos 15 minutos."],
+]
+[questoes.en]
+titulo = "Seventy thousand files a day"
+caso = '''A stream writes 120 GB a day to an open table, with no strong peaks. There are 48 writing tasks, and each closes one file per minute: 69,120 files a day, of 1.7 MB. One task copes with 20 MB per second.
+
+The dashboards accept data up to 15 minutes old and always read the last hour, which reaches them in 2,880 files. Almost all of the query time goes on opening files. The platform's target is at least 128 MB per file.'''
+pergunta = "What do you change?"
+opcoes = [
+  ["Close the files every 10 minutes with the same 48 tasks, which cuts the count tenfold without touching the writing capacity.", 1, "It goes in the right direction and stops halfway: 6,912 files a day, of 17 MB. The number of tasks is still far above what the volume needs."],
+  ["Partition the table by hour and by minute, so that each dashboard opens the folder of the minutes it shows and skips the files in the others.", 0, "The last hour still has the same 2,880 files, and all of them will be opened. A finer folder never joins files; at most, it splits them further."],
+  ["Keep the writing as it is and compact every hour, joining the small files of the previous hour into files of 128 MB or more.", 3, "Compacting helps the history, and many platforms need it. But the dashboards read the last hour, which is the very one not yet compacted, and the data is written twice."],
+  ["Four writing tasks and a close every 10 minutes: 576 files a day, of about 208 MB.", 5, "The average is 1.4 MB per second, and four tasks cope with room to spare. Writers and interval multiply the number of files, so both must come down. The last hour fits in 24 files, within the 15 minutes."],
+]
+
+[[questoes]]
+dominio = "qualidade"
+aulas = ["gate", "dimensoes"]
+[questoes.pt]
+titulo = "Quarenta linhas, quarenta recusas"
+caso = '''O repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse) para a carga se mais de 2% das linhas do lote forem recusadas ou se uma região passar de 10%. Regiões com menos de 50 linhas não são julgadas.
+
+Imagine um lote de 5.050 linhas em que uma região pequena, de 40 linhas, chegou toda quebrada. Há ainda seis regiões de 8 linhas. Em dias bons, cada linha é recusada com chance de 1%, sem relação entre elas. Um alarme falso para a publicação e acorda alguém.'''
+pergunta = "O lote passa? Que regra você propõe para as regiões pequenas?"
+opcoes = [
+  ["Passa: são 0,8% do lote. Aplique o limite de 10% também às regiões pequenas, para que todas sejam julgadas pela mesma régua.", 3, "Pega a região de 40. Mas nas de 8 linhas uma recusa já é 12,5%, e em dias bons alguma das seis dispararia em cerca de 38% dos lotes."],
+  ["Passa: são 0,8% do lote. Pare quando uma região pequena tiver 3 recusas ou mais: em dias bons, isso ocorre em menos de 1% dos lotes.", 5, "Com 40 linhas boas, 3 ou mais recusas têm chance de 0,75%; com 8, de 0,005%. A região quebrada tem 40 e para na hora. Pela mesma conta, uma região com 20% de recusas seria pega em 99% das vezes."],
+  ["Não passa: 40 recusas em 40 linhas são 100%, muito acima dos 10% por região, e o tamanho mínimo só existe para regiões sem recusa.", 0, "O tamanho mínimo tira a região do julgamento antes de olhar as recusas. É isso que deixa o buraco."],
+  ["Passa: são 0,8% do lote. Baixe o limite geral de 2% para 0,5%, que teria parado este lote e cobre todas as regiões de uma vez.", 1, "Teria parado este lote e quase todos os outros: em dias bons, a recusa normal já é de 1%."],
+]
+[questoes.en]
+titulo = "Forty rows, forty refusals"
+caso = '''The public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse) stops a load if more than 2% of the batch's rows are refused or if one region goes above 10%. Regions with fewer than 50 rows are not judged.
+
+Imagine a batch of 5,050 rows in which a small region, of 40 rows, arrived entirely broken. There are also six regions of 8 rows. On good days each row is refused with a chance of 1%, unrelated to the others. A false alarm stops publication and wakes somebody up.'''
+pergunta = "Does the batch pass? Which rule do you propose for small regions?"
+opcoes = [
+  ["It passes: they are 0.8% of the batch. Apply the 10% limit to small regions too, so that all of them are judged by the same yardstick.", 3, "It catches the region of 40. But in those of 8 rows a single refusal is already 12.5%, and on good days one of the six would go off in about 38% of batches."],
+  ["It passes: they are 0.8% of the batch. Stop when a small region has 3 or more refusals: on good days, that happens in under 1% of batches.", 5, "With 40 good rows, 3 or more refusals have a chance of 0.75%; with 8, of 0.005%. The broken region has 40 and stops at once. By the same sum, a region with 20% refusals would be caught 99% of the time."],
+  ["It does not pass: 40 refusals in 40 rows is 100%, far above the 10% per region, and the minimum size only exists for regions with no refusals.", 0, "The minimum size takes the region out of judgement before looking at refusals. That is what leaves the gap."],
+  ["It passes: they are 0.8% of the batch. Lower the overall limit from 2% to 0.5%, which would have stopped this batch and covers every region at once.", 1, "It would have stopped this batch and almost all others: on good days, normal refusals are already 1%."],
+]
+
+[[questoes]]
+dominio = "ingestao"
+aulas = ["cdc", "htap"]
+[questoes.pt]
+titulo = "Sessenta e uma horas sem ninguém"
+caso = '''Um leitor copia o log do banco de vendas para o lago. Enquanto ele está parado, o banco guarda o log que ele ainda não leu: 25 GB por hora, e 40 GB por hora no fim do mês. O disco tem 900 GB livres; se encher, as vendas param. Ampliar em 800 GB custa pouco.
+
+De sexta às 19h até segunda às 8h ninguém atende a plataforma de dados. O banco permite um teto para o log guardado: passando dele, descarta o log, e a tabela precisa ser copiada de novo, em 14 horas. A diretoria decidiu que vender vem antes do lago.'''
+pergunta = "Que desenho cobre um leitor que cai na sexta à noite?"
+opcoes = [
+  ["Ampliar o disco para 1.700 GB livres e pôr um teto de 1.600 GB no log guardado. No fim do mês, perde-se a cópia, e as vendas continuam.", 5, "Um fim de semana comum pede 61 vezes 25, ou 1.525 GB, e cabe no teto. No fim do mês seriam 2.440 GB: o teto age em 40 horas e troca uma parada de vendas por 14 horas de recópia."],
+  ["Manter o disco e pôr um teto de 800 GB no log guardado, com um alerta para a segunda-feira e a recópia de 14 horas já ensaiada.", 3, "As vendas ficam protegidas, que é o principal. Mas 800 GB acabam em 32 horas, então todo leitor que cair na sexta custa uma recópia, quando um disco barato evitaria quase todas."],
+  ["Manter tudo e criar um alerta quando o log guardado passar da metade do disco, com uma mensagem para a lista da equipe de dados.", 1, "O alerta dispara em 18 horas, no sábado, quando ninguém atende. Às 36 horas o disco enche, e as vendas param."],
+  ["Ampliar o disco para 1.700 GB livres, sem teto. São 68 horas de folga contra 61 de ausência, e nenhum dado se perde.", 0, "A conta fecha com 25 GB por hora. No fim do mês, 1.700 GB acabam em 42 horas, e o desenho para as vendas para não perder a cópia."],
+]
+[questoes.en]
+titulo = "Sixty-one hours with nobody around"
+caso = '''A reader copies the sales database log to the lake. While it is stopped, the database keeps the log it has not yet read: 25 GB per hour, and 40 GB per hour at month end. The disk has 900 GB free; if it fills up, sales stop. Adding 800 GB costs little.
+
+From Friday at 7 p.m. to Monday at 8 a.m. nobody looks after the data platform. The database allows a cap on the retained log: beyond it, the log is discarded, and the table must be copied again, in 14 hours. The directors have decided that selling comes before the lake.'''
+pergunta = "Which design covers a reader that fails on Friday night?"
+opcoes = [
+  ["Enlarge the disk to 1,700 GB free and cap the retained log at 1,600 GB. At month end the copy is lost, and sales carry on.", 5, "An ordinary weekend needs 61 times 25, or 1,525 GB, and fits under the cap. At month end it would be 2,440 GB: the cap acts at 40 hours and trades a halt in sales for a 14-hour copy."],
+  ["Keep the disk and cap the retained log at 800 GB, with an alert waiting for Monday and the 14-hour copy already rehearsed.", 3, "Sales are protected, which is the main thing. But 800 GB run out in 32 hours, so every reader that fails on a Friday costs a full copy, when a cheap disk would avoid almost all of them."],
+  ["Keep everything and create an alert when the retained log passes half of the disk, with a message to the data team's list.", 1, "The alert goes off at 18 hours, on Saturday, when nobody is there. At 36 hours the disk fills up, and sales stop."],
+  ["Enlarge the disk to 1,700 GB free, with no cap. That is 68 hours of slack against 61 of absence, and no data is lost.", 0, "The sum works at 25 GB per hour. At month end 1,700 GB run out in 42 hours, and the design halts sales to avoid losing the copy."],
+]
+
+[[questoes]]
+dominio = "qualidade"
+aulas = ["observadados", "frescor"]
+[questoes.pt]
+titulo = "Dezesseis alarmes por dia"
+caso = '''Uma equipe confere 400 tabelas quatro vezes ao dia. Cada conferência acusa defeito em uma tabela boa em 1% das vezes e acha 95% dos defeitos reais. Há dois defeitos reais por semana. A equipe consegue investigar bem um alarme por dia e já ignora quase todos.
+
+Sessenta tabelas alimentam decisões e concentram 80% dos defeitos reais. Medir de novo depois de 15 minutos, antes de avisar, baixa o alarme falso para 0,1% e a detecção para 90%.'''
+pergunta = "Que mudança torna os alarmes úteis?"
+opcoes = [
+  ["Criar um rodízio de plantão dedicado aos alarmes, com meta de 30 minutos para a primeira resposta em cada um deles.", 1, "Dá dono ao problema. Mas 16 alarmes falsos por dia para cada defeito real a cada três dias gastam qualquer rodízio e ensinam a ignorar."],
+  ["Avisar só nas 60 tabelas e com a segunda medição; as outras vão para um relatório semanal. Quase metade dos alarmes será real.", 5, "São 240 conferências, 0,24 falso por dia e 0,21 defeito achado por dia: uns três alarmes por semana, 46% reais. O preço é achar 72% dos defeitos na hora, e o caso mostra que hoje quase nenhum é lido."],
+  ["Adotar um detector com 99,5% de acerto nas tabelas boas e 95% nos defeitos, porque uma ferramenta tão precisa torna quase todo alarme verdadeiro.", 0, "Defeito é raro: 0,5% de 1.600 conferências são 8 falsos por dia contra 0,27 real. Só 3% dos alarmes seriam verdadeiros."],
+  ["Usar limites mais frouxos nas 400 tabelas: o alarme falso cai para 0,2%, e a detecção, para 80%, sem abandonar tabela nenhuma.", 3, "Os falsos caem de 16 para 3,2 por dia, uma boa redução. Ainda são três vezes a capacidade da equipe, e só 7% dos alarmes seriam reais."],
+]
+[questoes.en]
+titulo = "Sixteen alarms a day"
+caso = '''A team checks 400 tables four times a day. Each check reports a defect in a good table 1% of the time and finds 95% of real defects. There are two real defects a week. The team can investigate one alarm a day properly and already ignores almost all of them.
+
+Sixty tables feed decisions and hold 80% of the real defects. Measuring again after 15 minutes, before warning, lowers false alarms to 0.1% and detection to 90%.'''
+pergunta = "Which change makes the alarms useful?"
+opcoes = [
+  ["Create an on-call rota dedicated to the alarms, with a target of 30 minutes for the first response to each one of them.", 1, "It gives the problem an owner. But 16 false alarms a day against one real defect every three days or so wear out any rota and teach people to ignore them."],
+  ["Warn only on the 60 tables and with the second measurement; the others go to a weekly report. Almost half of the alarms will be real.", 5, "That is 240 checks, 0.24 false a day and 0.21 defects found a day: about three alarms a week, 46% real. The price is finding 72% of defects at once, and the case shows that today almost none is read."],
+  ["Adopt a detector that is right 99.5% of the time on good tables and 95% on defects, because such a precise tool makes almost every alarm true.", 0, "Defects are rare: 0.5% of 1,600 checks is 8 false a day against 0.27 real. Only 3% of alarms would be true."],
+  ["Use looser limits on all 400 tables: false alarms fall to 0.2%, and detection to 80%, without abandoning any table.", 3, "False ones fall from 16 to 3.2 a day, a good reduction. That is still three times the team's capacity, and only 7% of alarms would be real."],
+]
+
+[[questoes]]
+dominio = "qualidade"
+aulas = ["contrato", "dimensoes"]
+[questoes.pt]
+titulo = "As vinte piores melhoraram"
+caso = '''Estudo fictício. Uma empresa tem 300 tabelas. No primeiro trimestre, escolheu as 20 com mais incidentes e pôs contratos de dados nelas. A média por tabela:
+
+```texto
+                     1º trimestre   2º trimestre
+20 com contrato               8,1            4,2
+280 sem contrato              1,9            2,1
+```
+
+O texto conclui: "o contrato cortou os incidentes em 48%; as demais tabelas, que não melhoraram, servem de controle". A diretoria quer usar o número para pedir contratos em todas.'''
+pergunta = "O que o estudo permite concluir?"
+opcoes = [
+  ["Nada, porque 20 tabelas são poucas para qualquer conclusão; com 100 tabelas escolhidas pelo mesmo critério, o número seria confiável.", 0, "Uma amostra maior reduz o acaso da média. O defeito está no critério de escolha, e repeti-lo com 100 daria um número preciso e enviesado."],
+  ["Que o contrato cortou 48% nas piores e, por isso, cortaria menos nas demais, que têm menos incidentes para evitar.", 1, "A cautela com as demais é razoável. Ela parte, porém, de aceitar os 48% como efeito, e é esse o ponto que o desenho não sustenta."],
+  ["Que o contrato cortou cerca de 53%, descontando o aumento de 10% nas demais tabelas, que mostra a tendência geral da empresa.", 3, "Descontar a tendência é melhor que ignorá-la. Mas as demais tabelas não estavam em um pico, e o desconto deixa de fora a volta ao normal das 20."],
+  ["Que as 20 melhoraram, sem dizer quanto foi o contrato. Quem é escolhido pelo pior trimestre tende a cair no seguinte, mesmo sem ação nenhuma.", 5, "Parte dos 8,1 foi azar daquele trimestre. As 280 não mostram esse efeito, porque foram escolhidas ao contrário. Serviria sortear, entre as 40 piores, quais recebem contrato primeiro, e comparar as duas metades."],
+]
+[questoes.en]
+titulo = "The twenty worst got better"
+caso = '''Fictional study. A company has 300 tables. In the first quarter it chose the 20 with the most incidents and put data contracts on them. The average per table:
+
+```text
+                     1st quarter   2nd quarter
+20 with a contract           8.1           4.2
+280 without one              1.9           2.1
+```
+
+The text concludes: "the contract cut incidents by 48%; the other tables, which did not improve, serve as a control". The directors want to use the figure to ask for contracts everywhere.'''
+pergunta = "What does the study allow us to conclude?"
+opcoes = [
+  ["Nothing, because 20 tables are too few for any conclusion; with 100 tables chosen by the same criterion, the figure would be reliable.", 0, "A larger sample reduces chance in the average. The defect is in the criterion of choice, and repeating it with 100 would give a precise and biased figure."],
+  ["That the contract cut 48% in the worst ones and would therefore cut less in the others, which have fewer incidents to avoid.", 1, "The caution about the others is reasonable. It starts, however, by accepting the 48% as the effect, and that is the point the design does not support."],
+  ["That the contract cut about 53%, after allowing for the 10% rise in the other tables, which shows the general trend in the company.", 3, "Allowing for the trend is better than ignoring it. But the other tables were not at a peak, and the allowance leaves out the return to normal of the 20."],
+  ["That the 20 improved, without saying how much was the contract. Those picked for their worst quarter tend to fall in the next one, even with no action.", 5, "Part of the 8.1 was that quarter's bad luck. The 280 do not show this effect, because they were chosen the opposite way. It would help to draw lots, among the 40 worst, for which get a contract first, and compare the two halves."],
+]
+
+[[questoes]]
+dominio = "lakehouse"
+aulas = ["colunar", "lakehouse"]
+[questoes.pt]
+titulo = "Três vírgula seis vezes mais rápido"
+caso = '''Estudo fictício. Um fornecedor compara o seu motor com o atual em dez consultas da sua empresa, uma por vez, com os dados já em memória:
+
+```texto
+8 consultas curtas    de 1,0 s para 0,2 s cada
+2 consultas longas    de 300 s para 295 s cada
+```
+
+O resumo diz: "3,6 vezes mais rápido em média". É a média geométrica das acelerações, e a conta está certa. A sua carga é um lote noturno que roda cada consulta uma vez, em sequência, lendo do disco. Trocar de motor custa quatro meses de equipe.'''
+pergunta = "O que você leva para a decisão?"
+opcoes = [
+  ["As curtas ficaram cinco vezes mais rápidas, e as longas, iguais. Vale trocar se os painéis interativos passarem a usar o mesmo motor.", 3, "Lê os dois grupos direito e aponta onde o ganho serviria. Mas os painéis não estão no caso, e a decisão pedida é sobre o lote."],
+  ["O lote ficaria 3,6 vezes mais rápido, de 10 minutos para menos de 3, porque a média geométrica é a correta para comparar razões.", 0, "Ela é mesmo a indicada para resumir razões entre sistemas. Só não prevê o tempo de uma soma: as duas longas continuam gastando 590 segundos."],
+  ["O lote cairia de 608 para 592 segundos, menos de 3%. Peça a medição no seu lote, com leitura do disco, antes de falar em troca.", 5, "A média geométrica dá o mesmo peso a cada consulta, seja de 1 ou de 300 segundos. Para uma sequência, vale a soma, e as longas mandam. A memória aquecida ainda tira da medição a parte que mais pesa à noite."],
+  ["A média correta seria a aritmética das acelerações, que dá 4,2 vezes. O fornecedor foi até conservador ao escolher a geométrica.", 1, "A aritmética dá mesmo 4,2 e responde ainda menos: também ignora quanto tempo cada consulta gasta. O problema é resumir razões, e não a fórmula."],
+]
+[questoes.en]
+titulo = "Three point six times faster"
+caso = '''Fictional study. A supplier compares its engine with your current one on ten of your company's queries, one at a time, with the data already in memory:
+
+```text
+8 short queries    from 1.0 s to 0.2 s each
+2 long queries     from 300 s to 295 s each
+```
+
+The summary says: "3.6 times faster on average". It is the geometric mean of the speed-ups, and the sum is right. Your workload is a nightly batch that runs each query once, in sequence, reading from disk. Changing engine costs four months of the team.'''
+pergunta = "What do you take to the decision?"
+opcoes = [
+  ["The short ones became five times faster, and the long ones stayed the same. It is worth changing if interactive dashboards start to use the same engine.", 3, "It reads the two groups properly and points to where the gain would serve. But the dashboards are not in the case, and the decision requested is about the batch."],
+  ["The batch would be 3.6 times faster, from 10 minutes to under 3, because the geometric mean is the correct one for comparing ratios.", 0, "It is indeed the one recommended for summarising ratios between systems. It does not predict the time of a sum: the two long ones still take 590 seconds."],
+  ["The batch would fall from 608 to 592 seconds, under 3%. Ask for a measurement on your batch, reading from disk, before discussing a change.", 5, "The geometric mean gives the same weight to each query, whether of 1 or 300 seconds. For a sequence, the sum counts, and the long ones rule. Warm memory also takes out of the test the part that weighs most at night."],
+  ["The right average would be the arithmetic mean of the speed-ups, which gives 4.2 times. The supplier was even conservative in choosing the geometric one.", 1, "The arithmetic mean does give 4.2 and answers even less: it also ignores how long each query takes. The problem is summarising ratios, not the formula."],
+]
+
+[[questoes]]
+dominio = "qualidade"
+aulas = ["dimensoes", "confiardado"]
+[questoes.pt]
+titulo = "O total certo no lugar errado"
+caso = '''O repositório público [case-deforestation-monitoring](https://github.com/sophie-pyxis/case-deforestation-monitoring) cria uma floresta sintética em que cada corte é conhecido: 1.588,1 hectares. Depois varia o tamanho mínimo de alerta aceito:
+
+```texto
+mínimo   informado   não visto   nunca cortado
+ 3 ha      1.699,0        49,3           160,2
+ 7 ha      1.599,1       101,8           112,8
+10 ha      1.559,2       121,0            92,1
+```
+
+Em outras dez florestas sintéticas, o mínimo com o melhor total variou de 3 a 8 hectares. Alguém propõe: "adotar 7 hectares; o erro cai para 0,7%, e o mapa pode dirigir a fiscalização".'''
+pergunta = "O que os dados sustentam?"
+opcoes = [
+  ["Que 7 hectares acertam o total desta floresta, mas o melhor mínimo varia; adote 5,5, o meio da faixa de 3 a 8, para dirigir a fiscalização.", 3, "Reconhece que o número não viaja, o que é importante. O meio da faixa continua otimizando o total, e a fiscalização precisa do lugar."],
+  ["Que 7 hectares acertam o total desta floresta. O mapa ainda erra 214,6 hectares de lugar, porque faltas e sobras se cancelam na soma.", 5, "São 101,8 perdidos e 112,8 inventados, 13,5% da área real, quase igual aos 209,5 do mínimo de 3. Para mandar equipes, o que importa é cada lugar. E o melhor mínimo muda de floresta para floresta."],
+  ["Que 10 hectares são melhores para a fiscalização, porque têm a menor área nunca cortada, e uma visita à toa custa caro.", 1, "Olhar só as sobras é um critério possível, se alguém o declarar. Ele esconde o preço: 121 hectares cortados sem visita, o maior valor da tabela."],
+  ["Que 7 hectares servem para os dois usos: com erro de 0,7% na soma, os erros por lugar também são da ordem de 0,7%.", 0, "O total não limita os erros das partes quando eles têm sinais opostos. Aqui, o erro por lugar é cerca de vinte vezes o do total."],
+]
+[questoes.en]
+titulo = "The right total in the wrong place"
+caso = '''The public repository [case-deforestation-monitoring](https://github.com/sophie-pyxis/case-deforestation-monitoring) creates a synthetic forest in which every cut is known: 1,588.1 hectares. It then varies the smallest alert accepted:
+
+```text
+minimum   reported   missed   never cleared
+ 3 ha      1,699.0     49.3           160.2
+ 7 ha      1,599.1    101.8           112.8
+10 ha      1,559.2    121.0            92.1
+```
+
+In ten other synthetic forests, the minimum with the best total ranged from 3 to 8 hectares. Somebody proposes: "adopt 7 hectares; the error falls to 0.7%, and the map can direct the inspections".'''
+pergunta = "What do the data support?"
+opcoes = [
+  ["That 7 hectares gets this forest's total right, but the best minimum varies; adopt 5.5, the middle of the 3 to 8 range, to direct the inspections.", 3, "It recognises that the figure does not travel, which matters. The middle of the range still optimises the total, and inspections need the place."],
+  ["That 7 hectares gets this forest's total right. The map still puts 214.6 hectares in the wrong place, because misses and extras cancel in the sum.", 5, "There are 101.8 missed and 112.8 invented, 13.5% of the real area, almost the same as the 209.5 with a minimum of 3. To send out teams, what matters is each place. And the best minimum changes from forest to forest."],
+  ["That 10 hectares is better for inspections, because it has the smallest area never cleared, and a wasted visit is expensive.", 1, "Looking only at the extras is a possible criterion, if somebody declares it. It hides the price: 121 hectares cleared with no visit, the largest value in the table."],
+  ["That 7 hectares serves both uses: with an error of 0.7% in the sum, the errors by place are also in the order of 0.7%.", 0, "The total does not limit the errors of the parts when they have opposite signs. Here, the error by place is about twenty times that of the total."],
+]
+
+[[questoes]]
+dominio = "sql"
+aulas = ["select", "null", "joindup"]
+[questoes.pt]
+titulo = "Oitenta e oito por cento de consultas certas"
+caso = '''Estudo fictício. Um gerador escreve SQL a partir de 400 perguntas. Cada consulta é comparada com uma de referência, escrita por especialistas e revisada: se as duas devolvem o mesmo multiconjunto de linhas em um banco de teste, a geração conta como certa. Ordem e nomes de colunas não contam. O resultado foi 88%.
+
+O banco de teste tem 200 linhas por tabela, sem nulos e com chaves sem repetição. O artigo conclui: "88% das consultas geradas estão corretas". O seu banco tem nulos e relações de um para muitos.'''
+pergunta = "Como ler os 88%?"
+opcoes = [
+  ["Como um piso, porque consultas corretas escritas de outro jeito, com outras junções, foram contadas como erro.", 0, "Isso valeria se o texto fosse comparado. Aqui se comparam resultados, e a forma de escrever não pesa."],
+  ["Como um número sem uso, porque decidir se duas consultas SQL são equivalentes é indecidível no caso geral, e nenhum teste substitui a prova.", 1, "A indecidibilidade é real, e daí não sai que testar é inútil. Doze por cento foram reprovadas com certeza, e bancos de teste melhores reprovariam mais."],
+  ["Como um teto para estas perguntas. Resultado diferente prova o erro; resultado igual em um banco só, e tão limpo, deixa passar consultas erradas.", 5, "`NOT IN` e `NOT EXISTS`, ou `JOIN` com e sem repetição, coincidem quando não há nulo nem um para muitos. Refaça a comparação em vários bancos montados para separar consultas parecidas, com nulos, repetições e grupos vazios."],
+  ["Como uma estimativa com margem: com 400 perguntas, a proporção verdadeira fica entre 85% e 91% com 95% de confiança.", 3, "A conta da margem está certa e trata só do sorteio das perguntas. O erro da medida em si, que aceita consulta errada, não diminui com mais perguntas."],
+]
+[questoes.en]
+titulo = "Eighty-eight per cent of correct queries"
+caso = '''Fictional study. A generator writes SQL from 400 questions. Each query is compared with a reference one, written by specialists and reviewed: if both return the same multiset of rows on a test database, the generation counts as correct. Order and column names do not count. The result was 88%.
+
+The test database has 200 rows per table, no nulls and no repeated keys. The paper concludes: "88% of generated queries are correct". Your database has nulls and one-to-many relationships.'''
+pergunta = "How should the 88% be read?"
+opcoes = [
+  ["As a floor, because correct queries written in another way, with other joins, were counted as errors against the reference.", 0, "That would hold if the text were compared. Here results are compared, and the way of writing carries no weight."],
+  ["As a number of no use, because deciding whether two SQL queries are equivalent is undecidable in the general case, and no test replaces a proof.", 1, "The undecidability is real, and it does not follow that testing is useless. Twelve per cent were rejected with certainty, and better test databases would reject more."],
+  ["As a ceiling for these questions. A different result proves the error; an equal result on a single database, and such a clean one, lets wrong queries through.", 5, "`NOT IN` and `NOT EXISTS`, or a `JOIN` with and without repeats, agree when there are no nulls and no one-to-many. Repeat the comparison on several databases built to separate similar queries, with nulls, repeats and empty groups."],
+  ["As an estimate with a margin: with 400 questions, the true proportion lies between 85% and 91% with 95% confidence.", 3, "The margin is worked out correctly and only deals with the drawing of the questions. The error of the measure itself, which accepts wrong queries, does not shrink with more questions."],
+]
+
+[[questoes]]
+dominio = "consumo"
+aulas = ["contrato", "confiardado"]
+[questoes.pt]
+titulo = "Quarenta por cento menos incidentes"
+caso = '''Estudo fictício, com 60 times que escolheram adotar ou não contratos de dados. Um incidente é "um chamado aberto por quem usa a tabela". Resultado no ano:
+
+```texto
+                      incidentes    cargas recusadas
+                      por tabela    na entrada
+com contrato (24)            1,5                 4,8
+sem contrato (36)            2,5         não medidas
+```
+
+O contrato recusa na entrada a carga que descumpre a promessa, e quem usa fica com a versão de ontem. A conclusão do estudo: "contratos reduzem os defeitos de dados em 40%".'''
+pergunta = "Qual é a leitura mais cuidadosa?"
+opcoes = [
+  ["Quem usa abriu 40% menos chamados. Sobre defeitos, nada: o contrato os leva para as recusas, que só um grupo conta.", 5, "A intervenção mudou o que a régua enxerga. Pode haver mais recusas e menos dano, o que talvez seja ótimo, mas é outra frase. Meça nos dois grupos os defeitos na origem, o dano a quem usa e as horas com dado velho."],
+  ["O corte é de 40%, e a conclusão vale para outros times, porque 60 é uma amostra grande e a diferença é clara.", 0, "Tamanho não conserta medida trocada nem escolha própria. A frase do estudo fala de defeitos, e a coluna fala de chamados."],
+  ["Quem usa abriu 40% menos chamados, mas os times escolheram adotar. Compare times de tamanho e maturidade parecidos antes de falar em efeito.", 3, "A escolha própria é um problema real, e parear ajuda. Mesmo com times idênticos, porém, a régua continuaria cega às recusas de um dos lados."],
+  ["Os contratos aumentam os defeitos: 1,5 mais 4,8 são 6,3 por tabela, contra 2,5 nos times que não adotaram.", 1, "Soma o que um grupo mede com o que o outro não mede. Sem contrato, ninguém contou as cargas ruins que entraram, então 2,5 não é o total."],
+]
+[questoes.en]
+titulo = "Forty per cent fewer incidents"
+caso = '''Fictional study, with 60 teams that chose whether to adopt data contracts. An incident is "a ticket opened by somebody who uses the table". Result over the year:
+
+```text
+                      incidents    loads refused
+                      per table    on entry
+with a contract (24)        1.5              4.8
+without one (36)            2.5     not measured
+```
+
+The contract refuses on entry any load that breaks the promise, and users keep yesterday's version. The study's conclusion: "contracts reduce data defects by 40%".'''
+pergunta = "What is the most careful reading?"
+opcoes = [
+  ["Users opened 40% fewer tickets. About defects, nothing: the contract moves them to the refusals, which only one group counts.", 5, "The intervention changed what the yardstick can see. There may be more refusals and less harm, which is perhaps excellent, but it is a different sentence. Measure in both groups the defects at source, the harm to users and the hours with old data."],
+  ["The cut is 40%, and the conclusion holds for other teams, because 60 is a large sample and the difference is clear.", 0, "Size does not repair a swapped measure or self-selection. The study's sentence is about defects, and the column is about tickets."],
+  ["Users opened 40% fewer tickets, but the teams chose to adopt. Compare teams of similar size and maturity before speaking of an effect.", 3, "Self-selection is a real problem, and matching helps. Even with identical teams, however, the yardstick would still be blind to the refusals on one side."],
+  ["Contracts increase defects: 1.5 plus 4.8 is 6.3 per table, against 2.5 in the teams that did not adopt them.", 1, "It adds what one group measures and the other does not. Without a contract nobody counted the bad loads that got in, so 2.5 is not the total."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["exatofluxo", "entrega"]
+[questoes.pt]
+titulo = "Dez milhões de mensagens sem repetição"
+caso = '''Estudo fictício. Para mostrar que um motor de fluxo entrega "exatamente uma vez", os autores enviaram 10 milhões de mensagens, derrubaram o processo 30 vezes em momentos sorteados e contaram: nenhuma perda e nenhuma repetição.
+
+O destino do teste era um tópico do mesmo sistema, na mesma transação do motor. O texto conclui: "a chance de repetição é menor que 1 em 1 milhão, com 95% de confiança, e vale para qualquer destino". O seu destino é uma API de pagamentos.'''
+pergunta = "O que o experimento sustenta?"
+opcoes = [
+  ["Nada, nem para o tópico, porque um teste sem falhas mostra ausência de evidência; só uma prova formal do protocolo serviria.", 1, "Uma prova do protocolo ajuda, e não cobre os defeitos do programa. Zero falhas em 30 quedas também informa: põe um teto na chance de falha."],
+  ["Que, com esse destino, a chance de repetição por mensagem é menor que 1 em 1 milhão. Para a API, é preciso repetir o teste com ela.", 3, "A ressalva sobre a API está certa. O limite por mensagem supõe 10 milhões de tentativas independentes, e só 30 momentos puseram a garantia à prova."],
+  ["O que os autores dizem: 10 milhões de mensagens sem erro limitam a chance a 3 em 10 milhões, e um destino mais simples só pode ajudar.", 0, "A regra usada é a certa para tentativas independentes que correm risco. Aqui quase nenhuma mensagem correu, e uma API sem transação é mais difícil, e não mais simples."],
+  ["Que, com esse destino, a chance de falha por queda fica abaixo de cerca de 10%. Para a API, não sustenta nada.", 5, "Fora das quedas, nenhuma mensagem corre risco de repetir, então a unidade é a queda: zero em 30 dá um teto de 9,5% com 95% de confiança. E a API não participa da transação, que é o que produz a garantia. Teste-a com uma chave contra repetição."],
+]
+[questoes.en]
+titulo = "Ten million messages with no repeats"
+caso = '''Fictional study. To show that a stream engine delivers "exactly once", the authors sent 10 million messages, killed the process 30 times at random moments and counted: no loss and no repeats.
+
+The target in the test was a topic in the same system, inside the engine's own transaction. The text concludes: "the chance of a repeat is below 1 in 1 million, with 95% confidence, and holds for any target". Your target is a payments API.'''
+pergunta = "What does the experiment support?"
+opcoes = [
+  ["Nothing, not even for the topic, because a test with no failures shows absence of evidence; only a formal proof of the protocol would do.", 1, "A proof of the protocol helps, and does not cover defects in the program. Zero failures in 30 crashes also informs: it puts a ceiling on the chance of failure."],
+  ["That, with that target, the chance of a repeat per message is below 1 in 1 million. For the API, the test must be repeated with it.", 3, "The reservation about the API is right. The limit per message assumes 10 million independent trials, and only 30 moments put the guarantee to the test."],
+  ["What the authors say: 10 million messages with no error limit the chance to 3 in 10 million, and a simpler target can only help.", 0, "The rule used is the right one for independent trials that are at risk. Here almost no message was, and an API with no transaction is harder, not simpler."],
+  ["That, with that target, the chance of failure per crash is below about 10%. For the API, it supports nothing.", 5, "Outside the crashes no message is at risk of repeating, so the unit is the crash: zero in 30 gives a ceiling of 9.5% with 95% confidence. And the API takes no part in the transaction, which is what produces the guarantee. Test it with a key against repeats."],
+]
