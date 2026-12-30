@@ -6,9 +6,11 @@ A relief map shows the terrain. A map of councils shows who governs each piece o
 A **subdomain** is a part of the problem that an organisation solves, whether or not there is a program for it. A **bounded context** is the stretch within which a model is defined and applies, typically a subsystem or the work of one team [@evans2015, p. 28].
 :::
 
-The difference has a consequence that helps to test each decision. A subdomain is something you *discover*, by talking to the people who do the work. A context is something you *decide*, and may change. If the sentence starts with "the business has", it is about a subdomain. If it starts with "we will", it is about a context.
+The difference has a consequence that helps to test each decision. A subdomain is something you *discover*, by talking to the people who do the work. A context is something you *decide*, and may change [@khononov2021, p. 39-41]. If the sentence starts with "the business has", it is about a subdomain. If it starts with "we will", it is about a context.
 
 Eric Evans names two of the three categories in use today. The **core** is what gives the system its value; it should be small, and the strongest talent in the house goes to it [@evans2015, p. 40]. The **generic** is a cohesive part that is not the reason for the project; it may come ready-made, and people who work on the core should not be moved to it [@evans2015, p. 41]. **Supporting** is what lies between the two. Stefan Kapferer and Olaf Zimmermann, turning the vocabulary into a formal model, record all three: core, supporting and generic. And they write down the relation that causes most confusion: a context may implement *parts of one or of several* subdomains [@kapferer2020, p. 301].
+
+Vlad Khononov adds a yardstick that the definitions above do not have: complexity. For him, core and generic are hard, and supporting has few rules, little more than data entry and input checks [@khononov2021, p. 6-8]. The courier rota in this lesson does not fit: it sets nobody apart and its rules are laborious. The yardstick turns the discomfort into a question. If the complication in a supporting part brings profit, it is turning into core. If it does not, it is a complication the company created without needing it [@khononov2021, p. 171]. The lesson adds a third answer: the rule may come from outside, such as a law or a labour agreement. That is why we classify by what sets the business apart, and use complexity as an alarm.
 
 ## Evans's argument is about people, not about modules
 The advice to invest in the core is usually repeated as a budget rule. The original text offers a finer diagnosis. Highly skilled people are scarce and tend to move towards technical infrastructure or towards neatly defined problems that can be understood without knowing the business [@evans2015, p. 40]. In other words, without an explicit decision, talent drains away from the core.
@@ -41,7 +43,7 @@ Richard Langlois summarises the version that is most useful to people who design
 Replace "transfer" with "data the context needs" and the test becomes practical. Messages have a thin crossing: recipient, text, received or not. You can buy that. Route planning exchanges dozens of facts a minute with customer service, the weather forecast and the mood of the traffic. Buying it would mean standardising the very thing the cooperative is still learning. This reading belongs to the lesson, and it completes the market test: besides *is it sold ready-made?*, ask *is the crossing thin?*
 
 ## Neighbours that get confused
-A **business capability** also describes what the organisation does, and serves the conversation with the board. It is in [aula:capacidade]. **Module** and **microservice** are ways of building a context, and a context can live in any of them: see [aula:modular] and [aula:micro]. The **team** is who looks after it. The design of teams is the subject of [aula:conway] and [aula:topologies]. The relationship between two finished contexts is in [aula:mapa].
+A **business capability** also describes what the organisation does, and serves the conversation with the board. It is in [aula:capacidade]. **Module** and **microservice** are ways of building a context, and a context can live in any of them: see [aula:modular] and [aula:micro]. Khononov is stricter: each context should be a service or project of its own, and modules are for the lines inside it [@khononov2021, p. 41]. The **team** is who looks after it. The design of teams is the subject of [aula:conway] and [aula:topologies]. The relationship between two finished contexts is in [aula:mapa].
 
 # imagine
 The carnival group is right to separate *important* from *distinctive*. Without a coach there is no parade, and nobody awards points to the coach. Many arguments about classification end when someone says that sentence.
@@ -167,6 +169,8 @@ A classification that is not written down falls apart in the first busy week. Ev
 
 A test for the page, suggested by this lesson: replace the organisation's name with a competitor's. If the text is still true, it describes the sector, not the core. "We deliver with speed and quality" does not pass. "We combine deliveries from different clients in the same hill climb, without delaying any of them" passes, and it also tells the team what to measure.
 
+The core may also not be software. Khononov warns that the advantage may lie in people's work, and then the system that helps them is not core [@khononov2021, p. 5-6]. At a music school, what brings students in is the way of teaching. The program that stores the sheet music is supporting, and the page about the core talks about lessons.
+
 ## Where to draw the line: count what crosses it
 The second half of the lesson is the boundary. A good context keeps inside it whatever changes together. You can look at this with a list of past changes and the terms each one touched. The program tries every possible division of six terms and counts how many changes cross a boundary.
 
@@ -235,11 +239,11 @@ The formula is a model, and nobody knows the constants by heart. Its shape teach
 
 ## Four tests for a boundary
 1. **Word.** Each important term has a single meaning on the inside.
-2. **Owner.** One person or one team answers for the definition and can say no.
+2. **Owner.** One person or one team answers for the definition and can say no. One team may look after several contexts; two teams do not share one [@khononov2021, p. 42].
 3. **Change.** Most requests fit entirely in one context.
 4. **Data.** A rule that must always hold does not depend on writing to two contexts at the same time. The limit of each write is the subject of [aula:agregado].
 
-The tests may disagree. When the word asks you to separate and the change asks you to join, start together, with two internal modules and names of their own. Dividing later is cheaper than joining things that already have two databases.
+The tests may disagree. When the word asks you to separate and the change asks you to join, start together, with two internal modules and names of their own. Dividing later is cheaper than joining things that already have two databases. Khononov says where this matters most: around the core, the part that changes most and is least understood at the start. A wide context lets you get the line wrong on the inside, where the repair costs less [@khononov2021, p. 160-161]. It is advice from experience, with no measurement in the book.
 
 Where the map comes from matters too. Eduardo Luiz Gomes, in a dissertation at UFRN, in Brazil, starts from models of the business processes and not from the existing system. The reason: maps taken from the code or from the team's experience may not mirror the reality of the organisation. The technique was developed with real processes of the urban mobility department of the city of Natal [@gomes2020].
 
@@ -384,6 +388,8 @@ The review by Özkan and colleagues asks future research to look more at the str
 
 ::: aberto When does the core stop being the core?
 The classification has an expiry date, and in this search we did not find a study that measures how long it lasts. A cheap signal, suggested by this lesson: once every half-year, ask the second question again about the parts of the core. *Is it sold ready-made, and does it fit?* If the answer has changed to yes, the advantage has become a commodity. How components evolve over time is the subject of [aula:wardley].
+
+The opposite path has another symptom. Khononov notes that a supporting part on its way to becoming core tends to hurt first in the code: the new rules stop fitting the simple design [@khononov2021, p. 171, 173].
 
 **How to investigate.** Gather dated decisions from several companies, with the classification of the time, and mark when the first equivalent ready-made product appeared. Threat: only companies that survived keep the record.
 :::

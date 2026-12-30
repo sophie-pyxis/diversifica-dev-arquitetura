@@ -51,9 +51,21 @@ Korth, Levy e Silberschatz dão esse teste. Chamam de **dependentes** as transa�
 
 Bruni, Melgratti e Montanari tratam o assunto como linguagem de programação: constroem uma hierarquia de cálculos que começa só com sequência e ganha paralelismo, aninhamento, compensação programável e exceções [@bruni2005]. Schuldt e coautores olham o conjunto de processos concorrentes e propõem um modelo único para concorrência e recuperação [@schuldt2002].
 
+Um livro atual de arquitetura volta à ideia que o artigo de 1987 evitou. Ford e coautores descrevem a compensação como reverter a escrita, até apagando a linha inserida, para tentar levar os dados ao estado de antes [@ford2022, p. 327]. Em um extrato, apagar a linha é o que não se pode fazer.
+
 ::: debate Três perguntas diferentes com o mesmo nome
 **Garcia-Molina e Salem** perguntam se a saga chega ao fim. **Korth e coautores** perguntam se quem leu o meio do caminho saiu ileso. **Schuldt e coautores** perguntam se vários processos juntos se comportam bem. Uma saga pode passar na primeira e falhar nas outras duas. Quando alguém disser "a saga garante consistência", pergunte qual das três foi verificada. Esta comparação é da aula; os autores não a fazem nesses termos.
 :::
+
+Os livros de projeto também não usam a palavra do mesmo jeito:
+
+| Livro | O que chama de saga |
+|---|---|
+| Richards e Ford, 2020 | um serviço mediador que chama os outros e manda desfazer quando um falha [@richardsford, p. 261-262] |
+| Ford e outros, 2022 | oito combinações de comunicação, consistência e coordenação; a tradicional é uma delas [@ford2022, p. 324-325] |
+| Khononov, 2021 | um fluxo simples, que casa cada evento com um comando [@khononov2021, p. 150] |
+
+Khononov tira do nome o que decide: se há `if` para escolher o próximo passo, ele chama de gestor de processo [@khononov2021, p. 151]. Pela leitura da aula, o código da primeira passada, que escolhe entre voltar e repetir, já cairia nesse segundo nome. Seguimos a definição de 1987, que não faz o corte.
 
 ## Quatro vizinhos que não são compensação
 
@@ -253,6 +265,8 @@ A dissertação de Tikir, na universidade de Tallinn, compara três versões do 
 | Uso total de processador | 10,5% | 14,4% | 12,1% |
 
 A terceira linha mostra o preço da compensação: na versão com coordenador, falhar no fim demora mais que concluir. O desenho do experimento limita a leitura. As duas sagas usam mensagens assíncronas e a de duas fases usa chamadas síncronas, então estilo e meio de comunicação variam juntos. Todos os serviços dividem a mesma máquina, sem rede real. A autoria também calcula o ganho sobre o maior valor: diz que a coreografada processa 34% a mais que a de duas fases, e a conta usual, $74{,}6/48{,}9$, dá 53% a mais.
+
+O resultado também contraria uma previsão. Ford e coautores esperam que, sem coordenador, o caminho do erro fique mais lento, porque os serviços precisam se acertar entre si [@ford2022, p. 332-333]. Aqui foram 30 ms contra 85 ms. Não é refutação: a previsão trata de chamadas síncronas. É um lembrete de que as notas do livro são julgamento, sem medição nessas páginas.
 
 Os dois trabalhos não se contradizem. Em Delft, com pouca disputa, a vantagem da saga some. Em Tallinn, ela aparece, mas junto com a troca do meio de comunicação. Nenhum dos dois mede o custo que esta aula considera central: quantas pessoas decidiram com base em um dado que voltou atrás.
 
@@ -530,6 +544,8 @@ Korth e coautores são mais rígidos no modelo: uma vez iniciada, a compensaçã
 
 Compare as três posições com uma conta. Falhas **passageiras** cedem à repetição: se cada tentativa dá certo 90% das vezes, de modo independente, três tentativas chegam a 99,9%. Falhas **permanentes**, como conta encerrada ou erro de programa, não cedem nunca. Suponha 200 mil sagas por dia, 2% compensadas e 0,5% dessas com falha permanente, números inventados. São 20 casos por dia para uma pessoa resolver. Isso define uma fila, um prazo e um nome responsável, e deveria estar no orçamento do projeto.
 
+Há uma escolha anterior: não compensar. Ford e coautores comparam a compensação com registrar em que estado a saga ficou, responder logo a quem pediu e corrigir por trás, ao preço de dados desencontrados por um tempo [@ford2022, p. 351-352, 356]. Se falhar a mensagem de boas-vindas do empréstimo, desfazer o crédito seria absurdo. A saga para em `contratado, mensagem pendente`. No vocabulário desta aula, a mensagem era um passo repetível que alguém tinha posto entre os compensáveis.
+
 ::: exemplo Mais tentativas pioram o caso permanente
 Uma equipe configura repetição infinita, para "garantir" a compensação. A conta foi encerrada. A volta falha para sempre, ocupa o consumidor e esconde o alerta no meio de milhares de tentativas iguais. O desenho correto classifica o erro: passageiro volta para a fila com espera crescente; permanente vira um estado com dono. O destino dessas mensagens é o assunto de [aula:dlq].
 :::
@@ -633,11 +649,13 @@ A série do Pix dá a proporção de compensações que falham em um arranjo de 
 
 ## Quando a saga é a resposta errada
 
-A primeira passada já deu três situações. A teoria acrescenta outras duas.
+A primeira passada já deu três situações. A teoria e os livros de projeto acrescentam outras três.
 
 **As outras transações decidem com `if` sobre o seu dado.** Limite de crédito, vaga única e saldo mínimo são assim. O teorema da comutação não protege quem foi recusado enquanto a saga ocupava o recurso. Korth e coautores concluem que dados ainda sujeitos a volta deveriam ser expostos só a transações que atendem às condições, e as demais deveriam esperar [@korth1990, p. 105]. Na prática: ou uma reserva com nome, ou uma transação.
 
 **A disputa é baixa e os participantes são seus.** O experimento de Delft mostrou vazões comparáveis com milhares de contas [@psarakis2025, p. 61 do PDF]. Se os dados podem morar juntos, uma transação local é mais barata de escrever, de testar e de explicar.
+
+**Os serviços foram cortados finos demais.** Richards e Ford dão o conselho mais duro: não faça transação entre serviços, conserte o tamanho deles e guarde a saga para as exceções [@richardsford, p. 260, 263]. Khononov diz o equivalente por dentro: a saga não é remédio para agregado mal cortado [@khononov2021, p. 150]. O sinal é a frequência. Se quase toda operação do dia cruza os mesmos dois serviços, a divisa está no lugar errado. Os três falam por experiência, sem medição citada.
 
 # agora
 

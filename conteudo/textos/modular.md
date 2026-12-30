@@ -23,8 +23,9 @@ Al-Qora’n e Al-Said Ahmad revisaram 15 estudos e concluíram que falta consens
 | Su e Li, 2024 | listam, entre as características, um esquema único de banco e a ausência de posse rígida dos dados; na mesma lista, módulos que podem usar bancos diferentes [@su2024, p. 2] |
 | Faustino e outros, 2022 | cada módulo tem o próprio modelo, e nenhum depende de um repositório compartilhado; o banco pode ser o mesmo [@faustino2022, p. 2] |
 | Carvalho e outros, 2026 | o banco único é o normal; o problema é consultar a tabela de outro módulo, ou duas mãos escreverem a mesma tabela [@carvalho2026, p. 42-43] |
+| Richards e Ford, 2020 | um banco só; dividir também as tabelas por módulo fica para quando houver tempo e recursos, porque facilita uma migração futura [@richardsford, p. 271] |
 
-A contradição de Su e Li não é descuido. Eles resumem 64 textos da indústria, e a indústria usa o mesmo nome para coisas diferentes. **Quando alguém disser "aqui é um monólito modular", pergunte de quem é a tabela.** A resposta separa um programa que pode ser dividido de um que só tem pastas arrumadas. Esta aula segue Carvalho e outros: um banco pode servir a todos, e cada tabela tem um dono.
+A contradição de Su e Li não é descuido. Eles resumem 64 textos da indústria, e a indústria usa o mesmo nome para coisas diferentes. **Quando alguém disser "aqui é um monólito modular", pergunte de quem é a tabela.** A resposta separa um programa que pode ser dividido de um que só tem pastas arrumadas. Esta aula segue Carvalho e outros: um banco pode servir a todos, e cada tabela tem um dono. Richards e Ford põem a definição em outro lugar: o que marca o estilo é dividir por assunto, e não por camada técnica [@richardsford, p. 102].
 
 ## Quatro fronteiras que costumam vir misturadas
 Ghemawat e outros, do Google, apontam a confusão de origem: microsserviços juntam a fronteira **lógica**, como o código é escrito, com a **física**, como ele é implantado [@ghemawat2023, p. 1]. Separar as duas permite escolher cada uma pelo próprio motivo.
@@ -36,7 +37,7 @@ Ghemawat e outros, do Google, apontam a confusão de origem: microsserviços jun
 | entrega | dá para publicar só esta parte? | não | sim |
 | falha | se isto cair, o resto continua? | não | em parte, se quem chama tolerar |
 
-Leia as duas primeiras linhas com atenção. A rede não resolve os dados: dois serviços que dividem um banco violam a posse em silêncio, e Carvalho e outros fazem questão de dizer que ali a falta de aviso é igual [@carvalho2026, p. 44]. E as duas últimas dizem o que o monólito modular **não** entrega. Quem precisa delas hoje precisa de outra coisa.
+Leia as duas primeiras linhas com atenção. A rede não resolve os dados: dois serviços que dividem um banco violam a posse em silêncio, e Carvalho e outros fazem questão de dizer que ali a falta de aviso é igual [@carvalho2026, p. 44]. E as duas últimas dizem o que o monólito modular **não** entrega. Quem precisa delas hoje precisa de outra coisa. Ford e coautores chegam a algo parecido por outra conta: serviços ligados a um banco só formam um único *quantum*, a unidade de [aula:estilos], por mais serviços que haja [@ford2022, p. 145].
 
 ## De Parnas ao nome atual
 A ideia de módulo como unidade de mudança é dos anos 1970. Parnas insistiu, em 1978, que a unidade de mudança não é a função isolada, e sim o conjunto do que é projetado e alterado junto [@parnas1978, p. 275]. O nome composto é recente. Na busca de Su e Li, os textos da indústria começam em 2019 e saltam em 2023 [@su2024, p. 2]. Na de Al-Qora’n e Al-Said Ahmad, o primeiro artigo acadêmico é de 2021 [@alqoran2025].
@@ -388,6 +389,19 @@ Monteiro, em quatro projetos abertos, mostrou que **poucas** entidades respondem
 **Por que os dois podem estar certos.** Li e outros contam o que alguém **percebeu**. Os sinais eram 2,4% dos comentários examinados, e os próprios autores observam que quem revisa olha o trecho enviado e pouco discute arquitetura [@li2022, p. 7-8]. A revisão conserta bem o que nota. O teste automático existe para o que ela não nota.
 :::
 
+## Um alarme de tamanho que nunca toca
+Contar setas não mostra o módulo que engordou. Ford e coautores sugerem vigiar também o tamanho: a esteira avisa quando um componente passa de certa fração do código, ou quando se afasta demais da média, e o exemplo deles usa três desvios-padrão [@ford2022, p. 87-89]. O segundo aviso tem um furo em projeto pequeno.
+
+::: teorema Até onde um módulo pode se afastar da média
+Sejam $N \ge 2$ tamanhos, não todos iguais, com média $m$ e desvio-padrão amostral $s$ (divisor $N-1$). Para todo módulo de tamanho $x$,
+$$ \frac{\lvert x - m \rvert}{s} \le \frac{N-1}{\sqrt{N}} $$
+:::
+::: demonstracao
+Seja $d = x - m$. Os desvios somam zero, então os dos outros $N-1$ módulos somam $-d$. Pela desigualdade de Cauchy-Schwarz, os quadrados deles somam pelo menos $d^2/(N-1)$. Logo $(N-1)\,s^2 \ge d^2 + d^2/(N-1) = d^2 N/(N-1)$. Isole $\lvert d \rvert / s$.
+:::
+
+Com dez módulos, o teto é $9/\sqrt{10} \approx 2{,}85$. Um deles pode ter 99% do código, e o aviso de três desvios continua calado. Com onze, o teto passa de 3 por muito pouco. A aplicação da desigualdade é da aula. Em projeto pequeno, use a fração, que o livro ajusta ao número de componentes: perto de 30% com dez, perto de 10% com cinquenta [@ford2022, p. 88]. E trate o aviso como pergunta: sem assuntos distintos lá dentro, a recomendação deles é deixar o módulo como está [@ford2022, p. 87].
+
 ## Ciclos fazem mal? A evidência é menor que a fama
 A recomendação de evitar ciclos entre módulos é antiga. Parnas descreveu o resultado: um sistema em que nada funciona até que tudo funcione [@parnas1978, p. 266]. Melton foi medir e encontrou ciclos enormes em programas Java respeitados. No maior deles, 2.145 classes formavam um só nó [@melton2017, p. 142].
 
@@ -564,6 +578,8 @@ for bloco in ordem_de_saida(usa):
 **Parada.** Boa parte dos estudos trata o monólito modular como etapa antes dos microsserviços [@alqoran2025]. Faustino e outros defendem a etapa com um argumento econômico: o trabalho difícil, dividir o modelo, é feito sem os problemas da rede. No caso deles, em quatro dos cinco módulos, metade ou mais das entidades precisou mudar na primeira passagem, enquanto a segunda foi feita de muitas alterações pequenas e repetitivas [@faustino2022, p. 4-5].
 
 **Destino.** Ghemawat e outros propõem escrever sempre um programa só, dividido em componentes, e adiar a decisão de como distribuí-los [@ghemawat2023, p. 6]. Montesi e outros chegam perto por outro caminho, com uma única base de código da qual uma ferramenta gera cada serviço [@montesi2021, p. 1]. Em ambos, a fronteira lógica é permanente e a física é um detalhe de implantação.
+
+**Um teto e um degrau.** Khononov põe um limite no destino: o contexto delimitado marca o maior monólito válido [@khononov2021, p. 226], e cada contexto deveria ser um serviço ou projeto próprio [@khononov2021, p. 41]. Turmas e cobrança em um programa só, cada uma com o seu modelo, já passariam dele. O mesmo livro dá o melhor argumento contra a pressa: refazer uma divisa lógica custa bem menos que refazer uma física, e por isso convém começar largo [@khononov2021, p. 161]. Ford e coautores oferecem um degrau no meio: poucos serviços grandes, por assunto, com o banco ainda inteiro [@ford2022, p. 72].
 
 **Uma ressalva para os dois lados.** Fowler recomenda começar pelo monólito porque é difícil acertar as divisas no início. E admite que se sentiria mais seguro sobre a passagem suave de monólito cuidadoso a serviços se conhecesse um bom número de casos em que ela funcionou [@fowler2015]. Ele também registra o argumento contrário: construir um monólito tão disciplinado que se deixe dividir exige muito, e começar com serviços acostuma as pessoas a times separados desde cedo [@fowler2015]. A relação entre times e módulos é assunto de [aula:conway]. O estudo de Faustino é um caso. A proposta do Google tem um protótipo, e Carvalho e outros registram que a ferramenta que nasceu dele está em modo de manutenção [@carvalho2026, p. 38].
 

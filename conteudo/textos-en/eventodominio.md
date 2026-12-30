@@ -50,6 +50,8 @@ Martin Fowler described a meeting where experienced people realised that they we
 
 The middle three are decisions about *delivery and storage*. A domain event is a decision about *meaning*. The same fact, "enrolment made", can live in a list in memory, travel as a notification or carry the whole state. Comparing these between systems is the subject of [aula:eventos].
 
+Khononov draws the line elsewhere: for him, domain event, notification and state transfer are three types, separated by *intent* [@khononov2021, p. 236-241]. The last two are born to integrate. A domain event is born to describe the business, and is worth having even if nobody outside listens [@khononov2021, p. 239]. The difference shows when one is used in place of another. "Enrolment made" tells everything about that fact and is no use for keeping a copy of the student's record, because other events change the same fields [@khononov2021, p. 240].
+
 # imagine
 The family group gets the main thing right: the message tells, it does not order. Each reader decides. And a cousin who joined the group yesterday does not make anyone change the way they write.
 
@@ -292,6 +294,8 @@ The thin event charged today's price, and the student had agreed another. The ag
 
 This also settles a good part of the privacy question. A piece of personal data copied into an event is copied to every reaction, present and future. If someone asks for deletion, you will have to find them all. Among 25 engineers interviewed by Michiel Overeem and colleagues, privacy appeared as one of the five challenges of systems that store events. One of the reported ways out is to keep personal data outside the event [@overeem2021, p. 1, 12-13]. The legal duty is in [aula:lgpd].
 
+It remains to decide **who may listen**. Khononov separates *private* events, for use inside the context, from *public* events, designed for others, and advises using domain events sparingly to talk to those outside [@khononov2021, p. 140, 246]. The reason is the arrow that turned round. If another system listens to everything enrolment announces, every internal detail becomes a contract. At the school, finance hears "enrolment made", with the discount and the rule that produced it. The city council, which pays for some of the bursaries, receives another event, "place taken", with class and date. One function translates the first into the second, and it alone knows both. It is [aula:acl] seen from the side of whoever publishes.
+
 ## Who creates, who keeps and who delivers
 Between the aggregate's decision and the reaction there are three roles, and libraries hand them out in different ways.
 
@@ -474,7 +478,7 @@ The two positions answer different constraints. With a single database and react
 :::
 
 ::: debate Thin event or full event
-Fowler describes the two ends and their costs: notification forces you to ask back; state transfer spreads copies [@fowler2017]. Helland moves the question to the stability of what is sent [@helland2005, p. 5]. In this lesson's reading, the argument about size is secondary. An event full of "current" data ages badly, and a thin one without the agreed price loses the fact.
+Fowler describes the two ends and their costs: notification forces you to ask back; state transfer spreads copies [@fowler2017]. Helland moves the question to the stability of what is sent [@helland2005, p. 5]. In this lesson's reading, the argument about size is secondary. An event full of "current" data ages badly, and a thin one without the agreed price loses the fact. Khononov uses the reader's yardstick: if the last value written is needed, a short notice and a query; if a delay will do, the state in the event [@khononov2021, p. 246]. The two yardsticks complete each other. The agreed price is stable and goes in the event. The number of places left changes every minute, and whoever is about to promise one should ask.
 :::
 
 ## Open problems

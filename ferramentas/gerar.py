@@ -23,6 +23,7 @@ import mapa
 import pratica
 import profundo
 import quadros
+import trilha as trilha_fatura
 from executar import executar
 from textos import CONTEUDO, IDIOMAS, TEXTOS
 
@@ -705,7 +706,7 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 <nav aria-label="{t("curso")}"><a href="{trilha}">{t("trilha")}</a><a href="{mapa_}">{t("mapa")}</a>
 <a href="{raiz}{t("pagina_leituras")}">{t("leituras")}</a>
 <a class="lingua" href="{raiz}{outra}" lang="{codigo}" hreflang="{codigo}" aria-label="{t("outra_rotulo")}">{t("outra")}</a>
-<button type="button" data-movimento aria-pressed="false">{t("pausar")}</button></nav></header>
+<button type="button" data-movimento aria-pressed="false">{t("pausar")}</button><a href="{raiz}{trilha_fatura.PAGINA[IDIOMA]}">{trilha_fatura.FIXOS["titulo"][IDIOMA]}</a></nav></header>
 <main id="conteudo">
 {miolo}
 </main>
@@ -978,6 +979,7 @@ def paginas() -> dict[Path, str]:
             )
     usar("en")
     saida[RAIZ / "404.html"] = pagina_perdida()
+    saida.update(trilha_fatura.paginas())
     return saida
 
 

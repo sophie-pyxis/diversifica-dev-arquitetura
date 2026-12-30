@@ -6,9 +6,11 @@ Um mapa de relevo mostra o terreno. Um mapa de municípios mostra quem governa c
 **Subdomínio** é uma parte do problema que uma organização resolve, exista ou não um programa para ela. **Contexto delimitado** é o trecho em que um modelo está definido e vale, em geral um subsistema ou o trabalho de um time [@evans2015, p. 28].
 :::
 
-A diferença tem uma consequência que ajuda a testar cada decisão. Subdomínio você *descobre*, conversando com quem trabalha. Contexto você *decide*, e pode mudar. Se a frase começa com "o negócio tem", fala de subdomínio. Se começa com "nós vamos", fala de contexto.
+A diferença tem uma consequência que ajuda a testar cada decisão. Subdomínio você *descobre*, conversando com quem trabalha. Contexto você *decide*, e pode mudar [@khononov2021, p. 39-41]. Se a frase começa com "o negócio tem", fala de subdomínio. Se começa com "nós vamos", fala de contexto.
 
 Eric Evans dá nome a duas das três categorias que se usam hoje. O **núcleo** é o que dá valor ao sistema; deve ser pequeno, e o talento mais forte da casa vai para ele [@evans2015, p. 40]. O **genérico** é a parte coesa que não é a razão do projeto; pode vir pronta, e quem trabalha no núcleo não deve ser deslocado para ela [@evans2015, p. 41]. O **apoio** é o que sobra entre os dois. Stefan Kapferer e Olaf Zimmermann, ao transformarem o vocabulário em um modelo formal, registram as três: núcleo, apoio e genérico. E escrevem a relação que mais causa confusão: um contexto pode implementar *partes de um ou de vários* subdomínios [@kapferer2020, p. 301].
+
+Vlad Khononov acrescenta uma régua que as definições acima não trazem: a complexidade. Para ele, núcleo e genérico são difíceis, e o apoio tem pouca regra, quase só cadastro e conferência de entrada [@khononov2021, p. 6-8]. A escala de ciclistas desta aula não cabe aí: não diferencia ninguém e tem regras trabalhosas. A régua transforma o incômodo em pergunta. Se a complicação do apoio traz lucro, ele está virando núcleo. Se não traz, é complicação que a empresa criou sem precisar [@khononov2021, p. 171]. A aula acrescenta uma terceira resposta: a regra pode vir de fora, como uma lei ou um acordo de trabalho. Por isso classificamos pelo que diferencia, e usamos a complexidade como alarme.
 
 ## O argumento de Evans é sobre gente, e não sobre módulos
 O conselho de investir no núcleo costuma ser repetido como regra de orçamento. O texto original traz um diagnóstico mais fino. Pessoas muito habilidosas são raras e tendem a ir para a infraestrutura técnica ou para problemas bem delimitados, que dá para entender sem conhecer o negócio [@evans2015, p. 40]. Ou seja, sem uma decisão explícita, o talento escorre para longe do núcleo.
@@ -41,7 +43,7 @@ Richard Langlois resume a versão que mais serve a quem projeta sistemas, vinda 
 Troque "passagem" por "dado que o contexto precisa" e o critério vira prático. Mensagens têm uma passagem fina: destinatária, texto, recebido ou não. Dá para contratar. A montagem de rotas troca dezenas de fatos por minuto com o atendimento, a previsão do tempo e o humor do trânsito. Contratar isso exigiria padronizar justamente o que a cooperativa ainda está aprendendo. Essa leitura é da aula, e completa o critério do mercado: além de *existe pronto?*, pergunte *a passagem é fina?*
 
 ## Vizinhos que se confundem
-**Capacidade de negócio** também descreve o que a organização faz, e serve à conversa com a diretoria. Está em [aula:capacidade]. **Módulo** e **microsserviço** são formas de construir um contexto, e um contexto pode viver em qualquer uma delas: veja [aula:modular] e [aula:micro]. **Time** é quem cuida dele. O desenho dos times é assunto de [aula:conway] e [aula:topologies]. A relação entre dois contextos prontos está em [aula:mapa].
+**Capacidade de negócio** também descreve o que a organização faz, e serve à conversa com a diretoria. Está em [aula:capacidade]. **Módulo** e **microsserviço** são formas de construir um contexto, e um contexto pode viver em qualquer uma delas: veja [aula:modular] e [aula:micro]. Khononov é mais rígido: cada contexto deveria ser um serviço ou projeto próprio, e os módulos ficam para as divisas de dentro [@khononov2021, p. 41]. **Time** é quem cuida dele. O desenho dos times é assunto de [aula:conway] e [aula:topologies]. A relação entre dois contextos prontos está em [aula:mapa].
 
 # imagine
 A escola de samba acerta em separar *importante* de *distintivo*. Sem ônibus não há desfile, e ninguém dá nota ao ônibus. Muita discussão sobre classificação acaba quando alguém diz essa frase.
@@ -167,6 +169,8 @@ A classificação que não é escrita se desfaz na primeira semana corrida. Evan
 
 Um teste para a página, sugestão desta aula: troque o nome da organização pelo de uma concorrente. Se o texto continuar verdadeiro, ele descreve o setor, e não o núcleo. "Entregamos com rapidez e qualidade" não passa. "Juntamos entregas de clientes diferentes na mesma subida de morro, sem atrasar nenhuma" passa, e ainda diz ao time o que medir.
 
+O núcleo também pode não ser software. Khononov avisa que a vantagem pode estar no trabalho das pessoas, e nesse caso o sistema que as ajuda não é núcleo [@khononov2021, p. 5-6]. Em uma escola de música, o que traz alunas é o jeito de ensinar. O programa que guarda partituras é apoio, e a página do núcleo fala de aula.
+
 ## Onde passar a linha: contar o que atravessa
 A segunda metade da aula é a fronteira. Um bom contexto deixa dentro dele o que muda junto. Dá para olhar isso com uma lista de mudanças passadas e os termos que cada uma tocou. O programa tenta todas as divisões possíveis de seis termos e conta quantas mudanças atravessam uma fronteira.
 
@@ -235,11 +239,11 @@ A fórmula é um modelo, e as constantes ninguém sabe de cor. O formato dela en
 
 ## Quatro provas para uma fronteira
 1. **Palavra.** Cada termo importante tem um só sentido do lado de dentro.
-2. **Dono.** Uma pessoa ou um time responde pela definição e pode dizer não.
+2. **Dono.** Uma pessoa ou um time responde pela definição e pode dizer não. Um time pode cuidar de vários contextos; dois times não dividem um [@khononov2021, p. 42].
 3. **Mudança.** A maior parte dos pedidos cabe inteira em um contexto.
 4. **Dado.** Uma regra que precisa valer sempre não depende de gravar em dois contextos ao mesmo tempo. O limite de cada gravação é assunto de [aula:agregado].
 
-As provas podem discordar. Quando a palavra pede para separar e a mudança pede para juntar, comece junto, com dois módulos internos e nomes próprios. Dividir depois é mais barato do que juntar o que já tem dois bancos.
+As provas podem discordar. Quando a palavra pede para separar e a mudança pede para juntar, comece junto, com dois módulos internos e nomes próprios. Dividir depois é mais barato do que juntar o que já tem dois bancos. Khononov diz onde isso pesa mais: em volta do núcleo, a parte que mais muda e que menos se conhece no começo. Um contexto largo deixa errar a divisa por dentro, onde o conserto custa menos [@khononov2021, p. 160-161]. É conselho de experiência, sem medição no livro.
 
 A origem do mapa também importa. Eduardo Luiz Gomes, em dissertação na UFRN, parte de modelos dos processos de negócio e não do sistema existente. O motivo: mapas tirados do código ou da experiência do time podem não espelhar a realidade da organização. A técnica foi desenvolvida com processos reais da secretaria de mobilidade urbana de Natal [@gomes2020].
 
@@ -384,6 +388,8 @@ A revisão de Özkan e colegas pede que pesquisas futuras olhem mais para os pad
 
 ::: aberto Quando o núcleo deixa de ser núcleo?
 A classificação tem prazo de validade, e não encontramos nesta busca um estudo que meça quanto ele dura. Um sinal barato, sugestão desta aula: uma vez por semestre, refaça a segunda pergunta para as partes do núcleo. *Existe pronto, e serve?* Se a resposta mudou para sim, o diferencial virou mercadoria. A evolução dos componentes ao longo do tempo é o assunto de [aula:wardley].
+
+O caminho contrário tem outro sintoma. Khononov nota que o apoio que vira núcleo costuma doer primeiro no código: as regras novas deixam de caber no desenho simples [@khononov2021, p. 171, 173].
 
 **Como investigar.** Reunir decisões datadas de várias empresas, com a classificação da época, e marcar quando surgiu o primeiro produto pronto equivalente. Ameaça: só empresas que sobreviveram guardam o registro.
 :::

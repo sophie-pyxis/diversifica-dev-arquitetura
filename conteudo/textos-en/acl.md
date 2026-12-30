@@ -244,6 +244,8 @@ Their work has a second finding, more surprising. The old system had no written 
 In Vila Serena, a rebooked appointment appears in the old database as two rows: one with `03` and another, new, with `01`, for the same person and the same specialty. Translating row by row shows reception an appointment to rebook that has already been rebooked. The layer needs an idea the old system never named, "rebooking", formed by the pair. First join the rows into an object of the old world. Then translate.
 :::
 
+Joining rows changes the nature of the piece. Khononov separates **stateless** translation, done as each request passes, from **stateful** translation, which keeps what arrived in parts until it can be put together and, for that reason, does not fit in an API gateway [@khononov2021, p. 138-142]. The translator in your first pass is of the first kind. Recognising a rebooking is of the second, and it brings three questions, which are the lesson's: how long to wait for the second row, what to show while it has not come, and what to do if the first arrives again. The pure function still exists and now receives the **pair**. What keeps the lone row is another piece, beside it.
+
 ## When many codes cross, translation asks for context
 In the lesson's table, each code has a word, and each word, a code. Andrew Boyd and colleagues measured how far real life strays from that. They treated the two official conversion tables between ICD-9 and ICD-10 as a network, and sorted the shapes that appeared into five families: one to one; a code that splits; several that merge; those without a match; and the **convoluted**, in which codes on both sides link crosswise with no sure way back [@boyd2013, abstract].
 
@@ -292,6 +294,8 @@ A module adds no network call, is released together with whoever uses it and has
 
 There is a cost the lists do not mention. A module translates into **one** model, yours. A service that serves three systems has to choose a language to answer in, and it will be that of none of the three. All three need translation again. If that happens, give a name to what you have built: a common model, with the rules of [aula:canonico].
 
+Khononov looks on the service more kindly. He calls a layer that serves several consumers an *interchange context* [@khononov2021, p. 139], and argues that, standing apart, it takes the complexity of integrating away from the consumer and reduces that of the whole system [@khononov2021, p. 230]. The argument holds when the translation is large and the consumers want similar answers. In those pages he does not count the on-call rota or the extra call that AWS lists, and neither of the two brings a measurement.
+
 The order this lesson recommends: start as a module, with the façade well separated. When the second consumer appears, offer it the translator's **library**. Only when a reason of operation appears, such as a different language or a load that must grow apart, turn it into a service. Each step can be reversed, and the last is the hardest to reverse.
 
 ## The layer also faces the other way
@@ -301,6 +305,8 @@ AWS's documentation puts the layer on the opposite side from our lesson, inside 
 
 ## The other side changes without warning, and the count notices before the error
 A new code makes the layer stop, and that is good: the warning is immediate. There are changes that stop nothing. The old system starts writing `01` for provisional appointments too. The date field starts to receive the date of the request. Every code is still known, every row is translated, and the meaning has moved.
+
+Khononov puts a contract that changes often among the reasons for having the layer, because the change stops at the translation [@khononov2021, p. 54]. That holds for a change of **form**. A change of meaning, like the one in this example, goes through the translation without touching anything.
 
 The sign is in the proportion. Keep, per day and per health centre, how many rows of each code went through. If `01` was 70% of the rows for a year and becomes 85% within a week, something changed: demand, the rule or the meaning. The layer does not know which. It knows that it is worth asking.
 
@@ -438,6 +444,7 @@ There is also a bad use of the pattern. Calling other people's system "corruptio
 - **The other system will leave within weeks.** The scaffolding costs more than the work.
 - **You can change the source.** One more field over there may be worth more than a deduction here, as the births showed.
 - **Your model has nothing special about it.** If the area is common and the supplier has a good model, adopting theirs is cheaper. The sum is in [aula:mapa].
+- **Repeating costs less than translating.** If the models are so different that the layer would cost more than rebuilding the function at home, rebuild it. Khononov gives this advice with one exception: what is core is not duplicated [@khononov2021, p. 56-57].
 - **Many need the same translation.** Ask the supplier for a better interface, or treat the translation as a service with an owner.
 - **What bothers you is slowness or outages.** That belongs to the path, and not to the meaning: see [aula:ambassador].
 

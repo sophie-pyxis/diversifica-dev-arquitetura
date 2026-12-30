@@ -23,8 +23,9 @@ Al-Qora’n and Al-Said Ahmad reviewed 15 studies and concluded that there is no
 | Su and Li, 2024 | among the characteristics they list a single database schema and the absence of rigid data ownership; in the same list, modules that may use different databases [@su2024, p. 2] |
 | Faustino and others, 2022 | each module has its own model, and none depends on a shared repository; the database may be the same [@faustino2022, p. 2] |
 | Carvalho and others, 2026 | a single database is the normal case; the problem is querying another module's table, or two hands writing the same table [@carvalho2026, p. 42-43] |
+| Richards and Ford, 2020 | a single database; dividing the tables by module as well is left for when there is time and money, because it makes a future migration smoother [@richardsford, p. 271] |
 
-The contradiction in Su and Li is not carelessness. They summarise 64 pieces of industry writing, and the industry uses the same name for different things. **When someone says "this is a modular monolith", ask who owns the table.** The answer separates a program that can be divided from one that merely has tidy folders. This lesson follows Carvalho and others: one database may serve everyone, and each table has one owner.
+The contradiction in Su and Li is not carelessness. They summarise 64 pieces of industry writing, and the industry uses the same name for different things. **When someone says "this is a modular monolith", ask who owns the table.** The answer separates a program that can be divided from one that merely has tidy folders. This lesson follows Carvalho and others: one database may serve everyone, and each table has one owner. Richards and Ford put the definition elsewhere: what marks the style is dividing by subject, not by technical layer [@richardsford, p. 102].
 
 ## Four boundaries that tend to arrive mixed together
 Ghemawat and others, at Google, point to the original confusion: microservices join the **logical** boundary, how the code is written, to the **physical** one, how it is deployed [@ghemawat2023, p. 1]. Pulling the two apart lets you choose each for its own reason.
@@ -36,7 +37,7 @@ Ghemawat and others, at Google, point to the original confusion: microservices j
 | release | can this part be released alone? | no | yes |
 | failure | if this goes down, does the rest carry on? | no | in part, if callers tolerate it |
 
-Read the first two rows with care. The network does not settle the data: two services sharing a database breach ownership in silence, and Carvalho and others make a point of saying that the lack of warning there is the same [@carvalho2026, p. 44]. And the last two say what a modular monolith does **not** deliver. Anyone who needs those today needs something else.
+Read the first two rows with care. The network does not settle the data: two services sharing a database breach ownership in silence, and Carvalho and others make a point of saying that the lack of warning there is the same [@carvalho2026, p. 44]. And the last two say what a modular monolith does **not** deliver. Anyone who needs those today needs something else. Ford and co-authors reach something similar by another route: services tied to one database form a single *quantum*, the unit in [aula:estilos], however many services there are [@ford2022, p. 145].
 
 ## From Parnas to the present name
 The idea of the module as the unit of change dates from the 1970s. Parnas insisted, in 1978, that the unit of change is not the single function but the set of things designed and altered together [@parnas1978, p. 275]. The compound name is recent. In Su and Li's search, industry writing begins in 2019 and leaps in 2023 [@su2024, p. 2]. In Al-Qora’n and Al-Said Ahmad's, the first academic article is from 2021 [@alqoran2025].
@@ -391,6 +392,19 @@ Monteiro, in four open projects, showed that **few** entities account for most o
 **Why both may be right.** Li and others count what somebody **noticed**. The signs were 2.4% of the comments examined, and the authors themselves observe that reviewers look at the submitted passage and seldom discuss architecture [@li2022, p. 7-8]. Review repairs well what it notices. The automatic test exists for what it does not.
 :::
 
+## A size alarm that never rings
+Counting arrows does not show the module that has grown fat. Ford and co-authors suggest watching size too: the pipeline warns when a component passes a certain fraction of the code, or when it strays too far from the mean, and their example uses three standard deviations [@ford2022, p. 87-89]. The second warning has a hole in a small project.
+
+::: teorema How far a module can stray from the mean
+Let there be $N \ge 2$ sizes, not all equal, with mean $m$ and sample standard deviation $s$ (divisor $N-1$). For every module of size $x$,
+$$ \frac{\lvert x - m \rvert}{s} \le \frac{N-1}{\sqrt{N}} $$
+:::
+::: demonstracao
+Let $d = x - m$. The deviations add up to zero, so those of the other $N-1$ modules add up to $-d$. By the Cauchy-Schwarz inequality, their squares add up to at least $d^2/(N-1)$. Hence $(N-1)\,s^2 \ge d^2 + d^2/(N-1) = d^2 N/(N-1)$. Isolate $\lvert d \rvert / s$.
+:::
+
+With ten modules, the ceiling is $9/\sqrt{10} \approx 2.85$. One of them can hold 99% of the code, and the three-deviation warning stays silent. With eleven, the ceiling passes 3 by very little. Applying the inequality here is the lesson's step. In a small project, use the fraction, which the book adjusts to the number of components: near 30% with ten, near 10% with fifty [@ford2022, p. 88]. And treat the warning as a question: with no distinct subjects inside, their recommendation is to leave the module as it is [@ford2022, p. 87].
+
 ## Are cycles harmful? The evidence is smaller than the reputation
 The advice to avoid cycles between modules is old. Parnas described the result: a system in which nothing works until everything works [@parnas1978, p. 266]. Melton went to measure and found enormous cycles in respected Java programs. In the largest, 2,145 classes formed a single knot [@melton2017, p. 142].
 
@@ -567,6 +581,8 @@ for block in leaving_order(uses):
 **A stop.** Many of the studies treat the modular monolith as a stage before microservices [@alqoran2025]. Faustino and others defend the stage with an economic argument: the hard work, dividing the model, is done without the problems of the network. In their case, in four of the five modules half or more of the entities had to change in the first passage, while the second was made of many small, repetitive alterations [@faustino2022, p. 4-5].
 
 **A destination.** Ghemawat and others propose always writing a single program, divided into components, and putting off the decision of how to distribute them [@ghemawat2023, p. 6]. Montesi and others come close by another road, with a single codebase from which a tool generates each service [@montesi2021, p. 1]. In both, the logical boundary is permanent and the physical one is a deployment detail.
+
+**A ceiling and a step.** Khononov sets a limit on the destination: the bounded context marks the largest valid monolith [@khononov2021, p. 226], and each context should be a service or project of its own [@khononov2021, p. 41]. Classes and billing in a single program, each with its own model, would already be past it. The same book gives the best argument against haste: redrawing a logical line costs far less than redrawing a physical one, so it pays to start wide [@khononov2021, p. 161]. Ford and co-authors offer a step in between: a few large services, by subject, with the database still whole [@ford2022, p. 72].
 
 **A caveat for both sides.** Fowler recommends starting with the monolith because it is difficult to get the lines right at the beginning. And he admits he would feel more comfortable about the smooth passage from careful monolith to services if he had heard a good number of cases in which it worked [@fowler2015]. He also records the counter-argument: building a monolith disciplined enough to be divided asks a great deal, and starting with services gets people used to separate teams from early on [@fowler2015]. The link between teams and modules belongs to [aula:conway]. Faustino's study is one case. Google's proposal has a prototype, and Carvalho and others record that the tool that grew out of it is in maintenance mode [@carvalho2026, p. 38].
 

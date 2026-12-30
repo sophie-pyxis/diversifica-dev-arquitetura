@@ -17,6 +17,8 @@ A second sentence of his is often missed: to change the language is to change th
 
 And there is a third, about where the effort goes. Translating between the jargon of those who know the subject and the jargon of those who program weakens the conversation, yet neither dialect alone can serve as the common language [@evans2015, p. 3]. So a ubiquitous language is not "talking the way the customer talks". It is a third language, one that is built, in which both sides give ground.
 
+Not every DDD book tells this part the same way. Vlad Khononov puts the weight on one side: the ubiquitous language is the language of the business, made only of business terms, and those who know the subject must feel at home in it [@khononov2021, p. 25]. That sounds like the opposite of a third language. A few pages later he grants that the work is also one of joint creation, because the knowledge of those who live the subject has gaps that only a question brings out [@khononov2021, p. 30]. Both readings fit in one rule, which is this lesson's: the *word* comes from those who live the problem, and the *precision* is built by the two sides. "Copy" already existed on the shelf. What the team added was the decision that a copy is never a work.
+
 ## Five traditions looked at the same problem
 | Tradition | What it calls the problem | What it proposes |
 |---|---|---|
@@ -35,6 +37,8 @@ Two rules govern the writing. *Circularity* asks a definition to use other symbo
 
 The impact is the part that helps most in finding boundaries. "Book: a published work" and "book: an object made of paper" may even look compatible. But "when someone takes it, the book becomes unavailable" is true on one side only. The notion disguises the conflict that the impact reveals. The same group catalogued the defects of first versions, and one of them matters a great deal here: recording as synonyms two similar symbols that are equivalent only in *part* of the problem [@kaplan2000, p. 77].
 
+Khononov reaches the same point from the side of the defect: a glossary keeps nouns well and behaviour badly, that is, the rules and what must never happen. He suggests adding use cases or tests written as scenarios [@khononov2021, p. 29]. The lexicon's impact is an older answer to the same gap, inside the entry itself.
+
 The subject is still alive. In 2026, researchers linked to La Plata described the lexicon as an ontology that the computer checks while it is being written, and illustrated the idea with an airline [@alcantara2026].
 
 ## A linguist's reservation
@@ -43,7 +47,7 @@ People who study languages separate two cases that engineering tends to merge. *
 This lesson uses "homonym" in the broad sense of Deissenboeck and Pizka, which covers both. To the database it makes no difference. To the conversation it does: nobody is confused by homonymy, and polysemy goes unnoticed because the meanings touch. The second is the one you have to look for.
 
 ## Three things that look like homonyms and are not
-A **synonym** is the mirror-image defect: "customer" and "client" with the same data and the same rules. It does not point to a boundary. It asks for a choice.
+A **synonym** is the mirror-image defect: "customer" and "client" with the same data and the same rules. It does not point to a boundary. It asks for a choice. But first check that the rules really are the same: Khononov warns that, most of the time, words treated as synonyms hide different concepts [@khononov2021, p. 26]. If "member" and "reader" look like the same person, ask whether every reader pays a subscription.
 
 A **different representation** is not a homonym either. Aykut Firat, in his PhD thesis at MIT, calls it *contextual* heterogeneity when the definition is the same and the form varies, such as a price before tax in dollars or in thousands of euros. He calls it *ontological* when the definition itself changes: price before tax and price including tax [@firat2003, p. 37-39]. The first asks for a conversion. The second asks for someone who knows the rule that links the two concepts, and sometimes there is no such rule.
 
@@ -168,7 +172,7 @@ There are five areas and three words. One context will not do, nor will two. Wit
 ```
 
 ## What the model teaches about the method
-**Language forbids; it does not choose.** It says who cannot stay together. Who *should* stay together comes from somewhere else: from rules that change at the same time, from data saved together, from the team that exists. "Events + purchasing" is valid in the graph and odd in the library.
+**Language forbids; it does not choose.** It says who cannot stay together. Who *should* stay together comes from somewhere else: from rules that change at the same time, from data saved together, from the team that exists. "Events + purchasing" is valid in the graph and odd in the library. Khononov says so without a graph: the consistency of the language shows the largest possible context, and dividing further is a design decision, paid for in integration [@khononov2021, p. 37-38].
 
 **The graph sees only what was asked.** Purchasing and events have no conflict because the only word they share is "title". Ask about "supplier" and one may appear. A graph with few links may be a sign of harmony or of a short interview.
 
@@ -224,7 +228,7 @@ The practical rule is to ask, for each field, **on which of the two sides it has
 ## From the interview to the code, in five steps
 **1. Collect sentences, not definitions.** Ask "tell me what happens when a book comes back". The definition comes out polished; the sentence brings the verbs. It is the difference between notion and impact in the extended lexicon.
 
-**2. Write the word with its area beside it.** `book@shelf`, `book@catalogue`. The ugly mark forces you to decide whose sentence it is.
+**2. Write the word with its area beside it.** `book@shelf`, `book@catalogue`. The ugly mark forces you to decide whose sentence it is. It is a mark for the notebook, not a class name. Khononov criticises taking the prefix into the code: nobody talks like that, and two models side by side invite mistakes [@khononov2021, p. 35]. In the code, the module boundary is what states the area.
 
 **3. Test it with a question that separates.** "If a reader takes one, how many are left?" A good question has a different answer for each meaning. If every question gives the same answer, there is only one meaning, spoken in different accents.
 

@@ -22,7 +22,7 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 
 **472 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, nível por nível.
 
-**35 provas, com 943 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 11 provas técnicas e 11 entrevistas técnicas por nível, na altura de principal e de doutorado.
+**41 provas, com 1.107 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 14 provas técnicas e 14 entrevistas técnicas por nível, na altura de principal e de doutorado.
 
 | Nível | O que você aprende a fazer | Aulas | Até a pesquisa |
 |---|---|---:|---:|

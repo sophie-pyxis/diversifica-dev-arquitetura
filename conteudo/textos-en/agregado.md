@@ -50,6 +50,7 @@ Mike Barnett and colleagues asked when a rule about an object *and its parts* ca
 - **A module** separates *code*. Two aggregates can live in the same module. See [aula:ocultar].
 - **A table** separates *storage*. An aggregate can span three tables, and its limit is still the transaction.
 - **A query for a screen** is not an aggregate. A screen brings together data from ten aggregates without changing any, and it has its own lesson: [aula:lerescrita].
+- **A domain service** is the place for a calculation that has to read several aggregates. Khononov recommends it for that, and warns that it is not a licence to write to more than one per transaction [@khononov2021, p. 92-93]. The lesson adds a caution: if the decision depends on an aggregate that was *read* and whose version nobody checks, it falls into the write skew you will see in "Line by line".
 
 # imagine
 The van gets two things right. The driver checks the whole list before answering, because capacity is a rule about the set. And each van has its own notebook, so a busy one does not delay another.
@@ -305,6 +306,8 @@ There is a serious limit, pointed out by Bailis himself in his thesis: the analy
 
 This is the reading the lesson proposes, joining the two worlds: **the aggregate is the place for rules that are not confluent.** Confluent ones can cross the boundary without danger. Vernon speaks of "true invariants" and recommends finding them by understanding the business rules [@vernon2011a, p. 3]. The test above does not replace that conversation. It stops a harmless rule from fattening the aggregate.
 
+Khononov reaches the boundary through another question: would the rule lead the system to a wrong state if it worked on stale data? If so, the data lives inside [@khononov2021, p. 90]. It catches a case that the two-state test lets through. Imagine the rule "the day before, cancel any trip with fewer than five bookings". With a stale count, the program cancels a van that already had six. No invariant was broken, because a cancelled trip with six bookings is a possible state. What was wrong was the *decision*. Use the merge question for conditions that always hold, and the staleness question for actions the system takes on its own. The example and the comparison are the lesson's.
+
 ## Why one version per aggregate is enough
 We still have to connect the definition to the database. The usual recipe is: read the aggregate with its version, decide, and write only if the version is still the same.
 
@@ -482,6 +485,10 @@ In 2026 the authors of the review examined public repositories and identified 2,
 
 ## When "one transaction, one aggregate" gives way
 It is a recommendation, and the author who made it popular lists exceptions: creating several aggregates in one go, when that is the same as creating them one by one; the lack of a queue or background task; global transactions imposed by the company; and query performance [@vernon2011b, p. 10-11]. Microsoft's documentation describes the choice between a single transaction and delayed consistency as controversial, and shows both implementations [@mseventos].
+
+Khononov closes that door. For him, needing to commit changes to several aggregates together is a sign of a wrong boundary [@khononov2021, p. 87]. Take the sentence as an alarm, not as proof: before accepting the exception, look for the concept without a name, such as the person's diary.
+
+There is a way out that comes before all of these. For parts with simple rules, he does without the aggregate and points to one script per transaction or one object per row [@khononov2021, p. 161-162]. Two writes can still collide there, and the version on the row is still worth having.
 
 One criterion helps you decide. Changing two aggregates in the same transaction *does not break rules*, as long as both versions are checked (exercise 4 asks for the proof). What you lose is something else: the chance of refusal adds up the competition on both, and the two aggregates are tied to the same database. If you have a single database, little competition and no plan to separate, a transaction with two aggregates is honest and cheap. Record the decision, as in [aula:dividaregistro].
 

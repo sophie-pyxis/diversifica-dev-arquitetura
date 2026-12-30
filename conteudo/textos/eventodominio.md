@@ -50,6 +50,8 @@ Martin Fowler relatou uma reunião em que pessoas experientes perceberam que usa
 
 Os três do meio são decisões sobre *entrega e armazenamento*. O evento de domínio é uma decisão sobre *significado*. Um mesmo fato, "matrícula feita", pode viver em uma lista na memória, ir por notificação ou levar o estado inteiro. A comparação entre sistemas é assunto de [aula:eventos].
 
+Khononov traça a linha em outro lugar: para ele, evento de domínio, notificação e transferência de estado são três tipos, separados pela *intenção* [@khononov2021, p. 236-241]. Os dois últimos nascem para integrar. O evento de domínio nasce para descrever o negócio, e vale mesmo que ninguém de fora o escute [@khononov2021, p. 239]. A diferença aparece quando se usa um no lugar do outro. "Matrícula feita" conta tudo sobre aquele fato e não serve para manter uma cópia do cadastro da aluna, porque outros eventos mexem nos mesmos campos [@khononov2021, p. 240].
+
 # imagine
 O grupo da família acerta no principal: a mensagem conta, não manda. Quem lê decide. E uma prima que entrou no grupo ontem não obriga ninguém a mudar o jeito de escrever.
 
@@ -292,6 +294,8 @@ O evento magro fez a cobrança pelo preço de hoje, e a aluna combinou outro. O 
 
 Isso também resolve boa parte da privacidade. Um dado pessoal copiado em um evento é copiado para todas as reações, presentes e futuras. Se alguém pedir a exclusão, será preciso achar todas. Entre 25 engenheiros entrevistados por Michiel Overeem e colegas, a privacidade apareceu como um dos cinco desafios de sistemas que guardam eventos. Uma das saídas relatadas é manter os dados pessoais fora do evento [@overeem2021, p. 1, 12-13]. A obrigação legal está em [aula:lgpd].
 
+Falta decidir **quem pode ouvir**. Khononov separa eventos *privados*, de uso interno do contexto, de eventos *públicos*, desenhados para os outros, e aconselha usar com economia os de domínio para falar com quem está fora [@khononov2021, p. 140, 246]. O motivo é a seta virada. Se outro sistema ouve tudo o que a matrícula anuncia, cada detalhe interno vira contrato. Na escola, o financeiro ouve "matrícula feita", com o desconto e a regra que o gerou. A prefeitura, que paga parte das bolsas, recebe outro evento, "vaga ocupada", com turma e data. Uma função traduz o primeiro no segundo, e só ela conhece os dois. É a [aula:acl] vista do lado de quem publica.
+
 ## Quem cria, quem guarda e quem entrega
 Entre a decisão do agregado e a reação há três papéis, e as bibliotecas os distribuem de modos diferentes.
 
@@ -474,7 +478,7 @@ As duas posições respondem a restrições diferentes. Com um banco só e reaç
 :::
 
 ::: debate Evento magro ou evento cheio
-Fowler descreve as duas pontas e seus custos: a notificação obriga a perguntar de volta; a transferência de estado espalha cópias [@fowler2017]. Helland desloca a pergunta para a estabilidade do que se envia [@helland2005, p. 5]. Pela leitura desta aula, a discussão sobre tamanho é secundária. Um evento cheio de dados "atuais" envelhece mal, e um magro sem o preço combinado perde o fato.
+Fowler descreve as duas pontas e seus custos: a notificação obriga a perguntar de volta; a transferência de estado espalha cópias [@fowler2017]. Helland desloca a pergunta para a estabilidade do que se envia [@helland2005, p. 5]. Pela leitura desta aula, a discussão sobre tamanho é secundária. Um evento cheio de dados "atuais" envelhece mal, e um magro sem o preço combinado perde o fato. Khononov usa a régua de quem lê: se é preciso o último valor gravado, um aviso curto e uma consulta; se atraso serve, o estado no evento [@khononov2021, p. 246]. As duas réguas se completam. O preço combinado é estável e vai no evento. A vaga que resta muda a cada minuto, e quem vai prometê-la deve perguntar.
 :::
 
 ## Problemas em aberto

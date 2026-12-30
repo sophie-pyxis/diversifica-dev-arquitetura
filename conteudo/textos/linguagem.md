@@ -17,6 +17,8 @@ Há uma segunda frase dele que costuma passar batida: mudar a linguagem é mudar
 
 E há uma terceira, sobre a direção do esforço. Traduzir entre o jargão de quem conhece o assunto e o de quem programa enfraquece a conversa, mas nenhum dos dois dialetos serve sozinho como língua comum [@evans2015, p. 3]. A linguagem ubíqua, portanto, não é "falar como o cliente fala". É uma terceira língua, construída, em que os dois lados cedem.
 
+Nem todo livro de DDD conta essa parte assim. Vlad Khononov põe o peso de um lado: a linguagem ubíqua é a língua do negócio, feita só de termos do negócio, e quem conhece o assunto precisa se sentir à vontade nela [@khononov2021, p. 25]. Parece o contrário de uma terceira língua. Páginas depois, ele reconhece que o trabalho também é de criação conjunta, porque o conhecimento de quem vive o assunto tem lacunas que só a pergunta revela [@khononov2021, p. 30]. As duas leituras cabem em uma regra, que é desta aula: a *palavra* vem de quem vive o problema, e a *precisão* se constrói a dois. "Exemplar" já existia na estante. O que o time acrescentou foi a decisão de que exemplar nunca é obra.
+
 ## Cinco tradições olharam para o mesmo problema
 | Tradição | O que ela chama de problema | O que ela propõe |
 |---|---|---|
@@ -35,6 +37,8 @@ Duas regras governam a escrita. A *circularidade* pede que uma definição use o
 
 A parte do impacto é a que mais ajuda a achar fronteiras. "Livro: obra publicada" e "livro: objeto de papel" até parecem conciliáveis. Já "quando alguém leva, o livro fica indisponível" só é verdade em um dos lados. A noção disfarça o conflito que o impacto mostra. O mesmo grupo catalogou os defeitos das primeiras versões, e um deles interessa muito aqui: registrar como sinônimos dois símbolos parecidos que só são equivalentes em *parte* do problema [@kaplan2000, p. 77].
 
+Khononov chega ao mesmo ponto pelo lado do defeito: um glossário guarda bem os substantivos e mal o comportamento, que são as regras e o que nunca pode acontecer. Ele sugere somar casos de uso ou testes escritos como cenários [@khononov2021, p. 29]. O impacto do léxico é uma resposta mais antiga à mesma falta, dentro do próprio verbete.
+
 O tema continua vivo. Em 2026, pesquisadores ligados a La Plata descreveram o léxico como uma ontologia que o computador confere durante a escrita, e ilustraram a ideia com uma linha aérea [@alcantara2026].
 
 ## Uma ressalva de linguista
@@ -43,7 +47,7 @@ Quem estuda línguas separa dois casos que a engenharia costuma juntar. *Homoní
 Esta aula usa "homônimo" no sentido amplo de Deissenboeck e Pizka, que cobre os dois. Para o banco de dados tanto faz. Para a conversa, não: a homonímia ninguém confunde, e a polissemia passa despercebida porque os sentidos se tocam. É a segunda que você precisa procurar.
 
 ## Três coisas que parecem homônimo e não são
-**Sinônimo** é o defeito espelhado: "cliente" e "freguesa" com os mesmos dados e as mesmas regras. Não indica fronteira. Pede uma escolha.
+**Sinônimo** é o defeito espelhado: "cliente" e "freguesa" com os mesmos dados e as mesmas regras. Não indica fronteira. Pede uma escolha. Só confira antes se as regras são mesmo iguais: Khononov avisa que, na maioria das vezes, palavras tratadas como sinônimas escondem conceitos diferentes [@khononov2021, p. 26]. Se "sócia" e "leitora" parecem a mesma pessoa, pergunte se toda leitora paga mensalidade.
 
 **Representação diferente** também não é homônimo. Aykut Firat, na tese de doutorado no MIT, chama de heterogeneidade *contextual* o caso em que a definição é a mesma e a forma varia, como preço sem imposto em dólares ou em milhares de euros. Chama de *ontológica* aquela em que a própria definição muda: preço sem imposto e preço com imposto [@firat2003, p. 37-39]. A primeira pede conversão. A segunda pede que alguém conheça a regra que liga os dois conceitos, e às vezes essa regra não existe.
 
@@ -168,7 +172,7 @@ São cinco áreas e três palavras. Um contexto não serve, nem dois. Com três,
 ```
 
 ## O que o modelo ensina sobre o método
-**A linguagem proíbe, e não escolhe.** Ela diz quem não pode ficar junto. Quem *deve* ficar junto vem de outro lugar: das regras que mudam ao mesmo tempo, dos dados gravados juntos, do time que existe. "Eventos + compras" é válido no grafo e estranho na biblioteca.
+**A linguagem proíbe, e não escolhe.** Ela diz quem não pode ficar junto. Quem *deve* ficar junto vem de outro lugar: das regras que mudam ao mesmo tempo, dos dados gravados juntos, do time que existe. "Eventos + compras" é válido no grafo e estranho na biblioteca. Khononov diz isso sem grafo: a coerência da linguagem mostra o maior contexto possível, e dividir mais é uma decisão de projeto, que se paga em integração [@khononov2021, p. 37-38].
 
 **O grafo só enxerga o que foi perguntado.** Compras e eventos não têm conflito porque a única palavra em comum é "título". Pergunte por "fornecedora" e talvez surja um. Um grafo com poucas ligações pode ser sinal de harmonia ou de entrevista curta.
 
@@ -224,7 +228,7 @@ A regra prática é perguntar, para cada campo, **em qual dos dois lados ele tem
 ## Da entrevista ao código, em cinco passos
 **1. Colha frases, e não definições.** Peça "me conte o que acontece quando um livro volta". A definição sai polida; a frase traz os verbos. É a diferença entre noção e impacto do léxico ampliado.
 
-**2. Escreva a palavra com a área ao lado.** `livro@estante`, `livro@catálogo`. A marca feia obriga a decidir de quem é a frase.
+**2. Escreva a palavra com a área ao lado.** `livro@estante`, `livro@catálogo`. A marca feia obriga a decidir de quem é a frase. É marca de caderno, e não nome de classe. Khononov critica levar o prefixo para o código: ninguém fala assim, e dois modelos lado a lado convidam ao engano [@khononov2021, p. 35]. No código, quem diz a área é a fronteira do módulo.
 
 **3. Teste com uma pergunta que separa.** "Se uma leitora leva um, sobram quantos?" Uma boa pergunta tem resposta diferente em cada sentido. Se todas as perguntas dão a mesma resposta, há um sentido só, dito com sotaques.
 

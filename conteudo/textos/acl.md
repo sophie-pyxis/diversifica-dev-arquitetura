@@ -244,6 +244,8 @@ O trabalho deles tem um segundo achado, mais surpreendente. O sistema antigo nã
 Em Vila Serena, uma consulta remarcada aparece no banco antigo como duas linhas: uma com `03` e outra, nova, com `01`, para a mesma pessoa e a mesma especialidade. Traduzir linha a linha mostra à recepção uma consulta a remarcar que já foi remarcada. A camada precisa de uma ideia que o sistema antigo nunca nomeou, "remarcação", formada pelo par. Primeiro junte as linhas em um objeto do mundo antigo. Depois traduza.
 :::
 
+Juntar linhas muda a natureza da peça. Khononov separa a tradução **sem estado**, feita na passagem de cada pedido, da tradução **com estado**, que guarda o que chegou em partes até poder uni-lo e, por isso, não cabe em um gateway de API [@khononov2021, p. 138-142]. O tradutor da primeira passada é do primeiro tipo. Reconhecer uma remarcação é do segundo, e traz três perguntas, que são da aula: quanto tempo esperar pela segunda linha, o que mostrar enquanto ela não vem e o que fazer se a primeira chegar de novo. A função pura continua existindo e passa a receber o **par**. Quem guarda a linha sozinha é outra peça, ao lado dela.
+
 ## Quando muitos códigos se cruzam, a tradução pede contexto
 Na tabela da aula, cada código tem uma palavra, e cada palavra, um código. Andrew Boyd e colegas mediram quanto a vida real se afasta disso. Eles trataram as duas tabelas oficiais de conversão entre a CID-9 e a CID-10 como uma rede, e classificaram os desenhos que apareciam em cinco famílias: um para um; um código que se divide; vários que se juntam; os que não têm par; e os **emaranhados**, em que códigos dos dois lados se ligam de forma cruzada e sem volta certa [@boyd2013, resumo].
 
@@ -292,6 +294,8 @@ Um módulo não acrescenta chamada de rede, é publicado junto com quem o usa e 
 
 Há um custo que as listas não trazem. Um módulo traduz para **um** modelo, o seu. Um serviço que atende a três sistemas precisa escolher uma língua para responder, e ela não será a de nenhum dos três. Os três voltam a precisar de tradução. Se isso acontecer, dê nome ao que você construiu: um modelo comum, com as regras de [aula:canonico].
 
+Khononov vê o serviço com melhores olhos. Ele chama de *contexto de intercâmbio* a camada que atende vários consumidores [@khononov2021, p. 139] e argumenta que, à parte, ela tira de quem consome a complexidade de integrar e reduz a do sistema inteiro [@khononov2021, p. 230]. O argumento vale quando a tradução é grande e os consumidores querem respostas parecidas. Nessas páginas, ele não põe na conta o plantão nem a chamada a mais que a AWS lista, e nenhum dos dois traz medição.
+
 A ordem que a aula recomenda: comece como módulo, com a fachada bem separada. Quando o segundo consumidor aparecer, ofereça a ele a **biblioteca** do tradutor. Só quando aparecer um motivo de operação, como uma linguagem diferente ou uma carga que precise crescer à parte, transforme em serviço. Cada passo é reversível, e o último é o que menos volta atrás.
 
 ## A camada também aponta para o outro lado
@@ -301,6 +305,8 @@ A documentação da AWS coloca a camada do lado oposto ao da nossa aula, dentro 
 
 ## O outro lado muda sem avisar, e a contagem percebe antes do erro
 Um código novo faz a camada parar, e isso é bom: o aviso é imediato. Há mudanças que não param nada. O sistema antigo passa a gravar `01` também para consultas provisórias. O campo de data começa a receber a data do pedido. Todos os códigos continuam conhecidos, toda linha é traduzida, e o significado andou.
+
+Khononov põe o contrato que muda com frequência entre os motivos para ter a camada, porque a mudança para na tradução [@khononov2021, p. 54]. Isso vale para a mudança de **forma**. A de significado, como a deste exemplo, atravessa a tradução sem tocar em nada.
 
 O sinal está na proporção. Guarde, por dia e por posto, quantas linhas de cada código passaram. Se `01` era 70% das linhas durante um ano e vira 85% em uma semana, algo mudou: a demanda, a regra ou o significado. A camada não sabe qual. Ela sabe que vale perguntar.
 
@@ -438,6 +444,7 @@ Existe também um uso ruim do padrão. Chamar o sistema dos outros de "corrupç�
 - **O outro sistema vai sair em semanas.** O andaime custa mais do que a obra.
 - **Você pode mudar a origem.** Um campo a mais lá pode valer mais que uma dedução aqui, como mostraram os nascimentos.
 - **O seu modelo não tem nada de especial.** Se a área é comum e o fornecedor tem um bom modelo, adotar o dele é mais barato. A conta está em [aula:mapa].
+- **Repetir custa menos que traduzir.** Se os modelos são tão diferentes que a camada sairia mais cara do que refazer a função em casa, refaça. Khononov dá esse conselho com uma exceção: o que é núcleo não se duplica [@khononov2021, p. 56-57].
 - **Muitos precisam da mesma tradução.** Peça ao fornecedor uma interface melhor, ou trate a tradução como um serviço com dono.
 - **O que incomoda é a lentidão ou a queda.** Isso é do caminho, e não do significado: veja [aula:ambassador].
 

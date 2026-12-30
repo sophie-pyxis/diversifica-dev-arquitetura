@@ -50,6 +50,7 @@ Mike Barnett e colegas foram atrás de quando uma regra sobre um objeto *e suas 
 - **Módulo** separa *código*. Dois agregados podem morar no mesmo módulo. Veja [aula:ocultar].
 - **Tabela** separa *armazenamento*. Um agregado pode ocupar três tabelas, e o limite dele continua sendo a transação.
 - **Consulta para a tela** não é agregado. Uma tela junta dados de dez agregados sem alterar nenhum, e tem aula própria: [aula:lerescrita].
+- **Serviço de domínio** é o lugar da conta que precisa ler vários agregados. Khononov o recomenda para isso e avisa que ele não é licença para gravar em mais de um por transação [@khononov2021, p. 92-93]. A aula acrescenta um cuidado: se a decisão depende de um agregado *lido* cuja versão ninguém confere, ela cai na escrita torta que você verá em "Linha a linha".
 
 # imagine
 A van acerta em duas coisas. A motorista confere a lista inteira antes de responder, porque a lotação é uma regra sobre o conjunto. E cada van tem seu caderno, de modo que o movimento de uma não atrasa a outra.
@@ -305,6 +306,8 @@ Há um limite sério, apontado pelo próprio Bailis em sua tese: a análise só 
 
 Esta é a leitura que a aula propõe, juntando os dois mundos: **o agregado é o lugar das regras não confluentes.** As confluentes podem atravessar a fronteira sem perigo. Vernon fala em "invariantes verdadeiras" e recomenda descobri-las entendendo as regras do negócio [@vernon2011a, p. 3]. O teste acima não substitui essa conversa. Ele evita que uma regra inofensiva engorde o agregado.
 
+Khononov chega à fronteira por outra pergunta: a regra levaria o sistema a um estado errado se trabalhasse com dado atrasado? Se levaria, o dado mora dentro [@khononov2021, p. 90]. Ela pega um caso que o teste dos dois estados deixa passar. Imagine a regra "na véspera, cancele a viagem com menos de cinco reservas". Com a contagem atrasada, o programa cancela uma van que já tinha seis. Nenhuma invariante foi violada, porque uma viagem cancelada com seis reservas é um estado possível. O errado foi a *decisão*. Use a pergunta da fusão para as condições que valem sempre, e a do atraso para as ações que o sistema toma sozinho. O exemplo e a comparação são da aula.
+
 ## Por que uma versão por agregado é suficiente
 Falta ligar a definição ao banco. A receita comum é: leia o agregado com sua versão, decida, e grave só se a versão ainda for a mesma.
 
@@ -482,6 +485,10 @@ Em 2026, os autores da revisão examinaram repositórios públicos e identificar
 
 ## Quando a regra "uma transação, um agregado" cede
 Ela é uma recomendação, e quem a popularizou lista exceções: criar vários agregados de uma vez, quando isso equivale a criá-los um a um; falta de fila ou de tarefa em segundo plano; transações globais impostas pela empresa; e desempenho de consulta [@vernon2011b, p. 10-11]. A documentação da Microsoft descreve a escolha entre uma transação só e a consistência com atraso como controversa, e mostra as duas implementações [@mseventos].
+
+Khononov fecha essa porta. Para ele, precisar confirmar mudanças em vários agregados juntos é sinal de fronteira errada [@khononov2021, p. 87]. Tome a frase como alarme, e não como prova: antes de aceitar a exceção, procure o conceito sem nome, como a agenda da pessoa.
+
+Há uma saída anterior a todas. Para partes de regra simples, ele dispensa o agregado e indica um roteiro por transação ou um objeto por linha [@khononov2021, p. 161-162]. Ali, duas gravações ainda podem se atropelar, e a versão na linha continua valendo a pena.
 
 Um critério ajuda a decidir. Alterar dois agregados na mesma transação *não quebra regras*, desde que as duas versões sejam conferidas (o exercício 4 pede a prova). O que se perde é outra coisa: a chance de recusa soma as duas disputas, e os dois agregados ficam presos ao mesmo banco. Se você tem um banco só, pouca disputa e nenhuma intenção de separar, uma transação com dois agregados é honesta e barata. Registre a decisão, como em [aula:dividaregistro].
 

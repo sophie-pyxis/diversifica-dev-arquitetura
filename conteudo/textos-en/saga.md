@@ -51,9 +51,21 @@ Korth, Levy and Silberschatz supply the test. They call the transactions that re
 
 Bruni, Melgratti and Montanari treat the subject as a programming language: they build a hierarchy of calculi that starts with sequence alone and gains parallelism, nesting, programmable compensation and exceptions [@bruni2005]. Schuldt and co-authors look at the whole set of concurrent processes and propose a single model for concurrency and recovery [@schuldt2002].
 
+A current architecture book goes back to the idea the 1987 paper avoided. Ford and co-authors describe compensation as reversing the write, even deleting the inserted row, to try to bring the data back to its earlier state [@ford2022, p. 327]. On a statement, deleting the row is the one thing you can't do.
+
 ::: debate Three different questions under one name
 **Garcia-Molina and Salem** ask whether the saga reaches an end. **Korth and co-authors** ask whether those who read the middle came out unharmed. **Schuldt and co-authors** ask whether many processes behave well together. A saga can pass the first and fail the other two. When someone says "the saga guarantees consistency", ask which of the three was checked. This comparison belongs to the lesson; the authors don't frame it this way.
 :::
+
+Design books don't use the word in the same way either:
+
+| Book | What it calls a saga |
+|---|---|
+| Richards and Ford, 2020 | a mediating service that calls the others and orders an undo when one fails [@richardsford, p. 261-262] |
+| Ford and others, 2022 | eight combinations of communication, consistency and coordination; the traditional one is among them [@ford2022, p. 324-325] |
+| Khononov, 2021 | a simple flow that matches each event with a command [@khononov2021, p. 150] |
+
+Khononov takes away from the name anything that decides: if there is an `if` to choose the next step, he calls it a process manager [@khononov2021, p. 151]. On this lesson's reading, the code in your first pass, which chooses between undoing and repeating, would already fall under that second name. We follow the 1987 definition, which doesn't make the cut.
 
 ## Four neighbours that are not compensation
 
@@ -253,6 +265,8 @@ Tikir's master's dissertation, at Tallinn's university of technology, compares t
 | Total processor use | 10.5% | 14.4% | 12.1% |
 
 The third row shows the price of compensation: in the version with a coordinator, failing at the end takes longer than completing. The design of the experiment limits what you can read into it. Both sagas use asynchronous messages and the two-phase version uses synchronous calls, so style and means of communication vary together. All the services share one machine, with no real network. The gain is also worked out on the larger value: the text says the choreographed version processes 34% more than two-phase commit, while the usual sum, $74.6/48.9$, gives 53% more.
+
+The result also goes against a prediction. Ford and co-authors expect the error path to be slower without a coordinator, because the services have to settle matters among themselves [@ford2022, p. 332-333]. Here it was 30 ms against 85 ms. That isn't a refutation: the prediction is about synchronous calls. It is a reminder that the book's ratings are judgement, with no measurement in those pages.
 
 The two studies don't contradict each other. In Delft, with little contention, the saga's advantage vanishes. In Tallinn it appears, but together with a change in the means of communication. Neither measures the cost this lesson considers central: how many people decided on the strength of data that was later reversed.
 
@@ -536,6 +550,8 @@ Korth and co-authors are stricter in their model: once started, compensation mus
 
 Compare the three positions with a sum. **Transient** failures yield to repetition: if each attempt works 90% of the time, independently, three attempts reach 99.9%. **Permanent** failures, such as a closed account or a program error, never yield. Suppose 200,000 sagas a day, 2% compensated and 0.5% of those with a permanent failure, all invented numbers. That is 20 cases a day for a person to resolve. It defines a queue, a deadline and a named owner, and it belongs in the project's budget.
 
+There is an earlier choice: not to compensate. Ford and co-authors compare compensation with recording the state the saga is in, answering the person at once and correcting behind the scenes, at the price of data out of step for a while [@ford2022, p. 351-352, 356]. If the loan's welcome message fails, undoing the credit would be absurd. The saga stops at `contracted, message pending`. In this lesson's vocabulary, the message was a repeatable step that someone had placed among the compensatable ones.
+
 ::: exemplo More attempts make the permanent case worse
 A team sets up endless retries to "guarantee" compensation. The account has been closed. The undo fails for ever, occupies the consumer and hides the alert among thousands of identical attempts. The right design classifies the error: transient goes back to the queue with growing waits; permanent becomes a state with an owner. Where those messages go is the subject of [aula:dlq].
 :::
@@ -639,11 +655,13 @@ The Pix series gives the proportion of compensations that fail in a payment sche
 
 ## When a saga is the wrong answer
 
-Your first pass gave three situations. The theory adds two more.
+Your first pass gave three situations. The theory and the design books add three more.
 
 **The other transactions decide with an `if` on your data.** Credit limits, single places and minimum balances are like this. The commutativity theorem doesn't protect someone who was refused while the saga held the resource. Korth and co-authors conclude that data still open to reversal should be exposed only to transactions that meet the conditions, while the others should wait [@korth1990, p. 105]. In practice: either a named reservation or a transaction.
 
 **Contention is low and the participants are yours.** The Delft experiment showed comparable throughput with thousands of accounts [@psarakis2025, p. 61 of the PDF]. If the data can live together, a local transaction is cheaper to write, to test and to explain.
+
+**The services were cut too fine.** Richards and Ford give the hardest advice: don't run transactions across services, repair their size and keep the saga for the exceptions [@richardsford, p. 260, 263]. Khononov says the equivalent from the inside: a saga is no remedy for a badly cut aggregate [@khononov2021, p. 150]. The sign is frequency. If nearly every operation of the day crosses the same two services, the line is in the wrong place. All three speak from experience, with no measurement cited.
 
 # agora
 
