@@ -410,6 +410,60 @@ Três sinais de uma tabela decorativa:
 - as recusadas são tão fracas que nenhuma pessoa da sala as defenderia;
 - os pesos foram ajustados depois do primeiro total, e o ajuste não foi registrado.
 
+## O critério que já nasceu com vencedor
+Os três sinais acima aparecem depois da conta. Há um defeito que entra antes, pela lista de critérios, e que passa em qualquer revisão de aritmética. A história é composta e fictícia, com números inventados.
+
+Uma rede de seis pousadas escolhe um sistema de reservas. As notas vão de 1 a 5, e o maior total vence.
+
+| Critério | Peso | Baliza | Correnteza | Dunas |
+|---|---|---|---|---|
+| Prazo até abrir as vendas | 3 | 3 | 4 | 2 |
+| Custo em cinco anos | 4 | 2 | 4 | 5 |
+| Conversa com a portaria e a limpeza | 3 | 3 | 4 | 2 |
+| Experiência da equipe com o fornecedor | 4 | 5 | 1 | 2 |
+| **Total** | | **46** | **44** | **40** |
+
+Tire uma linha de cada vez e refaça a soma. Sem prazo, sem custo ou sem conversa, a Baliza continua na frente. Sem a última linha, ela cai de primeira para **última**: 26, contra 40 e 32. O resultado inteiro mora em um critério só.
+
+Isso não prova que o critério seja ruim. Prova que a reunião deveria ser sobre ele.
+
+### Quem é "a equipe"?
+Evandro cuida da recepção de uma das pousadas e foi chamado para dar notas. Ele pergunta: "a equipe são nove pessoas. Quantas já usaram a Baliza?". Uma. Lídia, que coordena os sistemas e escreveu a lista, trabalhou cinco anos com ela no emprego anterior.
+
+A sala fica quieta, e cada um está cuidando de algo que vale a pena cuidar. **Lídia** será chamada às onze da noite quando a reserva falhar, e quer um sistema que saiba consertar. **Evandro** passou o último verão pedindo desculpas a hóspedes por quartos vendidos duas vezes. **Guiomar**, que conduz a reunião, prometeu a escolha para sexta-feira. Ninguém escondeu nada. Lídia escreveu "da equipe" porque, para ela, conhecer o sistema é o que protege a equipe.
+
+O engano é antigo e tem estudo. Eric Uhlmann e Geoffrey Cohen mostraram que as pessoas mudam o critério de mérito para combinar com a candidatura que preferem, e que quem se dizia mais objetivo favorecia mais [@uhlmann2005, p. 476]. Declarar os critérios antes de conhecer as candidaturas fez a diferença sumir, em um experimento com 117 visitantes de uma praia e de uma feira [@uhlmann2005, p. 478]. São vagas de emprego, com casos inventados, e [aula:competencias] conta o resto. A ligação com sistemas é desta aula.
+
+Repare no limite do remédio. Lídia **escreveu** os critérios antes das notas, como manda o conselho. Não adiantou, porque ela já conhecia uma das opções. "Antes" quer dizer antes de saber quem ganha com a linha.
+
+### O critério tem um motivo: ponha o motivo na tabela
+Guiomar vê três caminhos.
+
+**Apagar a linha.** A Correnteza vence hoje. Só que Lídia tem razão em algo: sistema desconhecido custa semanas de tropeço, e essa perda sumiria da folha.
+
+**Deixar como está e registrar a ressalva.** Sexta-feira está salva. Evandro sai achando que foi chamado para enfeitar.
+
+**Trocar a linha pelo efeito que ela representava.** Em vez de "experiência", a pergunta vira: "em quantas semanas a recepção opera sem ajuda?". Dá para testar, com três pessoas de duas pousadas. O teste leva duas semanas, e a promessa de sexta cai.
+
+Ela escolhe a terceira. Baliza: 2 semanas. Correnteza e Dunas: 6 cada. Viram notas 5, 3 e 3, com o mesmo peso 4. Os totais passam a 46, **52** e 44. A experiência continua valendo e deixa de decidir sozinha.
+
+Há um segundo combinado, dito com Lídia presente e aceito por ela: quem já trabalhou com uma das opções escreve isso na folha e não dá nota na linha em que essa história pesa. Nas outras, a opinião dela é a melhor da sala. O custo recai sobre ela. Terá de aprender um sistema novo aos olhos de quem a via como especialista, e por alguns meses vai saber menos do que sabia. Guiomar põe no plano o treino de Lídia **antes** do treino da recepção, e diz por quê.
+
+::: limite Vencedor único não é prova de má-fé
+Em compras públicas, Mihály Fazekas e Gábor Kocsis usaram sinais parecidos, como a licitação com uma proposta só em mercado competitivo, para estimar risco de corrupção em 2,8 milhões de contratos de 28 países europeus [@fazekas2017]. Lemos o resumo. São indicadores de **risco**, que ganham sentido em grande número. Um caso isolado pede uma pergunta, e não uma acusação. Se houver presente, parente ou comissão no meio, o assunto muda de aula: [aula:conflitointeresse].
+:::
+
+::: exercicio Desmonte a linha sem desmontar a pessoa
+Uma escola compara três plataformas de aula. O colega que escreveu a lista pôs, com peso 5, o critério "compatível com o material que já temos". Só a plataforma que ele usa há anos abre aqueles arquivos. Escreva o que você diria na reunião, em até cinco frases, e a linha nova da tabela.
+:::
+::: solucao
+Uma versão: "Esse critério decide a escolha sozinho: sem ele, o primeiro lugar muda. Acho que ele protege uma coisa real, o trabalho de refazer aula. Quantos arquivos usamos neste ano, e quantas horas leva converter um? Com isso a gente põe as horas na tabela, para as três. Você conhece melhor do que eu esses arquivos: me ajuda a sortear vinte?". Linha nova: "horas para ter o material deste ano pronto, medidas em 20 arquivos sorteados".
+
+**Correção, de 0 a 5.** Mostra que o critério decide sozinho, com a conta ou o teste de tirar a linha (1). Nomeia o motivo legítimo (1). Troca o critério por um efeito que se mede nas três opções (2). Não insinua intenção (1). Quem só pede para apagar a linha fica com 2.
+:::
+
+**Um degrau acima.** Uma principal tira cada critério, um por vez, antes de levar a tabela a alguém. A diretora da rede precisa olhar um pouco mais para trás. Na primeira reunião, ela disse: "a Lídia já conhece a Baliza, então vai ser rápido". Foi elogio. Foi também a primeira nota da tabela, e saiu da boca de quem assina a compra.
+
 ## Método dá entendimento, não dá acordo
 Dan Tofan e colegas fizeram um experimento com 113 estudantes de três universidades, na Holanda, na Áustria e na África do Sul. Trios receberam papéis com prioridades opostas e precisavam escolher entre quatro caminhos para um sistema. Metade usou um processo com critérios, prioridades e notas individuais, seguido de conversa sobre as diferenças. A outra metade conversou como quis [@tofan2016, p. 38-39].
 

@@ -412,6 +412,48 @@ O último item é o melhor detector que uma equipe tem. Quem pede acesso está s
 
 **Tudo.** Um sistema de verdade pode ter trinta vizinhos. O autor sugere, para figuras cheias, dividir em várias, cada uma com um foco e na mesma altura [@c4faqctx]. Para o contexto, o corte que funciona costuma ser por **tipo de relação**: um desenho com quem usa, outro com quem fornece dado, outro com quem recebe relatório. Os três com o mesmo sistema no centro, e uma lista única que diz em qual cada vizinho aparece.
 
+## O que fica, mesmo quando as duas pontas pedem para tirar
+A lista acima protege o desenho de quem quer acrescentar. Às vezes o pedido é o contrário: apagar uma seta verdadeira. A cena a seguir é fictícia e junta várias situações.
+
+Aurelina desenhou o contexto do sistema de Pedidos de uma fábrica de calçados. Uma das setas diz: *"Pedidos **espera a grade de tamanhos** de Planilha do Planejamento"*. A grade é a conta de quantos pares de cada número vão em cada caixa. Quem a faz é Ivone, do Planejamento, em um arquivo próprio, que chega às 17h. Dos 2.400 pedidos de uma semana comum, 912 ficam parados até essa hora. São 38%.
+
+Na mesma tarde chegam duas mensagens.
+
+De Rubens, diretor comercial: *"Ficou ótimo. Só tira a planilha, isso é detalhe interno. Semana que vem mostro à presidência."*
+
+De Ivone: *"Se puder não citar o arquivo, agradeço. Oficialmente a gente já usa o sistema novo."*
+
+### Por que os dois querem o mesmo
+Rubens anunciou em março que o Comercial tinha ficado independente das outras áreas. Ele acreditava nisso: ninguém lhe contou das 17h. A seta o desmente em uma folha com o logotipo da empresa.
+
+Ivone tem outro medo. O sistema novo erra a grade dos números infantis, e ela voltou ao arquivo para que os pedidos saíssem certos. Contou à chefia por cima, em uma reunião. Se a planilha aparece, ela pode virar a pessoa que desobedeceu. Pode também virar indispensável, e ela não quer passar as férias com o telefone na mão.
+
+A teoria ajuda a entender por que uma seta pesa tanto. Bob Hinings, David Hickson e colegas estudaram sete organizações, com quatro áreas em cada uma. A hipótese do grupo é que o poder de uma área nasce das **dependências** que as outras têm dela: quando lida com a incerteza alheia, quando está no centro do fluxo e quando ninguém a substitui [@hinings1974]. Ivone tem as três coisas, e nenhuma está no organograma. A seta não criou esse poder. Ela o tornou visível, e isso incomoda quem depende e quem é dependido.
+
+Tornar visível leva ao conserto? Nem sempre. Tiziana Casciaro e Mikołaj Piskorski separaram duas situações que costumam ser misturadas. Quando duas empresas dependem **uma da outra**, tendem a se juntar. Quando a dependência pesa **de um lado só**, a união encontra obstáculo, porque o lado forte tem pouco motivo para mudar [@casciaro2005]. São fusões entre empresas americanas, de 1985 a 2000, e lemos só o resumo dos dois estudos. A aula tira daí uma pergunta para a conversa: o que o Planejamento ganharia se a espera acabasse?
+
+### O que Aurelina faz com as mensagens
+Apagar é cômodo e tem um defeito prático: na próxima quinta-feira em que Ivone adoecer, 912 pedidos param, e a folha dirá que não havia por quê. Mostrar a figura à presidência sem avisar ninguém também é verdadeiro, e ensina às duas áreas que não se conta nada a quem desenha.
+
+Aurelina conversa com cada um antes, e muda a **forma** da seta. O fato fica.
+
+A Ivone, primeiro, porque é quem tem menos proteção: "O arquivo vai aparecer, porque sem ele os pedidos param. Quero escrever também o motivo: o sistema novo erra os números infantis. Você tem dois exemplos? E a sua chefia precisa ouvir isso de você antes de ver o desenho. Quer que eu vá junto?".
+
+A Rubens: "A seta fica. São 912 pedidos por semana, e se ela sair, a folha promete uma independência que não temos. Trago junto o conserto: corrigir a grade infantil no sistema, prazo a confirmar com a equipe até sexta. Você pode ser quem conta à presidência que achamos a causa da espera".
+
+Rubens não responde naquele dia. No seguinte, leva a folha com a seta e a apresenta como descoberta do Comercial. Não cita Ivone nem Aurelina. Ela decide não disputar o crédito dela. O de Ivone, sim: pede por escrito que o nome conste no conserto, porque foi quem achou o erro. Consegue. E deixa de ser chamada para a reunião mensal de Rubens, sem que ninguém diga por quê. **Uma seta verdadeira pode custar um convite.**
+
+**Um degrau acima.** Uma principal nota que as duas pontas pediram a mesma coisa e trata isso como achado: onde todos concordam em apagar, há algo que ninguém sabe como contar. A presidência teria de se perguntar por que Rubens anunciou independência. Em janeiro, ela mesma pusera "autonomia das áreas" entre as metas que valem bônus. Uma área que depende de outra e é paga para dizer que não depende vai preferir um desenho mais curto.
+
+::: exercicio Responda ao pedido de apagar
+O sistema de matrículas de uma rede de cursos só fecha a turma depois que Joel, da secretaria, confere à mão os descontos. A coordenadora escreve: "tira o Joel do desenho, fica parecendo que somos amadores". Escreva a resposta a ela e, em uma frase, o que você diz a Joel antes.
+:::
+::: solucao
+Uma versão, à coordenadora: "Entendo a preocupação com a imagem. Se eu tirar a conferência, o desenho diz que a turma fecha sozinha, e na semana em que Joel faltar ninguém saberá por que parou. Proponho escrever 'conferência de descontos, feita pela secretaria', com o número de turmas por semana e o que falta para o sistema fazer isso. Se preferir, a versão para o público de fora pode ter menos detalhe, com um aviso de que é resumida." A Joel: "a sua conferência vai aparecer pelo que ela faz; veja se está certo e se há algo que eu não deva escrever".
+
+**Correção, de 0 a 5.** Mantém o fato e explica a consequência de apagar (2). Muda a forma onde dá: função no lugar do nome, versão resumida declarada (1). Reconhece o interesse dela sem ironia (1). Fala com Joel antes da publicação (1). Perde ponto quem ameaça levar o caso a alguém acima na primeira mensagem.
+:::
+
 # quebre
 ## Uma seta sem unidade: a Mars Climate Orbiter
 Em 23 de setembro de 1999, a NASA perdeu uma nave na chegada a Marte. A comissão que investigou apontou uma causa raiz e várias contribuições. A causa raiz cabe em uma seta.

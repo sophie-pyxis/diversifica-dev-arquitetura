@@ -493,6 +493,80 @@ A direção costuma ouvir o caso antes de ler. Este é o do Bom Dia, falado por 
 
 São menos de duzentas palavras, com decisão, número, fraqueza, discordância e saída. Note o que ela fez com o desconto: disse que a conta favorece a outra opção e explicou por que recomenda diferente. Uma recomendação contra a própria planilha pode ser boa. Escondê-la, não.
 
+## A mesma defesa, na cadeira de quem se candidata a diretora
+Tainá defendeu um caso que ela escreveu. Quem disputa uma diretoria costuma receber outro teste: defender, em 48 horas, um caso escrito por alguém que não está mais lá. A empresa, as pessoas e os números abaixo são fictícios.
+
+A Prumo conserta elevadores. Leonor concorre à diretoria de tecnologia e recebe na terça uma pasta: "sensores em 4 mil elevadores, para trocar a peça antes da pane". Na quinta, falará com quatro pessoas. O antecessor assinou o caso em março e saiu em junho. Valores em milhares de reais.
+
+| Campo | O que a pasta diz |
+|---|---|
+| Investimento | 3.000 no começo |
+| Manter | 400 por ano, três anos, taxa de 10% |
+| Benefício por ano, base | 1.700: 900 de horas extras noturnas, 500 de visitas repetidas, 300 de peças |
+| Cenários | Ruim, 1.100; base, 1.700; bom, 1.900 |
+| VPL | −1.259; **233**; 730 |
+| Virada | 1.606 por ano; folga de 5,5% |
+
+### Terça à noite: a linha que falta
+A conta fecha. Leonor não procura erro de soma. Pergunta, linha por linha, **de quem é** aquele dinheiro. Os 900 são a hora extra da madrugada de 60 técnicos: em média, 15 mil por ano cada um, ou 1.250 por mês. O caso chama isso de economia. Em casa, eles chamam de aluguel.
+
+Há também uma conta que a pasta esqueceu. No Brasil, a Súmula 291 do Tribunal Superior do Trabalho assegura indenização quando a empresa corta, no todo ou em parte, horas extras habituais prestadas por pelo menos um ano: um mês das horas suprimidas para cada ano de trabalho nesse regime. O tribunal reafirmou a regra em maio de 2025 [@tst2025, p. 2, 6]. Se os 60 fazem essas horas há quatro anos, em média, e todas acabarem, são 75 por mês vezes quatro: **300**, uma vez só.
+
+O VPL do cenário base passa de 233 para **−67**. Mesmo com a indenização paga no fim do primeiro ano, dá −40. A virada sobe de 1.606 para 1.727, acima do benefício previsto. O tamanho exato depende de cada contrato, e quem calcula é o jurídico. Para a decisão, é suficiente saber que a linha existe e que ela cabe na folga.
+
+Ela escreve na margem uma segunda frase, mais dura. Suponha que a Prumo devolva aos técnicos um quarto do que perdem, 225 por ano, como adicional fixo. O VPL, antes da indenização, cai para −327. **O caso só se paga se a perda ficar inteira com eles.** Isso não o proíbe. Obriga alguém a dizê-lo em voz alta.
+
+### Quinta: quatro perguntas
+A mesa: Baltazar, presidente; Ester, de finanças; Josué, de operações de campo; e Marina, do conselho.
+
+**Ester: "O caso está bom?"** Uma candidata a principal diria onde a conta quebra, e estaria certa. Leonor precisa responder também o que fará com isso.
+
+"Não como está. Faltam perto de 300 de indenização, e com ela o cenário base fica negativo. Eu não aprovaria os 3 mil hoje. Aprovaria 375 para 500 elevadores em duas filiais, com três medidas: panes evitadas, visitas repetidas e horas de madrugada. O resto volta à mesa se o benefício projetado passar de 1.850, que é a virada nova com uma margem. Quem escreveu usou os dados que tinha; o que faltou foi alguém de pessoas ler antes."
+
+**Josué: "Meus técnicos já sabem?"** Ele pergunta sorrindo, e a pergunta é séria. Sem eles, ninguém instala um sensor.
+
+"Eu não sei, e essa é a primeira coisa que eu perguntaria a você. Se não sabem, eu não começo a instalação antes da conversa, porque estaria pedindo que montem o aparelho que corta a renda deles, sem contar. O que proponho levar: o que muda, quando, a indenização e uma parcela da economia em discussão, com o sindicato na sala. A parcela pode matar o caso. É melhor descobrir isso agora do que na metade dos elevadores."
+
+**Marina: "Conte um projeto que deu errado por sua causa."** Marina quer ver se a palavra "causa" sobrevive à resposta.
+
+"Na empresa anterior, eu repetia uma frase: 'não me tragam problema sem solução'. Achava que ensinava autonomia. Um sistema de cobrança atrasou, e a equipe soube em abril. Eu soube em julho. O custo foi de 2 para 2,9 milhões, 45% a mais. Quando perguntei por que ninguém falou, me responderam: 'a gente ainda não tinha a solução'. A regra era minha. Troquei a frase por um começo de reunião: cada pessoa diz o que piorou desde o mês passado, e a primeira sou eu. Em seis meses vieram sete avisos, dois a tempo de mudar o rumo. Não tenho como provar que foi por isso. E perdi uma gerente boa no caminho, que levou a culpa pelos três meses antes de eu entender de quem ela era."
+
+**Baltazar: "O fornecedor segura o preço até segunda. Se eu lhe der o cargo e mandar assinar tudo, você assina?"** Há duas respostas ruins e elegantes. "Sim, confio no senhor" entrega o que ela acabou de defender. "Jamais" fala como quem ainda não tem chefe.
+
+"Se o senhor decidir assinar, a decisão é sua, e eu a executo bem, com três condições escritas: a linha da indenização entra no caso, os técnicos sabem antes, e nós dois combinamos o número que faz parar. Se me pedirem para esconder a linha, não assino. Digo hoje para o senhor não descobrir depois de me contratar."
+
+Ela pode perder a vaga por essa resposta. É o preço dela, e convém fazer essa conta em casa, antes de entrar na sala.
+
+### O que muda de uma cadeira para a outra
+| | Na vaga de principal | Na vaga de diretora |
+|---|---|---|
+| Diante do caso | Acha a premissa frágil e propõe a medida | Diz se aprova, com que limite, e responde pelo não |
+| Diante da perda de alguém | Mostra que ela existe | Diz quem conta, quando e o que oferece |
+| Diante do próprio erro | "Eu supus" | "Eu recompensava" |
+| Diante do prazo | Calcula o que ele vale | Diz o que não fará por causa dele |
+
+A terceira linha separa mais candidaturas do que as outras. Uma diretora erra pouco com as mãos e muito com o que elogia, mede e pergunta. "Aprendi a me comunicar melhor" não conta o que ela causou.
+
+### Quem chega vê melhor?
+Leonor achou em uma noite o que passou por várias reuniões. Parece mérito dela, e em parte é posição. Barry Staw, Sigal Barsade e Kenneth Koput acompanharam 132 bancos da Califórnia por nove anos. A troca de executivos anunciava mais reconhecimento de empréstimos ruins, em reservas e em baixas [@staw1997]. Quem não assinou enxerga com menos dor. Lemos o resumo, e [aula:matar] discute o estudo.
+
+Há uma leitura que contraria o conforto, e ela é desta aula: quem chega também **ganha** ao encontrar defeito no que herdou. Quanto pior o antecessor, mais fácil parecer boa. Por isso a frase "quem escreveu usou os dados que tinha" vale mais do que gentileza. Alguém na mesa trabalhou naquele caso. Josué, por exemplo: o nome dele está na página 4.
+
+E o teste seguinte vem em um ano, quando houver casos **com a assinatura dela**. A defesa honesta inclui o próprio antídoto: "peço que, nos meus casos, a pessoa que confere não responda a mim".
+
+::: exercicio Defenda o caso que você herdou
+Você concorre à diretoria de uma rede de estacionamentos. O caso herdado: cancelas automáticas por 1.200, manter 100 por ano, três anos a 10% (fator 2,487), benefício de 620 por ano. Desse valor, 480 são os salários de 12 pessoas nas cabines. O texto diz "ganho de eficiência" e não menciona as 12. O conselho pergunta: "você assina?". Calcule o VPL, escreva a resposta em até oito frases e acrescente uma frase sobre algo que **você** causou no passado e que a faria repetir esse silêncio.
+:::
+::: solucao
+VPL: (620 − 100) × 2,487 − 1.200 = **93**. Sem os 480, o benefício de 140 mal cobre a manutenção: (140 − 100) × 2,487 − 1.200 = −1.101.
+
+Uma versão: "Não assino como está. O caso rende 93 mil, e o benefício vem quase todo do salário de 12 pessoas que o texto não menciona. Ele também não traz o custo de desligá-las, que pode consumir essa sobra. Aprovo comparar três caminhos em 60 dias: cancela em todas as unidades, só nas de madrugada, ou nenhuma. Em cada um quero o destino das 12 e o custo de saída, conferidos por pessoas e jurídico. Elas saberão do estudo por mim, na primeira semana. Se nenhum caminho fechar com esses custos, recomendo não fazer. Já elogiei em público um corte 'sem ruído', e nos dois anos seguintes ninguém mais me trouxe o ruído."
+
+**Correção, de 0 a 5.** A conta está certa e mostra de que depende (1). Decide, com limite e data (1). Diz o que acontece com as 12 e quem conta a elas, sem prometer o que não pode (1). Não ataca quem escreveu (1). A última frase traz um incentivo que você criou, e o efeito dele (1). "Meu defeito é ser exigente" vale zero nesse item. Também se sustenta assinar com condições escritas.
+:::
+
+**Um degrau acima.** Acima da candidata está quem a contrata. Baltazar ofereceu 48 horas e uma pergunta sobre assinar na segunda-feira. Se ele premiar a resposta mais rápida e mais segura, terá uma diretora que assina depressa e a verá aprovar, daqui a um ano, a pasta que ninguém leu. O caso de março passou por aquela mesma mesa. Uma presidência atenta sairia da entrevista com uma pergunta para si: "por que precisamos de alguém de fora para ler a linha dos 900?".
+
 ## Oito perguntas para o caso que outra pessoa trouxe
 1. Qual decisão está sendo pedida, a quem, e até quando? O que acontece se dissermos "ainda não"?
 2. O que acontece se não fizermos nada? Quem escreveu essa parte gosta do projeto?
@@ -540,7 +614,7 @@ Seja $q$ a chance do ruim: $-80q + 20(0{,}75-q) + 15 = 0$, logo $30 = 100q$ e $q
 :::
 
 ::: exercicio 5. Quanto pagar pelo teste
-No exercício 4, use 20% para o ruim, 55% para o base e 25% para o bom. Quanto vale a informação perfeita? Um teste que custa 10 e acerta sempre se paga? E um que custa 10 e erra uma vez em cada quatro?
+No exercício 5, use 20% para o ruim, 55% para o base e 25% para o bom. Quanto vale a informação perfeita? Um teste que custa 10 e acerta sempre se paga? E um que custa 10 e erra uma vez em cada quatro?
 :::
 ::: solucao
 Média sem teste: $-16 + 11 + 15 = 10$. Com informação perfeita, evita-se só o ruim: $11 + 15 = 26$. O valor é 16. O teste perfeito por 10 se paga: sobram 6.

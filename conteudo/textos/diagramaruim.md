@@ -483,6 +483,55 @@ Imagine que duas pessoas da equipe leem a mesma seta de modos opostos. Uma diz q
 
 O rótulo vago, nesse caso, não era preguiça. Era um **acordo de paz**. Trocá-lo por um verbo preciso reabre a conversa, e é isso que o conserto deve fazer. Antes de escolher a palavra, pergunte às duas pessoas em separado: "o que acontece às três da tarde quando uma coleta é cancelada?". Se as respostas não batem, o diagrama achou um problema do sistema, e não de desenho.
 
+## O desenho que a sala aplaudiu
+Há um defeito que nenhuma lista pega, porque a figura passa em todas as perguntas de estilo. Esta cena é composta e fictícia.
+
+"Finalmente um desenho bonito nesta empresa", diz Armando, que dirige uma maratona de rua com 9 mil inscritos. Na tela, o sistema da prova: catorze caixas em degradê, ícones finos, linhas que nunca se cruzam. Valquíria, contratada para isso, sorri. Doze pessoas batem palmas. Alguém pede a versão em alta resolução para o patrocinador.
+
+No dia seguinte, Zeca, que coordena as tendas médicas, liga para Mafalda, da equipe de sistemas. "Não quero ser chato. Se um corredor desmaia no quilômetro 30 e o chip dele para, quem avisa a ambulância? Não achei no desenho. Deve ser óbvio, todo mundo entendeu."
+
+Mafalda também tinha aplaudido. Também não sabia.
+
+### Onze cartões
+Ela não convoca reunião. Passa pelas outras onze pessoas que estavam na sala, fora Valquíria, com um cartão e uma pergunta: *"olhando a figura, quem avisa a ambulância?"*. Pede resposta por escrito, sem conversa e sem nome.
+
+| Resposta no cartão | Pessoas |
+|---|---|
+| A cronometragem | 4 |
+| Não sei | 3 |
+| O aplicativo do corredor | 2 |
+| O posto médico | 1 |
+| A central | 1 |
+
+Oito pessoas responderam com alguma certeza, e deram quatro respostas diferentes. Três admitiram não saber, no papel. Na sala, ninguém. A resposta verdadeira era pior: **ninguém avisava**. A cronometragem percebia o chip parado e mostrava um ponto amarelo em um painel que não estava no desenho, e que ninguém olhava depois do meio-dia.
+
+### Por que doze pessoas calaram
+Cada uma viu onze aplaudindo e concluiu que a dúvida era só sua. James Westphal e Michael Bednar encontraram algo parecido em um lugar mais caro, os conselhos de administração. Em empresas de tamanho médio nos Estados Unidos que iam mal, as pessoas de fora que integravam o conselho tendiam a **subestimar quanto os colegas partilhavam a sua preocupação** com a estratégia. Falavam menos, e a estratégia continuava [@westphal2005]. O nome disso é ignorância pluralista. Lemos o resumo. Conselho não é reunião de maratona, e a semelhança é leitura nossa.
+
+Existe uma explicação mais simples, e ela merece vir junto: a figura parecia dar conta de tudo, e a gente só descobre que não entende um mecanismo quando tenta explicá-lo. Esse resultado está contado em [aula:docdesenho]. O cartão mistura os dois remédios. Obriga a explicar, e mostra a cada um que não está só.
+
+### Contar a quem?
+Os interesses são menos opostos do que parecem. **Valquíria** entregou o que lhe pediram: uma peça para o patrocinador. Ninguém lhe falou de ambulância. O nome dela está no rodapé, e a próxima contratação depende da reputação deste. **Armando** precisa que o patrocinador se sinta seguro, e aplaudir em público o amarra ao desenho. **Zeca** responde por gente caída no asfalto, e já pediu desculpas por perguntar.
+
+Mafalda pensa em mandar a tabela no grupo. É rápido e expõe Valquíria diante de quem a aplaudiu. Pensa em falar com ela a sós e pedir uma seta a mais. É gentil, e a falta não é de seta: é de alguém olhando o painel. Uma correção discreta deixaria o buraco na prova e taparia o do papel.
+
+Faz as duas coisas em ordem. Primeiro, ainda de manhã, conta a Armando e a Zeca o que descobriu do painel, porque isso é segurança de pessoas e não espera delicadeza. Depois procura Valquíria: "A sua figura serve para o patrocinador, e eu a usaria assim. Para o dia da prova, falta outra folha. Pode me ajudar com a legenda, e o Zeca com o caminho do socorro?".
+
+Valquíria fica seca. Pergunta quem reclamou. Mafalda diz a verdade: "onze pessoas responderam, eu inclusive teria errado, e não vou dizer quem escreveu o quê". A folha nova tem seis caixas, fundo branco e um nome de plantão ao lado do painel. É feia. Está presa com fita em cada tenda.
+
+O que se perdeu: a amizade que começava com Valquíria, e a versão única. Agora são duas figuras para manter de acordo. No rodapé da bonita, Mafalda pôs: *"para apresentação; no dia da prova vale a folha das tendas"*.
+
+**Um degrau acima.** Uma principal, quando uma figura é muito elogiada, pede a alguém que a use ali mesmo para contar um caso ruim do começo ao fim. Armando tem outra lição, e ela cabe em dez segundos. **Ele falou primeiro.** Depois do "finalmente", discordar da beleza era discordar dele, e dizer "não entendi" era confessar. Quem dirige pode segurar o elogio até ouvir duas perguntas. Costuma ser o silêncio dele, e não o convite a falar, que abre a sala. O peso da opinião de quem manda está em [aula:hippo].
+
+::: exercicio A pergunta do cartão
+Uma diretora elogiou o diagrama novo do sistema de doações de uma ONG. Você acha que quase ninguém entendeu, e não tem certeza. Escreva a pergunta que poria no cartão, a quem entregaria e o que diria a quem desenhou, antes de distribuir. Até seis frases.
+:::
+::: solucao
+Pergunta: "Uma doação feita no sábado aparece para a tesouraria em que dia, e por onde ela passa?". Entrego a quem usa o resultado, quem atende doadores e quem opera o sistema, sem nome no cartão. A quem desenhou: "A figura foi bem recebida, e eu quero saber se ela responde à dúvida da tesouraria. Vou perguntar a oito pessoas, por escrito, e mostro as respostas primeiro a você. Se errarem, pode ser a figura, a pergunta ou o sistema. Quer trocar alguma palavra da pergunta?"
+
+**Correção, de 0 a 5.** A pergunta pede um caminho ou uma consequência, e não uma opinião (2). As respostas são escritas e sem nome (1). Quem desenhou sabe antes e vê primeiro (1). Admite que a própria suspeita pode estar errada (1). "Todos entenderam?" vale zero no primeiro item.
+:::
+
 ## O modelo detalhado demais que ninguém abria
 O defeito oposto ao da cooperativa também foi documentado. Adriana Lopes Damian e colegas acompanharam uma equipe de 14 pessoas que refazia um sistema de boletins para organizações militares. A equipe tinha descrições de casos de uso e telas desenhadas. Os riscos de mal-entendido se concentravam nos casos de uso, por dois motivos: informação desatualizada e informação em **excesso** [@damian2021b, p. 11].
 

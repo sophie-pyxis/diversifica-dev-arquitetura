@@ -411,6 +411,44 @@ One consequence surprises people who work with microservices. While a single tea
 
 The edge also decides which details you have the right to show. Inside it, you know the technology. Outside, you often only suppose. Drawing the inside of another team's system is publishing a guess dressed as a fact.
 
+### The box that failed the test had three people in it
+The rule of the two questions sometimes takes off the wall a box in which someone works. This scene is a composite and fictional.
+
+At Rádio Maré Alta, a radio station, a drawing with four boxes has been on the wall for two years: Schedule, Archive, Adverts and Database. Micaela applies the test. Schedule starts and stops. Archive and Database keep what must not vanish. **Adverts** is a module inside the same program as Schedule: it does not start alone or fall alone. It becomes a component and leaves the sheet.
+
+Nivaldo looks after Adverts, with two other people. He looks at the new version and asks, quietly:
+
+"And us, where are we?"
+
+Micaela gives the answer any careful person would: "this changes nothing in your work". Nivaldo does not argue. The following week he turns up with a technical proposal: split Adverts into a service of its own, "to isolate failures".
+
+### Three explanations, and only one is technical
+**The failure exists.** In one year, two defects in Adverts took the station off the air. Splitting would have isolated both. The proposal deserves a sum.
+
+**The box was a badge.** Visitors to the station read the wall. Without a box, three people vanish from the only figure everybody knows. Adam Grant, Justin Berg and Daniel Cable studied something close by, job titles. In a health service, those who created a title that expressed their own value reported less exhaustion five weeks later, and the two comparison groups did not [@grant2014]. A title is not a box in a diagram. The study only helps us to take one idea seriously: the name under which work appears affects the person who does it.
+
+**The box was worth money.** Micaela finds this one out only by asking. Last year, the people department set the "system lead" pay band from the drawing on the wall. Without a box, Nivaldo may lose the band at the next review.
+
+Before she knew this, Micaela had thought of attachment. It is the wrong reading and the one closest to hand. Graham Brown and colleagues saw why it is dangerous. Where there is trust, people defend their territory less. When someone defends it all the same, colleagues judge that person more harshly [@brown2013]. In a team that gets on well, then, Nivaldo has more reason not to tell the truth and to wrap it in "isolate failures". We read the abstracts of both studies.
+
+### What splitting would cost
+Nivaldo and Micaela do the sum together. Splitting takes 120 hours, and keeping one more release takes 6 hours a month: 192 hours in the first year. Last year's two defects took 14 hours of repair, added together, and 50 minutes of silence on air. An automatic test before release would have caught both, for some 20 hours of work. The numbers are invented, and the conclusion holds only for them: today, splitting is expensive for what it solves.
+
+Micaela could **give the box back**. She would buy peace, and on the next night on call someone would try to restart Adverts alone. She could **remove it and move on**, with the rule on her side, and lose the trust of those who know that code. She chooses to **separate the two questions the wall was answering at once**. The container sheet says what runs. Beside it, the same size, a table says who looks after what, and Adverts is there, with three names and what stops if the module fails.
+
+That leaves the money, which is not hers. Micaela writes to the people department, copying Nivaldo: "the drawing changed for a technical reason; his responsibility has not changed; I ask that the pay band not use this drawing as evidence". The answer takes a month. During that month Nivaldo does not know, and Micaela cannot promise him anything either.
+
+::: exercicio Give the news before the wall does
+You are about to remove the box "Reports" from the sheet, looked after by Selma for six years, because it is a library inside another program. Write the message to her, in up to five sentences, before publishing.
+:::
+::: solucao
+One version: "Selma, in the next version of the container sheet, Reports will no longer be a box, because it runs inside Billing and does not start or stop alone. Your work and your responsibility stay the same, and will appear in the 'who looks after what' table on the same page. Does any decision use the box today, such as access, on-call duty, job level or budget? If so, I will settle it with whoever decides before publishing on Friday. And if I got the criterion wrong, show me where."
+
+**Marking, from 0 to 5.** Tells her before publishing and gives the technical reason in one sentence (1). Says where her work will appear (1). Asks what else depends on the box (2). Does not promise a level or a job that is not yours to give (1). "This changes nothing" loses a mark: you do not know that yet.
+:::
+
+**One step up.** Before changing a drawing that many people see, a principal asks what else has been hung on it. The director of the station has a bigger problem than Nivaldo. As long as the pay band depends on appearing as a box, every module will have a good technical reason to become a service. She approved that rule because it was objective and quick to apply. In two years, the system would have taken the shape of the payroll.
+
 ## The modular monolith shows what the test is for
 The first pass said that the modules of a modular monolith are components. Ruoyu Su and Xiaozhou Li summarised 64 pieces of industry writing about that style and found descriptions that do not agree with each other. One list of characteristics says the application works as **one** process. In the same list, modules may be deployed autonomously, and each may run on a dedicated virtual machine [@su2024mod, p. 2].
 

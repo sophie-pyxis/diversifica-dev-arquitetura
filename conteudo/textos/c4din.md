@@ -502,6 +502,61 @@ O de implantação tem outra ausência. "Máquina B" esconde quem é acordado qu
 
 As duas figuras também servem para achar culpados, e isso as estraga. Um dinâmico com o passo 3 em vermelho e o nome de outro time vira acusação. Na próxima vez, aquele time não entrega os tempos. Mostre a figura primeiro a quem aparece nela, e pergunte o que está errado. Quase sempre há algo.
 
+## O passo 3 estava em vermelho, e o relógio era de outra equipe
+O último parágrafo merece uma cena inteira, porque uma figura com tempos parece incapaz de mentir. Tudo aqui é fictício e composto.
+
+Decida antes de ler o resto. Uma carga de remédios refrigerados chegou a um aeroporto e saiu tarde. Três caixas se perderam. Às 18h, a gerência escreveu: "quem atrasou?". Otília, do terminal de cargas, montou o diagrama com o que tinha:
+
+| Passo | Quem | Início | Fim | Minutos |
+|---|---|---|---|---|
+| 1. Entrega o manifesto | Companhia aérea | 14:00 | 14:00 | 0 |
+| 2. Prepara e envia à Conferência | Terminal | 14:00 | 14:06 | 6 |
+| **3. Confere** | **Conferência** | **14:06** | **14:47** | **41** |
+| 4. Libera a carga | Terminal | 14:47 | 14:50 | 3 |
+
+O passo 3 foi para a tela em vermelho. De quem é o atraso? Escreva um nome.
+
+Agora abra o passo 3 com o registro da outra equipe, que Jairo, da Conferência, tinha anotado em papel:
+
+| Dentro do passo 3 | Minutos |
+|---|---|
+| Na fila da Conferência | 2 |
+| Primeira olhada: falta um documento, pedido ao Terminal | 1 |
+| **Esperando a resposta do Terminal** | **34** |
+| Conferência final | 4 |
+
+A soma continua 41. Só que 34 deles são do Terminal. A Conferência trabalhou 5 minutos e esperou 2 de fila própria. A figura de Otília estava certa em cada número e errada no dono.
+
+### Ela mentiu?
+Não. O sistema do Terminal grava quando o pedido sai e quando volta. Tudo o que acontece no meio aparece com o nome de quem recebeu. **Quem desenha com um relógio só atribui ao vizinho a própria espera.** Otília tinha duas horas, uma gerência impaciente e nenhum acesso ao registro de Jairo.
+
+Jairo, por sua vez, ficou calado na reunião. Já tinha ouvido, em outra ocasião, que a Conferência "sempre tem desculpa". Preferiu mostrar o papel a uma colega, no estacionamento, e foi ela quem contou a Otília.
+
+E os 34 minutos? O pedido caiu em uma caixa de mensagens geral. Em maio, o Terminal passou de seis pessoas para quatro, e a caixa passou a ser lida de meia em meia hora. Trocar "Conferência" por "Terminal" no vermelho seria o mesmo erro com outro alvo.
+
+### O que fazer com uma figura que já circulou
+Otília descobre isso na quinta de manhã. A gerência já respondeu a todos com um "obrigado, vamos falar com a Conferência". Ela pode corrigir o arquivo em silêncio, e o vermelho segue na memória das pessoas. Pode esperar que Jairo reclame, e ele não vai. Pode escrever no mesmo grupo, antes do almoço:
+
+*"A figura de ontem estava incompleta, e o erro foi meu. Dos 41 minutos do passo 3, 34 foram espera por uma resposta nossa, do Terminal. A Conferência trabalhou 5. O pedido ficou em uma caixa que lemos a cada meia hora desde maio. Peço que a conversa com a Conferência não aconteça com base naquela versão. Mando a nova até as 15h, conferida com o Jairo."*
+
+Ela manda, e sabe o que está comprando. O chefe dela pergunta por que não falou com ele primeiro, e tem um ponto: ele soube pelo grupo que a área errou. Otília poderia ter ligado cinco minutos antes, e não ligou. Reparar o dano a Jairo custou um dano menor a outra relação, que ela também terá de cuidar.
+
+A figura nova tem uma cor para trabalho, outra para espera, e em cada espera a frase "esperando **por** quem". Ninguém aparece em vermelho.
+
+### Por que o nome vem antes da causa
+Maurizio Catino comparou, em uma revisão, dois modos de investigar um acidente. Um procura a pessoa culpada; o outro, as condições da organização que favoreceram o ocorrido. O segundo tem a preferência de quem pesquisa e, na vida real, costuma perder para o primeiro [@catino2008]. Raoni Rocha Simões, Francisco Lima e Francisco Duarte refizeram a sequência de um acidente em uma indústria de processo a partir do trabalho como ele acontecia, com documentos, entrevistas e observação. A reconstrução apontou condições de organização e de projeto que a investigação oficial não tinha destacado [@rocha2026]. Lemos os dois resumos. Um é revisão, e o outro, um caso só. Eles não dizem que ninguém nunca responde por nada: negligência e fraude têm caminho próprio. Dizem que parar no nome sai barato e ensina pouco.
+
+::: exercicio Troque o título e a coluna
+Um painel mostra: "Aprovação de crédito: média de 3 dias (Risco)". Você descobre que, em média, 2 dias são espera por um documento que a loja esqueceu de pedir ao cliente. Escreva o novo título, as linhas do passo aberto e a mensagem à equipe da loja, que ainda não sabe, em até quatro frases.
+:::
+::: solucao
+Título: "Do pedido à resposta de crédito: 3 dias, sendo 2 à espera de documento". Linhas: "Risco analisa: 1 dia"; "esperando o documento que faltou no pedido: 2 dias". Mensagem: "Abrimos os 3 dias da aprovação de crédito e vimos que 2 são espera por documento. Antes de publicar, queria entender com vocês: a tela avisa quais documentos pedir? Se não avisa, o conserto é na tela. Podem me mostrar um atendimento amanhã?"
+
+**Correção, de 0 a 5.** O título mostra trabalho e espera separados (1). As linhas somam 3 (1). A espera diz por quem ou pelo quê, sem apontar culpa (1). A loja é ouvida antes da publicação (1). A mensagem procura a causa no processo, com uma pergunta que pode dar outra resposta (1).
+:::
+
+**Um degrau acima.** Quem é principal exige os registros das duas pontas antes de pôr um tempo ao lado de um nome. A gerente fez algo que não percebeu: às 18h, perguntou "quem?", e recebeu um quem. Se tivesse perguntado "onde a carga ficou parada?", a mesma Otília, com a mesma pressa, teria ido atrás dos 41 minutos. E o corte de maio, que ela assinou, teria aparecido no primeiro dia.
+
 # agora
 ## Escolha as operações em vinte minutos
 Um sistema tem centenas de operações, e esta aula defende desenhar de três a cinco. Este filtro ajuda a escolher.

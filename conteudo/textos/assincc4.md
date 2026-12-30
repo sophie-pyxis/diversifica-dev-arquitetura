@@ -500,6 +500,50 @@ A fila separa as duas no **tempo**. Não separa no assunto, nem no formato. O qu
 
 O caminho contrário também merece respeito. Um time que troca um evento por uma chamada não está voltando no tempo. Se a resposta é necessária, a chamada diz a verdade, e a verdade no desenho é o que permite pôr limite, plano de falha e dono. Um evento usado para fingir que ninguém espera é pior que uma chamada assumida.
 
+## O tracejado que tira de alguém o direito de dizer não
+Há uma troca de traço que muda o sistema de verdade, e muda também quem manda. A cena é composta e fictícia, com números inventados.
+
+Em um laticínio, a Produção termina um lote de queijo e pede à Qualidade: "posso liberar?". No desenho, linha cheia. O caminhão espera. Haroldo, da Produção, está cansado disso e propõe: "a gente avisa que o lote está pronto, e a Qualidade olha quando puder". Linha tracejada. A equipe de sistemas gosta: menos espera, peças mais soltas. Caíque redesenha em dez minutos.
+
+Filomena, responsável pela Qualidade, olha a folha e diz: "então eu fico sabendo". Ninguém repara no verbo.
+
+São 48 lotes por dia, em 22 dias. Um em cada 60 é reprovado, uns 18 por mês. A análise leva 50 minutos, e o caminhão carrega e sai em 30.
+
+| | Pergunta (chamada) | Aviso (evento) |
+|---|---|---|
+| Quem espera | O caminhão, 50 minutos | Ninguém |
+| Lote ruim | Fica na doca | Está na estrada há 20 minutos |
+| O "não" da Qualidade | Impede | Manda voltar |
+| Quem precisa provar | Quem quer liberar | Quem quer parar |
+
+A última linha é a que faltou dizer em voz alta. **Chamada dá ao outro lado a chance de recusar. Evento comunica um fato consumado.** Os 18 lotes ruins sairiam todos os meses, e Filomena passaria de quem decide a quem reclama. O nome dela, porém, continuaria assinando o laudo.
+
+### Dois pedidos legítimos na mesma linha
+Haroldo não quer vender queijo ruim. Ele paga multa por atraso, e os motoristas descontam nele o tempo parado. Dos 1.056 lotes do mês, mais de mil estão bons e esperam do mesmo jeito. Filomena não quer segurar caminhão. Ela tem duas pessoas por turno e sabe que, com o lote já na estrada, a conversa muda para "você tem certeza mesmo?". Caíque queria uma folha melhor, e ninguém lhe disse que aquela seta era uma assinatura.
+
+A equipe pergunta então o que cada parte da espera protege, e parte a seta em duas:
+
+1. **Evento:** "lote pronto" avisa a doca, que já carrega.
+2. **Chamada:** "pode sair?" continua com a Qualidade, e o portão só abre com a resposta.
+
+O caminhão carrega enquanto a análise corre. A espera cai de 50 para 20 minutos. O preço tem nome: uns 18 caminhões por mês serão descarregados, trabalho pesado, para a equipe da doca, que não estava na reunião. Haroldo aceita pagar essas horas do orçamento dele. Filomena aceita medir se os 20 minutos podem encolher. Os dois assinam embaixo do desenho.
+
+::: exercicio Ache a assinatura escondida
+Em cada troca de chamada por evento, diga se alguém perde o poder de recusar e o que você proporia: (a) o site deixa de esperar a confirmação do e-mail de boas-vindas; (b) Compras passa a **avisar** o Jurídico dos contratos assinados, em vez de perguntar antes; (c) o hospital passa a avisar a farmácia da receita e libera a dose do armário no mesmo instante. Escolha uma e escreva a frase que levaria a quem perde.
+:::
+::: solucao
+(a) Ninguém recusava: é melhora limpa. (b) O Jurídico perde o veto. Uma saída é separar por risco: contrato no modelo padrão vira aviso, e cláusula nova continua sendo pergunta. (c) A farmácia deixa de barrar dose errada antes do uso. Se a urgência exige, liste quais remédios seguem sem conferência prévia e quem aceitou isso, com nome da área clínica. Frase para o Jurídico: "com este desenho, vocês passam a saber depois de assinado. Em quais contratos isso é aceitável, e em quais vocês precisam poder dizer não?".
+
+**Correção, de 0 a 5.** Separa (a) dos outros dois (1). Diz o que muda de "impedir" para "reclamar" em (b) e em (c) (2). Propõe repartir a seta em vez de só aceitar ou recusar (1). A frase pergunta e não comunica (1).
+:::
+
+### Ter o direito de parar é suficiente?
+Um estudo de campo põe um grão de areia nessa história bonita. Jop Havinga, Kym Bancroft e Andrew Rae passaram três meses com uma empresa de água para entender como as equipes decidem interromper um trabalho [@havinga2021, p. 5 do manuscrito]. Interrompiam muito, e sem drama: em mais da metade dos dias observados houve ao menos um caso [@havinga2021, p. 11 do manuscrito]. O que tornava a parada comum era ter para quem **passar** o serviço. Procedimentos faziam as equipes pensar em parar e raramente as faziam parar. A conclusão contraria a receita de escrever "todos têm autoridade para interromper" e dar um treinamento: ajuda mais oferecer outro jeito de terminar a tarefa [@havinga2021, p. 15 do manuscrito].
+
+É uma organização só, e o próprio artigo avisa que não sabe até onde os achados se estendem. Aplicado ao laticínio, ele diz que a linha cheia não salva Filomena se cada "não" virar uma crise. O portão precisa de um caminho para o lote recusado: uma câmara fria reservada e alguém que o busque. Esse caminho também é uma seta, e não estava em nenhum dos dois desenhos.
+
+**Um degrau acima.** Quem é principal lê cada linha cheia que virou tracejada e pergunta "alguém podia recusar aqui?". Se podia, a mudança é de alçada, e vai para quem decide alçada, em [aula:alcada]. A diretora do laticínio cobra Haroldo por caminhão atrasado e nunca pergunta por lote devolvido. Com uma medida só, ela já tinha escolhido o tracejado meses antes de Caíque desenhá-lo.
+
 ## Quando não vale separar
 Três situações em que a distinção atrapalha. A lista é desta aula.
 

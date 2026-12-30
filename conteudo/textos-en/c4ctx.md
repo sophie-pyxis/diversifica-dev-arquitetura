@@ -412,6 +412,48 @@ The last item is the best detector a team has. Whoever asks for access is introd
 
 **Everything.** A real system may have thirty neighbours. For crowded figures, the author suggests splitting into several, each with a focus and at the same height [@c4faqctx]. For the context, the cut that tends to work is by **kind of relationship**: one drawing with those who use, another with those who supply data, another with those who receive reports. All three with the same system at the centre, and a single list saying in which one each neighbour appears.
 
+## What stays in, even when both ends ask you to remove it
+The list above protects the drawing from those who want to add. Sometimes the request runs the other way: erase an arrow that is true. The scene below is fictional and combines several situations.
+
+Aurelina drew the context of the Orders system in a shoe factory. One of the arrows says: *"Orders **waits for the size run** from the Planning Spreadsheet"*. The size run is the sum of how many pairs of each size go into each box. The person who does it is Ivone, in Planning, in a file of her own that arrives at 5 p.m. Of the 2,400 orders in an ordinary week, 912 stand still until then. That is 38%.
+
+Two messages arrive that same afternoon.
+
+From Rubens, the sales director: *"Looks great. Do take out the spreadsheet, it is an internal detail. I am showing this to the chief executive next week."*
+
+From Ivone: *"If you could avoid mentioning the file, I would be grateful. Officially we already use the new system."*
+
+### Why both want the same thing
+In March Rubens announced that Sales had become independent of the other areas. He believed it: nobody had told him about 5 p.m. The arrow contradicts him on a sheet that bears the company's logo.
+
+Ivone has another fear. The new system gets the children's sizes wrong, and she went back to her file so that orders would leave correct. She mentioned it to her manager in passing, in a meeting. If the spreadsheet appears, she may become the person who disobeyed. She may also become indispensable, and she does not want to spend her holidays with the telephone in her hand.
+
+Theory helps to explain why one arrow weighs so much. Bob Hinings, David Hickson and colleagues studied seven organisations, with four areas in each. The group's hypothesis is that an area's power grows out of the **dependences** others have on it: when it copes with someone else's uncertainty, when it sits at the centre of the flow and when nobody can replace it [@hinings1974]. Ivone has all three, and none of them is on the organisation chart. The arrow did not create that power. It made it visible, which is uncomfortable for those who depend and for those depended upon.
+
+Does making it visible lead to a repair? Not always. Tiziana Casciaro and Mikołaj Piskorski separated two situations that tend to be mixed together. When two firms depend **on each other**, they tend to join. When the dependence weighs **on one side only**, joining meets an obstacle, because the strong side has little reason to change [@casciaro2005]. Those are mergers between American companies from 1985 to 2000, and we read only the abstracts of both studies. The lesson draws from them a question for the conversation: what would Planning gain if the wait ended?
+
+### What Aurelina does with the messages
+Erasing is convenient and has a practical defect: on the first Thursday that Ivone falls ill, 912 orders will stop, and the sheet will say there was no reason for it. Showing the figure to the chief executive without warning anyone is truthful too, and teaches both areas to tell nothing to the person who draws.
+
+Aurelina speaks to each of them first, and changes the **form** of the arrow. The fact stays.
+
+To Ivone first, because she has the least protection: "The file is going to appear, because without it the orders stop. I want to write the reason too: the new system gets the children's sizes wrong. Do you have two examples? And your manager needs to hear this from you before seeing the drawing. Would you like me to come along?".
+
+To Rubens: "The arrow stays. It is 912 orders a week, and without it the sheet promises an independence we do not have. I am bringing the repair with it: correct the children's sizes in the system, with a date to be confirmed with the team by Friday. You could be the one to tell the chief executive that we have found the cause of the wait".
+
+Rubens does not answer that day. On the next, he takes the sheet with the arrow and presents it as a discovery made by Sales. He mentions neither Ivone nor Aurelina. Aurelina decides not to contest her own credit. Ivone's is another matter: she asks in writing for the name to be recorded in the repair, because Ivone found the error. She gets it. And she stops being invited to Rubens's monthly meeting, without anyone saying why. **A true arrow can cost an invitation.**
+
+**One step up.** A principal notices that both ends asked for the same thing and treats that as a finding: where everyone agrees to erase, there is something nobody knows how to say. The chief executive would have to ask why Rubens announced independence. In January she herself had put "autonomy of the areas" among the targets that earn a bonus. An area that depends on another and is paid to say it does not will prefer a shorter drawing.
+
+::: exercicio Answer the request to erase
+The enrolment system of a chain of courses closes a class only after Joel, in the office, has checked the discounts by hand. The coordinator writes: "take Joel out of the drawing, it makes us look like amateurs". Write the reply to her and, in one sentence, what you say to Joel first.
+:::
+::: solucao
+One version, to the coordinator: "I understand the concern about how it looks. If I remove the check, the drawing says the class closes by itself, and in the week Joel is away nobody will know why it stopped. I suggest writing 'discount check, done by the office', with the number of classes a week and what the system still needs in order to do it. If you prefer, the version for outside readers can have less detail, with a note saying it is a summary." To Joel: "your check will appear by what it does; please see whether it is right and whether there is anything I should not write".
+
+**Marking, from 0 to 5.** Keeps the fact and explains the consequence of erasing it (2). Changes the form where possible: the function in place of the name, a declared summary (1). Acknowledges her interest without irony (1). Speaks to Joel before publication (1). An answer that threatens to take the case higher in the first message loses a mark.
+:::
+
 # quebre
 ## An arrow with no unit: the Mars Climate Orbiter
 On 23 September 1999, NASA lost a spacecraft on its arrival at Mars. The board that investigated pointed to one root cause and several contributions. The root cause fits in an arrow.

@@ -483,6 +483,52 @@ It also decides without saying who pays. Looking after the figure for three hour
 
 Finally, the component drawing can become an instrument of control. When the figure is required to approve a delivery, people learn to produce figures that pass. At Grundfos, someone called the method a white elephant and someone else said they made the two upper levels only because it was required [@jongeling2025, p. 14]. Gold, silver and bronze medals were used there to encourage coverage [@jongeling2025, p. 6]. An incentive of that kind raises quantity. Whether it raises use, the report does not say.
 
+## "It is all in the code" can be a technical answer, or a request for reassurance
+Drawing the inside of a container takes someone who knows it. Sometimes that is one person, and the request reaches her at a bad moment. The scene is a composite and fictional.
+
+A boat insurer works out prices in a program called Quotation. Fabiano, new as technical lead, opens the history: in the last two years, 7 of the 9 components were changed only by Leocádia, who has been there for eleven. He writes to her, copying the team:
+
+*"I need the component diagram for Quotation by Friday."*
+
+*"It is all in the code"*, she replies.
+
+On Friday, nothing. The following week she sends a figure with three boxes: Input, Calculation, Output. It is correct, and helps nobody.
+
+### What Fabiano did not know
+A fortnight earlier, the company had signed a project called "new Quotation" with a consultancy. The news came out in the internal bulletin. Nobody spoke to Leocádia. The new lead's request was the first time anyone had wanted to know how Quotation works. She put the two together.
+
+There are at least three readings of her answer, and all three fit the facts.
+
+- **She is technically right.** The author of C4 himself does not recommend keeping this level. Nine boxes that change every week make a drawing that is dead in a month.
+- **She has no time.** She is the only person who mends what breaks.
+- **She is protecting herself.** Handing over the map of what only you know, in the week they hired people to redo your work, feels like signing your own notice.
+
+Catherine Connelly and colleagues gave the third a name, **knowledge hiding**: denying or getting around what someone asked for. They found three forms. Giving an evasive answer, explaining why it cannot be told, and pretending not to know. Distrust predicted all three [@connelly2011]. The three-box figure may be the first form. It may be only haste. **The study names a behaviour, and does not authorise anyone to stamp a colleague with it.**
+
+A meta-analysis from 2025 brought together 248 studies. Knowledge hiding went along with destructive leadership (0.41) and, in the opposite direction, with leadership that inspires change (−0.34). For leadership focused on tasks and deadlines, the result was inconclusive [@shen2025, p. 11]. These are correlations: they do not say what caused what. For Fabiano, the clue is that pushing harder on Friday attacks the wrong point.
+
+### Three ways to get the figure
+Extracting the drawing from the code with a tool gives the nine boxes in an afternoon and involves nobody. It comes without the reasons, and Leocádia understands that she has been bypassed. Asking the management to order it gives a complete diagram, written by someone who wants to hand over the minimum. The third is slow: find out what the consultancy means, tell her, and only then talk about drawing.
+
+Fabiano asks the director. The answer is honest and poor: "we have not decided what happens to the Quotation team". He goes to Leocádia, this time copying nobody.
+
+"I got the request and the timing wrong. I did not know about the contract when I wrote. I asked what happens to you, and the answer is that it has not been decided. I asked for a date, and he gave me the 30th. I cannot guarantee the outcome. What I wanted from the diagram is for on-call work not to depend on you during holidays. I do not want the nine boxes. I want the path that wakes people most. Would you tell me about it, and I will draw?"
+
+She agrees to part of it. She explains the path of the seasonal discount, in forty minutes, and Fabiano draws four boxes. At the end she says: "the rest, after the 30th". **He accepts.** The cost is real: for three weeks the company goes on depending on one person, and now knows it. In the record, the reasons carry her name, and she checks every sentence.
+
+Should he have insisted? If Quotation held a serious risk, such as a sum that overcharges people, yes: that does not wait for the 30th, and the argument is the customer, not the diagram. What is owed to someone who concentrates knowledge, and what the organisation owes to itself, is in [aula:pessoachave].
+
+::: exercicio Rewrite the request
+A colleague is the only one who understands the commissions module. There are rumours that the area will be sold. You need someone else to be able to deal with a failure in it. Write the first message, in up to six sentences.
+:::
+::: solucao
+One version: "Nando, could I take half an hour of your time this week? The reason: if commissions fail while you are off, nobody can deal with it today. I know about the rumours of a sale and have no information you do not have; I asked Cíntia and will tell you what she says, even if it is 'I do not know'. I am not asking for the whole module, only what to do in the two most common failures. I will write and you correct. If you would rather wait for Cíntia's answer, tell me what cannot wait."
+
+**Marking, from 0 to 5.** Gives the true reason (1). Speaks of the rumour without denying or confirming what is not known (1). Asks for a slice, tied to a failure (1). Takes on the work of writing (1). Leaves room to refuse or postpone, with the risk in view (1). Praising to soften the person, or hinting that cooperating protects the job, brings the answer to zero.
+:::
+
+**One step up.** A principal does not measure the risk by Leocádia's answer. She measures it by the history, which had shown 7 out of 9 for two years, without anyone asking for anything. The director signed a contract with a deadline, a price and a penalty, and not one line about who knows the thing to be redone. The consultancy will need her in the first week. He created the silence that will delay his own project, and the report will probably call it resistance.
+
 # agora
 ## Before drawing, try three cheaper remedies
 A diagram is the dearest remedy on the shelf, because it charges every month. When a question keeps coming back, go through this order and stop at the first that works.

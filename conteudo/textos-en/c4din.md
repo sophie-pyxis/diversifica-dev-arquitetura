@@ -502,6 +502,61 @@ The deployment diagram has another absence. "Machine B" hides who is woken when 
 
 Both figures are also useful for finding culprits, and that spoils them. A dynamic diagram with step 3 in red and another team's name becomes an accusation. Next time, that team will not hand over its timings. Show the figure first to those who appear in it, and ask what is wrong. There is nearly always something.
 
+## Step 3 was in red, and the clock belonged to another team
+That last paragraph deserves a whole scene, because a figure with times in it seems unable to lie. Everything here is fictional and a composite.
+
+Decide before you read the rest. A load of refrigerated medicines reached an airport and left late. Three boxes were lost. At 6 p.m. the management wrote: "who caused the delay?". Otília, from the cargo terminal, put the diagram together with what she had:
+
+| Step | Who | Start | End | Minutes |
+|---|---|---|---|---|
+| 1. Delivers the manifest | Airline | 14:00 | 14:00 | 0 |
+| 2. Prepares and sends to Inspection | Terminal | 14:00 | 14:06 | 6 |
+| **3. Inspects** | **Inspection** | **14:06** | **14:47** | **41** |
+| 4. Releases the load | Terminal | 14:47 | 14:50 | 3 |
+
+Step 3 went on the screen in red. Whose delay is it? Write down one name.
+
+Now open step 3 with the other team's record, which Jairo, from Inspection, had written down on paper:
+
+| Inside step 3 | Minutes |
+|---|---|
+| In Inspection's queue | 2 |
+| First look: a document is missing, requested from the Terminal | 1 |
+| **Waiting for the Terminal's answer** | **34** |
+| Final inspection | 4 |
+
+The total is still 41. But 34 of them belong to the Terminal. Inspection worked for 5 minutes and had 2 of its own queue. Otília's figure was right in every number and wrong about the owner.
+
+### Did she lie?
+No. The Terminal's system records when the request goes out and when it comes back. Everything in between appears under the name of whoever received it. **Anyone who draws with one clock blames the neighbour for their own wait.** Otília had two hours, an impatient management and no access to Jairo's record.
+
+Jairo, for his part, kept quiet in the meeting. He had heard on another occasion that Inspection "always has an excuse". He preferred to show the paper to a colleague in the car park, and it was she who told Otília.
+
+And the 34 minutes? The request landed in a general mailbox. In May the Terminal went from six people to four, and the mailbox began to be read every half hour. Swapping "Inspection" for "Terminal" in the red would be the same mistake with another target.
+
+### What to do with a figure that has already gone round
+Otília finds this out on Thursday morning. The management has already replied to everyone with "thank you, we will speak to Inspection". She can correct the file in silence, and the red stays in people's memory. She can wait for Jairo to complain, and he will not. She can write to the same group, before lunch:
+
+*"Yesterday's figure was incomplete, and the mistake was mine. Of the 41 minutes in step 3, 34 were spent waiting for an answer from us, the Terminal. Inspection worked for 5. The request sat in a mailbox we have read every half hour since May. Please do not hold the conversation with Inspection on the basis of that version. I will send the new one by 3 p.m., checked with Jairo."*
+
+She sends it, and knows what she is buying. Her manager asks why she did not speak to him first, and he has a point: he learned from the group that his area was at fault. Otília could have rung five minutes earlier, and did not. Repairing the harm to Jairo cost a smaller harm to another relationship, which she will have to look after too.
+
+The new figure has one colour for work, another for waiting, and on each wait the words "waiting **for** whom". Nobody appears in red.
+
+### Why the name comes before the cause
+In a review, Maurizio Catino compared two ways of investigating an accident. One looks for the guilty person; the other, for the conditions in the organisation that favoured the event. The second is preferred by researchers and, in real life, usually loses to the first [@catino2008]. Raoni Rocha Simões, Francisco Lima and Francisco Duarte rebuilt the sequence of an accident in a process industry from the work as it happened, with documents, interviews and observation. The reconstruction pointed to conditions of organisation and design that the official investigation had not highlighted [@rocha2026]. We read both abstracts. One is a review, and the other a single case. They do not say that nobody ever answers for anything: negligence and fraud have their own route. They say that stopping at the name is cheap and teaches little.
+
+::: exercicio Change the title and the column
+A dashboard shows: "Credit approval: 3 days on average (Risk)". You find out that, on average, 2 days are spent waiting for a document the shop forgot to ask the customer for. Write the new title, the rows of the opened step and the message to the shop team, who do not know yet, in up to four sentences.
+:::
+::: solucao
+Title: "From request to credit answer: 3 days, 2 of them waiting for a document". Rows: "Risk analyses: 1 day"; "waiting for the document missing from the request: 2 days". Message: "We opened up the 3 days of credit approval and saw that 2 are spent waiting for a document. Before publishing, I would like to understand this with you: does the screen say which documents to ask for? If it does not, the repair belongs in the screen. Could you show me one case at the counter tomorrow?"
+
+**Marking, from 0 to 5.** The title shows work and waiting separately (1). The rows add up to 3 (1). The wait says for whom or for what, without assigning guilt (1). The shop is heard before publication (1). The message looks for the cause in the process, with a question that could bring a different answer (1).
+:::
+
+**One step up.** A principal demands the records from both ends before putting a time beside a name. The manager did something she did not notice: at 6 p.m. she asked "who?", and got a who. Had she asked "where did the load stand still?", the same Otília, in the same hurry, would have gone after the 41 minutes. And the May cut, which she signed, would have come up on the first day.
+
 # agora
 ## Choose the operations in twenty minutes
 A system has hundreds of operations, and this lesson argues for drawing three to five. This filter helps you choose.

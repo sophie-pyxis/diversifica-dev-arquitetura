@@ -502,6 +502,50 @@ The queue separates the two in **time**. It does not separate them in subject, n
 
 The opposite path deserves respect as well. A team that replaces an event with a call is not going backwards. If the answer is necessary, the call tells the truth, and truth in the drawing is what lets you set a limit, a failure plan and an owner. An event used to pretend that nobody waits is worse than a call that admits it.
 
+## The dashed line that takes away someone's right to say no
+One change of stroke does change the system, and changes who is in charge as well. The scene is a composite and fictional, with invented numbers.
+
+In a dairy, Production finishes a batch of cheese and asks Quality: "may I release it?". In the drawing, a solid line. The lorry waits. Haroldo, from Production, is tired of this and proposes: "we announce that the batch is ready, and Quality looks at it when they can". A dashed line. The systems team likes it: less waiting, looser parts. Caíque redraws it in ten minutes.
+
+Filomena, who answers for Quality, looks at the sheet and says: "so I get to know about it". Nobody notices the verb.
+
+There are 48 batches a day, over 22 days. One in every 60 is rejected, some 18 a month. The analysis takes 50 minutes, and the lorry loads and leaves in 30.
+
+| | Question (call) | Announcement (event) |
+|---|---|---|
+| Who waits | The lorry, 50 minutes | Nobody |
+| A bad batch | Stays at the dock | Has been on the road for 20 minutes |
+| Quality's "no" | Prevents | Calls it back |
+| Who has to prove their case | Whoever wants to release | Whoever wants to stop |
+
+The last row is the one nobody said aloud. **A call gives the other side a chance to refuse. An event reports something already done.** The 18 bad batches would leave every month, and Filomena would go from deciding to complaining. Her name, though, would still be signing the report.
+
+### Two legitimate requests on the same line
+Haroldo does not want to sell bad cheese. He pays fines for late delivery, and the drivers take their idle time out on him. Of the month's 1,056 batches, more than a thousand are good and wait all the same. Filomena does not want to hold lorries. She has two people per shift and knows that, with the batch already on the road, the conversation turns into "are you quite sure?". Caíque wanted a better sheet, and nobody told him that the arrow was a signature.
+
+So the team asks what each part of the wait protects, and splits the arrow in two:
+
+1. **Event:** "batch ready" tells the dock, which starts loading.
+2. **Call:** "may it leave?" stays with Quality, and the gate opens only with the answer.
+
+The lorry loads while the analysis runs. The wait falls from 50 to 20 minutes. The price has a name: some 18 lorries a month will be unloaded, which is heavy work, by the dock team, who were not in the meeting. Haroldo agrees to pay for those hours from his own budget. Filomena agrees to measure whether the 20 minutes can shrink. Both sign beneath the drawing.
+
+::: exercicio Find the hidden signature
+For each change from call to event, say whether someone loses the power to refuse and what you would propose: (a) the website stops waiting for confirmation of the welcome email; (b) Purchasing starts to **tell** Legal about signed contracts, instead of asking first; (c) the hospital starts to notify the pharmacy of the prescription and releases the dose from the cabinet at the same instant. Choose one and write the sentence you would take to whoever loses.
+:::
+::: solucao
+(a) Nobody was refusing: it is a clean improvement. (b) Legal loses its veto. One way out is to split by risk: a contract on the standard template becomes an announcement, and a new clause stays a question. (c) The pharmacy can no longer stop a wrong dose before use. If urgency demands it, list which medicines go ahead without a prior check and who accepted that, with a name from the clinical side. The sentence for Legal: "with this drawing, you will know after signature. For which contracts is that acceptable, and for which do you need to be able to say no?".
+
+**Marking, from 0 to 5.** Separates (a) from the other two (1). Says what shifts from "prevent" to "complain" in (b) and in (c) (2). Proposes splitting the arrow instead of only accepting or refusing (1). The sentence asks rather than informs (1).
+:::
+
+### Is the right to stop enough?
+A field study puts a grain of sand in this pretty story. Jop Havinga, Kym Bancroft and Andrew Rae spent three months with a water company to understand how crews decide to interrupt a job [@havinga2021, p. 5 of the manuscript]. They did so often, and without drama: on more than half of the days observed there was at least one case [@havinga2021, p. 11 of the manuscript]. What made stopping ordinary was having someone to **hand** the job to. Procedures made crews consider stopping and rarely made them stop. The conclusion goes against the recipe of writing "everyone has the authority to stop" and running a training course: it helps more to offer another way to finish the task [@havinga2021, p. 15 of the manuscript].
+
+It is one organisation, and the article itself warns that it cannot tell how far the findings extend. Applied to the dairy, it says that the solid line does not save Filomena if every "no" becomes a crisis. The gate needs a route for the refused batch: a cold room set aside and someone to fetch it. That route is an arrow too, and it was in neither of the two drawings.
+
+**One step up.** A principal reads every solid line that became dashed and asks "could anyone refuse here?". If so, the change is one of decision rights, and goes to whoever sets those, in [aula:alcada]. The director of the dairy holds Haroldo to account for late lorries and never asks about returned batches. With a single measure, she had chosen the dashed line months before Caíque drew it.
+
 ## When it is not worth separating
 Three situations in which the distinction gets in the way. The list belongs to this lesson.
 

@@ -493,6 +493,55 @@ Imagine that two people on the team read the same arrow in opposite ways. One sa
 
 The vague label, in that case, was not laziness. It was a **peace agreement**. Swapping it for a precise verb reopens the conversation, and that is what the repair should do. Before choosing the word, ask the two people separately: "what happens at three in the afternoon when a pickup is cancelled?". If the answers do not match, the diagram has found a problem in the system, and not in the drawing.
 
+## The drawing the room applauded
+There is a defect no checklist catches, because the figure passes every question about style. This scene is a composite and fictional.
+
+"At last, a beautiful drawing in this company", says Armando, who directs a street marathon with 9 thousand entrants. On the screen, the system for the race: fourteen boxes with gradients, slender icons, lines that never cross. Valquíria, hired for this, smiles. Twelve people clap. Someone asks for the high-resolution version for the sponsor.
+
+The next day Zeca, who coordinates the medical tents, rings Mafalda, from the systems team. "I do not want to be a nuisance. If a runner collapses at kilometre 30 and the chip stops, who tells the ambulance? I could not find it in the drawing. It must be plain to see, everyone understood."
+
+Mafalda had clapped too. She did not know either.
+
+### Eleven cards
+She calls no meeting. She goes round the other eleven people who were in the room, leaving out Valquíria, with a card and a question: *"looking at the figure, who tells the ambulance?"*. She asks for a written answer, with no conversation and no name.
+
+| Answer on the card | People |
+|---|---|
+| The timing system | 4 |
+| I do not know | 3 |
+| The runner's app | 2 |
+| The medical post | 1 |
+| The control room | 1 |
+
+Eight people answered with some certainty, and gave four different answers. Three admitted on paper that they did not know. In the room, nobody had. The true answer was worse: **nobody told it**. The timing system noticed the stopped chip and showed a yellow dot on a panel that was not in the drawing, and that nobody watched after midday.
+
+### Why twelve people kept quiet
+Each one saw eleven clapping and concluded that the doubt was theirs alone. James Westphal and Michael Bednar found something similar in a more expensive place, boards of directors. In medium-sized companies in the United States that were doing badly, outside directors tended to **underestimate how far their colleagues shared their concern** about the strategy. They spoke less, and the strategy went on [@westphal2005]. The name for this is pluralistic ignorance. We read the abstract. A board is not a marathon meeting, and the likeness is our reading.
+
+There is a simpler explanation, and it deserves to come along: the figure seemed to account for everything, and we only discover that we do not understand a mechanism when we try to explain it. That result is told in [aula:docdesenho]. The card mixes both remedies. It makes people explain, and shows each one that they are not alone.
+
+### Tell whom?
+The interests are less opposed than they look. **Valquíria** delivered what she was asked for: a piece for the sponsor. Nobody mentioned an ambulance to her. Her name is in the footer, and her next contract depends on the reputation of this one. **Armando** needs the sponsor to feel safe, and clapping in public ties him to the drawing. **Zeca** answers for people lying on the tarmac, and has already apologised for asking.
+
+Mafalda thinks of sending the table to the group. It is quick, and exposes Valquíria in front of those who applauded her. She thinks of speaking to her in private and asking for one more arrow. That is kind, and what is missing is not an arrow: it is someone watching the panel. A discreet correction would leave the hole in the race and cover the one on paper.
+
+She does both things, in order. First, that same morning, she tells Armando and Zeca what she found out about the panel, because it concerns people's safety and does not wait for tact. Then she goes to Valquíria: "Your figure works for the sponsor, and I would use it that way. For race day we need another sheet. Could you help me with the key, and Zeca with the rescue path?".
+
+Valquíria turns cold. She asks who complained. Mafalda tells the truth: "eleven people answered, I would have got it wrong too, and I will not say who wrote what". The new sheet has six boxes, a white background and the name of the person on duty beside the panel. It is ugly. It is taped up in every tent.
+
+What was lost: a friendship that was starting with Valquíria, and the single version. There are now two figures to keep in agreement. In the footer of the beautiful one, Mafalda wrote: *"for presentation; on race day the sheet in the tents applies"*.
+
+**One step up.** When a figure is highly praised, a principal asks someone to use it there and then to tell a bad case from beginning to end. Armando has another lesson, and it fits in ten seconds. **He spoke first.** After "at last", to disagree about the beauty was to disagree with him, and to say "I did not follow" was to confess. Whoever is in charge can hold back the praise until two questions have been heard. It is usually their silence, and not the invitation to speak, that opens the room. The weight of the boss's opinion is in [aula:hippo].
+
+::: exercicio The question on the card
+A director praised the new diagram of a charity's donation system. You think hardly anyone understood it, and you are not sure. Write the question you would put on the card, whom you would give it to and what you would say to the person who drew it, before handing the cards out. Up to six sentences.
+:::
+::: solucao
+Question: "On what day does a donation made on Saturday appear to the treasurer, and what does it pass through?". I give it to those who use the result, those who deal with donors and those who run the system, with no name on the card. To the person who drew it: "The figure was well received, and I want to know whether it answers the treasurer's doubt. I am going to ask eight people, in writing, and I will show you the answers first. If they get it wrong, it may be the figure, the question or the system. Would you like to change any word in the question?"
+
+**Marking, from 0 to 5.** The question asks for a path or a consequence, not an opinion (2). The answers are written and unnamed (1). The person who drew it knows beforehand and sees the answers first (1). Admits that your own suspicion may be wrong (1). "Did everyone understand?" scores zero on the first item.
+:::
+
 ## The model so detailed that nobody opened it
 The opposite of the co-operative's defect has been documented too. Adriana Lopes Damian and colleagues followed a team of 14 people who were rebuilding a bulletin system for military organisations. The team had use case descriptions and drawn screens. The risks of misunderstanding were concentrated in the use cases, for two reasons: outdated information and **too much** information [@damian2021b, p. 11].
 

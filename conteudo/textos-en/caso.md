@@ -493,6 +493,80 @@ Management usually hears the case before reading it. This is Bom Dia's, spoken b
 
 That is under two hundred words, with a decision, a number, a weakness, a disagreement and a way out. Notice what she did with the discount: she said that the sum favours the other option, and explained why she recommends otherwise. A recommendation against your own spreadsheet can be good. Hiding it cannot.
 
+## The same defence, from the chair of someone applying to be a director
+Tainá defended a case she had written. Someone competing for a director's post often gets another test: to defend, within 48 hours, a case written by a person who is no longer there. The company, the people and the numbers below are fictional.
+
+Prumo repairs lifts. Leonor is applying to be its director of technology, and on Tuesday receives a folder: "sensors in 4 thousand lifts, to replace the part before the breakdown". On Thursday she will speak to four people. Her predecessor signed the case in March and left in June. Amounts are in thousands of reais, the Brazilian currency.
+
+| Field | What the folder says |
+|---|---|
+| Investment | 3,000 at the start |
+| Upkeep | 400 a year, three years, rate of 10% |
+| Benefit a year, base | 1,700: 900 of night overtime, 500 of repeat visits, 300 of parts |
+| Scenarios | Bad, 1,100; base, 1,700; good, 1,900 |
+| NPV | −1,259; **233**; 730 |
+| Turning point | 1,606 a year; margin of 5.5% |
+
+### Tuesday night: the missing line
+The sum is right. Leonor is not looking for an error of addition. She asks, line by line, **whose** money it is. The 900 is the late-night overtime of 60 technicians: on average, 15 thousand a year each, or 1,250 reais a month. The case calls it a saving. At home, they call it the rent.
+
+There is also a cost the folder forgot. In Brazil, Precedent 291 of the Superior Labour Court grants compensation when a company cuts, wholly or in part, habitual overtime worked for at least a year: one month of the hours removed for each year of work on that footing. The court reaffirmed the rule in May 2025 [@tst2025, p. 2, 6]. If the 60 have worked those hours for four years, on average, and all of them end, that is 75 a month times four: **300**, once only.
+
+The NPV of the base scenario goes from 233 to **−67**. Even with the compensation paid at the end of the first year, it is −40. The turning point rises from 1,606 to 1,727, above the forecast benefit. The exact size depends on each contract, and the legal team works it out. For the decision, it is enough to know that the line exists and that it is as big as the margin.
+
+In the margin she writes a second sentence, a harder one. Suppose Prumo gives back to the technicians a quarter of what they lose, 225 a year, as a fixed allowance. The NPV, before the compensation, falls to −327. **The case pays only if the whole loss stays with them.** That does not forbid it. It obliges someone to say so aloud.
+
+### Thursday: four questions
+At the table: Baltazar, chief executive; Ester, from finance; Josué, from field operations; and Marina, from the board.
+
+**Ester: "Is the case any good?"** A candidate for principal would say where the sum breaks, and would be right. Leonor also has to answer what she will do about it.
+
+"Not as it stands. Some 300 of compensation is missing, and with it the base scenario turns negative. I would not approve the 3 thousand today. I would approve 375 for 500 lifts in two branches, with three measures: breakdowns avoided, repeat visits and late-night hours. The rest comes back to the table if the projected benefit passes 1,850, which is the new turning point with a margin. Whoever wrote it used the data they had; what was missing was someone from the people department reading it first."
+
+**Josué: "Do my technicians know?"** He asks with a smile, and the question is serious. Without them, nobody installs a sensor.
+
+"I do not know, and it is the first thing I would ask you. If they do not, I will not start installing before that conversation, because I would be asking them to fit the device that cuts their income, without telling them. What I propose to bring: what changes, when, the compensation and a share of the saving open to discussion, with the union in the room. The share may kill the case. I would rather find that out now than halfway through the lifts."
+
+**Marina: "Tell us about a project that went wrong because of you."** Marina wants to see whether the words "because of" survive the answer.
+
+"In my last company I had a phrase: 'do not bring me a problem without a solution'. I thought I was teaching autonomy. A billing system fell behind, and the team knew in April. I knew in July. The cost went from 2 to 2.9 million, 45% more. When I asked why nobody had spoken, they told me: 'we did not have the solution yet'. The rule was mine. I replaced the phrase with a way of opening the meeting: each person says what has got worse since last month, and I go first. In six months there were seven warnings, two of them in time to change course. I cannot prove that this was the reason. And I lost a good manager along the way, who took the blame for those three months before I understood whose it was."
+
+**Baltazar: "The supplier is holding the price until Monday. If I give you the job and tell you to sign everything, do you sign?"** There are two bad and elegant answers. "Yes, I trust you" gives away what she has only now defended. "Never" is how people speak when they do not yet have a boss.
+
+"If you decide to sign, the decision is yours, and I will carry it out well, with three conditions in writing: the compensation line goes into the case, the technicians know beforehand, and the two of us agree on the number that makes us stop. If I am asked to hide the line, I do not sign. I am saying so today so that you do not find out after hiring me."
+
+She may lose the job over that answer. The price is hers, and it is better worked out at home, before entering the room.
+
+### What changes from one chair to the other
+| | For a principal's post | For a director's post |
+|---|---|---|
+| Faced with the case | Finds the weak assumption and proposes the measure | Says whether she approves, up to what limit, and answers for the no |
+| Faced with someone's loss | Shows that it exists | Says who tells them, when and what is offered |
+| Faced with her own mistake | "I assumed" | "I rewarded" |
+| Faced with the deadline | Works out what it is worth | Says what she will not do because of it |
+
+The third row separates more applications than the others. A director errs little with her hands and a great deal with what she praises, measures and asks. "I learned to communicate better" does not say what she caused.
+
+### Do newcomers see better?
+In one night Leonor found what had come through several meetings. It looks like her merit, and in part it is her position. Barry Staw, Sigal Barsade and Kenneth Koput followed 132 Californian banks for nine years. Executive turnover predicted more recognition of bad loans, in provisions and in write-offs [@staw1997]. Those who did not sign see with less pain. We read the abstract, and [aula:matar] discusses the study.
+
+There is a reading that spoils the comfort, and it is this lesson's: a newcomer also **gains** by finding fault with what she inherited. The worse the predecessor, the better she looks. That is why the sentence "whoever wrote it used the data they had" is worth more than courtesy. Someone at the table worked on that case. Josué, for one: his name is on page 4.
+
+And the next test comes in a year, when there will be cases **with her signature**. An honest defence includes its own antidote: "I ask that, in my cases, the person who checks does not report to me".
+
+::: exercicio Defend the case you inherited
+You are applying to be a director of a chain of car parks. The inherited case: automatic barriers for 1,200, upkeep of 100 a year, three years at 10% (factor 2.487), benefit of 620 a year. Of that amount, 480 is the wages of 12 people in the booths. The text says "efficiency gain" and does not mention the 12. The board asks: "do you sign?". Work out the NPV, write the answer in up to eight sentences and add one sentence about something **you** caused in the past that would make you repeat this silence.
+:::
+::: solucao
+NPV: (620 − 100) × 2.487 − 1,200 = **93**. Without the 480, the benefit of 140 barely covers upkeep: (140 − 100) × 2.487 − 1,200 = −1,101.
+
+One version: "I do not sign it as it stands. The case yields 93 thousand, and almost all the benefit comes from the wages of 12 people the text does not mention. Nor does it bring the cost of dismissing them, which may consume that surplus. I approve comparing three paths in 60 days: barriers in every car park, only in those open overnight, or none. For each I want the future of the 12 and the cost of leaving, checked by the people and legal teams. They will hear of the study from me, in the first week. If no path closes with those costs, I recommend not doing it. I once praised in public a cut made 'without noise', and for the next two years nobody brought me the noise."
+
+**Marking, from 0 to 5.** The sum is right and shows what it depends on (1). Decides, with a limit and a date (1). Says what happens to the 12 and who tells them, without promising what cannot be promised (1). Does not attack whoever wrote it (1). The last sentence brings an incentive you created, and its effect (1). "My flaw is being demanding" scores zero on that item. Signing with written conditions can be defended too.
+:::
+
+**One step up.** Above the candidate is whoever hires her. Baltazar offered 48 hours and a question about signing on Monday. If he rewards the fastest and most certain answer, he will have a director who signs quickly, and will watch her approve, a year from now, the folder nobody read. The March case came through that same table. An attentive chief executive would leave the interview with a question for himself: "why did we need someone from outside to read the line with the 900?".
+
 ## Eight questions for a case someone else has brought
 1. What decision is being asked for, of whom, and by when? What happens if we say "not yet"?
 2. What happens if we do nothing? Does whoever wrote that part like the project?
@@ -540,7 +614,7 @@ Let $q$ be the chance of the bad one: $-80q + 20(0.75-q) + 15 = 0$, so $30 = 100
 :::
 
 ::: exercicio 5. What to pay for the test
-In exercise 4, use 20% for the bad one, 55% for the base and 25% for the good one. What is perfect information worth? Does a test that costs 10 and is always right pay for itself? And one that costs 10 and is wrong one time in four?
+In exercise 5, use 20% for the bad one, 55% for the base and 25% for the good one. What is perfect information worth? Does a test that costs 10 and is always right pay for itself? And one that costs 10 and is wrong one time in four?
 :::
 ::: solucao
 Average without a test: $-16 + 11 + 15 = 10$. With perfect information, only the bad one is avoided: $11 + 15 = 26$. The value is 16. The perfect test for 10 pays for itself: 6 are left over.

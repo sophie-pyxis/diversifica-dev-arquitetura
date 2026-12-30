@@ -411,6 +411,44 @@ Uma consequência surpreende quem trabalha com microsserviços. Enquanto um time
 
 A borda também decide quais detalhes você tem direito de mostrar. Dentro dela, você conhece a tecnologia. Fora, muitas vezes, só supõe. Desenhar por dentro o sistema de outra equipe é publicar um palpite com cara de fato.
 
+### A caixa que não passou no teste tinha três pessoas
+A regra das duas perguntas às vezes tira da parede uma caixa em que alguém trabalha. Esta cena é composta e fictícia.
+
+Na Rádio Maré Alta, um desenho de quatro caixas está na parede há dois anos: Programação, Acervo, Comerciais e Banco. Micaela aplica o teste. Programação liga e desliga. Acervo e Banco guardam o que não pode sumir. **Comerciais** é um módulo dentro do mesmo programa da Programação: não sobe sozinho, não cai sozinho. Vira componente e sai da folha.
+
+Nivaldo cuida de Comerciais, com mais duas pessoas. Ele olha a versão nova e pergunta, baixo:
+
+"E a gente, está onde?"
+
+Micaela responde o que qualquer pessoa cuidadosa responderia: "isso não muda nada no trabalho de vocês". Nivaldo não discute. Na semana seguinte aparece com uma proposta técnica: separar Comerciais em um serviço próprio, "para isolar falhas".
+
+### Três explicações, e só uma é técnica
+**A falha existe.** Em um ano, dois defeitos de Comerciais derrubaram a rádio. Separar teria isolado os dois. A proposta merece conta.
+
+**A caixa era um crachá.** Quem visita a rádio lê a parede. Sem caixa, três pessoas somem da única figura que todos conhecem. Adam Grant, Justin Berg e Daniel Cable estudaram algo vizinho, os nomes de cargo. Em um serviço de saúde, quem criou para si um título que dizia o próprio valor relatou menos esgotamento cinco semanas depois, e os dois grupos de comparação, não [@grant2014]. Título não é caixa de diagrama. O estudo só ajuda a levar a sério uma ideia: o nome com que o trabalho aparece mexe com quem o faz.
+
+**A caixa valia dinheiro.** Micaela só descobre esta perguntando. No ano passado, o setor de pessoas definiu a faixa de "líder de sistema" pelo desenho da parede. Sem caixa, Nivaldo pode perder a faixa na próxima revisão.
+
+Antes de saber disso, Micaela tinha pensado em apego. É a leitura errada e a mais à mão. Graham Brown e colegas viram por que ela é perigosa. Onde há confiança, as pessoas defendem menos o território. Quando alguém o defende mesmo assim, os colegas o julgam com mais dureza [@brown2013]. Em uma equipe que se dá bem, portanto, Nivaldo tem mais motivo para não dizer a verdade e embrulhá-la em "isolar falhas". Dos dois estudos, lemos os resumos.
+
+### O que a separação custaria
+Nivaldo e Micaela fazem a conta juntos. Separar leva 120 horas, e manter uma publicação a mais leva 6 horas por mês: 192 horas no primeiro ano. Os dois defeitos do ano passado tomaram 14 horas de conserto, somadas, e 50 minutos de silêncio no ar. Um teste automático antes de publicar teria pegado ambos, por umas 20 horas de trabalho. Os números são inventados, e a conclusão vale só para eles: hoje, separar é caro para o que resolve.
+
+Micaela poderia **devolver a caixa** à folha. Compraria paz, e no próximo plantão alguém tentaria reiniciar Comerciais sozinho. Poderia **tirar e seguir**, com a regra do seu lado, e perder a confiança de quem conhece aquele código. Ela escolhe **separar as duas perguntas que a parede respondia de uma vez**. A folha de contêineres diz o que roda. Ao lado, do mesmo tamanho, uma tabela diz quem cuida do quê, e Comerciais está lá, com três nomes e o que para se o módulo falhar.
+
+Falta o dinheiro, que não é dela. Micaela escreve ao setor de pessoas, com cópia para Nivaldo: "o desenho mudou por um critério técnico; a responsabilidade dele não mudou; peço que a faixa não use este desenho como prova". A resposta demora um mês. Nesse mês, Nivaldo fica sem saber, e Micaela também não pode prometer.
+
+::: exercicio Dê a notícia antes da parede
+Você vai tirar da folha a caixa "Relatórios", cuidada por Selma há seis anos, porque é uma biblioteca dentro de outro programa. Escreva a mensagem a ela, em até cinco frases, antes de publicar.
+:::
+::: solucao
+Uma versão: "Selma, na próxima versão da folha de contêineres, Relatórios deixa de ser uma caixa, porque roda dentro do Faturamento e não liga nem desliga sozinho. O seu trabalho e a sua responsabilidade continuam iguais, e vão aparecer na tabela 'quem cuida do quê', na mesma página. Há alguma decisão que usa a caixa hoje, como acesso, plantão, cargo ou verba? Se houver, resolvo com quem decide antes de publicar, na sexta. E se eu errei no critério, me mostra onde."
+
+**Correção, de 0 a 5.** Conta antes de publicar e dá a razão técnica em uma frase (1). Diz onde o trabalho dela vai aparecer (1). Pergunta o que mais depende da caixa (2). Não promete cargo nem emprego que não são seus (1). "Isso não muda nada" tira um ponto: você ainda não sabe.
+:::
+
+**Um degrau acima.** Quem é principal pergunta, antes de mudar um desenho muito visto, o que mais foi pendurado nele. A diretora da rádio tem um problema maior do que Nivaldo. Enquanto a faixa salarial depender de aparecer como caixa, cada módulo terá um bom motivo técnico para virar serviço. Ela aprovou essa regra por ser objetiva e rápida de aplicar. Em dois anos, o sistema teria o formato da folha de pagamento.
+
 ## O monólito modular mostra para que serve o teste
 A primeira passada disse que os módulos de um monólito modular são componentes. Ruoyu Su e Xiaozhou Li resumiram 64 textos da indústria sobre esse estilo e encontraram descrições que não fecham entre si. Uma lista de características diz que a aplicação funciona como **um** processo. Na mesma lista, os módulos podem ser implantados com autonomia, e cada um pode rodar em uma máquina virtual dedicada [@su2024mod, p. 2].
 

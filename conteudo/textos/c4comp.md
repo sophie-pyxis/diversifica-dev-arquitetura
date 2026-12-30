@@ -483,6 +483,52 @@ Ela também decide sem dizer quem paga. Ficou com Otávio, o mais novo, cuidar d
 
 Por fim, o desenho de componentes pode virar instrumento de controle. Quando a figura é exigida para aprovar uma entrega, as pessoas aprendem a produzir figuras que passam. Na Grundfos, houve quem chamasse o método de elefante branco e quem dissesse que fazia os dois níveis de cima só porque era exigido [@jongeling2025, p. 14]. Medalhas de ouro, prata e bronze foram usadas ali para incentivar a cobertura [@jongeling2025, p. 6]. Incentivo assim aumenta a quantidade. Se ele aumenta o uso, o relato não diz.
 
+## "Está tudo no código" pode ser uma resposta técnica, ou um pedido de garantia
+Desenhar o interior de um contêiner exige alguém que o conheça. Às vezes é uma pessoa só, e o pedido chega a ela em má hora. A cena é composta e fictícia.
+
+Uma seguradora de barcos calcula preços em um programa chamado Cotação. Fabiano, novo na liderança técnica, abre o histórico: nos últimos dois anos, 7 dos 9 componentes só foram mudados por Leocádia, que está ali há onze. Ele escreve a ela, com cópia para o time:
+
+*"Preciso do diagrama de componentes da Cotação até sexta."*
+
+*"Está tudo no código"*, responde ela.
+
+Na sexta, nada. Na outra semana ela manda uma figura com três caixas: Entrada, Cálculo, Saída. Está certa, e não ajuda ninguém.
+
+### O que Fabiano não sabia
+Quinze dias antes, a empresa assinara com uma consultoria um projeto chamado "nova Cotação". A notícia saiu no boletim interno. Ninguém falou com Leocádia. O pedido do novo líder foi a primeira vez que alguém quis saber como a Cotação funciona. Ela somou as duas coisas.
+
+Há pelo menos três leituras da resposta dela, e as três cabem nos fatos.
+
+- **Ela tem razão técnica.** O próprio autor do C4 não recomenda manter este nível. Nove caixas que mudam toda semana dão um desenho morto em um mês.
+- **Ela está sem tempo.** É a única pessoa que conserta o que quebra.
+- **Ela está se protegendo.** Entregar o mapa do que só você sabe, na semana em que contrataram gente para refazer o seu trabalho, parece assinar o próprio aviso.
+
+Catherine Connelly e colegas deram nome à terceira, **esconder conhecimento**: negar ou contornar o que alguém pediu. Encontraram três formas. Dar uma resposta evasiva, justificar por que não pode contar e fingir que não sabe. A desconfiança anunciava as três [@connelly2011]. A figura de três caixas pode ser a primeira forma. Pode ser só pressa. **O estudo dá nome ao comportamento, e não autoriza ninguém a carimbar uma colega.**
+
+Uma metanálise de 2025 reuniu 248 estudos. Esconder conhecimento andou junto com liderança destrutiva (0,41) e, no sentido oposto, com liderança que inspira mudança (−0,34). Com a liderança focada em tarefa e prazo, o resultado ficou inconclusivo [@shen2025, p. 11]. São correlações: não dizem o que causou o quê. Para Fabiano, a pista é que cobrar a sexta-feira com mais força ataca o ponto errado.
+
+### Três maneiras de conseguir a figura
+Extrair o desenho do código com uma ferramenta dá as nove caixas em uma tarde e não toca em ninguém. Vem sem os motivos, e Leocádia entende que foi contornada. Pedir à diretoria que mande dá um diagrama completo, escrito por quem quer entregar o mínimo. A terceira é lenta: descobrir o que a consultoria significa, contar a ela e só depois falar em desenho.
+
+Fabiano pergunta ao diretor. A resposta é honesta e ruim: "não decidimos o que acontece com a equipe da Cotação". Ele procura Leocádia, desta vez sem cópia para ninguém.
+
+"Errei no pedido e no momento. Eu não sabia do contrato quando escrevi. Perguntei o que acontece com você, e a resposta é que não está decidido. Pedi uma data, e ele me deu o dia 30. Não posso garantir o resultado. O que eu queria com o diagrama é que o plantão não dependa de você em feriado. Não quero as nove caixas. Quero o caminho que mais acorda gente. Topa me contar, e eu desenho?"
+
+Ela topa uma parte. Conta o caminho do desconto por temporada, em quarenta minutos, e Fabiano desenha quatro caixas. No fim, ela diz: "o resto, depois do dia 30". **Ele aceita.** O custo é real: por três semanas, a empresa continua dependendo de uma pessoa, agora sabendo disso. No registro, os motivos levam o nome dela, e ela confere cada frase.
+
+Será que ele devia ter insistido? Se a Cotação guardasse um risco grave, como um cálculo que cobra errado, sim: isso não espera o dia 30, e o argumento é o cliente, e não o diagrama. O que se deve a quem concentra conhecimento, e o que a organização deve a si mesma, está em [aula:pessoachave].
+
+::: exercicio Reescreva o pedido
+Um colega é o único que entende o módulo de comissões. Há boatos de que a área será vendida. Você precisa que outra pessoa consiga atender uma falha nele. Escreva a primeira mensagem, em até seis frases.
+:::
+::: solucao
+Uma versão: "Nando, posso te tomar meia hora nesta semana? O motivo: se a comissão falhar quando você estiver de folga, hoje ninguém consegue atender. Sei dos boatos sobre a venda e não tenho informação que você não tenha; perguntei à Cíntia e te conto o que ela responder, mesmo que seja 'não sei'. Não estou pedindo o módulo inteiro, só o que fazer nas duas falhas mais comuns. Eu escrevo e você corrige. Se preferir esperar a resposta da Cíntia, me diz o que não pode esperar."
+
+**Correção, de 0 a 5.** Dá o motivo verdadeiro (1). Fala do boato sem negar nem confirmar o que não sabe (1). Pede um recorte, ligado a uma falha (1). Põe em você o trabalho de escrever (1). Deixa espaço para recusar ou adiar, com o risco à vista (1). Elogiar para amolecer, ou insinuar que colaborar protege o emprego, zera a questão.
+:::
+
+**Um degrau acima.** Quem é principal não mede o risco pela resposta de Leocádia. Mede pelo histórico, que já mostrava 7 em 9 havia dois anos, sem que ninguém pedisse nada. O diretor assinou um contrato com prazo, preço e multa, e nenhuma linha sobre quem conhece o que será refeito. A consultoria vai precisar dela na primeira semana. Ele criou o silêncio que atrasará o projeto dele, e é provável que o relatório chame isso de resistência.
+
 # agora
 ## Antes de desenhar, tente três remédios mais baratos
 Um diagrama é o remédio mais caro da prateleira, porque cobra todo mês. Quando uma dúvida se repete, passe por esta ordem e pare no primeiro que resolver.

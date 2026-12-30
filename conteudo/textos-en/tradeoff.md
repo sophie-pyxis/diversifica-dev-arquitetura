@@ -410,6 +410,60 @@ Three signs of a decorative table:
 - the rejected ones are so weak that nobody in the room would defend them;
 - the weights were adjusted after the first total, and the adjustment was not recorded.
 
+## The criterion that was born with a winner
+The three signs above show up after the sum. There is a flaw that enters earlier, through the list of criteria, and survives any check of the arithmetic. The story is a composite and fictional, with invented numbers.
+
+A chain of six guest houses is choosing a booking system. Scores run from 1 to 5, and the highest total wins.
+
+| Criterion | Weight | Baliza | Correnteza | Dunas |
+|---|---|---|---|---|
+| Time until sales open | 3 | 3 | 4 | 2 |
+| Cost over five years | 4 | 2 | 4 | 5 |
+| Talks to reception and housekeeping | 3 | 3 | 4 | 2 |
+| The team's experience with the supplier | 4 | 5 | 1 | 2 |
+| **Total** | | **46** | **44** | **40** |
+
+Remove one row at a time and add up again. Without time, without cost or without housekeeping, Baliza stays ahead. Without the last row, it falls from first to **last**: 26, against 40 and 32. The whole result lives in a single criterion.
+
+That does not prove the criterion is bad. It proves the meeting should be about it.
+
+### Who is "the team"?
+Evandro runs the reception of one of the guest houses and was invited to give scores. He asks: "the team is nine people. How many have used Baliza?". One. Lídia, who coordinates the systems and wrote the list, worked with it for five years in her previous job.
+
+The room goes quiet, and each person is looking after something worth looking after. **Lídia** will be the one called at eleven at night when bookings fail, and wants a system she knows how to mend. **Evandro** spent last summer apologising to guests for rooms sold twice. **Guiomar**, who runs the meeting, promised a choice by Friday. Nobody hid anything. Lídia wrote "the team's" because, to her, knowing the system is what protects the team.
+
+The mistake is old and has been studied. Eric Uhlmann and Geoffrey Cohen showed that people shift the criterion of merit to suit the applicant they prefer, and that those who called themselves most objective favoured the most [@uhlmann2005, p. 476]. Declaring the criteria before meeting the applicants made the difference disappear, in an experiment with 117 visitors to a beach and a town fair [@uhlmann2005, p. 478]. Those were job applications, with invented cases, and [aula:competencias] tells the rest. The link with systems is this lesson's.
+
+Notice the limit of the remedy. Lídia did **write** the criteria before the scores, as the advice says. It did not help, because she already knew one of the options. "Before" means before anyone knows who gains from the row.
+
+### The criterion has a reason: put the reason in the table
+Guiomar sees three ways forward.
+
+**Delete the row.** Correnteza wins today. But Lídia is right about something: an unfamiliar system costs weeks of stumbling, and that loss would vanish from the sheet.
+
+**Leave it as it is and record the reservation.** Friday is saved. Evandro leaves thinking he was invited as decoration.
+
+**Replace the row with the effect it stood for.** Instead of "experience", the question becomes: "in how many weeks can reception work without help?". It can be tested, with three people from two guest houses. The test takes two weeks, and the promise of Friday falls.
+
+She chooses the third. Baliza: 2 weeks. Correnteza and Dunas: 6 each. They become scores of 5, 3 and 3, with the same weight of 4. The totals are now 46, **52** and 44. Experience still counts and no longer decides alone.
+
+There is a second agreement, made with Lídia present and accepted by her: whoever has worked with one of the options writes that on the sheet and gives no score in the row where that history weighs. In the others, her opinion is the best in the room. The cost lands on her. She will have to learn a new system in front of people who saw her as the expert, and for some months she will know less than she did. Guiomar schedules Lídia's training **before** reception's, and says why.
+
+::: limite A single winner is not proof of bad faith
+In public procurement, Mihály Fazekas and Gábor Kocsis used similar signs, such as a tender with one bid only in a competitive market, to estimate the risk of corruption across 2.8 million contracts in 28 European countries [@fazekas2017]. We read the abstract. These are indicators of **risk**, which gain meaning in large numbers. A single case calls for a question, not an accusation. If there is a gift, a relative or a commission involved, the matter belongs to another lesson: [aula:conflitointeresse].
+:::
+
+::: exercicio Take the row apart without taking the person apart
+A school is comparing three teaching platforms. The colleague who wrote the list included, with weight 5, the criterion "compatible with the material we already have". Only the platform he has used for years opens those files. Write what you would say in the meeting, in up to five sentences, and the new row of the table.
+:::
+::: solucao
+One version: "This criterion decides the choice alone: without it, first place changes. I think it protects something real, the work of redoing lessons. How many files have we used this year, and how many hours does it take to convert one? With that, we can put the hours in the table, for all three. You know those files better than I do: will you help me draw twenty at random?". New row: "hours to have this year's material ready, measured on 20 files drawn at random".
+
+**Marking, from 0 to 5.** Shows that the criterion decides alone, by the sum or by the test of removing the row (1). Names the legitimate reason (1). Replaces the criterion with an effect that can be measured in all three options (2). Hints at no motive (1). An answer that only asks to delete the row gets 2.
+:::
+
+**One step up.** A principal removes each criterion, one at a time, before taking the table to anyone. The director of the chain has to look a little further back. In the first meeting she said: "Lídia already knows Baliza, so this will be quick". It was praise. It was also the first score in the table, and it came from the person who signs the purchase.
+
 ## A method gives understanding, not agreement
 Dan Tofan and colleagues ran an experiment with 113 students from three universities, in the Netherlands, Austria and South Africa. Groups of three were given roles with opposing priorities and had to choose between four ways forward for a system. Half used a process with individual criteria, priorities and scores, followed by a conversation about the differences. The other half talked as they wished [@tofan2016, p. 38-39].
 
