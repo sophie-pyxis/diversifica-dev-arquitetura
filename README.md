@@ -20,9 +20,9 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 <!-- niveis:top -->
 The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**472 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
+**480 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, level by level.
 
-**41 exams with 1,107 questions** test decisions, not memory, and give a reason for every answer. They include 14 technical exams and 14 technical interviews by level, at principal and doctoral depth.
+**45 exams with 1,207 questions** test decisions, not memory, and give a reason for every answer. They include 16 technical exams and 16 technical interviews by level, at principal and doctoral depth.
 
 | Level | What you learn to do | Lessons | Up to research |
 |---|---|---:|---:|
@@ -45,7 +45,7 @@ The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass o
 | [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 37 |
 | [18. Processes and agility](https://sophie-pyxis.github.io/sopa-architecture-formation/#n18) | Improve the flow of work with measurement and respect for people. | 52 | 52 |
 | [19. Business and leadership](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19) | Decide with money, risk and people at the same table. | 208 | 208 |
-| [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 4 |
+| [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 12 |
 
 You do not need to take them all. Pick the level that matches what you know today. Getting ready for an interview? Go to [exams and interviews](https://sophie-pyxis.github.io/sopa-architecture-formation/#provas) and to level 20.
 <!-- /niveis -->
