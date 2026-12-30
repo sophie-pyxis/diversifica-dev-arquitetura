@@ -36,6 +36,8 @@ A escolha tem consequência prática. Na versão de Richardson, o serviço lê o
 
 **Tabela de auditoria** também recebe uma linha por fato, na mesma transação. Ela serve para ser lida por pessoas, anos depois. Usar uma no papel da outra traz conflito: a auditoria não pode ser limpa, e o outbox precisa ser.
 
+**Gatilho que anota mudanças.** O banco pode copiar cada alteração para uma tabela de mudanças, sem que a aplicação participe. Kleppmann o descreve como um modo de fazer captura de mudanças, frágil e pesado, e prefere a leitura do log, que também sofre quando o formato das tabelas muda [@kleppmann2017, p. 455]. A tabela resultante se parece com um outbox, e a diferença, na leitura da aula, é o que cada um sabe. O gatilho não esquece nenhum caminho do código, e só enxerga colunas. A aplicação sabe que foi um estorno, e pode esquecer de dizer.
+
 # imagine
 A bandeja de saída acerta no gesto único: registrar e deixar a carta ali é um movimento só. Acerta também na mensageira que não sabe se já entregou e, na dúvida, entrega de novo.
 
@@ -312,8 +314,14 @@ def ler(limite_seguro):
     leitura = 1.0
     abertas = list(transacoes)
     while abertas:
-        vivos = [n for n, comeca, fecha in abertas if comeca <= leitura < fecha]
-        teto = min(vivos) if limite_seguro and vivos else float("inf")
+        teto = float("inf")
+        if limite_seguro:
+            for n, comeca, fecha in abertas:
+                if comeca > leitura:
+                    break
+                if fecha > leitura:
+                    teto = n
+                    break
         prontos = [t for t in abertas if t[2] <= leitura and t[0] < teto]
         for n, comeca, fecha in prontos:
             if n > cursor:
@@ -321,8 +329,7 @@ def ler(limite_seguro):
                 soma += leitura - fecha
         if prontos:
             cursor = max(cursor, max(n for n, _, _ in prontos))
-        lidas = set(prontos)
-        abertas = [t for t in abertas if t not in lidas]
+        abertas = [t for t in abertas if t[2] > leitura or t[0] >= teto]
         leitura += 1.0
     return len(transacoes) - len(saiu), soma / len(saiu)
 
@@ -400,6 +407,8 @@ commit;
 
 O trecho também é só para leitura. O preço da incoerência aparece na ordem. O publicador A trava o aviso 1 da conta 7. O publicador B pula o 1, pega o 2 da mesma conta e publica primeiro. A saída usual é dividir por *conta*, e não por linha: cada publicador cuida de um conjunto fixo de contas, por exemplo pelo resto da divisão de um número calculado a partir da conta. A ordem passa a valer dentro da conta, que é onde o negócio precisa dela. O roteador do Debezium segue a mesma lógica no destino: usa o identificador do agregado como chave da mensagem, para manter a ordem dentro da partição [@debezium].
 
+Dois livros põem o peso em lugares diferentes. Ao descrever o padrão, Khononov trata de não perder o aviso, e não fala de ordem [@khononov2021, p. 145-147]. Kleppmann trata as duas exigências juntas: quem mantém um dado derivado costuma depender da ordem das mudanças, e muitas filas a perdem ao reentregar o que não foi confirmado [@kleppmann2017, p. 507]. Se o seu consumidor mantém uma cópia, siga o segundo.
+
 ## Ler o log em vez da tabela
 O banco já mantém uma lista de tudo o que foi confirmado: o log de transações. Ler dele resolve de uma vez a consulta repetida e o problema do cursor, porque as transações aparecem na ordem em que confirmaram. A aula de CDC explica o mecanismo. Aqui interessam duas consequências para o outbox.
 
@@ -417,6 +426,9 @@ commit;
 ```
 
 O primeiro argumento pede que a mensagem pertença à transação; com `false`, ela sairia mesmo se a transação fosse desfeita, e o aviso falso estaria de volta. O ganho é não ter tabela para limpar. O preço é não ter tabela para *consultar*: a pergunta "o que está pendente?" deixa de ter resposta em SQL.
+
+## Quando a transação só cobre um documento
+Há bancos em que a atomicidade alcança um documento e para ali. Khononov guarda os avisos pendentes dentro do próprio registro do agregado, gravados junto com o estado [@khononov2021, p. 146]. A propriedade "sem invenção" fica de pé. Os custos seguintes são da aula. O documento cresce até a limpeza. Marcar como enviado disputa o registro com quem está fazendo negócio. E achar os pendentes exige um índice que atravesse todos os documentos. Em troca, a ordem dentro do agregado já vem pronta: é a posição na lista.
 
 # quebre
 ## O que cada autor quer dizer com "exatamente uma vez"
@@ -475,6 +487,11 @@ Um consumidor pode ser cuidadoso e errar mesmo assim, se a segunda execução *d
 
 O remédio é decidir uma vez. O consumidor grava a decisão, com o número que usará na chamada, e só então chama. Ou seja: o consumidor também tem um outbox.
 
+## A cópia que nasce antes do outbox
+As quatro promessas começam quando o fato é gravado. Imagine que Lia toca em "pagar", o sinal cai, e a tela mostra erro. O servidor gravou o pagamento. Lia toca de novo, e nasce um segundo, com outro número. O outbox entrega os dois, e o consumidor cuidadoso aceita ambos, porque são avisos diferentes. Nenhuma peça falhou.
+
+É o argumento das pontas aplicado a dados: rede, transação e processador de fluxo só eliminam repetições no próprio trecho. Kleppmann conclui que o identificador precisa nascer em quem pede e atravessar o caminho inteiro, até uma regra de unicidade no banco recusar o segundo [@kleppmann2017, p. 517-519]. A consequência para o outbox é da aula: derive o número do aviso do número do *pedido*, e não de um contador do servidor. Como receber esse número está em [aula:idem].
+
 ## A tabela que nunca para de mudar
 Um outbox saudável tem poucas linhas pendentes e muita rotatividade. Isso é um uso estranho para um banco relacional. No PostgreSQL, alterar ou apagar uma linha deixa para trás uma versão morta, que uma limpeza recolhe depois. O manual avisa que a limpeza comum pode não ser satisfatória quando há muitas versões mortas por causa de alteração ou exclusão em massa, e que reduzir o arquivo exige reescrever a tabela [@pgvacuum]. Cada aviso marcado como enviado e depois apagado produz duas dessas versões.
 
@@ -482,6 +499,8 @@ Três escolhas reduzem o atrito. Um índice parcial, que cobre só as linhas pen
 
 ## O banco volta no tempo, e o número se repete
 Este defeito aparece só depois de um desastre, quando ninguém tem calma para investigá-lo. O banco do serviço é restaurado de uma cópia feita minutos antes. A tabela de saída volta também, com o contador dos números. O próximo fato recebe um número que *já foi usado* e que os consumidores já viram.
+
+Algo parecido já aconteceu sem restauração nenhuma. Em um incidente do GitHub, uma cópia atrasada do MySQL foi promovida a líder, e o contador dela entregou de novo chaves que a líder antiga já tinha usado. As mesmas chaves serviam de referência em um Redis, e dados privados apareceram para as pessoas erradas [@kleppmann2017, p. 157-158]. A troca de líder também pode voltar o tempo.
 
 ```python rodar
 import sqlite3

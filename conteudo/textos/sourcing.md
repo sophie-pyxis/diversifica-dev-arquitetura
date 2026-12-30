@@ -87,6 +87,8 @@ Há uma razão técnica para a companhia frequente. Perguntas como "quais cofrin
 
 A última linha merece cuidado porque leva a decisões caras. Overeem e coautores notam que a imutabilidade de um blockchain é imposta pela técnica, e a do event sourcing é uma escolha da própria equipe. Consenso e distribuição não melhoram os objetivos de quem quer história e auditoria [@overeem2021, p. 5]. Há pesquisa brasileira que combina as duas ideias por outro motivo: Luz propõe, para a área financeira, um estilo arquitetural com comunicação assíncrona e blockchain, avaliado com um protótipo e com um questionário de aceitação respondido por profissionais [@luz2021]. Aceitação declarada e protótipo viável são evidências de possibilidade. Elas não medem custo de operação.
 
+**A limpeza revela a diferença.** Na captura de mudanças, o registro costuma trazer a linha inteira, e o mais novo de cada chave é suficiente. Um tópico pode descartar os anteriores, a chamada compactação, e ainda reconstruir a tabela [@kleppmann2017, p. 456]. No event sourcing, o evento guarda a intenção, um não substitui o outro, e a mesma limpeza destrói o estado [@kleppmann2017, p. 458]. De "saldo 100" e "saldo 70", o segundo diz tudo. De "guardou 100" e "retirou 30", o segundo sozinho não diz quanto há. Quem guarda eventos em um tópico precisa conferir essa configuração: ela apaga em silêncio, e a perda só aparece no replay seguinte. Fica um teste: **se sobrar só o último registro de cada chave, o estado sobrevive?** Se sobrevive, você guardou estados, e não acontecimentos.
+
 # imagine
 ## Onde o xadrez acerta e onde engana
 A lista de lances acerta em um ponto profundo: ela permite saber a posição em qualquer momento, e nenhuma foto permite o contrário. Duas posições iguais podem ter vindo de partidas diferentes. A dobra perde informação, e por isso não existe caminho geral do estado para a história.
@@ -172,6 +174,8 @@ Por indução no número de gravações. Antes da primeira, o estado é $s_0 \in
 
 O enunciado mostra também o limite. Ele fala de **um fluxo**. Uma regra que soma dois cofrinhos não tem um número único para disputar, e nada na prova a protege. Por isso Overeem e coautores tratam como regra que um comando acrescenta a um fluxo só, e concluem que o desenho dos fluxos ganha importância [@overeem2021, p. 10]. Quando a operação precisa mesmo de dois, o assunto passa a ser [aula:saga].
 
+A recusa pode ser menos brusca. Khononov lembra que a loja sabe quais eventos entraram entre a leitura e a gravação, e que o negócio pode decidir se eles atrapalham [@khononov2021, p. 111]. Dois depósitos no mesmo cofrinho não brigam. Duas retiradas, sim. O teorema mostra como fazer isso sem perder a garantia: aplique os eventos que chegaram, rode a decisão de novo sobre o estado novo e tente o número seguinte. A hipótese (1) volta a valer, porque a decisão passou a ser sobre a história atual. O atalho perigoso é uma lista de tipos que "nunca conflitam", sem decidir de novo. Ela só é segura quando a regra resiste à junção, assunto da parte "Quebre de propósito".
+
 A escolha do tamanho do fluxo é, portanto, uma troca. Fluxo grande protege mais regras e gera mais conflitos. Fluxo pequeno deixa as pessoas trabalharem em paralelo e protege menos. A pergunta que decide é: **quais dados precisam estar certos juntos, no mesmo instante, para esta regra valer?**
 
 ## Quando a foto intermediária compensa
@@ -222,6 +226,8 @@ Três medições publicadas dão escala à conta. Nenhuma se parece com um banco
 | Chronograph, da tese de Erb | Reler mais de 20 milhões de eventos em uma máquina | Menos de 45 segundos |
 
 As duas primeiras linhas vêm de [@wang2025, p. 13], e a última, de [@erb2020, p. 243-244]. A leitura é clara para fluxos curtos: reler algumas centenas de eventos custa milissegundos, e a foto é um cuidado prematuro.
+
+Compare com a regra de bolso de Khononov: na maioria dos sistemas, a releitura só incomodaria depois de dez mil eventos por agregado, e na grande maioria deles a vida média de um agregado não passaria de cem [@khononov2021, p. 112]. O livro não diz de onde vêm os dois números. O primeiro é plausível. Se o custo por evento da conversa mais longa acima se mantivesse, dez mil levariam cerca de meio segundo, muito para uma tela e pouco para uma tarefa noturna. O conselho que vem junto vale mais: antes de criar a foto, reveja a fronteira do agregado [@khononov2021, p. 113].
 
 A tese mede também o que o modelo anterior deixou de fora: **espaço**. Com uma foto completa a cada 100 mil eventos, a releitura caiu para no máximo 0,3 segundo. As 201 fotos somaram 194 GB, para um log de 4,1 GB [@erb2020, p. 243]. São 47 vezes o log. A causa é o tamanho do estado, que cresce com a história: a última foto sozinha tinha 1,53 GB.
 
@@ -476,6 +482,8 @@ A norma de descarte de mídias do NIST, revista em setembro de 2025, trata a des
 
 A norma lembra ainda que há dado sensível por décadas, e que o texto cifrado continua lá à espera de um ataque futuro [@nist2025, p. 13]. Ela fala de mídias, e a aplicação a uma loja de eventos é inferência desta aula. Como guardar e girar chaves está em [aula:cripto], e o pedido da pessoa, em [aula:titular].
 
+Os livros também divergem aqui. Khononov apresenta a chave destruída como a resposta para quando a lei exige eliminar [@khononov2021, p. 114]. Kleppmann é mais cético: há cópias em discos, sistemas de arquivos e backups, e apagar costuma ser dificultar a recuperação, mais do que torná-la impossível [@kleppmann2017, p. 463-464]. As ressalvas do comitê europeu e do NIST estão mais perto do segundo.
+
 A leitura desta aula, que não substitui a do jurídico, é a seguinte ordem de preferência. Primeiro, não coloque o dado pessoal no evento. Segundo, se ele for indispensável, use a chave por pessoa e trate a destruição da chave como parte do processo, com registro e com backups incluídos. Terceiro, mantenha pronta a rotina de copiar e transformar um fluxo, porque algum dia um nome vai parar no campo de observações.
 
 # quebre
@@ -602,7 +610,7 @@ Entre os 19 sistemas estudados, 8 nunca alteravam um evento, 3 permitiam cortes 
 
 Entre os extremos há uma posição defendida por um dos especialistas ouvidos na tese: a imutabilidade **funcional**. O evento pode ser reescrito, desde que a informação de negócio permaneça [@overeem2022, p. 39-40]. A ideia é útil e pede um critério, porque dizer "a informação permaneceu" custa pouco, e verificar custa muito. A conversão fiel, com volta, é um candidato: se o evento antigo pode ser recuperado do novo, nada se perdeu. Se não pode, a reescrita apagou algo, e a cópia de segurança precisa existir.
 
-Podar o log, por espaço ou por lei, tem um custo que Erb formula sem rodeio: é sempre uma operação com perda, porque alguma reconstrução deixa de ser possível [@erb2020, p. 106]. Antes de podar, escreva qual pergunta sobre o passado você está abandonando, e quem aceitou.
+Podar o log, por espaço ou por lei, tem um custo que Erb formula sem rodeio: é sempre uma operação com perda, porque alguma reconstrução deixa de ser possível [@erb2020, p. 106]. Antes de podar, escreva qual pergunta sobre o passado você está abandonando, e quem aceitou. Kleppmann acrescenta quando o espaço vira problema: um conjunto pequeno de dados, alterado o tempo todo [@kleppmann2017, p. 463]. A posição de um ônibus a cada cinco segundos é má candidata a história eterna.
 
 # agora
 Tente cada um no papel antes de abrir a solução. Eles sobem de dificuldade.

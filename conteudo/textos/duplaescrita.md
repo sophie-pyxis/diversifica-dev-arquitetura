@@ -34,6 +34,8 @@ A diferença entre eles não é de vocabulário. Gray supõe que os participante
 
 **Consistência eventual.** Este é o equívoco mais caro. Consistência eventual promete que as cópias convergem quando as escritas param. A escrita dupla não promete nada: depois de uma queda na janela, nenhum processo sabe que há algo a corrigir, e a diferença dura para sempre. Dizer "aqui é eventual" só é verdade se você aponta *o mecanismo* que faz convergir. Sem o mecanismo, a palavra certa é divergente.
 
+**Atraso e corrupção.** Kleppmann desfaz a confusão com dois nomes. *Atualidade* é ver o estado recente: quando falta, esperar e ler de novo resolve. *Integridade* é não haver dado perdido nem contraditório: quando falta, esperar não muda nada, e alguém precisa conferir e reparar. Para ele, na maioria das aplicações, a segunda importa muito mais [@kleppmann2017, p. 524-525]. A encomenda que a cozinha ainda vai ler está atrasada. A que ninguém vai ler está perdida, e no caderno as duas têm a mesma cara. Só um prazo as separa, e escolhê-lo faz parte do projeto. A ordem de importância tem exceção, e esta é da aula: o aviso de bloqueio de um cartão roubado que chega inteiro, uma hora depois, não serviu para nada.
+
 # imagine
 A padaria acerta em três pontos. O caderno e a cozinha são dois lugares com vida própria. A interrupção pode cair exatamente entre os dois gestos. E ninguém percebe na hora, porque cada lado, olhado sozinho, está coerente.
 
@@ -123,7 +125,7 @@ import random
 
 def simular():
     sorteio = random.Random(7)
-    TAXA, JANELA, HORAS = 40, 0.005, 40
+    TAXA, JANELA, HORAS = 40, 0.005, 10
     fim = HORAS * 3600
     quedas = sorted(sorteio.uniform(0, fim) for _ in range(20_000))
     perdidos, i, t = 0, 0, 0.0
@@ -164,7 +166,7 @@ import random
 
 def simular():
     sorteio = random.Random(11)
-    RODADAS = 200_000
+    RODADAS = 60_000
     print("intervalo  troca(conta)  diverge(conta)  diverge(medido)")
     for intervalo in [0.0, 0.5, 1.0, 2.0, 4.0]:
         troca = math.exp(-intervalo) / 2
@@ -190,6 +192,8 @@ O intervalo está medido em viagens médias. Escritas simultâneas divergem meta
 ```
 
 Compare as duas fontes de divergência. A queda depende de quantas vezes o serviço cai. A corrida depende de quantas vezes dois clientes mexem no mesmo registro. Um serviço que nunca cai continua exposto à segunda, e novas tentativas a *pioram*, porque acrescentam escritas atrasadas.
+
+Consertar uma não conserta a outra. Suponha que a equipe garanta que nenhuma escrita se perde, insistindo até conseguir. Os dois clientes continuam sem ninguém que diga qual veio primeiro, e cada cópia decide sozinha. Kleppmann trata os casos em separado: a corrida é um problema de concorrência, e a falha parcial, de tolerância a falhas [@kleppmann2017, p. 453]. O remédio da corrida é haver **um só lugar que decide a ordem**, seguido pelos outros. Se ele é o log do banco ou um log de eventos importa menos do que ser um só [@kleppmann2017, p. 491]. Ao avaliar uma solução, faça duas perguntas: ela deixa de perder? E ela ordena?
 
 ## O caso mais comum tem cache no meio
 Banco e cache são a escrita dupla que mais gente mantém sem perceber. O protocolo usual tem duas partes. Quem lê e não acha no cache busca no banco e guarda o valor. Quem escreve grava no banco e *apaga* a entrada do cache. Parece seguro, porque apagar duas vezes não faz mal. O programa testa todas as ordens possíveis de uma leitura e uma escrita. Um **vale**, no segundo protocolo, é um número que o cache entrega a quem vai buscar o valor e que deixa de valer se a entrada for apagada no meio do caminho.
@@ -346,7 +350,7 @@ O tema chegou cedo à pesquisa brasileira. Uma dissertação de 1992 da Universi
 ## Por que quase ninguém faz isso entre banco e fila
 Existe um padrão para que produtos diferentes participem da mesma confirmação: a especificação XA, publicada pelo consórcio X/Open em 1991. Ela descreve como um gerente de transações pede a cada recurso que se prepare e confirme. E já prevê o incômodo: um recurso preparado pode tomar uma **decisão heurística**, ou seja, confirmar ou desfazer por conta própria para liberar o que está travado, e isso pode deixar os dados incoerentes [@xopenxa, seção 2.3.3]. A norma admite, por escrito, que a promessa pode ser quebrada em nome da operação.
 
-O manual do PostgreSQL dá a versão atual do mesmo aviso. O comando que prepara uma transação existe para gerentes externos, e não para aplicações. Uma transação preparada e esquecida segura travas, atrapalha a limpeza do banco e, em casos extremos, pode levá-lo a parar para se proteger [@pgprepare].
+O manual do PostgreSQL dá a versão atual do mesmo aviso. O comando que prepara uma transação existe para gerentes externos, e não para aplicações. Uma transação preparada e esquecida segura travas, atrapalha a limpeza do banco e, em casos extremos, pode levá-lo a parar para se proteger [@pgprepare]. Reiniciar o servidor não ajuda: um banco correto preserva essas travas depois da volta, e alguém precisa decidir o desfecho à mão [@kleppmann2017, p. 363].
 
 Na prática, o que os estudos encontram?
 
@@ -354,6 +358,8 @@ Na prática, o que os estudos encontram?
 **Não a encontramos.** Laigner e colegas examinaram nove aplicações abertas de microsserviços e dez artigos escolhidos entre trezentos, e não acharam evidência de confirmação em duas fases em nenhum. No questionário com profissionais, só 11 respostas a marcaram, 6,79% do total. A explicação deles é a falta de abstrações utilizáveis e o fato de bancos e filas não falarem o mesmo protocolo [@laigner2021, p. 3352 e 3356].
 
 **Ela tem defeitos de nascença entre produtos diferentes.** Kleppmann, Beresford e Svingen separam dois casos. Entre nós do *mesmo* banco distribuído, há implementações que deram certo. Entre produtos diferentes, as transações só podem usar o que todos têm em comum, e o conjunto fica pobre: bloqueio quando a aplicação falha na fase de preparo, falta de detecção de impasse, e muitos sistemas que nem participam [@kleppmann2019, p. 45 e 47].
+
+No livro de 2017, Kleppmann já dizia qual caminho prefere entre produtos diferentes: um log de eventos com consumidores que toleram repetição. Apresenta isso como opinião. Admite que um protocolo melhor talvez seja possível, duvida que ele fosse adotado logo e reconhece o que o log não dá sozinho, como ler o que você acabou de gravar [@kleppmann2017, p. 492 e 502]. A proposta a seguir, seis anos mais nova, pode ser lida como resposta a essa dúvida. A ligação é da aula.
 
 **Dá para ter transação sem preparar.** Kraft e colegas propuseram em 2023 o Epoxy, que põe um banco transacional como coordenador e guarda versões dos registros nos outros. Assim, os demais só precisam gravar de forma durável, sem saber preparar. O custo medido foi menor que 10% em cargas de microsserviços com muita leitura e de 72% em cargas com muita escrita, e há uma condição forte: todo acesso às tabelas envolvidas tem de passar pelo Epoxy [@kraft2023, p. 2742-2743].
 :::

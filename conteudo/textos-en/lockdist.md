@@ -224,6 +224,8 @@ Let $t$ be the token of a holder whose write was accepted. At the moment of acce
 
 A write with $t > h$ doesn't occur, because every holder registers first. In the lesson's program, which has no registration, `write` accepts $t \ge h$ and does both things at once. That protects whoever writes **without depending on what they read**, such as a whole report that replaces the previous one. It doesn't protect a sum. The same program is right for one case and wrong for the other.
 
+In his book, Kleppmann describes the check at the moment of writing, with a file that two clients must not write together, and reports that HBase once had this defect [@kleppmann2017, p. 302-303]. For a file replaced whole, it is enough. The sum in the experiment is the case that passage doesn't discuss.
+
 Registering first has a name in other systems. In Grove, a library for proofs about distributed systems, a change of group first **seals** a server from the old epoch: from then on it no longer changes its state, and only then is the copy of the state used to set up the new group [@sharma2023, p. 4]. It is the same idea: close the door on the past before looking at what is left.
 
 ## Without help from the destination, no lock with an expiry is enough
@@ -273,11 +275,13 @@ Theory confirms that a lock is stronger than a variable. Herlihy showed that rea
 | Service | Number that serves as a token | Source |
 |---|---|---|
 | Chubby | Generation number, inside the *sequencer* | [@burrows2006, p. 5] |
-| ZooKeeper | Version of the node or transaction number | [@kleppmann2016] |
+| ZooKeeper | Version of the node or transaction number | [@kleppmann2016; @kleppmann2017, p. 303] |
 | etcd | Revision of the lock's key | [@kingsbury2020] |
 | Redlock | None: the value is random | [@kleppmann2016] |
 
 Chubby deserves a close reading. The holder asks for a *sequencer*, a byte string with the name of the lock, the mode and the generation, and passes it to the server that is going to use it. The server can check in two ways: by asking Chubby, or by comparing with the most recent one it has seen [@burrows2006, p. 5]. The second way is the lesson's program.
+
+The token assumes honest holders. It stops whoever is mistaken, not whoever lies about their own number [@kleppmann2017, p. 304]. A defect can have the same effect as a lie, and this reckoning is the lesson's: if a robot sends 9,999 by mistake, the destination stores that value and starts refusing every legitimate holder. Exclusion still stands, and progress is over. Chubby's first way avoids this, because the destination confirms the number with whoever gave it.
 
 For servers that can't be changed, there is an admitted patch: if the holder vanishes, the lock stays reserved for up to a minute before going to another. The paper calls this wait imperfect and says that it protects against everyday problems with delays and restarts [@burrows2006, p. 5]. It is an honest description of efficiency without a guarantee.
 
@@ -300,6 +304,9 @@ Why is order not missed there? Because the destination knows who the current hol
 One detail in the documentation shows the care in the design: an expired lease can still be renewed, provided that the object hasn't been modified or leased to another in the meantime [@azure2026]. The expiry only frees the resource for others. If nobody wanted it, the late holder lost nothing. That is possible because the service sees both facts, the lease and the modification, in the same place.
 
 One precaution remains for whoever uses it. The check holds "while the lease is active". If the holder sends a write **without** an identifier after the expiry, and nobody has taken the lease, the write goes through. Always send the identifier and the version tag. The first says who you are; the second, what you read.
+
+## When the destination can't compare
+Sanfilippo is right that many resources compare nothing. For files, Kleppmann suggests a workaround, putting the token in the name, and warns that some check is still needed [@kleppmann2017, p. 303]. It is worth seeing where the check goes; the analysis is the lesson's. B writes `report-34`. A wakes and writes `report-33`. Nothing was overwritten. The question "which one counts?" has moved to whoever reads, who has to choose the highest number. The screen that lists the folder and takes the most recent file by time chooses 33, which arrived last. If there is a pointer to the current version, it is the change of pointer that has to be conditional. The check has moved, and every reader now depends on it.
 
 ## In the database, checking and writing must be a single command
 
@@ -545,7 +552,7 @@ A study of three to four weeks, with data that almost any team can produce.
 
 **What there is.** It is treated as theory by Delporte-Gallet and others in 2005, for messages [@delporte2005], and in 2021, for shared memory [@delporte2021]. In this research we only had access to the records of these works, so we don't summarise the results.
 
-**How to investigate.** It is a topic for those who like proofs: read the two papers in order and ask what failure detector a cloud service actually offers. **What would change the practical conclusion:** a provider guaranteeing, by contract, that a machine declared dead sends nothing more. Switching off or isolating the old machine before handing over the lock seeks the same effect, and moves the problem to the guarantee of the isolation.
+**How to investigate.** It is a topic for those who like proofs: read the two papers in order and ask what failure detector a cloud service actually offers. **What would change the practical conclusion:** a provider guaranteeing, by contract, that a machine declared dead sends nothing more. Switching off or isolating the old machine before handing over the lock seeks the same effect, and moves the problem to the guarantee of the isolation. Kleppmann warns of the opposite risk: badly designed, automatic shutdown can bring down both nodes [@kleppmann2017, p. 158].
 :::
 
 ## Questions for reviewing a design with a lock

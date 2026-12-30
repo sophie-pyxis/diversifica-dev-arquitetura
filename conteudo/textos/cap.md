@@ -43,6 +43,8 @@ Em 2012, Daniel Abadi observou que muitos bancos da época relaxavam a consistê
 
 Daí o PACELC: se há partição (P), a troca é entre disponibilidade (A) e consistência (C); senão (E, de *else*), é entre latência (L) e consistência (C). A prova de que o argumento vale para os sistemas como eles eram está no caso do PNUTS, do Yahoo. Na partição, ele *recusava* escritas no lado isolado, ou seja, preferia consistência. No dia normal, servia leituras atrasadas para ser rápido [@abadi2012, p. 41]. Um sistema que escolhe C quando a rede quebra e abre mão de C quando ela funciona não pode estar relaxando a consistência por causa do CAP.
 
+O argumento vale até onde não há rede para cair. Kleppmann lembra que a memória de um computador com vários núcleos também não é linearizável: cada núcleo guarda escritas por perto, e outro pode ler o valor antigo. Ninguém espera que um núcleo siga trabalhando desligado dos demais, então o motivo só pode ser velocidade. Ele estende a conclusão a muitos bancos distribuídos [@kleppmann2017, p. 338].
+
 A tabela traz a classificação que Abadi deu às versões *padrão de 2012*. Ela envelheceu como descrição de produtos e continua boa como exercício de leitura.
 
 | Sistema (2012) | Na partição | Fora dela | Rótulo |
@@ -328,6 +330,14 @@ O "se e somente se" vale ouro para quem projeta. O CAP diz que leituras lineariz
 No teste de referência TPC-C, que imita um atacadista, dez das doze regras são confluentes. As exceções envolvem numeração sequencial de pedidos. Tratando esse número à parte, o protótipo dos autores passou de 12 milhões de pedidos novos por segundo em 200 servidores [@bailis2014, seção 1]. O número é de um protótipo em laboratório, sem todas as obrigações de um banco comercial. A proporção de regras que não pedem conversa é o dado mais útil.
 
 Um parente próximo é o teorema CALM: um programa tem versão distribuída, consistente e sem coordenação se, e somente se, é monotônico, isto é, se receber mais informação nunca o obriga a voltar atrás [@hellerstein2020, teorema 1]. "Existe um caminho entre A e B?" é monotônico. "Não existe?" não é, porque uma nova ligação pode desmentir a resposta. Vale como teste rápido: se a sua operação contém um "não há", um "o último" ou um "no máximo", desconfie.
+
+## Uma terceira saída: quebrar a regra e pedir desculpa
+A confluência diz se a regra pode quebrar. Falta perguntar quanto custa quando quebra. Kleppmann separa a *atualidade*, ver o valor recente, da *integridade*, não perder nem corromper dados. Observa que muitos negócios toleram violar uma restrição por um tempo e consertar depois, desde que nenhum registro se perca [@kleppmann2017, p. 524-527]. Coordenar reduz as desculpas por inconsistência e pode aumentar as por indisponibilidade [@kleppmann2017, p. 528].
+
+Isso vira conta, com números inventados. Um teatro fica partido, e o lado isolado recebe 200 pedidos. Se recusar, 60% das pessoas não voltam, e cada venda vale 80 reais: perde 9.600. Se aceitar, seis poltronas saem em dobro, e cada desculpa custa 500: perde 3.000. A virada está perto de 19 poltronas repetidas. O modelo exige que os dois lados guardem todas as vendas, porque sem esse registro ninguém sabe a quem pedir desculpa. E não serve quando o dano não se desfaz, como uma dose de remédio aplicada duas vezes.
+
+O livro e o teorema de Bailis respondem a perguntas diferentes. O teorema diz quando a regra vale *sempre* sem conversa. O livro pergunta se ela precisa valer sempre. Essa pergunta é do negócio, e vem antes.
+
 # quebre
 ## Quarenta e três segundos sem rede, vinte e quatro horas de conserto
 Em 21 de outubro de 2018, às 22h52 UTC, uma manutenção em equipamento óptico cortou a ligação entre o principal centro de dados do GitHub na costa leste dos Estados Unidos e o ponto de rede da mesma região. A ligação voltou em 43 segundos. O serviço ficou degradado por 24 horas e 11 minutos [@warner2018].
@@ -444,7 +454,7 @@ Eric Brewer escreveu em 2017 que o Spanner é, tecnicamente, um sistema CP, e qu
 O autor declara o próprio viés, já que trabalha na empresa. Declara também a condição que sustenta o número: uma rede mundial privada, com pelo menos três fibras independentes por centro de dados em geral, e anos de operação [@brewer2017, p. 1 e 3]. O texto diz com todas as letras que os relógios sincronizados *não* são o que garante essa disponibilidade. Quem copia o banco sem copiar a rede leva o CP e não leva o "praticamente".
 
 ::: debate Vale a pena continuar usando o CAP?
-**Kleppmann** acha que não: as definições se contradizem, a versão provada não corresponde à intuição, e termos como CP e AP deveriam ser abandonados em favor da sensibilidade ao atraso [@kleppmann2015, seções 4 e 5].
+**Kleppmann** acha que não: as definições se contradizem, a versão provada não corresponde à intuição, e termos como CP e AP deveriam ser abandonados em favor da sensibilidade ao atraso [@kleppmann2015, seções 4 e 5]. No livro de 2017, ele é mais generoso com a história: credita ao CAP ter incentivado novos desenhos de banco, e ainda assim conclui que hoje é melhor evitá-lo [@kleppmann2017, p. 337-338].
 
 **Brewer** defende o papel histórico: o objetivo era fazer projetistas levarem a troca a sério, e ela só é cobrada durante a partição [@brewer2017, p. 1].
 

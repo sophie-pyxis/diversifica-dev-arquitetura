@@ -15,6 +15,8 @@ Para um dado $d$, um grupo de registros $g$ e um instante $t$, o **mando** é a 
 
 A definição é da aula. Ela tem uma consequência que evita brigas: a pergunta "qual sistema é a fonte da verdade?" está incompleta. Falta dizer de que dado, para quem e quando. O mesmo sistema pode mandar no saldo, copiar o endereço e ter perdido o limite de crédito na semana passada.
 
+Kleppmann dá a definição mais usada. O sistema de registro guarda a versão com autoridade e, se outro discordar, o certo é, por definição, o que está nele. Os demais são derivados e podem ser refeitos a partir da origem. O papel vem do uso, e não do produto: nenhum banco nasce fonte [@kleppmann2017, p. 386]. A definição junta gravar e ser acreditado, o que funciona em um sistema estável. A migração separa os dois, e por isso esta aula os conta à parte.
+
 ```svg alt="Quatro faixas horizontais, uma por poder. Gravar passa do antigo para o novo no dia 61; ser acreditado, no dia 75; corrigir, no dia 82; a história antiga fica no antigo até o fim" legenda="Leia cada faixa da esquerda para a direita. Cinza é o antigo, verde é o novo. Os dias são inventados. Entre a primeira troca e a última há semanas em que a pergunta 'quem manda?' tem mais de uma resposta certa."
 <svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="14" y="26" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Gravar</text><rect x="14" y="34" width="99.2" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="113.2" y="34" width="272.8" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.2" y="26" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">dia 61</text><text x="22" y="49" font-size="15" text-anchor="start" fill="#94a3b8">antigo</text><text x="378" y="49" font-size="15" text-anchor="end" fill="#34d399">novo</text><text x="14" y="84" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Ser acreditado</text><rect x="14" y="92" width="186.0" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="200.0" y="92" width="186.0" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="84" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">dia 75</text><text x="22" y="107" font-size="15" text-anchor="start" fill="#94a3b8">antigo</text><text x="378" y="107" font-size="15" text-anchor="end" fill="#34d399">novo</text><text x="14" y="142" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Corrigir</text><rect x="14" y="150" width="229.4" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="243.4" y="150" width="142.6" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="243.4" y="142" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">dia 82</text><text x="22" y="165" font-size="15" text-anchor="start" fill="#94a3b8">antigo</text><text x="378" y="165" font-size="15" text-anchor="end" fill="#34d399">novo</text><text x="14" y="200" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Guardar a história</text><rect x="14" y="208" width="372" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><text x="22" y="223" font-size="15" text-anchor="start" fill="#94a3b8">antigo</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M14 44H386"/></circle><text x="200" y="264" font-size="15" text-anchor="middle" fill="#a9b7c6">cada poder troca de lado no seu dia</text></svg>
 ```
@@ -126,6 +128,8 @@ A regra tem exceções honestas. As condições abaixo são da aula, e a vizinha
 
 A primeira linha explica muitos casos em que alguém diz "sincronizamos nos dois sentidos há anos e nunca deu problema". Quase sempre há um dono por campo que ninguém escreveu. O arranjo funciona por um acordo invisível, e quebra no dia em que uma tela nova grava o campo do outro.
 
+Ford, Richards, Sadalage e Dehghani partem de uma regra curta: é dono da tabela o serviço que grava nela. Eles mesmos avisam que ela emperra quando vários gravam [@ford2022, p. 250]. Uma das saídas que descrevem serve bem aqui: um lado vira delegado, o único que grava, e o outro pede a ele. A escolha pode seguir o assunto, quem mais cuida daquele dado, ou a operação, quem precisa de mais desempenho e disponibilidade [@ford2022, p. 258]. Na convivência entre antigo e novo, e isto é da aula, os dois critérios podem apontar para lados opostos: o novo entende melhor o assunto, e o antigo ainda aguenta a carga. Escreva qual venceu, e até quando.
+
 A documentação do PostgreSQL 19 mostra o que o produto faz quando não há dono. Se uma linha foi alterada dos dois lados, a mudança que chega é aplicada assim mesmo, e o conflito só aparece no registro quando a gravação da hora das transações está ligada [@pgconflitos, seção 29.8]. A perda do exemplo é o comportamento documentado.
 
 ## Três previsões que costumam falhar
@@ -154,6 +158,8 @@ A figura das quatro fases, na parte seguinte da aula, diz quem grava. Para condu
 Três observações sobre as linhas.
 
 **A fase 2 é a mais mal compreendida.** O novo já responde às telas, e muita gente conclui que ele já manda. Não manda. Se a tela mostrar 100 e o antigo tiver 130, o certo é 130. A diferença entre responder e ser acreditado precisa estar escrita, porque o atendimento vai olhar a tela.
+
+Ela também é a fase confortável. Kleppmann elogia a troca gradual entre duas visões derivadas da mesma origem, porque cada etapa se desfaz sem dano [@kleppmann2017, p. 497]. A folga vem de a origem ficar parada. Na fase 3, é a origem que muda de lugar, e o elogio deixa de valer.
 
 **A fase 3 existe mesmo quando ninguém a planeja.** Se o plano não a menciona, ela acontece do pior jeito: alguns segundos em que os dois gravam. A parte "Linha a linha" prova por que ninguém gravar é melhor.
 
@@ -463,6 +469,8 @@ Há três arranjos, do mais simples ao mais livre.
 2. **Faixas separadas.** O antigo usa números até 49.999.999, e o novo, a partir de 50.000.000. Duas faixas sem número em comum não colidem, sem nenhuma conversa entre os lados. Confira se algum programa supõe oito dígitos, ou lê o primeiro dígito como código da agência.
 3. **Identificador sem central.** Cada lado sorteia um número tão longo que a colisão é improvável. O antigo raramente tem onde guardá-lo, e acaba precisando de uma tabela de correspondência.
 
+O contador também pode voltar no tempo. Em um incidente do GitHub, uma cópia atrasada assumiu o comando e deu de novo chaves já usadas [@kleppmann2017, p. 157-158]; [aula:outbox] conta o caso. Na passagem, leve o contador junto e abra o novo acima do último número que o antigo entregou.
+
 A tabela de correspondência é ela mesma um dado, com dono, e costuma viver mais que o projeto. Relatórios de cinco anos atrás usam o número antigo, e cartas já impressas também. Decida quem a guarda antes de precisar dela.
 
 Uma regra resume a seção: **nascer e mudar são duas permissões**. O mapa de mando precisa de uma linha para cada uma.
@@ -532,6 +540,8 @@ Estes defeitos passam em revisão porque o desenho está certo. A lista vem da e
 5. **A planilha.** Uma área mantém a lista "certa" fora dos dois sistemas e a carrega toda sexta-feira. Ela é a verdadeira fonte da verdade, e o projeto a descobre quando a carga cobre uma semana de trabalho no novo.
 
 O quarto item costuma surpreender. A tabela de permissões volta ao estado anterior, com a versão antiga, e o lado que tinha entregue o mando acorda achando que ainda o tem. O alarme de "escrita no antigo depois do fechamento" pega o caso, se tiver sido ligado de novo.
+
+Ford e coautores apontam um sexto, que costuma ficar fora do desenho: a própria sincronização. Uma rotina que acerta os bancos à noite precisa gravar nas tabelas de todos, divide a posse com cada serviço e repete regras de negócio que moram neles [@ford2022, p. 270-271]. Ponha a ferramenta de cópia no mapa, com o que ela pode alterar em cada fase.
 
 ## Quando um mapa de mando é exagero
 Nem tudo merece esta aula. Uma agenda interna de salas, com doze usuários, pode ser copiada em um domingo com o sistema fechado. A pausa é de três horas, ninguém precisa entrar, e a passagem inteira é "parar, copiar, abrir". O calendário de fases existe para comprar a chance de não parar. Se parar é barato, pare.

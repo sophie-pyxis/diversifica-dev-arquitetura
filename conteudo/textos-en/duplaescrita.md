@@ -34,6 +34,8 @@ The difference between them is more than vocabulary. Gray assumes that the parti
 
 **Eventual consistency.** This is the most expensive confusion. Eventual consistency promises that copies converge once writes stop. A dual write promises nothing: after a crash in the window, no process knows there is something to correct, and the difference lasts for ever. Saying "this is eventual" is true only if you can point at *the mechanism* that brings about convergence. Without the mechanism, the right word is divergent.
 
+**Lag and corruption.** Kleppmann untangles the confusion with two names. *Timeliness* is seeing the recent state: when it is missing, waiting and reading again fixes it. *Integrity* is having no lost or contradictory data: when it is missing, waiting changes nothing, and someone has to check and repair. In his view, in most applications the second matters far more [@kleppmann2017, p. 524-525]. The order that the kitchen has yet to read is late. The one that nobody will ever read is lost, and in the notebook the two look the same. Only a deadline separates them, and choosing it is part of the design. The order of importance has an exception, and this one is the lesson's: a notice to block a stolen card that arrives intact, an hour later, was of no use at all.
+
 # imagine
 The bakery gets three things right. The notebook and the kitchen are two places with lives of their own. The interruption can fall exactly between the two gestures. And nobody notices at the time, because each side, seen alone, is coherent.
 
@@ -123,7 +125,7 @@ import random
 
 def simulate():
     draw = random.Random(7)
-    RATE, WINDOW, HOURS = 40, 0.005, 40
+    RATE, WINDOW, HOURS = 40, 0.005, 10
     end = HOURS * 3600
     crashes = sorted(draw.uniform(0, end) for _ in range(20_000))
     lost, i, t = 0, 0, 0.0
@@ -164,7 +166,7 @@ import random
 
 def simulate():
     draw = random.Random(11)
-    ROUNDS = 200_000
+    ROUNDS = 60_000
     print("gap        swap(formula)  diverge(formula)  diverge(measured)")
     for gap in [0.0, 0.5, 1.0, 2.0, 4.0]:
         swap = math.exp(-gap) / 2
@@ -190,6 +192,8 @@ The gap is measured in average journeys. Simultaneous writes diverge half the ti
 ```
 
 Compare the two sources of divergence. The crash depends on how often the service goes down. The race depends on how often two clients touch the same record. A service that never crashes is still exposed to the second, and retries make it *worse*, because they add late writes.
+
+Mending one doesn't mend the other. Suppose the team guarantees that no write is lost, by insisting until it succeeds. The two clients still have nobody to say which came first, and each copy decides alone. Kleppmann treats the cases separately: the race is a concurrency problem, and the partial failure is one of fault tolerance [@kleppmann2017, p. 453]. The remedy for the race is to have **a single place that decides the order**, followed by the others. Whether it is the database's log or an event log matters less than there being only one [@kleppmann2017, p. 491]. When you assess a solution, ask two questions: does it stop losing? And does it put things in order?
 
 ## The commonest case has a cache in the middle
 Database plus cache is the dual write that most people maintain without noticing. The usual protocol has two parts. A reader who misses the cache fetches from the database and stores the value. A writer saves to the database and *deletes* the cache entry. It looks safe, because deleting twice does no harm. The program tries every possible order of one read and one write. A **token**, in the second protocol, is a number the cache hands to whoever goes to fetch the value, and it stops being valid if the entry is deleted along the way.
@@ -346,7 +350,7 @@ The subject reached Brazilian research early. A 1992 master's dissertation at th
 ## Why almost nobody does this between a database and a queue
 There is a standard for letting different products take part in the same commit: the XA specification, published by the X/Open consortium in 1991. It describes how a transaction manager asks each resource to prepare and commit. And it already foresees the awkward part: a prepared resource may take a **heuristic decision**, that is, commit or undo on its own to release what is locked, and that may leave the data inconsistent [@xopenxa, section 2.3.3]. The standard admits, in writing, that the promise may be broken in the name of operations.
 
-The PostgreSQL manual gives today's version of the same warning. The command that prepares a transaction exists for external managers, not for applications. A prepared and forgotten transaction holds locks, gets in the way of the database's housekeeping and, in extreme cases, may lead it to shut down to protect itself [@pgprepare].
+The PostgreSQL manual gives today's version of the same warning. The command that prepares a transaction exists for external managers, not for applications. A prepared and forgotten transaction holds locks, gets in the way of the database's housekeeping and, in extreme cases, may lead it to shut down to protect itself [@pgprepare]. Restarting the server doesn't help: a correct database keeps those locks when it comes back, and someone has to decide the outcome by hand [@kleppmann2017, p. 363].
 
 In practice, what do the studies find?
 
@@ -354,6 +358,8 @@ In practice, what do the studies find?
 **We didn't find it.** Laigner and colleagues examined nine open-source microservice applications and ten articles chosen from three hundred, and found no evidence of two-phase commit in any. In the survey of practitioners, only 11 answers ticked it, 6.79% of the total. Their explanation is the lack of usable abstractions and the fact that databases and queues don't speak the same protocol [@laigner2021, p. 3352 and 3356].
 
 **It has birth defects between different products.** Kleppmann, Beresford and Svingen separate two cases. Among nodes of the *same* distributed database, some implementations have succeeded. Between different products, transactions can only use what all of them share, and the set is poor: blocking when the application fails during the prepare phase, no deadlock detection, and many systems that don't take part at all [@kleppmann2019, p. 45 and 47].
+
+In his 2017 book, Kleppmann already said which route he prefers between different products: an event log with consumers that tolerate repeats. He presents this as an opinion. He admits that a better protocol may be possible, doubts that it would be adopted soon and recognises what the log doesn't give on its own, such as reading what you have only now written [@kleppmann2017, p. 492 and 502]. The proposal below, six years younger, can be read as an answer to that doubt. The connection is the lesson's.
 
 **You can have a transaction without preparing.** In 2023, Kraft and colleagues proposed Epoxy, which uses a transactional database as coordinator and keeps versions of the records in the others. The others then only have to write durably, without knowing how to prepare. The measured cost was under 10% on read-mostly microservice workloads and 72% on write-heavy ones, and there is a strong condition: every access to the tables involved must go through Epoxy [@kraft2023, p. 2742-2743].
 :::

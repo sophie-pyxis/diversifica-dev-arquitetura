@@ -370,6 +370,8 @@ Repare no verbo *pode*. O teorema diz que a mudança **pode** parar na vizinha, 
 
 O custo sai da mesma regra. Se o pedido passa por $k$ camadas e cada passagem custa $c$, a resposta paga pelo menos $(k-1)\,c$, mesmo quando as do meio não têm nada a dizer. Com chamada de função, $c$ é tão pequeno que ninguém nota. Com rede entre as camadas, $c$ pode ser milhares de vezes maior. **O mesmo estilo tem outro custo quando muda o conector.** É mais um motivo para nunca avaliar um estilo sem dizer que conector ele usa.
 
+Richards e Ford têm um nome para o pedido que atravessa as camadas sem que nenhuma faça nada, o ralo (*sinkhole*), e sugerem olhar a proporção: perto de 20% dos pedidos é aceitável, e 80% indica que o estilo não serve ao problema [@richardsford, p. 138-139]. É regra de bolso, sem estudo citado ali. A proporção, porém, está nos seus registros e se conta em uma tarde. Deixar o pedido pular camadas alivia a espera e dificulta a mudança, dizem eles. É a troca do teorema.
+
 ## A conta da queda, com as duas causas
 O programa do passo 4 usou uma fórmula. Aqui está a prova de que a compra não ganha com o corte.
 
@@ -386,6 +388,12 @@ A operação parcial exige uma unidade de pé e nenhum defeito nos $k$ módulos 
 :::
 
 O teorema depende da independência e da falta de atalho. Duas coisas o contornam na prática. A primeira é deixar de precisar: se o envio vira uma mensagem que espera, a compra passa a depender de três módulos. A segunda é ter cópias: uma segunda cópia da unidade muda $u$ para algo perto de $u^2$ e não muda $m$, porque o defeito está nas duas cópias. O caso da padaria, em [aula:monolito], é exatamente esse.
+
+Richards e Ford chegam perto por outra via. Dizem que serviços independentes tendem a tolerar bem as falhas, e que isso se perde quando eles conversam demais [@richardsford, p. 263]. São as nossas duas fórmulas: a primeira parte da frase vale para quem precisa de pouco, e a segunda, para a compra.
+
+O conceito deles que mais ajuda aqui é o *quantum*: a parte que se instala sozinha, com o banco de que depende e com tudo o que espera resposta na hora [@richardsford, p. 92-93]. Vários serviços sobre um banco só formam um quantum [@richardsford, p. 175]. E pôr uma fila no meio não separa nada se quem enviou fica parado até a resposta chegar [@richardsford, p. 208-209]. Na editora, mandar a cobrança por mensagem e segurar Rui na tela até ela voltar deixa a conta como estava.
+
+Em um livro seguinte, com mais dois coautores, eles refinam a ideia e separam o acoplamento *estático*, o que a peça precisa ter para funcionar, do *dinâmico*, as conversas durante o trabalho [@ford2022, p. 28-29]. São duas perguntas para a sua conta: o que precisa existir para esta peça ligar? E quem precisa estar de pé para este pedido terminar?
 
 ## O mesmo sistema visto por dois estilos
 Um estilo é uma lente. Garlan e Shaw mostram isso com um exemplo que todo mundo achava resolvido: o compilador, o programa que traduz código em instruções de máquina.
@@ -422,13 +430,13 @@ Três sinais aparecem cedo e custam pouco para observar. A lista de exceções c
 Quando os sinais aparecem, há duas saídas honestas. Consertar as exceções e voltar ao estilo, com uma verificação automática que segure a regra, como as de [aula:cincofitness]. Ou admitir que o sistema mudou de estilo, escrever qual é o novo e atualizar o que se espera dele. A saída desonesta é a comum: manter o nome e deixar a surpresa para quem chegar.
 
 ## O estilo também desenha a equipe
-Uma última propriedade que o desenho não mostra. As regras de um estilo dizem quem pode mudar o quê sem perguntar a ninguém, e isso é uma regra sobre pessoas. Em camadas, quem cuida da tela depende de quem cuida da regra para quase toda novidade. Em unidades por assunto, uma equipe faz a novidade inteira e depende das outras para o que é comum.
+Uma última propriedade que o desenho não mostra. As regras de um estilo dizem quem pode mudar o quê sem perguntar a ninguém, e isso é uma regra sobre pessoas. Em camadas, quem cuida da tela depende de quem cuida da regra para quase toda novidade. Em unidades por assunto, uma equipe faz a novidade inteira e depende das outras para o que é comum. É a diferença entre dividir por técnica e dividir por domínio, que Richards e Ford usam para separar os estilos que descrevem [@richardsford, p. 103-104].
 
 Por isso a mesma escolha funciona em uma empresa e emperra em outra de tamanho igual. A relação entre a forma da organização e a forma do sistema tem história, evidência e exageros próprios, tratados em [aula:conway]. Para a ficha, uma pergunta é o bastante: **com este estilo, quantas mudanças comuns uma equipe termina sem esperar por outra?** Pegue as dez últimas e conte.
 
 # quebre
 ## O que está por trás das estrelinhas do catálogo
-Muitos catálogos trazem uma tabela com estilos nas linhas, qualidades nas colunas e uma nota em cada célula. Um livro muito citado em cursos e entrevistas, de Mark Richards e Neal Ford, anuncia na própria página um catálogo de estilos com comparações [@richardsford]. Não lemos o livro, que é pago, e não reproduzimos nem comentamos as notas dele. A pergunta aqui vale para qualquer tabela desse tipo: **de onde vem o número?**
+Muitos catálogos trazem uma tabela com estilos nas linhas, qualidades nas colunas e uma nota em cada célula. O mais citado em cursos e entrevistas é o de Mark Richards e Neal Ford. Lemos as partes que explicam as notas, e não as reproduzimos. Uma estrela quer dizer que o estilo dá pouco apoio à característica. Cinco, que ela é um dos seus pontos fortes [@richardsford, p. 139]. Os dois autores justificam as notas em texto, a partir do que o estilo favorece ou atrapalha. Nas partes lidas, não há amostra nem medição por trás delas. Eles mesmos dizem que as notas apontam tendências [@richardsford, p. 263] e que, como autores, não têm como dizer qual estilo usar, porque a escolha depende do contexto [@richardsford, p. 267]. O livro é mais cuidadoso do que o uso que se faz da tabela. E a pergunta vale para qualquer uma: **de onde vem o número?**
 
 Siamak Farshidi, Slinger Jansen e Jan Martijn van der Werf fizeram o levantamento mais amplo que encontramos. Procuraram estudos sobre padrões arquiteturais publicados de 1990 a 2019, ficaram com 232 e extraíram o efeito de 29 padrões sobre 40 qualidades [@farshidi2020, p. 1 e 10]. Avaliaram também a qualidade de cada estudo com onze perguntas. Uma delas era: havia um grupo de comparação? Em 10,34% dos casos, sim. Em 89,66%, não [@farshidi2020, p. 11].
 

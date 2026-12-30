@@ -224,6 +224,8 @@ Seja $t$ o token de uma dona cuja gravação foi aceita. No momento da aceitaç�
 
 A gravação com $t > h$ não aparece, porque toda dona registra antes. No programa da aula, que não tem registro, `gravar` aceita $t \ge h$ e faz as duas coisas de uma vez. Isso protege quem grava **sem depender do que leu**, como um relatório inteiro que substitui o anterior. Não protege uma soma. O mesmo programa está certo para um caso e errado para o outro.
 
+Kleppmann descreve no livro a conferência no momento da gravação, com um arquivo que duas clientes não podem escrever juntas, e conta que o HBase já teve esse defeito [@kleppmann2017, p. 302-303]. Para um arquivo substituído inteiro, ela é suficiente. A soma do experimento é o caso que essa passagem não discute.
+
 Registrar primeiro tem nome em outros sistemas. No Grove, biblioteca de provas para sistemas distribuídos, a troca de grupo primeiro **sela** um servidor da época antiga: a partir daí ele não muda mais o estado, e só então a cópia do estado é usada para montar o grupo novo [@sharma2023, p. 4]. É a mesma ideia: feche a porta para o passado antes de olhar o que ficou.
 
 ## Sem ajuda do destino, nenhuma trava com prazo resolve
@@ -273,11 +275,13 @@ A teoria confirma que a trava é mais forte do que uma variável. Herlihy mostro
 | Serviço | Número que serve de token | Fonte |
 |---|---|---|
 | Chubby | Número de geração, dentro do *sequencer* | [@burrows2006, p. 5] |
-| ZooKeeper | Versão do nó ou número da transação | [@kleppmann2016] |
+| ZooKeeper | Versão do nó ou número da transação | [@kleppmann2016; @kleppmann2017, p. 303] |
 | etcd | Revisão da chave da trava | [@kingsbury2020] |
 | Redlock | Nenhum: o valor é aleatório | [@kleppmann2016] |
 
 O Chubby merece uma leitura atenta. A dona pede um *sequencer*, uma sequência de bytes com o nome da trava, o modo e a geração, e o passa ao servidor que vai usar. O servidor pode conferir de dois modos: perguntando ao Chubby ou comparando com o mais recente que já viu [@burrows2006, p. 5]. O segundo modo é o programa da aula.
+
+O token supõe donas honestas. Ele barra quem se engana, e não quem mente sobre o próprio número [@kleppmann2017, p. 304]. Um defeito pode ter o mesmo efeito de uma mentira, e esta conta é da aula: se um robô envia 9.999 por engano, o destino guarda esse valor e passa a recusar todas as donas legítimas. A exclusão continua de pé, e o progresso acabou. O primeiro modo do Chubby evita isso, porque o destino confirma o número com quem o deu.
 
 Para servidores que não podem ser alterados, há um remendo assumido: se a dona some, a trava fica reservada por até um minuto antes de ir para outra. O artigo chama essa espera de imperfeita e diz que ela protege de problemas do dia a dia com atrasos e reinícios [@burrows2006, p. 5]. É uma descrição honesta de eficiência sem garantia.
 
@@ -300,6 +304,9 @@ Por que ali a ordem não faz falta? Porque o destino sabe quem é a dona atual. 
 Um detalhe da documentação mostra o cuidado do desenho: uma concessão vencida ainda pode ser renovada, desde que o objeto não tenha sido modificado nem concedido a outra nesse meio-tempo [@azure2026]. O prazo só libera o recurso para outras. Se ninguém o quis, a dona atrasada não perdeu nada. Isso é possível porque o serviço vê os dois fatos, a concessão e a modificação, no mesmo lugar.
 
 Falta um cuidado para quem usa. A conferência vale "enquanto a concessão está ativa". Se a dona manda uma gravação **sem** identificador depois do vencimento, e ninguém pegou a concessão, a gravação passa. Mande sempre o identificador e a etiqueta da versão. O primeiro diz quem você é; a segunda, o que você leu.
+
+## Quando o destino não sabe comparar
+Sanfilippo tem razão em que muitos recursos não comparam nada. Para arquivos, Kleppmann sugere um contorno, pôr o token no nome, e avisa que alguma conferência continua necessária [@kleppmann2017, p. 303]. Vale ver para onde ela vai; a análise é da aula. B grava `relatorio-34`. A acorda e grava `relatorio-33`. Nada foi sobrescrito. A pergunta "qual vale?" passou para quem lê, que precisa escolher o maior número. A tela que lista a pasta e pega o arquivo mais recente pela hora escolhe o 33, que chegou por último. Se houver um ponteiro para a versão atual, é a troca do ponteiro que precisa ser condicional. A conferência mudou de lugar, e todo leitor passou a depender dela.
 
 ## No banco de dados, conferir e gravar precisam ser um comando só
 
@@ -549,7 +556,7 @@ Um estudo de três a quatro semanas, com dados que quase toda equipe pode produz
 
 **O que há.** Ela é tratada como teoria por Delporte-Gallet e outros em 2005, para mensagens [@delporte2005], e em 2021, para memória compartilhada [@delporte2021]. Nesta pesquisa só tivemos acesso às fichas dessas obras, e por isso não resumimos os resultados.
 
-**Como investigar.** É um tema para quem gosta de prova: ler os dois artigos em ordem e perguntar que detector de falhas um serviço de nuvem de fato oferece. **O que mudaria a conclusão prática:** um provedor garantir, em contrato, que uma máquina declarada morta não envia mais nada. Desligar ou isolar a máquina antiga antes de entregar a trava busca o mesmo efeito, e desloca o problema para a garantia do isolamento.
+**Como investigar.** É um tema para quem gosta de prova: ler os dois artigos em ordem e perguntar que detector de falhas um serviço de nuvem de fato oferece. **O que mudaria a conclusão prática:** um provedor garantir, em contrato, que uma máquina declarada morta não envia mais nada. Desligar ou isolar a máquina antiga antes de entregar a trava busca o mesmo efeito, e desloca o problema para a garantia do isolamento. Kleppmann avisa do risco oposto: mal desenhado, o desligamento automático pode derrubar os dois nós [@kleppmann2017, p. 158].
 :::
 
 ## Perguntas para revisar um desenho com trava

@@ -30,6 +30,8 @@ Um índice é uma cópia de parte da tabela, em outra ordem, mantida para respon
 
 O índice para de ajudar quando a resposta exige **juntar ou somar** muitas linhas. Ele acha as 300 presenças da turma rapidamente, e ainda é preciso contá-las. Uma tabela de resumo, atualizada na mesma transação da escrita, é o degrau seguinte: também não tem atraso, e cobra o preço em cada gravação. Só o terceiro degrau, o modelo atualizado depois, traz $p < n$. Suba um degrau por vez.
 
+Kleppmann põe esses recursos em uma linha só. Índice, visão e cache movem a fronteira entre o trabalho feito quando o dado chega e o trabalho feito quando alguém pergunta [@kleppmann2017, p. 510-511]. A fronteira não tem um lugar certo. Depende de quantas vezes cada lado acontece, e essa é a conta a seguir.
+
 ## Quando o modelo se paga
 Dá para estimar antes de construir. Cada abertura da tela economiza a diferença entre ler da fonte, $c_f$, e ler do modelo, $c_m$. Cada registro novo custa $a$ para aplicar. Com $q$ aberturas e $w$ registros no mesmo período, o banco trabalha menos quando
 $$ q\,(c_f - c_m) > w\,a $$
@@ -230,6 +232,8 @@ Na prática de projeções, hierarquias e permissões herdadas são os casos com
 Suponha que a tela liste cada inscrição com o horário da atividade. O resultado depende de duas tabelas. Se as duas mudam, a mudança do resultado tem três partes, em que $\bowtie$ é a junção [@budiu2023, p. 1604]:
 $$ \Delta(A \bowtie B) = \Delta A \bowtie B + A \bowtie \Delta B + \Delta A \bowtie \Delta B $$
 
+O terceiro termo costuma ser esquecido. Kleppmann compara a junção à regra do produto das derivadas e escreve só os dois primeiros [@kleppmann2017, p. 475]. A comparação vale quando as mudanças entram **uma por vez**: junte $\Delta A$ ao $B$ antigo e depois $\Delta B$ ao $A$ já atualizado. O terceiro termo aparece dentro do segundo, porque $(A + \Delta A) \bowtie \Delta B = A \bowtie \Delta B + \Delta A \bowtie \Delta B$. Em lote, com os dois estados antigos, ele precisa ser somado à parte. Uma inscrição nova em uma atividade nova, no mesmo lote, é a linha que some.
+
 O $A$ e o $B$ da fórmula são os estados **antes** da mudança. Aqui mora um defeito clássico. Uma projeção recebe o evento da inscrição e consulta a fonte para buscar o horário. A fonte já está adiante da projeção.
 
 ```python rodar
@@ -347,6 +351,8 @@ Por indução no número de transações confirmadas. No começo, $p = 0$ e $M =
 
 Quando $M$ e $p$ moram em lugares diferentes, a hipótese (2) é impossível, e sobram dois caminhos. Se a posição é gravada antes, uma queda pula um registro. Se é gravada depois, uma queda repete. Escolha repetir e torne a repetição inofensiva: em vez de somar 1, grave o valor junto com o número do registro que o produziu, e ignore qualquer registro com número menor ou igual ao já gravado na linha. Kleppmann e coautores chegam à mesma exigência para sistemas construídos sobre logs: como um evento pode ser processado mais de uma vez, a atualização precisa ser idempotente [@kleppmann2019, p. 4 do PDF].
 
+Gravar o número junto do valor tem três condições que passam despercebidas: a repetição entrega os mesmos registros na mesma ordem, a conta é determinística, e ninguém mais escreve naquele valor ao mesmo tempo [@kleppmann2017, p. 478]. A terceira falha na troca de máquina. Um trabalhador dado como morto acorda e grava junto com o substituto. Quem precisa recusá-lo é o assunto de [aula:lockdist].
+
 ## O registro que a posição pula para sempre
 O mesmo buraco ameaça quem publica avisos, e [aula:outbox] o trata do lado da escrita. Aqui ele aparece do lado de quem lê.
 
@@ -389,6 +395,13 @@ Esperar que o buraco se feche também não resolve sozinho. A documentação do 
 - **Ler o log do banco**, que já está na ordem de confirmação. É uma peça a mais para operar.
 
 Se a sua projeção consulta "me dê os registros com número maior que o último", pergunte hoje qual das três está em uso. Quando ninguém sabe responder, costuma ser nenhuma.
+
+Khononov enuncia a mesma condição: depois de ler até o 10, nada novo pode aparecer com número menor. Para bancos sem uma coluna pronta para isso, ele sugere um contador [@khononov2021, p. 131-132]. O programa acima mostra que o contador sozinho não cumpre a condição quando as gravações se sobrepõem.
+
+## Projeção síncrona quer dizer duas coisas
+Em Kleppmann, atualizar a visão de modo síncrono é gravá-la na mesma transação do evento. Não há atraso, e os dois precisam morar no mesmo armazenamento ou dividir uma transação distribuída [@kleppmann2017, p. 462]. Em Khononov, a projeção síncrona consulta a base a partir da última posição e aplica o que falta. A assíncrona recebe mensagens de uma fila [@khononov2021, p. 130-132]. A síncrona dele tem atraso, com $p < n$. Duas pessoas podem aprovar o mesmo adjetivo pensando em promessas opostas. Escreva no desenho a posição e a transação.
+
+Lido assim, o conselho dele faz sentido: comece sempre pela que consulta e, se precisar, some a fila por cima. Mensagens repetidas ou fora de ordem estragam a visão, e refazê-la fica mais difícil [@khononov2021, p. 132-133]. Ele desfaz ainda um mal-entendido do CQRS: um comando pode devolver dados, desde que venham do modelo de escrita [@khononov2021, p. 133]. Quem registra uma presença a vê confirmada na própria resposta, sem esperar o painel.
 
 ## Quanto custa copiar um nome
 Para abrir com uma busca só, a tela da coordenação quer o nome da professora ao lado de cada turma. Copiar o nome para o modelo evita a junção na leitura e cria uma dívida na escrita: quando o nome muda, todas as linhas que o copiaram precisam mudar. Helland lembra que a normalização existe para evitar esse tipo de anomalia de atualização, e que ela perde a razão de ser quando o dado nunca muda [@helland2015, p. 3].

@@ -36,6 +36,8 @@ The choice has a practical consequence. In Richardson's version, the service rea
 
 **An audit table** also receives one row per fact, in the same transaction. It is there to be read by people, years later. Using one in the role of the other brings conflict: the audit can't be cleared, and the outbox has to be.
 
+**A trigger that notes changes.** The database can copy each change into a table of changes, without the application taking part. Kleppmann describes it as a way of doing change data capture, fragile and heavy, and prefers reading the log, which also suffers when the shape of the tables changes [@kleppmann2017, p. 455]. The resulting table looks like an outbox, and the difference, in this lesson's reading, is what each one knows. The trigger never forgets a path in the code, and sees only columns. The application knows it was a refund, and may forget to say so.
+
 # imagine
 The out-tray gets the single gesture right: registering and leaving the letter there is one movement. It is also right about the messenger who doesn't know whether she has delivered and, when in doubt, delivers again.
 
@@ -314,8 +316,14 @@ def read(safe_limit):
     reading = 1.0
     pending = list(transactions)
     while pending:
-        alive = [n for n, begins, ends in pending if begins <= reading < ends]
-        ceiling = min(alive) if safe_limit and alive else float("inf")
+        ceiling = float("inf")
+        if safe_limit:
+            for n, begins, ends in pending:
+                if begins > reading:
+                    break
+                if ends > reading:
+                    ceiling = n
+                    break
         ready = [t for t in pending if t[2] <= reading and t[0] < ceiling]
         for n, begins, ends in ready:
             if n > cursor:
@@ -323,8 +331,7 @@ def read(safe_limit):
                 total += reading - ends
         if ready:
             cursor = max(cursor, max(n for n, _, _ in ready))
-        taken = set(ready)
-        pending = [t for t in pending if t not in taken]
+        pending = [t for t in pending if t[2] > reading or t[0] >= ceiling]
         reading += 1.0
     return len(transactions) - len(sent), total / len(sent)
 
@@ -402,6 +409,8 @@ commit;
 
 This fragment is also for reading only. The price of inconsistency shows up in the order. Relay A locks notice 1 for account 7. Relay B skips 1, takes 2 for the same account and publishes first. The usual way out is to divide by *account*, not by row: each relay looks after a fixed set of accounts, for example by the remainder of dividing a number computed from the account. Order then holds within the account, which is where the business needs it. Debezium's router follows the same logic at the destination: it uses the aggregate's identifier as the message key, to keep order within the partition [@debezium].
 
+Two books put the weight in different places. When he describes the pattern, Khononov deals with not losing the notice, and says nothing about order [@khononov2021, p. 145-147]. Kleppmann treats the two demands together: whoever maintains derived data usually depends on the order of the changes, and many queues lose it when they redeliver what wasn't confirmed [@kleppmann2017, p. 507]. If your consumer maintains a copy, follow the second.
+
 ## Reading the log instead of the table
 The database already keeps a list of everything that was committed: the transaction log. Reading from it solves both the repeated query and the cursor problem at once, because transactions appear in the order in which they committed. The CDC lesson explains the mechanism. Two consequences for the outbox matter here.
 
@@ -419,6 +428,9 @@ commit;
 ```
 
 The first argument asks for the message to belong to the transaction; with `false`, it would go out even if the transaction were undone, and the false notice would be back. The gain is having no table to clean. The price is having no table to *query*: the question "what is pending?" no longer has an answer in SQL.
+
+## When the transaction covers only one document
+There are databases in which atomicity reaches one document and stops there. Khononov keeps the pending notices inside the aggregate's own record, saved together with the state [@khononov2021, p. 146]. The "no invention" property still stands. The costs that follow are the lesson's. The document grows until it is cleaned. Marking as sent competes for the record with whoever is doing business. And finding the pending ones requires an index that crosses all the documents. In exchange, the order within the aggregate comes ready-made: it is the position in the list.
 
 # quebre
 ## What each author means by "exactly once"
@@ -477,6 +489,11 @@ A consumer may be careful and still go wrong if the second execution *decides di
 
 The remedy is to decide once. The consumer saves the decision, with the number it will use in the call, and only then calls. In other words: the consumer has an outbox too.
 
+## The copy born before the outbox
+The four promises begin when the fact is saved. Imagine that Lia taps "pay", the signal drops, and the screen shows an error. The server did save the payment. Lia taps again, and a second one is born, with another number. The outbox delivers both, and the careful consumer accepts both, because they are different notices. No part failed.
+
+This is the end-to-end argument applied to data: network, transaction and stream processor only remove repeats along their own stretch. Kleppmann concludes that the identifier has to be born with whoever makes the request and travel the whole way, until a uniqueness rule in the database refuses the second [@kleppmann2017, p. 517-519]. The consequence for the outbox is the lesson's: derive the notice's number from the *request's* number, not from a counter on the server. How to receive that number is in [aula:idem].
+
 ## The table that never stops changing
 A healthy outbox has few pending rows and a great deal of turnover. That is an odd use for a relational database. In PostgreSQL, changing or deleting a row leaves a dead version behind, which a clean-up collects later. The manual warns that the ordinary clean-up may not be satisfactory when there are many dead versions because of mass updates or deletions, and that shrinking the file means rewriting the table [@pgvacuum]. Each notice marked as sent and later deleted produces two of those versions.
 
@@ -484,6 +501,8 @@ Three choices reduce the friction. A partial index, covering only the pending ro
 
 ## The database goes back in time, and the number repeats
 This defect appears only after a disaster, when nobody has the calm to investigate it. The service's database is restored from a backup made minutes earlier. The outbox table goes back too, along with the counter for the numbers. The next fact receives a number that *has already been used* and that the consumers have already seen.
+
+Something similar has happened with no restore at all. In an incident at GitHub, a MySQL copy that was behind was promoted to leader, and its counter handed out again keys that the old leader had already used. The same keys served as references in a Redis store, and private data appeared to the wrong people [@kleppmann2017, p. 157-158]. A change of leader can turn back time too.
 
 ```python rodar
 import sqlite3

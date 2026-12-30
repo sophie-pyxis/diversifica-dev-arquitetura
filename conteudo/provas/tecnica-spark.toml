@@ -1,0 +1,1177 @@
+tipo = "tecnica"
+niveis = [9]
+minutos = 90
+corte = 90
+pontos = [5, 3, 1, 0]
+conferido = "2026-12-30"
+modelo = "https://research.cs.wisc.edu/includes/quals/db.reading"
+[pt]
+arquivo = "tecnica-spark"
+titulo = "Prova técnica: Spark e Delta Lake"
+resumo = "Trinta questões de demonstração, leitura, conta e pesquisa, 90 minutos, 90 pontos de 150 para passar"
+calibre = "A altura é a de um exame de qualificação de doutorado. A referência é a lista de leitura do exame de bancos de dados da Universidade de Wisconsin-Madison, do outono de 2007, no link abaixo. De lá vêm assuntos que esta prova leva para o Spark e o Delta Lake: processamento de junções, otimização de consultas, controle de concorrência otimista, organização de arquivos e bancos paralelos. A lista pede compreensão profunda dos fundamentos e conhecimento da pesquisa. Ela é anterior ao Spark, e não informa tempo, número de questões nem corte: esses três são deste curso. Os códigos foram executados no Spark 4.3 e no Delta Lake 4.5, em um só computador. O que veio só da documentação está dito na explicação. Duas questões e um estudo partem de um repositório público da autora, com dados sintéticos. Os outros casos, nomes e números são inventados. Esta prova não é oficial, não prepara para nenhum exame em particular, e ninguém daquela universidade a revisou ou aprovou."
+[en]
+arquivo = "technical-spark"
+titulo = "Technical exam: Spark and Delta Lake"
+resumo = "Thirty questions on proofs, reading, sums and research, 90 minutes, 90 points out of 150 to pass"
+calibre = "The level is that of a doctoral qualifying exam. The reference is the reading list for the database exam at the University of Wisconsin-Madison, autumn 2007, in the link below. From it come subjects that this exam takes to Spark and Delta Lake: join processing, query optimisation, optimistic concurrency control, file organisation and parallel databases. The list asks for a deep understanding of the fundamentals and knowledge of the research. It predates Spark, and gives no duration, number of questions or pass mark: those three are this course's own. The code was run on Spark 4.3 and Delta Lake 4.5, on a single computer. Whatever came only from documentation is marked as such in the explanation. Two questions and one study start from a public repository of the author, with synthetic data. All other cases, names and numbers are invented. This exam is not official, does not prepare for any particular exam, and nobody at that university has reviewed or approved it."
+[dominios.pt]
+motor = "Motor, plano e recursos"
+juncao = "Shuffle, junção e concentração"
+fluxo = "Fluxo e estado"
+delta = "Delta Lake: log, transação e arquivos"
+plataforma = "Plataforma, acesso e custo"
+[dominios.en]
+motor = "Engine, plan and resources"
+juncao = "Shuffle, joins and skew"
+fluxo = "Streams and state"
+delta = "Delta Lake: log, transactions and files"
+plataforma = "Platform, access and cost"
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["joinspark"]
+[questoes.pt]
+titulo = "O lado pequeno que não pode viajar"
+caso = '''`R` tem 3 linhas, com chaves 1, 2 e 3. `S` tem 2 bilhões de linhas. Alguém escreve um motor próprio e "prova" que difundir `R` serve para `R LEFT JOIN S`, a junção que conserva toda linha de `R`:
+
+1. Cada tarefa recebe `R` inteira e uma parte de `S`.
+2. Todo par de `R` com `S` aparece em exatamente uma tarefa.
+3. Cada tarefa emite, com nulos, as linhas de `R` sem par na sua parte.
+4. A união das saídas é a junção pedida.
+
+Em um teste, `S` tinha três partes, com as chaves {1}, {2} e {1}.'''
+pergunta = "Onde a prova falha, e o que ela ainda permite afirmar?"
+opcoes = [
+  ["No passo 3: as linhas sem par saem repetidas, uma vez por tarefa. Um `DISTINCT` sobre a saída final conserta o resultado para a junção à esquerda.", 3, "Acha o passo certo e vê a repetição. Mas o `DISTINCT` deixa as linhas nulas das chaves 1 e 2, que têm par em outra parte, e ainda apaga repetições legítimas."],
+  ["No passo 3: não ter par em uma parte não é não ter par em `S`. O teste emite 6 linhas com nulos em vez de 1. Para a junção interna, a prova vale.", 5, "As tarefas emitem {2, 3}, {1, 3} e {2, 3}, e só a chave 3 não tem par de verdade. Saber disso exige juntar o que todas as tarefas viram. Sem o passo 3, sobra a junção interna, que está certa. No Spark 4.3, a dica de difundir `R` foi seguida na junção interna e ignorada na junção à esquerda."],
+  ["No passo 2: uma chave repetida em várias partes de `S` faz o mesmo par aparecer em mais de uma tarefa, e a saída cresce sem controle.", 1, "Cada linha de `S` está em uma só parte, então cada par sai uma vez. Se a chave 1 está em duas linhas de `S`, dois pares é o resultado correto."],
+  ["Em nenhum passo. O que falta é memória: com `R` pequena, a prova vale para as junções interna, à esquerda e completa, e o limite é só de tamanho.", 0, "Trata uma questão de correção como se fosse de capacidade. Com três linhas em `R`, a memória sobra e o resultado sai errado do mesmo jeito."],
+]
+[questoes.en]
+titulo = "The small side that cannot travel"
+caso = '''`R` has 3 rows, with keys 1, 2 and 3. `S` has 2 billion rows. Somebody writes their own engine and "proves" that broadcasting `R` works for `R LEFT JOIN S`, the join that keeps every row of `R`:
+
+1. Each task receives the whole of `R` and one part of `S`.
+2. Every pair of `R` with `S` appears in exactly one task.
+3. Each task emits, with nulls, the rows of `R` with no match in its part.
+4. The union of the outputs is the join we asked for.
+
+In a test, `S` had three parts, with the keys {1}, {2} and {1}.'''
+pergunta = "Where does the proof fail, and what does it still allow us to claim?"
+opcoes = [
+  ["At step 3: the unmatched rows come out repeated, once per task. A `DISTINCT` over the final output repairs the result for the left join.", 3, "It finds the right step and sees the repetition. But the `DISTINCT` leaves the null rows of keys 1 and 2, which have a match in another part, and also deletes legitimate repeats."],
+  ["At step 3: no match in one part is not the same as no match in `S`. The test emits 6 rows with nulls instead of 1. For the inner join, the proof holds.", 5, "The tasks emit {2, 3}, {1, 3} and {2, 3}, and only key 3 truly has no match. Knowing that requires combining what all tasks saw. Without step 3 the inner join remains, and it is correct. In Spark 4.3, the hint to broadcast `R` was followed in the inner join and ignored in the left join."],
+  ["At step 2: a key repeated in several parts of `S` makes the same pair appear in more than one task, and the output grows out of control.", 1, "Each row of `S` is in a single part, so each pair comes out once. If key 1 is in two rows of `S`, two pairs is the correct result."],
+  ["At no step. What is missing is memory: with a small `R`, the proof holds for inner, left and full joins, and the only limit is one of size.", 0, "It treats a question of correctness as one of capacity. With three rows in `R` there is memory to spare, and the result is wrong all the same."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["skew", "joinspark"]
+[questoes.pt]
+titulo = "Quanto sal na chave pesada"
+caso = '''Uma junção reparte `G` = 300 GB de fatos entre muitas tarefas. Uma chave tem fração `p` = 30% dos fatos. O plano é dividir essa chave em `s` pedaços e copiar `s` vezes as linhas dela no lado pequeno, que somam `b` = 0,03 GB.
+
+Uma pessoa modela o custo que quer reduzir assim: o que a tarefa mais pesada lê, `pG/s`, mais o total de cópias que o motor precisa mover, `sb`. Ela aceita somar os dois com o mesmo peso.
+
+A equipe defende: "quanto mais sal, melhor, porque a tarefa pesada só diminui".'''
+pergunta = "O que o modelo diz?"
+opcoes = [
+  ["O melhor é `s` = 4, o menor inteiro que leva a chave de 30% para menos de 10% dos fatos, porque o sal só precisa igualar as chaves comuns.", 0, "Com `s` = 4, a tarefa pesada ainda lê 22,5 GB. A fração de 10% não tem significado: o que importa é a carga da tarefa mais pesada, e não a comparação entre chaves."],
+  ["O custo cai sempre, mas cada vez menos. Escolha `s` igual ao número de tarefas do estágio, porque além disso não há quem processe os pedaços.", 1, "A primeira parte do custo cai sempre; a soma, não. O número de tarefas é um teto razoável na prática, mas o modelo encontra o mínimo bem antes, se houver centenas de tarefas."],
+  ["Há um ótimo perto de `s` = 55, com custo de 3,3 GB. Se os fatos crescerem 4 vezes, o sal ideal dobra, porque ele cresce com a raiz.", 5, "A soma `pG/s + sb` é mínima quando as duas partes se igualam: `s` é a raiz de `pG/b`, ou seja, de 3.000. Com `s` = 1.000, o custo volta a 30 GB, quase todo de cópias. A raiz explica por que quadruplicar os fatos só dobra o sal."],
+  ["Há um ótimo perto de `s` = 55, com custo de 3,3 GB. Se os fatos crescerem 4 vezes, o sal ideal também cresce 4 vezes, na mesma proporção.", 3, "O ótimo de hoje está certo e já derruba a frase da equipe. O erro vem na previsão: com 1.200 GB, `pG/b` é 12.000, e a raiz é 110, e não 219."],
+]
+[questoes.en]
+titulo = "How much salt on the heavy key"
+caso = '''A join spreads `G` = 300 GB of facts over many tasks. One key holds a fraction `p` = 30% of the facts. The plan is to split that key into `s` pieces and copy its rows on the small side `s` times; they add up to `b` = 0.03 GB.
+
+Someone models the cost to be reduced like this: what the heaviest task reads, `pG/s`, plus the total of copies the engine has to move, `sb`. They accept adding the two with equal weight.
+
+The team argues: "the more salt the better, because the heavy task only gets smaller".'''
+pergunta = "What does the model say?"
+opcoes = [
+  ["The best is `s` = 4, the smallest whole number that takes the 30% key below 10% of the facts, because salt only has to bring it level with ordinary keys.", 0, "With `s` = 4, the heavy task still reads 22.5 GB. The 10% fraction means nothing here: what matters is the load of the heaviest task, and not the comparison between keys."],
+  ["The cost always falls, but by less and less. Choose `s` equal to the number of tasks in the stage, because beyond that nobody is there to process the pieces.", 1, "The first part of the cost always falls; the sum does not. The number of tasks is a reasonable ceiling in practice, but the model finds its minimum well before, if there are hundreds of tasks."],
+  ["There is an optimum near `s` = 55, with a cost of 3.3 GB. If the facts grow 4 times, the ideal salt only doubles, because it grows with the square root.", 5, "The sum `pG/s + sb` is smallest when the two parts are equal: `s` is the square root of `pG/b`, that is, of 3,000. With `s` = 1,000 the cost is back to 30 GB, nearly all of it copies. The root explains why four times the facts only doubles the salt."],
+  ["There is an optimum near `s` = 55, with a cost of 3.3 GB. If the facts grow 4 times, the ideal salt also grows 4 times, in the same proportion.", 3, "Today's optimum is right and already defeats the team's sentence. The error is in the forecast: with 1,200 GB, `pG/b` is 12,000 and the root is 110, not 219."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["tamanho", "sparkui"]
+[questoes.pt]
+titulo = "A divisão que promete dois minutos"
+caso = '''Um estágio tem muitas tarefas independentes. Somadas, dão 6.000 segundos de trabalho, e a mais longa leva 90. Há 50 núcleos iguais, e nenhum fica parado enquanto existe tarefa na fila. A ordem da fila é qualquer uma.
+
+A proposta diz: "6.000 dividido por 50 dá 120 segundos. Esse é o prazo que podemos prometer".'''
+pergunta = "Sem saber mais nada, qual é o menor prazo que dá para garantir?"
+opcoes = [
+  ["208,2 segundos. No pior caso, a tarefa de 90 começa por último, quando os 5.910 segundos restantes já ocuparam todos os núcleos.", 5, "A última tarefa a terminar só esperou enquanto todos os núcleos estavam ocupados, no máximo 5.910 / 50 = 118,2 segundos. Depois leva até 90: o limite é 208,2. Simulamos 5.910 tarefas de 1 segundo com a longa no fim, e deu 208."],
+  ["Nenhum. Sem a distribuição das durações, um limite no pior caso não existe, e só uma simulação com dados reais daria um número defensável.", 0, "A distribuição melhora a estimativa, mas o pior caso depende só da soma, da maior tarefa e do número de núcleos. Exigir mais dados aqui adia uma resposta que já existe."],
+  ["120 segundos, porque nenhum núcleo fica parado com tarefa na fila, e 90 é menor que 120, então a tarefa longa cabe dentro da média.", 3, "120 é o piso, e não a garantia. Só se chega a ele quando tudo termina junto. Se a tarefa longa começar no segundo 118, os outros 49 núcleos ficam ociosos no final."],
+  ["210 segundos: 120 da média mais 90 da tarefa mais longa. É um teto seguro, embora nenhuma fila real chegue perto dele.", 1, "O teto é válido, mas está um pouco folgado, porque conta a tarefa longa também na média. E a frase final é falsa: a fila com a longa no fim dá 208."],
+]
+[questoes.en]
+titulo = "The division that promises two minutes"
+caso = '''A stage has many independent tasks. Added up, they come to 6,000 seconds of work, and the longest takes 90. There are 50 identical cores, and none stands idle while there is a task in the queue. The order of the queue can be anything.
+
+The proposal says: "6,000 divided by 50 is 120 seconds. That is the deadline we can promise".'''
+pergunta = "Knowing nothing else, what is the shortest deadline that can be guaranteed?"
+opcoes = [
+  ["208.2 seconds. In the worst case the 90-second task starts last, when the other 5,910 seconds have already kept every core busy.", 5, "The last task to finish only waited while all cores were busy, at most 5,910 / 50 = 118.2 seconds. Then it takes up to 90: the limit is 208.2. We simulated 5,910 one-second tasks with the long one at the end, and got 208."],
+  ["None. Without the distribution of durations a worst-case limit does not exist, and only a simulation with real data would give a defensible number.", 0, "The distribution improves the estimate, but the worst case depends only on the sum, the largest task and the number of cores. Asking for more data here postpones an answer that already exists."],
+  ["120 seconds, because no core stands idle with a task in the queue, and 90 is less than 120, so the long task fits inside the average.", 3, "120 is the floor, not the guarantee. It is reached only when everything finishes together. If the long task starts at second 118, the other 49 cores are idle at the end."],
+  ["210 seconds: 120 from the average plus 90 from the longest task. It is a safe ceiling, although no real queue comes anywhere near it.", 1, "The ceiling is valid but slightly loose, because it counts the long task in the average as well. And the last sentence is false: the queue with the long one at the end gives 208."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["shuffle"]
+[questoes.pt]
+titulo = "Contar antes de mandar"
+caso = '''Um `groupBy` por cliente soma compras. São 200 partições de entrada, com 1 milhão de linhas em cada, e 1 milhão de clientes. Cada linha cai em um cliente sorteado, com a mesma chance para todos. Antes do shuffle, cada tarefa já soma as linhas do mesmo cliente que encontrou na sua partição.
+
+O documento de projeto afirma: "como só há 1 milhão de clientes, no máximo 1 milhão de linhas atravessa a rede".'''
+pergunta = "Quantas linhas atravessam, mais ou menos?"
+opcoes = [
+  ["Cerca de 1 milhão. As tarefas somam em conjunto antes de enviar, então cada cliente atravessa a rede só uma vez.", 1, "É o que o documento supõe. As tarefas de entrada não conversam entre si; juntar os parciais do mesmo cliente é justamente o trabalho do shuffle."],
+  ["Cerca de 200 milhões. Com tantos clientes quanto linhas na partição, quase nenhum se repete, e somar antes não reduz nada.", 3, "O sentido está certo: a redução é fraca. Mas “tantos quanto” ainda produz muitas repetições, e 37% das linhas somem. Com 20 milhões de clientes, seriam 195 milhões."],
+  ["Cerca de 5 mil por tarefa, 1 milhão no total, porque os clientes se dividem por igual entre as 200 partições de entrada.", 0, "Isso valeria se o dado já chegasse repartido por cliente, e então nem haveria shuffle. No enunciado, qualquer cliente pode aparecer em qualquer partição."],
+  ["Cerca de 126 milhões. Cada tarefa encontra em torno de 63% dos clientes e manda uma linha para cada um deles pela rede.", 5, "A chance de um cliente não aparecer em 1 milhão de sorteios é perto de 1/e, 37%. Sobram 632 mil por tarefa, vezes 200. Medimos com 200 mil linhas e 200 mil chaves por partição no Spark: 63,0% a 63,2%. A soma antecipada só brilha quando há muito menos chaves do que linhas por partição."],
+]
+[questoes.en]
+titulo = "Counting before sending"
+caso = '''A `groupBy` on customer adds up purchases. There are 200 input partitions, with 1 million rows each, and 1 million customers. Each row falls on a randomly drawn customer, with the same chance for all. Before the shuffle, each task already adds up the rows of the same customer that it found in its partition.
+
+The design document states: "as there are only 1 million customers, at most 1 million rows cross the network".'''
+pergunta = "Roughly how many rows cross?"
+opcoes = [
+  ["About 1 million. The tasks add up together before sending, so each customer crosses the network only once.", 1, "That is what the document assumes. Input tasks do not talk to each other; bringing together the partial sums of one customer is precisely the job of the shuffle."],
+  ["About 200 million. With as many customers as rows in a partition, hardly any is repeated, and adding up early reduces nothing.", 3, "The direction is right: the reduction is weak. But “as many as” still produces plenty of repeats, and 37% of the rows disappear. With 20 million customers, it would be 195 million."],
+  ["About 5,000 per task, 1 million in total, because the customers are divided equally among the 200 input partitions.", 0, "That would hold if the data arrived already partitioned by customer, and then there would be no shuffle at all. In this case, any customer can appear in any partition."],
+  ["About 126 million. Each task finds around 63% of the customers and sends one row for each of them across the network.", 5, "The chance that a customer does not appear in 1 million draws is close to 1/e, 37%. That leaves 632,000 per task, times 200. We measured it in Spark with 200,000 rows and 200,000 keys per partition: 63.0% to 63.2%. Adding up early only shines when there are far fewer keys than rows per partition."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["ssfluxo"]
+[questoes.pt]
+titulo = "Dois relógios e um estado sem fim"
+caso = '''Uma junção liga dois fluxos, exibições e cliques, pelo código do anúncio exibido. O código nunca se repete. A demonstração de que o estado tem tamanho limitado diz:
+
+1. Cada fluxo tem marca d'água de 10 minutos.
+2. A marca d'água avança enquanto chegam eventos.
+3. Logo, toda linha guardada um dia fica mais velha que a marca e é descartada.
+
+A condição escrita na junção é só a igualdade dos códigos. Em um teste com 10 linhas novas por hora, o estado cresceu 10, 20, 30, até 70.'''
+pergunta = "Que hipótese falta?"
+opcoes = [
+  ["Um código único nos dois lados. Se os códigos se repetem, cada linha pode ter vários pares, e o motor precisa manter todas para sempre.", 0, "O enunciado já garante que o código não se repete. E o motor nem usa essa garantia: ele não sabe que, achado um par, a linha poderia sair."],
+  ["Uma marca d'água maior. Com 10 minutos, ela não alcança as linhas de uma hora antes, e por isso elas se acumulam no estado.", 3, "A direção está invertida: marca maior segura as linhas por mais tempo. E no teste as horas passam, então a marca já ultrapassou as linhas antigas, que continuam lá."],
+  ["Uma condição de tempo entre os dois lados, como “o clique vem até 30 minutos depois”. Sem ela, uma linha velha ainda pode achar par.", 5, "O passo 3 confunde ficar velha com ficar inútil. Um clique dentro do prazo pode trazer o código de uma exibição de ontem, e jogá-la fora mudaria o resultado. No mesmo teste, com o limite de 30 minutos na junção, o estado parou em 10 linhas."],
+  ["Que os dois fluxos avancem juntos. Se um deles parar, a marca usada, que é a menor das duas, para também, e nada mais é descartado.", 1, "É um risco verdadeiro, e merece alarme. Mas no teste os dois fluxos receberam linhas toda hora, e o estado cresceu assim mesmo."],
+]
+[questoes.en]
+titulo = "Two clocks and an endless state"
+caso = '''A join links two streams, impressions and clicks, by the code of the advert shown. The code never repeats. The proof that the state has a bounded size says:
+
+1. Each stream has a 10-minute watermark.
+2. The watermark advances as long as events arrive.
+3. Therefore every stored row one day becomes older than the watermark and is dropped.
+
+The condition written in the join is only the equality of the codes. In a test with 10 new rows per hour, the state grew 10, 20, 30, up to 70.'''
+pergunta = "Which hypothesis is missing?"
+opcoes = [
+  ["A unique code on both sides. If codes repeat, each row may have several matches, and the engine has to keep all of them for ever.", 0, "The case already guarantees that the code does not repeat. And the engine does not even use that guarantee: it does not know that the row could leave once it has found a match."],
+  ["A larger watermark. At 10 minutes it does not reach the rows of an hour before, and that is why they pile up in the state.", 3, "The direction is reversed: a larger one holds rows for longer. And in the test the hours go by, so the watermark has already passed the old rows, which are still there."],
+  ["A time condition between the two sides, such as “the click comes within 30 minutes”. Without it, an old row can still find a match.", 5, "Step 3 confuses becoming old with becoming useless. A click that is on time may carry the code of yesterday's impression, and throwing that away would change the result. In the same test, with the 30-minute limit in the join, the state stopped at 10 rows."],
+  ["That both streams advance together. If one of them stops, the watermark in use, the smaller of the two, stops as well, and nothing more is dropped.", 1, "It is a real risk and deserves an alarm. But in the test both streams received rows every hour, and the state grew all the same."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["occ"]
+[questoes.pt]
+titulo = "Cada tabela está certa"
+caso = '''Duas tabelas Delta, `a` e `b`, têm uma linha cada, com valor 1. Dois trabalhos começam juntos:
+
+```texto
+T1: lê a (1), grava b = a + 10
+T2: lê b (1), grava a = b + 100
+```
+
+Os dois leem antes de qualquer gravação e os dois confirmam sem conflito. Final: `a` = 101 e `b` = 11.
+
+A equipe argumenta: "cada tabela aceita gravações em uma ordem serial. O conjunto das duas, portanto, também é serial".'''
+pergunta = "O argumento vale?"
+opcoes = [
+  ["Não. Em série, o segundo trabalho leria o resultado do primeiro: `b` seria 111 ou `a` seria 111. O log de cada tabela não vê o que foi lido na outra.", 5, "T1 e depois T2 dá `b` = 11 e `a` = 111. T2 e depois T1 dá `a` = 101 e `b` = 111. O final visto não é nenhum dos dois. Rodamos no Delta 4.5, e as duas gravações passaram. O conserto é ter um só trabalho, uma só tabela ou uma ordem fixa no orquestrador."],
+  ["Sim. T1 só gravou em `b` e T2 só gravou em `a`. Como não disputam arquivo nenhum, qualquer ordem entre eles produz o mesmo resultado.", 1, "Olha só para as gravações. Cada um leu o que o outro mudou, e por isso a ordem importa: as duas ordens possíveis dão finais diferentes entre si e diferentes deste."],
+  ["Sim, desde que os dois relógios concordem. A ordem serial é a dos horários de confirmação, e o histórico das tabelas mostra qual veio antes.", 0, "O histórico mostra uma ordem de confirmação, mas a ordem precisa também explicar as leituras. Quem confirmou depois leu um valor que já não valia."],
+  ["Não. O conflito deixou de ser detectado porque o isolamento padrão é frouxo. Com o nível mais rígido nas duas tabelas, um dos trabalhos falharia.", 3, "A conclusão está certa e a suspeita é razoável. Mas o nível mais rígido também é conferido tabela a tabela: em `b` só T1 gravou, em `a` só T2, e nada conflita."],
+]
+[questoes.en]
+titulo = "Each table is right"
+caso = '''Two Delta tables, `a` and `b`, have one row each, with value 1. Two jobs start together:
+
+```texto
+T1: reads a (1), writes b = a + 10
+T2: reads b (1), writes a = b + 100
+```
+
+Both read before any write, and both commit without conflict. Final: `a` = 101 and `b` = 11.
+
+The team argues: "each table accepts writes in a serial order. The two together are therefore serial as well".'''
+pergunta = "Is the argument valid?"
+opcoes = [
+  ["No. In series, the second job would read the result of the first: `b` would be 111 or `a` would be 111. Each table's log does not see what was read in the other.", 5, "T1 and then T2 gives `b` = 11 and `a` = 111. T2 and then T1 gives `a` = 101 and `b` = 111. The final state is neither. We ran it on Delta 4.5, and both writes went through. The remedy is a single job, a single table or a fixed order in the orchestrator."],
+  ["Yes. T1 only wrote to `b` and T2 only wrote to `a`. As they do not compete for any file, any order between them produces the same result.", 1, "It looks only at the writes. Each one read what the other changed, so order matters: the two possible orders give final states that differ from each other and from this one."],
+  ["Yes, provided the two clocks agree. The serial order is that of the commit times, and the history of the tables shows which came first.", 0, "The history shows an order of commits, but the order also has to explain the reads. Whoever committed second had read a value that no longer held."],
+  ["No. The conflict went undetected because the default isolation is loose. With the strictest level on both tables, one of the jobs would fail.", 3, "The conclusion is right and the suspicion is reasonable. But the strictest level is also checked table by table: only T1 wrote to `b`, only T2 wrote to `a`, and nothing conflicts."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["parquet"]
+[questoes.pt]
+titulo = "Um em dez mil, sem ordem nenhuma"
+caso = '''Uma tabela em Parquet guarda leituras em ordem aleatória. O filtro `valor > 900` escolhe 1 linha em cada 10 mil, espalhadas ao acaso. O leitor pula um grupo de linhas quando o maior valor do grupo não passa de 900. Hoje cada grupo tem 1 milhão de linhas, e nenhum é pulado.
+
+Uma pessoa propõe grupos de 10 mil linhas, e um colega contesta: "em média haverá uma linha boa por grupo, então a estatística continua sem servir para nada".'''
+pergunta = "Que fração dos grupos o leitor pularia com 10 mil linhas por grupo?"
+opcoes = [
+  ["Cerca de 90%, porque cada grupo ficou 100 vezes menor e a chance de conter uma linha rara cai na mesma proporção do tamanho.", 1, "90% é o que sai com grupos de mil linhas, e não de 10 mil. A chance só cai na proporção do tamanho quando ela já é pequena."],
+  ["Cerca de 99,99%, a fração de linhas que não passa no filtro. A estatística de máximo deixa ler só os grupos onde a linha está.", 0, "Troca a fração de linhas pela de grupos. Um grupo inteiro é lido por causa de uma linha, e aqui 63% deles têm ao menos uma."],
+  ["Cerca de 0%. Com uma linha boa por grupo em média, todo grupo tem de ser lido, e só ordenar os dados muda isso.", 3, "Ordenar é mesmo o remédio mais forte. Mas a média de um não obriga cada grupo a ter um: é a mesma razão por que dez cartas sorteadas entre dez caixas deixam caixas vazias."],
+  ["Cerca de 37%. Uma linha boa em média não quer dizer uma em cada grupo: muitos ficam com duas ou mais, e outros sem nenhuma.", 5, "O grupo só é pulado se nenhuma das 10 mil linhas passar: 0,9999 elevado a 10.000 dá 0,368. Uma simulação com 200 grupos pulou 33,5%, perto do esperado. Ainda é pouco: agrupar os dados por `valor` pularia quase tudo, sem multiplicar resumos."],
+]
+[questoes.en]
+titulo = "One in ten thousand, in no order at all"
+caso = '''A Parquet table stores readings in random order. The filter `value > 900` selects 1 row in every 10,000, scattered at random. The reader skips a row group when the largest value in the group does not exceed 900. Today each group has 1 million rows, and none is skipped.
+
+Someone proposes groups of 10,000 rows, and a colleague objects: "on average there will be one good row per group, so the statistic will still be of no use".'''
+pergunta = "What fraction of the groups would the reader skip with 10,000 rows per group?"
+opcoes = [
+  ["About 90%, because each group is now 100 times smaller and the chance of holding a rare row falls in the same proportion as the size.", 1, "90% is what comes out with groups of a thousand rows, not 10,000. The chance only falls in proportion to the size when it is already small."],
+  ["About 99.99%, the fraction of rows that fail the filter. The maximum lets the reader open only the groups where the row is.", 0, "It swaps the fraction of rows for that of groups. A whole group is read because of one row, and here 63% of them have at least one."],
+  ["About 0%. With one good row per group on average, every group has to be read, and only sorting the data changes that.", 3, "Sorting is indeed the strongest remedy. But an average of one does not force each group to have one: ten letters dropped at random into ten boxes leave some boxes empty for the same reason."],
+  ["About 37%. One good row on average does not mean one in each group: many have two or more, and others have none.", 5, "A group is skipped only if none of its 10,000 rows passes: 0.9999 to the power of 10,000 is 0.368. A simulation with 200 groups skipped 33.5%, close to what was expected. It is still little: clustering the data by `value` would skip nearly everything, without multiplying summaries."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["catalyst", "plano"]
+[questoes.pt]
+titulo = "Dez linhas antes ou depois"
+caso = '''Um otimizador quer empurrar o limite para a leitura. `A` tem mil linhas, `B` tem dez, e a consulta termina em `LIMIT 10`, sem `ORDER BY`. A regra proposta é:
+
+```texto
+Limite(10, A ⋈ B)  ->  Limite(10, Limite(10, A) ⋈ B)
+```
+
+A demonstração diz: "sem ordenação, quaisquer 10 linhas do resultado servem; logo, quaisquer 10 linhas de `A` também servem".'''
+pergunta = "Para que tipo de junção a regra é correta?"
+opcoes = [
+  ["Para as duas, interna e à esquerda, se `B` tiver chave única, porque aí a junção não multiplica linhas de `A` e o limite conta certo.", 3, "A chave única evita linhas a mais, e isso nunca foi problema, porque o limite de fora continua lá. O perigo são linhas a menos, e a chave única não o evita."],
+  ["Para a junção à esquerda, que conserva `A`: cada linha de `A` gera ao menos uma de saída, então dez linhas de `A` já garantem dez.", 5, "Falta à prova a hipótese de que nenhuma linha de `A` some. Na junção interna, as dez escolhidas podem não ter par: no nosso teste, a troca devolveu 0 linhas em vez de 10. O plano do Spark mostra o limite empurrado para `A` na junção à esquerda, e não na interna."],
+  ["Para a junção interna quando toda linha de `A` tem par em `B`, o que uma chave estrangeira obrigatória garante. Nas demais, não.", 0, "A condição descrita é suficiente, e a ideia de não perder linhas está certa. Mas “nas demais, não” é falso: a junção à esquerda dispensa qualquer garantia sobre os dados."],
+  ["Para nenhuma. Sem `ORDER BY` o resultado já é indefinido, e empurrar o limite poderia trocar as linhas que a consulta devolveria.", 1, "Trocar as linhas é permitido: qualquer escolha de dez linhas do resultado está certa. O que não se permite é devolver menos do que dez quando há dez."],
+]
+[questoes.en]
+titulo = "Ten rows before or after"
+caso = '''An optimiser wants to push the limit down to the read. `A` has a thousand rows, `B` has ten, and the query ends in `LIMIT 10`, with no `ORDER BY`. The proposed rule is:
+
+```texto
+Limit(10, A ⋈ B)  ->  Limit(10, Limit(10, A) ⋈ B)
+```
+
+The proof says: "with no ordering, any 10 rows of the result will do; therefore any 10 rows of `A` will do as well".'''
+pergunta = "For which kind of join is the rule correct?"
+opcoes = [
+  ["For both, inner and left, if `B` has a unique key, because then the join does not multiply rows of `A` and the limit counts correctly.", 3, "The unique key prevents extra rows, and those were never a problem, because the outer limit is still there. The danger is too few rows, and the unique key does not prevent that."],
+  ["For the left join, which keeps `A`: each row of `A` produces at least one output row, so ten rows of `A` are enough to guarantee ten.", 5, "The proof lacks the hypothesis that no row of `A` disappears. In the inner join, the ten chosen may have no match: in our test, the swap returned 0 rows instead of 10. Spark's plan shows the limit pushed to `A` in the left join, and not in the inner one."],
+  ["For the inner join when every row of `A` has a match in `B`, which a compulsory foreign key guarantees. For the others, no.", 0, "The condition described is sufficient, and the idea of not losing rows is right. But “for the others, no” is false: the left join needs no guarantee about the data at all."],
+  ["For neither. Without `ORDER BY` the result is already undefined, and pushing the limit could change the rows that the query would return.", 1, "Changing the rows is allowed: any choice of ten rows of the result is right. What is not allowed is to return fewer than ten when there are ten."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["driver", "shuffle"]
+[questoes.pt]
+titulo = "A média que muda com o cluster"
+caso = '''Uma pessoa calcula a média de um RDD de números com uma função de juntar dois a dois:
+
+```python
+def junta(x, y):
+    return (x + y) / 2
+
+media = numeros.reduce(junta)
+```
+
+Com os valores 1, 2, 3, 4 e 100, saíram 51,6 em uma partição, 26,6 em duas e 26,9 em três. A média certa é 22. A documentação dela diz: "`junta(x, y)` é igual a `junta(y, x)`, então a ordem em que o Spark combina não importa".'''
+pergunta = "Que propriedade falta, e qual é o conserto?"
+opcoes = [
+  ["Falta a associativa: trocar x por y não protege quando o agrupamento muda. Junte pares de soma e contagem, e divida uma vez no fim.", 5, "`junta(junta(1, 2), 3)` dá 2,25, e `junta(1, junta(2, 3))` dá 1,75. Cada divisão em partições é um agrupamento diferente. Somar pares (soma, contagem) é comutativo e associativo, e o par guarda o peso que a média sozinha perdeu."],
+  ["Falta a associativa. Force uma só partição antes do `reduce`, com `coalesce(1)`, para que o agrupamento seja sempre o mesmo.", 3, "A propriedade está certa, e o resultado passa a se repetir. Mas ele se repete errado: com uma partição saiu 51,6, e a média é 22."],
+  ["Falta o elemento neutro. Comece de zero com `fold(0, junta)`, para que partições vazias não alterem o resultado da combinação.", 1, "Zero não é neutro aqui: juntar 0 com 10 dá 5. O neutro é uma exigência de `fold`, e nem um neutro verdadeiro consertaria o agrupamento."],
+  ["Nenhuma: a diferença é arredondamento de número de ponto flutuante, que depende da ordem. Use um tipo decimal com escala fixa e ela some.", 0, "O arredondamento muda as últimas casas, e aqui a resposta foi de 26 para 51. Com decimais exatos, os três resultados continuariam diferentes."],
+]
+[questoes.en]
+titulo = "The average that changes with the cluster"
+caso = '''Someone works out the average of an RDD of numbers with a function that joins two at a time:
+
+```python
+def join(x, y):
+    return (x + y) / 2
+
+average = numbers.reduce(join)
+```
+
+With the values 1, 2, 3, 4 and 100, it gave 51.6 on one partition, 26.6 on two and 26.9 on three. The right average is 22. Her documentation says: "`join(x, y)` equals `join(y, x)`, so the order in which Spark combines does not matter".'''
+pergunta = "Which property is missing, and what is the remedy?"
+opcoes = [
+  ["Associativity: swapping x and y is not enough when the grouping changes. Combine pairs of sum and count, and divide once at the end.", 5, "`join(join(1, 2), 3)` gives 2.25, and `join(1, join(2, 3))` gives 1.75. Each division into partitions is a different grouping. Adding pairs (sum, count) is commutative and associative, and the pair keeps the weight that the average alone has lost."],
+  ["Associativity. Force a single partition before the `reduce`, with `coalesce(1)`, so that the grouping is always the same.", 3, "The property is right, and the result becomes repeatable. But it repeats a wrong answer: one partition gave 51.6, and the average is 22."],
+  ["The neutral element. Start from zero with `fold(0, join)`, so that empty partitions do not alter the result of the combination.", 1, "Zero is not neutral here: joining 0 with 10 gives 5. The neutral element is a requirement of `fold`, and even a true one would not repair the grouping."],
+  ["None: the difference is floating-point rounding, which depends on the order. Use a decimal type with a fixed scale and it disappears.", 0, "Rounding changes the last decimal places, and here the answer went from 26 to 51. With exact decimals the three results would still be different."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["preguica", "cachespark"]
+[questoes.pt]
+titulo = "O desempate que ninguém escreveu"
+caso = '''O repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), com dados sintéticos, escolhe uma cópia de cada venda assim:
+
+```sql
+window copies as (
+  partition by sale_key
+  order by batch_id desc, _row)
+```
+
+Imagine que alguém leve a regra ao Spark, onde dois resultados saem dela: as linhas de `place = 1` vão para uma tabela, e as de `place > 1`, para outra. No caminho, `_row`, o número da linha no arquivo, foi cortado "por não ser regra de negócio". A justificativa: "tudo é função de bronze, então recalcular dá sempre o mesmo".'''
+pergunta = "O que pode acontecer?"
+opcoes = [
+  ["Nada muda nos totais: `row_number` dá um só primeiro lugar por venda, então cada tabela continua com a quantidade certa de linhas.", 1, "As quantidades batem mesmo, e é isso que torna o defeito difícil de ver. O valor escolhido pode mudar, e as duas tabelas podem discordar sobre quem venceu."],
+  ["Em um empate no mesmo lote, cada gravação pode eleger uma cópia diferente: uma linha cai nas duas tabelas, e outra, em nenhuma.", 5, "Sem `_row`, duas cópias do mesmo lote empatam, e vence a que chegar antes. As duas gravações são duas ações, e cada uma pode refazer a janela. No Spark, mudar só a ordem de chegada trocou o vencedor de 100 para 130; com `_row`, deu 100 nas duas vezes."],
+  ["As duas cópias empatadas recebem `place = 1`, e a venda sai em dobro na tabela limpa, porque a janela dá o mesmo número a quem empata.", 0, "Isso é o que `rank` faz. `row_number` numera sem repetir, e em um empate escolhe por conta própria quem vem primeiro."],
+  ["Em um empate no mesmo lote, a escolha varia entre execuções. Guardar o resultado da janela com `cache()` antes das duas gravações elimina o problema.", 3, "O empate está certo, e o cache costuma alinhar as duas gravações. Mas um bloco perdido é recalculado, e a carga de amanhã pode eleger outra cópia. O desempate escrito resolve os dois casos."],
+]
+[questoes.en]
+titulo = "The tie-break nobody wrote down"
+caso = '''The public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), with synthetic data, chooses one copy of each sale like this:
+
+```sql
+window copies as (
+  partition by sale_key
+  order by batch_id desc, _row)
+```
+
+Imagine that somebody takes the rule to Spark, where two results come out of it: rows with `place = 1` go to one table, and those with `place > 1` go to another. On the way, `_row`, the line number in the file, was cut "for not being a business rule". The justification: "everything is a function of bronze, so recalculating always gives the same".'''
+pergunta = "What can happen?"
+opcoes = [
+  ["Nothing changes in the totals: `row_number` gives a single first place per sale, so each table still has the right number of rows.", 1, "The row counts do match, and that is what makes the defect hard to see. The chosen value may change, and the two tables may disagree about who won."],
+  ["In a tie within one batch, each of the two writes may elect a different copy: one row lands in both tables, and another in neither.", 5, "Without `_row`, two copies from the same batch tie, and the one that arrives first wins. The two writes are two actions, and each may redo the window. In Spark, changing only the order of arrival moved the winner from 100 to 130; with `_row` it was 100 both times."],
+  ["Both tied copies receive `place = 1`, and the sale appears twice in the clean table, because the window gives the same number to those that tie.", 0, "That is what `rank` does. `row_number` numbers without repeats, and in a tie it chooses for itself who comes first."],
+  ["In a tie within one batch, the choice varies between runs. Keeping the result of the window with `cache()` before the two writes removes the problem.", 3, "The tie is right, and the cache usually lines up the two writes. But a lost block is recalculated, and tomorrow's load may elect another copy. A written tie-break resolves both cases."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["plano", "parquet"]
+[questoes.pt]
+titulo = "Um número onde havia texto"
+caso = '''Uma tabela em Parquet, ordenada por `conta`, guarda a conta como texto, sempre sem zeros à esquerda. A consulta filtra `conta = 42` e lê os 2 TB. Trechos do plano:
+
+```texto
+Scan parquet
+  PushedFilters: [IsNotNull(conta)]
+  ReadSchema: struct<conta:string,v:int>
+Filter
+  Condition: isnotnull(conta) AND
+             (cast(conta as bigint) = 42)
+```'''
+pergunta = "O que explica a leitura completa, e qual é o menor conserto?"
+opcoes = [
+  ["O leitor de Parquet não usa estatística em colunas de texto. Crie uma partição por `conta`, e o filtro passa a escolher a pasta certa.", 0, "Texto tem mínimo e máximo como os outros tipos, e com aspas a igualdade desce. Uma pasta por conta ainda criaria uma multidão de arquivos pequenos."],
+  ["O filtro desceu, como mostra `PushedFilters`. O problema é o tamanho dos grupos de linhas, e regravar com grupos menores daria mais chances de pular.", 1, "O que desceu foi só a parte que exclui nulos. A igualdade aparece depois, em `Filter`, quando as linhas já foram lidas."],
+  ["O filtro virou uma conta sobre a coluna. Regrave a tabela com `conta` como `bigint`, para que o tipo do filtro e o da coluna sejam iguais.", 3, "A causa está certa, e o tipo numérico também permitiria descer o filtro. Mas regravar 2 TB e avisar quem lê é muito para o que duas aspas resolvem."],
+  ["O filtro virou uma conta sobre a coluna, e as estatísticas do arquivo são do texto. Escreva `conta = '42'`, que desce até a leitura.", 5, "Mínimo e máximo de texto não dizem nada sobre o valor convertido em número: em texto, '9' vem depois de '42'. Com aspas, o Spark 4.3 mostrou `EqualTo(conta,42)` em `PushedFilters`. Como não há zeros à esquerda, as duas consultas devolvem as mesmas linhas."],
+]
+[questoes.en]
+titulo = "A number where there was text"
+caso = '''A Parquet table, sorted by `account`, stores the account as text, always without leading zeros. The query filters `account = 42` and reads all 2 TB. Extracts from the plan:
+
+```texto
+Scan parquet
+  PushedFilters: [IsNotNull(account)]
+  ReadSchema: struct<account:string,v:int>
+Filter
+  Condition: isnotnull(account) AND
+             (cast(account as bigint) = 42)
+```'''
+pergunta = "What explains the full read, and what is the smallest remedy?"
+opcoes = [
+  ["The Parquet reader does not use statistics on text columns. Create a partition by `account`, and the filter will then choose the right folder.", 0, "Text has a minimum and a maximum like other types, and with quotation marks the equality goes down. One folder per account would also create a crowd of small files."],
+  ["The filter did go down, as `PushedFilters` shows. The problem is the size of the row groups, and rewriting with smaller groups would give more chances to skip.", 1, "Only the part that excludes nulls went down. The equality appears later, in `Filter`, when the rows have already been read."],
+  ["The filter became a sum over the column. Rewrite the table with `account` as `bigint`, so that the type of the filter and that of the column match.", 3, "The cause is right, and a numeric type would also let the filter go down. But rewriting 2 TB and warning every reader is a lot for something two quotation marks resolve."],
+  ["The filter became a sum over the column, and the statistics in the file are about text. Write `account = '42'`, which goes down to the read.", 5, "The minimum and maximum of text say nothing about the value converted to a number: as text, '9' comes after '42'. With quotation marks, Spark 4.3 showed `EqualTo(account,42)` in `PushedFilters`. As there are no leading zeros, both queries return the same rows."],
+]
+
+[[questoes]]
+dominio = "plataforma"
+aulas = ["uc"]
+[questoes.pt]
+titulo = "A porta que parecia só abrir caminho"
+caso = '''No Unity Catalog, o grupo `analistas` tem hoje três concessões:
+
+```texto
+usar catálogo    em  credito
+usar esquema     em  credito.ouro
+SELECT           em  credito
+```
+
+As folhas de pagamento ficam em `credito.bronze`. Rui, analista, quer saber que tabelas existem ali. Um colega propõe conceder "usar esquema" em `credito.bronze` e explica: "é só abrir a porta. Direito de ler a gente não está dando".'''
+pergunta = "O que acontece se a proposta for aceita?"
+opcoes = [
+  ["Rui passa a ler as tabelas que existem hoje em `bronze`. As criadas depois pedem uma nova concessão, então o risco se limita à folha atual.", 3, "Enxerga o perigo principal. Mas a herança alcança também os objetos criados depois, e o risco cresce a cada tabela nova."],
+  ["Nada muda. O `SELECT` no catálogo só vale onde já havia a porta do esquema quando ele foi concedido; abrir outra depois não o estende.", 0, "A ordem das concessões não importa. As permissões são avaliadas juntas na hora da leitura."],
+  ["Rui passa a ler tudo em `bronze`, hoje e no futuro: o `SELECT` do catálogo já descia até lá e só faltava a porta. Para ver nomes, há `BROWSE`.", 5, "Ler exige as três permissões, e cada uma pode vir de cima. O `SELECT` dado no catálogo vale para as tabelas atuais e as futuras. O conserto de fundo é dar `SELECT` só em `ouro`. Conferimos as regras na documentação da Databricks; este caso não foi executado."],
+  ["Rui passa a ver os nomes e as colunas de `bronze`, sem os dados, porque usar um esquema e selecionar uma tabela são direitos separados.", 1, "São direitos separados mesmo, e esse é o raciocínio do colega. Falta somar o que o grupo já tem: o `SELECT` foi dado no catálogo inteiro."],
+]
+[questoes.en]
+titulo = "The door that seemed only to clear the way"
+caso = '''In the governance layer of Databricks, the group `analysts` holds three grants today:
+
+```texto
+use the catalogue   on  credit
+use the schema      on  credit.gold
+SELECT              on  credit
+```
+
+The payrolls are in `credit.bronze`. Rui, an analyst, wants to know which tables exist there. A colleague proposes granting "use the schema" on `credit.bronze` and explains: "it only opens the door. We are not giving any right to read".'''
+pergunta = "What happens if the proposal is accepted?"
+opcoes = [
+  ["Rui can read the tables that exist in `bronze` today. Those created later need a new grant, so the risk is limited to the current payroll and nothing beyond it.", 3, "It sees the main danger. But inheritance also reaches objects created later, and the risk grows with each new table."],
+  ["Nothing changes. The `SELECT` on `credit` only holds where the schema's door was already open when it was granted; opening another later does not extend it.", 0, "The order of the grants does not matter. Permissions are evaluated together at the time of reading."],
+  ["Rui can read everything in `bronze`, now and in future: the `SELECT` on `credit` already reached it and only the door was missing. For names, there is `BROWSE`.", 5, "Reading requires all three permissions, and each may come from above. A `SELECT` given on the catalogue covers current and future tables. The deeper remedy is to give `SELECT` only on `gold`. We checked the rules in the Databricks documentation; this case was not executed."],
+  ["Rui can see the names and columns of `bronze`, without the data, because using a schema and selecting from a table are separate rights.", 1, "They are indeed separate rights, and that is the colleague's reasoning. What is missing is adding what the group already has: `SELECT` was given on the whole of `credit`."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["cachespark", "preguica"]
+[questoes.pt]
+titulo = "Quatro pedaços e um contador"
+caso = '''Este código conta quantas vezes a função roda. O RDD tem 100 números em 4 partições de 25, a memória sobra e nenhuma tarefa falha:
+
+```python
+vistos = sc.accumulator(0)
+def marca(x):
+    vistos.add(1)
+    return x
+
+r = (sc.parallelize(range(100), 4)
+     .map(marca).cache())
+r.first(); print(vistos.value)
+r.count(); print(vistos.value)
+r.count(); print(vistos.value)
+```'''
+pergunta = "O que é impresso?"
+opcoes = [
+  ["1, 100 e 100. O `first` calcula e guarda uma linha, o primeiro `count` completa as outras 99, e o segundo só lê da memória.", 3, "Acerta que o cache é preenchido aos poucos e que o último `count` sai de graça. Erra a unidade: guarda-se a partição, e não a linha."],
+  ["25, 100 e 100. O cache guarda partições inteiras: `first` completa uma, o primeiro `count` faz as três que faltam, e o segundo não calcula nada.", 5, "Para guardar uma partição, o Spark precisa calculá-la toda, mesmo que `first` queira uma linha. Rodamos no Spark 4.3. Sem `cache()`, saiu 1, 101 e 201: `first` parou na primeira linha, e cada `count` refez tudo."],
+  ["100, 100 e 100. O `cache()` guarda o RDD na primeira ação, qualquer que seja ela, e as ações seguintes leem o que está guardado.", 1, "A primeira ação só toca as partições de que precisa. `first` precisa de uma, e as outras três continuam por calcular. É por isso que se usa `count` para encher um cache."],
+  ["0, 0 e 0. O acumulador vive nos executores, e o driver só recebe o valor quando uma ação sobre o próprio acumulador é chamada.", 0, "As tarefas devolvem suas parcelas ao driver quando terminam, dentro de qualquer ação. É por isso que `value` só pode ser lido no driver."],
+]
+[questoes.en]
+titulo = "Four pieces and a counter"
+caso = '''This code counts how many times the function runs. The RDD has 100 numbers in 4 partitions of 25, there is memory to spare and no task fails:
+
+```python
+seen = sc.accumulator(0)
+def mark(x):
+    seen.add(1)
+    return x
+
+r = (sc.parallelize(range(100), 4)
+     .map(mark).cache())
+r.first(); print(seen.value)
+r.count(); print(seen.value)
+r.count(); print(seen.value)
+```'''
+pergunta = "What is printed?"
+opcoes = [
+  ["1, 100 and 100. The `first` calculates and keeps one row, the first `count` completes the other 99, and the second only reads from memory.", 3, "It is right that the cache fills gradually and that the last `count` comes free. The unit is wrong: what is kept is the partition, not the row."],
+  ["25, 100 and 100. The cache keeps whole partitions: `first` completes one, the first `count` does the three still missing, and the second calculates nothing.", 5, "To keep a partition, Spark has to calculate all of it, even if `first` wants one row. We ran it on Spark 4.3. Without `cache()` it gave 1, 101 and 201: `first` stopped at the first row, and each `count` redid everything."],
+  ["100, 100 and 100. The `cache()` keeps the whole RDD at the first action, whichever action it is, and every later action reads what has already been stored.", 1, "The first action only touches the partitions it needs. `first` needs one, and the other three are still to be calculated. That is why people use `count` to fill a cache."],
+  ["0, 0 and 0. The accumulator lives in the executors, and the driver only receives its value when an action on the accumulator itself is called.", 0, "Tasks return their shares to the driver when they finish, within any action. That is why `value` can only be read on the driver."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["ssfluxo"]
+[questoes.pt]
+titulo = "O atrasado que entrou"
+caso = '''Um fluxo conta eventos em janelas de 10 minutos, com marca d'água de 10 minutos e saída só de janelas fechadas. Cada linha abaixo foi processada como um lote, nesta ordem:
+
+```texto
+lote 1   12:01  12:08
+lote 2   12:24  12:06
+lote 3   12:09  12:15
+lote 4   12:36
+lote 5   12:16
+```
+
+Entre um lote e outro, o motor teve tempo de fechar as janelas vencidas.'''
+pergunta = "Com que contagem saem as janelas das 12:00 e das 12:10?"
+opcoes = [
+  ["4 e 2. O Spark garante que nada dentro de uma janela se perde, e reabre a janela das 12:00 quando o 12:09 aparece no lote 3.", 0, "Uma janela que já saiu no modo de saída final não é reaberta. O estado dela foi apagado, e é essa limpeza que limita a memória."],
+  ["2 e 1. O 12:24 chega antes do 12:06 no lote 2, empurra a marca para 12:14 e faz com que o 12:06 seja descartado na hora.", 1, "Supõe que a marca anda a cada evento. Ela é calculada com o maior horário do lote e só vale para o lote seguinte."],
+  ["3 e 1. No lote 2, a marca ainda era 11:58, e o 12:06 entrou. Já o 12:09 e o 12:16 encontraram as suas janelas fechadas.", 5, "A marca só avança quando o lote termina. Depois do lote 2, ela vai a 12:14 e fecha a janela das 12:00 com 3. Depois do lote 4, vai a 12:26 e fecha a das 12:10 só com o 12:15. Rodamos no Spark 4.3, que registrou dois eventos descartados."],
+  ["3 e 2. O 12:06 entrou, porque a marca só avança no fim do lote, e o 12:09 se perdeu. O 12:16 ainda entra, por ter só 20 minutos de atraso.", 3, "As três primeiras contas estão certas. Mas 20 minutos é mais que os 10 tolerados: a marca estava em 12:26, e a janela que acaba às 12:20 já tinha saído."],
+]
+[questoes.en]
+titulo = "The late one that got in"
+caso = '''A stream counts events in 10-minute windows, with a 10-minute watermark and output of closed windows only. Each line below was processed as one batch, in this order:
+
+```texto
+batch 1   12:01  12:08
+batch 2   12:24  12:06
+batch 3   12:09  12:15
+batch 4   12:36
+batch 5   12:16
+```
+
+Between one batch and the next, the engine had time to close the windows that were due.'''
+pergunta = "With which counts do the 12:00 and 12:10 windows come out?"
+opcoes = [
+  ["4 and 2. Spark guarantees that nothing inside a window is lost, and reopens the 12:00 window when the 12:09 appears in batch 3.", 0, "A window that has already come out in this output mode is not reopened. Its state was deleted, and that clean-up is what bounds the memory."],
+  ["2 and 1. The 12:24 arrives before the 12:06 in batch 2, pushes the watermark to 12:14 and causes the 12:06 to be dropped on the spot.", 1, "It assumes that the watermark moves with each event. It is worked out from the latest time in the batch and only applies to the next one."],
+  ["3 and 1. In batch 2 the watermark was still 11:58, and 12:06 got in. The 12:09 and 12:16 events found their windows already closed.", 5, "The watermark only advances when the batch ends. After batch 2 it moves to 12:14 and closes the 12:00 window with 3. After batch 4 it moves to 12:26 and closes the 12:10 window with 12:15 alone. We ran it on Spark 4.3, which recorded two dropped events."],
+  ["3 and 2. The 12:06 got in, because the watermark only advances at the end of the batch, and 12:09 was lost. The 12:16 still gets in, being only 20 minutes late.", 3, "The first three steps are right. But 20 minutes is more than the 10 allowed: the watermark was at 12:26, and the window ending at 12:20 had already come out."],
+]
+
+[[questoes]]
+dominio = "fluxo"
+aulas = ["ssfluxo", "deltalog"]
+[questoes.pt]
+titulo = "Tudo verde e trinta linhas a menos"
+caso = '''Um fluxo grava cada lote em uma tabela Delta com esta função, para que um lote repetido não duplique:
+
+```python
+def grava(df, lote):
+    (df.write.format("delta").mode("append")
+       .option("txnAppId", "vendas")
+       .option("txnVersion", lote)
+       .saveAsTable("vendas"))
+```
+
+Já tinham entrado os lotes 0, 1 e 2, com 10 linhas cada. A equipe apagou o checkpoint, e o fluxo recomeçou, sem alterar o código, a partir dos eventos novos. Vieram 5 lotes de 10 linhas. Nenhum erro. A tabela tem 50 linhas, e não 80.'''
+pergunta = "O que houve, e o que fazer?"
+opcoes = [
+  ["A contagem de lotes voltou a 0, e a tabela ignorou 0, 1 e 2 como repetidos. Troque o `txnAppId` e reenvie só esses três lotes.", 5, "A tabela lembra o maior número gravado por cada `txnAppId`. Os lotes novos 0, 1 e 2 pareciam velhos; os de número 3 e 4 entraram. No Delta 4.5 vimos 30, 30, 30, 40 e 50 linhas. O identificador deve mudar junto com o checkpoint, e a documentação avisa disso."],
+  ["Os três primeiros lotes conflitaram com uma gravação anterior e foram desfeitos. Coloque novas tentativas em volta de `saveAsTable`.", 0, "Um conflito apareceria como erro, e não como silêncio. E tentar de novo com o mesmo par de identificador e número seria ignorado outra vez."],
+  ["A contagem de lotes voltou a 0, e a tabela ignorou 0, 1 e 2. Troque o `txnAppId` e reprocesse a origem inteira, para não faltar nada.", 3, "O diagnóstico está certo. Mas, com um identificador novo, a tabela aceita tudo: reprocessar a origem inteira duplicaria as 50 linhas que já estão lá."],
+  ["A marca d'água recomeçou junto com o checkpoint e descartou os eventos dos três primeiros lotes como atrasados. Aumente a tolerância e reprocesse.", 1, "Não há marca d'água neste código, e uma gravação direta não descarta por atraso. O número redondo de três lotes é a pista: é o mesmo número já gravado antes."],
+]
+[questoes.en]
+titulo = "All green and thirty rows short"
+caso = '''A stream writes each batch to a Delta table with this function, so that a repeated batch does not duplicate:
+
+```python
+def write(df, batch):
+    (df.write.format("delta").mode("append")
+       .option("txnAppId", "sales")
+       .option("txnVersion", batch)
+       .saveAsTable("sales"))
+```
+
+Batches 0, 1 and 2 had already gone in, with 10 rows each. The team deleted the checkpoint, and the stream started again, with the code unchanged, from the new events. Five batches of 10 rows came. No error. The table has 50 rows, and not 80.'''
+pergunta = "What happened, and what should be done?"
+opcoes = [
+  ["The batch count went back to 0, and the table ignored 0, 1 and 2 as repeats. Change the `txnAppId` and resend only those three batches.", 5, "The table remembers the highest number written by each `txnAppId`. The new batches 0, 1 and 2 looked old; numbers 3 and 4 went in. On Delta 4.5 we saw 30, 30, 30, 40 and 50 rows. The identifier must change together with the checkpoint, and the documentation warns about it."],
+  ["The first three batches conflicted with an earlier write and were rolled back. Put retries around `saveAsTable`, with growing waits.", 0, "A conflict would show up as an error, not as silence. And trying again with the same pair of identifier and number would be ignored once more."],
+  ["The batch count went back to 0, and the table ignored 0, 1 and 2. Change the `txnAppId` and reprocess the entire source, so that nothing is missing.", 3, "The diagnosis is right. But with a new identifier the table accepts everything: reprocessing the entire source would duplicate the 50 rows already there."],
+  ["The watermark restarted with the checkpoint and dropped the events of the first three batches as late. Increase the allowance and reprocess.", 1, "There is no watermark in this code, and a direct write does not drop rows for lateness. The round number of three batches is the clue: it is the number already written before."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["deltalog", "vacuum", "cdf"]
+[questoes.pt]
+titulo = "A cópia que ficou com dez a mais"
+caso = '''O log de uma tabela com vetores de exclusão, resumido:
+
+```texto
+v1  add A   100 linhas
+v2  add B    50 linhas
+v3  remove A
+    add A   100 linhas, vetor: 10 apagadas
+v4  remove A, remove B
+    add C   140 linhas, dataChange=false
+v5  add D    20 linhas
+```
+
+Um fluxo copia essa tabela para outra. Ele parou depois da v2 e, ao voltar, falhou. Alguém ligou `skipChangeCommits`, a opção que pula versões que mudam dados existentes, e o fluxo voltou.'''
+pergunta = "Quantas linhas há na tabela e na cópia, e por quê?"
+opcoes = [
+  ["170 na tabela e 170 na cópia. O vetor só marca linhas, e elas contam até uma limpeza apagar os arquivos do disco.", 1, "As linhas marcadas já não aparecem na leitura, e a compactação da v4 até gravou C sem elas. O que a limpeza muda é o disco, e não o resultado da consulta."],
+  ["160 na tabela e 310 na cópia. Pular a v3 não resolve, porque a v4 acrescenta o arquivo C, e as 140 linhas dele entram de novo.", 3, "Seria assim se todo `add` valesse como linha nova. A marca `dataChange=false` existe para que quem consome ignore a compactação."],
+  ["160 na tabela e 160 na cópia. A opção pula a leitura da v3, mas aplica a exclusão dela no destino antes de seguir para a v5.", 0, "A tabela está certa. A opção pula a versão inteira: não há exclusão nenhuma no destino, e a diferença de 10 fica lá sem aviso."],
+  ["160 na tabela e 170 na cópia. A v4 só rearruma e nunca atrapalhou; a falha foi na v3, e pulá-la deixou na cópia as 10 apagadas.", 5, "A tabela é C mais D. A cópia tinha 150 e recebeu só D. `dataChange=false` avisa que nenhuma linha mudou. Rodamos no Delta 4.5: o fluxo parou na versão 3 e, com a opção, a cópia ficou com 170. Para levar exclusões adiante, use o registro de mudanças com `MERGE`."],
+]
+[questoes.en]
+titulo = "The copy that kept ten too many"
+caso = '''The log of a table with deletion vectors, abridged:
+
+```texto
+v1  add A   100 rows
+v2  add B    50 rows
+v3  remove A
+    add A   100 rows, vector: 10 deleted
+v4  remove A, remove B
+    add C   140 rows, dataChange=false
+v5  add D    20 rows
+```
+
+A stream copies this table to another. It stopped after v2 and failed when it came back. Someone turned on `skipChangeCommits`, the option that skips versions that change existing data, and the stream resumed.'''
+pergunta = "How many rows are in the table and in the copy, and why?"
+opcoes = [
+  ["170 in the table and 170 in the copy. The vector only marks rows, and they count until a clean-up deletes the files from the disk.", 1, "The marked rows no longer appear when reading, and the compaction in v4 even wrote C without them. The clean-up changes the disk, not the result of the query."],
+  ["160 in the table and 310 in the copy. Skipping v3 does not resolve it, because v4 adds the file C, and its 140 rows go in again as if they were new to the stream.", 3, "That would be so if every `add` counted as new rows. The mark `dataChange=false` exists so that consumers ignore the compaction."],
+  ["160 in the table and 160 in the copy. The option skips reading v3, but applies its deletion at the destination before moving on to v5.", 0, "The table is right. The option skips the whole version: no deletion happens at the destination, and the difference of 10 stays there with no warning."],
+  ["160 in the table and 170 in the copy. v4 only rearranges and never got in the way; the failure was at v3, and skipping it left the 10 deleted rows in the copy.", 5, "The table is C plus D. The copy had 150 and received only D. `dataChange=false` says that no row changed. We ran it on Delta 4.5: the stream stopped at version 3 and, with the option, the copy ended with 170. To carry deletions forward, use the change feed with a `MERGE`."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["merge"]
+[questoes.pt]
+titulo = "O filtro que deixou o pedido em dois lugares"
+caso = '''A tabela `pedidos` é partida por `dia`, o dia previsto da entrega. Para ler menos pastas, alguém acrescentou o dia à condição:
+
+```sql
+MERGE INTO pedidos t
+USING novos n
+ON t.id = n.id AND t.dia = n.dia
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *
+```
+
+`pedidos` tem (1, dia 10), (2, dia 10) e (3, dia 11). Chegam (2, dia 12), porque a entrega foi adiada, e (3, dia 11), com valor novo.'''
+pergunta = "Como fica a tabela, e qual é o conserto?"
+opcoes = [
+  ["Nenhuma mudança: o `MERGE` falha, porque o pedido 2 existe em `pedidos` e o Delta recusa a inserção de uma chave repetida.", 0, "O Delta não conhece `id` como chave e não confere repetição. O erro famoso do `MERGE` é outro: duas linhas da origem para a mesma linha do destino."],
+  ["Quatro linhas, com o pedido 2 nos dias 10 e 12. Tire o dia da condição e aceite que o `MERGE` leia todas as pastas daqui para a frente.", 3, "O resultado e a condição certa estão aqui. Falta tratar o motivo pelo qual o filtro nasceu: sem outra forma de ler menos, alguém o colocará de volta."],
+  ["Quatro linhas, com o pedido 2 nos dias 10 e 12. A condição tem de ser só o `id`; para ler menos, agrupe a tabela por `id`.", 5, "Com o dia na condição, o pedido adiado não casa com ninguém e é inserido. O dia muda, então não faz parte da identidade. Rodamos no Delta 4.5: quatro linhas. Agrupar por `id` deixa as estatísticas escolherem os arquivos sem mexer no significado do `MERGE`."],
+  ["Três linhas, com o pedido 2 no dia 12. O `UPDATE SET *` troca também a coluna de partição e move a linha de pasta.", 1, "É o que acontece quando a condição é só o `id`. Aqui a linha antiga nem é comparada, porque o dia dela é outro."],
+]
+[questoes.en]
+titulo = "The filter that left the order in two places"
+caso = '''The table `orders` is partitioned by `day`, the expected delivery day. To read fewer folders, someone added the day to the condition:
+
+```sql
+MERGE INTO orders t
+USING incoming n
+ON t.id = n.id AND t.day = n.day
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *
+```
+
+`orders` has (1, day 10), (2, day 10) and (3, day 11). Two rows arrive: (2, day 12), because the delivery was postponed, and (3, day 11), with a new amount.'''
+pergunta = "What does the table look like, and what is the remedy?"
+opcoes = [
+  ["No change: the `MERGE` fails, because order 2 exists in `orders` and Delta refuses the insertion of a repeated key.", 0, "Delta does not know `id` as a key and does not check for repeats. The famous error of `MERGE` is another one: two source rows for the same target row."],
+  ["Four rows, with order 2 on days 10 and 12. Take the day out of the condition and accept that the `MERGE` reads every folder from now on.", 3, "The result and the right condition are here. What is missing is the reason the filter was born: without another way to read less, someone will put it back."],
+  ["Four rows, with order 2 on days 10 and 12. The condition must be the `id` alone; to read less, cluster the table by `id`.", 5, "With the day in the condition, the postponed order matches nothing and is inserted. The day changes, so it is not part of the identity. We ran it on Delta 4.5: four rows. Clustering by `id` lets the statistics choose the files without touching the meaning of the `MERGE`."],
+  ["Three rows, with order 2 on day 12. The `UPDATE SET *` also replaces the partition column and moves the row to another folder.", 1, "That is what happens when the condition is the `id` alone. Here the old row is not even compared, because its day is different."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["occ", "deltalog"]
+[questoes.pt]
+titulo = "A linha que não aponta para nada"
+caso = '''No repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), uma pequena tabela Delta diz o que está publicado. Ela nasce com uma linha de marca, `('nothing published', -1, '')`. Imagine que alguém a retire "por limpeza", e a tabela nasça vazia. As duas primeiras cargas chegam juntas:
+
+```python
+a = DeltaTable("release", version=0)
+b = DeltaTable("release", version=0)
+write_deltalake(a, x, mode="overwrite")
+write_deltalake(b, y, mode="overwrite")
+```
+
+O projeto conta com um erro na segunda gravação para avisar quem perdeu a corrida.'''
+pergunta = "O que acontece com a tabela vazia?"
+opcoes = [
+  ["A segunda também é aceita, e a tabela fica com `x` e `y` juntos. Sem arquivo para remover, não há disputa que o Delta perceba.", 5, "Cada carga remove os arquivos que viu na versão 0, que são nenhum, e acrescenta o seu. Com a marca, as duas tentam remover o mesmo arquivo. Rodamos com `deltalake` 1.7: sem a marca, versão 2 com as duas linhas; com ela, `CommitFailedError` na segunda."],
+  ["A segunda falha, porque as duas tentam criar o mesmo arquivo de log, o da versão 1, e só uma consegue. A marca é mesmo dispensável.", 1, "A disputa pelo arquivo de log existe. Quem perde, porém, confere se o vencedor mexeu no que ele leu; se não mexeu, tenta de novo com o número seguinte."],
+  ["A segunda falha, porque gravar com `overwrite` exige trava exclusiva na tabela, e a primeira ainda a segura até o fim da confirmação.", 0, "O Delta não usa trava de tabela para isso: cada gravação se prepara sozinha e só confere no final. Aqui a primeira já terminou quando a segunda começa a gravar."],
+  ["A segunda também é aceita, e a tabela fica só com `y`. A primeira publicação some sem aviso, embora continue no histórico.", 3, "Acerta que a proteção deixou de funcionar. Mas `b` não sabe do arquivo de `x`, então não o remove: os dois conjuntos ficam valendo ao mesmo tempo."],
+]
+[questoes.en]
+titulo = "The row that points to nothing"
+caso = '''In the public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse), a small Delta table says what is published. It is born with a marker row, `('nothing published', -1, '')`. Imagine that somebody removes it "as a clean-up", and the table is born empty. The first two loads arrive together:
+
+```python
+a = DeltaTable("release", version=0)
+b = DeltaTable("release", version=0)
+write_deltalake(a, x, mode="overwrite")
+write_deltalake(b, y, mode="overwrite")
+```
+
+The project relies on an error in the second write to warn whoever lost the race.'''
+pergunta = "What happens with the empty table?"
+opcoes = [
+  ["The second is accepted too, and the table holds `x` and `y` together. With no file to remove, there is no contest for Delta to notice.", 5, "Each load removes the files it saw in version 0, which are none, and adds its own. With the marker, both try to remove the same file. We ran it with `deltalake` 1.7: without the marker, version 2 with both rows; with it, `CommitFailedError` on the second."],
+  ["The second fails, because both try to create the same log file, that of version 1, and only one can succeed. The marker row really is dispensable.", 1, "The contest for the log file exists. The loser, however, checks whether the winner touched what it had read; if not, it tries again with the next number."],
+  ["The second fails, because writing with `overwrite` requires an exclusive lock on the table, and the first one still holds it until its commit ends.", 0, "Delta uses no table lock for this: each write prepares on its own and only checks at the end. Here the first has already finished when the second starts to write."],
+  ["The second is accepted too, and the table holds only `y`. The first publication disappears with no warning, although it remains in the history.", 3, "It is right that the protection stopped working. But `b` does not know about the file of `x`, so it does not remove it: both sets are valid at the same time."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["tamanho", "udf"]
+[questoes.pt]
+titulo = "A memória que o gráfico não mostra"
+caso = '''Executores de um trabalho em PySpark são encerrados por passar da memória do contêiner. O heap tem folga. Medidas de um executor, com números inventados:
+
+```texto
+núcleos                       8
+spark.executor.memory         28 GB
+memória fora do heap (10%)    2,8 GB
+limite do contêiner           30,8 GB
+heap reservado / em uso       27 / 9 GB
+8 processos Python, total     4,6 GB
+```
+
+Cada processo Python carrega um modelo de 0,5 GB, seja qual for o tamanho da partição. O contêiner não pode crescer, e o trabalho já está perto do prazo.'''
+pergunta = "O que mudar?"
+opcoes = [
+  ["O dobro de partições, para que cada tarefa carregue menos linhas por vez e cada processo Python ocupe menos memória.", 1, "É o remédio certo quando a memória cresce com os dados. Aqui quase tudo é o modelo, que ocupa 0,5 GB com uma linha ou com um milhão."],
+  ["Heap de 30 GB, para dar mais espaço às tarefas, e o resto do contêiner para o Python. O erro é de memória, e o heap é onde as tarefas trabalham.", 0, "Sobrariam 0,8 GB para processos que pedem 4,6. O heap já tinha 19 GB livres; aumentá-lo tira espaço de quem está faltando."],
+  ["Quatro núcleos por executor, em vez de oito. Com metade dos processos Python, o total cai para uns 29,3 GB e passa a caber.", 3, "A conta fecha e os encerramentos param. Mas metade do paralelismo some em um trabalho que já está perto do prazo, sem necessidade."],
+  ["Heap de 22 GB e 8,8 GB fora dele. O contêiner continua com 30,8 GB, e os oito processos Python passam a caber com folga.", 5, "O heap usa 9 GB, então 22 ainda sobra. No pior caso, 22 mais 4,6 dá 26,6 GB. Os processos Python vivem fora do heap e contam para o limite do contêiner. As regras vêm da documentação do Spark 4.3; o caso não foi executado em um cluster."],
+]
+[questoes.en]
+titulo = "The memory the chart does not show"
+caso = '''Executors of a PySpark job are killed for exceeding the container's memory. The heap has room to spare. Measurements of one executor, with invented numbers:
+
+```texto
+cores                         8
+spark.executor.memory         28 GB
+memory outside heap (10%)     2.8 GB
+container limit               30.8 GB
+heap reserved / in use        27 / 9 GB
+8 Python processes, total     4.6 GB
+```
+
+Each Python process loads a 0.5 GB model, whatever the size of the partition. The container cannot grow, and the job is already close to its deadline.'''
+pergunta = "What should change?"
+opcoes = [
+  ["Twice as many partitions, so that each task loads fewer rows at a time and each Python process takes up less memory.", 1, "It is the right remedy when memory grows with the data. Here nearly all of it is the model, which takes 0.5 GB with one row or a million."],
+  ["A heap of 30 GB, to give tasks more room, and the rest of the container for Python. It is a memory error, and the heap is where tasks work.", 0, "That would leave 0.8 GB for processes that ask for 4.6. The heap already had 19 GB free; enlarging it takes space from where it is lacking."],
+  ["Four cores per executor instead of eight. With half the Python processes, the total falls to about 29.3 GB and now fits.", 3, "The sum works and the kills stop. But half the parallelism disappears from a job already close to its deadline, with no need."],
+  ["A heap of 22 GB and 8.8 GB outside it. The container stays at 30.8 GB, and the eight Python processes now fit with room to spare.", 5, "The heap uses 9 GB, so 22 is still ample. At worst, 22 plus 4.6 is 26.6 GB. Python processes live outside the heap and count towards the container's limit. The rules come from the Spark 4.3 documentation; the case was not run on a cluster."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["joinspark", "plano"]
+[questoes.pt]
+titulo = "Um trilhão de comparações"
+caso = '''São 20 milhões de compras e 50 mil promoções, espalhadas por 90 dias. Cada promoção dura no máximo 2 horas. O plano mostra a estratégia:
+
+```sql
+SELECT *
+FROM compras c JOIN promocoes p
+  ON c.hora >= p.inicio AND c.hora < p.fim;
+```
+
+```texto
+BroadcastNestedLoopJoin BuildRight, Inner,
+  ((hora >= inicio) AND (hora < fim))
+```
+
+A consulta não termina.'''
+pergunta = "O que muda a ordem de grandeza sem mudar o resultado?"
+opcoes = [
+  ["Repetir cada promoção em cada dia que ela toca, juntar pelo dia e manter as duas comparações: perto de 12 bilhões.", 3, "Correto, e já derruba o trilhão. Mas a fatia é larga demais para promoções de 2 horas: cada compra ainda é comparada com umas 600, quase nove vezes o necessário."],
+  ["Repetir cada promoção em cada hora cheia que ela toca, juntar pela hora cheia e manter as duas comparações: perto de 1,4 bilhão.", 5, "Sem igualdade, o Spark compara todos com todos: 1 trilhão. Uma promoção toca até 3 horas cheias, o que dá até 150 mil linhas, umas 70 por hora. Em um teste local com a mesma técnica, o plano passou a `BroadcastHashJoin`, e as duas consultas deram as mesmas 1.042.050 linhas."],
+  ["Aumentar o limite de difusão e dobrar o número de núcleos, porque o plano já mostra que a tabela menor viaja para todas as tarefas.", 0, "A difusão já acontece. Dobrar os núcleos corta o tempo pela metade, e um trilhão de comparações vira o equivalente a meio trilhão."],
+  ["Juntar pela hora cheia da compra e a hora cheia do início da promoção, mantendo as duas comparações: perto de 500 milhões.", 1, "É a mais rápida das três, e perde pares. Uma promoção das 10h40 às 12h10 deixa de valer para uma compra das 11h05, porque as horas cheias diferem."],
+]
+[questoes.en]
+titulo = "A trillion comparisons"
+caso = '''There are 20 million purchases and 50,000 promotions, spread over 90 days. Each promotion lasts 2 hours at most. The plan shows the strategy:
+
+```sql
+SELECT *
+FROM purchases c JOIN promotions p
+  ON c.time >= p.start AND c.time < p.finish;
+```
+
+```texto
+BroadcastNestedLoopJoin BuildRight, Inner,
+  ((time >= start) AND (time < finish))
+```
+
+The query does not finish.'''
+pergunta = "What changes the order of magnitude without changing the result?"
+opcoes = [
+  ["Repeat each promotion for every day it touches, join on the day and keep both comparisons: close to 12 billion comparisons in total.", 3, "Correct, and it already defeats the trillion. But the slice is too wide for 2-hour promotions: each purchase is still compared with about 600, nearly nine times what is needed."],
+  ["Repeat each promotion for every clock hour it touches, join on the clock hour and keep both comparisons: close to 1.4 billion.", 5, "Without an equality, Spark compares everything with everything: 1 trillion. A promotion touches up to 3 clock hours, which gives up to 150,000 rows, about 70 per hour. In a local test of the same technique, the plan became `BroadcastHashJoin`, and both queries gave the same 1,042,050 rows."],
+  ["Increase the broadcast limit and double the number of cores, because the plan already shows that the smaller table travels to every task.", 0, "The broadcast already happens. Doubling the cores halves the time, and a trillion comparisons becomes the equivalent of half a trillion."],
+  ["Join the clock hour of the purchase to the clock hour in which the promotion starts, keeping both comparisons: close to 500 million.", 1, "It is the fastest of the three, and it loses pairs. A promotion from 10:40 to 12:10 no longer applies to a purchase at 11:05, because the clock hours differ."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["shuffle", "tamanho", "repart"]
+[questoes.pt]
+titulo = "Quantos pedaços para não derramar"
+caso = '''Um agrupamento pesado passa 1.800 GB pelo shuffle, medidos em disco. Na memória, esse dado ocupa 4 vezes mais. Cada executor tem 8 núcleos e 28 GB de heap, e nada está em cache. O Spark reserva 300 MB e usa 60% do resto para trabalho e cache. As chaves são bem distribuídas, e o prazo não tem folga.
+
+Hoje são 200 partições, e a interface mostra derramamento em disco em todas as tarefas.'''
+pergunta = "Que mudança acaba com o derramamento e cumpre o prazo?"
+opcoes = [
+  ["3.600 partições. Cada uma tem 0,5 GB em disco e 2 GB na memória, e cada tarefa conta com cerca de 2,1 GB para trabalhar.", 5, "(28 GB − 300 MB) × 0,6 dá 17 GB, divididos por 8 tarefas. O total de 7.200 GB na memória pede ao menos 3.465 partições. A conta supõe divisão igual, então o número precisa de uma medição depois. A regra de memória é da documentação do Spark."],
+  ["900 partições e 2 núcleos por executor. Cada tarefa precisa de 8 GB na memória e passa a contar com 8,5 GB.", 3, "A conta fecha, e o derramamento acaba. Mas três quartos dos núcleos ficam parados, e o prazo não tem folga para isso."],
+  ["900 partições, com 2 GB cada, que cabem nos 2,1 GB de cada tarefa. Mais do que isso só aumentaria o custo de agendar tarefas.", 1, "Compara o tamanho em disco com a memória disponível. Aberta, cada partição ocupa 8 GB, quase quatro vezes o que a tarefa tem."],
+  ["As mesmas 200, com a fração de memória em 90% em vez de 60%. Cada tarefa ganha metade a mais, e o derramamento some.", 0, "Cada tarefa teria 3,1 GB para 36 GB de dado. E os 40% deixados de fora servem a estruturas do programa: sem eles, vêm erros de memória."],
+]
+[questoes.en]
+titulo = "How many pieces to avoid spilling"
+caso = '''A heavy aggregation passes 1,800 GB through the shuffle, measured on disk. In memory, that data takes 4 times more. Each executor has 8 cores and a 28 GB heap, and nothing is cached. Spark reserves 300 MB and uses 60% of the rest for work and cache. The keys are well distributed, and the deadline has no slack.
+
+Today there are 200 partitions, and the interface shows spilling to disk in every task.'''
+pergunta = "Which change ends the spilling and meets the deadline?"
+opcoes = [
+  ["3,600 partitions. Each one has 0.5 GB on disk and 2 GB in memory, and each task can count on about 2.1 GB.", 5, "(28 GB − 300 MB) × 0.6 is 17 GB, divided by 8 tasks. The total of 7,200 GB in memory asks for at least 3,465 partitions. The sum assumes equal shares, so the number needs measuring afterwards. The memory rule is from the Spark documentation."],
+  ["900 partitions and 2 cores per executor. Each task needs 8 GB in memory and can now count on 8.5 GB.", 3, "The sum works, and the spilling ends. But three quarters of the cores stand idle, and the deadline has no slack for that."],
+  ["900 partitions, with 2 GB each, which fit in the 2.1 GB of each task. More than that would only increase the cost of scheduling tasks.", 1, "It compares the size on disk with the available memory. Once opened, each partition takes 8 GB, nearly four times what the task has."],
+  ["The same 200, with the memory fraction at 90% instead of 60%. Each task gains half as much again, and the spilling disappears.", 0, "Each task would have 3.1 GB for 36 GB of data. And the 40% left out serves the program's own structures: without it, out-of-memory errors follow."],
+]
+
+[[questoes]]
+dominio = "plataforma"
+aulas = ["photon", "dbu"]
+[questoes.pt]
+titulo = "A fatura que sobe e a despesa que cai"
+caso = '''Dois trabalhos levam 1 hora cada. A hora custa R$ 10 de máquina na nuvem e R$ 8 de plataforma. Com o motor vetorizado ligado, a parte da plataforma dobra, e o trecho em SQL fica 3 vezes mais rápido. O trecho em função própria não muda.
+
+- Trabalho A: 60% do tempo em SQL, 40% em função própria.
+- Trabalho B: 25% em SQL, 75% em função própria.
+
+O financeiro acompanha só a fatura da plataforma. Preços e ganhos são inventados.'''
+pergunta = "Onde ligar o motor, e com que regra?"
+opcoes = [
+  ["Em nenhum. A fatura da plataforma sobe 20% em A e 67% em B, e um motor que promete economia não pode aumentar a fatura.", 1, "As duas porcentagens estão certas. Mas a hora de máquina também é paga, em outra fatura, e em A ela cai de R$ 10 para R$ 6."],
+  ["Só em A: o total cai de R$ 18 para R$ 15,60, embora a plataforma suba de R$ 8 para R$ 9,60. Compensa acima de 46% do tempo em SQL.", 5, "A passa a 0,6 hora, a R$ 26. B passa a 0,83 hora e custa R$ 21,67. O empate é quando o tempo cai para 18/26, 69%: a fração em SQL precisa ser de 46%. Avise o financeiro antes, porque a fatura que ele vê vai subir."],
+  ["Nos dois. A plataforma custa o dobro por hora e o trabalho fica 3 vezes mais rápido, então cada um passa a custar dois terços do que custava.", 0, "O ganho de 3 vezes vale só para o trecho em SQL. Em B, três quartos do tempo continuam iguais, com a hora mais cara."],
+  ["Só em A: o total cai de R$ 18 para R$ 15,60. A regra é ligar sempre que mais de um terço do tempo estiver em SQL, porque o ganho ali é de 3 vezes.", 3, "A decisão e a conta de A estão certas. A regra é que falha: com 40% em SQL, o tempo cai para 0,73 hora, e a conta sobe para R$ 19,07."],
+]
+[questoes.en]
+titulo = "The bill that rises and the spending that falls"
+caso = '''Two jobs take 1 hour each. An hour costs £10 of cloud machines and £8 of platform. With the vectorised engine on, the platform part doubles, and the SQL section becomes 3 times faster. The section in custom functions does not change.
+
+- Job A: 60% of the time in SQL, 40% in custom functions.
+- Job B: 25% in SQL, 75% in custom functions.
+
+Finance only follows the platform bill. Prices and gains are invented.'''
+pergunta = "Where should the engine be on, and by which rule?"
+opcoes = [
+  ["In neither. The platform bill rises by 20% in A and 67% in B, and an engine that promises savings cannot increase the bill.", 1, "Both percentages are right. But the machine hour is also paid, on another bill, and in A it falls from £10 to £6."],
+  ["Only in A: the total falls from £18 to £15.60, although the platform rises from £8 to £9.60. It pays off above 46% of the time in SQL.", 5, "A becomes 0.6 hours at £26. B becomes 0.83 hours and costs £21.67. Break-even is when the time falls to 18/26, 69%: the SQL fraction has to be 46%. Warn finance beforehand, because the bill they see will rise."],
+  ["In both. The platform costs twice as much per hour and the job becomes 3 times faster, so each one ends up costing two thirds of what it did.", 0, "The gain of 3 times holds only for the SQL section. In B, three quarters of the time stay the same, at a dearer hour."],
+  ["Only in A: the total falls from £18 to £15.60. The rule is to turn it on whenever more than a third of the time is in SQL, because the gain there is 3 times.", 3, "The decision and the sum for A are right. It is the rule that fails: with 40% in SQL, the time falls to 0.73 hours, and the cost rises to £19.07."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["joinspark"]
+[questoes.pt]
+titulo = "A pequena que viaja quinhentas vezes"
+caso = '''Uma junção interna liga 300 GB de fatos, já filtrados, a uma dimensão de 4 GB. O cluster tem 500 executores, e a rede é o gargalo. Há memória para guardar a dimensão em cada executor, e as chaves são equilibradas.
+
+Uma revisão pede a dica de difusão: "4 GB contra 300 GB. É a tabela pequena que deve viajar".'''
+pergunta = "Pela conta de rede, o que fazer?"
+opcoes = [
+  ["Difundir a dimensão, depois de dividi-la em 500 pedaços de 8 MB, um por executor. Assim ela fica abaixo do limite e cada um recebe pouco.", 0, "Com um pedaço por executor, cada um só acharia par para 1 em cada 500 chaves dos fatos. Para dar certo, os fatos também teriam de ser repartidos."],
+  ["Difundir a dimensão: só 4 GB atravessam a rede, porque os executores repassam os blocos entre si, em vez de pedir tudo ao driver.", 1, "Os executores repassam blocos mesmo, e isso alivia o driver. O total que chega continua sendo uma cópia inteira para cada um dos 500."],
+  ["Repartir as duas pela chave: até 304 GB na rede. Uma tabela de 4 GB passa muito do limite padrão de difusão e deve ser repartida em qualquer cluster.", 3, "A decisão está certa para este cluster. Mas o limite padrão é um ponto de partida cauteloso; com 40 executores, seriam 160 GB, e a difusão ganharia."],
+  ["Repartir as duas pela chave: até 304 GB na rede, contra 2.000 GB da difusão. A difusão só ganharia com menos de 76 executores.", 5, "Difundir entrega uma cópia a cada executor: 4 × 500. Repartir move cada tabela uma vez, no máximo. O empate é 304 / 4 = 76. A conta vê só a rede: a repartição também grava em disco e ordena, então vale medir perto do empate."],
+]
+[questoes.en]
+titulo = "The small one that travels five hundred times"
+caso = '''An inner join links 300 GB of facts, already filtered, to a 4 GB dimension. The cluster has 500 executors, and the network is the bottleneck. There is memory to hold the dimension on every executor, and the keys are balanced.
+
+A review asks for the broadcast hint: "4 GB against 300 GB. It is the small table that should travel".'''
+pergunta = "By the network sum, what should be done?"
+opcoes = [
+  ["Broadcast the dimension after splitting it into 500 pieces of 8 MB, one per executor. That keeps it below the limit, and each one receives little.", 0, "With one piece per executor, each would only find a match for 1 in every 500 keys of the facts. For it to work, the facts would have to be repartitioned as well."],
+  ["Broadcast the dimension: only 4 GB crosses the network, because the executors pass the blocks to each other instead of asking the driver for everything.", 1, "Executors do pass blocks along, and that relieves the driver. The total that arrives is still one full copy for each of the 500."],
+  ["Repartition both by the key: up to 304 GB on the network. A 4 GB table is far above the default broadcast limit and should be repartitioned on any cluster.", 3, "The decision is right for this cluster. But the default limit is a cautious starting point; with 40 executors it would be 160 GB, and the broadcast would win."],
+  ["Repartition both by the key: up to 304 GB on the network, against 2,000 GB for the broadcast. The broadcast would only win below 76 executors.", 5, "A broadcast delivers one copy to each executor: 4 × 500. Repartitioning moves each table once, at most. Break-even is 304 / 4 = 76. The sum only sees the network: repartitioning also writes to disk and sorts, so measure when close to break-even."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["apagardelta", "vacuum"]
+[questoes.pt]
+titulo = "Catorze dias para trás, vinte para apagar"
+caso = '''Uma tabela Delta usa vetores de exclusão. Três regras valem ao mesmo tempo:
+
+- a auditoria lê qualquer versão dos últimos 14 dias;
+- um dado pedido para exclusão sai do disco em até 20 dias;
+- a limpeza (`VACUUM`) custa R$ 900 por vez, com teto de R$ 6.000 por mês de 30 dias.
+
+O pedido é atendido na tabela até 1 dia depois de chegar. Hoje a retenção é de 14 dias, e a limpeza é semanal.'''
+pergunta = "Que combinação cumpre as três?"
+opcoes = [
+  ["`DELETE` seguido de `REORG … APPLY (PURGE)`, 14 dias de retenção e limpeza diária: 16 dias no pior caso, com folga para uma falha.", 3, "Cumpre a auditoria e o prazo, e a folga é boa. Trinta limpezas, porém, custam R$ 27.000, mais de quatro vezes o teto."],
+  ["`DELETE`, 14 dias de retenção e limpeza a cada 5 dias: 20 dias no pior caso, R$ 5.400. A limpeza tira do disco as linhas que o vetor marcou.", 0, "A limpeza só apaga arquivos que saíram da tabela. O arquivo com a linha marcada continua nela, e o dado pode ficar no disco sem prazo nenhum."],
+  ["`DELETE` seguido de `REORG … APPLY (PURGE)`, 14 dias de retenção e limpeza a cada 5 dias: 20 dias no pior caso, por R$ 5.400 ao mês.", 5, "1 + 14 + 5 = 20, e seis limpezas custam R$ 5.400. A regravação é necessária porque o vetor só marca a linha, e o arquivo continua atual. O prazo começa na versão que a regravação cria. A semanal daria 22 dias."],
+  ["`DELETE` seguido de `REORG … APPLY (PURGE)`, 12 dias de retenção e a limpeza semanal de hoje: 20 dias no pior caso, uns R$ 3.900.", 1, "É a mais barata e cumpre o prazo de exclusão. A auditoria perde: uma versão de 13 dias atrás pode apontar para arquivos já apagados."],
+]
+[questoes.en]
+titulo = "Fourteen days back, twenty to erase"
+caso = '''A Delta table uses deletion vectors. Three rules hold at the same time:
+
+- the auditors read any version from the last 14 days;
+- data requested for erasure leaves the disk within 20 days;
+- the clean-up (`VACUUM`) costs £900 each time, with a ceiling of £6,000 per 30-day month.
+
+The request is carried out on the table within 1 day of arriving. Today retention is 14 days, and the clean-up is weekly.'''
+pergunta = "Which combination meets all three?"
+opcoes = [
+  ["`DELETE` followed by `REORG … APPLY (PURGE)`, 14 days of retention and a daily clean-up: 16 days at worst, with slack for a failure.", 3, "It satisfies the auditors and the deadline, and the slack is good. Thirty clean-ups, however, cost £27,000, more than four times the ceiling."],
+  ["`DELETE`, 14 days of retention and a clean-up every 5 days: 20 days at worst, £5,400. The clean-up takes off the disk the rows that the vector marked.", 0, "The clean-up only deletes files that have left the table. The file with the marked row is still in it, and the data may stay on the disk with no deadline at all."],
+  ["`DELETE` followed by `REORG … APPLY (PURGE)`, 14 days of retention and a clean-up every 5 days: 20 days at worst, for £5,400 a month.", 5, "1 + 14 + 5 = 20, and six clean-ups cost £5,400. The rewrite is needed because the vector only marks the row, and the file remains current. The clock starts at the version the rewrite creates. The weekly one would give 22 days."],
+  ["`DELETE` followed by `REORG … APPLY (PURGE)`, 12 days of retention and today's weekly clean-up: 20 days at worst, about £3,900.", 1, "It is the cheapest and meets the erasure deadline. The auditors lose: a version from 13 days ago may point to files already deleted."],
+]
+
+[[questoes]]
+dominio = "delta"
+aulas = ["agrupar", "layout"]
+[questoes.pt]
+titulo = "Trinta e dois para um"
+caso = '''Uma tabela tem 1.024 arquivos. Por dia, 900 consultas filtram por cliente e 300 filtram por data. Em um modelo ideal, cada consulta abre:
+
+```texto
+arranjo              por cliente   por data
+ordem por cliente              1      1.024
+Z-order nas duas              32         32
+partição por data          1.024          1
+```
+
+O custo é proporcional aos arquivos abertos, e regravar custa o mesmo nos três. Uma analista diz: "três em cada quatro consultas são por cliente; ordene por cliente".'''
+pergunta = "O que a conta diz hoje, e quando a analista teria razão?"
+opcoes = [
+  ["Z-order nas duas: 38.400 arquivos por dia, contra 308.100. Como 32 é muito menor que 1.024, ela ganha em qualquer mistura das duas consultas.", 3, "A escolha de hoje está certa. Mas, com 10.000 consultas por cliente e 10 por data, a ordem por cliente abre 20.240, e o Z-order, 320.320."],
+  ["Z-order nas duas: 38.400 arquivos por dia, contra 308.100. A ordem por cliente ganharia acima de 32 consultas por cliente para cada uma por data.", 5, "900 + 300 × 1.024 dá 308.100; 1.200 × 32 dá 38.400. O empate vem de 31 × clientes = 992 × datas, ou seja, 32 para 1. Uma consulta rara e muito cara pesa mais do que a maioria. O modelo é ideal; antes de regravar, meça em uma amostra."],
+  ["Ordem por cliente: 75% das consultas abrem um arquivo só. As outras 300 podem esperar, porque são minoria e pesam pouco no total.", 1, "São minoria em número e quase todo o custo: 307.200 dos 308.100 arquivos vêm delas."],
+  ["Partição por data: o filtro por pasta é exato, ao contrário das estatísticas, e as consultas por cliente aproveitam a poda que sobra.", 0, "A consulta por cliente não diz a data, então não há pasta para pular. O total iria a 921.900 arquivos, o pior dos três."],
+]
+[questoes.en]
+titulo = "Thirty-two to one"
+caso = '''A table has 1,024 files. Each day, 900 queries filter by customer and 300 filter by date. In an ideal model, each query opens:
+
+```texto
+layout                by customer   by date
+sorted by customer              1     1,024
+Z-order on both                32        32
+partitioned by date         1,024         1
+```
+
+The cost is proportional to the files opened, and rewriting costs the same in all three. An analyst says: "three out of four queries are by customer; sort by customer".'''
+pergunta = "What does the sum say today, and when would the analyst be right?"
+opcoes = [
+  ["Z-order on both: 38,400 files a day, against 308,100. As 32 is far smaller than 1,024, it wins for any mixture of the two queries.", 3, "Today's choice is right. But with 10,000 customer queries and 10 by date, sorting by customer opens 20,240, and Z-order opens 320,320."],
+  ["Z-order on both: 38,400 files a day, against 308,100. Sorting by customer would win above 32 customer queries for each date query.", 5, "900 + 300 × 1,024 is 308,100; 1,200 × 32 is 38,400. Break-even comes from 31 × customers = 992 × dates, that is, 32 to 1. A rare and very expensive query weighs more than the majority. The model is ideal; before rewriting, measure on a sample."],
+  ["Sort by customer: 75% of the queries open a single file. The other 300 can wait, because they are a minority and weigh little in the total.", 1, "They are a minority in number and nearly all the cost: 307,200 of the 308,100 files come from them."],
+  ["Partition by date: filtering by folder is exact, unlike statistics, and the customer queries benefit from whatever pruning is left over.", 0, "A customer query does not mention the date, so there is no folder to skip. The total would go to 921,900 files, the worst of the three."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["udf", "preguica", "catalyst"]
+[questoes.pt]
+titulo = "A função que não custou nada"
+caso = '''Estudo fictício. Uma equipe mede o custo de funções próprias em Python. Para cada versão, roda dez vezes e compara:
+
+```python
+nativa = df.withColumn("y", F.col("x") * 2)
+propria = df.withColumn("y", dobro("x"))
+nativa.count()
+propria.count()
+```
+
+As médias diferem 0,4%, com intervalo de confiança de −1,1% a 1,9%. Conclusão do relatório: "função própria em Python não tem custo mensurável".'''
+pergunta = "O que o resultado permite concluir?"
+opcoes = [
+  ["Que o custo existe e é de até 1,9%, o limite do intervalo. Um arquiteto cauteloso deve usar esse teto ao dimensionar o cluster.", 0, "O intervalo descreve o que foi medido, e o que foi medido não inclui a função. O custo verdadeiro pode ser muitas vezes maior do que esse teto."],
+  ["Que a função vetorizada por Arrow, padrão nas versões recentes, eliminou o custo de passar os dados entre a JVM e o Python.", 1, "Arrow reduz esse custo, e a novidade é real. Mas este experimento não pode mostrar isso, porque nenhum dado chegou ao Python."],
+  ["Nada sobre a função: `count()` não usa `y`, e o otimizador corta a coluna. Meça de novo, com uma ação que precise do valor.", 5, "Contamos as chamadas em 1.000 linhas no Spark 4.3: zero com `count()` e 1.000 com `sum(y)`. O estudo repetiu dez vezes a comparação de duas consultas iguais. Gravar no destino `noop`, que descarta a saída, é um modo comum de forçar o cálculo de tudo."],
+  ["Que não há diferença nesta amostra. O intervalo inclui o zero, mas dez repetições são poucas; com cem, um custo pequeno apareceria.", 3, "A leitura do intervalo está correta. Mais repetições só dariam um zero mais preciso, porque a função nunca foi chamada."],
+]
+[questoes.en]
+titulo = "The function that cost nothing"
+caso = '''Fictional study. A team measures the cost of custom Python functions. For each version it runs ten times and compares:
+
+```python
+native = df.withColumn("y", F.col("x") * 2)
+custom = df.withColumn("y", double("x"))
+native.count()
+custom.count()
+```
+
+The means differ by 0.4%, with a confidence interval from −1.1% to 1.9%. The report concludes: "a custom Python function has no measurable cost".'''
+pergunta = "What does the result allow us to conclude?"
+opcoes = [
+  ["That the cost exists and is at most 1.9%, the limit of the interval. A cautious architect should use that ceiling when sizing the cluster.", 0, "The interval describes what was measured, and what was measured does not include the function. The true cost may be many times larger than that ceiling."],
+  ["That the Arrow-based function, the default in recent versions, has eliminated the cost of passing data between the JVM and Python.", 1, "Arrow reduces that cost, and the change is real. But this experiment cannot show it, because no data ever reached Python."],
+  ["Nothing about the function: `count()` does not use `y`, and the optimiser cuts the column. Measure with an action that needs the value.", 5, "We counted the calls over 1,000 rows on Spark 4.3: zero with `count()` and 1,000 with `sum(y)`. The study repeated ten times the comparison of two identical queries. Writing to the `noop` destination, which discards the output, is a common way to force everything to be calculated."],
+  ["That there is no difference in this sample. The interval includes zero, but ten repetitions are few; with a hundred, a small cost would appear.", 3, "The reading of the interval is correct. More repetitions would only give a more precise zero, because the function was never called."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["aqe", "cachespark"]
+[questoes.pt]
+titulo = "Sempre desligada primeiro"
+caso = '''Estudo fictício. Para medir a execução adaptativa, uma equipe roda 40 consultas em um cluster recém-ligado. Cada consulta roda uma vez com a opção desligada e, logo em seguida, uma vez com ela ligada, na mesma sessão. Os dados vêm de um armazenamento remoto, e as máquinas guardam em disco local o que já leram.
+
+Resultado: 38 das 40 ficaram mais rápidas, com mediana de 31% de redução. Um teste de sinais dá p menor que 0,001.'''
+pergunta = "Qual é a leitura correta?"
+opcoes = [
+  ["A segunda rodada foi mais rápida. Quanto se deve à opção e quanto ao dado já lido, o desenho não separa. Sorteie a ordem e limpe o cache.", 5, "O valor de p afasta o acaso, e não a outra explicação. A opção e a posição andam sempre juntas. Repetir a rodada com a opção desligada nas duas vezes mostraria de quanto é o efeito de rodar depois."],
+  ["Nada, porque uma rodada por condição não permite estimar a variação. Com dez rodadas em cada bloco, desligada e depois ligada, a conclusão valeria.", 0, "Dez rodadas seguidas de cada condição mantêm a confusão: o bloco ligado continua vindo depois, com tudo já lido."],
+  ["A segunda rodada foi mais rápida, e parte pode ser cache. Desconte uma estimativa do ganho de cache da literatura e atribua o resto à opção.", 3, "Vê o problema certo. Mas o ganho de cache depende das máquinas, dos dados e das consultas, e um número de fora não serve para estas 40."],
+  ["A opção reduz o tempo em cerca de 31% nesta carga. Com 38 de 40 na mesma direção, uma ordem fixa não teria como explicar o padrão.", 1, "É o contrário: um efeito de ordem é justamente o que empurra quase todas para o mesmo lado. A regularidade não diz qual das duas causas age."],
+]
+[questoes.en]
+titulo = "Always off first"
+caso = '''Fictional study. To measure adaptive execution, a team runs 40 queries on a freshly started cluster. Each query runs once with the option off and, right after, once with it on, in the same session. The data comes from remote storage, and the machines keep on local disk what they have already read.
+
+Result: 38 of the 40 were faster, with a median reduction of 31%. A sign test gives p below 0.001.'''
+pergunta = "What is the correct reading?"
+opcoes = [
+  ["The second run was faster. How much is due to the option and how much to data already read, the design cannot separate. Randomise the order and clear the cache.", 5, "The p-value rules out chance, not the other explanation. The option and the position always go together. Repeating the round with the option off both times would show how large the effect of running second is."],
+  ["Nothing, because one run per condition does not allow the variation to be estimated. With ten runs in each block, off and then on, the conclusion would hold.", 0, "Ten consecutive runs of each condition keep the confusion: the block with the option on still comes later, with everything already read."],
+  ["The second run was faster, and part of it may be cache. Subtract an estimate of the cache gain taken from the literature and attribute the rest to the option.", 3, "It sees the right problem. But the cache gain depends on the machines, the data and the queries, and a number from elsewhere does not serve these 40."],
+  ["The option reduces the time by about 31% on this workload. With 38 out of 40 in the same direction, a fixed order could not explain the pattern.", 1, "It is the other way round: an order effect is precisely what pushes nearly all of them to the same side. The regularity does not say which of the two causes is at work."],
+]
+
+[[questoes]]
+dominio = "motor"
+aulas = ["sparkpor", "tamanho"]
+[questoes.pt]
+titulo = "Três pontos e uma reta até o infinito"
+caso = '''O repositório público [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse) mede uma carga em um só computador, com dados sintéticos, sem Spark:
+
+```texto
+linhas       tempo     tabelas em disco
+20.100       0,26 s    1,1 MB
+201.000      0,97 s    8,9 MB
+2.010.000    6,67 s    80,2 MB
+```
+
+A documentação avisa que a carga refaz tudo na memória. Um colega escreve: "cada dez vezes mais linhas custam menos de sete vezes mais tempo. Com 201 milhões, serão 5 minutos. Ninguém precisa de cluster".'''
+pergunta = "O que essas medidas permitem dizer sobre 201 milhões de linhas?"
+opcoes = [
+  ["Que serão cerca de 5 minutos: três pontos em duas ordens de grandeza são suficientes para fixar o expoente, que ficou abaixo de 1.", 1, "Do primeiro para o segundo ponto, o tempo cresce 3,7 vezes; do segundo para o terceiro, 6,9. O expoente está subindo, e não fixo."],
+  ["Que serão cerca de 10 minutos: a parte fixa pesa cada vez menos, então a reta é o modelo certo, e a potência subestima o tempo.", 3, "A crítica à potência é boa, e a reta é mais plausível. Mas ela também foi esticada cem vezes além dos dados e supõe que a memória aguente."],
+  ["Que um cluster será necessário: o tempo por linha cresce com o volume, sinal de que uma máquina só já está perto do limite.", 0, "O tempo por linha cai em toda a tabela, de 13 para 3 microssegundos. Nada nela indica limite; o que falta é medir até achar um."],
+  ["Nem 5 minutos nem “precisa de cluster”. Uma reta sobre os mesmos pontos daria 10 minutos, e as duas supõem que tudo caiba na memória.", 5, "Prolongar a potência dá uns 315 segundos; tratar a primeira parte como custo fixo dá uns 634. Os três pontos não separam os modelos, e nenhum deles mostra o que ocorre quando a memória acaba. O próximo passo é medir 20 milhões, olhando também o pico de memória."],
+]
+[questoes.en]
+titulo = "Three points and a line to infinity"
+caso = '''The public repository [case-beverage-sales-lakehouse](https://github.com/sophie-pyxis/case-beverage-sales-lakehouse) measures a load on a single computer, with synthetic data, without Spark:
+
+```texto
+rows         time      tables on disk
+20,100       0.26 s    1.1 MB
+201,000      0.97 s    8.9 MB
+2,010,000    6.67 s    80.2 MB
+```
+
+The documentation warns that the load rebuilds everything in memory. A colleague writes: "every ten times more rows costs less than seven times more time. With 201 million, it will be 5 minutes. Nobody needs a cluster".'''
+pergunta = "What do these measurements allow us to say about 201 million rows?"
+opcoes = [
+  ["That it will be about 5 minutes: three points across two orders of magnitude are enough to fix the exponent, which came out below 1.", 1, "From the first point to the second, the time grows 3.7 times; from the second to the third, 6.9. The exponent is rising, not fixed."],
+  ["That it will be about 10 minutes: the fixed part weighs less and less, so the straight line is the right model, and the power law underestimates.", 3, "The criticism of the power law is good, and the line is more plausible. But it too was stretched a hundred times beyond the data and assumes that memory holds."],
+  ["That a cluster will be necessary: the time per row grows with the volume, a sign that a single machine is already close to its limit and will not go further.", 0, "The time per row falls throughout the table, from 13 to 3 microseconds. Nothing in it points to a limit; what is missing is measuring until one is found."],
+  ["Neither 5 minutes nor “needs a cluster”. A straight line on the same points would give 10 minutes, and both assume that everything fits in memory.", 5, "Extending the power law gives some 315 seconds; treating the first part as a fixed cost gives some 634. Three points do not separate the models, and none of them shows what happens when memory runs out. The next step is to measure 20 million, watching peak memory too."],
+]
+
+[[questoes]]
+dominio = "plataforma"
+aulas = ["tamanho", "sparkui", "politicacomp"]
+[questoes.pt]
+titulo = "A média dos que sobreviveram"
+caso = '''Estudo fictício. Uma empresa sorteia 2.000 execuções de trabalhos noturnos entre duas políticas: executores de 32 GB ou de 16 GB, com o mesmo total de núcleos. O relatório traz:
+
+```texto
+política   execuções   terminaram   duração média
+32 GB          1.000          970     50 minutos
+16 GB          1.000          880     42 minutos
+```
+
+A média considera só quem terminou. As outras caíram por falta de memória. A conclusão: "executores menores são 16% mais rápidos".'''
+pergunta = "O que se pode concluir?"
+opcoes = [
+  ["A diferença some se a média der lugar à mediana, que não é afetada pelos valores extremos nem pelas execuções que não terminaram.", 0, "A mediana resiste a valores extremos presentes nos dados. Execuções ausentes a deslocam do mesmo jeito."],
+  ["A política de 16 GB quadruplicou as falhas. Entre os trabalhos que cabem na memória, porém, ela é mesmo 16% mais rápida, e pode ser usada neles.", 3, "A primeira parte é a mais importante e está certa. A segunda compara grupos diferentes: os que terminam com 32 GB incluem trabalhos que cairiam com 16."],
+  ["A política de 16 GB quadruplicou as falhas, de 3% para 12%. Sobre a velocidade, nada se sabe: as que caíram podem ser as mais longas.", 5, "O sorteio torna os grupos comparáveis, mas a média de quem terminou desfaz isso. Se as 90 execuções a mais que caíram levassem 128 minutos, as duas médias dariam 50. Compare tempo até a entrega, com as repetições incluídas."],
+  ["A conclusão vale, porque houve sorteio. As falhas são outro indicador, a relatar ao lado, e não interferem na comparação das durações.", 1, "O sorteio protege a comparação de todos os 2.000. Ao tirar quem falhou, o resultado da própria política passou a escolher quem entra na conta."],
+]
+[questoes.en]
+titulo = "The average of the survivors"
+caso = '''Fictional study. A company randomises 2,000 runs of nightly jobs between two policies: executors of 32 GB or of 16 GB, with the same total of cores. The report shows:
+
+```texto
+policy     runs    finished   mean duration
+32 GB     1,000         970      50 minutes
+16 GB     1,000         880      42 minutes
+```
+
+The mean covers only those that finished. The others crashed for lack of memory. The conclusion: "smaller executors are 16% faster".'''
+pergunta = "What can be concluded?"
+opcoes = [
+  ["The difference disappears if the mean gives way to the median, which is not affected by extreme values or by the runs that did not finish.", 0, "The median resists extreme values that are present in the data. Missing runs shift it all the same."],
+  ["The 16 GB policy quadrupled the failures. Among the jobs that fit in memory, however, it really is 16% faster, and can be used for those.", 3, "The first part is the most important and is right. The second compares different groups: those that finish with 32 GB include jobs that would crash with 16."],
+  ["The 16 GB policy quadrupled the failures, from 3% to 12%. About speed, it says nothing: those that crashed may be the longest ones.", 5, "Randomising makes the groups comparable, but the mean of the finishers undoes that. If the 90 extra runs that crashed had taken 128 minutes, both means would be 50. Compare time to delivery, with repeats included."],
+  ["The conclusion holds, because there was randomisation. Failures are another indicator, to be reported alongside, and do not interfere with the comparison of durations.", 1, "Randomisation protects the comparison of all 2,000. By removing those that failed, the result of the policy itself began to choose who enters the sum."],
+]
+
+[[questoes]]
+dominio = "juncao"
+aulas = ["skew"]
+[questoes.pt]
+titulo = "Mil chaves e nenhuma pesada"
+caso = '''Estudo fictício. Antes de uma junção com 10 milhões de clientes e 5 bilhões de linhas, uma equipe procura concentração. Ela sorteia 1.000 clientes da lista de clientes distintos e conta as linhas de cada um. O maior tem 2.100 linhas. O relatório conclui, "com 1.000 amostras e 99% de confiança", que nenhuma chave concentra dado.
+
+Na junção, uma tarefa recebe 1 bilhão de linhas de entrada de um só cliente.'''
+pergunta = "Por que a amostra não viu, e qual desenho veria?"
+opcoes = [
+  ["Sortear clientes dá a cada um a mesma chance: a de achar o pesado era 0,01%. Sorteie 10 mil linhas, e ele aparece umas 2 mil vezes.", 5, "A pergunta é onde estão as linhas, então a linha é a unidade a sortear. O cliente pesado é um em 10 milhões de clientes e uma em cada 5 linhas. Mil em 10 milhões dá 0,0001. Com linhas, até uma amostra pequena o mostra no topo."],
+  ["A amostra foi sorteada sem reposição. Com reposição, clientes com mais linhas voltariam mais vezes e apareceriam com o peso certo.", 1, "A reposição não muda a chance de cada cliente: na lista de distintos, todos aparecem uma vez, com qualquer volume de linhas."],
+  ["A amostra viu bem: 99% dos clientes são leves. O pesado surgiu na junção, que multiplicou as linhas dele por ter chave repetida do outro lado.", 0, "Que quase todos são leves é verdade. Mas o enunciado diz que são linhas de entrada de um só cliente; supor multiplicação é inventar uma causa que os dados não mostram."],
+  ["Mil clientes são poucos. Sorteie 1 milhão, 10% da lista, e a chance de achar o cliente pesado passa a ser muito melhor.", 3, "Melhor, de 0,01% para 10%, e ainda perde em nove de cada dez vezes. O problema é a unidade do sorteio, mais do que o tamanho."],
+]
+[questoes.en]
+titulo = "A thousand keys and none heavy"
+caso = '''Fictional study. Before a join with 10 million customers and 5 billion rows, a team looks for concentration. It draws 1,000 customers from the list of distinct customers and counts the rows of each. The largest has 2,100 rows. The report concludes, "with 1,000 samples and 99% confidence", that no key concentrates data.
+
+In the join, one task receives 1 billion input rows from a single customer.'''
+pergunta = "Why did the sample not see it, and which design would?"
+opcoes = [
+  ["Drawing customers gives each the same chance: that of finding the heavy one was 0.01%. Draw 10,000 rows, and it appears some 2,000 times.", 5, "The question is where the rows are, so the row is the unit to draw. The heavy customer is one in 10 million customers and one in every 5 rows. A thousand out of 10 million is 0.0001. With rows, even a small sample shows it at the top."],
+  ["The sample was drawn without replacement. With replacement, customers with more rows would come back more often and appear with the right weight.", 1, "Replacement does not change the chance of each customer: in the list of distinct ones, all appear once, whatever their volume of rows."],
+  ["The sample saw well: 99% of the customers are light. The heavy one arose in the join, which multiplied its rows because of a repeated key on the other side.", 0, "It is true that nearly all are light. But the case says these are input rows from a single customer; assuming multiplication invents a cause that the data does not show."],
+  ["A thousand customers is too few. Draw 1 million, 10% of the list, and the chance of finding the heavy customer becomes much better.", 3, "Better, from 0.01% to 10%, and it still misses nine times out of ten. The problem is the unit of the draw more than the size."],
+]

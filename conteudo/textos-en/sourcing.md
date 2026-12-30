@@ -87,6 +87,8 @@ There is a technical reason for the frequent company. Questions such as "which p
 
 The last row deserves care because it leads to expensive decisions. Overeem and co-authors note that the immutability of a blockchain is enforced by the technique, and that of event sourcing is a choice made by the team. Consensus and distribution don't improve the goals of anyone who wants history and audit [@overeem2021, p. 5]. There is Brazilian research that combines the two ideas for another reason: Luz proposes, for finance, an architectural style with asynchronous communication and blockchain, evaluated with a prototype and an acceptance questionnaire answered by professionals [@luz2021]. Stated acceptance and a workable prototype are evidence of possibility. They don't measure the cost of running it.
 
+**Cleaning reveals the difference.** In change data capture, the record usually carries the whole row, and the newest one for each key is enough. A topic can discard the earlier ones, which is called compaction, and still rebuild the table [@kleppmann2017, p. 456]. In event sourcing, the event keeps the intention, one doesn't replace another, and the same cleaning destroys the state [@kleppmann2017, p. 458]. From "balance 100" and "balance 70", the second says everything. From "put in 100" and "took out 30", the second alone doesn't say how much there is. Anyone keeping events in a topic has to check that setting: it deletes in silence, and the loss shows only at the next replay. That leaves a test: **if only the last record for each key remained, would the state survive?** If it would, you have kept states, not happenings.
+
 # imagine
 ## Where chess gets it right and where it misleads
 The list of moves is right about something deep: it lets you know the position at any moment, and no photo allows the reverse. Two identical positions may come from different games. The fold loses information, and so there is no general way back from the state to the history.
@@ -176,6 +178,8 @@ By induction on the number of writes. Before the first, the state is $s_0 \in I$
 
 The statement also shows the limit. It speaks of **one stream**. A rule that adds up two pots has no single number to compete for, and nothing in the proof protects it. That is why Overeem and co-authors treat it as a rule that a command appends to one stream only, and conclude that the design of the streams becomes more important [@overeem2021, p. 10]. When the operation really does need two, the subject becomes [aula:saga].
 
+The refusal can be less abrupt. Khononov points out that the store knows which events came in between the read and the write, and that the business can decide whether they get in the way [@khononov2021, p. 111]. Two deposits in the same pot don't quarrel. Two withdrawals do. The theorem shows how to do this without losing the guarantee: apply the events that arrived, run the decision again on the new state and try the next number. Hypothesis (1) holds again, because the decision is now about the current history. The dangerous shortcut is a list of types that "never conflict", with no new decision. It is safe only when the rule survives the merge, the subject of the part "Break it on purpose".
+
 Choosing the size of a stream is therefore a trade. A large stream protects more rules and causes more conflicts. A small stream lets people work in parallel and protects less. The question that decides is: **which data must be right together, at the same instant, for this rule to hold?**
 
 ## When an intermediate snapshot pays off
@@ -226,6 +230,8 @@ Three published measurements give a scale to the sum. None of them resembles a b
 | Chronograph, from Erb's thesis | Replaying more than 20 million events on one machine | Under 45 seconds |
 
 The first two rows come from [@wang2025, p. 13], and the last from [@erb2020, p. 243-244]. The reading is clear for short streams: replaying a few hundred events costs milliseconds, and a snapshot is a premature precaution.
+
+Compare that with Khononov's rule of thumb: in most systems, replay would only become a nuisance after ten thousand events per aggregate, and in the vast majority of them an aggregate's average life would not pass a hundred [@khononov2021, p. 112]. The book doesn't say where the two numbers come from. The first is plausible. If the cost per event of the longest conversation above held steady, ten thousand would take about half a second, a lot for a screen and little for a nightly job. The advice that comes with it is worth more: before creating the snapshot, look again at the aggregate's boundary [@khononov2021, p. 113].
 
 The thesis also measures what the earlier model left out: **space**. With a complete snapshot every 100 thousand events, the replay fell to 0.3 seconds at most. The 201 snapshots added up to 194 GB, for a log of 4.1 GB [@erb2020, p. 243]. That is 47 times the log. The cause is the size of the state, which grows with the history: the last snapshot alone took 1.53 GB.
 
@@ -480,6 +486,8 @@ NIST's guideline on sanitising media, revised in September 2025, treats destroyi
 
 The guideline also recalls that some data stays sensitive for decades, and that the encrypted text is still there waiting for a future attack [@nist2025, p. 13]. It is about media, and applying it to an event store is this lesson's inference. How to store and rotate keys is in [aula:cripto], and the person's request, in [aula:titular].
 
+The books diverge here too. Khononov presents the destroyed key as the answer for when the law requires erasure [@khononov2021, p. 114]. Kleppmann is more sceptical: there are copies on disks, in file systems and in backups, and deleting usually means making recovery harder, more than making it impossible [@kleppmann2017, p. 463-464]. The reservations of the European board and of NIST are closer to the second.
+
 This lesson's reading, which doesn't replace that of the legal team, is the following order of preference. First, don't put personal data in the event. Second, if it is indispensable, use one key per person and treat destroying the key as part of the process, with a record of it and with backups included. Third, keep the copy-and-transform routine for a stream ready, because some day a name will end up in the comments field.
 
 # quebre
@@ -606,7 +614,7 @@ Of the 19 systems studied, 8 never changed an event, 3 allowed cut-offs with a c
 
 Between the extremes there is a position defended by one of the experts interviewed in the thesis: **functional** immutability. The event may be rewritten, as long as the business information remains [@overeem2022, p. 39-40]. The idea is useful and needs a criterion, because saying "the information remained" costs little, and checking it costs a lot. The faithful conversion, with a way back, is a candidate: if the old event can be recovered from the new one, nothing was lost. If it can't, the rewrite erased something, and the backup has to exist.
 
-Pruning the log, for space or by law, has a cost that Erb states plainly: it is always a lossy operation, because some rebuild is no longer possible [@erb2020, p. 106]. Before pruning, write down which question about the past you are giving up, and who agreed to it.
+Pruning the log, for space or by law, has a cost that Erb states plainly: it is always a lossy operation, because some rebuild is no longer possible [@erb2020, p. 106]. Before pruning, write down which question about the past you are giving up, and who agreed to it. Kleppmann adds when space becomes a problem: a small set of data, changed all the time [@kleppmann2017, p. 463]. The position of a bus every five seconds is a poor candidate for eternal history.
 
 # agora
 Try each one on paper before opening the solution. They get harder as they go.

@@ -43,6 +43,8 @@ In 2012, Daniel Abadi pointed out that many databases of the time relaxed consis
 
 Hence PACELC: if there is a partition (P), the trade is between availability (A) and consistency (C); else (E), it is between latency (L) and consistency (C). The evidence that the argument fits real systems as they were is Yahoo's PNUTS. In a partition it *refused* writes on the isolated side, so it preferred consistency. On a normal day it served stale reads in order to be fast [@abadi2012, p. 41]. A system that chooses C when the network breaks and gives up C when it works can't be relaxing consistency because of CAP.
 
+The argument holds even where there is no network to fail. Kleppmann points out that the memory of a computer with several cores isn't linearizable either: each core keeps writes close by, and another may read the old value. Nobody expects a core to carry on working cut off from the others, so the reason can only be speed. He extends the conclusion to many distributed databases [@kleppmann2017, p. 338].
+
 The table shows how Abadi classified the *default versions of 2012*. It has aged as a description of products and is still good reading practice.
 
 | System (2012) | In a partition | Outside it | Label |
@@ -328,6 +330,14 @@ The "if and only if" is worth a great deal to a designer. CAP says that lineariz
 In the TPC-C benchmark, which imitates a wholesaler, ten of the twelve rules are confluent. The exceptions involve sequential order numbers. With that number handled separately, the authors' prototype passed 12 million new orders per second on 200 servers [@bailis2014, section 1]. The number comes from a prototype in a laboratory, without all the duties of a commercial database. The share of rules that need no conversation is the more useful figure.
 
 A close relative is the CALM theorem: a program has a consistent, distributed, coordination-free version if and only if it is monotonic, that is, if receiving more information never forces it to go back on what it said [@hellerstein2020, theorem 1]. "Is there a path between A and B?" is monotonic. "Is there none?" isn't, because a new link may contradict the answer. It works as a quick test: if your operation contains a "there is no", a "the last" or an "at most", be suspicious.
+
+## A third way out: break the rule and apologise
+Confluence says whether the rule can break. What remains is to ask how much it costs when it does. Kleppmann separates *timeliness*, seeing the recent value, from *integrity*, not losing or corrupting data. He observes that many businesses tolerate breaking a constraint for a while and mending it later, as long as no record is lost [@kleppmann2017, p. 524-527]. Coordinating reduces the apologies for inconsistency and may increase those for unavailability [@kleppmann2017, p. 528].
+
+That becomes a sum, with invented numbers. A theatre is split, and the isolated side receives 200 requests. If it refuses, 60% of the people don't come back, and each sale is worth 80 pounds: it loses 9,600. If it accepts, six seats go out twice, and each apology costs 500: it loses 3,000. The turning point is near 19 repeated seats. The model requires both sides to keep every sale, because without that record nobody knows whom to apologise to. And it doesn't serve when the harm can't be undone, such as a dose of medicine given twice.
+
+The book and Bailis's theorem answer different questions. The theorem says when the rule *always* holds without talking. The book asks whether it has to hold always. That question belongs to the business, and it comes first.
+
 # quebre
 ## Forty-three seconds without a network, twenty-four hours of repair
 On 21 October 2018, at 22:52 UTC, maintenance on optical equipment cut the link between GitHub's main data centre on the east coast of the United States and the network hub in the same region. The link came back in 43 seconds. The service was degraded for 24 hours and 11 minutes [@warner2018].
@@ -442,7 +452,7 @@ Eric Brewer wrote in 2017 that Spanner is, technically, a CP system, and that in
 The author declares his own bias, since he works for the company. He also declares the condition that holds the number up: a private worldwide network, typically with at least three independent fibres per data centre, and years of operation [@brewer2017, pp. 1 and 3]. The text says in so many words that synchronised clocks are *not* what secures this availability. Whoever copies the database without copying the network gets the CP and not the "effectively".
 
 ::: debate Is it still worth using CAP?
-**Kleppmann** thinks not: the definitions contradict each other, the version that was proved doesn't match intuition, and terms such as CP and AP should give way to sensitivity to delay [@kleppmann2015, sections 4 and 5].
+**Kleppmann** thinks not: the definitions contradict each other, the version that was proved doesn't match intuition, and terms such as CP and AP should give way to sensitivity to delay [@kleppmann2015, sections 4 and 5]. In his 2017 book he is more generous to the history: he credits CAP with having encouraged new database designs, and still concludes that today it is best avoided [@kleppmann2017, p. 337-338].
 
 **Brewer** defends its historical role: the aim was to make designers take the trade seriously, and it is only charged during the partition [@brewer2017, p. 1].
 

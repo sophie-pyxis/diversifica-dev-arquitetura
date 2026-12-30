@@ -373,6 +373,8 @@ Notice the verb *can*. The theorem says that the change **can** stop at the neig
 
 The cost comes out of the same rule. If a request goes through $k$ layers and each passage costs $c$, the answer pays at least $(k-1)\,c$, even when the ones in the middle have nothing to say. With function calls, $c$ is so small that nobody notices. With a network between the layers, $c$ may be thousands of times larger. **The same style has another cost when the connector changes.** That is one more reason never to assess a style without saying which connector it uses.
 
+Richards and Ford have a name for the request that crosses the layers without any of them doing anything, the *sinkhole*, and suggest looking at the proportion: about 20% of requests is acceptable, and 80% indicates that the style doesn't suit the problem [@richardsford, p. 138-139]. It is a rule of thumb, with no study cited there. The proportion, though, is in your own records and can be counted in an afternoon. Letting requests skip layers relieves the wait and makes change harder, they say. It is the theorem's trade.
+
 ## The downtime sum, with both causes
 The program in step 4 used a formula. Here is the proof that purchases gain nothing from the cut.
 
@@ -389,6 +391,12 @@ The partial operation requires one unit to be up and no fault in the $k$ modules
 :::
 
 The theorem depends on independence and on the lack of a shortcut. Two things get round it in practice. The first is to stop needing: if shipping becomes a message that waits, a purchase comes to depend on three modules. The second is to have copies: a second copy of the unit turns $u$ into something close to $u^2$ and does not change $m$, because the defect is in both copies. The case of the bakery, in [aula:monolito], is exactly that.
+
+Richards and Ford come close by another route. They say that independent services tend to tolerate faults well, and that this is lost when they talk to each other too much [@richardsford, p. 263]. Those are our two formulas: the first half of the sentence holds for whoever needs little, and the second, for the purchase.
+
+Their most helpful concept here is the *quantum*: the part that is deployed on its own, with the database it depends on and with everything that waits for an answer on the spot [@richardsford, p. 92-93]. Several services on a single database form one quantum [@richardsford, p. 175]. And putting a queue in the middle separates nothing if the sender stands still until the answer arrives [@richardsford, p. 208-209]. At the publisher, sending the charge by message and holding Rui on the screen until it comes back leaves the sum as it was.
+
+In a later book, with two more co-authors, they refine the idea and separate *static* coupling, what the part has to have in order to work, from *dynamic* coupling, the conversations during the work [@ford2022, p. 28-29]. Those are two questions for your sum: what has to exist for this part to start? And who has to be up for this request to finish?
 
 ## The same system seen through two styles
 A style is a lens. Garlan and Shaw show this with an example everyone thought was settled: the compiler, the program that translates code into machine instructions.
@@ -425,13 +433,13 @@ Three signs appear early and cost little to watch. The list of exceptions grows 
 When the signs appear, there are two honest ways out. Mend the exceptions and return to the style, with an automatic check that holds the rule, like those in [aula:cincofitness]. Or admit that the system has changed style, write down the new one and update what is expected of it. The dishonest way out is the common one: keep the name and leave the surprise to whoever comes next.
 
 ## The style draws the team as well
-One last property that the drawing does not show. The rules of a style say who can change what without asking anyone, and that is a rule about people. In layers, whoever looks after the screen depends on whoever looks after the rules for almost everything new. In units by subject, one team does the whole novelty and depends on the others for what is shared.
+One last property that the drawing does not show. The rules of a style say who can change what without asking anyone, and that is a rule about people. In layers, whoever looks after the screen depends on whoever looks after the rules for almost everything new. In units by subject, one team does the whole novelty and depends on the others for what is shared. It is the difference between partitioning by technique and partitioning by domain, which Richards and Ford use to tell apart the styles they describe [@richardsford, p. 103-104].
 
 That is why the same choice works in one company and jams in another of equal size. The relation between the shape of the organisation and the shape of the system has a history, evidence and exaggerations of its own, covered in [aula:conway]. For the card, one question is enough: **with this style, how many ordinary changes can a team finish without waiting for another?** Take the last ten and count.
 
 # quebre
 ## What lies behind the catalogue's little stars
-Many catalogues carry a table with styles in the rows, qualities in the columns and a score in each cell. A book often cited in courses and interviews, by Mark Richards and Neal Ford, announces on its own page a catalogue of styles with comparisons [@richardsford]. We have not read the book, which is paid for, and we neither reproduce nor comment on its scores. The question here applies to any table of this kind: **where does the number come from?**
+Many catalogues carry a table with styles in the rows, qualities in the columns and a score in each cell. The one most cited in courses and interviews is by Mark Richards and Neal Ford. We read the parts that explain the scores, and we don't reproduce them. One star means that the style gives the characteristic little support. Five, that it is one of its strong points [@richardsford, p. 139]. The two authors justify the scores in prose, from what the style favours or hinders. In the parts we read, there is no sample or measurement behind them. They say themselves that the scores point to tendencies [@richardsford, p. 263] and that, as authors, they have no way to tell you which style to use, because the choice depends on the context [@richardsford, p. 267]. The book is more careful than the use people make of the table. And the question applies to any of them: **where does the number come from?**
 
 Siamak Farshidi, Slinger Jansen and Jan Martijn van der Werf made the broadest survey we found. They looked for studies of architectural patterns published from 1990 to 2019, kept 232 and extracted the effect of 29 patterns on 40 qualities [@farshidi2020, p. 1 and 10]. They also assessed the quality of each study with eleven questions. One of them was: was there a comparison group? In 10.34% of cases, yes. In 89.66%, no [@farshidi2020, p. 11].
 

@@ -15,6 +15,8 @@ For an item of data $d$, a group of records $g$ and an instant $t$, **being in c
 
 The definition is ours. It has one consequence that prevents quarrels: the question "which system is the source of truth?" is incomplete. It does not say for which item, for whom and when. The same system may be in charge of the balance, copy the address and have lost the credit limit last week.
 
+Kleppmann gives the most used definition. The system of record holds the authoritative version and, if another disagrees, the right value is, by definition, the one it holds. The rest are derived and can be rebuilt from the origin. The role comes from the use, not from the product: no database is born a source [@kleppmann2017, p. 386]. The definition joins writing and being believed, which works in a stable system. Migration separates the two, and that is why this lesson counts them apart.
+
 ```svg alt="Four horizontal bars, one per power. Writing moves from old to new on day 61; being believed, on day 75; correcting, on day 82; the old history stays in the old system to the end" legenda="Read each bar from left to right. Grey is the old system, green is the new one. The days are invented. Between the first change and the last there are weeks when the question 'who is in charge?' has more than one right answer."
 <svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="14" y="26" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Write</text><rect x="14" y="34" width="99.2" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="113.2" y="34" width="272.8" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.2" y="26" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">day 61</text><text x="22" y="49" font-size="15" text-anchor="start" fill="#94a3b8">old</text><text x="378" y="49" font-size="15" text-anchor="end" fill="#34d399">new</text><text x="14" y="84" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Be believed</text><rect x="14" y="92" width="186.0" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="200.0" y="92" width="186.0" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="84" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">day 75</text><text x="22" y="107" font-size="15" text-anchor="start" fill="#94a3b8">old</text><text x="378" y="107" font-size="15" text-anchor="end" fill="#34d399">new</text><text x="14" y="142" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Correct</text><rect x="14" y="150" width="229.4" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="243.4" y="150" width="142.6" height="20" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="243.4" y="142" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">day 82</text><text x="22" y="165" font-size="15" text-anchor="start" fill="#94a3b8">old</text><text x="378" y="165" font-size="15" text-anchor="end" fill="#34d399">new</text><text x="14" y="200" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Keep the history</text><rect x="14" y="208" width="372" height="20" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/><text x="22" y="223" font-size="15" text-anchor="start" fill="#94a3b8">old</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M14 44H386"/></circle><text x="200" y="264" font-size="15" text-anchor="middle" fill="#a9b7c6">each power changes side on its own day</text></svg>
 ```
@@ -126,6 +128,8 @@ The rule has honest exceptions. The conditions below are ours, and the neighbour
 
 The first row explains many cases in which someone says "we have synchronised both ways for years and never had a problem". Almost always there is one owner per field that nobody wrote down. The arrangement works through an invisible agreement, and breaks on the day a new screen writes the other side's field.
 
+Ford, Richards, Sadalage and Dehghani start from a short rule: the service that writes to a table owns it. They warn that it jams when several write [@ford2022, p. 250]. One of the ways out they describe serves well here: one side becomes the delegate, the only one that writes, and the other asks it to. The choice can follow the subject, who looks after that data most, or the operation, who needs more performance and availability [@ford2022, p. 258]. While old and new live side by side, and this is the lesson's point, the two criteria may point in opposite directions: the new system understands the subject better, and the old one still carries the load. Write down which one won, and until when.
+
 The PostgreSQL 19 documentation shows what the product does when there is no owner. If a row was changed on both sides, the incoming change is applied regardless, and the conflict appears in the log only when the recording of transaction times is switched on [@pgconflitos, section 29.8]. The loss in the example is the documented behaviour.
 
 ## Three predictions that tend to fail
@@ -154,6 +158,8 @@ The figure with the four phases, in the next part of the lesson, says who writes
 Three remarks on the rows.
 
 **Phase 2 is the most misunderstood.** The new system already answers the screens, and many people conclude that it is already in charge. It is not. If the screen shows 100 and the old system has 130, the right value is 130. The difference between answering and being believed has to be written down, because customer service will be looking at the screen.
+
+It is also the comfortable phase. Kleppmann praises the gradual switch between two views derived from the same origin, because each step can be undone without harm [@kleppmann2017, p. 497]. The slack comes from the origin standing still. In phase 3 it is the origin that moves, and the praise no longer applies.
 
 **Phase 3 exists even when nobody plans it.** If the plan does not mention it, it happens in the worst way: a few seconds in which both write. The "Line by line" part proves why nobody writing is better.
 
@@ -463,6 +469,8 @@ There are three arrangements, from the simplest to the freest.
 2. **Separate ranges.** The old system uses numbers up to 49,999,999, and the new one, from 50,000,000. Two ranges with no number in common do not collide, without any conversation between the sides. Check whether some program assumes eight digits, or reads the first digit as the branch code.
 3. **An identifier with no centre.** Each side draws a number so long that a collision is unlikely. The old system seldom has anywhere to keep it, and ends up needing a lookup table.
 
+The counter can go back in time too. In an incident at GitHub, a copy that was behind took over and handed out keys already used [@kleppmann2017, p. 157-158]; [aula:outbox] tells the story. At the handover, take the counter along and open the new system above the last number the old one gave out.
+
 The lookup table is itself an item of data, with an owner, and tends to outlive the project. Reports from five years ago use the old number, and so do letters already printed. Decide who keeps it before you need it.
 
 One rule sums up the section: **being born and changing are two permissions**. The map of who is in charge needs a line for each.
@@ -532,6 +540,8 @@ These defects pass review because the diagram is right. The list comes from the 
 5. **The spreadsheet.** One area keeps the "right" list outside both systems and loads it every Friday. It is the true source of truth, and the project discovers it when the load covers a week of work in the new system.
 
 The fourth item tends to surprise. The permissions table goes back to its earlier state, with the old version, and the side that had handed over wakes up believing it is still in charge. The alarm for "writes to the old system after closing" catches the case, if it has been switched on again.
+
+Ford and co-authors point to a sixth, which is often left off the drawing: the synchronisation itself. A routine that squares the databases at night has to write to everyone's tables, shares ownership with each service and repeats business rules that live in them [@ford2022, p. 270-271]. Put the copying tool on the map, with what it may change in each phase.
 
 ## When a map of who is in charge is too much
 Not everything deserves this lesson. An internal room diary, with twelve users, can be copied on a Sunday with the system closed. The pause is three hours, nobody needs to get in, and the whole handover is "stop, copy, open". The calendar of phases exists to buy the chance of not stopping. If stopping is cheap, stop.

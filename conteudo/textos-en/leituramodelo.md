@@ -30,6 +30,8 @@ An index is a copy of part of the table, in another order, maintained to answer 
 
 The index stops helping when the answer requires you to **join or add up** many rows. It finds the class's 300 attendances quickly, and they still have to be counted. A summary table, updated in the same transaction as the write, is the next step up: it has no lag either, and charges its price on every write. Only the third step, a model updated afterwards, brings $p < n$. Climb one step at a time.
 
+Kleppmann puts these devices on a single line. An index, a view and a cache move the boundary between the work done when the data arrives and the work done when someone asks [@kleppmann2017, p. 510-511]. The boundary has no right place. It depends on how often each side happens, and that is the sum that follows.
+
 ## When the model pays for itself
 You can estimate this before building. Each opening of the screen saves the difference between reading from the source, $c_f$, and reading from the model, $c_m$. Each new record costs $a$ to apply. With $q$ openings and $w$ records in the same period, the database works less when
 $$ q\,(c_f - c_m) > w\,a $$
@@ -230,6 +232,8 @@ In the practice of projections, hierarchies and inherited permissions are the co
 Suppose the screen lists each enrolment with the time of the activity. The result depends on two tables. If both change, the change in the result has three parts, where $\bowtie$ is the join [@budiu2023, p. 1604]:
 $$ \Delta(A \bowtie B) = \Delta A \bowtie B + A \bowtie \Delta B + \Delta A \bowtie \Delta B $$
 
+The third term tends to be forgotten. Kleppmann compares the join to the product rule for derivatives and writes only the first two [@kleppmann2017, p. 475]. The comparison holds when the changes come in **one at a time**: join $\Delta A$ to the old $B$, then $\Delta B$ to the $A$ already updated. The third term appears inside the second, because $(A + \Delta A) \bowtie \Delta B = A \bowtie \Delta B + \Delta A \bowtie \Delta B$. In a batch, with both old states, it has to be added separately. A new enrolment in a new activity, in the same batch, is the row that vanishes.
+
 The $A$ and the $B$ in the formula are the states **before** the change. A classic defect lives here. A projection receives the enrolment event and queries the source for the time. The source is already ahead of the projection.
 
 ```python rodar
@@ -347,6 +351,8 @@ By induction on the number of committed transactions. At the start, $p = 0$ and 
 
 When $M$ and $p$ live in different places, hypothesis (2) is impossible, and two routes remain. If the position is stored first, a crash skips a record. If it is stored afterwards, a crash repeats one. Choose to repeat and make the repeat harmless: instead of adding 1, store the value along with the number of the record that produced it, and ignore any record whose number is less than or equal to the one already stored in the row. Kleppmann and co-authors reach the same requirement for systems built on logs: since an event may be processed more than once, the update has to be idempotent [@kleppmann2019, p. 4 of the PDF].
 
+Storing the number beside the value has three conditions that go unnoticed: the repeat delivers the same records in the same order, the calculation is deterministic, and nobody else writes to that value at the same time [@kleppmann2017, p. 478]. The third fails when machines change over. A worker given up for dead wakes and writes alongside its replacement. Who has to refuse it is the subject of [aula:lockdist].
+
 ## The record that the position skips for ever
 The same gap threatens anyone who publishes notices, and [aula:outbox] deals with it on the write side. Here it appears on the side of the reader.
 
@@ -389,6 +395,13 @@ Waiting for the gap to close doesn't solve it alone either. The PostgreSQL docum
 - **Read the database log**, which is already in commit order. It is one more piece to run.
 
 If your projection asks "give me the records numbered above the last one", find out today which of the three is in use. When nobody can answer, it is usually none.
+
+Khononov states the same condition: once you have read up to 10, nothing new may appear with a lower number. For databases with no ready-made column for this, he suggests a counter [@khononov2021, p. 131-132]. The program above shows that the counter alone doesn't meet the condition when writes overlap.
+
+## Synchronous projection means two things
+In Kleppmann, updating the view synchronously is writing it in the same transaction as the event. There is no lag, and the two have to live in the same store or share a distributed transaction [@kleppmann2017, p. 462]. In Khononov, the synchronous projection queries the base from the last position and applies what is missing. The asynchronous one receives messages from a queue [@khononov2021, p. 130-132]. His synchronous one does lag, with $p < n$. Two people can approve the same adjective with opposite promises in mind. Write the position and the transaction on the design.
+
+Read that way, his advice makes sense: always start with the one that queries and, if you need to, add the queue on top. Repeated or out-of-order messages spoil the view, and rebuilding it becomes harder [@khononov2021, p. 132-133]. He also clears up a misunderstanding about CQRS: a command may return data, as long as it comes from the write model [@khononov2021, p. 133]. Whoever records an attendance sees it confirmed in the response itself, without waiting for the board.
 
 ## What it costs to copy a name
 To open with a single lookup, the head's screen wants the teacher's name beside each class. Copying the name into the model avoids the join on reading and creates a debt on writing: when the name changes, every row that copied it has to change. Helland recalls that normalisation exists to avoid this kind of update anomaly, and that it loses its reason when the data never changes [@helland2015, p. 3].
