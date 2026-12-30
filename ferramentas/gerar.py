@@ -394,7 +394,7 @@ def pagina_aula(
     )
     menu = "".join(f'<li><a href="#{i}">{nome(i)}</a></li>' for i in SECOES)
     navegar = f'<nav class="vizinhas" aria-label="{t("vizinhas")}">{seta(ant, t("volta"), "a")}{seta(prox, t("segue"), "p")}</nav>'
-    degrau_k = prancha.degrau_do_nivel(nivel.numero)
+    degrau_k = prancha.degrau_da_aula()[ficha.chave]
     q_, proprio = prancha.quadro_da_aula(ficha.chave, IDIOMA)
     tela = prancha.imagem(q_["id"], IDIOMA, SUBIR[IDIOMA], preguica=False)
     legenda = f"<strong>{e(q_[IDIOMA]['titulo'])}</strong>" + (
@@ -408,11 +408,11 @@ def pagina_aula(
         else ""
     )
     miolo = f"""<div class="aula" data-aula="{ficha.chave}" data-prox="{prox.arquivo if prox else ""}" data-ant="{ant.arquivo if ant else ""}">
-<header class="abre abre-aula"><div><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a><a class="de d{degrau_k}" href="../index.html#degrau-{degrau_k + 1}">{e(prancha.escada()[degrau_k][IDIOMA]["nome"])}</a></p>
+<header class="abre abre-aula"><div><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a><a class="de d{degrau_k}" href="../index.html#passo-{degrau_k + 1}">{e(prancha.nome_do_degrau(degrau_k, IDIOMA))}</a></p>
 <h1>{e(ficha.titulo)}</h1><p class="objetivo">{e(ficha.objetivo)}.</p>
 <p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p></div>
 <figure class="estampa"><button type="button" class="ver" data-amplia>{tela}</button><figcaption>{legenda}</figcaption></figure></header>
-<div class="corpo-aula"><aside class="trilho-aula"><nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{chave_ler}</aside><div class="texto">{tudo}
+<div class="corpo-aula"><aside class="trilho-aula"><nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{chave_ler}</aside><div class="texto">{prancha.faixa(ficha, IDIOMA)}{tudo}
 {secoes}
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
 {navegar}</div></div></div>"""
@@ -694,10 +694,12 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str, tipo: 
 def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
     pasta = t("pasta_aulas").split("/")[-1]
     raiz = "" if IDIOMA == "en" else "../"
-    blocos = []
-    for n in niveis:
-        itens, bloco = [], None
-        for a in n.aulas:
+    passos: dict[int, str] = {}
+    contas: dict[int, int] = {}
+    ultimo = {n.numero: ident for _, n, _, ident in prancha.modulos(niveis)}
+    for k, n, aulas, ident in prancha.modulos(niveis):
+        itens, bloco = [], ""
+        for a in aulas:
             if a.bloco != bloco:
                 bloco = a.bloco
                 itens.append(f'<li class="bloco">{e(bloco)}</li>')
@@ -712,17 +714,25 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
                     f'<li data-busca="{busca}"><span>{texto}<em>{t("producao")}</em></span></li>'
                 )
         for prova in provas():
-            if n.numero == max(prova["niveis"]):
+            if n.numero == max(prova["niveis"]) and ident == ultimo[n.numero]:
                 alvo = f"{t('pasta_provas').split('/')[-1]}/{prova[IDIOMA]['arquivo']}.html"
                 itens.append(
                     f'<li class="bloco">{t(nome_da_prova(prova))}</li><li><a href="{alvo}">{e(prova[IDIOMA]["titulo"])}: {e(prova[IDIOMA]["resumo"])}</a></li>'
                 )
-        blocos.append(
-            f'<details class="nivel" id="n{n.numero}" data-n="{n.numero}"><summary><span class="n">{n.numero}</span><span class="t"><strong>{e(n.titulo)}</strong><small>{e(n.promessa)}</small></span>'
-            f'<span class="conta" data-total="{len(n.aulas)}">{t("aulas_total", total=len(n.aulas))}</span></summary>'
+        feitas = sum(a.chave in prontas for a in aulas)
+        contas[k] = contas.get(k, 0) + feitas
+        passos[k] = passos.get(k, "") + (
+            f'<details class="nivel" id="{ident}" data-n="{n.numero}"><summary><span class="n">{n.numero}</span><span class="t"><strong>{e(prancha.titulo_do_modulo(n, k, IDIOMA)[0])}</strong><small>{e(prancha.titulo_do_modulo(n, k, IDIOMA)[1])}</small></span>'
+            f'<span class="conta" data-total="{feitas}">{t("aulas_total", total=feitas)}</span></summary>'
             f'<div class="dentro-n"><figure class="estampa">{prancha.imagem(prancha.IMAGEM_DO_NIVEL[n.numero], IDIOMA, raiz)}</figure><ul class="aulas">{"".join(itens)}</ul></div></details>'
         )
-    total = sum(len(n.aulas) for n in niveis)
+    falas = [*prancha.escada(), prancha.provar()]
+    blocos = [
+        f'<section class="passo-c d{k}" id="passo-{k + 1}"><header><h3>{e(falas[k][IDIOMA]["nome"])}</h3><p>{e(falas[k][IDIOMA]["titulo"])}</p>'
+        f"<small>{t('aulas_total', total=numero(contas[k]))}</small></header>{miolo_k}</section>"
+        for k, miolo_k in sorted(passos.items())
+    ]
+    total = len(prontas)
     fundas = sum(profundo.caminho(c, IDIOMA).exists() for c in prontas)
     diz = lambda c, **v: prancha.f(c, IDIOMA, **v)  # noqa: E731
     obras = len(json.loads((RAIZ / "conteudo" / "fontes.json").read_text(encoding="utf-8")))
@@ -744,7 +754,7 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
     amostra = ("74-0", "40-1", "52-0", "12-1", "71-0", "61-3")
     tira = "".join(f"<li>{prancha.imagem(x, IDIOMA, raiz)}</li>" for x in amostra)
     quadro = prancha.imagem("14-4", IDIOMA, raiz)
-    miolo = f"""<section class="rosto"><figure class="rosto-placa">{prancha.desenho(niveis, IDIOMA)}<figcaption data-leitura aria-live="polite">{diz("como_ler")}</figcaption></figure>
+    miolo = f"""<section class="rosto"><figure class="rosto-placa">{prancha.desenho(niveis, IDIOMA, set(prontas))}<figcaption data-leitura aria-live="polite">{diz("como_ler")}</figcaption></figure>
 <div class="rosto-texto"><p class="rotulo-m">{diz("sobre", niveis=len(niveis), aulas=numero(total))}</p><h1>{diz("titulo")}</h1>
 <p class="objetivo">{diz("convite")}</p>
 <p class="acoes"><a class="btn cheio" href="#escada" data-continuar>{diz("ir")}</a><a class="btn" href="#niveis">{diz("ver_niveis")}</a></p>
@@ -877,7 +887,7 @@ def pagina_mapa(niveis: list[mapa.Nivel], prontas: dict) -> str:
     man, arts, todas = mapa.manual(), mapa.artigos(), TODAS[IDIOMA]
     titulos, pasta = man["capitulos"], t("pasta_aulas").split("/")[-1]
     cob_secoes, cob_blocos = mapa.cobertura(todas)
-    total = sum(len(n.aulas) for n in niveis)
+    total = len(prontas)
     sem_manual = sum(not a.secoes for n in niveis for a in n.aulas)
     resumo = "".join(
         f'<tr><td><a href="#m{n.numero}">{n.numero}. {e(n.titulo)}</a></td><td>{len(n.aulas)}</td></tr>'

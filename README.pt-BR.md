@@ -44,8 +44,9 @@ O curso tem 1.278 aulas em nove degraus de carreira, do estágio à diretoria, e
 | **Principal** | [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 91 | 91 |
 |  | [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 47 |
 | **Gerência** | [18. Processos e agilidade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Melhorar o fluxo de trabalho com medida e respeito às pessoas. | 52 | 52 |
-| **Diretoria** | [19. Negócio e liderança](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Decidir com dinheiro, risco e pessoas na mesma mesa. | 208 | 208 |
-|  | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
+|  | [19. Negócio e liderança: gente e gasto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Liderar times, lidar com quem tem interesse e cuidar da conta. | 85 | 85 |
+| **Diretoria** | [19. Negócio e liderança: dinheiro, risco e rumo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19-2) | Investir, medir, responder por risco e mudar como a empresa usa dados. | 123 | 123 |
+| **Provar** | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
 
 Você não precisa fazer todas. Escolha o degrau que combina com o que você já sabe. Vai fazer uma entrevista? Vá para [provas e entrevistas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#provas) e para o módulo 20.
 

@@ -11,6 +11,7 @@ import json
 import re
 import tomllib
 from functools import cache
+from itertools import groupby
 from math import cos, pi, sin
 
 import mapa
@@ -22,19 +23,19 @@ IMAGEM_DO_NIVEL = {
     11: "61-1", 12: "75-3", 13: "39-1", 14: "02-0", 15: "84-1", 16: "96-1", 17: "00-0", 18: "22-4", 19: "88-1", 20: "35-1",
 }  # fmt: skip
 FRASES = {
-    "sobre": {"en": "{niveis} levels, {aulas} lessons, one method", "pt": "{niveis} níveis, {aulas} aulas, um método"},
+    "sobre": {"en": "Nine steps, {aulas} lessons, one method", "pt": "Nove degraus, {aulas} aulas, um método"},
     "titulo": {"en": "From the technical decision to the boardroom.", "pt": "Da decisão técnica à mesa da diretoria."},
     "convite": {
         "en": "An open programme in architecture and technology leadership, by Sophie Pyxis. It goes step by step, from intern to specialist, staff, principal, manager and director, with the source of every claim within reach.",
         "pt": "Formação aberta em arquitetura e liderança de tecnologia, de Sophie Pyxis. Sobe degrau por degrau, do estágio a especialista, staff, principal, gerência e diretoria, com a fonte de cada afirmação à mão.",
     },
     "ir": {"en": "Find my step", "pt": "Achar o meu degrau"},
-    "ver_niveis": {"en": "See the twenty levels", "pt": "Ver os vinte níveis"},
+    "ver_niveis": {"en": "See every lesson", "pt": "Ver todas as aulas"},
     "livre": {"en": "Free, with no sign-up. Your progress stays on your device.", "pt": "Gratuita e sem cadastro. O seu progresso fica no seu aparelho."},
-    "prancha": {"en": "Engraved plate of the programme. {aulas} marks on the rim, one for each lesson, in {niveis} sectors and nine seniority steps. The lines link levels that depend on each other.",
-                "pt": "Prancha gravada da formação. {aulas} traços no aro, um para cada aula, em {niveis} setores e nove degraus de senioridade. As linhas ligam níveis que dependem um do outro."},
-    "como_ler": {"en": "Each mark on the rim is a lesson, and each colour is a step of the ladder. Each line links two levels that depend on each other. The marks turn white as you finish lessons.",
-                 "pt": "Cada traço do aro é uma aula, e cada cor é um degrau da escada. Cada linha liga dois níveis que dependem um do outro. Os traços ficam brancos conforme você conclui as aulas."},
+    "prancha": {"en": "Engraved plate of the programme. {aulas} marks on the rim, one for each lesson, in {niveis} modules and nine seniority steps. The lines link modules that depend on each other.",
+                "pt": "Prancha gravada da formação. {aulas} traços no aro, um para cada aula, em {niveis} módulos e nove degraus de senioridade. As linhas ligam módulos que dependem um do outro."},
+    "como_ler": {"en": "Each mark on the rim is a lesson, and each colour is a step of the ladder. Each line links two modules that depend on each other. The marks turn white as you finish lessons.",
+                 "pt": "Cada traço do aro é uma aula, e cada cor é um degrau da escada. Cada linha liga dois módulos que dependem um do outro. Os traços ficam brancos conforme você conclui as aulas."},
     "placa": {"en": "Architecture and leadership", "pt": "Arquitetura e direção"},
     "n_aulas": {"en": "lessons", "pt": "aulas"},
     "n_fundas": {"en": "up to current research", "pt": "até a pesquisa atual"},
@@ -48,7 +49,6 @@ FRASES = {
         "pt": "Ache o degrau em que você está hoje. Cada um diz pelo que você responde, o que muda com as pessoas e o que mostrar para subir. Os nomes e a ordem variam entre empresas; o que cada degrau cobra varia bem menos.",
     },
     "ou": {"en": "or", "pt": "ou"},
-    "niveis_c": {"en": "Levels", "pt": "Níveis"},
     "responde": {"en": "What you answer for", "pt": "Pelo que você responde"},
     "gente": {"en": "People and politics", "pt": "Pessoas e política"},
     "ainda": {"en": "Not yours yet, and that is fine", "pt": "Ainda não é com você, e tudo bem"},
@@ -56,7 +56,19 @@ FRASES = {
     "subir": {"en": "To move up, show that", "pt": "Para subir, mostre que"},
     "subir_fim": {"en": "You are doing it well when", "pt": "Você está indo bem quando"},
     "estuda": {"en": "What you study here", "pt": "O que você estuda aqui"},
-    "comecar_nivel": {"en": "Start level {n}", "pt": "Começar o nível {n}"},
+    "comecar_degrau": {"en": "See the lessons of this step", "pt": "Ver as aulas deste degrau"},
+    "parte19_7": {"en": "people and spending", "pt": "gente e gasto"},
+    "parte19_8": {"en": "money, risk and direction", "pt": "dinheiro, risco e rumo"},
+    "promessa19_7": {"en": "Lead teams, deal with whoever has a stake and look after the bill.", "pt": "Liderar times, lidar com quem tem interesse e cuidar da conta."},
+    "promessa19_8": {"en": "Invest, measure, answer for risk and change how a company uses data.", "pt": "Investir, medir, responder por risco e mudar como a empresa usa dados."},
+    "faixa": {"en": "This subject, by step", "pt": "Este assunto, por degrau"},
+    "dirige_pergunta": {"en": "A director asks", "pt": "Quem dirige pergunta"},
+    "conselho": {"en": "The board asks", "pt": "O conselho pergunta"},
+    "deixa_time": {"en": "You leave to the team", "pt": "Você deixa com o time"},
+    "time_espera": {"en": "The team expects of you", "pt": "O time espera de você"},
+    "ate_senior": {"en": "From intern to senior", "pt": "Do estágio ao sênior"},
+    "ate_principal": {"en": "From specialist to principal", "pt": "De especialista a principal"},
+    "quem_dirige": {"en": "Management and direction", "pt": "Gerência e diretoria"},
     "fazer_prova": {"en": "Take the interview", "pt": "Fazer a entrevista"},
     "fazer_projeto": {"en": "Do the project", "pt": "Fazer o projeto"},
     "trecho_r": {"en": "From inside a lesson", "pt": "De dentro de uma aula"},
@@ -67,14 +79,14 @@ FRASES = {
                "pt": "Vicente chamou Dagoberto à sala dele em um dia de mau humor, e desde então recebe painéis verdes. Ele não mandou ninguém mentir. Mostrou o preço, e as pessoas fizeram a conta."},
     "trecho_ir": {"en": "Read this lesson", "pt": "Ler esta aula"},
     "niveis_r": {"en": "Contents", "pt": "Sumário"},
-    "niveis_h": {"en": "Twenty levels", "pt": "Vinte níveis"},
-    "nivel": {"en": "Level", "pt": "Nível"},
+    "niveis_h": {"en": "The course, step by step", "pt": "O curso, degrau por degrau"},
+    "nivel": {"en": "Module", "pt": "Módulo"},
     "galeria": {"en": "Gallery", "pt": "Galeria"},
     "galeria_h": {"en": "{n} images, one idea in each", "pt": "{n} imagens, uma ideia em cada"},
     "galeria_p": {"en": "They come from the author's articles. Each one comes with the idea it carries and the lesson it belongs to. Open an image to see it larger.",
                   "pt": "Elas vêm dos artigos da autora. Cada uma vem com a ideia que carrega e a aula a que pertence. Abra uma imagem para vê-la maior."},
     "galeria_ver": {"en": "Open the gallery", "pt": "Abrir a galeria"},
-    "todos": {"en": "All levels", "pt": "Todos os níveis"},
+    "todos": {"en": "All modules", "pt": "Todos os módulos"},
     "da_aula": {"en": "Lesson {n}: {titulo}", "pt": "Aula {n}: {titulo}"},
     "treinar_r": {"en": "Practice", "pt": "Prática"},
     "treinar": {"en": "Exams, interviews and real projects", "pt": "Provas, entrevistas e projetos reais"},
@@ -92,8 +104,79 @@ def escada() -> list[dict]:
     ]
 
 
-def degrau_do_nivel(nivel: int) -> int:
-    return next(k for k, d in enumerate(escada()) if d["arco"][0] <= nivel <= d["arco"][1])
+@cache
+def provar() -> dict:
+    """O último módulo não é um degrau: ensina a provar o que se sabe em qualquer um deles."""
+    return tomllib.loads((mapa.RAIZ / "conteudo" / "escada.toml").read_text(encoding="utf-8"))[
+        "provar"
+    ]
+
+
+@cache
+def degrau_da_aula() -> dict[str, int]:
+    """Degrau de cada aula. Muda na aula "chegar" + chave do degrau; o módulo 20 fica depois do último."""
+    comeca = {f"chegar{d['chave']}": k for k, d in enumerate(escada())}
+    k, saida = 0, {}
+    for n in mapa.carregar():
+        for a in n.aulas:
+            k = len(escada()) if n.numero == 20 else comeca.get(a.chave, k)
+            saida[a.chave] = k
+    return saida
+
+
+def nome_do_degrau(k: int, idioma: str) -> str:
+    return (escada()[k] if k < len(escada()) else provar())[idioma]["nome"]
+
+
+def modulos(niveis: list[mapa.Nivel]) -> list[tuple[int, mapa.Nivel, list[mapa.Aula], str]]:
+    """Cada módulo no seu degrau. O que atravessa dois degraus aparece em dois pedaços: (degrau, módulo, aulas, id)."""
+    saida = []
+    for n in niveis:
+        for parte, (k, aulas) in enumerate(groupby(n.aulas, lambda a: degrau_da_aula()[a.chave])):
+            saida.append((k, n, list(aulas), f"n{n.numero}" + (f"-{parte + 1}" if parte else "")))
+    return saida
+
+
+def titulo_do_modulo(n: mapa.Nivel, k: int, idioma: str) -> tuple[str, str]:
+    """Título e promessa do módulo. O 19 atravessa dois degraus, e cada parte tem o seu."""
+    if n.numero == 19:
+        return f"{n.titulo}: {f(f'parte19_{k}', idioma)}", f(f"promessa19_{k}", idioma)
+    return n.titulo, n.promessa
+
+
+@cache
+def _faixas(modulo: int) -> dict:
+    caminho = mapa.RAIZ / "conteudo" / "degraus" / f"{modulo:02d}.toml"
+    return tomllib.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {}
+
+
+def faixa(ficha: mapa.Aula, idioma: str) -> str:
+    """O mesmo assunto visto de três lugares da escada (conteudo/degraus/NN.toml). Sem texto, não aparece."""
+    x = _faixas(ficha.nivel).get(ficha.chave)
+    if not x:
+        return ""
+    k = degrau_da_aula()[ficha.chave]
+    if k == 9:
+        nomes = [f(c, idioma) for c in ("ate_senior", "ate_principal", "quem_dirige")]
+        cores = (3, 6, 8)
+    elif k == 8:
+        nomes = [nome_do_degrau(8, idioma), f("conselho", idioma), f("deixa_time", idioma)]
+        cores = (8, 9, 9)
+    elif k == 7:
+        nomes = [nome_do_degrau(7, idioma), nome_do_degrau(8, idioma), f("time_espera", idioma)]
+        cores = (7, 8, 9)
+    else:
+        nomes = [
+            nome_do_degrau(k, idioma),
+            nome_do_degrau(k + 1, idioma),
+            f("dirige_pergunta", idioma),
+        ]
+        cores = (k, k + 1, 8)
+    itens = "".join(
+        f'<div class="d{c}"><dt>{e(n)}</dt><dd>{_com_codigo(t)}</dd></div>'
+        for c, n, t in zip(cores, nomes, x[idioma], strict=True)
+    )
+    return f'<aside class="faixa"><h2>{f("faixa", idioma)}</h2><dl>{itens}</dl></aside>'
 
 
 def f(chave: str, idioma: str, **valores: object) -> str:
@@ -167,24 +250,34 @@ def ligacoes(niveis: list[mapa.Nivel]) -> dict[tuple[int, int], int]:
     return conta
 
 
-def desenho(niveis: list[mapa.Nivel], idioma: str) -> str:
-    """A gravura da abertura. Nível 1 começa no alto e o aro segue no sentido do relógio."""
+def desenho(niveis: list[mapa.Nivel], idioma: str, prontas: set[str] | None = None) -> str:
+    """A gravura da abertura. O módulo 1 começa no alto e o aro segue no sentido do relógio. A cor é a do degrau."""
     total, vao = sum(len(n.aulas) for n in niveis), 0.018
+    feitas = total if prontas is None else len(prontas)
     passo = (2 * pi - vao * len(niveis)) / total
-    cor = {n.numero: degrau_do_nivel(n.numero) for n in niveis}
+    degrau = degrau_da_aula()
+    cor = {n.numero: degrau[n.aulas[0].chave] for n in niveis}
     a, setores, meio, limites = 0.0, "", {}, {}
     for n in niveis:
         ini = a + vao / 2
-        tracos = "".join(
-            f'<path data-a="{x.chave}" d="M{_ponto(262, g)}L{_ponto(276 if i % 10 else 282, g)}"/>'
-            for i, x in enumerate(n.aulas)
-            for g in [ini + (i + 0.5) * passo]
-        )
+        tracos, arcos, i = "", "", 0
+        for k, grupo in groupby(n.aulas, lambda x: degrau[x.chave]):
+            comeco = ini + i * passo
+            riscos = ""
+            for x in grupo:
+                g = ini + (i + 0.5) * passo
+                falta = "" if prontas is None or x.chave in prontas else ' class="falta"'
+                riscos += f'<path{falta} data-a="{x.chave}" d="M{_ponto(262, g)}L{_ponto(276 if i % 10 else 282, g)}"/>'
+                i += 1
+            termina = ini + i * passo
+            limites[k] = (limites.get(k, (comeco,))[0], termina)
+            tracos += f'<g class="d{k}">{riscos}</g>'
+            arcos += f'<path class="arco d{k}" d="{_arco(254, comeco, termina)}"/>'
         fim = ini + len(n.aulas) * passo
-        meio[n.numero], limites[n.numero] = (ini + fim) / 2, (ini, fim)
+        meio[n.numero] = (ini + fim) / 2
         setores += (
             f'<a class="setor d{cor[n.numero]}" href="#n{n.numero}" data-n="{n.numero}" aria-label="{e(f("nivel", idioma))} {n.numero}: {e(n.titulo)}">'
-            f'<path class="alvo" d="{_arco(286, ini, fim)}"/><path class="arco" d="{_arco(254, ini, fim)}"/><g class="tracos">{tracos}</g>'
+            f'<path class="alvo" d="{_arco(286, ini, fim)}"/>{arcos}<g class="tracos">{tracos}</g>'
             f'<text transform="translate({_ponto(303, meio[n.numero])})" dy=".34em">{n.numero}</text></a>'
         )
         a = fim + vao / 2
@@ -198,9 +291,8 @@ def desenho(niveis: list[mapa.Nivel], idioma: str) -> str:
         for k, ((x, y), _) in enumerate(fortes)
     )
     nomes, defs = "", ""
-    for k, d in enumerate(escada()):
-        (p, u), nome = d["arco"], d[idioma]["nome"]
-        ini, fim = limites[p][0], limites[u][1]
+    for k, (ini, fim) in sorted(limites.items()):
+        nome = nome_do_degrau(k, idioma)
         centro = (ini + fim) / 2
         embaixo = pi / 2 < centro < 3 * pi / 2
         defs += f'<path id="dom{k}" d="{_arco(338, fim, ini, 0) if embaixo else _arco(330, ini, fim)}"/>'
@@ -212,14 +304,18 @@ def desenho(niveis: list[mapa.Nivel], idioma: str) -> str:
             (-326, 482, "M-6-5H6M-6 0H6M-6 5H6"), (326, 482, "M-5-5H5V5H-5ZM0-5V5"),
         )
     )  # fmt: skip
+    quantas = {
+        k: sum(v == k for c, v in degrau.items() if prontas is None or c in prontas)
+        for k in limites
+    }
     cartucho = "".join(
-        f'<text class="d{k}" x="{-312 + k * 78}" y="405">{e(d[idioma]["nome"])}</text><text class="mono" x="{-312 + k * 78}" y="429">{"–".join(str(n) for n in dict.fromkeys(d["arco"]))}</text>'
-        for k, d in enumerate(escada())
+        f'<text class="d{k}" x="{-318.6 + k * 70.8:.1f}" y="405">{e(nome_do_degrau(k, idioma))}</text><text class="mono" x="{-318.6 + k * 70.8:.1f}" y="429">{quantas[k]}</text>'
+        for k in sorted(limites)
     )
-    milhar = f"{total:,}".replace(",", "." if idioma == "pt" else ",")
+    milhar = f"{feitas:,}".replace(",", "." if idioma == "pt" else ",")
     return (
         f'<svg class="prancha" viewBox="-372 -418 744 948" role="group" aria-label="{e(f("prancha", idioma, aulas=milhar, niveis=len(niveis)))}"><defs>{defs}</defs>'
-        f'<g class="fios"><rect x="-364" y="-410" width="728" height="932"/><rect x="-354" y="-400" width="708" height="912"/>{canto}<path d="M-302-372H302M-302 482H-150M150 482H302M-354 374H354M-354 446H354M-273 374V446M-195 374V446M-117 374V446M-39 374V446M39 374V446M117 374V446M195 374V446M273 374V446"/>'
+        f'<g class="fios"><rect x="-364" y="-410" width="728" height="932"/><rect x="-354" y="-400" width="708" height="912"/>{canto}<path d="M-302-372H302M-302 482H-150M150 482H302M-354 374H354M-354 446H354M-283.2 374V446M-212.4 374V446M-141.6 374V446M-70.8 374V446M0.0 374V446M70.8 374V446M141.6 374V446M212.4 374V446M283.2 374V446"/>'
         f'<circle r="288"/><circle r="243"/><circle r="66"/><circle r="60"/></g>'
         f'<g class="cordas">{cordas}</g><g class="pulsos">{pulsos}</g><circle class="miolo" r="60"/>{setores}{nomes}'
         f'<text class="centro" y="8">{milhar}</text><text class="centro-p" y="30">{f("n_aulas", idioma)}</text>'
@@ -230,24 +326,23 @@ def desenho(niveis: list[mapa.Nivel], idioma: str) -> str:
 
 def degraus(niveis: list[mapa.Nivel], prontas: dict, idioma: str, pasta: str, provas: dict) -> str:
     """A escada de senioridade: botões que sobem e, abaixo, o que cada degrau pede."""
-    por, passos, paineis = {n.numero: n for n in niveis}, "", ""
+    passos, paineis = "", ""
     for k, d in enumerate(escada()):
         x = d[idioma]
+        partes = [m for m in modulos(niveis) if m[0] == k]
         ou = f" {f('ou', idioma)} {e(x['tambem'])}" if "tambem" in x else ""
         outro = f"<em>{ou.strip()}</em>" if ou else ""
-        feitas = " ".join(
-            a.chave for n in range(d["arco"][0], d["arco"][1] + 1) for a in por[n].aulas
-        )
+        chaves = [a.chave for _, _, aulas, _ in partes for a in aulas if a.chave in prontas]
         passos += (
-            f'<li class="d{k}" style="--k:{k}"><button type="button" aria-controls="degrau-{k + 1}" data-degrau="{k}" data-aulas="{feitas}">'
-            f"<b>{e(x['nome'])}</b>{outro}<small>{f('nivel' if d['arco'][0] == d['arco'][1] else 'niveis_c', idioma)} {'–'.join(str(n) for n in dict.fromkeys(d['arco']))}</small><i></i></button></li>"
+            f'<li class="d{k}" style="--k:{k}"><button type="button" aria-controls="degrau-{k + 1}" data-degrau="{k}" data-aulas="{" ".join(chaves)}">'
+            f"<b>{e(x['nome'])}</b>{outro}<small>{len(chaves)} {f('n_aulas', idioma)}</small><i></i></button></li>"
         )
         lista = "".join(
-            f'<li><a href="#n{n}"><b>{n}</b><span>{e(por[n].titulo)}</span></a></li>'
-            for n in d["niveis"]
+            f'<li><a href="#{ident}"><b>{n.numero}</b><span>{e(titulo_do_modulo(n, k, idioma)[0])}</span></a></li>'
+            for _, n, _, ident in partes
         )
         projeto, prova = prontas.get(d["projeto"]), provas.get(d["entrevista"])
-        ligas = f'<a class="btn cheio" href="#n{d["niveis"][0]}">{f("comecar_nivel", idioma, n=d["niveis"][0])}</a>'
+        ligas = f'<a class="btn cheio" href="#passo-{k + 1}">{f("comecar_degrau", idioma)}</a>'
         if prova:
             ligas += f'<a class="btn" href="{prova}">{f("fazer_prova", idioma)}</a>'
         if projeto:

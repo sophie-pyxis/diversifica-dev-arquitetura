@@ -44,8 +44,9 @@ The course has 1,278 lessons on nine career steps, from intern to director, in 2
 | **Principal** | [16. Solution architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n16) | Make decisions that other people can understand, test and revisit. | 91 | 91 |
 |  | [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 47 |
 | **Manager** | [18. Processes and agility](https://sophie-pyxis.github.io/sopa-architecture-formation/#n18) | Improve the flow of work with measurement and respect for people. | 52 | 52 |
-| **Director** | [19. Business and leadership](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19) | Decide with money, risk and people at the same table. | 208 | 208 |
-|  | [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 68 |
+|  | [19. Business and leadership: people and spending](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19) | Lead teams, deal with whoever has a stake and look after the bill. | 85 | 85 |
+| **Director** | [19. Business and leadership: money, risk and direction](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19-2) | Invest, measure, answer for risk and change how a company uses data. | 123 | 123 |
+| **Prove it** | [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 68 |
 
 You do not need to take them all. Pick the step that matches what you know today. Getting ready for an interview? Go to [exams and interviews](https://sophie-pyxis.github.io/sopa-architecture-formation/#provas) and to module 20.
 

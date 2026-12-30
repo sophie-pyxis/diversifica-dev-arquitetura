@@ -368,17 +368,28 @@ def test_estilo_nao_busca_nada_de_fora():
     assert all((RAIZ / "assets" / u[3:]).exists() for u in locais)
 
 
-def test_escada_cobre_os_vinte_niveis():
-    degraus, projetos = prancha.escada(), set(mapa.todas())
-    arcos = [n for d in degraus for n in range(d["arco"][0], d["arco"][1] + 1)]
-    assert arcos == list(range(1, 21))
-    for d in degraus:
-        assert (
-            d["projeto"] in projetos
-            and set(d["pt"]) == set(d["en"])
-            and len(d["pt"]["subir"]) == len(d["en"]["subir"]) == 3
-        )
+def test_todo_degrau_tem_as_suas_aulas():
+    """Cada degrau abre com três aulas de chegada e fecha com o dossiê e a banca. Nenhuma aula volta um degrau."""
+    degraus, fichas, onde = prancha.escada(), mapa.todas(), prancha.degrau_da_aula()
+    ordem = [onde[c] for c in fichas]
+    assert ordem == sorted(ordem) and set(ordem) == set(range(10))
+    for k, d in enumerate(degraus):
+        for nome in ("chegar", "semana", "dias", "dossie", "banca"):
+            assert onde[nome + d["chave"]] == k
+        assert set(d["pt"]) == set(d["en"]) and len(d["pt"]["subir"]) == len(d["en"]["subir"]) == 3
+        assert d["projeto"] in fichas
         assert (RAIZ / "conteudo" / "provas" / f"{d['entrevista']}.toml").exists()
+
+
+def test_faixas():
+    """A faixa vê o assunto de três lugares, nas duas línguas, e só fala de aula que existe naquele módulo."""
+    modulos = {n.numero: {a.chave for a in n.aulas} for n in mapa.carregar()}
+    for caminho in sorted((RAIZ / "conteudo" / "degraus").glob("*.toml")):
+        faixas = tomllib.loads(caminho.read_text(encoding="utf-8"))
+        assert set(faixas) <= modulos[int(caminho.stem)], caminho.name
+        for chave, x in faixas.items():
+            assert set(x) == {"pt", "en"} and len(x["pt"]) == len(x["en"]) == 3, chave
+            assert all(6 <= len(t.split()) <= 32 for lista in x.values() for t in lista), chave
 
 
 @pytest.mark.parametrize("idioma", ("en", "pt"))

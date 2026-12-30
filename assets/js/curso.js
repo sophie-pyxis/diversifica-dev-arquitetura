@@ -16,8 +16,8 @@
     nota: (r, a, b, c) => `${r}: ${a} points out of ${b}. The pass mark is ${c}.`,
     treino: (a, b) => (a === b ? `All ${b} solved. Well done.` : `You have solved ${a} of ${b}.`), resolvi: 'I solved it', desfaz: 'Solved. Undo',
     achou: (n) => (n === 1 ? '1 lesson found.' : `${n} lessons found.`), nenhuma: 'No lessons found. Try a shorter word.',
-    parte: (a, b) => `${a} of ${b} finished`, liga: (l) => (l.length ? `Depends on, or supports, levels ${l.join(', ')}.` : ''), continuar: 'Continue the course', parou: (x) => `You stopped at “${x}”.`, fechar: 'Close',
-    aqui: 'You were further down.', voltar: 'Go back there', digite: 'Type a word from the title or the subject.', nivel: 'Level', sua: 'Your answer. It stays only on this device.', achar: 'Search for a lesson',
+    parte: (a, b) => `${a} of ${b} finished`, liga: (l) => (l.length ? `Depends on, or supports, modules ${l.join(', ')}.` : ''), continuar: 'Continue the course', parou: (x) => `You stopped at “${x}”.`, fechar: 'Close',
+    aqui: 'You were further down.', voltar: 'Go back there', digite: 'Type a word from the title or the subject.', nivel: 'Module', sua: 'Your answer. It stays only on this device.', achar: 'Search for a lesson',
   } : {
     ligar: 'Ligar movimento', pausar: 'Pausar movimento', dica: 'Arraste para o lado para ver o desenho inteiro.',
     entra: ' O laço entra em mais uma volta.', sai: ' O laço terminou.', linha: 'Linha', nada: 'Nada rodou ainda. A memória está vazia.',
@@ -27,8 +27,8 @@
     nota: (r, a, b, c) => `${r}: ${a} pontos de ${b}. Para passar são ${c}.`,
     treino: (a, b) => (a === b ? `Todos os ${b} resolvidos. Muito bem.` : `Você resolveu ${a} de ${b}.`), resolvi: 'Resolvi', desfaz: 'Resolvido. Desmarcar',
     achou: (n) => (n === 1 ? '1 aula encontrada.' : `${n} aulas encontradas.`), nenhuma: 'Nenhuma aula encontrada. Tente uma palavra mais curta.',
-    parte: (a, b) => `${a} de ${b} concluídas`, liga: (l) => (l.length ? `Depende dos níveis ${l.join(', ')}, ou sustenta esses níveis.` : ''), continuar: 'Continuar o curso', parou: (x) => `Você parou em “${x}”.`, fechar: 'Fechar',
-    aqui: 'Você estava mais adiante.', voltar: 'Voltar para lá', digite: 'Digite uma palavra do título ou do assunto.', nivel: 'Nível', sua: 'Sua resposta. Ela fica só neste aparelho.', achar: 'Buscar uma aula',
+    parte: (a, b) => `${a} de ${b} concluídas`, liga: (l) => (l.length ? `Depende dos módulos ${l.join(', ')}, ou sustenta esses módulos.` : ''), continuar: 'Continuar o curso', parou: (x) => `Você parou em “${x}”.`, fechar: 'Fechar',
+    aqui: 'Você estava mais adiante.', voltar: 'Voltar para lá', digite: 'Digite uma palavra do título ou do assunto.', nivel: 'Módulo', sua: 'Sua resposta. Ela fica só neste aparelho.', achar: 'Buscar uma aula',
   };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -270,7 +270,7 @@
     };
     const partes = botoes.map((b) => { const c = b.dataset.aulas.split(' '); return c.filter((x) => feitas.has(x)).length / c.length; });
     botoes.forEach((b, k) => { b.style.setProperty('--p', `${partes[k] * 100}%`); b.onclick = () => mostrar(k, true); });
-    const pedido = /^#degrau-(\d)$/.exec(location.hash);
+    const pedido = /^#degrau-(\d+)$/.exec(location.hash);
     mostrar(pedido ? pedido[1] - 1 : guarda.ler('curso-degrau', 0), false);
     if (!parado()) new IntersectionObserver(([x], o) => { if (x.isIntersecting) { escada.classList.add('sobe'); o.disconnect(); } }, {threshold: .3}).observe(escada);
 
