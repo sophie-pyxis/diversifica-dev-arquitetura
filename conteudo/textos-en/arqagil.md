@@ -241,6 +241,49 @@ Daniela Viana, at the same university, looked inside the meetings. She followed 
 Twenty minutes a week. Nothing was built in that conversation. It decides what **can** be built. People and dates are fictional.
 :::
 
+## “Stuck in the legal office for three weeks”
+The “send a message” card is red on the team's board. Underneath, in large letters: *stuck in the legal office for three weeks*. The board was projected at the meeting of the head of public works. Elvira, the council's solicitor, was in the room on another matter, and read it.
+
+She said nothing there. In the corridor, she asked Lia: “three weeks? I received this the week before last”.
+
+The two of them went to rebuild the story, day by day:
+
+| days | what happened | who had it |
+|---|---|---|
+| 1 to 8 | Lia mentioned over coffee that she would need the authorisation; the written request went out on day 8 | the team: 8 days |
+| 9 and 10 | Elvira read it and sent back two questions: who will see the phone number, and for how long? | the legal office: 2 days |
+| 11 to 17 | the questions sat in the inbox of Samuel, who thought that Lia had seen them | the team: 7 days |
+| 18 to 21 | Elvira has the answer, and 40 other cases on her desk | the legal office: 4 days |
+
+That is 15 days with the team and 6 with her. The card told another story. Nobody had lied: the team was counting from when it first **thought** of the matter, and the phrase “stuck in” has room for only one name.
+
+### What each side was protecting
+The team is explaining why it isn't delivering, and points to what it doesn't control. Samuel is embarrassed about the inbox and will own up late. Elvira signs with her own name an opinion about residents' phone numbers. If they leak, the inquiry is hers. When a request arrives incomplete and in a hurry, taking time is the only defence she has.
+
+This lesson's window asks for a person and a date for each constraint. It lacks a precaution that Ballard didn't need to write: **a constraint that is a person reads the board**.
+
+Jody Gittell and colleagues studied hip and knee operations in nine hospitals, with 338 care providers and 878 patients. They measured co-ordination between departments by two things together: the communication, frequent, timely and aimed at solving problems; and the relationship, with shared goals, knowledge of each other's work and respect. Where both were stronger, the quality that patients reported was better, and the hospital stay was shorter [@gittell2000]. We read the abstract. It is a snapshot of one moment, and better hospitals may have both for other reasons. A town council isn't an operating theatre. What remains is a clue that respect counts towards the deadline, and not only towards the mood.
+
+### Changing the column, and not only the tone
+Lia could apologise and take the card down. The relationship improves for a week, and the next sprint repeats the phrase. She could, with the table in hand, take the 6 days to the head of public works and ask for priority. It works once.
+
+She changes the column. In place of “stuck in”, the board now has three fields: *what is missing*, *whose court the ball is in* and *since when*. The clock restarts each time it changes hands. The card now says: “missing: a decision on how long to keep the phone number; with the legal office; for 4 days”. And Elvira receives an invitation that fits into her life: twenty minutes every fortnight, to see what is coming three sprints ahead.
+
+She accepts, on one condition. “Bring me the question, and not the form. Half of what you ask for I could answer on the spot.”
+
+**The price of the choice.** The message feature slipped one more sprint. The new board shows the team's own days in public, and in the first week almost everything was with the team. Samuel didn't enjoy seeing his name there. There is also a limit. With an honest clock, one day “with the legal office for 30 days” may appear. Then the matter really does go up, with the table, and Elvira knows about it before anyone else.
+
+::: exercicio Rewrite the card
+“Map: blocked by IT for 2 months, we have chased several times.” You find out that the request was made by phone two months ago, and in writing nine days ago. Write the new card, with the three fields, and the message to IT, in up to four sentences.
+:::
+::: solucao
+Card: “missing: access to the test server; with IT; for 9 days”. Message: “Our board said that you had been blocking us for two months. The written request is nine days old, and I've corrected it. We need read access to the test server, for three people, by the end of the month. Is there any information you're missing in order to decide?”
+
+**Marking, from 0 to 5.** The clock counts from when the other department could act (1). The field says what is missing, and not who is in the way (1). The message corrects the mistake before asking (1). The request carries scope and date (1). Ends with something the other department can answer in a minute (1).
+:::
+
+**One step up.** A principal reads “blocked by” as a fact about the board, and asks how many days ago the ball changed hands. The director, here the head of public works, has a larger share. Every Monday she opened the meeting with “who is holding us up?”. A team that hears that question ten times builds a board that answers it. When she began to ask “which ball is lying still, and what does it need to move?”, the red lost its owner and gained a next step.
+
 ## Five strategies, and two that cannot live together
 Faced with the six forces, Waterman's teams responded with a combination of five strategies [@waterman2014, p. 106-108].
 

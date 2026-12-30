@@ -9,6 +9,11 @@ TEXTOS: dict[str, dict[str, str]] = {
     "pasta_provas": {"en": "exams", "pt": "pt/provas"},
     "pagina_trilha": {"en": "index.html", "pt": "pt/index.html"},
     "pagina_leituras": {"en": "reading.html", "pt": "pt/leituras.html"},
+    "pagina_galeria": {"en": "gallery.html", "pt": "pt/galeria.html"},
+    "galeria": {"en": "Gallery", "pt": "Galeria"},
+    "niveis": {"en": "Levels", "pt": "Níveis"},
+    "escada": {"en": "Ladder", "pt": "Escada"},
+    "mais": {"en": "More", "pt": "Mais"},
     "pagina_mapa": {"en": "map.html", "pt": "pt/mapa.html"},
     "site": {"en": "Sopa Architecture Formation", "pt": "Sopa Architecture Formation"},
     "lema_curso": {"en": "From first print to architecture", "pt": "Do primeiro print à arquitetura"},
@@ -235,8 +240,8 @@ TEXTOS: dict[str, dict[str, str]] = {
     },
     "local": {"en": "en_GB", "pt": "pt_BR"},
     "capa_alt": {
-        "en": "A lit path climbs from a small computer to a city, with the title Sopa Architecture Formation",
-        "pt": "Um caminho iluminado sobe de um computador pequeno até uma cidade, com o título Sopa Architecture Formation",
+        "en": "Engraved plate with the course's lessons in a coloured ring, beside the title From the technical decision to the boardroom",
+        "pt": "Prancha gravada com as aulas do curso em um aro colorido, ao lado do título Da decisão técnica à mesa da diretoria",
     },
     "credito_arte": {
         "en": "Illustration from an article by Sophie Pyxis, in Portuguese: [{titulo}]({url})",

@@ -356,6 +356,52 @@ Agora uma pessoa por vez recebe tudo e resolve quatro de cada cinco pedidos. O q
 
 Três condições sustentam o arranjo. A pessoa do plantão precisa **conseguir** resolver: se só Jaci libera a permissão, ela está de plantão para sempre. A semana de plantão não pode ter entrega marcada. E o que ela aprende precisa virar texto, para que a taxa caia com o tempo. Sem a terceira, o rodízio distribui o problema com justiça e não o diminui.
 
+### O rodízio de cinco pessoas que virou o plantão da Bia
+Na parede, o rodízio está perfeito: cinco pessoas, dez semanas, duas para cada uma. São as quatro do time de Lúcio e Otto, emprestado a um projeto da diretoria. Lúcio abre o registro do canal e conta quem atendeu de fato.
+
+| pessoa | semanas de fato | blocos que teve | entregas |
+|---|---|---|---|
+| Bia | 5 | 25 | 3 |
+| Jaci | 2 | 40 | 5 |
+| Denise | 2 | 40 | 5 |
+| Caio | 1 | 45 | 5 |
+| Otto | 0 | 50 | 6 |
+
+Fora do plantão, cada pessoa tem cinco blocos por semana; no plantão, nenhum. Bia teve 5 semanas livres, 25 blocos. Otto teve 50. Os números são inventados.
+
+Todas as trocas foram pedidas com educação. "Bia, troca comigo? Tenho a entrega da diretoria." Ela sempre pôde.
+
+**Antes de seguir, faça a conta que Lúcio não fez.** A planilha de avaliação só tem a última coluna. Nela, Otto entregou o dobro de Bia. Por bloco disponível, os dois renderam quase igual: 25 ÷ 3 e 50 ÷ 6 dão 8,3 blocos por entrega. A planilha mede quem ficou com o tempo, e chama isso de desempenho.
+
+### Quem ajuda paga, e ninguém cobrou
+Otto não explorou ninguém. A entrega dele existe, tem data, e a diretoria pergunta por ela toda semana. Ele pediu, ouviu sim, agradeceu. Caio nem lembra que trocou. Bia gosta de atender, é boa nisso e não quer virar assunto. "Se eu dissesse não, quem ia ficar era a Denise, que tem criança pequena." Lúcio via um rodízio que nunca falhava.
+
+Diane Bergeron e colegas usaram registros de 3.680 pessoas de uma firma de serviços que avaliava por resultado. O tempo gasto nas próprias tarefas pesava mais na carreira do que o tempo gasto em ajudar. E, entre pessoas com o mesmo tempo nas próprias tarefas, quem dedicava **mais** tempo a ajudar teve aumento menor e avançou mais devagar [@bergeron2011]. Lemos o resumo. É uma empresa, com dados de arquivo, e eles mesmos dizem que os resultados dão algum apoio à hipótese. A condição importa: vale onde só o resultado conta. É a planilha de Lúcio.
+
+### Proibir trocas não era a resposta
+Lúcio pensa em proibir. A regra é justa, e quebra na primeira criança com febre. Pensa em agradecer a Bia na reunião. Ela pediu que não, e um aplauso não entra em planilha nenhuma.
+
+Ele conversa com ela primeiro, a sós. "Contei as semanas. Você fez cinco. Eu devia ter visto na terceira." Ela pede duas coisas: que ninguém seja repreendido, e que não tirem dela o atendimento por completo.
+
+O time combina três linhas:
+
+- **troca é empréstimo:** a semana volta em até quatro semanas, e o quadro mostra quem deve a quem;
+- **o plantão é entrega:** entra na avaliação com o que se resolveu e o que virou texto;
+- **a terceira troca seguida da mesma pessoa** abre uma conversa com Lúcio, e não com quem cedeu.
+
+**O preço da escolha.** Otto deve duas semanas e paga já. A entrega da diretoria escorrega quinze dias, e quem explica isso é Lúcio. As trocas ficaram menos gentis: agora há um quadro de dívidas entre colegas, e Caio achou mesquinho. E Bia ficou com três semanas de foco em seguida e não soube, no começo, o que fazer com elas.
+
+**Um degrau acima.** Quem é principal, quando desenha um rodízio, desenha junto a regra da troca, porque é por ela que a justiça vaza. Uma diretora procura o que fez a troca valer a pena. Naquela rede, "tenho a entrega da diretoria" encerrava qualquer conversa, e a diretora nunca soube que o nome dela estava sendo usado como moeda. A ficha de avaliação, com uma linha só, foi ela quem aprovou.
+
+::: exercicio Leia o rodízio do seu time
+Quatro pessoas dividem um plantão de doze semanas. De fato, fizeram 6, 3, 2 e 1. Quem está fora tem quatro blocos por semana, e quem está dentro não tem nenhum. (a) Quantos blocos cada uma teve? (b) A que fez 6 semanas concluiu 4 entregas, e a que fez 1, 8. Compare. (c) Escreva as duas primeiras frases da conversa com quem fez 6.
+:::
+::: solucao
+(a) Livres: 6, 9, 10 e 11 semanas. Blocos: 24, 36, 40 e 44. (b) 24 ÷ 4 = 6 blocos por entrega, e 44 ÷ 8 = 5,5. Rendimento parecido, com quase o dobro de tempo para uma delas. Dividir entregas por blocos é uma conta grossa: serve para fazer a pergunta, e não para dar nota. (c) "Contei as semanas de plantão, e você fez seis de doze. O combinado era três, e era eu que devia ter acompanhado."
+
+**Correção, de 0 a 5.** Acerta os blocos (1). Compara por tempo disponível e diz o limite da conta (2). Abre a conversa com o fato, e assume a parte de quem coordena (1). Não elogia a disponibilidade como virtude nem trata a pessoa como vítima (1).
+:::
+
 ## Preparar a volta ajuda mais do que resistir à interrupção
 Às vezes a mensagem passa, e deve passar. O que fazer nos dez segundos antes de sair?
 

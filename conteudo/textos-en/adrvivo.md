@@ -435,6 +435,47 @@ The cost shows up in three places. In **time**: every review meeting takes hours
 
 The trigger protects against both excesses. It obliges people to review when it rings and gives them the right **not** to review when it has not. "ADR 9 has a trigger at 800. We are at 310. Do you bring a fact it did not foresee?" The question is fair to both sides. If the person brings the fact, the review begins, trigger or no trigger. If not, the conversation ends in a minute, with no hard feelings.
 
+## "I want to review everything that was decided before me"
+In February 2027, Caleb leaves the school's directorship and Regina arrives. In her second week, she asks Irene for the folder and says the sentence in the title.
+
+Irene hears an accusation. She spent two months of last year copying videos. Dora hears a chance, because she has never liked the rule that stops teachers from deleting recordings. Both are reacting to a sentence that means several things.
+
+### What happened in Brazilian schools when the party changed
+Mitra Akhtari, Diana Moreira and Laura Trucco compared municipalities where the mayor's party narrowly lost with municipalities where it narrowly won. Where the party changed, replacement of head teachers in municipal schools rose by 28 percentage points, and of teachers by 11. Test scores were 0.05 to 0.08 of a standard deviation **lower**. In schools in the same town that the mayor's office didn't run, none of this changed [@akhtari2022, p. 3-4 of the manuscript]. We read the introduction and the part on staff replacement, in the 2020 version.
+
+Take care with the bridge. The study measures the replacement of **people** for political reasons, not the review of decisions, and the authors point out that renewal can also serve the public [@akhtari2022, p. 2 of the manuscript]. For the school, it suggests where to look: the cost of a change at the top shows in what gets interrupted, and not in the inaugural speech.
+
+### What each of them risks
+**What Regina is holding.** From now on, she answers for 14 decisions she didn't make. When a mother complains about the price, she won't be able to say "that was before my time". She doesn't know which ones still have a reason. And the trust that runs the school, which hired her, asked for "a new face in ninety days". Asking to review everything is the most direct way not to inherit a mistake in silence.
+
+**What is lost if she gets it.** Four people, two hours per record: 14 × 2 × 4 = 112 hours of people's time, in a school with a recital in April. And, worse than the hours, nobody builds on anything until she has finished.
+
+### A change of boss doesn't bring down a premise
+This lesson's trigger protects both sides. A record doesn't fall because the director changed. Nor does it stand because the previous one signed it. Irene proposes sorting the folder with three questions, in one afternoon:
+
+| pile | question | how many | what to do |
+|---|---|---|---|
+| carries on | has any premise fallen? No | 9 | in force, with the trigger it already has |
+| check | Regina brings a fact that the record didn't foresee | 3 | a real review, with all four people |
+| choose | it is a matter of direction, and the direction is now hers | 2 | she may revoke it, and she signs |
+
+That is 3 × 2 × 4 = 24 hours, and not 112. The third pile is the one usually missing from these conversations. **There are decisions that a new director may change without anyone having been wrong**: for convenience, as the law separates revoking from annulling. What she can't do is pretend that the premise has fallen.
+
+In the middle pile, Regina hits the mark. She came from a school that had trouble over a pupil's image, and asks who authorises the filming of minors. ADR 11 said to watch the authority's rules, and the notice still goes to Caleb's inbox. Nobody had foreseen checking the authorisations already signed. Seventeen are missing.
+
+**The price of the choice.** Regina reached her ninety days with two decisions of her own and three reviewed, which makes little news for the trust. Dora saw the rule on deleting videos land in the "carries on" pile, and was put out. And Irene spent two weeks defending texts that weren't hers.
+
+::: exercicio The first reply
+A new director writes: "suspend all decisions of the previous management until I have analysed them". You look after the folder. Reply in up to six sentences, without defending the management that left.
+:::
+::: solucao
+One version: "Received. Suspending them all at once would stop the backups and the attendance sheet, so I need a choice from you first. I've sorted the folder into three: nine where nothing has changed, three that lack a fact you may have, and two that are about direction and are yours to decide. We could start with those two today. For the three, I need you and three other people for two hours each. What fact worries you that isn't in the records?"
+
+**Marking, from 0 to 5.** Shows the concrete consequence of suspending everything, without refusing the order (1). Recognises the decisions that really are the director's (1). Separates a fallen premise from a change of direction (2). Asks what the director knows and the folder doesn't (1). If the suspension stands, ask in writing which ones stop today: it is the director's right, and the record has to say who decided.
+:::
+
+**One step up.** A principal leaves the folder ready for someone who hasn't arrived yet: premise, trigger and a sentence on what it would be reasonable to change. Whoever sits above Regina looks at what they asked for. "A new face in ninety days" rewards undoing, because keeping doesn't show up in a photograph. The trust could have asked for something else: **in ninety days, tell me which decisions you stand by, and why**.
+
 ## An end date does not guarantee an end
 Many people propose the radical solution: every decision is born with a date of death and continues only if somebody renews it. Laws already try this, with sunset clauses.
 

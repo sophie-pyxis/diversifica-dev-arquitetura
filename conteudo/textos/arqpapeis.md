@@ -277,6 +277,48 @@ A terceira é a mais valiosa. "A integração está pronta" pode querer dizer qu
 
 Dele, ela recebe as datas e, principalmente, **o motivo de cada uma**. Uma data que vem de contrato com o laboratório e uma data que vem de um desejo merecem projetos diferentes. A mesma palavra "prazo" esconde as duas. Como estimar em faixa está em [aula:faixa].
 
+## O relato de sexta que mudou quem mandava
+Começou como gentileza. Teca visitava as cinco unidades e, às sextas, mandava dez linhas a todos: como está cada uma, o que travou, o que vem. As pessoas agradeciam. A diretora, Helena, respondia sempre.
+
+Na décima sexta-feira, Helena respondeu a todos: "Teca, por que a Norte atrasou? Qual é a nova data?".
+
+Teca sabia. Escreveu: "faltou o teste com o laboratório; deve ficar para o dia 18".
+
+Raul, o gerente de projeto, leu a data nova do projeto dele em uma resposta a outra pessoa. Keila, da Norte, leu que a unidade "atrasou", sem ter sido ouvida. Na segunda, ela não abriu a porta para a visita de Teca: "manda por escrito, que eu respondo".
+
+### Ninguém tomou o lugar de ninguém
+Teca não queria o papel de Raul. Queria que as unidades se enxergassem, e o relato era o único trabalho dela que alguém elogiava. Helena tem vinte minutos na sexta e pergunta a quem já escreveu. Raul não reclamou, porque reclamar de um relato útil pareceria ciúme. E ele mesmo tinha parado de escrever o seu: "a Teca já manda".
+
+Scott DeRue e Susan Ashford propuseram que a liderança se forma em trocas assim. Uma pessoa **reivindica**, com um gesto; as outras **concedem**, ou não; e o papel vai ficando reconhecido por todos [@derue2010]. É uma teoria. Lisa Marchiondo, Christopher Myers e Shirli Kopelman a puseram à prova com cenas em vídeo e por escrito. Quando um colega aceitava a reivindicação, quem assistia passava a ver mais liderança em quem reivindicou. Quando o colega a rejeitava, era **ele** quem subia aos olhos de quem assistia [@marchiondo2015]. Lemos os dois resumos. São pessoas avaliando cenas curtas, e não dez semanas de trabalho.
+
+Com essas lentes, a história muda de cor. O relato foi uma reivindicação que Teca não percebeu fazer. Os agradecimentos, o silêncio de Raul e a pergunta de Helena foram concessões. **Quem publica o andamento dos outros acaba respondendo por ele.** A última frase é prática da autora, e o estudo não a testou.
+
+### A sexta seguinte
+Parar de mandar, sem explicação, puniria as unidades. Pôr Raul em cópia não muda nada: ele já lia. Teca o procura na segunda, antes do café.
+
+"Eu dei a sua data na sexta. Não era minha para dar."
+
+"Estava certa", diz Raul.
+
+"Estava. E a Helena agora vai perguntar a mim."
+
+Combinam por escrito. O relato do andamento passa a ser de Raul, com o modelo dela. Cada unidade escreve a própria linha, e Keila aprova a da Norte. Teca fica com três linhas sobre **fronteiras**: o que uma unidade mudou que afeta outra. E os dois usam a mesma regra quando a pergunta cai na mesa errada: se a pessoa está presente, passar a palavra; se não está, dizer só o que está registrado e levar a pergunta a ela.
+
+Na sexta, Helena escreve de novo a Teca. A resposta tem uma linha: "essa é do Raul, que está em cópia; do meu lado, a cópia local da ficha da Norte já serve para a Sul".
+
+**Quem pagou.** Os dois primeiros relatos de Raul saíram na segunda-feira, e Helena disse que "antes era melhor". Teca perdeu o trabalho que mais aparecia, em um papel que já aparece pouco. E as linhas escritas pelas unidades são mais otimistas do que as dela eram: alguém vai precisar conferi-las.
+
+**Um degrau acima.** Uma principal confere de tempos em tempos quem responde às perguntas de cima, e devolve as que não são suas, inclusive as que a lisonjeiam. Uma diretora olha para a própria caixa de saída. Helena nunca nomeou Teca para nada. Respondeu dez vezes a quem escrevia melhor, e **dez respostas valem uma nomeação**. O gerente que ela mesma tinha escolhido foi rebaixado sem que ela percebesse.
+
+::: exercicio A pergunta na mesa errada
+Em uma reunião com a direção, perguntam a você por que o time de Davi, um colega ausente, perdeu o prazo. Você sabe o motivo por conversa de corredor: ele perdeu uma pessoa e não contou à chefia. O que você diz ali, em até três frases, e o que faz depois?
+:::
+::: solucao
+Ali: "Quem responde por isso é o Davi, e ele não está. O que está registrado é a nova data, dia 18. Peço a ele que escreva a vocês até amanhã." Depois, liga para Davi no mesmo dia, conta a pergunta e a resposta que deu, e avisa: "eles vão querer o motivo. Acho melhor ouvirem de você".
+
+**Correção, de 0 a 5.** Diz de quem é a resposta, sem deixar a direção no vazio (1). Limita-se ao que está registrado, e não mostra que sabe mais do que diz para parecer importante (2). Avisa o colega no mesmo dia, com as palavras usadas (1). Deixa com ele a notícia difícil (1). Se o motivo escondido puser alguém em risco, muda tudo: diga a Davi que o assunto precisa subir hoje, com ele ou sem ele.
+:::
+
 ## Com a referência técnica do time: a regra e o seu porquê
 Esta é a conversa em que Teca decide, e por isso é a que pede mais cuidado. A tech lead conhece os limites reais: quem sai de férias, o que quebra à tarde, a parte do código em que ninguém gosta de mexer.
 

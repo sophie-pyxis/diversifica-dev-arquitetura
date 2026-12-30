@@ -241,6 +241,49 @@ Daniela Viana, na mesma universidade, olhou para dentro das reuniões. Acompanho
 Vinte minutos por semana. Nada foi construído nessa conversa. Ela decide o que **pode** ser construído. Pessoas e datas são fictícias.
 :::
 
+## "Parado na Procuradoria há três semanas"
+O cartão "avisar por mensagem" está vermelho no quadro do time. Embaixo, em letra grande: *parado na Procuradoria há três semanas*. O quadro foi projetado na reunião da secretária de obras. Elvira, a procuradora, estava na sala por outro assunto e leu.
+
+Ela não disse nada ali. No corredor, perguntou a Lia: "três semanas? Eu recebi isso na semana retrasada".
+
+As duas foram reconstruir a história, dia a dia:
+
+| dias | o que aconteceu | com quem estava |
+|---|---|---|
+| 1 a 8 | Lia comentou no café que ia precisar da autorização; o pedido escrito saiu no dia 8 | o time: 8 dias |
+| 9 e 10 | Elvira leu e devolveu duas perguntas: quem verá o telefone, e por quanto tempo? | a Procuradoria: 2 dias |
+| 11 a 17 | as perguntas ficaram no correio de Samuel, que achou que Lia tinha visto | o time: 7 dias |
+| 18 a 21 | Elvira tem a resposta e outros 40 processos na mesa | a Procuradoria: 4 dias |
+
+São 15 dias com o time e 6 com ela. O cartão contava outra história. Ninguém tinha mentido: o time media desde que **pensou** no assunto, e a frase "parado em" só tem lugar para um nome.
+
+### O que cada lado estava protegendo
+O time explica por que não entrega, e aponta para o que não controla. Samuel tem vergonha do correio e vai contar tarde. Elvira assina com o próprio nome um parecer sobre telefone de morador. Se vazar, a sindicância é dela. Quando um pedido chega incompleto e com pressa, demorar é a única defesa que ela tem.
+
+A janela desta aula pede uma pessoa e uma data para cada restrição. Falta um cuidado que Ballard não precisava escrever: **a restrição que é gente lê o quadro**.
+
+Jody Gittell e colegas estudaram cirurgias de quadril e joelho em nove hospitais, com 338 profissionais e 878 pacientes. Mediram a coordenação entre as áreas por duas coisas juntas: a conversa, frequente, a tempo e voltada para resolver; e a relação, com objetivo comum, conhecimento do trabalho do outro e respeito. Onde as duas eram mais fortes, a qualidade percebida pelos pacientes era melhor, e a internação, mais curta [@gittell2000]. Lemos o resumo. É um retrato de um momento, e hospitais melhores podem ter as duas coisas por outros motivos. Uma prefeitura não é um centro cirúrgico. Fica a pista de que o respeito entra na conta do prazo, e não só na do clima.
+
+### Trocar a coluna, e não só o tom
+Lia podia pedir desculpas e apagar o cartão. A relação melhora por uma semana, e a próxima sprint repete a frase. Podia, com a tabela na mão, levar os 6 dias à secretária e pedir prioridade. Funciona uma vez.
+
+Ela muda a coluna. No lugar de "parado em", o quadro passa a ter três campos: *falta o quê*, *com quem está a bola* e *desde quando*. O relógio recomeça a cada troca de mãos. O cartão agora diz: "falta decidir por quanto tempo guardar o telefone; com a Procuradoria; há 4 dias". E Elvira recebe um convite que cabe na vida dela: vinte minutos a cada quinze dias, para ver o que vem daqui a três sprints.
+
+Ela aceita, com uma condição. "Me tragam a pergunta, e não o formulário. Metade do que vocês pedem eu responderia na hora."
+
+**O preço da escolha.** O aviso por mensagem escorregou mais uma sprint. O quadro novo mostra em público os dias do time, e na primeira semana quase tudo estava com ele. Samuel não gostou de ver o seu nome ali. Há também um limite. Com o relógio honesto, um dia pode aparecer "com a Procuradoria há 30 dias". Aí o assunto sobe mesmo, com a tabela, e Elvira sabe disso antes de todos.
+
+::: exercicio Reescreva o cartão
+"Mapa: bloqueado pela TI há 2 meses, já cobramos várias vezes." Você descobre que o pedido foi feito por telefone, há dois meses, e por escrito, há nove dias. Escreva o cartão novo, com os três campos, e a mensagem à TI, em até quatro frases.
+:::
+::: solucao
+Cartão: "falta o acesso ao servidor de teste; com a TI; há 9 dias". Mensagem: "O nosso quadro dizia que vocês nos bloqueavam há dois meses. O pedido escrito tem nove dias, e já corrigi. Precisamos de leitura no servidor de teste, para três pessoas, até o fim do mês. Falta alguma informação para vocês decidirem?"
+
+**Correção, de 0 a 5.** O relógio conta desde que a outra área podia agir (1). O campo diz o que falta, e não quem atrapalha (1). A mensagem corrige o erro antes de pedir (1). O pedido traz alcance e data (1). Termina com algo que a outra área possa responder em um minuto (1).
+:::
+
+**Um degrau acima.** Quem é principal lê "bloqueado por" como um dado sobre o quadro, e pergunta há quantos dias a bola mudou de mão. A diretora, aqui a secretária, tem uma parte maior. Toda segunda ela abria a reunião com "quem está atrasando a gente?". Um time que ouve essa pergunta dez vezes constrói um quadro que responde a ela. Quando ela passou a perguntar "o que está com a bola parada, e o que falta para andar?", o vermelho perdeu o dono e ganhou um próximo passo.
+
 ## Cinco estratégias, e duas que não convivem
 Diante das seis forças, os times de Waterman respondiam com uma combinação de cinco estratégias [@waterman2014, p. 106-108].
 

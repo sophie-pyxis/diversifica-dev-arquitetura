@@ -16,6 +16,8 @@
     nota: (r, a, b, c) => `${r}: ${a} points out of ${b}. The pass mark is ${c}.`,
     treino: (a, b) => (a === b ? `All ${b} solved. Well done.` : `You have solved ${a} of ${b}.`), resolvi: 'I solved it', desfaz: 'Solved. Undo',
     achou: (n) => (n === 1 ? '1 lesson found.' : `${n} lessons found.`), nenhuma: 'No lessons found. Try a shorter word.',
+    parte: (a, b) => `${a} of ${b} finished`, liga: (l) => (l.length ? `Depends on, or supports, levels ${l.join(', ')}.` : ''), continuar: 'Continue the course', parou: (x) => `You stopped at “${x}”.`, fechar: 'Close',
+    aqui: 'You were further down.', voltar: 'Go back there', digite: 'Type a word from the title or the subject.', nivel: 'Level', sua: 'Your answer. It stays only on this device.', achar: 'Search for a lesson',
   } : {
     ligar: 'Ligar movimento', pausar: 'Pausar movimento', dica: 'Arraste para o lado para ver o desenho inteiro.',
     entra: ' O laço entra em mais uma volta.', sai: ' O laço terminou.', linha: 'Linha', nada: 'Nada rodou ainda. A memória está vazia.',
@@ -25,6 +27,8 @@
     nota: (r, a, b, c) => `${r}: ${a} pontos de ${b}. Para passar são ${c}.`,
     treino: (a, b) => (a === b ? `Todos os ${b} resolvidos. Muito bem.` : `Você resolveu ${a} de ${b}.`), resolvi: 'Resolvi', desfaz: 'Resolvido. Desmarcar',
     achou: (n) => (n === 1 ? '1 aula encontrada.' : `${n} aulas encontradas.`), nenhuma: 'Nenhuma aula encontrada. Tente uma palavra mais curta.',
+    parte: (a, b) => `${a} de ${b} concluídas`, liga: (l) => (l.length ? `Depende dos níveis ${l.join(', ')}, ou sustenta esses níveis.` : ''), continuar: 'Continuar o curso', parou: (x) => `Você parou em “${x}”.`, fechar: 'Fechar',
+    aqui: 'Você estava mais adiante.', voltar: 'Voltar para lá', digite: 'Digite uma palavra do título ou do assunto.', nivel: 'Nível', sua: 'Sua resposta. Ela fica só neste aparelho.', achar: 'Buscar uma aula',
   };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,6 +145,7 @@
       feitas.has(k) ? feitas.delete(k) : feitas.add(k);
       guarda.gravar('curso-feitas', [...feitas]);
       pintar();
+      if (feitas.has(k) && !document.documentElement.classList.contains('parado')) concluir.animate([{ boxShadow: '0 0 0 0 #f97316aa' }, { boxShadow: '0 0 0 2.4rem #f9731600' }], { duration: 700, easing: 'ease-out' });
     };
     pintar();
   }
@@ -213,22 +218,194 @@
     });
   });
 
+  const limpo = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const no = (tag, props = {}, ...filhos) => { const el = Object.assign(document.createElement(tag), props); el.append(...filhos); return el; };
+  const parado = () => document.documentElement.classList.contains('parado');
+
+  // Início: progresso, busca na própria página e a prancha.
   const busca = document.getElementById('busca');
   if (busca) {
-    const limpo = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const itens = $$('.aulas li[data-busca]').map((li) => [li, limpo(li.dataset.busca)]);
-    const niveis = $$('.nivel:not(.provas)');
-    const abertos = niveis.map((n) => n.open);
+    const niveis = $$('.nivel[data-n]');
     itens.forEach(([li]) => li.classList.toggle('feita', feitas.has(li.dataset.aula)));
-    const p = document.querySelector('.progresso');
-    p.textContent = T.progresso(itens.filter(([li]) => li.classList.contains('feita')).length, Number(p.dataset.total).toLocaleString(document.documentElement.lang));
+    const p = document.querySelector('.progresso'), quantas = $$('.feita').length;
+    p.textContent = quantas ? T.progresso(quantas, Number(p.dataset.total).toLocaleString(document.documentElement.lang)) : '';
+    niveis.forEach((d) => { const c = d.querySelector('.conta'), n = $$('.feita', d).length; if (n) c.textContent = T.parte(n, +c.dataset.total); });
     busca.oninput = () => {
       const termos = limpo(busca.value).split(/\s+/).filter(Boolean);
       let n = 0;
       itens.forEach(([li, t]) => { const ok = termos.every((x) => t.includes(x)); li.hidden = !ok; n += ok; });
-      $$('.aulas .bloco').forEach((b) => { b.hidden = termos.length > 0; });
-      niveis.forEach((d, k) => { const tem = $$('li[data-busca]:not([hidden])', d).length > 0; d.hidden = !tem; d.open = termos.length ? tem : abertos[k]; });
+      $$('.nivel[data-n] .bloco').forEach((b) => { b.hidden = termos.length > 0; });
+      niveis.forEach((d) => { const tem = $$('li[data-busca]:not([hidden])', d).length > 0; d.hidden = !tem; d.open = termos.length > 0 && tem; });
       document.querySelector('.achados').textContent = termos.length ? (n ? T.achou(n) : T.nenhuma) : '';
     };
+
+    const placa = document.querySelector('.prancha'), leitura = document.querySelector('[data-leitura]'), padrao = leitura.textContent;
+    const setores = $$('.setor', placa), cordas = $$('.cordas path', placa);
+    const nome = Object.fromEntries(niveis.map((d) => [d.dataset.n, d.querySelector('.t strong').textContent]));
+    $$('.tracos path', placa).forEach((t) => t.classList.toggle('feito', feitas.has(t.dataset.a)));
+    const focar = (n) => {
+      placa.classList.toggle('foco', !!n);
+      const perto = new Set();
+      cordas.forEach((c) => { const liga = n && (c.dataset.de === n || c.dataset.para === n); c.classList.toggle('liga', !!liga); if (liga) perto.add(c.dataset.de === n ? c.dataset.para : c.dataset.de); });
+      setores.forEach((s) => { s.classList.toggle('aceso', s.dataset.n === n); s.classList.toggle('vizinho', perto.has(s.dataset.n)); });
+      if (n) leitura.replaceChildren(no('b', {}, nome[n]), T.liga([...perto].sort((a, b) => a - b)));
+      else leitura.textContent = padrao;
+    };
+    setores.forEach((s, k) => {
+      s.style.setProperty('--i', k);
+      s.addEventListener('pointerenter', () => focar(s.dataset.n));
+      s.addEventListener('focus', () => focar(s.dataset.n));
+      s.addEventListener('blur', () => focar(''));
+    });
+    placa.addEventListener('pointerleave', () => focar(''));
+    if (!parado()) placa.classList.add('grava');
+
+    // Escada: um degrau aberto por vez; abre no primeiro que ainda tem aula por concluir.
+    const escada = document.querySelector('.escada'), botoes = $$('button', escada), paineis = $$('.degrau');
+    const mostrar = (k, entra) => {
+      botoes.forEach((b, n) => b.setAttribute('aria-pressed', n === k));
+      paineis.forEach((p, n) => { p.hidden = n !== k; p.classList.toggle('entra', entra && n === k); });
+      guarda.gravar('curso-degrau', k);
+    };
+    const partes = botoes.map((b) => { const c = b.dataset.aulas.split(' '); return c.filter((x) => feitas.has(x)).length / c.length; });
+    botoes.forEach((b, k) => { b.style.setProperty('--p', `${partes[k] * 100}%`); b.onclick = () => mostrar(k, true); });
+    const pedido = /^#degrau-(\d)$/.exec(location.hash);
+    mostrar(pedido ? pedido[1] - 1 : guarda.ler('curso-degrau', 0), false);
+    if (!parado()) new IntersectionObserver(([x], o) => { if (x.isIntersecting) { escada.classList.add('sobe'); o.disconnect(); } }, {threshold: .3}).observe(escada);
+
+    const link = Object.fromEntries($$('.aulas li[data-aula]').map((li) => [li.dataset.aula, li.querySelector('a')]));
+    const ultima = guarda.ler(`curso-onde-${en ? 'en' : 'pt'}`, null), ir = document.querySelector('[data-continuar]');
+    if (ultima && link[ultima]) {
+      ir.href = link[ultima].href; ir.textContent = T.continuar;
+      document.querySelector('[data-retomar]').textContent = T.parou(link[ultima].lastChild.textContent);
+    }
+    const abrir = () => { const d = /^#\w+$/.test(location.hash) && document.querySelector(`details${location.hash}`); if (d) { d.open = true; d.scrollIntoView(); } };
+    addEventListener('hashchange', abrir);
+    document.addEventListener('click', (ev) => { const a = ev.target.closest('a[href^="#n"]'); if (a && a.hash === location.hash) abrir(); });
+    abrir();
   }
+
+  // Aula: posição, partes lidas, quanto ler e volta ao ponto em que parou.
+  if (aula) {
+    const eu = aula.dataset.aula, partes = $$('.passo'), menu = Object.fromEntries($$('.trilho-aula .indice a').map((a) => [a.hash.slice(1), a]));
+    guarda.gravar(`curso-onde-${en ? 'en' : 'pt'}`, eu);
+    const lugar = guarda.ler('curso-lugar', {}), antes = lugar[eu];
+    let espera = 0;
+    const medir = () => {
+      espera = 0;
+      const alto = document.documentElement.scrollHeight - innerHeight, meio = innerHeight * 0.4;
+      document.documentElement.style.setProperty('--lido', alto > 0 ? Math.min(1, scrollY / alto) : 0);
+      let atual = 0;
+      partes.forEach((s, k) => { if (s.getBoundingClientRect().top < meio) atual = k; });
+      const r = partes[atual].getBoundingClientRect(), dentro = Math.max(0, Math.min(1, (meio - r.top) / r.height));
+      partes.forEach((s, k) => { const a = menu[s.id]; a.classList.toggle('lida', k < atual); k === atual ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
+      if (scrollY > 900) { lugar[eu] = [partes[atual].id, +dentro.toFixed(3)]; } else delete lugar[eu];
+    };
+    addEventListener('scroll', () => { espera ||= requestAnimationFrame(medir); }, { passive: true });
+    addEventListener('pagehide', () => { const ks = Object.keys(lugar); ks.slice(0, Math.max(0, ks.length - 200)).forEach((k) => delete lugar[k]); guarda.gravar('curso-lugar', lugar); });
+    medir();
+    const ler = document.querySelector('.ler');
+    if (ler) {
+      const usar = (v) => { aula.classList.toggle('so-curta', v === 'curta'); guarda.gravar('curso-ler', v); medir(); };
+      ler.hidden = false;
+      const v = guarda.ler('curso-ler', 'tudo');
+      ler.querySelector(`[value="${v}"]`).checked = true;
+      usar(v);
+      ler.addEventListener('change', (ev) => usar(ev.target.value));
+      // Um link para o texto completo precisa abri-lo.
+      addEventListener('hashchange', () => { const a = document.getElementById(location.hash.slice(1)); if (a && !a.offsetParent && a.closest('.fundo')) { ler.querySelector('[value="tudo"]').checked = true; usar('tudo'); a.scrollIntoView(); } });
+    }
+    if (antes && !location.hash && document.getElementById(antes[0])) {
+      const faixa = no('div', { className: 'volta-ler', role: 'status' }), some = () => faixa.remove();
+      faixa.append(no('p', {}, T.aqui), no('button', { type: 'button', className: 'principal', onclick() { const s = document.getElementById(antes[0]).getBoundingClientRect(); scrollTo({ top: scrollY + s.top + s.height * antes[1] - innerHeight * 0.4 }); some(); } }, T.voltar), no('button', { type: 'button', ariaLabel: T.fechar, onclick: some }, '✕'));
+      document.body.append(faixa);
+      setTimeout(some, 12000);
+    }
+
+    // A citação abre ao lado do texto, sem tirar a pessoa da leitura.
+    let balao = null;
+    const fecha = () => { if (balao) { balao.remove(); balao = null; } };
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest('.cita a');
+      const mesma = balao && a && balao.dataset.de === a.hash + a.id;
+      if (!(balao && balao.contains(ev.target))) fecha();
+      const fonte = a && document.getElementById(a.hash.slice(1));
+      if (!fonte || mesma) return;
+      ev.preventDefault();
+      balao = no('div', { className: 'balao', role: 'note', tabIndex: -1 });
+      balao.dataset.de = a.hash + a.id;
+      balao.append(...[...fonte.cloneNode(true).childNodes].filter((x) => !(x.classList && x.classList.contains('voltas'))));
+      document.body.append(balao);
+      const r = a.getBoundingClientRect();
+      balao.style.left = `${Math.max(12, Math.min(r.left, innerWidth - balao.offsetWidth - 12))}px`;
+      balao.style.top = `${scrollY + (r.bottom + balao.offsetHeight + 20 > innerHeight ? r.top - balao.offsetHeight - 8 : r.bottom + 8)}px`;
+    });
+    addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecha(); });
+
+    // Escrever antes de ver a solução ajuda a lembrar. O texto fica só neste aparelho.
+    const notas = guarda.ler(`curso-resp-${eu}`, {});
+    $$('.q-exercicio').forEach((q, k) => {
+      const area = no('textarea', { id: `resp-${k}`, value: notas[k] || '' });
+      area.oninput = () => { area.value ? (notas[k] = area.value) : delete notas[k]; guarda.gravar(`curso-resp-${eu}`, notas); };
+      q.append(no('div', { className: 'resposta' }, no('label', { htmlFor: area.id }, T.sua), area));
+    });
+  }
+
+  // Quadros e desenhos ampliam em uma janela.
+  const ampliar = (peca, legenda) => {
+    const d = no('dialog', { className: 'amplia', ariaLabel: legenda });
+    const copia = peca.cloneNode(true);
+    copia.removeAttribute('loading'); copia.removeAttribute('style'); copia.removeAttribute('class');
+    d.append(copia, no('p', {}, legenda), no('button', { type: 'button', onclick: () => d.close() }, T.fechar));
+    d.addEventListener('click', (ev) => { if (ev.target === d || ev.target === copia) d.close(); });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+  };
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-amplia]'), arte = ev.target.closest('.arte');
+    if (b) ampliar(b.querySelector('img'), b.closest('figure').querySelector('figcaption').innerText);
+    else if (arte && ev.target.closest('img')) ampliar(ev.target.closest('img'), arte.closest('figure').querySelector('figcaption')?.innerText || '');
+  });
+
+  const filtro = document.getElementById('filtro-nivel');
+  if (filtro) filtro.onchange = () => $$('.galeria li').forEach((li) => { li.hidden = !!filtro.value && li.dataset.n !== filtro.value; });
+
+  // Busca em qualquer página: botão do topo ou a tecla "/".
+  const chamar = document.querySelector('[data-busca-em]');
+  let lista = null;
+  const abrirBusca = async () => {
+    if (document.querySelector('dialog[open]')) return;
+    const d = no('dialog', { className: 'achar', ariaLabel: T.achar }), campo = no('input', { type: 'search', ariaLabel: T.achar, placeholder: T.achar, autocomplete: 'off' });
+    const ol = no('ol'), aviso = no('p', { role: 'status' }, T.digite), form = no('form', { method: 'dialog' }, campo, no('button', { type: 'submit' }, T.fechar));
+    d.append(form, ol, aviso);
+    d.addEventListener('close', () => d.remove());
+    d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+    document.body.append(d);
+    d.showModal();
+    lista ||= await fetch(chamar.dataset.buscaEm).then((r) => r.json()).then((l) => l.map((x) => [...x, limpo(`${x[0]} ${x[1]} ${x[2]}`), limpo(x[1])]));
+    const raiz = chamar.dataset.raiz;
+    const procurar = () => {
+      const termos = limpo(campo.value).split(/\s+/).filter(Boolean);
+      const achadas = termos.length ? lista.filter((x) => termos.every((t) => x[6].includes(t))) : [];
+      const peso = (x) => termos.reduce((s, t) => s + (x[7].startsWith(t) ? 3 : x[7].includes(t) ? 2 : 0), 0);
+      ol.replaceChildren(...achadas.sort((a, b) => peso(b) - peso(a) || a[0] - b[0]).slice(0, 12).map((x) => no('li', {}, no('a', { href: raiz + x[4] }, no('img', { src: `${raiz}assets/artigos/${x[5]}.webp`, alt: '', loading: 'lazy' }), no('strong', {}, x[1]), no('small', {}, `${x[2]}. ${T.nivel} ${x[3]}, ${en ? 'lesson' : 'aula'} ${x[0]}`)))));
+      aviso.textContent = !termos.length ? T.digite : achadas.length ? T.achou(achadas.length) : T.nenhuma;
+    };
+    campo.oninput = procurar;
+    form.addEventListener('submit', (ev) => { const a = ol.querySelector('a'); if (ev.submitter === null || document.activeElement === campo) { if (a) { ev.preventDefault(); a.click(); } } });
+    d.addEventListener('keydown', (ev) => {
+      if (!['ArrowDown', 'ArrowUp'].includes(ev.key)) return;
+      ev.preventDefault();
+      const ls = [campo, ...$$('a', ol)], k = ls.indexOf(document.activeElement);
+      ls[(k + (ev.key === 'ArrowDown' ? 1 : -1) + ls.length) % ls.length].focus();
+    });
+    procurar();
+  };
+  if (chamar && window.HTMLDialogElement) {
+    chamar.addEventListener('click', (ev) => { ev.preventDefault(); abrirBusca(); });
+    addEventListener('keydown', (ev) => { if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); abrirBusca(); } });
+  }
+  document.addEventListener('click', (ev) => { $$('.mais[open]').forEach((m) => { if (!m.contains(ev.target)) m.open = false; }); });
 })();

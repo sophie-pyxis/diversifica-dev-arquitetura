@@ -133,8 +133,10 @@ def test_ids_links_e_referencias(pagina):
         if link.startswith("#"):
             assert link[1:] in leitor.ids, link
         elif not link.startswith("https://"):
-            alvo = (pasta / link).resolve()
+            caminho, _, ancora = link.partition("#")
+            alvo = (pasta / caminho).resolve()
             assert alvo.exists() or alvo in geradas, link
+            assert not ancora or f'id="{ancora}"' in alvo.read_text(encoding="utf-8"), link
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="https?:', texto), "recurso de fora"
 
 
@@ -163,7 +165,7 @@ def oficio_texto(t):
 
 def test_figuras_com_texto_alternativo(pagina):
     _, texto, leitor = pagina
-    figuras = [d for tag, d in leitor.tags if tag == "svg"]
+    figuras = [d for tag, d in leitor.tags if tag == "svg" and d.get("aria-hidden") != "true"]
     assert len(figuras) == len(oficio.PAPEIS) + 4
     assert all(d.get("role") == "img" and len(d.get("aria-label", "")) > 60 for d in figuras)
     assert all(float(n) >= 14 for n in re.findall(r'font-size="([\d.]+)"', texto))

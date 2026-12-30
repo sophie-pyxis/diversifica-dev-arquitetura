@@ -21,6 +21,7 @@ from pathlib import Path
 import desenhar
 import mapa
 import oficio
+import prancha
 import pratica
 import profundo
 import quadros
@@ -393,16 +394,29 @@ def pagina_aula(
     )
     menu = "".join(f'<li><a href="#{i}">{nome(i)}</a></li>' for i in SECOES)
     navegar = f'<nav class="vizinhas" aria-label="{t("vizinhas")}">{seta(ant, t("volta"), "a")}{seta(prox, t("segue"), "p")}</nav>'
-    miolo = f"""<div class="aula" data-aula="{ficha.chave}">
-<header class="abre"><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a></p>
+    degrau_k = prancha.degrau_do_nivel(nivel.numero)
+    q_, proprio = prancha.quadro_da_aula(ficha.chave, IDIOMA)
+    tela = prancha.imagem(q_["id"], IDIOMA, SUBIR[IDIOMA], preguica=False)
+    legenda = f"<strong>{e(q_[IDIOMA]['titulo'])}</strong>" + (
+        f" {linha_rica(q_[IDIOMA]['como'])}" if proprio else ""
+    )
+    chave_ler = (
+        f'<fieldset class="ler" hidden><legend>{prancha.f("ler", IDIOMA)}</legend>'
+        f'<label><input type="radio" name="ler" value="curta"><span>{prancha.f("passada", IDIOMA)} <small>{aula["minutos"]} min</small></span></label>'
+        f'<label><input type="radio" name="ler" value="tudo" checked><span>{prancha.f("inteiro", IDIOMA)} <small>{total}</small></span></label></fieldset>'
+        if fundo
+        else ""
+    )
+    miolo = f"""<div class="aula" data-aula="{ficha.chave}" data-prox="{prox.arquivo if prox else ""}" data-ant="{ant.arquivo if ant else ""}">
+<header class="abre abre-aula"><div><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a><a class="de d{degrau_k}" href="../index.html#degrau-{degrau_k + 1}">{e(prancha.escada()[degrau_k][IDIOMA]["nome"])}</a></p>
 <h1>{e(ficha.titulo)}</h1><p class="objetivo">{e(ficha.objetivo)}.</p>
-<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p></header>
-<div class="capa">{heroi(nivel.numero)}</div>
-<nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{tudo}
+<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}{f" · {t('adiante')}: {depois}" if depois else ""}</p></div>
+<figure class="estampa"><button type="button" class="ver" data-amplia>{tela}</button><figcaption>{legenda}</figcaption></figure></header>
+<div class="corpo-aula"><aside class="trilho-aula"><nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{chave_ler}</aside><div class="texto">{tudo}
 {secoes}
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
-{navegar}</div>"""
-    return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
+{navegar}</div></div></div>"""
+    return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra, "p-aula")
 
 
 OLHAR = ("linhas", "colunas", "saida", "codigo_de_saida")
@@ -533,8 +547,8 @@ def lista_de_casos() -> str:
             + "</li>"
         )
     return (
-        f'<details class="nivel provas" id="casos"><summary><span class="ordem" aria-hidden="true">✦</span>'
-        f"<span><strong>{t('casos_h')}</strong><small>{t('casos_para')}</small></span>"
+        f'<details class="nivel provas" id="casos"><summary><span class="n" aria-hidden="true">✦</span>'
+        f'<span class="t"><strong>{t("casos_h")}</strong><small>{t("casos_para")}</small></span>'
         f'<span class="conta">{t("n_casos", n=len(casos()))}</span></summary><ul class="fontes casos dentro">{itens}</ul></details>'
     )
 
@@ -624,7 +638,11 @@ def heroi(nivel: int) -> str:
     return abertura(f"{nivel:02d}")
 
 
-def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str:
+MARCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.6"/><path d="M8.6 15.2V9.4L12 7.6l3.4 1.8v5.8M7.4 15.2h9.2M12 7.6v7.6"/></svg>'
+LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
+
+
+def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str, tipo: str = "") -> str:
     """`raiz` leva aos recursos comuns; `outra` é o caminho, a partir da raiz, da página na outra língua."""
     casa = raiz + ("" if IDIOMA == "en" else "pt/")
     trilha, mapa_ = casa + "index.html", raiz + t("pagina_mapa")
@@ -653,14 +671,16 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 <link rel="icon" href="{raiz}assets/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{raiz}assets/css/curso.css">
 </head>
-<body>
+<body{f" class={tipo}" if tipo else ""}>
 <a class="pular" href="#conteudo">{t("pular")}</a>
-<header class="topo"><a class="marca" href="{trilha}">{t("site")}</a>
-<nav aria-label="{t("curso")}"><a href="{trilha}">{t("trilha")}</a><a href="{mapa_}">{t("mapa")}</a>
-<a href="{raiz}{t("pagina_leituras")}">{t("leituras")}</a>
-<a class="lingua" href="{raiz}{outra}" lang="{codigo}" hreflang="{codigo}" aria-label="{t("outra_rotulo")}">{t("outra")}</a>
-<button type="button" data-movimento aria-pressed="false">{t("pausar")}</button><a href="{raiz}{trilha_fatura.PAGINA[IDIOMA]}">{trilha_fatura.FIXOS["titulo"][IDIOMA]}</a>
-<a href="{raiz}{oficio.PAGINA[IDIOMA]}">{oficio.FIXOS["titulo"][IDIOMA]}</a></nav></header>
+<header class="topo"><a class="marca" href="{trilha}">{MARCA}<span>{t("site")}</span></a>
+<nav aria-label="{t("curso")}"><a href="{trilha}#escada">{t("escada")}</a><a href="{trilha}#niveis">{t("niveis")}</a><a href="{raiz}{t("pagina_galeria")}">{t("galeria")}</a>
+<a href="{raiz}{oficio.PAGINA[IDIOMA]}">{oficio.FIXOS["titulo"][IDIOMA]}</a>
+<details class="mais"><summary>{t("mais")}</summary><div><a href="{raiz}{trilha_fatura.PAGINA[IDIOMA]}">{trilha_fatura.FIXOS["titulo"][IDIOMA]}</a>
+<a href="{mapa_}">{t("mapa")}</a><a href="{raiz}{t("pagina_leituras")}">{t("leituras")}</a>
+<button type="button" data-movimento aria-pressed="false">{t("pausar")}</button></div></details>
+<a class="abre-busca" href="{trilha}#busca" data-busca-em="{raiz}assets/busca-{IDIOMA}.json" data-raiz="{raiz}">{LUPA}<span>{t("buscar")}</span></a>
+<a class="lingua" href="{raiz}{outra}" lang="{codigo}" hreflang="{codigo}" aria-label="{t("outra_rotulo")}">{t("outra")}</a></nav></header>
 <main id="conteudo">
 {miolo}
 </main>
@@ -673,6 +693,7 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 
 def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
     pasta = t("pasta_aulas").split("/")[-1]
+    raiz = "" if IDIOMA == "en" else "../"
     blocos = []
     for n in niveis:
         itens, bloco = [], None
@@ -690,12 +711,6 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
                 itens.append(
                     f'<li data-busca="{busca}"><span>{texto}<em>{t("producao")}</em></span></li>'
                 )
-        feitas = sum(a.chave in prontas for a in n.aulas)
-        conta = t(
-            "aulas_total" if feitas == len(n.aulas) else "prontas",
-            feitas=feitas,
-            total=len(n.aulas),
-        )
         for prova in provas():
             if n.numero == max(prova["niveis"]):
                 alvo = f"{t('pasta_provas').split('/')[-1]}/{prova[IDIOMA]['arquivo']}.html"
@@ -703,23 +718,49 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
                     f'<li class="bloco">{t(nome_da_prova(prova))}</li><li><a href="{alvo}">{e(prova[IDIOMA]["titulo"])}: {e(prova[IDIOMA]["resumo"])}</a></li>'
                 )
         blocos.append(
-            f'<details class="nivel" id="n{n.numero}"{" open" if n.numero == 1 else ""}><summary><span class="ordem">{n.numero}</span>'
-            f"<span><strong>{e(n.titulo)}</strong><small>{e(n.promessa)}</small></span>"
-            f'<span class="conta">{conta}</span></summary><ul class="aulas">{"".join(itens)}</ul></details>'
+            f'<details class="nivel" id="n{n.numero}" data-n="{n.numero}"><summary><span class="n">{n.numero}</span><span class="t"><strong>{e(n.titulo)}</strong><small>{e(n.promessa)}</small></span>'
+            f'<span class="conta" data-total="{len(n.aulas)}">{t("aulas_total", total=len(n.aulas))}</span></summary>'
+            f'<div class="dentro-n"><figure class="estampa">{prancha.imagem(prancha.IMAGEM_DO_NIVEL[n.numero], IDIOMA, raiz)}</figure><ul class="aulas">{"".join(itens)}</ul></div></details>'
         )
     total = sum(len(n.aulas) for n in niveis)
-    miolo = f"""<header class="abre"><p class="trilho">{t("lema_curso")}</p><h1>{t("site")}</h1>
-<p class="objetivo">{t("promessa")}</p>
-<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total), niveis=len(niveis))}</p>
-<p class="meta">{t("fundo_total", feitas=numero(sum(profundo.caminho(c, IDIOMA).exists() for c in prontas)), provas=len(provas()), questoes=numero(sum(len(p["questoes"]) for p in provas())))}</p>
-<p class="meta">{t("atalho_entrevista", nivel=len(niveis))}</p></header>
-<div class="capa">{abertura("trilha")}</div>
-<div class="busca"><label for="busca">{t("buscar")}</label>
-<input id="busca" type="search" placeholder="{t("exemplo_busca")}" autocomplete="off">
+    fundas = sum(profundo.caminho(c, IDIOMA).exists() for c in prontas)
+    diz = lambda c, **v: prancha.f(c, IDIOMA, **v)  # noqa: E731
+    obras = len(json.loads((RAIZ / "conteudo" / "fontes.json").read_text(encoding="utf-8")))
+    questoes = sum(len(p["questoes"]) for p in provas())
+    prova = "".join(
+        f"<div><dt>{diz(c)}</dt><dd>{numero(v)}</dd></div>"
+        for c, v in (
+            ("n_aulas", total),
+            ("n_fundas", fundas),
+            ("n_obras", obras),
+            ("n_questoes", questoes),
+        )
+    )
+    entrevistas = {
+        p["chave"]: f"{t('pasta_provas').split('/')[-1]}/{p[IDIOMA]['arquivo']}.html"
+        for p in provas()
+    }
+    link = lambda c: f"{pasta}/{prontas[c].arquivo}" if c in prontas else "#niveis"  # noqa: E731
+    amostra = ("74-0", "40-1", "52-0", "12-1", "71-0", "61-3")
+    tira = "".join(f"<li>{prancha.imagem(x, IDIOMA, raiz)}</li>" for x in amostra)
+    quadro = prancha.imagem("14-4", IDIOMA, raiz)
+    miolo = f"""<section class="rosto"><figure class="rosto-placa">{prancha.desenho(niveis, IDIOMA)}<figcaption data-leitura aria-live="polite">{diz("como_ler")}</figcaption></figure>
+<div class="rosto-texto"><p class="rotulo-m">{diz("sobre", niveis=len(niveis), aulas=numero(total))}</p><h1>{diz("titulo")}</h1>
+<p class="objetivo">{diz("convite")}</p>
+<p class="acoes"><a class="btn cheio" href="#escada" data-continuar>{diz("ir")}</a><a class="btn" href="#niveis">{diz("ver_niveis")}</a></p>
+<p class="nota" data-retomar>{diz("livre")}</p></div></section>
+<section class="numeros"><dl>{prova}</dl><p><a href="{raiz}{t("pagina_mapa")}">{diz("de_onde")}</a></p></section>
+<section class="sec" id="escada"><p class="rotulo-m">{diz("escada_r")}</p><h2>{diz("escada")}</h2><p class="objetivo">{diz("escada_p")}</p>
+{prancha.degraus(niveis, prontas, IDIOMA, pasta, entrevistas)}</section>
+<section class="sec"><div class="trecho"><div><p class="rotulo-m">{diz("trecho_r")}</p><h2>{diz("trecho_h")}</h2><blockquote>{diz("trecho")}</blockquote>
+<p>{diz("trecho_p")}</p><p class="acoes"><a class="btn cheio" href="{link("marcos")}">{diz("trecho_ir")}</a></p></div><figure class="estampa">{quadro}</figure></div></section>
+<section class="sec" id="niveis"><p class="rotulo-m">{diz("niveis_r")}</p><h2>{diz("niveis_h")}</h2>
+<div class="busca"><label for="busca">{t("buscar")}</label><input id="busca" type="search" placeholder="{t("exemplo_busca")}" autocomplete="off">
 <p class="achados" aria-live="polite"></p><p class="progresso" data-total="{len(prontas)}"></p></div>
-{lista_de_provas()}{lista_de_casos()}{"".join(blocos)}"""
-    raiz = "" if IDIOMA == "en" else "../"
-    return casca(t("trilha"), t("promessa"), miolo, raiz, OUTRA["trilha"][IDIOMA])
+<div class="sumario">{"".join(blocos)}</div></section>
+<section class="sec tira"><p class="rotulo-m">{diz("galeria")}</p><h2>{diz("galeria_h", n=len(mapa.imagens()))}</h2><ul>{tira}</ul><p class="acoes"><a class="btn" href="{raiz}{t("pagina_galeria")}">{diz("galeria_ver")}</a></p></section>
+<section class="sec" id="treinar"><p class="rotulo-m">{diz("treinar_r")}</p><h2>{diz("treinar")}</h2><div class="sumario">{lista_de_provas()}{lista_de_casos()}</div></section>"""
+    return casca(t("trilha"), t("promessa"), miolo, raiz, OUTRA["trilha"][IDIOMA], "p-inicio")
 
 
 @cache
@@ -749,8 +790,8 @@ def lista_de_provas() -> str:
             for p in do_tipo
         ]
     return (
-        f'<details class="nivel provas" id="provas"><summary><span class="ordem" aria-hidden="true">?</span>'
-        f"<span><strong>{t('todas_provas')}</strong><small>{t('todas_provas_para')}</small></span>"
+        f'<details class="nivel provas" id="provas"><summary><span class="n" aria-hidden="true">✦</span>'
+        f'<span class="t"><strong>{t("todas_provas")}</strong><small>{t("todas_provas_para")}</small></span>'
         f'<span class="conta">{t("n_provas", n=len(provas()))}</span></summary><ul class="aulas">{"".join(itens)}</ul></details>'
     )
 
@@ -892,7 +933,7 @@ def pagina_mapa(niveis: list[mapa.Nivel], prontas: dict) -> str:
 
 OUTRA = {
     p: {"en": TEXTOS[f"pagina_{p}"]["pt"], "pt": TEXTOS[f"pagina_{p}"]["en"]}
-    for p in ("trilha", "mapa", "leituras")
+    for p in ("trilha", "mapa", "leituras", "galeria")
 }
 NIVEIS = {i: mapa.carregar(i) for i in IDIOMAS}
 TODAS = {i: mapa.todas(NIVEIS[i]) for i in IDIOMAS}
@@ -917,6 +958,11 @@ def paginas() -> dict[Path, str]:
         saida[RAIZ / t("pagina_trilha")] = pagina_trilha(NIVEIS[idioma], prontas)
         saida[RAIZ / t("pagina_mapa")] = pagina_mapa(NIVEIS[idioma], prontas)
         saida[RAIZ / t("pagina_leituras")] = pagina_leituras(prontas)
+        saida[RAIZ / t("pagina_galeria")] = casca(
+            t("galeria"), prancha.f("galeria_p", idioma), prancha.galeria(NIVEIS[idioma], prontas, idioma, "" if idioma == "en" else "../", t("pasta_aulas").split("/")[-1]),
+            "" if idioma == "en" else "../", OUTRA["galeria"][idioma], "p-galeria",
+        )  # fmt: skip
+        saida[RAIZ / "assets" / f"busca-{idioma}.json"] = prancha.busca(prontas, idioma)
         for prova in provas():
             saida[RAIZ / t("pasta_provas") / f"{prova[IDIOMA]['arquivo']}.html"] = pagina_prova(
                 prova, prontas

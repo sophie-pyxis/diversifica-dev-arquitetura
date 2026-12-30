@@ -356,6 +356,52 @@ Now one person at a time receives everything and resolves four out of every five
 
 Three conditions hold the arrangement up. The person on call has to be **able** to resolve things: if only Jaci can give the permission, she is on call for ever. The on-call week can't have a deliverable due. And what that person learns has to become text, so that the rate falls over time. Without the third, the rota shares the problem out fairly and doesn't shrink it.
 
+### The five-person rota that became Bia's shift
+On the wall, the rota is perfect: five people, ten weeks, two each. They are the four in Lúcio's team and Otto, on loan to a project for the director. Lúcio opens the channel's log and counts who actually answered.
+
+| person | actual weeks | blocks they had | deliverables |
+|---|---|---|---|
+| Bia | 5 | 25 | 3 |
+| Jaci | 2 | 40 | 5 |
+| Denise | 2 | 40 | 5 |
+| Caio | 1 | 45 | 5 |
+| Otto | 0 | 50 | 6 |
+
+Off the rota, each person has five blocks a week; on call, none. Bia had 5 free weeks, 25 blocks. Otto had 50. The figures are invented.
+
+Every swap was politely requested. "Bia, will you swap with me? I've got the director's deliverable." She always could.
+
+**Before going on, do the sum that Lúcio didn't do.** The appraisal spreadsheet has only the last column. In it, Otto delivered twice as much as Bia. Per block available, the two did the same: 25 ÷ 3 and 50 ÷ 6 both give 8.3 blocks per deliverable. The spreadsheet measures who kept the time, and calls it performance.
+
+### The one who helps pays, and nobody sent the bill
+Otto exploited nobody. His deliverable exists, it has a date, and the director's office asks about it every week. He asked, heard yes, said thank you. Caio doesn't even remember that he swapped. Bia likes answering people, is good at it, and doesn't want to become a topic. "If I'd said no, it would have fallen to Denise, and she has a small child." Lúcio saw a rota that never failed.
+
+Diane Bergeron and colleagues used records of 3,680 people in a professional services firm that appraised by results. Time spent on one's own tasks weighed more on careers than time spent helping. And, among people with the same time on their own tasks, those who gave **more** time to helping had smaller pay rises and advanced more slowly [@bergeron2011]. We read the abstract. It is one company, with archive data, and they themselves say that the results lend some support to the hypothesis. The condition matters: it holds where only the result counts. That is Lúcio's spreadsheet.
+
+### Banning swaps wasn't the answer
+Lúcio thinks of banning them. The rule is fair, and it breaks with the first child who runs a temperature. He thinks of thanking Bia in the meeting. She asked him not to, and applause doesn't go into any spreadsheet.
+
+He talks to her first, in private. "I counted the weeks. You did five. I should have seen it at the third." She asks for two things: that nobody be told off, and that the work of answering people not be taken from her altogether.
+
+The team agrees on three lines:
+
+- **a swap is a loan:** the week comes back within four weeks, and the board shows who owes whom;
+- **being on call is a deliverable:** it goes into the appraisal with what was resolved and what became text;
+- **the third swap in a row by the same person** opens a conversation with Lúcio, and not with whoever gave way.
+
+**The price of the choice.** Otto owes two weeks and pays now. The director's deliverable slips a fortnight, and it is Lúcio who explains that. Swaps became less kindly: there is now a board of debts between colleagues, and Caio thought it petty. And Bia got three weeks of focus in a row and didn't know, at first, what to do with them.
+
+**One step up.** A principal who designs a rota designs the swap rule along with it, because that is where the fairness leaks out. A director looks for what made the swap worth it. In that network, "I've got the director's deliverable" ended any conversation, and the director never knew that her name was being used as currency. The appraisal form, with a single line, was approved by her.
+
+::: exercicio Read your team's rota
+Four people share an on-call rota of twelve weeks. In fact, they did 6, 3, 2 and 1. Those off it have four blocks a week, and the one on it has none. (a) How many blocks did each have? (b) The one who did 6 weeks finished 4 deliverables, and the one who did 1, 8. Compare. (c) Write the first two sentences of the conversation with the one who did 6.
+:::
+::: solucao
+(a) Free weeks: 6, 9, 10 and 11. Blocks: 24, 36, 40 and 44. (b) 24 ÷ 4 = 6 blocks per deliverable, and 44 ÷ 8 = 5.5. Similar yield, with almost twice the time for one of them. Dividing deliverables by blocks is a rough sum: it serves to raise the question, and not to give a mark. (c) "I counted the on-call weeks, and you did six out of twelve. The agreement was three, and I was the one who should have kept track."
+
+**Marking, from 0 to 5.** Gets the blocks right (1). Compares by time available and states the limit of the sum (2). Opens the conversation with the fact, and takes on the co-ordinator's share (1). Neither praises availability as a virtue nor treats the person as a victim (1).
+:::
+
 ## Preparing the return helps more than resisting the interruption
 Sometimes the message gets through, and it should. What do you do in the ten seconds before you leave?
 

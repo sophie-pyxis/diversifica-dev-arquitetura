@@ -468,6 +468,49 @@ Every yardstick hands out power, and it is worth looking at whom it favours.
 
 **Almost anything can become a decision.** The opposite mistake costs as much. Each record nobody reads teaches people not to read the next one, and a heavy process pushes choices into informal conversation, where no yardstick reaches. Klara Borowa, Rodrigo Rebouças de Almeida and Marion Wiese, in an experiment with 16 students and 20 practitioners, also suggest a mental cost: in the only pair of practitioners where training against biases did not help, the trained person had discussed 19 decisions, against 9 for the other. It is a single case, and the authors present it as a suspicion: discussing many decisions quickly may make reasoning worse [@borowa2025, p. 8-9].
 
+## "So it isn't mine any more"
+There is a line in the yardstick that nobody reads aloud. When a choice moves up to "architecture decision", it **leaves somebody's hands**.
+
+For four years, Valdir has decided every morning in what order the orders leave the co-operative's stockroom. The new app will show people when their box arrives, and for that it needs to know the order. Bento applies the yardstick: turning back costs 3 days, and three teams read the order, the stockroom, the screen and payment on delivery. It is a decision. He writes on the board: "dispatch order: settle on Thursday, with everyone".
+
+Valdir reads the board on Wednesday. "Settle what? That's been settled since I started here."
+
+"Nobody is saying you got it wrong", Bento replies. "But it affects more people now."
+
+"I see. So it isn't mine any more."
+
+### What each of them stands to lose
+Bento has the yardstick on his side. If the order changes without warning, the screen promises the wrong time to hundreds of people, and he is the one who hears about it. Lúcia, from payments, needs to know which delivery comes first, because some customers can only receive theirs after 5 pm.
+
+Valdir heard something else: that his work was too important to stay with him. He knows that the market street closes on Tuesdays and that the egg box doesn't go at the bottom. None of this is written down, and so Thursday's meeting had every chance of deciding without knowing.
+
+The hasty reading is "he resists change". An experiment points to a more common explanation. Björn Bartling, Ernst Fehr and Holger Herz devised a way to measure how much **being able to decide** is worth, apart from what the decision yields. The large majority of people valued it beyond the gain [@bartling2014]. Almost ten years later, another team repeated the test with individuals and confirmed the result. In teams the average value was the same, and an exploratory analysis suggested that it is higher in teams with internal conflict [@buffat2023]. We read the abstracts. These are people in a laboratory, with small sums of money, and none of them had looked after a stockroom for four years. The measure says that Valdir's loss is real. It doesn't say that the order should stay with him.
+
+### Three ways to spend Thursday
+The first is to apply the yardstick as it stands: everyone decides the order, and Valdir has one vote in four. The second is to demote the choice to a detail, so as not to hurt him. The peace lasts until the first wrong screen.
+
+Lúcia proposes the third. "What I need to know isn't the order. It's how late it can change." The sentence splits the choice in two:
+
+| part | who reads it | who decides |
+|---|---|---|
+| what others may assume: the order closes at 8 am, and "after 5 pm" deliveries are respected | screen and payments | the three teams, on Thursday |
+| the order, within those limits | only the stockroom | Valdir, every morning |
+
+It is this lesson's recommendation, lower the reach before you choose, with an effect the sum didn't show: **what was hidden from the others also stayed with the person who knows**.
+
+**What it cost.** Anyone who orders after 8 am no longer gets on that day's van. Valdir used to find a way. Bento gave up the program that would have worked out the route on its own, and that might have saved fuel. And Valdir now has a time by which the list must close, which he didn't have before. He accepted it, and he didn't like it.
+
+::: exercicio The choice that changes hands
+For two years Rosângela has chosen the names of the categories in a catalogue. By the yardstick, this has become a decision: four teams use the names. Write the message she receives **before** the meeting, in up to five sentences, and say which part of the choice can stay with her.
+:::
+::: solucao
+One version: "Rosângela, the category names now appear in four systems, and a change without warning breaks two of them. So I'd like to agree with you, before taking it to the others, what has to stay fixed. I think it is the category code and the notice period. The name that people read would stay with you. What am I not seeing?"
+
+**Marking, from 0 to 5.** States the fact that changed, without judging the earlier work (1). Arrives before the meeting, and not through a board on the wall (1). Separates what others assume from what only she needs to decide (2). Asks for what only she knows, in a way that could change the proposal (1). If nothing can stay with her, the message should say so. Promising a part that doesn't exist costs more than the bad news.
+:::
+
+**One step up.** A principal looks at the choices that the yardstick moved up this quarter and asks how many **moved down**. If none did, the yardstick only takes away. A director notices what she praised. At the co-operative, management celebrated in public "31 architecture decisions recorded". Nobody thought to ask whose they had been before.
+
 ## When not to use it
 - **In an emergency.** With the service down, the criterion is to stop the harm. Note the choices and classify them afterwards.
 - **In a prototype that really will be thrown away.** Everything is cheap to undo. The risk is that it is not thrown away; write down the date when it will be.

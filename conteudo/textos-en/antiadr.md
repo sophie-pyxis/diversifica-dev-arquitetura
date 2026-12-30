@@ -359,6 +359,44 @@ The flaw is born of kindness. The writer does not want to expose the colleague w
 
 **How to repair it.** Record the objection, not the person, unless she wishes it: "the strongest objection was the cost of restoring the database at night; we accept the risk until the test in October". The lesson [aula:discordar] shows how to keep a losing vote without turning it into resentment. [aula:adrmodelo] tells of a famous decision in which the text spoke of agreement and there was opposition.
 
+### Three people, one at a time, at Noah's door
+Manufactured consensus is seldom the writer's invention. See how Noah almost signed one, at the same university.
+
+The technology board discussed replacing the enrolment system before February. There are nine of them. The pro-vice-chancellor, Anselmo, opened by saying that he was excited, and closed like this: "are we all agreed?". Nobody spoke. Noah wrote: "approved unanimously".
+
+On Thursday, Ilma, from the registry, drops into his office: "I was afraid of February, but I saw I was the only one". On Friday, it's Otávio, from the library: "I didn't want to get in the way. Everyone looked so calm". On Monday, Marta: "don't put my name to anything, but nobody has tested this with a full queue".
+
+Now Noah knows something that none of the three knows. **They are not alone.** And all three asked him to keep it secret.
+
+### Each person's silence misleads the others
+James Westphal and Michael Bednar studied this on the boards of medium-sized companies in the United States that were doing badly. Directors tended to underestimate how far their colleagues shared the same concern, and so they didn't voice it. The board took longer to change course. The technical name is **pluralistic ignorance**: each reads the silence of others as confidence, and their own as caution [@westphal2005]. We read the abstract. These are surveys of outside directors, and they show association. A university meeting is another world. What we borrow is the question: how many people at that table think they are the only one?
+
+Nobody there was a coward. Ilma didn't want to look as if she were against progress. Otávio uses the system twice a year and thought it wasn't his turn. Anselmo asked in good faith and got nine nods. He has to announce the change to the university council in ten days.
+
+### What Noah can write
+**Leave "unanimously".** It keeps the three secrets and leaves a false record.
+
+**Write "three people voiced doubts afterwards".** It is true, and in a group of nine everyone will try to guess who they were. He would have used what he heard without permission.
+
+**Go back to the three.** "There are more people with the same doubt. May I tell the board so, with no number and no names?" All three agree. So he doesn't report what he heard: he **asks again**, everyone, in writing and unsigned, with the question we already know: "what almost made you say no?".
+
+He chooses the third, and goes to Anselmo first. "Your question got nine nods. I'd like to ask another, in writing, before the council. If it comes back empty, your announcement is all the stronger."
+
+Nine slips come back. Six say the same thing: nobody has seen the system with a full enrolment queue. The line in the record becomes: "approved, with an objection from six of the nine: the load test is missing. The change waits for the test on 20 November".
+
+**What Noah paid.** Anselmo postponed the announcement and was short with Noah for two weeks. Ilma's handwriting was recognised on her slip, and she wasn't pleased; next time it will be an online form. And if the test fails, February keeps the old system and its outages.
+
+::: exercicio What do you do with a secret?
+After a meeting in which you wrote "everyone agreed", a colleague tells you, in private, that she thinks the deadline is impossible, and asks you to say nothing. Write (a) what you reply to her, in up to three sentences, and (b) what you do with the record.
+:::
+::: solucao
+(a) "I won't say it was you. I also can't leave 'everyone agreed' in writing now that I know this. May I ask everyone, with no names, what worries them about the deadline?" (b) Replace the sentence with something you can stand behind, such as "nobody objected in the meeting; written consultation until Friday", and record whatever comes back.
+
+**Marking, from 0 to 5.** Keeps the secret and states its limit there and then (2). Doesn't use the information without permission, not even indirectly (1). Creates a path by which the doubt can appear without her (1). Replaces the false sentence with a true one, even if it is weaker (1). If the concern were danger to someone, secrecy wouldn't apply: tell her so and take it to the right channel.
+:::
+
+**One step up.** A principal distrusts "unanimous" in proportion to the enthusiasm of whoever opened the meeting, and asks for the objection before the vote. A director, or a pro-vice-chancellor, changes their own sentence. "Are we all agreed?" has only one polite answer. "What would make this go wrong in February?" has nine. Anselmo announced his own opinion in the first minute and spent the next hour thinking that he was hearing other people's.
+
 ## Out of place: the record that wants to be everything
 Zimmermann describes the excesses of size: the mega-record, which holds the entire specification, and the blueprint or policy in disguise, written like a law or a recipe [@zimmermann2023]. The information is good. The problem is that it changes at different speeds. The decision holds for years. The configuration detail changes on Tuesday. Put together, the detail ages and takes the decision with it.
 

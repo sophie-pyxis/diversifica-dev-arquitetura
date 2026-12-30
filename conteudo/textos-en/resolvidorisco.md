@@ -389,6 +389,59 @@ Five duties of the person answering, proposed by this lesson from those readings
 
 And whoever leads can change availability instead of asking for courage. Kennedy and colleagues suggest something modest: more occasions to meet during the day, so that a small question does not need a telephone call [@kennedy2009]. Fifteen fixed minutes, twice a week, in which asking is the reason for the meeting, lower the $c$ in the formula for everyone.
 
+## The invitation to comment came after the booking
+The third triage question, "will anyone outside feel this choice?", has its own way of going wrong. It fits into four messages. The bank is the same, and the message about bills due now goes to **all** customers.
+
+- **Rui, Tuesday, 10 am.** Olívia, we're extending the message. We'd really like to hear customer service on the time of day. Can you get your people together?
+- **Olívia, Thursday, 4 pm.** I got six people together for an hour and did the sum in the attachment. At 9 am we already take 300 calls an hour, and we can handle 320. If 5% of those who get the message ring, we go over the limit every day. At 2 pm it fits.
+- **Messaging supplier, Thursday, 4.20 pm, copied to Olívia.** Rui, to confirm: 9 am slot booked since the 3rd.
+- **Olívia, Thursday, 4.25 pm.** The 3rd was last week.
+
+She wrote nothing more. On Friday, the team remarked that customer service "had gone cold".
+
+### Rui didn't lie
+The 9 am slot tends to sell out, and he booked it so as not to end up with none. When he wrote "we'd like to hear you", he was thinking of adjustments: the wording, the order of the messages. The time had worked with a thousand customers. In his head, the consultation was real.
+
+Olívia spent eight hours of her team's time, counting her own two, on a question that already had an answer. And she is the one who will have to account for it to the six people she called in.
+
+Gerdien de Vries, Karen Jehn and Bart Terwel gave this situation a name: **pseudo voice**, the chance to speak offered by someone who doesn't intend to consider what they hear. In a Dutch healthcare organisation, with 137 employees and 14 managers, those who saw the consultation that way spoke up less afterwards, and this came along with more conflict **between colleagues** [@devries2011]. We read the abstract. It is a questionnaire, in a single place, and it measures what people perceived, not what managers intended. For Rui, that caveat is the worst news: his good intention doesn't show up in the sum.
+
+### Olívia's sum
+There are about 3 thousand messages a day, because each person only gets theirs the day before the bill is due. With 5% ringing, that is 150 calls, spread over two hours: 75 more an hour.
+
+| time | already coming in, per hour | with the message | limit |
+|---|---|---|---|
+| 9 am | 300 | 375 | 320 |
+| 2 pm | 150 | 225 | 320 |
+
+At 9 am, 55 calls an hour are left over: 110 people waiting every day. The figures are invented.
+
+On Friday, Aline, who is from customer service and works with the message team, puts the choice on the table. They can **keep 9 am** and tell the truth: "the time was already fixed; we were wrong to ask". It is honest, and it leaves 110 people in the queue. Or they can **reopen**: changing the slot costs £1,800 and a week, and people who get the message at 2 pm have less time to pay.
+
+They reopened. Rui rang Olívia instead of writing. "I asked for your view with the time already booked. Your sum shows it's wrong. I'm going to change it, and I'm going to tell my manager why it cost more."
+
+**The price of the choice.** It was the money, the week and the conversation with his manager. There was one cost that the change didn't cover: at the next consultation, Olívia sent one person, for fifteen minutes. She went back to sending more people three months later.
+
+**One step up.** A principal reads the date of the booking and the date of the invitation, and already knows what kind of consultation it was. A director looks for her own hand in the story. At Banco Alameda, the release checklist had a line that she had created: "was customer service consulted? yes or no". Rui needed a yes. The question she wanted to ask was another one: **what changed after you listened?**
+
+### Three honest openings
+Before asking for a view, say where the choice stands. The list is the lesson's.
+
+- **Open:** "we haven't chosen. What you tell us by Thursday could change everything."
+- **Leaning:** "we lean towards 9 am, and there is already a booking that can be changed for £1,800. What would make us change it?"
+- **Closed:** "it will be at 9 am. This isn't a consultation. I want to know what you need in order to cope."
+
+The third looks the rudest, and it is the one that offends least when it is true.
+
+::: exercicio Which opening, and in what words?
+Your team is going to switch off a report that the collections department uses. The switch-off is decided, because its system loses support in March. What will replace it isn't decided yet. Write the invitation to the department, in up to five sentences.
+:::
+::: solucao
+One version: "The collections report goes off on 15 March, and that is closed: its system loses support. What takes its place is open. I need to know what decision you make with it, and on which day of the month. Two people for half an hour, by Thursday, will do. On Friday I'll write what changed because of the conversation, and what didn't."
+
+**Marking, from 0 to 5.** Separates what is closed from what is open (2). Gives the reason for what is closed (1). Asks for something only the department knows, and for as little of its time as possible (1). Promises an answer with a date, including on what won't be met (1). Anyone who writes "we'd really like to hear you" and leaves the switch-off for the last line gets no more than two.
+:::
+
 ## What a standard needs in order to deserve being followed
 The question above was possible only because the standard had a date and a reason. Without them, the team would read "include the tax number" and obey.
 

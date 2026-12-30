@@ -48,6 +48,8 @@ O curso tem 1.278 aulas em 20 níveis. Cada aula abre com uma primeira passada d
 | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
 
 Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe. Vai fazer uma entrevista? Vá para [provas e entrevistas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#provas) e para o nível 20.
+
+**Sem certificado.** O curso é informativo. Ele se apoia em literatura acadêmica, artigos técnicos e na experiência da autora, e não substitui a formação formal, a consulta a profissionais nem as leis do lugar onde você está. [Ler o aviso completo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#aviso).
 <!-- /niveis -->
 
 ## Como estudar

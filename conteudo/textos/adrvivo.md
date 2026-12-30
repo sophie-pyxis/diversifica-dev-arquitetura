@@ -435,6 +435,47 @@ O custo aparece em três lugares. No **tempo**: cada reunião de revisão tira h
 
 O gatilho protege contra os dois excessos. Ele obriga a rever quando toca e dá direito de **não** rever quando não tocou. "O ADR 9 tem gatilho em 800. Estamos em 310. Você traz um fato que ele não previa?" A pergunta é justa com os dois lados. Se a pessoa traz o fato, a revisão começa, com ou sem gatilho. Se não traz, a conversa acaba em um minuto e sem mágoa.
 
+## "Quero rever tudo o que foi decidido antes de mim"
+Em fevereiro de 2027, Caetano deixa a direção da escola e chega Regina. Na segunda semana, ela pede a pasta a Iara e diz a frase do título.
+
+Iara ouve uma acusação. Ela passou dois meses do ano passado copiando vídeos. Dora ouve uma chance, porque nunca gostou da regra que impede professora de apagar gravação. As duas estão reagindo a uma frase que quer dizer várias coisas.
+
+### O que aconteceu em escolas brasileiras quando o partido mudou
+Mitra Akhtari, Diana Moreira e Laura Trucco compararam municípios em que o partido do prefeito perdeu por pouco com municípios em que ganhou por pouco. Onde o partido mudou, a troca de diretoras e diretores nas escolas municipais subiu 28 pontos percentuais, e a de docentes, 11. As notas ficaram de 0,05 a 0,08 desvio-padrão **mais baixas**. Nas escolas da mesma cidade que não eram da prefeitura, nada disso mudou [@akhtari2022, p. 3-4 do manuscrito]. Lemos a introdução e a parte sobre as trocas de pessoal, na versão de 2020.
+
+Cuidado com a ponte. O estudo mede troca de **pessoas** por razão política, e não revisão de decisões, e as autoras lembram que renovar também pode servir ao público [@akhtari2022, p. 2 do manuscrito]. Para a escola, ele sugere onde olhar: o custo da mudança de comando aparece no que se interrompe, e não no discurso de posse.
+
+### O que cada uma arrisca
+**O que Regina tem na mão.** A partir de agora, ela responde por 14 decisões que não tomou. Quando uma mãe reclamar do preço, não poderá dizer "foi antes de mim". Ela não sabe quais ainda têm motivo. E a mantenedora, que a contratou, pediu "uma cara nova em noventa dias". Pedir para rever tudo é o jeito mais direto de não herdar um erro em silêncio.
+
+**O que se perde se ela conseguir.** Quatro pessoas, duas horas por registro: 14 × 2 × 4 = 112 horas de gente, em uma escola com recital em abril. E, pior do que as horas, ninguém constrói sobre nada até ela terminar.
+
+### Trocar quem manda não derruba premissa
+O gatilho desta aula protege dos dois lados. Um registro não cai porque mudou a diretora. Também não fica de pé por ter sido assinado pelo anterior. Iara propõe separar a pasta com três perguntas, em uma tarde:
+
+| pilha | pergunta | quantos | o que se faz |
+|---|---|---|---|
+| segue | alguma premissa caiu? Não | 9 | vale, com o gatilho que já tem |
+| confere | Regina traz um fato que o registro não previa | 3 | revisão de verdade, com as quatro pessoas |
+| escolhe | é questão de rumo, e o rumo agora é dela | 2 | ela pode revogar, e assina |
+
+São 3 × 2 × 4 = 24 horas, e não 112. A terceira pilha é a que costuma faltar nessas conversas. **Há decisões que uma diretora nova pode mudar sem que ninguém tenha errado**: por conveniência, como a lei separa revogar de anular. Só não pode fingir que a premissa caiu.
+
+Na pilha do meio, Regina acerta em cheio. Ela veio de uma escola que teve problema com a imagem de uma aluna e pergunta quem autoriza a gravação das menores. O ADR 11 mandava vigiar a regra do órgão, e o aviso ainda chega ao correio de Caetano. Ninguém tinha previsto conferir as autorizações já assinadas. Faltam 17.
+
+**O preço da escolha.** Regina chegou aos noventa dias com duas decisões suas e três revistas, o que rende pouca notícia para a mantenedora. Dora viu a regra de apagar vídeos cair na pilha "segue", e ficou contrariada. E Iara passou duas semanas defendendo textos que não eram dela.
+
+::: exercicio A primeira resposta
+Um diretor novo escreve: "suspendam todas as decisões da gestão anterior até eu analisar". Você cuida da pasta. Responda em até seis frases, sem defender a gestão que saiu.
+:::
+::: solucao
+Uma versão: "Recebi. Suspender todas de uma vez pararia as cópias de segurança e a folha de presença, então preciso da sua escolha antes. Separei a pasta em três: nove em que nada mudou, três em que falta um dado que talvez você tenha, e duas que são de rumo e cabem a você. Podemos começar pelas duas hoje. Para as três, preciso de você e de mais três pessoas por duas horas cada. Que fato o preocupa e que não está nos registros?"
+
+**Correção, de 0 a 5.** Mostra a consequência concreta de suspender tudo, sem recusar a ordem (1). Reconhece as decisões que são mesmo dele (1). Separa premissa caída de mudança de rumo (2). Pergunta o que ele sabe e a pasta não sabe (1). Se ele mantiver a suspensão, peça por escrito quais param hoje: é direito dele, e o registro precisa dizer quem decidiu.
+:::
+
+**Um degrau acima.** Quem é principal deixa a pasta pronta para quem ainda não chegou: premissa, gatilho e uma frase sobre o que seria razoável mudar. Quem dirige acima de Regina olha o que pediu. "Uma cara nova em noventa dias" premia desfazer, porque manter não aparece em foto. A mantenedora poderia ter pedido outra coisa: **em noventa dias, diga-me quais decisões você sustenta, e por quê**.
+
 ## Data para acabar não garante que acabe
 Muita gente propõe a solução radical: toda decisão nasce com data de morte e só continua se alguém a renovar. As leis já tentam isso, com cláusulas de vigência temporária.
 

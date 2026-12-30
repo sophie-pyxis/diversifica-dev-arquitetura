@@ -20,6 +20,7 @@ import desenhar  # noqa: E402
 import fontes as banco  # noqa: E402
 import gerar  # noqa: E402
 import mapa  # noqa: E402
+import prancha  # noqa: E402
 import pratica  # noqa: E402
 import profundo  # noqa: E402
 import quadros  # noqa: E402
@@ -361,7 +362,29 @@ def test_links_e_ids(pagina):
 
 def test_estilo_nao_busca_nada_de_fora():
     estilo = (RAIZ / "assets/css/curso.css").read_text(encoding="utf-8")
-    assert not re.search(r"url\(|@import", estilo)
+    assert "@import" not in estilo
+    locais = re.findall(r"url\(([^)]+)\)", estilo)
+    assert locais and all(re.fullmatch(r"\.\./fontes/[\w-]+\.woff2", u) for u in locais)
+    assert all((RAIZ / "assets" / u[3:]).exists() for u in locais)
+
+
+def test_escada_cobre_os_vinte_niveis():
+    degraus, projetos = prancha.escada(), set(mapa.todas())
+    arcos = [n for d in degraus for n in range(d["arco"][0], d["arco"][1] + 1)]
+    assert arcos == list(range(1, 21))
+    for d in degraus:
+        assert (
+            d["projeto"] in projetos
+            and set(d["pt"]) == set(d["en"])
+            and len(d["pt"]["subir"]) == len(d["en"]["subir"]) == 3
+        )
+        assert (RAIZ / "conteudo" / "provas" / f"{d['entrevista']}.toml").exists()
+
+
+@pytest.mark.parametrize("idioma", ("en", "pt"))
+def test_prancha_tem_um_traco_por_aula(idioma):
+    desenho = prancha.desenho(mapa.carregar(idioma), idioma)
+    assert sorted(re.findall(r'data-a="(\w+)"', desenho)) == sorted(mapa.todas())
 
 
 def test_todo_artigo_da_autora_tem_aula():

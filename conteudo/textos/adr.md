@@ -222,6 +222,44 @@ A separação importa porque as três vencem de modos diferentes. Um fato envelh
 
 Nygard pede linguagem neutra nessa parte: forças técnicas, políticas, sociais e de projeto, descritas como fatos, com a tensão entre elas à vista [@nygard2011]. "Políticas" está ali de propósito. "A diretoria quer estrear antes do concorrente" é um fato que pesou. Se ficar de fora, a pessoa do futuro vai procurar uma explicação técnica que nunca existiu, e provavelmente vai inventar uma.
 
+### A linha que ninguém queria assinar
+O contexto completo do ADR 7, mais adiante, traz uma frase curta: "a tela nova estreia em 20 de maio". Ela teve três versões em um dia. Esta parte da história é a que não aparece no texto pronto.
+
+| versão | quem defendeu | o que ela faz com quem lê |
+|---|---|---|
+| "A diretora Vera exigiu a estreia em 20 de maio" | Tomás | mostra de onde veio a pressão, e acusa |
+| nada: tirar a linha | Lia | parece que o time escolheu esperar por gosto |
+| "A tela estreia em 20 de maio, data da campanha das agências, confirmada por Vera" | ninguém, no começo | diz o fato, a causa e a quem perguntar |
+
+Tomás tem uma razão boa e uma que ele demora a dizer. A boa: com mais três semanas, o time teria estudado como acelerar a ativação. Quem ler "não avaliada" sem saber da data vai achar que foi descuido. A outra aparece quando Lia insiste: "se der errado em julho, eu quero que esteja escrito".
+
+Lia também tem duas. O registro fica em uma pasta que a auditoria abre, e pôr o nome da diretora ali, naquele tom, parece uma armadilha. E ela precisa de Vera no mês que vem. "Se eu publicar isso, ela nunca mais me conta por que uma data é uma data."
+
+### Quando quem lê muda o que se escreve
+Christopher Hood descreveu esse encontro entre transparência e medo de culpa na administração pública. Exigir registro aberto pode não mudar nada, pode ter efeitos colaterais e pode até **produzir o contrário**, com menos informação no papel [@hood2007]. É um artigo de argumento, lido no resumo, e não uma medida.
+
+Há um número vizinho. Entre 950 gestores de um órgão público, 80% disseram ter tomado ao menos uma decisão **defensiva** no último ano, isto é, uma opção pior para a organização e mais segura para quem decide. A causa principal que os autores apontam é o modo como o time reage a uma falha: procurar o culpado ou procurar o motivo [@artinger2018]. Lemos o resumo. São respostas sobre si mesmo, e o estudo trata de decisões, e não de registros. A ligação com o ADR é da aula: um texto escrito para servir de prova esconde quase tanto quanto um texto calado.
+
+### Cinco minutos no telefone
+A saída não estava no texto. Lia liga. "Vera, estamos escrevendo por que a tela mostra 'pendente'. A data de 20 de maio pesou. Posso escrever que é por causa da campanha? E uma pergunta: com três semanas a mais, olharíamos uma opção que hoje fica de fora."
+
+Vera demora a responder. "Ninguém me disse que a data custava alguma coisa." Ela explica que as agências já imprimiram o material. Adiar custaria caro, e ela mantém o dia 20. "Escreva. E escreva o que ficou de fora também."
+
+A terceira versão nasceu ali. A data virou um fato conferível. "Não avaliada" ganhou um motivo. E a pergunta que faltava, **quanto custa esta data?**, foi feita a quem podia responder.
+
+**O preço da escolha.** Tomás perdeu o seguro que queria: a frase não aponta para ninguém. Lia levou um pedido novo, o de avisar Vera sempre que uma data dela fechar uma opção, e isso dá trabalho. E se a campanha fosse segredo? O registro diria "prazo definido fora do time; motivo em local restrito, com Lia". O que ele não pode dizer é um motivo técnico que não existiu.
+
+::: exercicio Escreva a pressão como um fato
+Um time trocou de fornecedor de mapas porque o presidente da empresa prometeu isso em um jantar com o novo fornecedor. O rascunho do registro diz: "escolhido por ser mais robusto". Escreva a linha de contexto, em até três frases, e diga a quem você a mostraria antes de publicar.
+:::
+::: solucao
+Uma versão: "O fornecedor foi definido pela presidência em 3 de junho, antes da comparação técnica. Não avaliamos outros. O time decidiu a partir daí como isolar o mapa, para que a troca futura custe pouco." Mostraria à presidência, ou a quem responde por ela, com uma pergunta: "há um motivo do negócio que deva constar?".
+
+**Correção, de 0 a 5.** Tira o motivo falso (2). Diz quem definiu e quando, sem adjetivo e sem contar o jantar (1). Separa o que veio pronto do que o time decidiu (1). Mostra a frase à pessoa citada antes de publicar, e aceita corrigi-la (1). Suspeita de vantagem pessoal não se resolve em um ADR: existe o canal de ética.
+:::
+
+**Um degrau acima.** Quem é principal percebe quando os contextos de uma pasta só têm razões técnicas. Datas e preferências de quem manda existem em toda empresa; se nunca aparecem, alguém aprendeu a não escrevê-las. Uma diretora lê esse silêncio como notícia sobre ela. Vera soube do preço da própria data por um telefonema que quase não aconteceu. Ela passou a dizer, junto com cada prazo, **o que faria mudar o prazo**.
+
 ## Decisão: uma frase que alguém pode descumprir
 "Mostraremos 'pendente' até a ativação ser confirmada" pode ser verificada. Alguém abre a tela e vê. "Vamos priorizar a transparência com o cliente" não pode. O teste é perguntar que mudança no sistema desrespeitaria o registro. Se nenhuma, o texto é uma intenção.
 

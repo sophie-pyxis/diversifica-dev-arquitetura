@@ -48,6 +48,8 @@ The course has 1,278 lessons in 20 levels. Each lesson opens with a first pass o
 | [20. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Show what you know with evidence and defend an architecture. | 68 | 68 |
 
 You do not need to take them all. Pick the level that matches what you know today. Getting ready for an interview? Go to [exams and interviews](https://sophie-pyxis.github.io/sopa-architecture-formation/#provas) and to level 20.
+
+**No certificate.** The course is informational. It draws on academic literature, technical articles and the author's own experience, and it does not replace a formal degree, professional advice or the law where you live. [Read the full notice](https://sophie-pyxis.github.io/sopa-architecture-formation/#aviso).
 <!-- /niveis -->
 
 ## How to study

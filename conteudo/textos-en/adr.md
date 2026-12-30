@@ -222,6 +222,44 @@ The separation matters because the three expire in different ways. A fact ages s
 
 Nygard asks for neutral language in this part: technical, political, social and project forces, described as facts, with the tension between them in view [@nygard2011]. "Political" is there on purpose. "The management wants to launch before the competitor" is a fact that carried weight. If it is left out, the person of the future will look for a technical explanation that never existed, and will probably invent one.
 
+### The line that nobody wanted to sign
+The full context of ADR 7, further on, carries a short sentence: "the new screen goes live on 20 May". It had three versions in one day. This is the part of the story that doesn't show in the finished text.
+
+| version | who argued for it | what it does to the reader |
+|---|---|---|
+| "The director, Vera, demanded the launch on 20 May" | Tomás | shows where the pressure came from, and accuses |
+| nothing: take the line out | Lia | it looks as if the team chose to wait because it liked to |
+| "The screen goes live on 20 May, the date of the branch campaign, confirmed by Vera" | nobody, at first | gives the fact, the cause and whom to ask |
+
+Tomás has one good reason, and one that he takes a while to say. The good one: with three more weeks, the team would have studied how to speed up activation. Anyone who reads "not assessed" without knowing about the date will think it was carelessness. The other appears when Lia insists: "if it goes wrong in July, I want it to be written down".
+
+Lia has two as well. The record sits in a folder that the auditors open, and putting the director's name there, in that tone, looks like a trap. And she needs Vera next month. "If I publish this, she'll never again tell me why a date is a date."
+
+### When the reader changes what gets written
+Christopher Hood described this meeting between transparency and the fear of blame in public administration. Requiring open records may change nothing, may have side effects, and may even **produce the reverse**, with less information on paper [@hood2007]. It is an article that argues a case, read in the abstract, and not a measurement.
+
+There is a neighbouring figure. Among 950 managers in a public body, 80% said they had made at least one **defensive** decision in the past year, that is, an option that is worse for the organisation and safer for the person deciding. The main cause the authors point to is how the team reacts to a failure: looking for the culprit or looking for the reason [@artinger2018]. We read the abstract. These are answers about oneself, and the study deals with decisions, not with records. The link to the ADR is the lesson's: a text written to serve as evidence hides almost as much as a text that keeps quiet.
+
+### Five minutes on the telephone
+The way out wasn't in the text. Lia rings. "Vera, we're writing down why the screen shows 'pending'. The date of 20 May weighed on it. May I write that it's because of the campaign? And a question: with three more weeks, we'd look at an option that is left out today."
+
+Vera takes a moment to answer. "Nobody told me that the date cost anything." She explains that the branches have already printed the material. Postponing would be expensive, and she keeps the 20th. "Write it. And write what was left out as well."
+
+The third version was born there. The date became a fact that can be checked. "Not assessed" gained a reason. And the missing question, **what does this date cost?**, was put to the person who could answer it.
+
+**The price of the choice.** Tomás lost the insurance he wanted: the sentence points at nobody. Lia came away with a new request, to tell Vera whenever one of her dates closes off an option, and that takes work. And if the campaign were a secret? The record would say "deadline set outside the team; reason held in a restricted place, with Lia". What it can't give is a technical reason that never existed.
+
+::: exercicio Write the pressure as a fact
+A team changed its map supplier because the company's president promised it over dinner with the new supplier. The draft record says: "chosen because it is more robust". Write the context line, in up to three sentences, and say to whom you would show it before publishing.
+:::
+::: solucao
+One version: "The supplier was set by the president's office on 3 June, before any technical comparison. We assessed no others. From there, the team decided how to isolate the map, so that a future change costs little." I would show it to the president, or to whoever answers for that office, with a question: "is there a business reason that ought to be here?".
+
+**Marking, from 0 to 5.** Removes the false reason (2). Says who set it and when, with no adjective and without mentioning the dinner (1). Separates what arrived ready-made from what the team decided (1). Shows the sentence to the person cited before publishing, and is willing to correct it (1). Suspicion of personal gain isn't settled in an ADR: there is an ethics channel for that.
+:::
+
+**One step up.** A principal notices when the contexts in a folder hold only technical reasons. Dates and preferences from the people in charge exist in every company; if they never appear, someone has learnt not to write them. A director reads that silence as news about herself. Vera learnt the price of her own date through a phone call that almost didn't happen. She began to say, along with every deadline, **what would make the deadline change**.
+
 ## Decision: a sentence that someone can disobey
 "We will show 'pending' until the activation is confirmed" can be verified. Someone opens the screen and looks. "We will prioritise transparency with the customer" cannot. The test is to ask which change in the system would break the record. If none would, the text is an intention.
 

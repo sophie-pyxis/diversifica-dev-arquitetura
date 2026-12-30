@@ -359,6 +359,44 @@ O defeito nasce da gentileza. Quem escreve não quer expor a colega que foi cont
 
 **Como se conserta.** Registre a objeção, e não a pessoa, a menos que ela queira: "a objeção mais forte foi o custo de restaurar o banco à noite; aceitamos o risco até o teste de outubro". A aula [aula:discordar] mostra como guardar um voto vencido sem transformá-lo em rancor. A [aula:adrmodelo] conta uma decisão famosa em que o texto falava em acordo e havia oposição.
 
+### Três pessoas, uma por vez, na porta de Noé
+O consenso fabricado raramente nasce de quem escreve. Veja como Noé quase assinou um, na mesma universidade.
+
+O colegiado discutiu trocar o sistema de matrícula antes de fevereiro. São nove pessoas. O pró-reitor, Anselmo, abriu dizendo que estava animado, e fechou assim: "todos de acordo?". Ninguém falou. Noé escreveu: "aprovado por unanimidade".
+
+Na quinta, Ilma, da secretaria, passa na sala dele: "eu fiquei com medo de fevereiro, mas vi que era só eu". Na sexta, é Otávio, da biblioteca: "não quis atrapalhar. Todo mundo parecia tranquilo". Na segunda, Marta: "não ponha o meu nome em nada, mas ninguém testou isso com a fila cheia".
+
+Agora Noé sabe uma coisa que nenhuma das três sabe. **Elas não estão sozinhas.** E as três pediram segredo.
+
+### O silêncio de cada um engana os outros
+James Westphal e Michael Bednar estudaram isso em conselhos de empresas médias dos Estados Unidos que iam mal. Conselheiros tendiam a subestimar o quanto os colegas partilhavam da mesma preocupação, e por isso não a diziam. O conselho demorava mais a mudar de rumo. O nome técnico é **ignorância coletiva**: cada um lê o silêncio alheio como confiança, e o próprio como cautela [@westphal2005]. Lemos o resumo. São questionários com conselheiros de fora da empresa, e mostram associação. Uma reunião de universidade é outro mundo. O que se empresta é a pergunta: quantas pessoas naquela mesa acham que são a única?
+
+Ninguém ali foi covarde. Ilma não queria parecer contra o progresso. Otávio usa o sistema duas vezes por ano e achou que não era sua vez. Anselmo perguntou de boa-fé e recebeu nove acenos. Ele precisa anunciar a troca ao conselho em dez dias.
+
+### O que Noé pode escrever
+**Deixar "unanimidade".** Guarda os três segredos e deixa um registro falso.
+
+**Escrever "três pessoas manifestaram dúvida depois".** É verdade, e em um grupo de nove todos vão tentar adivinhar quem foi. Ele teria usado o que ouviu sem permissão.
+
+**Voltar às três.** "Há mais gente com a mesma dúvida. Posso dizer isso ao colegiado, sem número e sem nome?" As três aceitam. Então ele não relata o que ouviu: ele **pergunta de novo**, a todos, por escrito e sem assinatura, com a pergunta que já conhecemos: "o que quase fez você dizer não?".
+
+Ele escolhe o terceiro, e antes procura Anselmo. "Sua pergunta teve nove acenos. Quero fazer outra, por escrito, antes do conselho. Se vier vazia, o seu anúncio fica mais forte."
+
+Voltam nove papéis. Seis falam da mesma coisa: ninguém viu o sistema com a fila de matrícula cheia. A linha do registro passa a ser: "aprovado, com uma objeção de seis dos nove: falta o teste de carga. A troca espera o teste de 20 de novembro".
+
+**O que Noé pagou.** Anselmo adiou o anúncio e ficou duas semanas seco com Noé. A letra de Ilma foi reconhecida no papel, e ela não gostou; da próxima vez, será um formulário. E, se o teste reprovar, fevereiro fica com o sistema velho e as suas quedas.
+
+::: exercicio O que você faz com um segredo?
+Depois de uma reunião em que você redigiu "todos concordaram", uma colega conta, em particular, que acha o prazo impossível, e pede que você não diga nada. Escreva (a) o que responde a ela, em até três frases, e (b) o que faz com o registro.
+:::
+::: solucao
+(a) "Não vou contar que foi você. Também não consigo deixar 'todos concordaram' escrito sabendo disso. Posso perguntar a todos, sem nome, o que preocupa no prazo?" (b) Troca a frase por algo que você sustenta, como "ninguém se opôs na reunião; consulta por escrito até sexta", e registra o que voltar.
+
+**Correção, de 0 a 5.** Guarda o segredo e diz o limite dele na hora (2). Não usa a informação sem permissão, nem de forma indireta (1). Cria um caminho em que a dúvida possa aparecer sem ela (1). Troca a frase falsa por uma verdadeira, mesmo que mais fraca (1). Se a preocupação fosse perigo para alguém, o segredo não caberia: diga isso a ela e leve ao canal certo.
+:::
+
+**Um degrau acima.** Quem é principal desconfia de "unânime" na proporção do entusiasmo de quem abriu a reunião, e pede a objeção antes do voto. Uma diretora, ou um pró-reitor, troca a própria frase. "Todos de acordo?" só tem uma resposta educada. "O que faria isto dar errado em fevereiro?" tem nove. Anselmo anunciou a própria opinião no primeiro minuto e passou a hora seguinte achando que ouvia a dos outros.
+
 ## Fora do lugar: o registro que quer ser tudo
 Zimmermann descreve os exageros de tamanho: o mega-registro, que guarda a especificação inteira, e a planta ou política disfarçada, escrita como lei ou receita [@zimmermann2023]. A informação é boa. O problema é que ela muda em ritmos diferentes. A decisão vale por anos. O detalhe de configuração muda na terça-feira. Juntos, o detalhe envelhece e leva a decisão junto.
 

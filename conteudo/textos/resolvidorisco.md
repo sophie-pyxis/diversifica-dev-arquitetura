@@ -389,6 +389,59 @@ Cinco deveres de quem responde, propostos por esta aula a partir dessas leituras
 
 E quem lidera pode mudar a disponibilidade em vez de pedir coragem. Kennedy e colegas sugerem algo modesto: aumentar o número de encontros ao longo do dia, para que a dúvida pequena não precise de um telefonema [@kennedy2009]. Quinze minutos fixos, duas vezes por semana, em que perguntar é o motivo da reunião, baixam o $c$ da fórmula para todo mundo.
 
+## O convite para opinar chegou depois da reserva
+A terceira pergunta da triagem, "alguém de fora vai sentir esta escolha?", tem um jeito próprio de dar errado. Ele cabe em quatro mensagens. O banco é o mesmo, e o aviso de boleto agora vai para **todos** os clientes.
+
+- **Rui, terça, 10h.** Olívia, vamos ampliar o aviso. Queremos muito ouvir o atendimento sobre o horário. Pode juntar o pessoal?
+- **Olívia, quinta, 16h.** Juntei seis pessoas por uma hora e montei a conta em anexo. Às 9h já entram 300 ligações por hora, e damos conta de 320. Se 5% de quem recebe o aviso ligar, passamos do limite todo dia. Às 14h cabe.
+- **Fornecedor de mensagens, quinta, 16h20, com cópia para Olívia.** Rui, confirmando: faixa das 9h reservada desde o dia 3.
+- **Olívia, quinta, 16h25.** O dia 3 foi na semana passada.
+
+Ela não escreveu mais nada. Na sexta, a equipe comentou que o atendimento "tinha ficado frio".
+
+### Rui não mentiu
+A faixa das 9h costuma esgotar, e ele a reservou para não ficar sem nenhuma. Quando escreveu "queremos ouvir", pensava em ajustes: o texto, a ordem dos avisos. O horário tinha funcionado com mil clientes. Na cabeça dele, a consulta era de verdade.
+
+Olívia gastou oito horas da equipe, contando as duas dela, em uma pergunta que já tinha resposta. E vai responder por isso às seis pessoas que chamou.
+
+Gerdien de Vries, Karen Jehn e Bart Terwel deram nome a essa situação: **pseudovoz**, a oportunidade de falar oferecida por quem não pretende considerar o que ouvir. Em uma organização de saúde holandesa, com 137 pessoas da equipe e 14 da gestão, quem percebia a consulta assim falava menos depois, e isso vinha junto com mais conflito **entre colegas** [@devries2011]. Lemos o resumo. É um questionário, em um lugar só, e mede o que as pessoas perceberam, e não o que a gestão pretendia. Para Rui, essa ressalva é a pior notícia: a boa intenção dele não aparece na conta.
+
+### A conta da Olívia
+São cerca de 3 mil avisos por dia, porque cada pessoa só recebe o seu na véspera do vencimento. Com 5% de ligações, são 150, espalhadas por duas horas: 75 a mais por hora.
+
+| horário | já entram, por hora | com o aviso | limite |
+|---|---|---|---|
+| 9h | 300 | 375 | 320 |
+| 14h | 150 | 225 | 320 |
+
+Às 9h sobram 55 ligações por hora, 110 pessoas esperando todo dia. Os números são inventados.
+
+Na sexta, Aline, que é do atendimento e trabalha com a equipe do aviso, põe a escolha na mesa. Dá para **manter as 9h** e dizer a verdade: "o horário já estava fechado; erramos ao perguntar". É honesto, e deixa 110 pessoas na fila. Ou dá para **reabrir**: trocar a faixa custa R\$ 1.800 e uma semana, e quem recebe o aviso às 14h tem menos tempo para pagar.
+
+Reabriram. Rui ligou para Olívia, em vez de escrever. "Eu pedi a sua opinião com o horário já reservado. A sua conta mostra que ele está errado. Vou trocar, e vou contar à minha chefia por que custou mais."
+
+**O preço da escolha.** Foram o dinheiro, a semana e a conversa com a chefia. Houve um custo que o ajuste não cobriu: na consulta seguinte, Olívia mandou uma pessoa, por quinze minutos. Voltou a mandar mais gente três meses depois.
+
+**Um degrau acima.** Uma principal lê a data da reserva e a data do convite, e já sabe que tipo de consulta foi. Uma diretora procura a própria mão na história. No Banco Alameda, a lista de liberação tinha uma linha criada por ela: "atendimento foi consultado? sim ou não". Rui precisava de um sim. A pergunta que ela queria fazer era outra: **o que mudou depois que vocês ouviram?**
+
+### Três aberturas honestas
+Antes de pedir opinião, diga em que ponto a escolha está. A lista é da aula.
+
+- **Aberta:** "não escolhemos. O que vocês disserem até quinta pode mudar tudo."
+- **Inclinada:** "tendemos às 9h, e já há uma reserva que se troca por R\$ 1.800. O que nos faria trocar?"
+- **Fechada:** "será às 9h. Não é uma consulta. Quero saber o que vocês precisam para aguentar."
+
+A terceira parece a mais rude, e é a que menos ofende quando é verdade.
+
+::: exercicio Qual abertura, e com que palavras?
+A sua equipe vai desligar um relatório que o setor de cobrança usa. O desligamento está decidido, porque o sistema dele perde o suporte em março. O que virá no lugar ainda não está. Escreva o convite ao setor, em até cinco frases.
+:::
+::: solucao
+Uma versão: "O relatório de cobrança sai do ar em 15 de março, e isso está fechado: o sistema dele perde o suporte. O que entra no lugar está aberto. Preciso saber que decisão vocês tomam com ele e em que dia do mês. Bastam duas pessoas, por meia hora, até quinta. Na sexta eu escrevo o que mudou por causa da conversa, e o que não mudou."
+
+**Correção, de 0 a 5.** Separa o que está fechado do que está aberto (2). Dá o motivo do que está fechado (1). Pede algo que só o setor sabe, e o mínimo de tempo dele (1). Promete uma volta com data, inclusive sobre o que não for atendido (1). Quem escreve "queremos muito ouvir vocês" e deixa o desligamento para a última linha não passa de dois.
+:::
+
 ## O que um padrão precisa ter para merecer ser seguido
 A pergunta acima só foi possível porque o padrão tinha data e motivo. Sem eles, a equipe leria "inclua o CPF" e obedeceria.
 

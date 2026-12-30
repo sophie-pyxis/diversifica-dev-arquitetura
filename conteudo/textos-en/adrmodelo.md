@@ -470,6 +470,53 @@ In [adr_hub](https://github.com/sophie-pyxis/adr_hub), the author's published pr
 
 That is about 360 words. The numbers are invented.
 
+## Two days after it was accepted, someone counted eight
+ADR 12 was accepted on 10 March. On the 11th, Selma, who leads the website team, read the context and wrote to Dandara: "it wasn't 14 divergences. I counted eight".
+
+The turning-point sum says why the message matters. The service only wins if there are more than 9.2 divergences a year.
+
+| count | copied rule, per year | service, per year | who wins |
+|---|---|---|---|
+| 14, Dandara's | 14 × 2,160 = 30,240 | 19,920 | the service, by 10,320 |
+| 8, Selma's | 8 × 2,160 = 17,280 | 19,920 | the copied rule, by 2,640 |
+
+Both used the same box of refund notes. Neither made anything up.
+
+### Where six cases come from
+Selma left out four differences of pence, because "rounding isn't a wrong rule", and two in which the counter typed the wrong neighbourhood. She was the one who wrote the website's rule, three years ago. Reading "they diverged 14 times" in a company document sounds like a defect with her name on it. And the single service takes from her team the part she knows best.
+
+Dandara answers the telephone. For someone who is charged two amounts, pence are two amounts too. And she wants the service, because she is tired.
+
+**Each of them chose the criterion before choosing the number, and reported only the number.** Notice that Ivo has an interest too: his team grows with the service. He had accepted the 14 without asking how it was counted.
+
+### Agreeing on the count before counting
+They could have answered "it's already accepted", and the record would have kept a number that was disputed in the corridor. They could have taken the average, 11, which describes nothing. Jorge, who approved the ADR, proposes a path that science has already tried.
+
+Barbara Mellers, Ralph Hertwig and Daniel Kahneman called it **adversarial collaboration**. Hertwig and Kahneman disagreed about an effect. They agreed in advance which tests would settle the matter, and Mellers acted as arbiter. The result proved neither of them entirely right. In the end, the two still **interpreted** the findings differently [@mellers2001]. We read the abstract. It is one case, among three scientists who agreed to take part, and it tells of a method without proving that it always works. Both halves are worth keeping: the agreed test settles the fact, and may not settle the reading.
+
+Jorge asks the two of them to write the criterion without opening the box. It takes twenty minutes: *it counts when someone corrected an amount, for a cause that the single service would avoid*. Only then do they read the 14 notes, each on her own.
+
+The four differences of pence go in, because all of them led to a correction. The two typing errors come out, because the service would have been given the same wrong neighbourhood. That makes **12**. The copied rule costs 25,920. The service still wins, by 6,000, and not by 10,320.
+
+The accepted text doesn't change. A dated note goes in:
+
+::: exemplo The note of 13 March
+**Count revised.** By a criterion agreed between Dandara and Selma, there are 12 divergences, not 14. The choice stands: the advantage falls to £6,000 a year, and the turning point is still 9.2. The starting point for "we will know it was worth it" goes from 840 to 720 corrections per half-year. Selma records that, in her reading, four cases were rounding, and that an agreement on decimal places would settle them with no service at all.
+:::
+
+**The price of the choice.** It meant three days with an accepted record in doubt, in full view. Had the count come to 9, Ivo would have had to undo in public what he had announced days before, and he agreed to that before he knew. Selma lost the rule, and gained the last sentence of the note, which is an option nobody had listed.
+
+::: exercicio A criterion before the number
+Sales says that the system "went down 20 times" in the quarter. The team that runs it says "3". Write the criterion that both could sign **without knowing the result**, say who would count, and what each side would do if it lost.
+:::
+::: solucao
+A possible criterion: "it counts when a sale could not be recorded for more than five minutes, during shop hours, for any cause that operations can fix". One person from each side counts, separately, from the same logs; cases on which they disagree go to a third person, who doesn't know who said what. If it comes close to 20, operations opens a review of the contract. If it comes close to 3, sales looks for the cause of the other 17: the shop's internet, passwords, training.
+
+**Marking, from 0 to 5.** The criterion speaks of the effect on someone, and can be checked (2). It was written before the count (1). Both sides count, and disagreement has somewhere to go (1). Says what each will do if it loses, and what to do with the cases left out (1).
+:::
+
+**One step up.** A principal asks, in front of the number that decides: "who counted, and what does that person gain if it's high?". The question also applies to one's own number. A director notices who didn't reply to the call for comments. It was open from 5 to 9 March; the counter and customer service wrote, and the website team didn't. Management had told Selma's team that March was for the campaign and nothing else. The silence had been ordered, and it almost became agreement.
+
 ## And when the best decision is not to do it
 ADR templates nearly always show someone building something. The most useful record for a team may be the opposite. Here is another, from the same co-operative and equally fictional, in which the current situation wins.
 

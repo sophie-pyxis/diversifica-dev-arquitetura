@@ -470,6 +470,53 @@ No [adr_hub](https://github.com/sophie-pyxis/adr_hub), o projeto publicado da au
 
 São cerca de 360 palavras. Os números são inventados.
 
+## Dois dias depois do aceite, alguém contou oito
+O ADR 12 foi aceito em 10 de março. No dia 11, Selma, que lidera a equipe do site, leu o contexto e escreveu a Dandara: "não foram 14 divergências. Eu contei oito".
+
+A conta do ponto de virada diz por que a mensagem importa. O serviço só vence se houver mais de 9,2 divergências por ano.
+
+| contagem | regra copiada, por ano | serviço, por ano | quem vence |
+|---|---|---|---|
+| 14, de Dandara | 14 × 2.160 = 30.240 | 19.920 | o serviço, por 10.320 |
+| 8, de Selma | 8 × 2.160 = 17.280 | 19.920 | a regra copiada, por 2.640 |
+
+As duas usaram a mesma caixa de notas de devolução. Nenhuma inventou nada.
+
+### De onde saem seis casos
+Selma deixou de fora quatro diferenças de centavos, porque "arredondamento não é regra errada", e duas em que o balcão digitou o bairro errado. Foi ela quem escreveu a regra do site, há três anos. Ler "divergiram 14 vezes" em um documento da empresa soa como um defeito com o nome dela. E o serviço único tira da equipe a parte que ela mais conhece.
+
+Dandara atende o telefone. Para quem paga dois valores, centavos também são dois valores. E ela quer o serviço, porque está cansada.
+
+**Cada uma escolheu o critério antes de escolher o número, e mostrou só o número.** Repare que Ivo também tem interesse: a equipe dele cresce com o serviço. Ele tinha aceitado o 14 sem perguntar como foi contado.
+
+### Combinar a contagem antes de contar
+Dava para responder "já foi aceito", e o registro ficaria com um número contestado no corredor. Dava para fazer a média, 11, que não descreve nada. Jorge, que aprovou o ADR, propõe um caminho que a ciência já experimentou.
+
+Barbara Mellers, Ralph Hertwig e Daniel Kahneman chamaram de **colaboração entre adversários**. Hertwig e Kahneman discordavam sobre um efeito. Combinaram antes que testes resolveriam a questão, e Mellers serviu de árbitra. O resultado não deu razão inteira a nenhum dos dois. No fim, os dois ainda **interpretavam** os resultados de modos diferentes [@mellers2001]. Lemos o resumo. É um caso, entre três cientistas que aceitaram participar, e conta um método, e não prova que ele funcione sempre. Vale guardar as duas metades: o teste combinado resolve o fato, e pode não resolver a leitura.
+
+Jorge pede que as duas escrevam o critério sem abrir a caixa. Levam vinte minutos: *conta quando alguém corrigiu um valor, por uma causa que o serviço único evitaria*. Só então leem as 14 notas, cada uma sozinha.
+
+As quatro diferenças de centavos entram, porque todas geraram correção. Os dois erros de digitação saem, porque o serviço receberia o mesmo bairro errado. São **12**. A regra copiada custa 25.920. O serviço continua vencendo, por 6.000, e não por 10.320.
+
+O texto aceito não muda. Entra uma nota datada:
+
+::: exemplo A nota de 13 de março
+**Contagem revista.** Por critério combinado entre Dandara e Selma, são 12 divergências, e não 14. A escolha se mantém: a vantagem cai para R\$ 6.000 por ano, e a virada continua em 9,2. O ponto de partida do "saberemos que valeu" passa de 840 para 720 correções por semestre. Selma registra que, na leitura dela, quatro casos eram arredondamento, e que um acordo de casas decimais os resolveria sem serviço nenhum.
+:::
+
+**O preço da escolha.** Foram três dias com um registro aceito em dúvida, à vista de todos. Se a contagem desse 9, Ivo teria de desfazer em público o que acabara de anunciar, e ele topou antes de saber. Selma perdeu a regra, e ganhou a última frase da nota, que é uma opção que ninguém tinha listado.
+
+::: exercicio Um critério antes do número
+A área de vendas diz que o sistema "caiu 20 vezes" no trimestre. A equipe que o opera diz "3". Escreva o critério que as duas poderiam assinar **sem saber o resultado**, diga quem contaria e o que cada lado faria se perdesse.
+:::
+::: solucao
+Critério possível: "conta quando uma venda não pôde ser registrada por mais de cinco minutos, em horário de loja, por qualquer causa que a operação possa consertar". Contam uma pessoa de cada lado, em separado, com os mesmos registros; os casos em que discordarem vão a uma terceira, que não sabe quem disse o quê. Se der perto de 20, a operação abre a revisão do contrato. Se der perto de 3, vendas procura a causa das outras 17: internet da loja, senha, treino.
+
+**Correção, de 0 a 5.** O critério fala do efeito em alguém, e dá para conferir (2). Foi escrito antes da contagem (1). Os dois lados contam, e há destino para o desacordo (1). Diz o que cada um fará se perder, e o que fazer com os casos que ficaram fora (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta, diante do número que decide: "quem contou, e o que essa pessoa ganha se ele for alto?". Faz a pergunta também sobre o próprio número. Uma diretora repara em quem não respondeu aos comentários. Eles ficaram abertos de 5 a 9 de março; o balcão e o atendimento escreveram, e o site não. A direção tinha dito ao time de Selma que março era só para a campanha. O silêncio foi encomendado, e quase virou concordância.
+
 ## E quando a melhor decisão é não fazer
 Modelos de ADR quase sempre mostram alguém construindo algo. O registro mais útil para uma equipe pode ser o oposto. Veja outro, da mesma cooperativa, também fictício, em que a situação atual vence.
 

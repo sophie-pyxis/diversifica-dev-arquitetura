@@ -277,6 +277,48 @@ The third is the most valuable. “The integration is ready” may mean that bot
 
 From him, she receives the dates and, above all, **the reason for each one**. A date that comes from a contract with the laboratory and a date that comes from a wish deserve different projects. The same word, “deadline”, hides both. How to estimate in ranges is in [aula:faixa].
 
+## The Friday report that changed who was in charge
+It began as a kindness. Teca visited the five branches and, on Fridays, sent ten lines to everyone: how each one is doing, what got stuck, what comes next. People thanked her. The director, Helena, always replied.
+
+On the tenth Friday, Helena replied to all: “Teca, why is North late? What's the new date?”.
+
+Teca knew. She wrote: “the test with the laboratory was missing; it should be the 18th”.
+
+Raul, the project manager, read his own project's new date in an answer to somebody else. Keila, from North, read that her branch “was late”, without having been asked. On Monday, she didn't open the door to Teca's visit: “send it in writing and I'll answer”.
+
+### Nobody took anybody's place
+Teca didn't want Raul's role. She wanted the branches to see one another, and the report was the only piece of her work that anyone praised. Helena has twenty minutes on a Friday and asks whoever has already written. Raul didn't complain, because complaining about a useful report would look like jealousy. And he had stopped writing his own: “Teca already sends one”.
+
+Scott DeRue and Susan Ashford proposed that leadership forms in exchanges like these. One person **claims**, with a gesture; the others **grant**, or don't; and the role comes to be recognised by everyone [@derue2010]. It is a theory. Lisa Marchiondo, Christopher Myers and Shirli Kopelman put it to the test with scenes on video and in writing. When a colleague accepted the claim, those watching saw more leadership in the person who had made it. When the colleague rejected it, it was **the colleague** who rose in the eyes of those watching [@marchiondo2015]. We read both abstracts. These are people judging short scenes, and not ten weeks of work.
+
+Through these lenses, the story changes colour. The report was a claim that Teca didn't notice making. The thank-yous, Raul's silence and Helena's question were grants. **Whoever publishes other people's progress ends up answering for it.** That last sentence is the author's practice, and the study didn't test it.
+
+### The following Friday
+Stopping without explanation would punish the branches. Copying Raul in changes nothing: he was already reading it. Teca goes to see him on Monday, before coffee.
+
+“I gave out your date on Friday. It wasn't mine to give.”
+
+“It was right”, says Raul.
+
+“It was. And now Helena is going to ask me.”
+
+They agree it in writing. The progress report becomes Raul's, using her template. Each branch writes its own line, and Keila approves North's. Teca keeps three lines about **boundaries**: what one branch changed that affects another. And both use the same rule when the question lands on the wrong desk: if the person is present, hand over; if not, say only what is on record and take the question to them.
+
+On Friday, Helena writes to Teca again. The reply is one line: “that one is Raul's, copied here; on my side, North's local copy of the record now works for South too”.
+
+**Who paid.** Raul's first two reports came out on the Monday, and Helena said that “it was better before”. Teca lost the work that showed most, in a role that already shows little. And the lines written by the branches are more optimistic than hers were: someone will have to check them.
+
+**One step up.** A principal checks from time to time who is answering the questions from above, and hands back those that aren't theirs, including the flattering ones. A director looks at her own sent folder. Helena never appointed Teca to anything. She replied ten times to the person who wrote best, and **ten replies are worth an appointment**. The manager she had chosen herself was demoted without her noticing.
+
+::: exercicio The question on the wrong desk
+In a meeting with senior management, you are asked why the team of Davi, a colleague who isn't there, missed the deadline. You know the reason from a corridor conversation: he lost a member of the team and hasn't told his manager. What do you say there, in up to three sentences, and what do you do afterwards?
+:::
+::: solucao
+There: “Davi answers for that, and he isn't here. What is on record is the new date, the 18th. I'll ask him to write to you by tomorrow.” Afterwards, you ring Davi the same day, tell him the question and the answer you gave, and warn him: “they'll want the reason. I think it's better coming from you”.
+
+**Marking, from 0 to 5.** Says whose answer it is, without leaving management empty-handed (1). Keeps to what is on record, and doesn't hint at knowing more in order to look important (2). Tells the colleague the same day, with the words used (1). Leaves the difficult news with him (1). If the hidden reason puts someone at risk, everything changes: tell Davi that the matter has to go up today, with him or without him.
+:::
+
 ## With the team's technical reference: the rule and its reason
 This is the conversation in which Teca decides, and so it is the one that asks for most care. The tech lead knows the real limits: who is going on holiday, what breaks in the afternoon, the part of the system nobody likes to touch.
 

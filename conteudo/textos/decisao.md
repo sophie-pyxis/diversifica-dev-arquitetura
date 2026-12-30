@@ -468,6 +468,49 @@ Toda régua distribui poder, e convém olhar para quem ela favorece.
 
 **Quase tudo pode virar decisão.** O erro contrário tem custo igual. Cada registro que ninguém lê ensina as pessoas a não ler o próximo, e um processo pesado empurra as escolhas para a conversa informal, onde nenhuma régua chega. Klara Borowa, Rodrigo Rebouças de Almeida e Marion Wiese, em um experimento com 16 estudantes e 20 profissionais, sugerem ainda um custo mental: na única dupla de profissionais em que o treino contra vieses não ajudou, a pessoa treinada havia discutido 19 decisões, contra 9 da outra. É um caso só, e os autores o apresentam como suspeita: discutir muitas decisões depressa pode piorar o raciocínio [@borowa2025, p. 8-9].
 
+## "Então não é mais minha"
+Há uma linha da régua que ninguém lê em voz alta. Quando uma escolha sobe para "decisão de arquitetura", ela **sai da mão de alguém**.
+
+Há quatro anos, Valdir decide, toda manhã, em que ordem os pedidos saem do depósito da cooperativa. O aplicativo novo vai mostrar às pessoas quando a cesta chega, e para isso precisa conhecer a ordem. Bento passa a régua: voltar atrás custa 3 dias, e três times leem a ordem, o depósito, a tela e o pagamento na entrega. É decisão. Ele escreve no quadro: "ordem de saída: resolver na quinta, com todos".
+
+Valdir lê o quadro na quarta. "Resolver o quê? Isso está resolvido desde que eu entrei."
+
+"Ninguém está dizendo que você errou", responde Bento. "É que agora afeta mais gente."
+
+"Entendi. Então não é mais minha."
+
+### O que cada um tem a perder
+Bento tem a régua a seu favor. Se a ordem mudar sem aviso, a tela promete uma hora errada a centenas de pessoas, e quem ouve é ele. Lúcia, do pagamento, precisa saber que entrega vem antes, porque há clientes que só recebem depois das 17h.
+
+Valdir ouviu outra coisa: que o trabalho dele era importante demais para ficar com ele. Ele sabe que a rua da feira fecha às terças e que a caixa de ovos não vai embaixo. Nada disso está escrito, e por isso a reunião de quinta teria tudo para decidir sem saber.
+
+A leitura apressada é "ele resiste à mudança". Um experimento aponta uma explicação mais comum. Björn Bartling, Ernst Fehr e Holger Herz criaram um modo de medir quanto vale **poder decidir**, separado do que a decisão rende. A grande maioria das pessoas dava valor a isso além do ganho [@bartling2014]. Quase dez anos depois, outra equipe repetiu o teste com indivíduos e confirmou o resultado. Em times o valor médio foi igual, e uma análise exploratória sugeriu que ele é maior nos times com conflito interno [@buffat2023]. Lemos os resumos. São pessoas em laboratório, com dinheiro pequeno, e nenhuma cuidava de um depósito havia quatro anos. A medida diz que a perda de Valdir é real. Não diz que a ordem deva continuar com ele.
+
+### Três jeitos de passar a quinta-feira
+O primeiro é aplicar a régua como está: todos decidem a ordem, e Valdir tem um voto em quatro. O segundo é rebaixar a escolha a detalhe, para não o ferir. A paz dura até a primeira tela errada.
+
+Lúcia propõe o terceiro. "O que eu preciso saber não é a ordem. É até que hora ela pode mudar." A frase divide a escolha em duas:
+
+| parte | quem lê | quem decide |
+|---|---|---|
+| o que os outros podem supor: a ordem fecha às 8h, e entrega depois das 17h é respeitada | tela e pagamento | os três times, na quinta |
+| a ordem, dentro desses limites | só o depósito | Valdir, toda manhã |
+
+É a recomendação desta aula, baixar o alcance antes de escolher, com um efeito que a conta não mostrava: **o que ficou escondido dos outros também ficou com quem sabe**.
+
+**O que custou.** Quem encomenda depois das 8h não entra mais no caminhão do dia. Antes, Valdir dava um jeito. Bento desistiu do programa que calcularia a rota sozinho, e que talvez poupasse combustível. E Valdir passou a ter hora para fechar a lista, o que ele não tinha. Ele aceitou, e não gostou.
+
+::: exercicio A escolha que muda de mão
+Rosângela escolhe há dois anos o nome das categorias de um catálogo. Pela régua, isso virou decisão: quatro times usam os nomes. Escreva a mensagem que ela recebe **antes** da reunião, em até cinco frases, e diga que parte da escolha pode continuar com ela.
+:::
+::: solucao
+Uma versão: "Rosângela, os nomes das categorias agora aparecem em quatro sistemas, e uma troca sem aviso quebra dois deles. Por isso quero combinar com você, antes de levar aos outros, o que precisa ficar fixo. Penso que é o código da categoria e o prazo de aviso. O nome que a pessoa lê continuaria com você. O que eu não estou vendo?"
+
+**Correção, de 0 a 5.** Diz o fato que mudou, sem julgar o trabalho anterior (1). Chega antes da reunião, e não por um quadro na parede (1). Separa o que os outros supõem do que só ela precisa decidir (2). Pede o que só ela sabe, de um jeito que possa mudar a proposta (1). Se nada puder ficar com ela, a mensagem deve dizer isso. Prometer uma parte que não existe custa mais do que a má notícia.
+:::
+
+**Um degrau acima.** Quem é principal olha as escolhas que a régua subiu no trimestre e pergunta quantas **desceram**. Se nenhuma desceu, a régua só tira. Uma diretora repara no que elogiou. Na cooperativa, a gerência comemorou em público "31 decisões de arquitetura registradas". Ninguém quis perguntar de quem eram antes.
+
 ## Quando não usar
 - **Na emergência.** Com o serviço fora do ar, o critério é parar o dano. Anote as escolhas e classifique depois.
 - **No protótipo que será jogado fora de verdade.** Tudo é barato de desfazer. O risco é ele não ser jogado fora; escreva a data em que será.
