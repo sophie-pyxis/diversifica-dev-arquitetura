@@ -428,6 +428,47 @@ O estudo de 2024 acrescenta uma forma. A relação entre nota e defeitos não é
 
 A forma honesta de usar o estudo em uma reunião é esta: "em 39 sistemas, os arquivos com pior nota concentraram mais defeitos e mais atraso; parte disso pode ser tamanho; vamos ver se vale para os nossos".
 
+## O arquivo da lista tem alguém sentado ao lado
+Quase todo cheiro tem autoria, e muitas vezes a pessoa ainda está no time. A medida pode estar certa e a conversa, perdida. O estúdio de animação desta cena não existe, e os números foram inventados.
+
+Jacira acaba de virar referência técnica do estúdio. Na segunda semana, ela põe na parede da sala virtual um painel com os dez piores arquivos. Em primeiro lugar, `montagem.py`: 640 linhas e 26 mudanças no ano. Ao lado, uma coluna que a ferramenta preenche sozinha, "quem mais alterou": Crispim.
+
+Crispim escreveu quase tudo aquilo em cinco anos. Ele não comenta o painel. Nas três semanas seguintes, recusa duas mudanças em `montagem.py`, sempre com motivos técnicos. Jacira abre uma terceira, que apaga 210 linhas "sem uso". Ele responde: "isso é usado".
+
+### O que cada um leu no painel
+Para Jacira, a lista era um mapa, e ela seguiu o que esta aula ensina: linhas vezes mudanças. Ela queria mostrar serviço com número, e não com opinião.
+
+Para Crispim, era a primeira vez em cinco anos que o nome dele aparecia em uma parede. Das 26 mudanças, 19 foram pedidos de clientes com prazo no mesmo dia. O arquivo é feio porque ele disse sim. E ele sabe algo sobre as 210 linhas: 60 delas tratam quadros que um cliente entrega fora de ordem, duas vezes por ano.
+
+### Acrescentar entra, tirar dói
+Markus Baer e Graham Brown fizeram dois experimentos sobre o que acontece quando alguém sente que uma ideia é sua. A pessoa não se fecha a toda sugestão. Ela **aceita as que ampliam** o que é dela e **recusa as que diminuem**. No segundo estudo, o caminho passava por uma sensação de perda, seguida de mal-estar [@baer2012]. Lemos o resumo. Eram ideias em laboratório, e a passagem para código é inferência desta aula.
+
+O estudo é desconfortável para quem conserta cheiros, porque a maior parte dos bons consertos **tira**: linhas, desvios, parâmetros. Ele também traz uma tentação, que é embrulhar o corte como acréscimo. Não faça isso. Crispim descobriria no primeiro `git diff`, e a próxima conversa custaria o dobro. O uso honesto é outro: saber que o corte será sentido como perda, dizer que é um corte e dar tempo para ele mostrar o que se perderia.
+
+E a recusa pode estar certa. A pesquisa que esta aula já citou viu autores que sabiam por que uma lista de parâmetros era longa, e viu gente de dentro que deixou de sentir o peso. As duas coisas moram na mesma pessoa.
+
+### Três caminhos
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Jacira reescreve sozinha | uma semana, e um arquivo limpo | as 60 linhas que ninguém explicou, e Crispim |
+| Deixar como está | paz | a próxima mudança continua levando três dias |
+| Os dois, começando pela próxima mudança real | o motivo de cada desvio, por escrito | quatro semanas, e um arquivo que ainda não fica bonito |
+
+Eles fazem o terceiro. O ponto de partida é um pedido que já chegou, um formato novo de arquivo de som. Crispim diz em voz alta o que cada bloco faz. Das 210 linhas, 150 saem, e as 60 ganham nome e teste. Foi mais lento do que Jacira tinha prometido ao diretor, e ela precisou dizer isso a ele. Crispim abriu mão de ser o único que entende o arquivo. Em troca, deixou de ser chamado no mesmo dia por qualquer cliente, e isso foi combinado, não suposto.
+
+O painel também muda. Sai a coluna de nomes. Entra outra: "o que fica mais barato se melhorar".
+
+::: exercicio Conserte o painel em público
+O painel com nomes ficou três semanas no ar. Escreva a mensagem de Jacira ao time, em até seis frases.
+:::
+::: solucao
+Uma versão: "Tirei do painel a coluna 'quem mais alterou'. Ela dizia quem trabalhou no arquivo, e eu deixei parecer que dizia quem estragou. A escolha foi minha, e já falei com as pessoas que apareciam ali. A lista continua, porque precisamos decidir por onde começar: ela multiplica linhas por mudanças, e isso não mede qualidade. Em `montagem.py`, 19 das 26 mudanças foram pedidos para o mesmo dia, e essa parte é assunto nosso com o atendimento, não do arquivo. Quem conhece um motivo que a conta não vê, escreva ao lado da linha."
+
+**Correção, de 0 a 5.** Diz o que estava errado sem "se alguém se ofendeu" (1). Assume a escolha, em vez de culpar a ferramenta (1). Mantém o que era útil e explica o que o número mede (1). Traz a causa que está fora do código (1). Falou antes com quem foi exposto, e não o expõe de novo (1). Uma mensagem que elogia Crispim por nome para compensar tira um ponto: ele não pediu para voltar à parede.
+:::
+
+**Um degrau acima.** Uma principal separa duas listas: a dos arquivos que custam caro, que é pública, e a dos motivos, que se colhe conversando. O diretor do estúdio tinha pedido "um retrato da qualidade" para mostrar aos sócios em quinze dias. Um retrato rápido só podia sair de uma ferramenta, com nomes. E foi ele quem vendeu, 19 vezes, a entrega no mesmo dia. O arquivo no topo da lista é, em boa parte, o registro das promessas dele.
+
 ## Quatro jeitos de estragar um bom sinal
 **Transformar o sinal em meta.** Se a regra diz "no máximo três parâmetros", aparece um objeto chamado `opcoes` com onze campos. O número melhora e quem chama continua precisando decorar tudo.
 

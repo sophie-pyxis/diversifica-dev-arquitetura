@@ -302,6 +302,51 @@ O alarme sofre a mesma erosão. O livro de Google sobre operação defende que t
 
 A tese de Gomes, defendida na UFC, organizou 37 maus hábitos de observabilidade em microsserviços, avaliados por 60 especialistas com 95% de concordância, e cita a fadiga de alertas entre as consequências da prática sem padrão [@gomes2026]. O número é acordo de especialistas sobre a relevância da lista. Não mede quanto cada hábito prejudica.
 
+## Faltam dois dias para o problema se apagar sozinho
+Há uma fila pior que a esquecida: a que todos sabem que existe. A cena é composta e fictícia, com números inventados.
+
+Uma associação de compositores repassa direitos autorais todo mês, em média R$ 700 por pessoa. A fila `repasses-falhas` tem 312 mensagens, e cada uma é um pagamento que não saiu. A retenção é de 14 dias. A mensagem mais velha está ali há 12. Depois de amanhã o sistema começa a apagar, a fila encolhe, e o alarme se cala.
+
+**2 de março.** O alarme toca. Renan, da tecnologia, escreve no grupo: "tem coisa na fila dos repasses". Recebe dois polegares.
+
+**6 de março.** Ele repete, com o número. Valdete, do financeiro, responde que está no fechamento do mês.
+
+**10 de março.** Ivo, do atendimento, comenta que alguns compositores ligaram, e que ele já pediu pagamento à mão para uns casos.
+
+**14 de março, hoje.** Ninguém abriu uma mensagem.
+
+### O que cada um teme encontrar
+Renan pode ler o conteúdo, e não pode mandar pagar. Se abrir e vir nomes, terá uma lista de pessoas sem dinheiro e nenhum poder sobre ela. Valdete teme o contrário: se alguém reenviar tudo, a associação paga em dobro, e a assinatura é a dela. Ivo teme descobrir que os casos que resolveu à mão estão na fila também.
+
+Há uma regra que ninguém escreveu e todos seguem: **quem abre vira dono**. Enquanto ela valer, fechar os olhos é a escolha sensata de cada um, e a soma das três é ruim para 312 pagamentos.
+
+### O que se sabe sobre preferir não saber
+Linh Vu e colegas reuniram 56 comparações de um mesmo tipo de experimento, com 6.531 participantes. A pessoa escolhe quanto ganha, e pode saber, sem custo, se a escolha prejudica alguém. Perto de 40% preferiram **não** saber. E, quando a informação ficava escondida atrás dessa escolha, as decisões generosas caíram 15,6 pontos percentuais em relação a quem recebia a informação pronta [@vu2023, p. 611, 622 e 624].
+
+Isso não prova que Renan, Valdete e Ivo fogem. São jogos com pouco dinheiro, entre desconhecidos, em laboratório ou pela internet, e os autores discutem que parte do resultado pode vir de desatenção. A explicação mais curta também existe aqui: três pessoas ocupadas, cada uma supondo que outra olhou. O estudo serve para o desenho, e não para o julgamento. Se saber depende de um gesto voluntário, muita gente boa não faz o gesto. Logo, **ponha a informação no caminho**: em vez de "312 na fila", o alarme diz "312 repasses parados, o mais antigo de 2 de março, somem no dia 16".
+
+### Quarenta minutos, três pessoas
+| Saída | Ganha | Custa |
+|---|---|---|
+| Aumentar a retenção | duas semanas | mais duas semanas sem o repasse, com a sensação de ter agido |
+| Reenviar tudo | acaba hoje | paga em dobro o que Ivo já resolveu |
+| Copiar a fila para um lugar de acesso restrito e abrir juntos | cada motivo sai com dono | o fechamento de Valdete atrasa meio dia |
+
+Renan propõe a terceira, e muda a regra antes de abrir: "quem abre não vira dono; dono é quem tem poder sobre o motivo". Em quarenta minutos, as 312 viram três linhas. Em 287, um banco trocou o código das agências: perto de R$ 200 mil para reenviar em ritmo controlado, com Valdete. Em 19, Ivo já tinha pago à mão, e reenviar pagaria duas vezes. Seis ninguém entende, e ficam com Renan até sexta.
+
+O custo não acaba ali. Ivo precisou contar, na frente de Valdete, que pagava por fora. Ela não gostou, e tinha razão: 19 pagamentos sem registro também são um risco. Renan passou a ter uma obrigação que não era dele. E alguém ainda precisa avisar 287 compositores por que o dinheiro demorou, sem escrever "falha técnica".
+
+**Um degrau acima.** Uma principal testa se a fila tem dono com uma pergunta: quem pode abri-la **e** resolver? Se são pessoas diferentes, a fila tem um leitor e não tem dono. Uma diretora vê que o repasse atravessa três áreas e que cada uma presta contas da sua parte: sistema no ar, mês fechado, compositor atendido. Nenhuma presta contas do dinheiro na conta. Ela pediu três relatórios verdes, e recebeu.
+
+::: exercicio Escreva o convite que faz a fila ser aberta
+É 14 de março. Escreva a mensagem de Renan a Valdete e a Ivo, em até seis frases.
+:::
+::: solucao
+Uma versão: "Há 312 repasses a compositores parados. No dia 16 o sistema começa a apagar os mais antigos, e aí não saberemos mais quem ficou sem receber. Hoje à tarde copio tudo para uma pasta em que só nós três entramos, e isso não muda nenhum pagamento. Preciso de vocês dois amanhã, das 14h às 14h40, para separar por motivo. Valdete, nada será reenviado sem o seu sim. Ivo, traga a lista do que já foi pago à mão, para ninguém receber em dobro; não é cobrança."
+
+**Correção, de 0 a 5.** Diz o que são as mensagens para quem recebe o repasse, e não quantas são na fila (1). Traz a data em que a escolha deixa de existir (1). Pede um tempo curto e marcado (1). Responde ao medo de cada pessoa, sem expor ninguém (1). Diz o que Renan já faz sozinho, para que o "não" dos outros não apague os dados (1). Se ninguém puder às 14h, a mensagem seguinte vai para quem responde pelos três, e avisa isso com clareza.
+:::
+
 ## O arquivo de dados pessoais que ninguém listou
 A DLQ guarda corpos inteiros: nome, conta, valor, às vezes saúde. Costuma ter acesso mais largo que o banco, porque "é só para depurar". No Brasil, a LGPD manda eliminar os dados pessoais depois do fim do tratamento, com exceções como obrigação legal, e exige medidas de segurança contra acesso não autorizado, perda e alteração [@lgpd, arts. 16 e 46]. As duas regras alcançam a cópia que está na DLQ.
 

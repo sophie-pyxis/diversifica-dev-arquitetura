@@ -397,6 +397,42 @@ Quando alguém acrescentou um campo de saúde ao cadastro, `tudo` passou a entre
 
 Fowler faz um alerta para o excesso inofensivo. Um serviço pode devolver mais do que foi pedido sem ofender o princípio, desde que o cliente **ignore** o que não usa e só confira o que precisa [@fowler2006]. A dependência está no que se confere, e não no que chega.
 
+## O contrato obrigatório ensina a inventar o número
+Um método que ninguém sabe cumprir vira `NotImplementedError` ou um valor falso. O primeiro para o programa, e alguém conserta. O segundo passa. Quando quem implementa é uma organização pequena, e quem escreveu o contrato paga as contas, o valor falso é a saída mais provável. A federação, as pessoas e os números deste caso são fictícios.
+
+Uma federação reúne 31 cooperativas de reciclagem. Para vender em conjunto, cada uma liga o seu programa ao da federação por um contrato com 12 operações: peso, tipo de material, data, e também umidade, densidade, foto do lote. Quatro cooperativas grandes têm os aparelhos. As outras 27 têm uma balança.
+
+O contrato não aceita campo vazio. Então `umidade()` responde `0` em 27 cooperativas. No relatório da federação, a umidade média do papelão é de 1%, e com esse número Marilda fechou preço com uma fábrica. A fábrica mediu os fardos: 8%. Papelão úmido vale menos, e veio um desconto que ninguém esperava.
+
+Marilda fala em fraude. Dinis, de uma cooperativa com nove pessoas, responde: "o programa não me deixava enviar o peso sem a umidade. Eu tinha um caminhão esperando".
+
+### Cada um respondeu ao que lhe cobravam
+Dinis precisava vender o fardo. O zero lhe pareceu um "não medi", porque quem conhece papelão sabe que zero não existe. Marilda precisava de um relatório completo. Uma fundação paga o sistema e pede "indicadores de todas as cooperativas". A fundação queria mostrar que o dinheiro servia aos pequenos. Ninguém ali quis enganar a fábrica.
+
+O defeito é o da aula, com um agravante. Zélia, no museu, podia não se inscrever. Dinis não podia: fora do contrato, ele não vendia.
+
+A saúde estudou isso de perto, porque lá o campo obrigatório também encontra gente com pressa. Vincent Blijleven, Florian Hoxha e Monique Jaspers reviram 62 estudos sobre as gambiarras que surgem em torno de prontuários eletrônicos. Entre os motivos está este: o sistema obriga a preencher um dado que nem quem atende nem o paciente conhece [@blijleven2022, resultados]. A gambiarra, ali, é uma resposta ao desenho. O estudo lista motivos, e não diz com que frequência cada um ocorre.
+
+E há um caso que contraria o "obrigatório nunca funciona". Alexander Avidan e Charles Weissman fizeram os campos de um sistema de anestesia serem obrigatórios **só quando a situação os pedia**. Em um ano, 99,6% de 12.290 registros ficaram completos. Nos dados que dava para conferir pela idade do paciente, a concordância foi de 98,7% a 99,9% [@avidan2012]. Lemos o resumo, que avisa não ter havido comparação com outro desenho. A leitura desta aula é que exigir pode dar certo quando a exigência tem o tamanho do que a pessoa sabe naquele momento.
+
+### Dividir o contrato divide também a fotografia
+A federação separa dois papéis. **Entrega**, com 4 operações, é cumprido por todas. **Qualidade**, com as outras 8, só por quem mede. O comprador passa a ver, em cada lote, se houve medida.
+
+Os custos aparecem na mesma semana. O indicador "umidade" cai de 31 cooperativas para 4, e a fundação vai perguntar o que piorou. A fábrica passa a preferir lote medido e paga 3% a mais por ele. Sem querer, o contrato pequeno criou duas classes de cooperativa, e Dinis ficou na segunda.
+
+Isso o código não resolve, e a federação discute duas saídas. Pagar um medidor portátil que visite as 27 por rodízio, com atraso de até três semanas e um salário a mais. Ou não fazer nada e deixar o preço decidir. Escolhem o rodízio por seis meses. As quatro grandes, que já tinham pago os seus aparelhos, reclamam de financiar os das outras, e têm um argumento. O acordo prevê que o aparelho passe também por elas, para conferir as medidas que já fazem.
+
+::: exercicio Explique o número que caiu
+Escreva a Marilda uma versão da mensagem que ela deve mandar à fundação: o indicador de umidade vai passar de 31 cooperativas para 4. Use até seis frases.
+:::
+::: solucao
+Uma versão: "No próximo relatório, a umidade virá de 4 cooperativas, e não de 31. O número anterior estava errado: 27 cooperativas não têm aparelho, e o nosso sistema exigia um valor, então elas enviavam zero. O erro foi do nosso contrato, e não delas. Ele nos custou um desconto na venda de papelão. Separamos o que todas informam do que só algumas medem, e um aparelho começa a visitar as 27 em março. Pedimos que o indicador passe a ser 'lotes com medida real', que começa baixo e tem como subir."
+
+**Correção, de 0 a 5.** Dá a má notícia na primeira frase, com os dois números (1). Assume o defeito no desenho, sem expor as cooperativas (1). Diz a consequência que já houve (1). Mostra o que mudou e quando melhora (1). Propõe um indicador que não premie o zero (1). Escrever "ajuste metodológico" sem dizer que o número antigo era falso perde dois pontos.
+:::
+
+**Um degrau acima.** Uma principal desconfia de coluna sempre preenchida e procura o valor que se repete demais. Quem dirige a fundação pode olhar para o próprio formulário. Ela pediu "indicadores de todas" para proteger os pequenos. O pedido chegou a Dinis como um campo que não o deixava trabalhar, e voltou como um zero. Cada degrau acrescentou uma exigência, e nenhum perguntou quem tinha o aparelho.
+
 ## Quatro maneiras de errar ao dividir
 **Um contrato por método.** Sobra zero e nenhuma ideia. Quem lê `TemAbrir`, `TemFechar` e `TemContar` não descobre que existe um porteiro. Os métodos usados juntos formam o papel; separá-los apaga a informação.
 

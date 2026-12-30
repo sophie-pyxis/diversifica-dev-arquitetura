@@ -398,6 +398,49 @@ Se A chama B, e B chama C, um silêncio de C deixa B em dúvida. O que B deve di
 
 A última linha é absorvente: um passo desconhecido torna o todo desconhecido. Na prática, muitos serviços intermediários capturam o prazo esgotado e devolvem um erro genérico, e quem está acima lê "falhou". A informação se perde na tradução. Stoica e outros documentam a perda no sentido contrário, no Hadoop: um erro de permissão, que não se deve repetir, era embrulhado em uma exceção geral, sempre repetida [@stoica2024, p. 65]. Um tipo de erro próprio para "não sei", que atravesse as camadas sem ser convertido, evita os dois casos.
 
+## Dizer "ainda não sei" quando alguém exige sim ou não
+O tipo de erro próprio atravessa as camadas do programa. Falta a última camada, que é gente. Ali, o "desconhecido" costuma ser apagado por educação, por medo ou por pressa. A cena é composta e fictícia, com números inventados.
+
+Em um porto pesqueiro, o leilão começa às 4h. Cada arremate é gravado por um serviço, que devolve "vendido". Às 5h40, a rede oscila, e 38 lotes ficam sem resposta. O serviço está sendo reiniciado, e a consulta ao registro só volta às 6h10. Baltazar, que comprou sete desses lotes, está com o caminhão ligado: "é meu ou não é?".
+
+Jacira opera o leilão. Ela sabe calcular o que o silêncio diz. Naquele sistema, 0,2% dos pedidos se perdem na ida, e 1,8% das respostas se perdem na volta. Pela fórmula da aula, a chance de um lote sem resposta ter sido vendido é de **90%**.
+
+### Dois pedidos sensatos que se chocam
+Norberto, gerente do leilão, quer anunciar que está tudo vendido. Noventa por cento é muito. O peixe perde valor a cada meia hora, há 20 caminhões na doca, e da última vez que o leilão parou dois compradores foram para o porto vizinho.
+
+Cidália vende pela cooperativa. Se um lote não foi gravado e o caminhão levar, ela terá entregado peixe sem venda registrada, e quem espera o pagamento é a tripulação de um barco. Se o lote ficar preso à toa, ela também perde. Quer uma resposta, qualquer que seja, que não mude depois.
+
+Jacira faz a conta que ninguém pediu. Com 38 lotes a 90%, o esperado são 34 vendidos e 4 não. A chance de **todos** estarem vendidos é de 1,8%. Norberto está certo sobre cada lote e errado sobre o anúncio.
+
+### O que custa mais: hesitar ou ter de voltar atrás?
+Quem fala com segurança convence mais. Isso é medido, e joga a favor de Norberto. Elizabeth Tenney e colegas acrescentaram o que acontece depois. Em dois experimentos sobre testemunhos, um erro tirou mais credibilidade de quem o tinha afirmado com certeza do que de quem tinha mostrado dúvida. Depois do erro, a pessoa menos segura podia até parecer mais confiável [@tenney2007].
+
+Lemos o resumo. O estudo trata de testemunho, e não de um leilão com caminhão ligado, e nele o erro acaba aparecendo. Quando ninguém confere, a certeza falsa pode sair de graça para quem a disse. No porto, o registro volta às 6h10 e confere tudo.
+
+### Três respostas possíveis às 5h45
+| Resposta | Ganha | Perde |
+|---|---|---|
+| "Está tudo vendido" | os caminhões saem já | uns 4 lotes sairão sem venda, e ninguém saberá quais até as 6h10 |
+| "Tudo parado até o sistema voltar" | nenhum erro | meia hora de peixe na doca, para 34 lotes que estavam certos |
+| "Estes 38 estão em dúvida. O resto está confirmado e pode sair. Às 6h10 digo lote por lote" | só para o que precisa parar | 25 minutos, gelo, e a irritação de quem está com o motor ligado |
+
+Jacira escolhe a terceira e diz isso no alto-falante. Baltazar grita que ela não sabe trabalhar. Norberto fica ao lado dela, e esse é o apoio que faltava, porque a frase sozinha não aguenta a pressão de vinte motoristas. Ele oferece o gelo da casa para os 38 lotes.
+
+Às 6h10 o registro responde: 33 vendidos, 5 não. Os cinco voltam ao pregão, e um deles sai por menos. Baltazar perde um lote que dava como seu. Ele vai embora bravo, com a nota certa.
+
+O que Jacira **não** disse também conta. Ela não falou "provavelmente está vendido". Baltazar teria ouvido a última palavra e carregado o caminhão.
+
+::: exercicio Responda a quem exige sim ou não
+Um cliente importante pergunta se a operação dele aconteceu. O sistema não respondeu, e você só saberá daqui a meia hora. Seu gerente está ouvindo. Escreva o que diria, em até quatro frases.
+:::
+::: solucao
+Uma versão: "Baltazar, ainda não sei se estes sete lotes foram gravados, e ninguém aqui sabe. Às 6h10 o registro volta, e eu venho até você com a resposta de cada um. Até lá, eles ficam no gelo por nossa conta, e nada será vendido a outra pessoa. Os seus outros quatro estão confirmados e podem subir agora."
+
+**Correção, de 0 a 5.** Diz "não sei" com todas as letras, sem "provavelmente" (1). Dá a hora e quem traz a resposta (1). Protege a pessoa durante a dúvida, com algo concreto (1). Separa o que já é certo (1). Não culpa a rede nem um colega (1). Se a hora for um palpite, diga que é, e marque quando volta a falar.
+:::
+
+**Um degrau acima.** Uma principal leva a cena para o desenho: a tela de Jacira só tem "vendido" e "não vendido", e o terceiro estado precisou sair da boca dela. Uma diretora pergunta o que fez "não sei" ser uma frase de coragem naquele porto. Se a última pessoa que parou a doca ouviu bronca e a que chutou certo ouviu elogio, foi ela quem retirou o terceiro estado do sistema, muito antes de a rede cair.
+
 ## O detector pode dizer "vivo" enquanto o trabalho está parado
 Muitas equipes tentam reduzir a dúvida consultando a saúde do serviço. Lou, Huang e Smith analisaram 100 casos de falha parcial em cinco sistemas. Em 48% deles, alguma função ficou travada com o processo de pé [@lou2020]. Um sinal de vida emitido por outra linha de execução continua normal. Huang e outros relatam o mesmo na nuvem da Microsoft: máquinas virtuais sem rede, cujo detector recebia sinais por um caminho que não passava pela parte quebrada [@huang2017, p. 2]. Saber que o serviço está vivo não responde "o meu pagamento aconteceu?". Só o registro responde.
 

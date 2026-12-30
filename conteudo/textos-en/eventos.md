@@ -612,6 +612,48 @@ A prediction follows, and it is the lesson's: if each team chooses alone, the so
 
 There are three possible counterweights. The first is an agreed size cap. The second is a person who answers for the message and may say no. The third is a yearly review in which each field needs a listener to defend it. The design of the teams usually beats the design of the system, as [aula:conway] shows. It is worth agreeing the counterweight before choosing the content.
 
+## The change was announced to three listeners, and there were four
+A beekeepers' cooperative receives drums of honey. The scales publish "batch weighed", with the producer and the kilos, and whoever needs it listens. The story below lasted nine days. The cooperative, the people and the numbers are fictional.
+
+- **Day 1.** Germano, in reception, fixes an old annoyance: the `kg` field carried the gross weight, drum included. It now carries the net weight. He gave three weeks' notice to the three listeners on the register: stock, laboratory and transport.
+- **Days 2 to 6.** All normal on the dashboards.
+- **Day 7.** Belmiro, a producer, weighs his honey at home before delivering it. He rings: "18 kilos are missing from every drum". The person who answers says the system is right.
+- **Day 8.** Eleven more calls. Cleonice, in payments, stops and rereads her own program. For two years she has listened to "batch weighed" and taken off 18 kilos for the drum. Now the deduction is made twice.
+- **Day 9.** The total: 212 drums, 3,816 kilos, £45,792 that 64 families did not receive.
+
+This lesson's sheet asks "who listens and what for". It had been filled in. Cleonice was missing.
+
+### Why she had not registered
+Joining the list required a form and the approval of a committee that met every three weeks. Two years earlier the harvest was coming in, and reading the event needed nobody's permission. She solved a real problem in an afternoon and told a colleague who later left.
+
+Germano did what the rule required, and did it well. On learning of the fourth listener, he said: "if it isn't on the list, it isn't my problem". The sentence is hard and has its logic: whoever listens without saying so takes away the publisher's chance to take care.
+
+Christopher Bogart and colleagues heard the same conversation in 28 interviews with people who maintain open source packages. Most avoided breaking other people's programs when they could. Many gave notice, kept both versions or contacted people one by one. And one of them said that whoever suffers in silence, not knowing how to reach him, is like the tree that falls in the forest without making a sound [@bogart2016, p. 5 and 6]. The authors compare three communities and show that each shares out the cost of change differently: in one, whoever changes works more; in another, users look after themselves [@bogart2016, p. 6 and 7].
+
+Those are public packages, where the publisher cannot oblige anyone. Inside a cooperative, the distribution can be **chosen**. Germano and Cleonice were arguing about a rule the house had never written.
+
+### Pay first, then decide who takes care
+The money came first. The families received the difference within two days, with a letter that gave the cause and the sum for each drum. Only then was the rule discussed.
+
+Germano wanted: an unregistered listener runs their own risk. Cleonice wanted: nobody changes a field without everyone's acceptance. The first spares the publisher and lets the error fall on Belmiro, who chose nothing. The second protects Belmiro and gives any listener the power to freeze the scales.
+
+They chose a path with more work. A change of meaning gets a **new field**: `kg_gross` and `kg_net` live side by side for 60 days. Registering now takes five minutes, with no committee. And there was an amnesty week: "say what you listen to, and nobody will ask why you did not say so before".
+
+Five more listeners turned up. One of them fed the report that the board shows to the bank.
+
+The cost stayed with Germano. It means 60 days with two fields, and the scales have nine destinations to consider instead of three. He said he would rather not have known. It was an honest sentence: his ignorance was comfortable, and somebody else was paying for it.
+
+**One step up.** A principal treats every hidden listener as a defect of the register, and measures how many minutes it costs to come forward. A director remembers that the three-week committee was born from her own request for control. The control existed on paper, and six areas had learned to go round it in silence. Had the amnesty turned into punishment, the list would have gone back to three names, and every report would have said it was complete.
+
+::: exercicio The amnesty message
+Write the notice inviting the areas to declare what they listen to. Up to six sentences. The reader has to believe there will be no blame.
+:::
+::: solucao
+One version: "Last week, 64 families were paid too little because one reading of the scales event was not on our list. The fault lay with the register, which took three weeks. It now takes five minutes. By Friday, tell us which event your area reads and what for; whatever is declared gets 60 days' notice of changes. We will not ask since when, or why it was not mentioned, and the director signs this message with me. After Friday, changes follow the list, and anyone left off it may be caught by surprise."
+
+**Marking, from 0 to 5.** Tells what happened without naming who was listening (1). Owns the old rule's share (1). Says what the person gains by coming forward (1). A promise of no blame from someone who can keep it (1). Says what changes after the deadline (1). If you suspect misuse of personal data, the promise is not yours to make: the matter goes to the person in charge of data protection.
+:::
+
 ## Whoever pays for the copy is not the one who asked for it
 Miguel asked what happens when Beatriz asks for deletion. Brazil's data protection law, the LGPD, answers part of it. Processing must be limited to the minimum necessary for its purpose. Whoever processes the data must tell **immediately** those with whom it was shared about a correction, deletion, anonymisation or blocking, so that they repeat the procedure, unless this is proven to be impossible or would require disproportionate effort [@lgpd, art. 6, III, and art. 18, § 6].
 

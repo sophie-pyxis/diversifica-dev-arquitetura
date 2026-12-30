@@ -450,6 +450,44 @@ E há um achado que merece ser lido em voz alta. No órgão público, a autonomi
 
 Casper Lassenius e Torgeir Dingsøyr propõem parar de falar de autonomia como uma coisa só. Eles separam 21 tipos de decisão, em três áreas, e cinco níveis de quem decide, da pessoa ao projeto [@lassenius2025, p. 1, 5]. É uma proposta preliminar, com um uso imediato: em vez de discutir se o método "tira autonomia", liste as decisões e marque quem decide hoje e quem decidirá depois.
 
+## A previsão que virou cobrança ensina a prever menos
+Comece pelos números, que são inventados. Uma concessionária de rodovias tem seis times que planejam o trimestre juntos: pedágio, câmeras, guincho, painéis de aviso, aplicativo e cobrança.
+
+| Trimestre | Itens previstos | Itens entregues | "Previsibilidade" |
+|---|---|---|---|
+| 1 | 52 | 37 | 71% |
+| 2 | 38 | 37 | 97% |
+
+Evandro, o vice-presidente, mostrou os 97% ao conselho como a grande melhoria do ano. Olhe a segunda e a terceira colunas. A estrada recebeu 37 coisas nos dois trimestres. O que mudou foi o que as pessoas se dispuseram a dizer em voz alta.
+
+Entre um e outro, houve uma reunião. Evandro projetou a lista dos seis times, da maior para a menor taxa. O time de painéis ficou em último, com 4 de 11. Jurandir, que o lidera, explicou que sete itens dependiam de uma obra. "Então não prometesse", respondeu Evandro. Ele não gritou. Bastou a frase, e no trimestre seguinte Jurandir previu quatro.
+
+Suzana conduz o planejamento conjunto e viu tudo da primeira fila. Soube também o que sumiu. No trimestre 1, a lista de painéis trazia "avisar neblina na serra, depende da obra". Era uma previsão ruim e uma informação ótima: dizia à obra que alguém esperava por ela. No trimestre 2, o item não estava em lugar nenhum. A obra terminou em agosto, e a neblina ficou sem aviso até novembro, porque ninguém mais tinha dito que precisava dela.
+
+**De onde vinha a cobrança.** Evandro tem uma data com o órgão que fiscaliza a concessão, e atraso ali vira multa. Quando pergunta "posso contar com isto?", ele quer uma resposta em que caiba uma multa. A pergunta é legítima. O planejamento dava a ele uma lista de 52 desejos, sem dizer quais aguentavam peso. Os times queriam poder errar uma previsão sem audiência. E Suzana tinha um interesse que preferia não olhar: o bônus dela sobe com a taxa de previsibilidade. A melhora de 71% para 97% também lhe pagou.
+
+A economia tem um nome para o que Jurandir fez, **efeito catraca**: se mostrar mais hoje sobe a exigência de amanhã, vale a pena mostrar menos. Charness, Kuhn e Villeval montaram a situação em laboratório. Quem trabalhava restringia a produção de modo considerável quando não havia concorrência entre empresas ou trabalhadores. Quando havia, o efeito quase desaparecia [@charness2011]. A segunda metade incomoda a nossa explicação, porque um ranking também é uma concorrência. Só que ali se competia **por contratos**, com liberdade de ir para outro lugar. Jurandir compete pelo direito de não ser constrangido, e não pode levar os painéis para outra concessionária. A transposição é da aula, e do artigo lemos o resumo.
+
+**O desenho novo.** Suzana levou a Evandro uma folha com duas listas, e não uma.
+
+- **Compromissos.** No máximo um por time, com folga, assinados pelo time e por Evandro. São os que ele pode dizer ao fiscal. Se um deles balançar, o aviso sai no mesmo dia, e a conversa é sobre o que tirar do caminho.
+- **Previsões.** Todo o resto, em faixa, com a dependência escrita ao lado. Ninguém calcula taxa sobre elas. O que se mede é outra coisa: quantas dependências apareceram a tempo de alguém agir.
+
+Havia outra saída razoável, que era manter a taxa e parar de mostrá-la por time. Dá menos trabalho e tira a vergonha. Deixa de pé o incentivo, que continuaria a pagar Suzana para que todos prevejam pouco.
+
+Evandro aceitou, e o preço foi dele primeiro. A tabela do conselho perdeu a linha bonita, e um conselheiro perguntou por que os 97% tinham sumido. A lista de compromissos tinha seis itens, e ele esperava vinte. Dois times disseram que se sentiam menos cobrados e, no começo, entregaram menos. Suzana pediu que o seu bônus deixasse de depender da taxa antes de propor a mudança. Se pedisse depois, a proposta pareceria sacrifício. Se não pedisse, alguém acabaria notando.
+
+::: exercicio Duas listas para quem quer uma
+Pegue a última previsão que o seu time deu. Escolha **um** item que você assinaria com multa e escreva o compromisso, com a condição que o derruba. Escolha outro que você só previa e escreva-o em faixa, com a dependência. Por fim, responda em duas frases a quem disser: "se não vão cumprir, para que me contam?".
+:::
+::: solucao
+Compromisso: "Os painéis do trecho sul mostram o limite de velocidade certo até 20 de junho. Cai se a energia do quilômetro 40 não voltar até 1º de junho; aviso no dia 2." Previsão: "Aviso de neblina na serra: de julho a setembro, depende de a obra liberar o poste." Resposta: "Contamos porque a obra precisa saber que alguém espera por ela. Se cobrarmos esta lista como a outra, ela encolhe, e o senhor descobre a neblina pelo jornal."
+
+**Correção, de 0 a 5.** O compromisso tem data, condição e dia do aviso (2). A previsão está em faixa e nomeia de quem depende (1). A resposta diz para que serve a previsão a quem a recebe (1). Não promete que tudo dará certo, nem usa a incerteza para fugir do compromisso (1).
+:::
+
+**Um degrau acima.** Quem é principal desconfia de uma previsibilidade que sobe sem que a entrega suba junto, e pergunta o que sumiu da lista. Uma diretora ou um vice-presidente repara no que comprou: com uma tabela em ordem e uma frase curta, Evandro trocou a informação de seis times por um número para o conselho. A neblina sem aviso começou naquela tela. As três conversas que se misturaram ali, prever, querer e prometer, são separadas em [aula:estimativa].
+
 ## O trimestre em que tudo piora
 Quem adota um método de escala aprende enquanto entrega. Dina Koutsikouri e colegas seguiram por um ano um trem em uma fabricante sueca, com 25 entrevistas e grupos de conversa, do ponto de vista de quem trabalha. As pessoas descreveram confusão, ansiedade e um período longo com menos produção, apesar de a meta ser acelerar. Uma pessoa que testa software contou que queria só voltar ao nível de antes [@koutsikouri2020, p. 157-159].
 

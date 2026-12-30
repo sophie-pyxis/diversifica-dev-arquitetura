@@ -502,6 +502,48 @@ A stopped copy costs too. gh-ost warns that, during the pause, it stops reading 
 
 Give the brake a deadline. "If progress stays below a third of the forecast for three days, the plan goes back to the table." Going back to the table has four options: another hour, less volume, more machine, or accepting a little more waiting, in public.
 
+## "Anyone may stop it", and nobody did
+Between the brake that does not bring the service back and the one that never comes off, there is a third: the one within reach, in working order, that the person does not pull. The case is fictional. A toll-road company is copying its register of vehicle tags to a new database, from 11 pm to 6 am. It will take twelve nights. The first line of the on-call guide says: "anyone may stop the copy, at any time, without asking".
+
+On the fifth night, at 5.10 am, Ezequiel was alone on call. The time to recognise a tag and raise the barrier went up by 2.2 seconds. The alarm did not ring, because the limit was 3. He saw the curve, opened the guide, read the first line and decided to wait. The copy would end at 6 am in any case.
+
+Two seconds sound like little. Work it out for one lane at harvest time.
+
+| | Before | With the copy |
+|---|---|---|
+| Time per lorry | 12 s | 14.2 s |
+| How many get through per hour | 300 | 254 |
+| How many arrive per hour | 264 | 264 |
+
+At 12 seconds, the lane copes. At 14.2, more arrive than leave, and the queue grows by ten lorries an hour. Over 22 lanes and 50 minutes, that was about **190 lorries** standing on the road, in the dark. Belmira, who supervises the toll plaza, rang the control room three times. The control room did not know there was a copy.
+
+### Why he waited
+At 8 am, Tibério asked, without shouting: "why didn't you stop it?". Tibério leads the migration. Ezequiel answered: "I thought it would pass". It was true, and it was not everything.
+
+In January, a colleague had stopped the copy on a similar night. It was a false alarm. Nobody told her off. The next day, however, she explained what she had done in three meetings, to six people, and heard a tired remark from Tibério: "what a pity, we were at 94%". Ezequiel was in the room. That was where he learned the price of using the first line of the guide.
+
+On Tibério's side, the sentence was no threat. He had promised the end of the copy for that Friday and had been sleeping badly for two weeks. He did not even remember saying it.
+
+And there was a design problem, which neither of them had created on purpose. The only option in the guide was to **stop**. Stopping meant losing the night, resuming by hand and giving explanations. Between "all is well" and "I brought the migration down", there was nothing.
+
+### What research says about granting authority
+Jop Havinga, Kym Bancroft and Andrew Rae closely followed crews at a water company and observed how they decided to interrupt a job. They interrupted often, usually by handing the task to another crew. The decision came without trouble when it could be seen as **the best way to finish the job**. The study casts doubt on the idea that the best support is assertiveness training or an "authority to stop" policy, and suggests offering other ways to complete the work, which the crew itself can arrange [@havinga2021]. It is a single company, in field work, and we read the abstract. The sentence in the guide was exactly a policy of authority.
+
+Tibério began by changing the options. The on-call team got three commands: **slow**, which takes the copy down to a quarter of its pace and asks for no explanation; **pause**, which resumes by itself at 11 pm; and **stop everything**, which calls someone. "Slow" is a way of carrying on.
+
+Then came the expensive choice. The lorries start before 5 am every day, and not only on that one. Always stopping at 4.45 am takes an hour and a quarter off each night, and the twelve nights become **fifteen**. The alternative was to trust the new command and keep the deadline. Belmira asked for the first. The commercial directors expected the second, because the discount for fleet owners depended on the new database. Tibério chose the fifteen nights and announced the same day that Friday no longer held. The campaign went out without the discount. He also gave Belmira's plaza the on-call number, which should have been there since the first night.
+
+::: exercicio The morning after a false alarm
+On the ninth night, Ezequiel uses "pause" at 3 am. In the morning, it turns out that the slowness came from a report, and not from the copy. An hour and three quarters of progress was lost; the fifteen nights had a little over two hours to spare. Write the message Tibério sends to the group, in up to five sentences.
+:::
+::: solucao
+One version: "At 3 am, Ezequiel paused the copy because the barriers had become slow. The cause was something else, a 3 am report, which will be moved to another time today. With the information he had, pausing was right, and I want the next person to do the same. The pause used up nearly all the slack in the plan; the date stays as it is, and the next loss will move it. Belmira, did the plaza feel anything between 2.30 and 3 am?"
+
+**Marking, from 0 to 5.** Tells the fact before the judgement (1). Judges by the information available at the time, and not by the outcome (1). Says what changes in the system, with a date (1). Says frankly what the pause cost, without lamenting (1). Looks for the people at the sharp end (1). "Well done for being proactive, but let us be more careful" is worth zero: the second half erases the first, and the group hears only the second.
+:::
+
+**One step up.** A principal is wary of a button that has never been used, and asks what happened to the last person who pressed it. The company's director followed the works through a single number, the percentage copied, every morning at 9 am. She never asked anyone to ignore the queues. Her dashboard did. If "time at the barrier, 5 am" had stood beside the 94%, Tibério's tired sentence might have been a different one, and Ezequiel would have learned something else.
+
 ## Thirty seconds at a standstill do not last thirty seconds
 Some steps do not use up the machine: they **lock**. Creating an index in the ordinary way, in PostgreSQL, prevents writes to the table until the end. There is a way that does not, with more total work and more time, and the manual itself warns that the extra processor and disk load can slow other operations [@pgindice].
 

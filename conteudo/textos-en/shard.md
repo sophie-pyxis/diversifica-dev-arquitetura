@@ -534,6 +534,54 @@ The figure in the short part was a lucky draw: what you should expect from 4 dra
 
 Two other cures change the problem. For **reads**, a small cache: Liu and colleagues cite the result that holding on the order of the $n \log n$ hottest items balances $n$ servers, whatever the distribution, provided the cache can take all that load [@liu2019, section 1]. For **counts and sums**, give each key two possible machines and pick the less full one at each message. Mitzenmacher's thesis shows why the second option changes the result so much: with $n$ balls in $n$ bins, the worst bin falls from the order of $\log n / \log\log n$ to $\log\log n$ [@mitzenmacher1996, abstract]. Nasir and colleagues took this to streams with repeated keys, with up to 60% more throughput in a real system; in exchange, each key's total sits in two places and has to be added up [@nasir2015, p. 1-2].
 
+## The big customer fills the machine, and the small one doesn't complain
+The theorem says that the hot key holds back the fleet. It leaves out who **lives with it**. The company, the people and the numbers in this scene are fictional.
+
+A service looks after 640 firms that manage blocks of flats: bills, the front desk, booking the function room. The data is divided by firm, across eight machines. Cedro Grande has 900 buildings and 31% of the load. The hash put it together with 79 others, nearly all with three or four buildings. Those 79 add up to 8.5% of the load. Their machine carries 39.5% of the total, more than three times the average.
+
+On the 5th of the month, Cedro issues its bills. In the building run by Celeste, who manages four blocks with her daughter, the front-desk screen takes 14 seconds to say whether the courier may go up. The porter gives up and writes it in a notebook.
+
+### What reaches the meeting
+Rogério looks after the Cedro account. Ivana coordinates support. Naldo maintains the databases. On the table is a chart of the quarter's tickets: Cedro, 41; the other 79 together, 6.
+
+Rogério asks for priority for Cedro, and has grounds. It pays 22% of the revenue, which includes Naldo's team, and the contract he signed says "no limit on issuing". Naldo wants to touch one thing at a time. Ivana feels that something is missing from the chart and can't prove it.
+
+What was missing sat in another spreadsheet, the one for cancellations:
+
+| | Customers | Left in the quarter |
+|---|---|---|
+| Cedro's neighbours | 79 | 11 (14%) |
+| Those living on the other machines | 560 | 22 (4%) |
+
+If the neighbours left at the same rate as the rest, there would be three. Celeste didn't open a ticket that quarter. She asked for an export of her data.
+
+### Complaining also belongs to those who feel heard
+Albert Hirschman named the two reactions of people who receive a worse service: to **leave** or to **speak**. Joshua Gans, Avi Goldfarb and Mara Lederman went and counted the speaking. They put together two years of public messages to seven airlines in the United States and each day's flight delays. More delay brought more messages, above all at the airports where the airline was dominant [@gans2017, p. 3 of the manuscript]. And it replied more to those who were worth more to it: people from those places, or who mentioned the loyalty programme [@gans2017, p. 4 of the manuscript].
+
+The authors' explanation is an unwritten agreement: those who expect to be attended to speak up, and those who don't go away. They mark the part about replies as more speculative, because they saw only the public ones [@gans2017, p. 4 of the manuscript]. These are passengers on a social network, and not firms with a contract. Notice the other side as well: speaking **went up** when the service got worse, so a ticket does carry information.
+
+For Ivana's table, one question is left. Cedro has a person whose job is to open tickets, and has always had an answer. Celeste opened one, the year before, and it was closed for lack of a reply. The chart measures the problem together with each customer's hope.
+
+### Three repairs and what each one hides
+**Give Cedro a machine of its own.** It is the idea everyone brings, for £6,900 a month. It saves the neighbours. Cedro, though, would have 31% of the load on one of nine machines, 2.8 times the average, and would still be slow on the 5th.
+
+**Put a limit on Cedro.** It is ready in a day, and protects everyone except Cedro: the bills would take 3 hours to go out, instead of 1h10. It goes against Rogério's word.
+
+**Divide Cedro by building.** That gives 900 small keys in place of one enormous one, and the load spreads out. It costs five weeks of work. The consolidated report, which Cedro's management opens every morning, starts querying all eight machines, going from 3 to 11 seconds.
+
+They chose the third, with the second as a bridge for the five weeks. Rogério rang Cedro **before** the limit went in: "On the 5th the bills will take three hours. I promised no limit, and today that slows you down and slows down whoever shares the machine with you. In five weeks, the limit goes. The morning report will get slower, and I want to agree that with you now." Cedro asked for a month's discount, and got it. Celeste received no phone call at all until Ivana asked who was going to ring her.
+
+::: exercicio Speak for those who didn't open a ticket
+A course platform divides its data by school. The largest network opened 30 tickets about slowness on exam day. The 50 small schools on the same machine opened two. The meeting will decide what to repair first. Write what you would say, in up to six sentences.
+:::
+::: solucao
+One version: "The larger network is suffering, and its problem is real. Before we rank by the count, I want to remind us that it has a team for opening tickets, and the small schools don't. I measured response time per school: on exam day, those 50 wait 12 seconds, against 1 on the other machines. So the symptom is the same, and so is the cause. I propose dividing the larger network by campus, which solves both sides, and telling those 50 that we know. If only one thing fits this week, I'm asking for the temporary limit, and I'll help to explain it to the network."
+
+**Marking, from 0 to 5.** Acknowledges the big customer's problem (1). Explains why the two counts can't be compared (1). Brings a measurement that doesn't depend on anyone complaining (2). Proposes something and says what it costs or who explains it (1). Turning the big customer into a villain loses a point: it pays for a service and gets the same delay.
+:::
+
+**One step up.** A principal adds to the dashboard the response time **per customer**, with the worst on top, and the list of who lives with whom. A director divides revenue by load. Cedro pays 22% and uses 31%; the 79 pay 9% and use 8.5%. The small ones were helping to pay for the slowness that drove them out. The price list, which charges per firm and not by use, had been approved by her.
+
 ## The question that does not bring the key
 A query without the sharding key goes to every machine. Let $f$ be the fraction of such queries, and suppose each machine spends on one of them the same as it would on an ordinary query. Each machine receives $(1-f)/N$ of the normal load and the whole of the wide queries. Throughput, in units of one machine, is
 

@@ -325,6 +325,56 @@ With small chances, this value is almost the same for all of them. Removing one 
 
 There are two practical limits. A service can't improve by more than its own $p_i$. If 39 services are late 0.1% of the time and one is late 5%, the screen is late 8.6% of the time. Bringing that one to zero gives 3.8%, and bringing **ten** of the others to zero gives only 7.7%. And a service called several times by the same screen counts several times: with $k$ calls, the chance enters as $(1-p_i)^k$, and the derivative is multiplied by almost $k$. Look first for whatever is called in a loop.
 
+## The same tail weighs more on those who need more calls
+The previous section chooses which service to improve from the screen's point of view. What is missing is to ask **whose** screen it is. A fan-out that grows with a person's life spreads slowness unevenly, even when each service treats everybody the same. The scene is composite and fictional, with made-up numbers.
+
+A city's schools have opened enrolment online. The page makes 12 calls per child, all of them required, and each takes over 10 seconds 1% of the time. When that happens, many people start the form again. In the first week, 20,000 families came in.
+
+| Children in the family | Families | Calls | Chance of a slow screen | Families with a slow screen |
+|---|---|---|---|---|
+| 1 | 14,000 | 12 | 11.4% | 1,591 |
+| 2 | 4,000 | 24 | 21.4% | 857 |
+| 3 | 1,400 | 36 | 30.4% | 425 |
+| 4 | 600 | 48 | 38.3% | 230 |
+
+The sum assumes independence, as at the start of the lesson. Overall, 15.5% of the screens were slow.
+
+### Three people, three true numbers
+Rosália, who is responsible for the product, reports to the city: "84.5% of screens are fast". It is true, and the contract asks for 80%.
+
+Silas heads the places service, called on every screen. His p99 is on target. He has already spent two weekends investigating "the slowness of places" and found no defect, because there isn't one. When he hears the word enrolment, he prepares his defence.
+
+Severina works in the office of a school on the outskirts. She has no number, she has a queue at the counter: mothers and grandmothers with three or four children, a borrowed phone, on their third attempt. She sent a message: "it doesn't work here". They answered that the dashboard was green.
+
+### Those who complain aren't a sample of those who wait
+Rosália does what looks fair: she opens the complaints. There are 96 from families with one child and 5 from families with four. She concludes that the problem is with small families. Divide by what each group went through: 6% of the one-child families that got a slow screen complained, and 2% of those with four. People with four children went to the counter, or gave up for that day.
+
+This isn't only the scene's. Zhi Liu, Uma Bhandaram and Nikhil Garg studied more than 100,000 reports from residents to New York's parks department. They used repeated reports of the same problem to estimate the delay in reporting. Similar problems were reported at quite different rates depending on the neighbourhood, with differences of up to three times, and the rate rose with income and education [@liu2023, p. 1 and 3]. These are fallen trees, not screens, and the correlation doesn't tell us the cause. This lesson's reading is short: **complaints measure slowness multiplied by how able people are to complain.**
+
+And there is an honest counterweight. Half of the slow screens, 1,591 out of 3,103, really do belong to families with one child. Looking only at large families would also leave many people waiting.
+
+### Three repairs, and who pays for each
+| Repair | Slow screens | Who pays |
+|---|---|---|
+| Reduce slowness in each service | depends on how much each can manage | every team, including those already on target |
+| Show the page without the list of places | the wait goes away | the family, who choose a school without knowing if there is room |
+| One call per family, not per child | 11.4% for every size | Silas's team, for six weeks |
+
+The third takes slow screens from 3,103 to 2,272 and ends the inequality between families. Silas's team has no defect at all, and is the one that will do the work. The search for places on a map, which it promised the schools for March, moves to April.
+
+Rosália takes the proposal and changes her opening sentence. Instead of "your service is slow", she says: "your service is on target. It is our page that calls it four times for the same family, and only you can change that". Silas asks for two things: that she announces the delay to the map, with the reason, and that the dashboard starts to show slowness by number of children. Meanwhile, Severina gets a phone line to book assisted enrolment. It is a patch, it costs people's hours, and it serves those who are in the queue today.
+
+::: exercicio Show whom the average hides
+Your product's dashboard is on target, and someone who serves the public says that "it doesn't work". Write the message to the person responsible for the product, in up to six sentences, proposing what to measure.
+:::
+::: solucao
+One version: "Rosália, the 84.5% is right, and Severina's message may be right too. The page makes 12 calls per child, so the chance of slowness goes from 11% with one child to 38% with four. The complaints don't show it, because people with more children complain less often for each slow screen. I propose splitting the dashboard by number of children this week. If the difference doesn't show up, my explanation is wrong, and I'll go to the school to see what happens. If it does, the repair is ours, not the places team's."
+
+**Marking, from 0 to 5.** Doesn't deny the existing number (1). Links slowness to a feature of use, with a sum (2). Says what would knock the explanation down (1). Doesn't accuse the team that is on target (1). Using the family as a moving story, without proposing a measure, loses a mark.
+:::
+
+**One step up.** For every dashboard, a principal asks "who makes more calls than average?", because that person lives in the tail. A director sees that she accepted a single target in the contract and, with it, agreed that one screen in five may fail without anybody having to say whose. Rosália's green and Severina's queue came from the same signature.
+
 ## What a hedged request is worth, with the formula and with dependence
 
 In a hedged request, the copy goes out after a delay $d$. If $X$ and $Y$ are the times of the two replicas, the perceived time is $T = \min(X, d + Y)$. With independent replicas and the same tail $\bar F$:
@@ -350,7 +400,7 @@ The variance term is the part of the slowness that the copy does **not** reach. 
 | 90% | 4.8% | 0.90% | 5 times |
 | 100% | 1.0% | 1.0% | none |
 
-The hedge column never drops below the common share. Before building the hedge, it is worth measuring that share, and exercise 3 shows how.
+The hedge column never drops below the common share. Before building the hedge, it is worth measuring that share, and exercise 4 shows how.
 
 ## When the copy stops helping: the one-third limit
 

@@ -463,6 +463,44 @@ The finding is old, comes from a single university, and this lesson read it in t
 
 The third row is the most neglected. A department that has lost twice stops asking. The list gets shorter, the meeting calmer, and the silence looks like consensus.
 
+## The message at 10 p.m.
+A fictional basketball federation agreed its criteria in January. The April round ended in this order: travel calendar for the youth categories, with 370 points; electronic scoresheet, with 340; audience dashboard, with 255. Leocádia, who looks after the queue, published the sum on Thursday. At 10 p.m. on Friday, a message arrives from Tadeu, in the commercial department:
+
+*“I need the dashboard at the front. Meeting with the sponsor on the 18th. I've already spoken to the president. No need to open this up to the group, ok?”*
+
+It holds three pieces of information, and only the second sounds like an order. The first is a new fact, which the sum did not know: this sponsor pays 40% of the budget. The third asks Leocádia to carry alone the difference between the published list and what is going to be done.
+
+Did the president really say yes? He did, in the lift: “of course, see Leocádia about it”. He thought he was saying “ask whether it can be done”. Tadeu understood “it is approved”. Both are sincere.
+
+**Who is at the other end.** Zuleica looks after the youth teams. The calendar is the first of her requests to win in two years, and the teams of 13-year-old girls travel on coaches booked at the last minute. She does not have the president's number. If the dashboard moves ahead in silence, Zuleica will realise in two weeks, when nothing arrives. And she will conclude what anyone would: the sum was for people who know nobody.
+
+Faced with this, both “no” and “yes” can be defended. **Refusing** protects the rule the first time it costs a lot, which is when a rule proves itself. It risks 40% of the money, including the money for the coaches, out of loyalty to a spreadsheet that knew nothing of the 18th. **Obeying quietly** saves the meeting and spares everyone a fight. It teaches that the real round takes place at 10 p.m. on a Friday.
+
+Leocádia chose to treat the exception as what it was, a request like any other, with a written rule. On Saturday morning she replied: “It can be done, Tadeu, if it comes in through the door. I need you or the president to write it in the group. I'll send a draft”. The record looked like this:
+
+| Field | What was written |
+|---|---|
+| What goes to the front | A version of the dashboard with three numbers, for the 18th |
+| New fact | The sponsor's meeting, arranged after the round |
+| What waits, and who pays | The youth calendar slips by 9 days; two trips will be booked at a higher price, out of the commercial budget |
+| Who decided | The president |
+| Rule that is born | One exception a quarter, for **any** department, requested openly. Once used, it is gone |
+
+The fifth field is the one that changes the meaning of the others. Lai, Rousseau and Chang studied 65 people in 20 research and development groups in which somebody had a working arrangement all their own. Colleagues' acceptance grew when they believed they could obtain something comparable in the future. And it was greater among close friends of the person with the arrangement [@lai2009]. We read the abstract; it is a small study, of association, about individual arrangements, and not about queues of requests. Our reading of it has two sides. An exception with a door open to all gives less offence. And those who are fond of Tadeu will find it reasonable anyway, so they are not the people to ask whether it was fair.
+
+Tadeu wrote in the group, with bad grace, and agreed to pay for the tickets. Zuleica answered with an “ok” and no full stop. In August, she used the quarter's exception for a matter of lodgings, and Tadeu complained that the criterion was being trampled on. A rule that never inconveniences the person who asked for it has not been tested yet.
+
+::: exercicio Write your Saturday reply
+Someone with more power asks you, in private, to jump ahead of a published order, and has a reason you think is good. Write the reply, in up to five sentences, and the record with its five fields. Then write what you would say **before** publication to the person who is going to wait.
+:::
+::: solucao
+Reply: “The reason is good, and the sum did not know it. To go to the front, I need it to appear in the group with your name or the president's. What gives way is the youth calendar, by 9 days, and there is a cost in tickets. Will your department cover it? I'll send the draft in ten minutes.” To the person who waits: “Zuleica, your request is still first and slips by 9 days. The decision is the president's, because of the meeting on the 18th. I have asked the commercial department to pay the difference on the tickets. If the 9 days break something I don't know about, tell me today, before I publish”.
+
+**Marking, from 0 to 5.** Recognises the new fact without giving in to the secrecy (1). Makes whoever decided appear (1). Says what gives way, for how long and who pays (1). Tells the loser beforehand, with a real chance of changing something (1). The rule applies to any department, and not to the rank of whoever asked (1).
+:::
+
+**One step up.** A principal counts the exceptions each quarter and looks at where they come from: if they all come from the same office, a criterion is missing, or there is one door too many. The federation's president has a different sum to do. His “of course, see her about it” cost 9 days to girls he will never meet, and would have cost the whole round if Leocádia had obeyed quietly. People in charge repeal rules without noticing, in conversations in lifts. The defence is a short sentence: “the reason is good; ask through the door, and I'll sign”. Writing a request so that it is understood without the message at 10 p.m. is the subject of [aula:ticket].
+
 ## Porto Alegre: the rule carried on, and the promise stopped
 This is the case that weighs most in favour of putting the promise first. Azevedo's thesis shows the rule of weights working for over twenty years. It also shows the other side.
 

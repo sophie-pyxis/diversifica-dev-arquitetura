@@ -505,6 +505,52 @@ Book an hour, with an invitation that says what it is for and what happens to th
 
 The fifth question separates an inherited rule from an orphan. The seventh tends to surprise, because those who maintain an old system know what in it has already died. Give the notes back the next day for them to correct, and put their name on the document, if they want it.
 
+## The heir has something to lose as well
+That hour of conversation supposes that someone will receive what was said. That person still has to be heard. The freight railway in this scene is fictional.
+
+The program that makes up the trains decides which wagon may stand next to which. Teobaldo has looked after it for 27 years and retires on 30 June. Today is 3 February: there are **21 weeks** left. There are 64 rules for making up a train, and 19 are written down. The other 45 live with him.
+
+Maiara has been with the company for three years and was chosen to learn. The director, Romeu, announced it at the meeting: "it's an honour, and a sign of our trust". She thanked him. That evening, she began answering messages from recruiters.
+
+### Four fears, and only one was spoken
+**Romeu** said his: a train made up wrongly. He already has the solution in his pocket, to hire Teobaldo back as a consultant at £18,000 a month for a year. That is £216,000, and he sleeps at night.
+
+**Teobaldo** would like the contract, and that embarrasses him. If he teaches everything by June, nobody will need him in July. If he teaches slowly, they will say he was hiding things. He chose neither; he noticed that the arrangement makes any pace look like self-interest.
+
+**Maiara** looks at Teobaldo and sees 27 years without being able to change departments, because nobody else knew. She does not look down on the system. She fears becoming the next irreplaceable person, on a learner's salary.
+
+**Cleonice**, who runs the on-call team, was told that she would "lend Teobaldo for two hours a week". Nobody told her who would answer the phone in those hours.
+
+### Two hours a week do not reach June
+Maiara timed the first three rules. Each took about three hours of both of them, between explaining, finding the real case and writing the test. For 45 rules, that is 135 hours.
+
+| Pace | When it ends |
+|---|---|
+| 2 hours a week, as promised | 68 weeks: May of the following year, at Teobaldo's empty desk |
+| 8 hours a week | 17 weeks, with four to spare |
+
+The second row has an owner and a price. Eight hours of Teobaldo's come out of the on-call rota. And, so that nobody inherits alone, two people learn: Maiara and Adalberto, from yard operations, who knows the wagons and does not program. Together that is 24 hours a week, or 408 over 17 weeks. The enquiry portal for customers, promised for May, moves to August.
+
+Romeu could refuse. The consultancy contract costs more money and delays nothing. It is a reasonable answer, with one flaw: in June of next year the question comes back unchanged, with Teobaldo one year further from the system. He settled in between. The 8-hour plan starts at once, and the contract shrinks to ten separate days, used when Maiara and Adalberto call.
+
+Maiara put her conditions in writing, and Romeu signed two of the three: rotation within 18 months, with the date and the name of whoever comes after her; and the work recognised in her grade, and not only in speeches. The third, choosing her next department, he said he could not promise. She accepted, because she had heard a "no" instead of a "we'll see".
+
+### Not everything lost is a rule, and not everything lost is missed
+Joe, Yoong and Patel interviewed 17 people in five small and medium-sized companies in New Zealand about what disappears when an experienced expert leaves. Besides knowledge of the subject, there were business relationships, the memory of the house, and knowledge of processes and of who decides [@joe2013]. It is a small study, and we read the abstract. It corrects Maiara's spreadsheet: 45 rules do not include **whom Teobaldo rings** when the yard at Serra Funda says that the wagon does not exist. She added a sheet of telephone numbers, with the reason for each.
+
+The counterpoint comes from far away. Pierre Azoulay and colleagues followed what happened in subfields of biomedicine after the premature death of 452 eminent scientists. Publications by those who had collaborated with them fell by about 21%. Those by people who had **not** rose by almost 9% [@azoulay2019]. Outsiders came in with other ideas. A railway is not a science: a wrongly made-up train derails, and Teobaldo is alive and answers the phone. The question that carries over is a good one all the same: which of the 45 rules exists only because nobody dared to ask Teobaldo? He, when asked, laughed and crossed out four.
+
+::: exercicio Answer the honour
+You are Maiara. Write the reply to "it's an honour", in up to six sentences. You want to learn the system and do not want to be tied to it. Teobaldo will read the message.
+:::
+::: solucao
+One version: "Romeu, I want to do this, and I want to do it properly. At two hours a week we finish in May of next year; at eight, we finish before Teobaldo leaves. I am asking for three things: his eight hours off the on-call rota, agreed with Cleonice; a second person learning alongside me; and a date, within 18 months, for me to pass this on. He did this work for 27 years with nobody beside him, and I do not want the company to repeat that with him or with me. Which of these can you decide this week? If something is not possible, I would rather know now."
+
+**Marking, from 0 to 5.** Accepts or refuses clearly (1). Brings the sum of the weeks (1). Asks for conditions that protect the company too, and not only her (1). Treats Teobaldo with respect, without using him as a warning of what she does not want to be (1). Asks for an answer with a date and allows for a no (1). Threatening with another company's offer, without meaning to leave, loses a point.
+:::
+
+**One step up.** For each old system, a principal counts how many people know it, and who was the last to leave it **by choice** for another department. Romeu has something to remember. Teobaldo asked for an assistant in three budgets running. There were three cuts, each one justified, and he signed all three. The February rush is the sum of them. The risk was never the retirement, whose date had been known for decades.
+
 ## Exercises
 ::: exercicio 1. Which path is this?
 Say whether each proposal is coexisting, moving, converting or replacing, and which layer changes. (a) "We will recompile the programs on common servers." (b) "A tool generates Java from the COBOL." (c) "The new app calls the mainframe through an API." (d) "We bought a ready-made insurance system and are adapting the products to it."

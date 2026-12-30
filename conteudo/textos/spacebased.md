@@ -644,6 +644,51 @@ O desenho pode facilitar a vida de quem perde. Quatro cuidados cabem na primeira
 
 O último é uma escolha de poder. Um sistema que perde o registro e pede prova à pessoa transfere a ela o custo de uma decisão que ela não tomou. Quem tem mais tempo, mais estudo e um celular que guarda telas se defende melhor. Quem se inscreveu pelo telefone emprestado, não.
 
+## A perda foi aprovada em reais por quem não a recebe
+"Perda máxima: 59 pagamentos, ou R\$ 236." A frase estava no registro de decisão do estacionamento rotativo de uma cidade, assinada pela tecnologia e pelas finanças. É tudo o que esta aula pede: um número, um dono e uma data. E deu errado. A cidade, as pessoas e os números desta cena são fictícios.
+
+O motorista paga R\$ 4 pelo aplicativo, a memória responde "pago", e o banco recebe em lotes de 60. Em uma terça, o nó caiu com 47 pagamentos pendentes. Prejuízo da casa: R\$ 188. Nas duas horas seguintes, a fiscalização passou pelas ruas, consultou o banco e emitiu 40 autos de R\$ 200. Nove eram de gente que tinha pago.
+
+Rosália, entregadora, foi uma das nove. Mostrou a tela com "pago". O formulário de recurso pedia o comprovante **do sistema**, o mesmo que tinha perdido o registro.
+
+### O mesmo lote, com o preço de cada mesa
+Nilce atende os recursos. Ela não estava na reunião do lote e soube da queda pela fila. A conta que levou a Josué, da tecnologia, usa a fórmula do lote de menor custo, com 2,4 milhões de pagamentos por ano, R\$ 0,002 por gravação e três quedas.
+
+Para as finanças, um pagamento perdido custa R\$ 4. Para a cidade inteira, um em cada cinco vira auto, com R\$ 200 para o motorista e R\$ 45 de trabalho no recurso: $4 + 0{,}2 \times 245 = 53$ reais.
+
+| Lote | Custo por ano, se cada perda vale R\$ 4 | Se vale R\$ 53 |
+|---|---|---|
+| 60 (em uso) | R\$ 434 | R\$ 4.771 |
+| 28 | **R\$ 333** | R\$ 2.318 |
+| 8 | R\$ 642 | **R\$ 1.157** |
+
+Trocar 60 por 8 custa R\$ 520 a mais em gravações, por ano. O valor é pequeno, e por isso a cena incomoda: ninguém escolheu machucar Rosália para poupar R\$ 520. A pergunta "quanto vale uma perdida?" foi feita a quem respondia pela receita.
+
+Nenhum dos três foi descuidado. Josué escreveu a perda em número, coisa que pouca gente faz. Plínio, das finanças, aprovou o que era dele aprovar. E Nilce não reclamou antes porque os recursos chegavam misturados com os de quem não pagou mesmo.
+
+### Quem fica com a dúvida
+O lote menor encolhe o problema e não o apaga: até sete pagamentos ainda somem em cada queda. Falta decidir em quem se acredita.
+
+**Cancelar todos os autos da janela da queda** protege as nove pessoas e perdoa as outras 31. São R\$ 6.200 por queda, em uma cidade em que há quem pague todo dia. **Exigir prova de cada um** preserva a receita e escolhe pela paciência: recorre quem tem tempo. Plínio defende a segunda, Nilce, a primeira, e os dois têm um argumento de justiça.
+
+Josué lembra que existe um registro que não depende da memória, o da operadora do cartão. Conferido no dia seguinte, ele acha sete das nove. As duas restantes tinham usado saldo guardado no próprio aplicativo. A regra que saiu: a cada queda, a equipe confere com a operadora **antes** de o auto ser enviado; no que sobrar, vale a palavra de quem declara que pagou. O preço é uma manhã de Josué por queda, três dias a mais para todo auto daquela janela e algumas declarações falsas, que ninguém vai descobrir. Plínio aceitou com um limite: se passarem de dez em um mês, a regra volta à mesa.
+
+::: exercicio Quem faltou na assinatura
+Um hospital adota memória com gravação posterior para os pedidos de refeição da internação. O registro diz: "perda máxima de 19 pedidos, R\$ 380". Escreva a mensagem que pede uma terceira assinatura, em até seis frases.
+:::
+::: solucao
+Uma versão: "Antes de publicar, falta uma linha no registro. Os R\$ 380 são o custo da comida. Se o pedido perdido for de uma dieta restrita, o custo é outro, e não sei qual. Peço que a nutrição responda duas coisas: o que acontece no quarto quando um pedido some, e em quanto tempo alguém percebe. Se a resposta mudar o valor por pedido, eu refaço a conta do lote. Até lá, sugiro gravar as dietas restritas antes de responder, o que atrasa essas telas em cerca de um décimo de segundo."
+
+**Correção, de 0 a 5.** Diz de quem é o custo que está no papel (1). Nomeia quem sofre a perda e não assinou (1). Faz uma pergunta cuja resposta pode mudar o lote (2). Propõe uma proteção provisória, com o preço (1). Perde ponto quem trata o valor em reais como má-fé.
+:::
+
+### O que a pesquisa deixa dizer
+É tentador concluir que as pessoas arriscam mais quando o risco é dos outros. A metanálise de Eleanor Batteux, Eamonn Ferguson e Richard Tunney, com 49 estudos, não achou diferença no conjunto. Quando as opções eram perdas, os participantes foram até **mais** cautelosos pelo outro [@batteux2019].
+
+O resultado tira o vilão da história e aponta outro lugar. Naqueles estudos, quem decide sabe que há outra pessoa na ponta. No registro do estacionamento, ela não aparecia: havia "59 pagamentos". Que a ausência no papel explique o erro é inferência desta aula, e não achado do estudo.
+
+**Um degrau acima.** Uma principal acrescenta uma coluna ao registro: "quanto custa para quem perde, e quem dessa área assinou". Uma diretora encontra a própria letra no problema. Foi ela que pediu decisões com uma assinatura da técnica e outra das finanças, para andar depressa. Andou. O custo que não era de nenhuma das duas foi parar na fila de Nilce, sem número e sem dono.
+
 ## Quando não usar
 Reunindo as contas e os casos, estas perguntas vêm antes da ferramenta. O quadro é da aula.
 

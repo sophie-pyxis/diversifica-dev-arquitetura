@@ -378,6 +378,67 @@ FlightTracker, Skybridge, TAO and Zanzibar were described by those who built the
 
 A similar question appears outside the large companies. Costa, in a master's dissertation at the University of Fortaleza, in Brazil, deals with replicated databases on mobile networks with intermittent connection, where people read and write at any copy, and proposes a protocol with no single point of failure that lets the person choose the isolation level [@costa2010]. It is the 1994 scenario with other equipment, and it is still current for anyone who pays on a bus with a poor signal.
 
+## "It worked here": what five tests are able to say
+A stale read only becomes a proven defect if somebody believes the person who saw it. The veterinary hospital, the people and the numbers in this scene are fictional.
+
+The ticket goes round three times:
+
+**Gislaine, night assistant:** I recorded Bidu's medicine at 2.10, opened the chart in the room next door and it was not there. I recorded it again. Now there are two doses on the chart, and I gave one.
+
+**Ramiro, support:** Tested five times, saved and appeared every time. Not reproduced. Advise user not to click twice.
+
+**Gislaine:** I did not click twice.
+
+Ramiro was careful. He repeated the test five times, which many people do not do. What is missing is the question of what five passes prove. Use the invented delay law from the "Watch it run" part: 98% of writes appear in 0.1 seconds on average, and 2% take 5 seconds on average. The tester opens the chart about 2 seconds after saving.
+
+```python rodar
+from math import exp
+
+
+def missing(t):
+    return 0.98 * exp(-t / 0.1) + 0.02 * exp(-t / 5)
+
+
+chance = missing(2)
+print(f"one attempt sees the defect: {chance:.1%}")
+print(f"five tests see nothing:      {(1 - chance) ** 5:.0%}")
+visits = 400
+print(f"cases a night in {visits}:         {visits * chance:.1f}")
+```
+
+With the defect **present**, five tests come out clean 93% of the time. And in 400 returns to a chart each night, it shows up about five times. Ramiro's test hardly tells the two worlds apart. What is more, he saved and read on the same computer, and Gislaine changed rooms. If the room next door reads from another copy, the two of them did not even run the same experiment.
+
+Mona Erfani Joorabchi and colleagues gathered 32,000 reports marked as not reproducible, from six software repositories. They were 17% of all reports, on average. Of those that were eventually fixed, the authors looked at 120, and 66% had indeed been reproduced at some point [@joorabchi2014]. We read the abstract, and it deals with reports among developers, and not with support for a clinic. For this scene, we take a modest reading: **"not reproduced" describes the test, and not the person who reported it**.
+
+### Who has to prove what
+Gislaine answers for the dose. At 7 am, the morning vet saw two lines with her name and asked, in front of the dog's owner, whether she had given double. She had not. The chart said she had, and her word was worth less than the chart.
+
+Ramiro closes 40 tickets a day and is measured on it. Last year, most of the doubled records really were double clicks. His hypothesis came from real cases.
+
+Noêmia coordinates the clinic. Her fear is the night when somebody does **not** record again, trusts the empty chart and gives another dose. There is a grave precedent in human medicine. In the accidents with the Therac-25 radiotherapy machine, in the 1980s, a software error made the screen indicate that the dose had not been delivered. The operator repeated it, and the dose had already gone out [@elish2019, p. 51]. The cause was different, and so was the harm. The shape is the one in this lesson: the screen says it did not happen, and a responsible person acts accordingly.
+
+### What to do until the guarantee arrives
+The full guarantee, with the version returned by the command and required on every screen, takes six weeks. Until then, there are three possible answers.
+
+- **Paper beside the computer.** It works tomorrow. It takes time from somebody who is already alone at night, and creates a third place to check.
+- **Block a second identical dose within four hours.** It prevents the doubled line. And it stops the assistant on the day a second dose really is needed.
+- **Ask instead of blocking.** Saving answers at once with the chart already updated. A second identical dose, checked against the write database, opens a question: "you recorded this dose at 2.10. Is this another one?".
+
+Noêmia chose the third. It costs one more read on the write side per dose, and one more tap for whoever really is giving a second. And it leaves a gap, which she had written into the notice for the night shift: anyone who only **opens** the chart in another room may still see it out of date for a few seconds. The ticket was reopened, with a new field for support: "which computer saved, which one read, and how long afterwards?".
+
+That left Bidu's chart. The second line was cancelled, with the reason: "record repeated because of screen delay; one dose given". And Ramiro wrote to Gislaine.
+
+::: exercicio Reopen a ticket you closed wrongly
+You answered "not reproduced" and now know that your test could not have seen the defect. Write the message to the person who reported it, in up to five sentences.
+:::
+::: solucao
+One version: "Gislaine, I have reopened your ticket. What you reported was right: the room next door reads from a copy that is sometimes late, and I tested on the same computer. I also suggested you had clicked twice, with no way of knowing, and I take that back. Bidu's chart now shows a single dose. From today, the screen asks before saving a second one; if a chart looks empty again, send me the room and the time."
+
+**Marking, from 0 to 5.** Says clearly that the report was right (1). Explains why the test did not see it (1). Takes back the assumption about the person, and not only the diagnosis (1). Repairs the record that stood against her (1). Asks for the data that helps next time, without handing her the work of proving it (1). Lose a mark for "we apologise for any inconvenience".
+:::
+
+**One step up.** A principal counts how many tickets were closed as "not reproduced" in the last three months and searches them for the words "vanished", "came back" and "doubled". It is a cheap measure of stale reads, and it has already been paid for. A director realises that a target of tickets closed per day taught the team to end a doubt at the very point where it gets expensive. What she measures in support decides whom the company believes.
+
 # agora
 ## Exercises, from the app screen to the proof
 Try them before opening the solution. The numbers are invented.

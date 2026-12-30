@@ -430,6 +430,47 @@ Outras mortes são mais lentas. Nas seis startups ouvidas pela pesquisa de São 
 | Ninguém nunca bate no limite | Está alto demais para dizer algo | Baixar até incomodar uma vez por semana |
 | O quadro está ótimo e quem pede reclama | A fila mudou de lugar | Publicar a espera de fora |
 
+## Na quarta-feira, o limite já tinha três furos, todos da mesma sala
+A sala de amostras de uma fábrica de calçados monta os modelos que vão para a feira. A cena é composta e fictícia, com números inventados. Saem 2 modelos por dia. Rosângela, que coordena a sala, anunciou na sexta um limite de 8. Ataliba, diretor comercial, respondeu ao e-mail com um polegar para cima.
+
+Na quarta, há 11 modelos abertos. Os três a mais vieram dele, um de cada vez, pela porta e não pela lista. Com 8 abertos e 2 saídas por dia, um modelo fica cerca de 4 dias na sala. Com 11, fica 5,5. Vera, a modelista, faz a pergunta que todos guardam: "o limite é para todo mundo ou é para a gente?".
+
+### O que havia em cada furo
+Rosângela não foi à sala dele com a conta. Foi com uma pergunta: "o que estava em jogo em cada um?". As respostas são diferentes entre si.
+
+- **O primeiro** era de um cliente que decide na feira, dali a nove dias. Ataliba tinha prometido o modelo antes de o limite existir.
+- **O segundo** era um favor a um representante antigo, sem data nenhuma.
+- **O terceiro** era "só trocar a cor". Trocar a cor ocupa a mesa de corte como qualquer outro.
+
+Ataliba também tem razão em algo. Ninguém lhe perguntou nada antes de fixar o número. O polegar queria dizer "vi", e Rosângela leu "aceito". Ele vive de pedidos que chegam sem aviso, e as metas da equipe dele vencem no fim da feira. Ela tem outra coisa a proteger: na semana passada, garantiu a três clientes menores que a vez deles não seria trocada.
+
+### Três respostas possíveis
+| Resposta | O que se ganha | O que se perde |
+|---|---|---|
+| Fazer os três e não comentar | Paz com a diretoria nesta semana | A sala aprende que o número vale para quem não tem sala |
+| Recusar os três pela regra | Coerência | O cliente da feira, e uma regra que Ataliba nunca aceitou |
+| Reservar 2 das 8 vagas para o comercial, com escolha dele | Ele decide o que entra, sem passar do total | As outras áreas ficam com 6, e o privilégio passa a estar escrito |
+
+Ela propôs a terceira, e pediu que ele a anunciasse. Ataliba pôs o cliente da feira em uma das vagas, a cor na outra e telefonou ao representante. Na quinta, disse à sala: "abri três sem perguntar o que eu estava empurrando. As minhas vagas são duas".
+
+**O preço.** Duas vagas com dono podem ficar vazias em uma semana fraca, e a sala não pode usá-las sem perguntar. Uma compradora de outra área perguntou, com razão, por que o comercial tem reserva e ela não. A resposta honesta é que ele tem mais poder para furar, e que a reserva torna esse poder visível e contável. Pode não ser suficiente para ela. A reserva será revista depois da feira.
+
+### Por que o furo de cima custa mais
+Tony Simons chamou de **integridade percebida** o quanto as pessoas veem alinhamento entre o que uma chefia diz e o que faz. No artigo que propôs a ideia, ele argumenta que quem observa tende a explicar o desencontro pelo caráter, "é falsa", e não pela situação. Propõe também que, com o tempo, a própria chefia presta menos atenção ao desencontro [@simons2002, p. 14 e 28 do manuscrito]. São proposições, e não medidas. Uma metanálise posterior, com o mesmo autor à frente, encontrou esse alinhamento associado a confiança, a desempenho na tarefa e a ajuda espontânea [@simons2015]. Lemos o resumo dela. São associações, e nenhum dos dois textos trata de limites de trabalho.
+
+A teoria dá um motivo para Rosângela começar perguntando. Vera já tinha a explicação pelo caráter pronta. A visita mostrou uma promessa anterior à regra, um hábito e um engano sobre a mesa de corte.
+
+::: exercicio A exceção veio de quem assinou
+Sua equipe combinou no máximo 12 pedidos abertos e termina 3 por dia. Na primeira semana, a diretora que aprovou o limite pôs mais 3, dizendo a cada vez "é só este". Escreva o que diria a ela, em até seis frases, e uma frase para a equipe.
+:::
+::: solucao
+Uma versão: "Os três entraram, e hoje há 15 abertos. Cada pedido passou de uns 4 para uns 5 dias. Preciso entender o que cada um protege, porque talvez o limite tenha esquecido um tipo de trabalho. Se algum tem data de fora, digo o que sai para ele entrar. Se isso vai se repetir, prefiro reservar vagas suas dentro das 12. Você conta à equipe, ou contamos juntas?" À equipe: "a diretora e eu vamos decidir até amanhã o que sai; até lá, ninguém começa o décimo sexto".
+
+**Correção, de 0 a 5.** Traz a conta certa, 4 e 5 dias (1). Pergunta o que há em cada pedido antes de julgar (1). Oferece uma saída que cabe no total (1). Pede que a própria diretora fale com a equipe (1). Não a expõe na mensagem à equipe nem finge que nada houve (1).
+:::
+
+**Um degrau acima.** Quem é principal não anuncia um limite antes de conversar com quem tem poder para furá-lo, e trata um polegar em e-mail como leitura, não como acordo. Uma diretora se pergunta quantas regras aprovou sem notar que valiam para ela. A sala não mediu o que Ataliba disse na sexta. Mediu quem entrou pela porta na segunda.
+
 ## Quando não usar um limite
 - **Quando esperar fora é mais perigoso que esperar dentro.** O caso das ambulâncias.
 - **Quando os tamanhos são muito desiguais e ninguém pode cortá-los.** Primeiro as vagas por tamanho.

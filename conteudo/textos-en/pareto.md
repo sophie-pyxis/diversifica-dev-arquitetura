@@ -471,6 +471,59 @@ An item leaves the ranking when its consequence cannot be traded for hours or mo
 
 Medicine lives with this dilemma in rare diseases. About 80% of people with a rare disease have one of 149 diseases. Alexandra Berger and colleagues examined German medical education and recommend that it include the most frequent of that group, since not everything fits. The argument is sensible, and the study itself acknowledges the limit: the ultra-rare ones stay outside [@berger2024]. For the other 20%, a well-calculated priority has the face of a closed door. Pareto helps to spend the first budget well. Somebody has to answer for the second.
 
+## "Split my bar into three"
+A trading centre that buys flowers from small farms and delivers to florists lost 270 thousand reais in one half-year. The case is fictional, and the numbers are invented. This is the chart that was going to the directors on Thursday.
+
+| Cause | Loss (thousand R\$) | Share |
+|---|---|---|
+| Cold room | 96 | 36% |
+| Picked at the wrong point | 70 | 26% |
+| Transport | 60 | 22% |
+| Cancelled order | 44 | 16% |
+
+On Tuesday, Gaspar, who looks after the cold room, asks for a correction: "the cold room is three different faults. Compressor, 38. Door left open, 33. Sensor, 25. Whoever fixes one does not fix the other". Berenice, who built the sheet, redraws it. The new first bar is picking, with 70.
+
+The trouble is that picking has nobody in the room. It is done by 37 families, and the fix is already in the minutes: take money off the payment for any flower that arrives too open.
+
+### Gaspar is right, and that does not settle it
+His argument is the one in this lesson: a cause that is fixed in three ways is three causes. He also has a reason he did not mention. Last half-year, the first bar was his, and the meeting ended with the sentence "maintenance is not coping". Nobody asked about the compressor, which is 14 years old.
+
+Berenice has a reason too for wanting to finish quickly. This is the third version of the sheet, and any change made after seeing the order looks like a fix. She goes to Honorina, who receives the flowers and talks to the farms every day. "Take money off whom?", asks Honorina. "Of the 70, about 34 come from people who joined this year and never received the table with the picking point. Another 21 were in the week of the rain."
+
+Berenice then applies the same knife to every bar: **split when the fix and the person who fixes it change**.
+
+| Cause, with the same cut | Loss (thousand R\$) |
+|---|---|
+| Cancelled order | 44 |
+| Compressor | 38 |
+| Wait at the dock | 36 |
+| New farms with no guidance | 34 |
+| Cold room door left open | 33 |
+| Sensor | 25 |
+| Unsuitable box | 24 |
+| Week of rain | 21 |
+| Fragile variety | 15 |
+
+The new leader is a line nobody was discussing: cancellation, which did not split because it has a single rule, owned by sales. And the distance between the first few is so small that the order decides almost nothing. What decides is the price of each fix. A door spring costs 6 thousand and goes after 33. A visit to the new farms costs less.
+
+**The price of the choice.** The handsome chart, with one tall bar, died. The directors wanted a culprit and received nine lines. Sales, which had thought the meeting was about other people, left annoyed. Gaspar won the split and lost his cover: the 14-year-old compressor is now on the list under its own name, and the open door is a habit of his team.
+
+### Choosing the rule after seeing the result
+Nobody here lied. Linda Babcock and George Loewenstein reviewed studies in which people judged what was fair in a dispute. The judgement leaned towards their own side, and part of that came from weighing the information selectively. The bias appeared in the laboratory and also in pay negotiations between teachers' unions and school boards in Pennsylvania. There were ways to reduce it [@babcock1997]. We read the abstract. These are negotiations, and not charts. The bridge is ours: a category cut is a decision about who pays, and each person finds natural the cut that spares them. Berenice included, in her hurry to finish.
+
+That gives a working order. Write the rule for the cut before the totals, as the completed sheet asks. If somebody contests it later, the challenge is welcome on two conditions: it applies to every bar, and both versions stay on the back.
+
+::: exercicio A bar asks to leave the stage
+A haulage company's delays, in hours: sorting 80, traffic 65, wrong address 55. The head of sorting asks to split her bar into "conveyor" (45) and "label reading" (35). Traffic would move to first place. The drivers, who are contractors, are not at the meeting. What do you answer, and what do you do with the other bars?
+:::
+::: solucao
+"The split makes sense if the person who fixes the conveyor is not the one who fixes the reading. I will apply it, and I will put the same question to the other two. In traffic, I want to separate routes we planned badly from streets that were blocked. In addresses, what came wrong from the customer and what we typed wrong. I will show both versions, say that the rule changed after we saw the order, and bring in one of the drivers before deciding anything about them."
+
+**Marking, from 0 to 5.** Accepts what is right in the request (1). Applies the same cut to every bar (1). Says that the rule changed after the order and keeps both versions (1). Notices who would rise to the top without being present, and invites them (1). Does not accuse the head of sorting of a manoeuvre (1).
+:::
+
+**One step up.** A principal watches who ends up with the first bar after each change of cut; if it is always somebody outside the room, there is a problem with the list. A director remembers how she received the last one. She asked the tallest bar "why are you not coping?", and taught every manager to arrive with a knife.
+
 ## The first bar shrank, and the others "grew"
 The engine was repaired. In the next quarter it costs 0, and the rest stays the same: tyre 20, door 18, display 5. Total, 43. The new chart shows the door with 42% of the hours. In the previous one, it had 17%.
 

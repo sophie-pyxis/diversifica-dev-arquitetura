@@ -522,6 +522,44 @@ A regra por trás: vale estender o prazo de $d$ para $d'$ enquanto o ganho $v \c
 
 Os valores são julgamento, e esse é o ponto. A conta obriga a dizer, antes, que as ofertas valem menos do que o cartão. Sem ela, todas as partes têm o mesmo prazo, e a parte de quem está mais acima no organograma vira obrigatória.
 
+## "Opcional" é um termo da ficha, e alguém o ouve como veredito
+A conta acima obriga a dizer que uma parte vale menos do que outra. Quem cuida daquela parte também escuta. A cena é composta e fictícia, com números inventados.
+
+Uma empresa de bicicletas compartilhadas vai refazer a tela "liberar bicicleta". Ela junta três serviços: Estações diz quantas bicicletas há ali, Conta confere o crédito, e Rotas sugere o caminho. Laís, que desenha o compositor, leva a ficha pronta à reunião. Na linha de Rotas está escrito "opcional".
+
+Benício coordena Rotas, com cinco pessoas. "Opcional é o que se corta quando falta dinheiro", diz. "Rotas é o coração do produto." Laís responde com o número que trouxe. A tela abre 62 mil vezes por dia útil, e Rotas não responde em 1,3% delas. Se fosse obrigatória, 806 aberturas por dia terminariam com alguém a pé, ao lado de uma bicicleta livre. Benício repete que Rotas importa. Laís repete o número. Odete, a diretora, encerra: "depois vocês se acertam".
+
+Os dois falavam de coisas diferentes, e cada um tinha razão na sua. Laís descrevia uma manhã de falha. Benício pensava no orçamento: no ano anterior, uma área que Odete chamou de "acessória" perdeu duas vagas. Ninguém tinha dito que a palavra da ficha não servia para aquilo.
+
+### O fato que não apareceu na reunião
+No dia seguinte, Laís foi procurá-lo sem a ficha. Fez outra pergunta: "quando Rotas não responde, qual é a pior coisa que pode acontecer com quem pedala?".
+
+A resposta veio na hora. Há quatro trechos fechados por obra, e 2,1% das viagens passariam por um deles. O aviso sai de Rotas. Sem ele, cerca de 17 daquelas 806 pessoas seguiriam para um trecho fechado.
+
+"Por que você não disse isso ontem?" "Você estava provando que eu não faço falta. Ia parecer desculpa."
+
+Corinne Bendersky e Nicholas Hays estudaram esse tipo de disputa, em que se discute a posição de cada um no grupo, e não a tarefa. Ela prejudicou o desempenho dos grupos e atrapalhou a troca de informação mais do que outros tipos de conflito [@bendersky2012]. Lemos o resumo. São grupos de trabalho, e não donos de serviços; a leitura da cena por esse estudo é da aula. Cuidado também com o uso contrário. Quem insiste nem sempre disputa lugar. Às vezes "isto é importante" quer dizer só isso, e faltou alguém perguntar "importante para quem, e em que hora?".
+
+### Partir a parte
+Obrigatória, Rotas protege 17 pessoas e deixa 806 sem bicicleta. Opcional, como na ficha, faz o inverso. Laís propõe separar o que estava junto. O **desenho do caminho** passa a ser dispensável para abrir a tela, com prazo curto. O **aviso de trecho fechado** viaja na resposta de Estações, que já é obrigatória e guarda uma cópia da lista, renovada a cada hora.
+
+O arranjo cobra de todos. Estações ganha um dado que não é dela e mais uma rotina para vigiar. Um trecho fechado agora pode levar até uma hora para aparecer. Benício deixa de ser o único caminho do aviso, e diz que isso o incomoda. Laís perde a ficha de uma palavra só: a coluna "obrigatória?" vira "a tela abre sem ela?".
+
+Mudar a palavra não resolve o medo do corte. Isso só Odete podia responder, e Laís pediu por escrito: "a ficha da tela não será usada para decidir verba". Odete aceitou com uma ressalva honesta. A verba de todas as áreas seria revista em março, por outros critérios, e ela não prometia o resultado.
+
+::: exercicio Conte que a tela vai abrir sem ele
+Um colega cuida de uma parte que não vai mais segurar a tela. Escreva a pergunta que você faria antes de decidir e, depois, a mensagem, em até seis frases.
+:::
+::: solucao
+**A pergunta:** "quando a sua parte falta, qual é a pior coisa que acontece com quem está usando?".
+
+**Uma versão da mensagem:** "Benício, a tela vai abrir mesmo quando Rotas não responder: hoje seriam 806 aberturas travadas por dia. Você me contou dos trechos fechados, e por isso o aviso passa a ir junto de Estações, com Rotas escrita como origem. Isto decide o que fazer em uma falha, e não o valor da área. Verba é com a Odete, e já perguntei a ela. O que ainda não vi?"
+
+**Correção, de 0 a 5.** A pergunta vem antes e pode mudar o desenho (2). A mensagem mostra o efeito em quem usa, sem comparar áreas (1). Separa falha de valor e não promete o que você não decide (1). Dá crédito pelo que a pessoa contou (1). "Sua área continua muito importante", sem mais nada, não pontua.
+:::
+
+**Um degrau acima.** Uma principal lê cada coluna da ficha perguntando quem pode usá-la contra quem, e resolve isso antes da reunião. Odete precisa reconhecer a parte dela. Foi a palavra "acessória", seguida de duas vagas a menos, que ensinou a empresa a ler criticidade como ameaça. Desde então, todo dono de serviço tem um bom motivo para pedir "obrigatória", e as telas ficam um pouco mais frágeis a cada pedido atendido.
+
 ## Quando a conta vira para a cópia pronta
 A primeira passada recusou a cópia com tudo junto e disse que ela vence com oito serviços. De onde vem o ponto de virada? Conte o trabalho por segundo.
 

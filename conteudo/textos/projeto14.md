@@ -28,6 +28,22 @@ Nos últimos dez anos elas se misturaram. O caso mais claro está em Bornholt e 
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="158" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">código</text><text x="158" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">real</text><text x="222" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">todas as</text><text x="222" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">ordens</text><text x="292" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">todo</text><text x="292" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">tamanho</text><text x="360" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">em</text><text x="360" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">operação</text><rect x="8" y="58" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="82" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">queda injetada</text><circle cx="158" cy="77" r="10" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="222" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 77h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 77h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 77h12" stroke="#a9b7c6" stroke-width="2"/><rect x="8" y="104" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="128" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">propriedade</text><circle cx="158" cy="123" r="10" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="222" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 123h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 123h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 123h12" stroke="#a9b7c6" stroke-width="2"/><rect x="8" y="150" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="174" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">histórico</text><circle cx="158" cy="169" r="10" fill="#facc15" stroke="#facc15" stroke-width="2"/><circle cx="222" cy="169" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 169h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="169" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 169h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="169" r="10" fill="#facc15" stroke="#facc15" stroke-width="2"/><rect x="8" y="196" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="220" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">modelo</text><circle cx="158" cy="215" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M152 215h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="222" cy="215" r="10" fill="#c084fc" stroke="#c084fc" stroke-width="2"/><circle cx="292" cy="215" r="10" fill="#c084fc" stroke="#c084fc" stroke-width="2"/><circle cx="360" cy="215" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 215h12" stroke="#a9b7c6" stroke-width="2"/></svg>
 ```
 
+## Seis pessoas leem a palavra "garantido"
+As quatro perguntas são técnicas. Quem as faz não é. O Banco Alameda é fictício, e as pessoas também. Você trabalha ao lado de Iná, que escreve os testes.
+
+| Quem | O que faz | O que entende por "sobrevive à falha" | O que teme |
+|---|---|---|---|
+| **Iná** | testa o pagamento | cada queda listada tem uma volta medida | assinar algo que não mediu |
+| **Valdir** | escreveu o publicador | o programa dele não perde aviso | virar o nome do incidente |
+| **Samanta** | cuida do produto e prometeu a data | segunda-feira, 8h, para todo mundo | explicar um atraso que não entende |
+| **Otacílio** | dirige a área de pagamentos | ninguém vai me ligar | descobrir o problema pelo conselho |
+| **Zuleica** | faz a conferência diária | sou a última a olhar | deixar passar uma linha |
+| **Gisele** | cuida do sistema da outra instituição | se veio repetido, a culpa é de quem mandou | mudar algo que funciona há anos |
+
+Rosa não está na tabela porque ninguém a convidou. Ela entende uma coisa só: pagou uma vez, tem de sair uma vez.
+
+Repare que ninguém mente ao dizer "está garantido". Cada um garante um pedaço e ouve o todo. A palavra atravessa a sala sem que ninguém perceba que ela mudou de sentido no caminho. Neste projeto, escrever o que se provou é metade do trabalho. A outra metade é conseguir que a frase chegue inteira a quem decide.
+
 # imagine
 A ponte acerta no essencial: a engenheira escolhe a carga, mede e assina só o que mediu. E acerta em um detalhe discreto: quem mede não é quem construiu. No programa da aula, o `assert` lê o saldo do banco, e não de uma variável do próprio pagamento.
 
@@ -187,6 +203,54 @@ comparar()
 Leia por coluna. **Sem queda, as seis versões são iguais**: o teste do dia bom não distingue o certo do errado. Com uma queda, quatro defeitos aparecem, cada um em 2 dos 12 instantes. A sexta versão passa em todas as quedas simples e só cai com duas. Quem para na coluna do meio aprova um recebedor que credita em dobro na terceira entrega.
 
 Repare também na mudança de método. A aula escolheu três pontos e deu nomes. Aqui a queda pode ser em *qualquer* passo, e ninguém precisou imaginar onde. Quando o número de passos é pequeno, enumerar é melhor do que ter bom gosto.
+
+## Quinta-feira, 16h: um defeito que ninguém provou que existe
+O lançamento é na segunda. A sexta versão da tabela acaba de passar por todas as quedas simples. Iná mostra a tela a Samanta: "este recebedor credita em dobro na terceira entrega, e os nossos testes de quarta-feira teriam aprovado".
+
+Samanta faz a pergunta certa: "o recebedor de verdade é assim?". Iná não sabe. O código é da instituição de Gisele, e o contrato diz só que ela "trata duplicidades".
+
+"Então não achamos um defeito", diz Samanta. "Achamos uma dúvida."
+
+As duas estão certas. A dúvida tem um tamanho, e dá para calculá-lo. Suponha 900 mil pagamentos por mês, com uma entrega repetida a cada 2 mil. Quantos chegam à terceira?
+
+```python rodar
+pagamentos, repete, valor = 900_000, 1 / 2000, 180
+for nome, de_novo in [("quedas independentes", 1 / 2000), ("quedas que vêm juntas", 1 / 20)]:
+    casos = pagamentos * repete * de_novo
+    print(f"{nome:<22} {casos:5.1f} por mês, {casos * valor:6.0f} reais")
+```
+
+A diferença entre um caso a cada quatro meses e vinte e dois por mês está em uma hipótese: se uma repetição torna a próxima mais provável. Quedas costumam vir juntas, porque a causa ainda está lá, como em [aula:catalogopadroes]. Samanta esperava ouvir "é raro". Ouviu "depende disto, e isto nós não medimos".
+
+### A mensagem de três semanas atrás
+Valdir, que estava quieto, abre o canal da equipe e lê o que escreveu no começo do mês: "acho que o parceiro esquece a chave depois de um tempo. Alguém sabe?". Sessenta pessoas no canal. Nenhuma resposta. Ele achou que, se fosse importante, alguém diria.
+
+Aqui há uma tentação: perguntar por que ele não insistiu. A pergunta mais útil é por que uma dúvida sobre dinheiro não tinha para onde ir, além de um canal com sessenta pessoas. Iná escreve no registro: "risco apontado por Valdir no dia 4". É crédito, e é verdade. Se ela escrevesse "descoberto pelos testes", ele pensaria duas vezes na próxima.
+
+Um experimento ajuda a entender o silêncio, e a desconfiar da coragem repentina. Park, Im e Keil estudaram quando alguém conta a má notícia de um projeto de tecnologia. A disposição mudava conforme de quem era a falha, e podia **subir** quando ela era de um fornecedor de fora [@park2008]. Lemos o resumo. Note como a conversa já ia por aí: "o problema é da Gisele". Pode ser. O contrato vago foi assinado pelos dois lados.
+
+### Quatro saídas para segunda-feira
+| Saída | O que ganha | O que custa, e a quem |
+|---|---|---|
+| Lançar como está | a data | se a dúvida for real, até uns 4 mil reais por mês saem em dobro, e parte não volta |
+| Adiar duas semanas | tempo para a resposta e o conserto | Samanta desmarca com o conselho; a equipe perde crédito por algo que talvez não exista |
+| Lançar para todos, com uma trava que segura a terceira entrega | a data, e nenhum crédito em dobro por esse caminho | a trava foi escrita ontem à noite, e ninguém a quebrou de propósito ainda |
+| Lançar para 5% das contas, até 200 reais por pagamento, com a trava | a data, menor; e o que der errado cabe na mão | um lançamento sem festa, e alguém para olhar cada pagamento segurado |
+
+A trava merece uma segunda leitura, porque ela é a primeira definição desta aula com gente dentro. Segurar a terceira entrega protege a **segurança**: ninguém recebe duas vezes. E ataca o **progresso**: aquele pagamento fica parado até uma pessoa consultar. Com 5% das contas, a conta pessimista dá cerca de um caso por mês. Alguém como Rosa vai esperar, e precisa ler na tela que o pagamento está em verificação, em vez de "erro".
+
+Iná não escolhe. Ela recomenda, e escreve a Samanta e a Otacílio, juntos, para que nenhum dos dois ouça a versão do outro:
+
+"Recomendo lançar na segunda para 5% das contas, até 200 reais. Provamos todas as quedas simples do nosso lado. Não sabemos se o parceiro lembra da chave depois da primeira repetição. Se não lembrar, no pior cálculo seriam 22 pagamentos em dobro por mês com todas as contas, e um com 5%. A trava evita isso e segura o pagamento até alguém consultar. Perguntei a Gisele hoje. Amplio quando a resposta vier com teste. Preciso do sim dos dois até amanhã, ao meio-dia."
+
+Otacílio responde com uma linha: "por que só soube disso hoje?". É justo, e a resposta também foi: "porque só hoje fizemos o teste que mostra. A dúvida existia desde o dia 4 e não chegou a quem podia perguntar ao parceiro". Ele assina. Samanta também, sem esconder que preferia a festa.
+
+### A sorte não pode virar método
+Na terça, Gisele responde. O sistema dela lembra da chave para sempre depois de uma repetição. O que ele esquece é qualquer chave com mais de 24 horas. **O defeito imaginado não existia, e outro, ao lado, sim.** Valdir tinha acertado quase palavra por palavra. O publicador ganhou um limite: aviso com mais de 20 horas não é reenviado, é consultado.
+
+Agora imagine a outra história. Lançam para todos na segunda, e o acaso ajuda: em três meses, nenhum aviso passa de um dia. O que a empresa aprende sobre Iná? Que ela exagera.
+
+Dillon, Tinsley e Rogers testaram esse julgamento. Escreveram o caso de um gestor de missão espacial que pula uma revisão e decide não investigar um problema improvável e grave. As decisões eram idênticas, e o fim mudava: sucesso, fracasso, ou um defeito que só não foi fatal por sorte. Entre 24 gestores da Nasa e 178 estudantes, a capacidade de decidir dele recebeu 4,7 no sucesso, 4,4 no quase desastre e 3,8 no fracasso, em uma escala até 7. As duas primeiras notas não se distinguiam com segurança [@dillon2006, p. 12, 13 e 16]. É um texto de conferência, com um caso no papel. A defesa que ele sugere é barata: **julgue a decisão pelo que se sabia na quinta-feira**, e por isso escreva na quinta-feira o que se sabia.
 
 ## Enumerar para de caber; sortear, não
 Com $n$ passos e $k$ quedas há $\binom{n}{k}$ cenários. Doze passos e duas quedas dão 66. Duzentos passos e quatro quedas passam de 64 milhões, e isso sem contar a ordem das mensagens. Nesse tamanho, sortear parece desistir. Majumdar e Niksic mostraram por que não é, com um argumento curto [@majumdar2018, p. 46:4].
@@ -700,6 +764,15 @@ Os textos abaixo foram lidos na versão vigente em 26 de dezembro de 2026, no po
 
 **O teste de queda entra pelo relatório.** A Resolução CMN 4.893, com a redação de dezembro de 2025, manda incluir no relatório anual os resultados dos testes de continuidade, com cenários de indisponibilidade causada por incidentes (art. 8º, § 1º, IV) [@cmn4893]. A Resolução BCB 85 traz regra equivalente para instituições de pagamento e outras que ela lista [@bcb85]. O texto pede o resultado, e não diz qual método usar. Quem chega com os pontos de queda, a matriz de defeitos plantados e as hipóteses da prova tem o que anexar.
 
+### A frase do contrato que os dois lados assinaram
+A obrigação de repetir a resposta anterior está escrita na norma. No contrato entre as duas instituições, ela virou "trata duplicidades". Cada lado leu o que lhe convinha, sem perceber que era uma leitura.
+
+Iná poderia abrir a conversa com o artigo na mão. Teria razão, e Gisele responderia por meio do jurídico, em trinta dias. Gisele também tem um bom motivo para se fechar: o sistema dela atende quarenta instituições, funciona há anos, e a última vez que alguém "só perguntou" terminou em auditoria.
+
+A mensagem que saiu foi outra: "Gisele, testando o **nosso** lado, descobrimos que o resultado depende de por quanto tempo vocês lembram de uma chave. Hoje não sabemos responder isso à nossa diretoria. Podemos mandar o mesmo pagamento de teste três vezes, com uma hora e com 25 horas de intervalo? Mando os resultados a vocês primeiro".
+
+O pedido é pequeno, começa pela própria lacuna e promete que ela não será surpreendida. Também tem um custo. Se o teste mostrar um defeito do lado de lá, Iná terá dado ao parceiro alguns dias para se explicar antes de avisar outras instituições. Ela combinou o prazo antes, dois dias, e disse a Gisele que o risco subiria com ou sem resposta. Cortesia com prazo é diferente de silêncio combinado.
+
 # quebre
 ## Quatro ferramentas olharam para o mesmo lugar e não viram
 O TigerBeetle é um banco de dados feito para contabilidade: ele guarda contas e transferências, e quase nada mais. É testado com dedicação incomum. Um simulador reproduz um grupo inteiro de máquinas, com relógio, disco e rede defeituosos, e repete qualquer execução a partir de um número. Em 2025, a equipe pagou uma análise externa ao Jepsen, projeto de Kyle Kingsbury.
@@ -739,6 +812,26 @@ Toda a prova apoia-se em "a transação é atômica e durável". Zheng e colegas
 Rebello e colegas olharam um degrau abaixo: o que acontece quando o pedido de gravar de verdade, `fsync`, *falha*. Estudaram três sistemas de arquivos e cinco programas, entre eles PostgreSQL, SQLite e Redis. Nenhuma das estratégias encontradas era suficiente, e o desfecho podia ser perda ou corrupção de dados [@rebello2020].
 
 São estudos de 2014 e 2020, sobre as versões da época. Não servem para dizer que o banco de hoje é ruim. Servem para calibrar a frase "o banco garante". A garantia é um produto de software sobre um disco e tem taxa de defeito. A conferência diária do projeto é a peça que não depende dela, porque compara duas gravações feitas por instituições diferentes.
+
+## A conferência é uma peça, e quem a opera é Zuleica
+Todas as camadas desta aula deixam algo passar, e o que passa chega a uma lista. Todo dia, às 9h, Zuleica recebe as diferenças entre os dois bancos. São umas 240 linhas. Em um dia comum, 238 são pagamentos em trânsito, que se resolvem sozinhos. Duas pedem ação.
+
+No segundo mês, em um dia 12, ela marcou como "em trânsito" um crédito repetido de 40 para Davi, a quem Rosa tinha pagado. O engano apareceu nove dias depois. Na reunião, alguém disse: "a conferência devia ter pego".
+
+Devia, e a frase esconde o resto do caminho. O aviso saiu duas vezes, com chaves diferentes, porque uma correção manual na fila tinha gerado chave nova. Nenhum teste cobria correção manual. Nenhum alarme olhava para valor e conta iguais no mesmo minuto. Zuleica foi a quinta camada a falhar e a única que tinha nome.
+
+Jeremy Wolfe e colegas estudaram quem procura alvos raros em imagens, como em bagagens e exames. Quando o alvo aparece em 1% ou 2% das vezes, as pessoas o perdem muito mais do que quando aparece em metade. Várias tentativas de levá-las a um critério melhor falharam. Funcionaram períodos curtos de treino com muitos alvos e resposta completa [@wolfe2007]. Lemos o resumo, e uma lista de pagamentos não é uma imagem. Mas a lista de Zuleica tem 0,8% de casos reais. Pedir a ela mais atenção é apostar no que costuma falhar.
+
+O desafio da primeira passada já traz metade da saída. Um pagamento pendente há menos de 10 minutos não é erro. Com essa regra aplicada **antes** da lista, sobram nove linhas, e duas são reais. O trabalho muda de natureza. O custo é que uma perda verdadeira demora 10 minutos a mais para aparecer, e que alguém precisa cuidar da regra, porque um filtro errado esconde sem avisar. A outra metade foi ideia dela: toda semana, Iná planta duas diferenças falsas, e Zuleica sabe que elas existem, embora não saiba quais são. O teste é da lista, e não dela. Isso foi combinado por escrito.
+
+### O telefonema para Davi
+Falta a parte que nenhuma prova desta aula cobre. Davi já gastou os 40. O banco errou, e o dinheiro não era dele.
+
+Alguém propõe debitar a conta e pronto. Outra pessoa propõe esquecer, porque a ligação custa mais do que 40. A primeira trata Davi como quem fez algo errado. A segunda parece generosa, e deixa sem resposta o próximo caso, de 4 mil. Antes de qualquer das duas, o jurídico diz o que o banco pode fazer sem autorização da pessoa. Só então alguém liga:
+
+"Davi, no dia 12 creditamos duas vezes o mesmo pagamento de 40. O erro foi nosso, e a Rosa não pagou a mais. Precisamos acertar isso com você. Se devolver agora aperta, combinamos uma data. Nada sai da sua conta sem você saber. Tem alguma cobrança que caiu por causa disso?"
+
+A última pergunta é a que mais ensina o projeto. Um crédito errado não termina no saldo: a pessoa decide com base nele, como em [aula:lerescrita]. E quem liga leva no bolso um limite combinado, até quanto pode perdoar sem perguntar a ninguém. Sem isso, a empresa manda uma pessoa pedir desculpas e lhe tira o poder de consertar.
 
 ## O cenário de falha que o ambiente de teste não deixa ver
 Meiklejohn propôs injetar falhas nas chamadas entre serviços já durante o desenvolvimento, dentro do teste funcional, e levou a técnica a uma empresa de entregas com mais de 500 serviços. O primeiro resultado foi estranho: *menos* falhas do que o esperado. Olhando de perto, muitos testes chamavam dependências que nem estavam simuladas. Elas já respondiam erro o tempo todo, e os testes passavam assim mesmo [@meiklejohn2024, p. 101]. Injetar falha em quem já está falhando não ensina nada.
@@ -830,6 +923,15 @@ Saldo inicial 100. Um pagamento de 40 começa no instante 0 e fica sem resposta.
 Não existe. O pagamento de 30 terminou em 7, antes da leitura que começou em 8. Ela precisa enxergá-lo, então 100 é impossível. Sem essa leitura há explicação: 30 sai, lê-se 70, o pagamento de 40 tem efeito entre 10 e 13, lê-se 30. O pagamento sem resposta só se decidiu bem depois de começar, e isso é permitido.
 :::
 
+::: exercicio "Está garantido?"
+Amanhã, a diretoria decide se o pagamento abre para todas as contas. Você provou todas as quedas simples, com dois pagamentos. Não testou processo morto. O parceiro respondeu por mensagem, sem teste, que lembra da chave por 24 horas. O diretor pergunta: "está garantido?". Escreva a resposta em até oito frases, para ser lida sem você na sala.
+:::
+::: solucao
+Uma versão: "Recomendo abrir para 30% das contas amanhã e para todas em dez dias. Está provado que uma queda, em qualquer passo do nosso programa, não cobra nem credita duas vezes. Não está provado o que acontece quando a máquina desliga no meio; o teste fica pronto na quinta. Dependemos também de o parceiro lembrar da chave por 24 horas: ele disse que sim, e ainda não vimos o teste. Por isso, aviso com mais de 20 horas é consultado, e não reenviado. Se algo escapar, a conferência mostra no dia seguinte, e o valor por pagamento está limitado a 200 reais. Paro a abertura se houver um crédito em dobro ou mais de cinco pagamentos segurados em um dia. Quem decide parar é Iná, a qualquer hora, sem precisar de reunião."
+
+**Correção, de 0 a 5.** Recomenda, em vez de só listar riscos (1). Separa o provado, o não testado e o que depende da palavra de outra pessoa (2). Diz o tamanho do dano possível e quem o vê primeiro (1). Dá o sinal de parada e o nome de quem pode parar (1). Vale no máximo 2 a resposta que diz "sim, está garantido" ou "nada é 100% garantido": a primeira é falsa, e a segunda não ajuda ninguém a decidir.
+:::
+
 ## Um roteiro de pesquisa para seis semanas
 **Pergunta.** Em fluxos de pagamento pequenos, qual conjunto de quedas acha mais defeitos plantados com o mesmo tempo de execução: pontos escolhidos por quem escreveu o código, todas as quedas simples, ou quedas sorteadas em pares?
 
@@ -856,6 +958,21 @@ Um projeto real não faz tudo. A ordem abaixo é uma opinião desta aula, apoiad
 | Conferência diária entre os dois lados | o que escapou de tudo acima | erro igual nos dois lados |
 
 O custo do meio da tabela é menor do que a fama. No nó do S3, propriedades e modelos ocupam 13% do código, e a primeira versão levou dois especialistas por nove meses e um terceiro por três; depois disso, a própria equipe passou a manter e ampliar as verificações [@bornholt2021, p. 11]. É um caso de uma empresa muito grande, em um componente crítico. Para um fluxo com quatro passos, o equivalente é uma tarde e as tabelas desta aula.
+
+## O que cada camada de prova pede de alguém
+A tabela dos degraus diz o que cada prova entrega. Cada uma também depende de uma conduta, e é por ela que costuma falhar primeiro.
+
+| Camada | A conduta que a sustenta | Como ela se perde |
+|---|---|---|
+| As quatro promessas escritas | produto e engenharia assinam a mesma frase | cada área guarda a sua versão |
+| Versões estragadas de propósito | quem escreveu o código aceita vê-lo quebrado | o resultado vira nota de alguém |
+| Hipóteses do modelo | cada uma tem quem a vigie | a dúvida vai para um canal de sessenta pessoas |
+| Limite na abertura | quem prometeu a data aceita um lançamento menor | a data vira a única promessa que importa |
+| Conferência diária | quem confere pode parar o processo | ela responde pelo erro sem poder evitá-lo |
+
+**Um degrau acima, como principal.** Você não vai revisar o próximo pagamento. Vai deixar três coisas que funcionam sem você: um modelo de parecer que separa provado, não testado e prometido por terceiros; uma regra de que toda hipótese tem um nome ao lado; e um lugar com prazo de resposta para dúvidas como a de Valdir. Procure também o que atrapalha no seu próprio hábito. Se as pessoas só trazem risco com prova pronta, talvez seja porque você pergunta "tem certeza?" antes de "o que você viu?".
+
+**Como diretora.** Leia a pergunta de Otacílio outra vez: "por que só soube disso hoje?". Parte da resposta é dele. A data foi ao conselho antes de o contrato com o parceiro dizer o que era tratar duplicidade. Ninguém recebeu verba para testar o lado de lá. E a frase "não quero surpresas", dita em janeiro, ensinou a equipe a esperar por certezas antes de falar. O que ele pode mudar não está no código. É prometer ao conselho uma abertura em etapas, com o critério de cada uma. É perguntar, em todo lançamento, "o que ainda não sabemos, e quem percebeu primeiro?". E é agradecer em público a quem fez a data encolher, em um dia em que nada deu errado, porque é nesse dia que todos esquecem o motivo.
 
 ## Onde a pesquisa ainda discute
 ::: aberto Máquinas que escrevem a especificação

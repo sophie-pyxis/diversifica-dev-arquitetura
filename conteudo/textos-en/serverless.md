@@ -515,6 +515,52 @@ The way out is not to promise one value. It is to hand over three.
 
 The third line is the one that reassures or alarms. If 3,500 is unacceptable, the cap is too high for the money, even if the database can take it. A cap of 5 would lower the line to some 216 dollars and make the migration take half an hour. Whoever approves the budget understands that trade better than any explanation of cold starts. The table counts running only; logs, network and storage get lines of their own. The rest of the practice is in [aula:finops].
 
+## The house would save 157 thousand, and two areas were against it
+An institute runs language exams. Four times a year, tens of thousands of people arrive in the same minute; the rest of the time, almost nobody. It is the case described by the peak and average theorem. The institute, the people and the numbers in this scene are fictional, in thousands of pounds a year.
+
+| Pocket | Fixed servers | Functions | Difference |
+|---|---|---|---|
+| Infrastructure (Dagmar) | 420 | 60 | −360 |
+| Exams product (Hermes) | 0 | 150 | +150 |
+| Hours for Hermes's team to operate it | 0 | 52.8 | +52.8 |
+| **Institute** | **420** | **262.8** | **−157.2** |
+
+Edite, the architect, took the last line to the meeting. She expected applause. Dagmar asked whether security had been heard. Hermes thought it was too soon. Both objections were technical, and neither mentioned what was worrying the person who raised it.
+
+Edite read the table again, one line at a time, with the question that was missing: what happens to **this** person in January?
+
+- **Dagmar** loses 360 of budget. At the institute, the size of the budget sets how many people an area may have. Two of her five posts would go under review. The saving was built with her help, and the reward would be redundancies.
+- **Hermes** has a limit of 1,100, and his team's bonus depends on staying within it. The new bill breaks the limit by almost 14%. He would be punished for accepting the project that saves the house money.
+- **Hermes's team** gains 40 hours a month of tasks that nobody called work.
+- **Edite** is judged by the total saving. She was the only one in the room for whom the table held nothing but good news.
+
+### The wrong pocket has a name
+In public health it is called the **wrong pocket problem**. J. Mac McCullough describes it this way: one body pays for an initiative, and the benefit appears in another's budget. The department that prevents a case of measles does not receive what the health insurer no longer has to spend. So programmes that pay off for society lose funding [@mccullough2019].
+
+The text is an opinion article, and not a measurement. The author lists ways out, such as sharing the cost with those who benefit or merging budgets, and warns that perhaps none will suit every case. Carrying the idea inside a company is our step, and it has one advantage: here both pockets have the same boss. The remedy that governments struggle to apply fits into a one-hour meeting.
+
+### Move the money along with the bill
+Edite came back with three options.
+
+The first was approval by order of the board. Quick, and it would teach Dagmar that helping to save costs posts. The second was to keep the bill in Infrastructure. Nobody would lose anything, and the people writing the code would not see the spending they cause. The ceiling and the size of the photo, both subjects of this lesson, would go back to being somebody else's problem.
+
+The third moves the budget with the expense: in the first year, 202.8 leaves Dagmar's budget and enters Hermes's, hours included. That leaves 157.2. Half returns to the institute. The other half, 78.6, stays with Dagmar for a year, to replace the network in the exam rooms, which she had been requesting for three.
+
+That was the one chosen, and it has real losses. Hilda, the director, announced to the board half of the saving she could have announced. In the second year, the two posts return to the agenda: the proposal bought time and an open conversation, and not a guarantee. Edite had to say this to Dagmar in plain words. If there were a decision to make people redundant, the directors lead it, with the people department and the legal team.
+
+The question about security was still on the table. Edite treated it as what it also was, a good question: two permissions were far too wide.
+
+**One step up.** A principal never takes only the total: she takes the table by pocket, and talks to each owner before the meeting. A director recognises, in both refusals, the rule that she signed. A budget that shrinks for whoever saves and a bonus that punishes whoever receives the expense form a very efficient system, and what it produces is people defending servers that run for nothing.
+
+::: exercicio Before you show the total
+A bookshop is going to replace a server in the technical area with functions paid for by marketing. The house saves 30 thousand a year; marketing starts spending 20 thousand. Write the conversation you would have **with the head of marketing**, in up to six sentences, before the general meeting.
+:::
+::: solucao
+One version: "On Thursday I will propose a change that saves the bookshop 30 thousand and puts 20 thousand on your bill. I came to tell you first because, as it stands, you pay for a saving that shows up somewhere else. I will ask for the budget to come with it, from the technical area to yours, in the first year. In the month of the book fair, the spending may double, and you are the one who sets the ceiling. Does that get in the way of a target of yours that I do not know about? If the budget does not come, I will recommend waiting myself."
+
+**Marking, from 0 to 5.** Says what lands on her bill, with the amount (1). Separates the house's gain from the effect on the area (1). Proposes that the budget follow the expense (1). Shows the bad month and who controls the ceiling (1). Asks, and says what you will do if the condition fails (1).
+:::
+
 ## Five tests that run with no cloud account
 The complaint about testing tools appears in interviews with people who use functions [@leitner2019]. Much of what this lesson has told, however, can be tested on Sandro's computer, because the defects are in the program and in its assumptions.
 

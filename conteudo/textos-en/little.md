@@ -531,6 +531,52 @@ The lesson's mistake, milliseconds in place of seconds, comes out a thousand tim
 
 **Before multiplying, write the boundary in one sentence**, and check that all three numbers were measured on it.
 
+## The boundary also decides who gets the blame
+Swapping the boundary without noticing is a mistake in the sum. Choosing the boundary that favours your own team is something else, and it nearly always happens with no ill will. The scene is composite and fictional, with made-up numbers.
+
+A farm insurer receives 60 hail claims a day. Hermínia, the director, set the target: an assessor's report within 5 days. Leônidas, who heads the assessors, shows 4.0 days, with a green board. Cremilda, who looks after the farmers, shows something else: from the phone call to the money, 15 days. In the meeting, each thinks the other is making it up.
+
+Ask for the occupancies and the law settles the fight over numbers in a minute.
+
+| Stretch | Who looks after it | Claims sitting there | Mean time |
+|---|---|---|---|
+| From the phone call to the complete file | nobody in particular | 300 | 5 days |
+| From the complete file to the report | Leônidas | 240 | 4 days |
+| From the report to the payment | finance | 360 | 6 days |
+| From the phone call to the payment | Hermínia, on paper | 900 | 15 days |
+
+Both were right, each within their own boundary. **And Leônidas's boundary starts when the last document arrives.** Is a photo missing? The claim goes back to the farmer, and the days it spends going back count for nobody.
+
+### Why the boundary ended up there
+Leônidas didn't choose it to protect himself. He inherited the board, and the rule has its logic: an assessor can't set out without the location of the field. He is afraid of answering for a wait he doesn't control, with 11 people for 60 claims a day.
+
+Cremilda hears what the board doesn't show. Damião, who lost his maize, is calling for the third time: the window for replanting closes in nine days. She has stopped quoting the target on the phone, because it sounds like mockery.
+
+Hermínia wanted speed for the farmer. She wrote "report" because that was the date the system already kept. Her sentence became everybody's boundary.
+
+### What happened when the clock counted for a rating
+Gwyn Bevan and Richard Hamblin studied English ambulance services, judged by one target: to reach 75% of the most serious calls within 8 minutes. The rule said the clock started once the details of the call had been taken down. In practice, there was troubling variation in how times were recorded. The decision on which calls were serious was left to each service, and the proportion varied fivefold between them [@bevan2008, section 3.4].
+
+A fresh analysis found times "corrected" by hand in around a third of the services. In the service where the practice was discovered, the main cause given was a culture in which staff felt under pressure to record the right answer. But the same paper contradicts anyone who concludes that targets are useless. The strongest corrections would explain 6% at most, and the improvement reached 20% [@bevan2008, section 3.5]. The number improved, and a good part of the improvement was real. These are ambulances with a public rating, not insurance. The question that carries over is a modest one: **when does the clock start, who decides that, and what happens before it?**
+
+### The choice, and who loses by it
+Cremilda asks for a single target, from the phone call to the payment. Leônidas answers that he will be punished for finance's delay. Both are right again. A target on the total alone leaves three teams pointing at one another. Three separate targets repeat what already exists.
+
+Hermínia decides on a board with the total on top and the three occupancies underneath, adding up to 900, with no gap between them. The stretch with no owner becomes Cremilda's, with one more person, taken from Leônidas's team. A claim sent back for a missing document goes on counting its days. For three months, the total won't enter anybody's appraisal.
+
+The cost is visible. Leônidas loses an assessor and the green board, and the report goes up to 4.4 days in the first month. Cremilda now answers for a wait she used only to denounce. Hermínia will have to show the board of directors 15 days where she used to show 4. For the farmer, nothing gets better yet: what has changed is that people now know where he is waiting.
+
+::: exercicio Challenge the boundary, not the person
+A team presents an excellent mean time, and the people you serve wait three times as long. Write what you would say in the meeting, in up to five sentences.
+:::
+::: solucao
+One version: "Leônidas, your 4 days are right, and I can check them against the 240 claims that are with you. The farmer counts from the phone call, and on that count there are 900 open claims, which gives 15 days. There are 300 sitting there before they reach you and 360 afterwards. I propose showing the three stretches together, adding up to the total, and deciding who looks after the first. What would your team need so that this board didn't turn into blame for other people's waits?"
+
+**Marking, from 0 to 5.** Recognises that the other person's number is right within its boundary (1). States both boundaries with a start and an end (1). Shows that the parts add up to the total, using the occupancies (1). Points to the stretch with no owner (1). Asks about the risk for whoever will be measured (1).
+:::
+
+**One step up.** For every mean time, a principal asks for the sentence "from when to when", and adds up the parts before discussing blame. A director notices that the boundary came from her own pen: she wrote into the target the date that took least work to extract, rewarded green for months, and only heard about the 300 claims in the middle because somebody insisted. What she measures with a rating shrinks until it fits the rating.
+
 ## Counting at the door gives another number
 A 2023 dissertation from UFMG contains an honest case of a kind rarely published. Caio Moreira wrote a queue simulator and compared the result with Little's law. With four servers and Poisson arrivals, everything matched. With one server and more regular arrivals, the numbers stopped agreeing [@moreira2023, p. 18-19].
 

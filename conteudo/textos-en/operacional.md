@@ -392,6 +392,53 @@ The report blames mainly weak supervision and poor knowledge of the rules. About
 
 **For your test:** draw one step earlier. If the indicator counts requests fixed, draw calls received. If it counts incidents, draw alerts. The definition of what gets in is the one nobody checks, because lost cases do not complain in the spreadsheet.
 
+## Two hundred and twelve days without an accident, and thirty-one dressings
+Adauto cut his hand on a metal sheet at 10:20. Seven stitches. He did not go home: he spent three days checking bolts in the stores. Ask four people on the site, a fictional wind farm under construction, whether there was an accident.
+
+| Who answers | Answer | What they are counting |
+|---|---|---|
+| Túlio, site manager | "No. Nobody was signed off" | Working days lost |
+| Iracema, nursing technician | "Yes. Seven stitches" | An injury that needed treatment |
+| Norma, operations director | "What does the sign say?" | The number the client sees |
+| Adauto | "Do not put it down" | Four hundred reais |
+
+The four hundred reais are the bonus for each person on the team if the year ends with the sign intact. It says: **212 days without an accident**.
+
+### Iracema's drawer
+In the same period, she saw 31 people. Nine were headaches and cases that had nothing to do with the work. Of the other 22, 6 went to hospital and came back, and 16 she treated there. The sign shows zero. With 480 people over 150 days of 8 hours, that is 576 thousand hours. Twenty-two cases come to 7.6 for every 200 thousand hours, which is what 100 people work in a year of 2 thousand hours.
+
+By this lesson's test, the definition on the sign is excellent. Two people reading the 31 records and looking for "time off work" would give zero, both of them. **Total agreement on a question that hides 22 people.**
+
+Túlio committed no fraud. He received that definition ready-made in the contract, and it has a logic: time off can be proved on paper. His competitor uses the same one. If only he changes, his site will look, on the client's spreadsheet, like the worst of the five. Iracema, for her part, asked twice what to do with the drawer and was told "keep it". Adauto does not want to lie. He does not want to be the man who cost 60 colleagues four hundred reais each.
+
+### What is not up for discussion
+The definition on a dashboard is the company's choice. The legal report is not. In Brazil, the company must report a work accident to the social security institute by the next working day; if it does not, the injured person can register it [@cat2026]. Which cases qualify is a question for whoever is responsible for safety at work and for the legal team, with each record in hand. That was Norma's first telephone call, before any conversation about the sign. And Adauto needs to hear about it from somebody who is not the boss of the bonus.
+
+### The day the number gets worse
+That left the sign. Norma could replace it with the new rate on Monday, and Túlio would appear as the manager who let 22 people get hurt in a month. She could wait for the next contract. She built a bridge, like the one for the change of rule in this lesson: she published both measures for the same period, the old and the new, with a sentence signed by her. "The site did not get worse in May. We started counting people who were already hurt." And she took the bonus off the number. The money went to a list agreed with the team: hazards reported and repaired on time.
+
+**The price.** The client asked all five sites for explanations, and two companies accused Norma of breaking an agreement that nobody had written down. Part of the team felt that they had lost 400 reais because of Adauto's hand. Túlio spent months explaining a rate of 7.6 to people who had only ever known zero.
+
+### How much stays in the drawer, according to those who opened it
+Tahira Probst and colleagues compared, in 38 companies on one large construction site in the United States, the accidents they recorded with the medical claims paid by the insurance. There were 3.11 recorded cases for every 100 people, and 10.90 that should have been there and were not. Where the safety climate was poor, 81% were left out. Where it was good, 47% [@probst2008]. We read the abstract. It is one site, one country and a different law.
+
+The last figure teaches the most. Even in companies with a good climate, almost half did not appear. Goodwill among managers helps, and does not replace a second source. On Norma's site, the second source was a drawer.
+
+::: exercicio The zero that everyone confirms
+A school publishes "no cases of violence this term". The definition is "an incident with a police report". The sick bay has 14 records of students hurt by schoolmates. Write: why two people would agree on the zero; the definition you would propose; and how you would publish the change without punishing the head who inherited the rule.
+:::
+::: solucao
+Both would look for police reports and find none. The test measures whether the rule is clear, and not whether it catches what matters.
+
+Definition: "a student hurt or threatened by another person, at school or on the way out, reported through any channel, including the sick bay, with or without a police report". What is counted is the case, with a line for "reported and not yet looked into". The child's name does not go on the dashboard, and whatever the law says must be reported follows its own path.
+
+Publication: "This term there were zero cases with a police report and 14 visits to the sick bay. From August we count both. The new number is higher because the question changed". It is signed by whoever is responsible for the school network, and not only by the head.
+
+**Marking, from 0 to 5.** Explains why high agreement does not prove that the measure is any good (1). The definition includes another source and the case not yet looked into (1). Publishes both measures for the same period (1). The person with more power signs the step (1). Protects the child and separates the dashboard from the legal duty (1).
+:::
+
+**One step up.** Faced with a zero, a principal asks where the cases would be kept if they existed, and goes to the drawer. A director recognises the two pens that made that zero: the one that copied the definition from the contract and the one that pinned 400 reais to it. Nobody gave an order to hide a cut. It had become expensive, for sixty people, for it to exist.
+
 ## The "don't know" category can hold what matters most
 The form created a category for the case with no confirmation. It is honest and dangerous at once, and the count of violent deaths in Brazil shows both sides.
 

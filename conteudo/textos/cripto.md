@@ -712,6 +712,47 @@ Quem protege o dado só com a chave da própria pessoa transfere a ela um risco 
 
 E quem guarda uma parte da chave assume um encargo. A guardiã é chamada de madrugada, sofre pressão, pode ser ameaçada. Isso é trabalho. Precisa de nome no papel, substituta, pagamento quando couber e o direito de dizer não a uma ordem sem o segundo voto.
 
+## A parte que só Silvério tem
+"Quando for preciso, eu recupero." Silvério disse isso em 2019, em 2022 e na terça-feira passada.
+
+A cena é composta e fictícia, com números inventados. Uma companhia de água guarda cifrados os contratos e as plantas de 31 cidades. A mestra tem uma cópia de recuperação, e Silvério é a única pessoa que sabe onde ela está e como se usa. Em onze anos, atendeu 23 chamados fora de hora e voltou duas vezes das férias. Regiane chegou há quatro meses para cuidar da segurança. Ela propõe três guardiãs, com quórum de duas. Ele responde que o desenho dela é pior que o atual.
+
+**Ele tem um motivo técnico, e está certo.** As outras duas guardiãs são da equipe de Regiane. Duas pessoas que obedecem à mesma chefia formam um quórum de uma.
+
+**Talvez tenha outro, que não disse.** Há seis semanas corre o boato de que a área dele será entregue a uma empresa contratada. Se for verdade, a cópia é a única coisa que o torna difícil de dispensar. Regiane não sabe se é isso que pesa. Sabe que ela, no lugar dele, pensaria nisso.
+
+Ela também tem o que proteger. A auditoria deu sessenta dias, e o relatório levará o nome dela. Se Silvério sofrer um acidente amanhã, 31 cidades ficam sem as próprias plantas, e ninguém vai perguntar há quantos meses ela chegou.
+
+### Mandar entregar resolve o papel
+O caminho mais curto é uma ordem da diretoria: entregue em 48 horas. Silvério entregaria o que foi pedido. Ficaria com ele o que ninguém soube pedir, e talvez nem ele percebesse que faltou. Esperar que ele se sinta pronto é gentil e deixa a companhia, por prazo indefinido, a uma doença de distância da perda.
+
+Regiane escolhe um caminho do meio, em quatro semanas. No primeiro dia, uma segunda cópia vai para o cofre da diretora, em envelope lacrado e numerado. Silvério revê a lista de guardiãs. Na quarta semana há um ensaio em que ele olha e não toca em nada.
+
+**O preço cabe na conta desta aula.** Use as chances de "Como escolher três de cinco": 5% de perda e 2% de roubo por cópia, em um ano, sem combinação entre elas. Em quatro semanas, uma cópia só tem 0,39% de chance de sumir. A chance de as duas sumirem no mesmo mês é o quadrado disso, perto de 0,0016%. A chance de roubo, porém, sobe de 0,15% para 0,30%. Regiane aceita dobrar um risco pequeno para quase apagar o outro, por um mês, e escreve isso. Um envelope que ficasse ali por anos seria o desenho "1 de 2", que ninguém escolheu.
+
+### A conversa antes do envelope
+"Ouvi o mesmo boato que você. Não sei se é verdade, e não posso prometer o seu emprego. Perguntei à diretora, e ela responde a você até sexta. O que eu peço não depende da resposta: que 31 cidades não dependam de você atender o telefone. E sobre as guardiãs, você tem razão. Quem você escolheria?"
+
+Ele escolhe uma pessoa do jurídico, em outro prédio, e pede que os 23 chamados constem do registro. Constam.
+
+O ensaio leva 3 horas e 10 minutos. Falha na primeira tentativa, porque o leitor de cartões só funciona com um cabo antigo, que estava na gaveta de Silvério. Ele não o escondeu. Usava aquele cabo havia tanto tempo que esqueceu que era especial. **Segredo guardado de propósito é raro perto do conhecimento que a pessoa nem sabe que só ela tem.** Essa última frase é experiência da aula, e não medida.
+
+### O que se sabe sobre guardar o que se sabe
+Alexander Serenko e Nick Bontis ouviram 691 pessoas de 15 cooperativas de crédito da América do Norte. A insegurança no emprego andava junto com esconder conhecimento. Ter sistemas e políticas de gestão do conhecimento não fez diferença; uma cultura que valoriza compartilhar, sim. E cada pessoa achava que escondia **menos** que as colegas [@serenko2016]. Lemos o resumo. É um questionário: mostra o que anda junto, e não o que causa o quê.
+
+Dois usos honestos. Uma política nova sobre chaves, sozinha, talvez não mude Silvério. E Regiane deve se perguntar o que **ela** ainda não contou a ele.
+
+::: exercicio Peça o ensaio sem pedir a cabeça
+Uma colega é a única que sabe recuperar um sistema. Você precisa de um ensaio em que ela não toque em nada. Escreva a mensagem, em até seis frases.
+:::
+::: solucao
+Uma versão: "Palmira, a recuperação da folha hoje depende de você atender o telefone, e isso é ruim para a empresa e para as suas férias. Queria um ensaio no dia 14, com duas pessoas seguindo o seu roteiro e você só olhando. O que falhar vai para a lista do roteiro, e não para a sua avaliação; combinei isso com a chefia. Quem você acha que deveria tentar? E o que nesse processo só funciona porque é você quem faz?"
+
+**Correção, de 0 a 5.** Diz qual é o risco sem chamar a pessoa de risco (1). Pede algo com data e papel definidos (1). Dá a ela uma escolha de verdade (1). Pergunta pelo que não está escrito (1). Só promete o que quem escreve pode cumprir (1). Se a proteção na avaliação não foi combinada com a chefia, a frase vale zero e ainda tira um ponto.
+:::
+
+**Um degrau acima.** Quem é principal pergunta, para cada chave, "quem falta se eu ligar às 3h?", e leva a lista inteira, em vez de tratar um nome por vez. Uma diretora olha para o que premiou. Ela agradeceu a Silvério em público pelas duas férias interrompidas, e nunca perguntou por que foram interrompidas. Durante onze anos, a companhia elogiou a dependência que agora manda corrigir. E o boato só ocupou seis semanas porque ela sabia a resposta e não a deu.
+
 ## Quando não subir a cifra, ou não ter cofre próprio
 - **O ataque que preocupa é o de quem tem permissão.** Cifrar de novo não muda nada para essa pessoa. Invista em acesso e registro.
 - **A equipe não consegue ensaiar.** Um equipamento próprio de chaves sem cópia, sem plantão e sem ensaio troca um risco de vazamento por um risco quase certo de perda. Foi o motivo da recusa na primeira passada, e continua bom.

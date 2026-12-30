@@ -498,6 +498,43 @@ Este é o ponto cego mais grave do método, e ele também é técnico. O roteiro
 São propostas desta aula. A segunda é promessa trabalhista: quem assina precisa ter poder para cumprir, e o jurídico ou o sindicato devem participar.
 :::
 
+## A economia já estava no orçamento, com o cargo dela
+Célula F14 da planilha: "Eficiência lentes, 2 postos, −124.800". Zenaide abriu o arquivo para conferir uma compra de moldes. O projeto que gerou aquela linha tinha nascido de uma ideia sua.
+
+O laboratório é fictício e monta 900 lentes por dia. Antes do projeto, 12% voltavam para refazer: 108 por dia. Quatro pessoas cuidavam disso, 27 lentes cada uma. Zenaide, uma delas, notou que quase todas as voltas começavam na receita digitada. Propôs conferir o grau com a foto da receita na entrada. Em três meses, as voltas caíram para 5%, ou 45 por dia. Quarenta e cinco lentes pedem menos de duas pessoas. A conta que provava o valor da ideia era a mesma que apagava o posto de quem a teve.
+
+### O que cada um sabia
+Olímpio, do financeiro, não escondeu nada: lançou o que o relatório do projeto trazia na linha "ganho". Ninguém lhe disse que ali havia uma pergunta aberta. Gláucia, a diretora, aprovou a carta do projeto e viu que o campo "o que faremos com o ganho" estava em branco. Pensou em cobrar e deixou para depois, porque a resposta era desagradável. Zenaide não quer pena. Quer saber por que ninguém lhe contou.
+
+E há os 23 papéis na caixa de sugestões do mês. A equipe inteira olha para ela.
+
+### Refazer a conta antes de decidir
+Cada lente refeita custa 38 reais em material e correio. São 63 a menos por dia. Em 250 dias, 598.500 reais por ano. Os dois postos valem 124.800, cerca de um quinto disso. **O grosso do ganho não depende de demitir ninguém.** Essa conta não estava na planilha porque ninguém separou as duas linhas.
+
+Ela não encerra a discussão. Olímpio responde bem: "um quinto não é zero, e o ano está apertado". Gláucia tinha três saídas. Cortar os dois postos e ficar com tudo. Prometer que ninguém sai, sem dizer o que farão. Ou manter as quatro pessoas, com trabalho definido, e abrir mão dos 124.800 neste ano. Escolheu a terceira. Duas pessoas passam para a conferência de entrada, que até ali dependia de favor. As outras duas, entre elas Zenaide, continuam com as 45 lentes e com a caça à próxima causa. Vagas que abrirem por saída voluntária não serão repostas sem essa conversa.
+
+**O preço.** Olímpio teve de refazer o orçamento, e o aumento geral de março encolheu para fechar a diferença. Quem não trabalha com lentes pagou um pedaço da promessa, e perguntou por quê. Gláucia garantiu um ano, por escrito, com o sindicato na mesa. Não garantiu dois, porque não sabe, e disse isso.
+
+### O corte também leva quem ficou
+Charlie Trevor e Anthony Nyberg juntaram dados de empresas de vários setores e perguntaram o que acontece **depois** de uma redução de quadro com quem não foi demitido. Reduções maiores vinham com mais pedidos de demissão, e a queda no compromisso com a empresa explicava parte disso. A ligação era mais fraca onde havia práticas vistas como justas ou que prendiam a pessoa ao lugar. Era mais forte onde a empresa investia em desenvolver a carreira [@trevor2008]. Lemos o resumo.
+
+O último achado incomoda, porque contraria um consolo comum. Formar bem as pessoas não compensa o corte; pode facilitar a saída delas. São associações entre empresas, e o estudo não mede ideias que deixaram de ser dadas. Se a caixa do laboratório passaria de 23 para 4, ninguém sabe. Gláucia decidiu sem essa prova, e registrou que era uma aposta.
+
+**Um degrau acima.** Uma principal não deixa um projeto sair da primeira etapa com o destino do ganho em branco. O campo vazio não é neutro: alguém o preencherá em outra planilha. Uma diretora encontra a própria omissão na célula F14. Quem adiou a pergunta foi ela, e a resposta chegou à pessoa errada, do pior jeito, em um arquivo de moldes.
+
+::: exercicio A linha que ninguém explicou
+Seu projeto cortou de 80 para 30 os relatórios refeitos por semana. Cada um custava 90 reais em horas externas, e o ano tem 48 semanas úteis. O orçamento novo prevê "menos 1 posto, 70 mil". A pessoa do posto deu a ideia. Escreva a nota à diretoria, com as duas contas separadas, e a primeira frase que diria a ela.
+:::
+::: solucao
+As horas externas: $50 \times 90 \times 48 = 216.000$ por ano. O posto: 70 mil. Somados, 286 mil, e o posto é um quarto.
+
+Nota: "O projeto economiza 216 mil em horas externas, sem mexer na equipe. O orçamento soma a isso um posto de 70 mil que o projeto não propôs. Peço uma decisão explícita, com dono e data: manter, com que trabalho; ou cortar, dito por quem decide. Recomendo manter por um ano. O custo é de 70 mil, e as próximas ideias dependem do que a equipe vir agora".
+
+A ela: "há uma linha no orçamento sobre o seu posto. Não está decidido, eu pedi que decidam até sexta, e você precisava saber por mim".
+
+**Correção, de 0 a 5.** Separa as duas economias, com as contas certas (1). Pede decisão com dono e data (1). Recomenda e diz o preço (1). Conta à pessoa cedo, sem prometer o que não pode cumprir (1). Trata o financeiro como quem recebeu um dado incompleto, e não como inimigo (1).
+:::
+
 ## Quando o método vira religião
 A 3M cresceu com fama de inventiva. Pessoas da pesquisa podiam usar parte do tempo em ideias próprias, e o bloco de recados adesivo nasceu de uma cola que tinha dado errado. No começo dos anos 2000, uma direção nova, vinda da General Electric, implantou o Seis Sigma em toda a empresa. Anna Canato e Davide Ravasi acompanharam o processo por anos.
 

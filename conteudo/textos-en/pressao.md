@@ -405,6 +405,51 @@ A single link without a limit makes the warning disappear. The places where it u
 
 In all of them, the queue exists. It only lacks a name, a limit and a chart. There is a single review question: "if the output stops now, where does the work pile up, and what happens when that place fills?"
 
+## The limit one team imposes on another
+Many of the pressures that get lost on the way weren't forgotten. Someone was given a limit they didn't understand and found a way round it. The scene is composite and fictional, with made-up numbers.
+
+An animation studio has 96 machines that compute the frames of the film, 12 minutes per frame, 480 frames an hour. Eliseu looks after them. Every day at 6 pm, the lighting team, led by Ulisses, sends 2,000 frames at once. That is a queue of 4 hours 10 minutes. Whoever arrives later waits all of it, and whoever arrives later is nearly always the compositing team, led by Leocádia, who needs 40 frames to finish a scene.
+
+One Monday, Eliseu sets a limit: at most 100 open frames per team. He sends a notice with the number and the date. It is credit, the right technique from this lesson.
+
+By Thursday, the machines' memory is in great shape and the mood is terrible. The lighting team has written a program that keeps 1,900 frames in a spreadsheet and replaces the ones that finish. The queue still exists. **It now lives where Eliseu can't see it, with no graph and no owner.** And Leocádia has heard that "infrastructure won't let people work".
+
+### What each of them knew, and didn't say
+**Ulisses** has a delivery on Friday. Sending everything at 6 isn't greed: the scene is only ready at 6. He noticed that the work had started to finish later and concluded that he had been punished.
+
+**Eliseu** had been getting Leocádia's complaints for weeks, and she had asked him not to say whose they were. So he wrote "for capacity reasons", which explains nothing. Ulisses read it as distrust.
+
+**Leocádia** didn't want a fight with the team that hands her her raw material. She only heard about the limit in the corridor.
+
+And the number had a real mistake in it. Between one frame finishing and the next one arriving from the spreadsheet, 3 minutes go by. The round trip takes 15, not 12. By the window theorem, 100 open frames yield 400 an hour, not 480. At night, with the machines free, Ulisses's batch takes 5 hours instead of 4 h 10. **He had been losing 50 minutes a day, and nobody could say why.**
+
+### The hidden cost of limiting someone
+Armin Falk and Michael Kosfeld ran a game with 804 students. One person could demand a minimum effort from the other, or leave it up to them. Most of those who received the demand made less effort than they would have without it, and many read it as a sign of distrust [@falk2006, p. 4, 5 and 10]. That seems to prove Ulisses right.
+
+Another team repeated the game four times, with 476 people. The hidden cost showed up again, but in general it wasn't large enough to cancel the gain from control [@ziegelmeyer2012]. We read the abstract of this one. These are games between strangers, and a ceiling on machines is not a floor on effort. The lesson we can draw is a modest one: the limit tends to be worth it, **and it charges a fee in goodwill that you should budget for.**
+
+### Renegotiating the number with those who live inside it
+| Path | Gains | Loses |
+|---|---|---|
+| Remove the limit | Ulisses finishes at 10.10 pm | Leocádia goes back to waiting 4 hours for 40 frames |
+| Keep it and ban the spreadsheet | the rule stands | the next spreadsheet will be better hidden |
+| 120 open, with a 10% lane for requests of up to 50 frames | the machines stay full, and compositing gets through | the large batch loses up to 48 frames an hour when the lane is in use |
+
+Eliseu calls the two of them in, with Leocádia's permission to say where the request came from. He shows how long she waited before the rule. Ulisses, who had never seen that number, changes his tone and shows the 50 minutes. The limit goes to 120, which is throughput times round trip, and the lane comes in. The spreadsheet goes, because the machines' queue now accepts the whole list and shows how many frames are waiting, by team.
+
+The price: on a busy night, Ulisses's batch finishes about half an hour later than it would alone. He accepts, with a clause for delivery week: the lane can be suspended, and the one who suspends it is Leocádia. Eliseu now has a 15-minute meeting a month about the number. He would rather not.
+
+::: exercicio Impose a limit on a team that isn't yours
+You need to limit what another team sends to your system. Write the notice, in up to six sentences, so that they don't have to hide the queue from you.
+:::
+::: solucao
+One version: "Ulisses, from Monday week, each team will have up to 120 open frames at a time. The reason is that the 2,000 at 6 pm make compositing wait four hours for 40 frames. The number comes from this sum: 480 an hour, with a 15-minute round trip. You can send the whole list at once; it stays in our queue, and you can see your position. I reckon your batch will finish up to half an hour later on a busy night. Does that break any delivery? If it does, I want to change the number before Monday."
+
+**Marking, from 0 to 5.** Says whom the limit protects, with that person's permission (1). Shows where the number comes from (1). Says what the other side will lose (1). Gives a visible place to what doesn't fit (1). Opens a date to challenge it before it takes effect (1).
+:::
+
+**One step up.** A principal is wary of a limit nobody challenges: either it is slack, or there is already a spreadsheet. A director looks at the calendar. She was the one who set the lighting and compositing deliveries for the same Friday, with the same 96 machines, and let two teams find that out from each other. Eliseu's limit is the priority decision she didn't take.
+
 ## When backpressure is the wrong answer
 People who write about the subject tend to treat it as a virtue. Two authors show the other side.
 

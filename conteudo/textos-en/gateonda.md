@@ -407,6 +407,52 @@ The criterion is tested in a conversation, and not in a spreadsheet. These are l
 
 Notice what none of them does: question the competence of the person asking. The criterion exists so that the disagreement is with the sheet.
 
+## The correction was right, and it arrived the day before
+The sentences above work against visible pressure. There is a harder case: the measure really **was** wrong, the person who found out is honest, and the repair lets the wave through.
+
+A fictional fishing cooperative is replacing its early-morning auction with a new system. For the second wave, the sheet says: advance if up to 0.8% of the lots are disputed. The meeting is on Thursday. On Wednesday, at 4 pm, the count closes at 99 disputes in 9,000 lots: **1.1%**. It does not pass.
+
+Quirina, who does the measuring, does not believe the number and goes to read all 99, one by one. Thirty-six are repeats: the same buyer, the same lot, seconds later. Without them, there are 63, or **0.7%**. It passes.
+
+### What each person stood to lose
+**Quirina** found a real defect in the count. Keeping quiet would be hiding a fact. Speaking looked like a trick, and she knew it: the correction came eighteen hours before the meeting, and in the direction her boss wanted.
+
+**Leandro**, who heads the project, promised the wave before Holy Week, the best week for sales. Forty boats still auction on paper and wait in the queue with their fish on ice. For them, caution spoils goods too.
+
+**Dona Isolda**, who represents the buyers, signed the 0.8% in January. She does not argue about statistics. She wants to know whether the rule she signed is still the rule.
+
+### The question Quirina asked herself
+If the count had given 0.7% at the first attempt, would she have read the disputes one by one? She would not. The answer does not make her dishonest. Peter Ditto and David Lopez showed, in three experiments, that people examine less critically the information that confirms what they prefer, and need less of it to reach a conclusion [@ditto1992]. The bad result gets an audit. The good one gets a handshake.
+
+The remedy is to audit both. Quirina applied the same cleaning to the first wave, which had passed without anyone looking.
+
+| | Repeats | Disputes | Lots | Signed rate | Clean rate |
+|---|---|---|---|---|---|
+| Wave 1 | 2 | 24 | 3,000 | 0.8% | 0.73% |
+| Wave 2 | 36 | 99 | 9,000 | 1.1% | 0.7% |
+
+The clean rate hardly moved, and that favours advancing. The column of repeats tells another story. They went from 2 in 24 to 36 in 99. Per thousand lots, they multiplied by six. **Why does anyone press twice?** Because the screen did not answer. In the second wave, the confirmation was slow, and buyers tried again. The dirt in the measure was the trail of a defect.
+
+### Three answers, and the fish waiting
+Leandro wanted to use the clean rate: it is the true one, and the sheet was mistaken. Isolda wanted the rate she had signed, without discussion. Both had a good argument. If the rule changes whenever someone finds a fair reason the day before, it protects nobody, because fair reasons always turn up. And if it never changes, the cooperative ends up obeying a counting error.
+
+The way out used the sentence already on the bank's sheet, some lines above: a change applies to the wave **after** the next one. Quirina brought both numbers, with the date on which each was made. By the signed rule, Thursday's wave does not advance. From the following one, repeats leave the rate and get **a line of their own, with a limit of their own**. The slow confirmation goes into today's queue of repairs; without it nobody presses twice, and even the old rule measures properly again.
+
+The cost is no figure of speech. The forty boats spend Holy Week on paper, and Leandro rings the skippers one by one. If it were the old system about to fall, and not a date, the path would be the one in the next section: a signed exception.
+
+::: exercicio A rule for correcting the ruler
+Write the clause that the cooperative's sheet lacked: how to correct a measure found to be wrong. Up to five lines. It has to serve for a correction that helps the wave to pass and for one that hinders it.
+:::
+::: solucao
+One version: "Whoever finds an error in the measure reports it the same day, whether or not the wave passes. The correction is applied to every wave already measured, and the sheet shows the old number and the new one side by side. It takes effect from the wave after the next. Whatever the correction takes out of the count gets a line of its own. If the wrong measure was hiding harm to someone, the wave stops now, and this wait does not apply."
+
+**Marking, from 0 to 5.** Works in both directions (1). Reapplies to the past (1). Shows both numbers (1). Defines when it takes effect, without favouring the current wave (1). Treats what was removed as information, or opens the door for hidden harm (1). "Corrections will be assessed case by case" is worth zero: that is what they already had.
+:::
+
+Medicine knows the opposite vice, that of correcting in silence. Ben Goldacre and colleagues compared 67 clinical trials from five leading journals with what each had registered beforehand. In 58 there was a discrepancy that called for a correction letter, and each article carried, on average, 5.4 outcomes that it did not declare to be new [@goldacre2019]. The study does not say that every change is bad. What it looks for is the **undeclared** change. We read the abstract of this study and of the previous one; neither is about waves.
+
+**One step up.** A principal reads first what was taken out of the count. And she asks how many of last year's corrections helped a wave to pass and how many hindered; if all of them helped, the problem lies in who goes looking, and when. The cooperative's director announced the Holy Week date at the general meeting in December, a month before any criterion existed. From then on, the team had a reason to audit only the bad number. It was she who chose, without knowing it, what would be examined.
+
 ## The exception exists, has an owner and leaves a trail
 A rule with no way out will be disobeyed in secret. The old system may be about to stop, and waiting may be more dangerous than going up. A legitimate exception needs four things: whoever asks for it signs; the reason is a **greater risk**, and not a date; it covers one wave and has an expiry; and someone outside the project gets to know.
 

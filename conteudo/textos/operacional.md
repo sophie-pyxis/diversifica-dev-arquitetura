@@ -392,6 +392,53 @@ O relatório atribui a falha sobretudo a supervisão fraca e a desconhecimento d
 
 **Para o seu teste:** sorteie um passo antes. Se o indicador conta chamados resolvidos, sorteie ligações recebidas. Se conta incidentes, sorteie alertas. A definição de entrada é a que ninguém confere, porque os casos perdidos não reclamam na planilha.
 
+## Duzentos e doze dias sem acidente, e trinta e um curativos
+Adauto cortou a mão com uma chapa às 10h20. Sete pontos. Não foi para casa: passou três dias conferindo parafusos no almoxarifado. Pergunte a quatro pessoas da obra, um parque eólico fictício, se houve um acidente.
+
+| Quem responde | Resposta | O que está contando |
+|---|---|---|
+| Túlio, gerente da obra | "Não. Ninguém foi afastado" | Dias de trabalho perdidos |
+| Iracema, técnica de enfermagem | "Sim. Sete pontos" | Ferimento que precisou de tratamento |
+| Norma, diretora de operações | "O que diz a placa?" | O número que o cliente vê |
+| Adauto | "Não põe aí, não" | Quatrocentos reais |
+
+Os quatrocentos reais são o prêmio de cada pessoa da equipe se o ano fechar com a placa intacta. Ela diz: **212 dias sem acidente**.
+
+### A gaveta de Iracema
+No mesmo período, ela fez 31 atendimentos. Nove eram dor de cabeça e casos que nada tinham com o serviço. Dos outros 22, 6 foram ao hospital e voltaram, e 16 ela tratou ali. A placa mostra zero. Com 480 pessoas em 150 dias de 8 horas, são 576 mil horas. Vinte e dois casos dão 7,6 para cada 200 mil horas, que é o que 100 pessoas trabalham em um ano de 2 mil horas.
+
+Pelo teste desta aula, a definição da placa é ótima. Duas pessoas que lessem as 31 fichas procurando "afastamento" dariam zero, as duas. **Concordância total sobre uma pergunta que esconde 22 pessoas.**
+
+Túlio não fraudou nada. Recebeu essa definição pronta do contrato, e ela tem lógica: afastamento se comprova com papel. O concorrente dele usa a mesma. Se só ele mudar, a sua obra parecerá, na planilha do cliente, a pior das cinco. Iracema, por seu lado, perguntou duas vezes o que fazer com a gaveta e ouviu "guarda". Adauto não quer mentir. Não quer ser o homem que custou quatrocentos reais a 60 colegas.
+
+### O que não está em discussão
+Uma definição de painel é escolha da empresa. A comunicação legal não é. No Brasil, a empresa tem de comunicar o acidente de trabalho ao INSS até o dia útil seguinte; se ela não o fizer, a própria pessoa pode registrar [@cat2026]. Que casos se enquadram é pergunta para quem responde por segurança do trabalho e para o jurídico, com cada ficha na mão. Foi o primeiro telefonema de Norma, antes de qualquer conversa sobre a placa. E Adauto precisa saber disso por alguém que não seja o chefe do prêmio.
+
+### O dia em que o número piora
+Sobrava a placa. Norma podia trocá-la pela taxa nova na segunda, e Túlio apareceria como o gerente que deixou 22 pessoas se ferirem em um mês. Podia esperar o próximo contrato. Fez uma ponte, como a da troca de regra desta aula: publicou as duas medidas do mesmo período, a antiga e a nova, com uma frase assinada por ela. "A obra não piorou em maio. Passamos a contar quem já estava ferido." E tirou o prêmio de cima do número. O dinheiro foi para uma lista combinada com a equipe: riscos relatados e consertados no prazo.
+
+**O preço.** O cliente pediu explicações às cinco obras, e duas empresas acusaram Norma de quebrar um acordo que ninguém tinha escrito. Parte da equipe sentiu que perdeu 400 reais por causa da mão de Adauto. Túlio ficou meses explicando uma taxa de 7,6 a quem só conhecia zero.
+
+### Quanto fica na gaveta, segundo quem abriu
+Tahira Probst e colegas compararam, em 38 empresas de uma grande obra nos Estados Unidos, os acidentes que elas registravam com os pedidos de atendimento pagos pelo seguro. Foram 3,11 casos registrados para cada 100 pessoas, e 10,90 que deveriam constar e não constavam. Onde o clima de segurança era ruim, 81% ficavam de fora. Onde era bom, 47% [@probst2008]. Lemos o resumo. É uma obra, um país e outra lei.
+
+O último número é o que mais ensina. Mesmo nas empresas com bom clima, perto de metade não aparecia. Boa vontade da chefia ajuda e não substitui uma segunda fonte. Na obra de Norma, a segunda fonte era uma gaveta.
+
+::: exercicio O zero que todos confirmam
+Uma escola publica "nenhum caso de agressão no semestre". A definição é "ocorrência com boletim policial". A enfermaria tem 14 fichas de estudantes machucados por colegas. Escreva: por que duas pessoas concordariam com o zero; a definição que você proporia; e como publicaria a mudança sem punir a diretora que herdou a regra.
+:::
+::: solucao
+As duas procurariam boletins e não achariam nenhum. O teste mede se a regra é clara, e não se ela pega o que importa.
+
+Definição: "estudante ferido ou ameaçado por outra pessoa, na escola ou na saída, relatado por qualquer canal, inclusive a enfermaria, com ou sem boletim". Conta-se o caso, com uma linha para "relatado e ainda não apurado". O nome da criança não entra no painel, e o que a lei manda comunicar segue o seu caminho.
+
+Publicação: "No semestre, houve zero caso com boletim e 14 atendimentos na enfermaria. A partir de agosto contamos os dois. O número novo é maior porque a pergunta mudou". Assina quem responde pela rede, e não só a diretora.
+
+**Correção, de 0 a 5.** Explica por que concordância alta não prova que a medida presta (1). A definição inclui outra fonte e o caso não apurado (1). Publica as duas medidas do mesmo período (1). Quem tem mais poder assina o degrau (1). Protege a criança e separa o painel do dever legal (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta, diante de um zero, onde ficariam guardados os casos se existissem, e vai até a gaveta. Uma diretora reconhece as duas canetas que fizeram aquele zero: a que copiou a definição do contrato e a que prendeu 400 reais a ela. Ninguém mandou esconder um corte. Só ficou caro, para sessenta pessoas, que ele existisse.
+
 ## A categoria "não sei" pode guardar o que mais importa
 A ficha criou uma categoria para o caso sem confirmação. Ela é honesta e perigosa ao mesmo tempo, e a contagem de mortes violentas no Brasil mostra os dois lados.
 

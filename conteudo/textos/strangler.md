@@ -485,6 +485,44 @@ Um projeto deste tipo costuma dividir as pessoas em dois grupos sem dizer. Um co
 
 Trate isso no plano. Rodízio entre os dois lados, participação no desenho do novo, reconhecimento por jornada **retirada** e uma conversa franca sobre o que cada pessoa fará depois. Larson recomenda guardar a maior parte da comemoração e do reconhecimento para a conclusão, porque começar sem terminar costuma criar mais dívida [@larson2018]. Pode-se ir além: comemore com quem desligou a máquina, e chame quem a ligou pela primeira vez.
 
+### O plantão que o painel não mostra
+A cena é composta e fictícia, com números inventados. Uma editora de livros didáticos leva os pedidos das escolas para um sistema novo, uma jornada por vez. Murilo conduz nove pessoas no novo. Ismênia, com três colegas, mantém o antigo há doze anos. O painel do programa mostra jornadas concluídas. Na sexta-feira, ela pede a conversa de sempre com Cássia, a diretora, e leva duas folhas.
+
+A primeira é o caderno do plantão. Em seis meses foram 31 chamadas de madrugada, todas atendidas pelo time dela. Em 22 delas o antigo estava bem: a falha era na cópia de dados entre os dois lados, uma peça que nasceu com o projeto novo. A segunda folha é uma proposta de emprego.
+
+"Não estou pedindo aumento", diz Ismênia. "Estou avisando. Nos últimos dois anos, três pessoas foram promovidas no novo e nenhuma no meu lado. Eu acordo pela ponte que eles construíram."
+
+Murilo, chamado depois, fica surpreso, e a surpresa é sincera. Ele avisou em março que a cópia era frágil. Recebeu como resposta um prazo. Como as falhas são consertadas antes das oito da manhã, ele concluiu que tinham parado.
+
+### Três contas, e nenhuma é grátis
+Cássia usa a conta do prazo, de "Veja rodar". Restam 60 unidades de trabalho no antigo. O time migra 6 por mês, e 2 novas entram.
+
+| Caminho | O que acontece | Meses até o fim |
+|---|---|---|
+| Deixar como está, se Ismênia ficar | $60/(6-2)$ | 15 |
+| Deixar como está, se ela sair e o ritmo cair para 3 | $60/(3-2)$ | 60 |
+| Rodízio: três meses a 4 por mês, e depois o ritmo volta | $3 + 54/(6-2)$ | 16,5 |
+
+O rodízio põe duas pessoas do novo no plantão, com Ismênia ao lado, e duas do antigo no desenho das próximas jornadas. Custa um mês e meio e a data que Cássia tinha anunciado. O ritmo de 3 sem Ismênia é um palpite, e o de volta a 6 também. A conta não prova o rodízio. Ela mostra que o cenário que ninguém tinha escrito é o mais caro.
+
+Há outra saída razoável: um bônus para Ismênia ficar até o fim. É mais rápida, não atrasa nada e reconhece o trabalho dela. Só que mantém uma pessoa acordando por uma peça alheia, e compra tempo em vez de espalhar o que ela sabe.
+
+### O que se sabe sobre trocar as pessoas de lugar
+Uma equipe da Universidade Federal de Pernambuco ouviu 48 pessoas de uma grande organização de software que usava rodízio. A variedade e o aprendizado melhoravam. Subiam também a carga mental e o risco para o desempenho, e quem mudava muito recebia menos retorno sobre o próprio trabalho. A conclusão pede equilíbrio [@santos2016]. Depois, um questionário com 126 profissionais de 40 empresas trouxe um resultado mais duro: quanto mais intenso o rodízio, **menor** a satisfação e **maior** o esgotamento [@santos2019, p. 142 e 143]. É uma associação, e não prova de causa. Os autores lembram que muitos outros estudos acharam o contrário, e que a amostra não foi sorteada [@santos2019, p. 143 e 144].
+
+Do primeiro trabalho lemos o resumo, e do segundo, os resultados e os limites. Os dois tratam de troca entre projetos, e não entre o velho e o novo de um mesmo sistema. A lição para Cássia é de dose: um rodízio de três meses, com começo e fim, por escolha de quem vai, e com alguém que diga a cada pessoa como ela está indo.
+
+**Um degrau acima.** Uma principal põe no quadro do programa um quinto número: chamadas fora de hora, por peça e por quem atendeu. Com ele, Murilo teria sabido em abril. Cássia olha para a sua própria assinatura nas três promoções. Ela premiou jornada concluída, e quem segurava as jornadas concluídas de madrugada não aparecia no critério. A editora não esqueceu o time de Ismênia. Ela disse a ele, duas vezes por ano, quanto valia.
+
+::: exercicio A resposta de segunda-feira
+Escreva o que Cássia diz a Ismênia na segunda-feira, em até oito frases. Ela não pode prometer uma promoção, porque o comitê só se reúne em maio.
+:::
+::: solucao
+Uma versão: "Li o caderno. Das 31 chamadas, 22 eram da cópia de dados, e o seu time atendeu todas. Eu premiei as jornadas e não olhei para isso; o erro é meu. A partir do dia 1º, duas pessoas do time do Murilo entram no plantão, e a cópia passa a ser dele. Quero você no desenho das três próximas jornadas, se for do seu interesse. Em maio levo o seu nome ao comitê, com o caderno, e não posso garantir o resultado. Se a proposta que você recebeu for melhor para você, eu entendo, e peço que combinemos a passagem. O que ficou faltando aqui?"
+
+**Correção, de 0 a 5.** Usa os números dela, e não um elogio (1). Reconhece a decisão que causou o problema (1). Muda o plantão com data e com dono, sem depender de ela ficar (2). Separa o que está decidido do que não está (1). Perde um ponto quem oferece dinheiro e deixa as chamadas onde estavam.
+:::
+
 # agora
 ## O contrato de uma jornada, em uma página
 Preencha uma folha destas **antes** de desviar o primeiro pedido. Está preenchida para o extrato do Alameda, com valores inventados.

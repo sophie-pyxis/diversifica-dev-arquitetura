@@ -459,6 +459,43 @@ Três razões explicam o encolhimento, e a biblioteca enfrentará as três:
 
 A previsão para a rede deveria, por regra, ser menor que o resultado do piloto. Quem promete ao prefeito os mesmos 12 pontos já perdeu a próxima reunião.
 
+## O piloto deu certo, e a planilha não dizia por quê
+No caderno de Valdete há 160 endereços riscados. Ao lado de alguns, uma frase: "avó separa, neto mistura"; "acha que caixa de pizza entra"; "voltar quinta, depois das sete".
+
+Valdete trabalha em uma empresa fictícia de coleta seletiva. O piloto testava uma coisa só, um adesivo na lixeira dizendo o que entra. Em oito semanas, o lixo misturado ao reciclável caiu de 28% para 13% na rota dela. Na rota de comparação, foi de 27% para 25%. A diferença é de 13 pontos, e a comparação estava bem feita. Murilo, o gerente, já tinha a frase do relatório: "o adesivo funciona; levar às 12 rotas".
+
+O caderno apareceu por acaso, em cima do painel do caminhão. Depois do turno, Valdete batia de porta em porta, umas 9 horas por semana. Ninguém pediu. Ninguém pagou.
+
+### O que levou cada um a ficar quieto
+Ela não escondeu para enganar. Temia ouvir que hora extra sem autorização é falta, e queria muito que desse certo: aquela rua é a da irmã dela. Murilo não perguntou, embora tenha estranhado o número. O contrato com a prefeitura vence em quatro meses, e um piloto bom é o melhor argumento que ele tem. Odete, a diretora, elogiou "a garra da Valdete" em uma reunião, sem saber do que falava.
+
+Faça a conta do que o relatório prometia sem dizer. Nove horas em 12 rotas são 108 horas por semana, o trabalho de quase três pessoas em jornada de 40 horas. Se o efeito vinha do adesivo, a expansão custa papel. Se vinha das visitas, ela custa salários, ou custa as noites de doze pessoas.
+
+### A segunda volta
+Murilo poderia enviar o relatório e deixar o caderno no caminhão. Poderia proibir as visitas, em nome da regra, e perder o que talvez fosse a parte boa. Ele fez uma coisa menos confortável: contou a Odete e pediu oito semanas. Três grupos de rotas sorteadas: só o adesivo; adesivo e visita, com a hora paga e no máximo 4 horas por semana; e nada, até a vez delas. As 72 horas que Valdete já tinha trabalhado foram para o setor de pessoal resolver, e não para um agradecimento.
+
+A primeira reação dela foi ruim. "Eu ajudo, e vocês me pagam para ajudar menos?" Murilo não tinha uma boa resposta. Disse que quatro horas era o que outra pessoa, sem irmã naquela rua, aguentaria repetir por um ano.
+
+**O preço.** O anúncio atrasou dois meses, dentro de um contrato que vence em quatro. A segunda volta pode mostrar um ganho menor, e a prefeitura vai perguntar pelo número de antes. E uma parte do que Valdete fazia, a conversa sem hora para acabar, não cabe no plano.
+
+### Dedicação também cansa
+Mark Bolino e colegas acompanharam 273 pessoas e quem trabalhava ao lado delas, em mais de um momento. Procuravam o cansaço que vem de fazer mais do que o cargo pede. O esforço extra andava mais junto do cansaço quando a pessoa sentia pouco apoio da empresa. E quem se cansava ajudava menos depois [@bolino2015]. Lemos o resumo. O mesmo trabalho impede a leitura apressada: com bons laços entre colegas e pouca pressão, a ajuda vinha com menos cansaço, e não com mais. Ajudar não é o problema. O problema começa quando o plano conta com isso e não avisa.
+
+::: exercicio Quem segurou o seu piloto?
+Um atendimento novo reduziu as desistências de 20% para 12% em um mês. Você descobre que Breno, um dos seis atendentes, telefonava à noite para quem tinha desistido. Escreva a frase do relatório, a conversa com Breno, em até quatro frases, e o desenho da próxima volta.
+:::
+::: solucao
+**Relatório.** "As desistências caíram 8 pontos com o atendimento novo **e** com ligações noturnas não previstas. Este teste não separa os dois."
+
+**Breno.** "Achei as ligações, e elas podem ser a melhor parte. Não quero que dependam das suas noites. Me conta o que as pessoas diziam. As horas que você fez vão ao setor de pessoal hoje."
+
+**Próxima volta.** Por sorteio, parte dos casos com o atendimento novo e parte com ele e uma ligação no horário de trabalho, com as horas anotadas.
+
+**Correção, de 0 a 5.** O relatório conta a ajuda que não estava no plano (1). Não promete o ganho de 8 pontos na expansão (1). Reconhece Breno sem bronca e sem transformá-lo em herói (1). Trata das horas pelo canal certo (1). A próxima volta separa os efeitos e põe a hora na conta (1).
+:::
+
+**Um degrau acima.** Uma principal acrescenta uma linha a todo plano de teste: "quem fez algo que não estava escrito, e quantas horas foram?". Uma diretora revê o elogio. Aplaudir a garra, sem perguntar de que ela era feita, disse a doze equipes qual era o preço de aparecer na próxima reunião.
+
 ## O método não falhou, ele não foi usado? Cuidado com essa defesa
 Quando um programa de ciclos fracassa, há uma resposta pronta: "não fizeram direito". Os dados dão alguma razão a ela. No programa inglês estudado por McNicholas e colegas, só 2% dos 421 ciclos cumpriam os seis critérios, mesmo com apoio [@mcnicholas2019]. Em um estado da Nigéria, uma versão adaptada tinha desenho muito bom e execução com falhas: faltaram ciclos repetidos em 17% do esperado e documentação em 50% [@eboreime2021].
 

@@ -419,6 +419,44 @@ Enrico Coiera e Vanessa Tombs acompanharam oito médicos e duas enfermeiras em u
 
 O paralelo com sistemas é da aula. Quem chama resolve o próprio problema agora e deixa o custo com quem atende. Quem recebe não vê uma chamada: vê a soma de todas. Por isso a escolha entre chamar e avisar não deveria ficar só com quem está do lado de cá do telefone. Pergunte ao time de pontos quantas chamadas por minuto ele atende no pico, e quantas delas precisavam de resposta naquela hora.
 
+## Quem é chamado não assinou nada
+Até aqui, a comparação olhou para quem pede e para quem espera. Do lado de quem recebe, uma chamada nova muda a vida de um time que talvez nem saiba dela.
+
+Moses Kiggundu separou, em 1983, duas dependências que costumam ser chamadas pelo mesmo nome. Na **iniciada**, o trabalho dos outros depende do meu. Na **recebida**, o meu depende do trabalho deles. Ele esperava que a primeira motivasse, porque a pessoa se sente responsável por alguém, e que a segunda pesasse. Os dados apoiaram a primeira metade e **não** a segunda [@kiggundu1983]. Quase quarenta anos depois, Marthe Berntzen e Sut Wong ouviram 101 profissionais de times distribuídos. A autonomia do time vinha junto com boa coordenação quando a dependência iniciada era alta e a recebida, baixa [@berntzen2021]. Dos dois, lemos os resumos, e nenhum trata de serviços que se chamam.
+
+A cena seguinte tem as duas pontas. A locadora de ferramentas e andaimes, as pessoas e os números são fictícios.
+
+### Sábado, 9h12
+São 14 lojas. Desde abril, o balcão só libera uma ferramenta depois que o serviço de fotos responde "registrada". As fotos mostram o estado da peça na saída. Quem cuida do serviço são Alcides e mais uma pessoa.
+
+Às 9h12, Alcides começou a manutenção que faz a cada seis meses, sempre em um sábado. Avisou a lista de interessados, como nas outras vezes. O balcão não estava nela. Durante 48 minutos, nenhuma loja alugou nada: 56 locações, cerca de R\$ 7.840.
+
+Na segunda, Eunice, dos balcões, disse que o time de fotos tinha derrubado a empresa. Alcides respondeu: "ninguém me contou que eu era a porta da loja". Mirtes, a diretora, propôs plantão de sábado para o time de fotos.
+
+A frase de Alcides é exata. O serviço dele tinha sido desenhado para guardar imagens até a noite. Alguém escreveu uma chamada em outro sistema, e um serviço que podia parar 48 minutos virou um que não pode parar um. Ele recebeu a **responsabilidade** da dependência iniciada, sem o pedido, sem as pessoas e sem a notícia.
+
+### A chamada tinha um bom motivo
+Antes de culpar o balcão, olhe abril. Até então, a foto ia por aviso e às vezes não chegava. Sem ela, a loja cobrava o risco na furadeira, e o cliente jurava que já estava lá. Eram 31 disputas por mês. Com a chamada, caíram para 6. A R\$ 260 cada, são R\$ 6.500 por mês que clientes e loja deixaram de brigar para saber de quem eram. Eunice tinha resolvido um problema de verdade, que ela ouvia todo dia no balcão.
+
+Por isso nenhuma das duas respostas rápidas serve. Voltar ao aviso devolve as disputas. Manter a chamada com plantão custa os sábados de duas pessoas, para sempre, por uma decisão que não foi delas.
+
+A pergunta desta aula parte o passo em dois. O que não pode esperar? **Existir** uma foto. O que pode? Ela chegar ao serviço de Alcides.
+
+O balcão passou a gravar a foto na própria loja e a liberar a ferramenta. O envio virou aviso, com tolerância de 24 horas. Faltava a linha da falha, e ela decidiu a discussão: se a foto não chegar no prazo, **a loja não cobra o dano**. Eunice relutou. A regra põe na conta dela o prejuízo que antes caía no cliente ou no sábado de Alcides. Ela aceitou por três meses, com a contagem de quantos danos deixou de cobrar.
+
+E a manutenção? Alcides também cedeu. Passou para a terça à noite, porque agora ele sabe quem depende dele, e gostou de saber. Na ficha do serviço há uma linha nova: "quem me chama e espera", com a data em que cada um avisou.
+
+::: exercicio Peça para depender
+Seu sistema vai passar a **chamar**, a cada venda, um serviço de outro time que hoje só recebe avisos. Escreva o pedido, em até seis frases.
+:::
+::: solucao
+Uma versão: "Queremos chamar o cálculo de frete a cada venda, com o cliente na tela, a partir de maio. Hoje, se vocês param por uma hora, ninguém percebe; com a mudança, a venda para. No pico, seriam umas 40 chamadas por minuto. Antes de escrever qualquer código, quero saber se isso cabe na equipe de vocês, inclusive em sábados e manutenções. Se não couber, a nossa alternativa é mostrar a última tabela de frete conhecida e assumir a diferença. Podem responder não, e eu levo o motivo ao projeto."
+
+**Correção, de 0 a 5.** Diz o que muda para **eles** quando falharem (2). Dá o volume no pico (1). Oferece uma alternativa cujo custo fica com quem pede (1). O "não" é uma resposta possível de verdade (1).
+:::
+
+**Um degrau acima.** Uma principal revisa toda chamada nova como um pedido de trabalho a outro time, com aceite escrito. Uma diretora nota que cobrou plantão de quem recebeu a dependência, porque foi ali que a luz apagou. Ela tinha comemorado a queda das disputas em abril e não perguntou de onde vinha. Um ganho que aparece sem custo costuma ter o custo em um time que não foi à reunião.
+
 ## O que muda quando dá errado
 Esta é a parte que as comparações costumam deixar em uma linha. A chamada e o aviso falham de modos tão diferentes que mudam o trabalho de pessoas reais.
 

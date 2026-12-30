@@ -562,6 +562,49 @@ O nome `internal` diz "isto pode mudar", e não "isto vai mudar". Quem fura a pa
 
 O dono pode aprender com isso. Hora, Valente, Robbes e Anquetil viram que, em cinco sistemas Java, 195 de 2.722 interfaces internas acabaram promovidas a públicas. As promovidas tinham mais usuários [@hora2016]. Um acesso interno muito repetido é um pedido: falta uma pergunta no balcão.
 
+## Esconder a estrutura protege, esconder o motivo isola
+A palavra "esconder" tem dois sentidos no trabalho, e eles costumam morar no mesmo módulo. Um é o desta aula: a decisão fica atrás da interface para poder mudar. O outro é humano: alguém sabe por que o número é aquele e não conta. A fábrica, as pessoas e os números a seguir são inventados.
+
+Uma fábrica de tintas tem um módulo que todo mundo evita abrir. Ele responde a uma pergunta, "quantos gramas de cada pigmento para tantos litros desta cor?". Genival o escreveu há sete anos. Por dentro, há uma tabela de correções: cada lote de pigmento chega um pouco mais forte ou mais fraco, e a conta se ajusta.
+
+Na sexta-feira, Genival trocou a tabela por outra mais rápida. Era direito dele, e a dosagem saiu perfeita. Na segunda, o relatório de Doroteia, do controle de qualidade, mostrava correção zero em tudo. O programa dela lia a tabela interna. O de compras e o do laboratório também.
+
+Genival escreve: "a tabela é interna, vou trancar o acesso hoje". Doroteia responde ao grupo: "ele esconde tudo, sempre foi assim".
+
+### Duas coisas trancadas na mesma gaveta
+Quem lê a conversa escolhe um lado depressa. Separe antes o que está escondido:
+
+| O que está escondido | Quem ganha com isso | Quem perde |
+|---|---|---|
+| A forma da tabela | todos: ela pôde mudar em um dia | ninguém, se a pergunta certa existir |
+| A correção em vigor para um lote | ninguém | as três áreas, que precisam dela para trabalhar |
+| O motivo de o azul ter 1,08 | ninguém | quem herdar o módulo, e Genival, que não pode adoecer nem mudar de área em paz |
+
+Na primeira linha, Genival está certo. Na segunda, falta uma pergunta no balcão. A terceira é a que ninguém menciona. Doroteia já tinha perguntado do azul. A resposta foi "é complicado".
+
+O que "é complicado" queria dizer? Genival tem uma explicação que não deu a ninguém: o 1,08 saiu de dois lotes medidos em 2019, em uma tarde corrida. Ele não sabe se ainda vale. Nas três vezes em que contou algo do módulo, foi chamado para explicar o erro de outra pessoa. Calar pareceu mais seguro. Doroteia, do lado dela, assina laudos com um número que não consegue justificar.
+
+### O que a pesquisa chama de esconder
+Catherine Connelly e colegas estudaram pessoas que ocultam de propósito o que um colega pediu. Encontraram três formas: responder de modo evasivo, justificar por que não vai contar e fingir que não sabe. A **desconfiança** previa as três, e cada uma tinha ainda causas próprias [@connelly2011]. Uma metanálise de 2023, com 131 estudos e 47.348 participantes, acrescenta um detalhe útil: esconder não é o contrário de compartilhar. As duas medidas não andam juntas [@skerlavaj2023]. Uma pessoa pode ajudar muito e, em um assunto, desviar.
+
+Há também o achado que contraria o tom da mensagem de Doroteia. Quem recebeu a recusa nem sempre a viu como dano, e algumas formas de ocultar podem até melhorar a relação entre colegas [@connelly2014]. Lemos os resumos dos três. Eles sustentam uma distinção, e não um diagnóstico de Genival: dizer "isto eu não posso afirmar, e o motivo é este" é muito diferente de dizer "é complicado".
+
+### Contar antes de trancar
+Doroteia propõe uma contagem no lugar da briga. Em um mês, os três programas leram a tabela 41 vezes. Em 36, a pergunta era a mesma: qual correção vale para este lote? As outras 5 pediam o histórico, para auditoria.
+
+Genival acrescenta duas perguntas à interface e mantém a tabela antiga por seis semanas, com aviso. Ele perde a liberdade de mexer na estrutura nesse período, e assume duas respostas que terá de manter por anos. As áreas perdem o atalho que respondia a qualquer curiosidade. E o motivo passa a ser escrito ao lado do número: "1,08, dois lotes de 2019, a confirmar". Essa linha é a mais cara para ele, porque mostra uma fragilidade com o seu nome. Doroteia oferece medir três lotes novos. Não é um favor: o laudo é dela.
+
+::: exercicio A ficha do módulo
+Escreva a ficha do módulo de dosagem em cinco linhas: o que ele esconde, por quê, a que perguntas responde, o que não promete e o que ainda não se sabe.
+:::
+::: solucao
+Uma versão: "**Esconde** a forma como as correções são guardadas. **Porque** ela já mudou duas vezes e vai mudar de novo. **Responde** à dose por cor e litros, à correção em vigor de um lote e ao histórico de um lote. **Não promete** ordem nem tempo de resposta. **Não sabemos** se a correção do azul, 1,08, ainda vale: veio de dois lotes de 2019, e a qualidade mede três novos até dia 20."
+
+**Correção, de 0 a 5.** Diz a decisão escondida, e não a função do módulo (1). O motivo fala de mudança, e não de proteção contra colegas (1). As perguntas são as que as áreas fazem de verdade (1). Há uma linha do que não se promete (1). A dúvida aparece com origem, responsável e data, sem culpar quem fez a conta (1).
+:::
+
+**Um degrau acima.** Uma principal trata cada leitura do interior alheio como pedido, e não como invasão. Quem dirige a área deveria se incomodar com outra coisa. Por sete anos, o módulo foi elogiado porque "nunca dá problema". Ninguém perguntou quem mais saberia mudá-lo. O silêncio de Genival foi premiado, até o dia em que virou acusação.
+
 ## Quantas mudanças quebram alguém: dois estudos do mesmo repositório
 ::: debate Raemaekers e colegas; Ochoa e colegas
 O versionamento semântico promete que só um número principal novo quebra a interface pública [@semver]. Isso é respeitado?
@@ -698,7 +741,7 @@ Acrescente à interface do estoque a pergunta `entregas(nome)`, que devolve quan
 | Afirmação | Situação |
 |---|---|
 | duas representações ligadas por uma correspondência são indistinguíveis | provado, dentro das hipóteses |
-| cada pergunta a mais na interface nunca aumenta o conjunto de implementações possíveis | provado no exercício 7 |
+| cada pergunta a mais na interface nunca aumenta o conjunto de implementações possíveis | provado no exercício 8 |
 | aceitar mais e variar menos não quebra nenhum usuário correto | provado; usuários reais nem sempre são corretos |
 | o corte por decisões atinge menos módulos nas mudanças imaginadas por Parnas | demonstrado em um exemplo pequeno, escolhido por ele |
 | usuários acabam dependendo de detalhes não prometidos | medido em testes de projetos Java e em extensões do Eclipse |

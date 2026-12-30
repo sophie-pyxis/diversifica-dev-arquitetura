@@ -448,6 +448,40 @@ O dado do Apache dá um motivo extra para recusar o placar. As pessoas ligavam d
 
 Há também uma obrigação. O nome no commit é dado pessoal. Usá-lo para entender uma mudança e usá-lo para avaliar alguém são finalidades diferentes, e a segunda exige base legal, transparência e conversa. A lei é assunto de [aula:lgpd]; para o seu caso, procure a pessoa encarregada de dados ou uma advogada. A regra de convivência cabe em uma linha: **o painel mostra a versão, o sistema e a tarefa, e nunca uma lista de pessoas em ordem**.
 
+## Quem escreveu o elo certo foi a primeira a ser achada
+Uma rede fictícia de óticas entregou 212 óculos com o grau girado alguns graus fora do lugar. Quem usa sente dor de cabeça e culpa a armação nova. Às dez da manhã, uma franqueada ameaça ir à imprensa. Às dez e quatro, o time já tem um commit: "LENTE-88, arredonda o eixo da lente, a pedido do laboratório". Autora: Mirela.
+
+O elo fez o que promete. Em quatro minutos levou do defeito à mudança, ao pedido e à versão. Adalgisa, a diretora, escreve ao grupo: "quem é Mirela?".
+
+A resposta inteira levou três dias. O arredondamento sozinho não entortava lente nenhuma. Na mesma semana, alguém ajustou a máquina de corte, que passou a arredondar também. O segundo ajuste não tinha tarefa, commit nem data. Foi achado porque Josias, chefe do laboratório, disse na quinta-feira: "acho que fui eu".
+
+Repare na injustiça embutida no método. **O rastro ilumina quem registrou.** Quem não registrou só aparece se falar. Entre as 10h04 de segunda e a tarde de quinta, uma pessoa cuidadosa carregou sozinha um erro de duas partes. O time inteiro assistiu e tirou uma conclusão sobre commits bem escritos.
+
+Adalgisa também tinha uma razão. Às 18h ela precisava dizer algo a 40 franqueadas, e "estamos investigando" soa como desculpa. Um nome fecha a conversa. E ela ainda não sabia que havia uma segunda causa: ninguém sabia. Josias, por sua vez, teve medo de perder o cargo, e demorou três dias para vencer o medo. Chamar isso de covardia é cômodo para quem não estava no lugar dele.
+
+**A ordem que veio depois.** Na semana seguinte, a diretora exigiu elo em 100% das mudanças, com relatório às sextas. A taxa foi de 61% a 98% em um mês. Aurélio, principal da rede, sorteou 40 mudanças e olhou a hora em que cada elo tinha sido escrito. Vinte e seis eram de sexta-feira, entre 16h e 18h, dias depois do trabalho. O número subiu, e a memória que ele deveria guardar já tinha ido embora.
+
+Um experimento de outra área mostra o tamanho que essa distância pode ter. Arthur Stone e colegas pediram a pessoas com dor crônica que anotassem a dor três vezes por dia, em hora marcada. Quarenta delas usaram um diário de papel que, sem que soubessem, registrava quando era aberto. Pelas datas escritas, 90% das anotações estavam na hora. Pelo sensor, 11%. Em 32% dos dias, o diário nem foi aberto, e mesmo assim quase todas as anotações desses dias apareceram como feitas na hora. Com um diário eletrônico, que só aceitava a anotação no horário e avisava com um som, 94% ficaram na hora [@stone2002]. Dois cuidados: parte da equipe trabalhava na empresa do diário eletrônico, e pacientes anotando dor não são programadoras anotando tarefas. O que atravessa é a pergunta de Aurélio: **o registro foi feito quando a coisa aconteceu, ou quando a cobrança chegou?**
+
+**A decisão.** Aurélio via duas saídas defensáveis.
+
+Manter o relatório e apertar: recusar a mudança sem elo na hora de entregar. Adalgisa ganha um número verdadeiro para mostrar às franqueadas. O laboratório, que não passa por essa porta, continua invisível.
+
+Tirar o relatório e mudar a pergunta: o painel passa a mostrar **defeitos cuja causa foi achada em um dia**, e o ajuste de máquina ganha uma linha em um caderno comum. Mede o que interessa e inclui Josias. Mas a diretora fica um trimestre sem o 98% que já tinha anunciado.
+
+Ele recomendou a segunda, com uma condição que só Adalgisa podia cumprir. Ela escreveu à rede: "a causa foi a soma de dois ajustes. Um estava registrado, e por isso achamos metade da resposta em quatro minutos. O outro não estava, porque nunca demos ao laboratório um lugar para registrar". Uma franqueada respondeu que aquilo era lavar as mãos. Um nome teria soado melhor, por uma semana.
+
+::: exercicio A mensagem das dez e quatro
+O elo apontou uma pessoa do seu time, a causa ainda não está fechada, e a direção pergunta "quem foi?". Escreva a resposta à direção, para ser lida em dois minutos, e a mensagem à pessoa apontada. Depois diga onde, na sua empresa, uma mudança pode acontecer sem deixar rastro.
+:::
+::: solucao
+À direção: "Às 10h04 achamos uma mudança ligada ao defeito, pedida pelo laboratório e revista por duas pessoas. Ela não explica tudo. Às 17h digo o que descartamos. Para as franqueadas, já dá para dizer: paramos o corte, e as 212 clientes recebem lente nova." À pessoa: "O seu registro nos poupou dias. O seu nome está no commit e não vai para a mensagem de fora. Quero a sua ajuda para achar o que falta. Como você está?" Lugares sem rastro costumam ser a configuração de uma máquina, uma planilha de parâmetros e o ajuste feito por telefone.
+
+**Correção, de 0 a 5.** Separa a mudança achada da causa provada (1). Dá à direção algo que ela possa dizer hoje (1). Não envia o nome para fora, nem mente se perguntarem (1). Fala com a pessoa antes que ela saiba por outros (1). Aponta um lugar real sem rastro, com quem o usa (1).
+:::
+
+**Um degrau acima.** Quem é principal desenha o rastro pensando no pior dia: se ele só alcança quem programa, a culpa vai morar em quem programa. Uma diretora relê a própria frase das dez da manhã. Com "quem é Mirela?", ela ensinou à empresa inteira o preço de um commit claro, e os elos das sextas-feiras foram a resposta. A pergunta que teria trazido Josias na segunda era outra: "o que mais mudou nessa semana, em qualquer lugar?".
+
 ## No Brasil, a norma fala de operação, e a pesquisa fala de estratégia
 Bancos ouvem que "o Banco Central exige rastreabilidade". Exige, e de outra coisa. A Resolução CMN 4.893 trata da segurança cibernética. Desde a alteração de dezembro de 2025, ela diz que os mecanismos de rastreabilidade devem abranger **transações e operações**: trilhas de auditoria do processamento de ponta a ponta, tempo de retenção definido e guarda segura das trilhas. O mesmo artigo manda aplicar os controles também no desenvolvimento de sistemas [@cmn4893, art. 3º]. O texto não menciona commit nem tarefa. Ligar mudança e pedido é um bom modo de sustentar esses controles, e apresentá-lo como letra da norma é um erro que a primeira auditora atenta desfaz. O tratamento completo fica em [aula:rastrear5274].
 

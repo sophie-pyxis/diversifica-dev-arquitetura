@@ -526,6 +526,51 @@ The team argues about weights for an hour, and orchestration was already winning
 
 Another way out is not to add up at all. A deadline with an owner is a **requirement**, not a point: if nobody can answer for the delay, the option is out, however good it is on the other criteria.
 
+## Whoever keeps the coordinator gets to know about everyone
+The sum of weights hides another question, one that often stalls the meeting without being said. A coordinator records where each order stopped. So the area that looks after it starts to see the delays of the others. The scene is composite and fictional, with invented figures.
+
+A fibre broadband provider connects 1,900 homes a month and promises seven days. In 209 cases, the deadline is missed. The order goes through three areas: Sales sells and books the visit, Field runs the cable, Network activates the port. Aurora, the architect, recommends a coordinator, with this lesson's arguments. Nobody disagrees with the technique. The argument starts at "and where does it live?".
+
+| Where the coordinator lives | Argument in favour | What the other areas hear |
+|---|---|---|
+| In Sales | they are the ones who talk to the customer | "they'll chase our delays and hide their own" |
+| In Field | it is where the order spends most time | "they'll change the rule to suit their diary" |
+| In a shared group, with one person from each area | no area is another's judge | "one more meeting, and nobody in charge" |
+| Nowhere: events and a watcher | each area stays autonomous | "once again, nobody answers to the customer" |
+
+### What each person knows and doesn't say
+Perpétua, in Sales, wants the coordinator because hers is the team that hears "it's been twelve days". Edson, in Field, argues for choreography. He talks about coupling and a single point of failure, and the arguments are correct. He also has 60 technicians on the road and remembers the year when a route board turned into a punishment list. Mei, in Network, says nothing. She knows that three districts are short of ports, and that nobody has asked for that number.
+
+Edson's objection is technical **and** it is fear of surveillance. Both parts deserve an answer. Answering only the first gives you a victory on the whiteboard and a coordinator fed with invented times.
+
+### His worry has support in research
+Daniel Ravid and colleagues brought together 94 samples on electronic monitoring at work, with 23,461 people. They found no evidence that it improves performance, and they found more stress [@ravid2022, p. 2 and 28-29 of the manuscript]. Attitudes were better when the monitoring was transparent and when the person had some control over it [@ravid2022, p. 31-33 of the manuscript].
+
+The study is about watching **the people who work**. A saga coordinator follows **orders**, and the authors don't discuss it. The separation, though, depends on design choices: if each event carries the technician's name and the time, the record of orders becomes a record of people without a single line of code changing. And the abstract itself is a warning to anyone who promises a gain: "we'll measure it and everyone will run faster" doesn't have that support.
+
+### The decision, and who pays for it
+Aurora recommends the shared group, with three conditions written down before it is switched on:
+
+1. The record keeps the **stage** and the time, and not the name of whoever carried it out.
+2. The stage counts each area's waiting time, including what it waits for from the others.
+3. Using the record to assess someone requires the agreement of all three areas.
+
+The cost shows at once. Changing a rule now needs three signatures, and the first change takes 16 days. Each area gives up a good person. Perpétua hoped to be able to answer customers within a week and will wait a month. And condition 3 has a bad side: if a technician doesn't turn up, the coordinator won't say who it was. Field takes on that conversation, by other means.
+
+::: exercicio Answer out loud, in two minutes
+In the meeting, Edson asks: "is this to spy on my people?". Record your answer and listen to it once before you correct it.
+:::
+::: solucao
+One version: "It's a fair question, because the same record could be used for that. What I'm proposing keeps the stage and time of the order, and not the technician's name. It will show when an order is waiting for Field. It will also show when Field is waiting for Sales or for Network, and today that doesn't appear anywhere. I can't promise that nobody will want to use it differently two years from now. So the rule of use is written down, and changing it needs your signature. What else would it have to say for you to trust it?"
+
+**Marking, from 0 to 5.** Accepts that the question has grounds, without irony (1). Says what will be seen **about Field**, instead of promising that nothing will (2). Names the risk that remains and what limits it (1). Ends with a question that could change the design (1). "If you've nothing to hide, you've nothing to fear", and every variation on it, loses a point.
+:::
+
+### What the first count showed
+After a month, the 209 delays have an address. In 96, the order was waiting for the customer to confirm the date, a stage that belongs to Sales. In 71, it was waiting for a technician. In 42, it was waiting for a network port. Before that, each head of area swore that the problem was next door. The one who had argued hardest for the coordinator ended up with the largest share.
+
+**One step up.** A principal realises that "orchestrate or choreograph" was, in part, "who will be able to call me to account", and puts the rule of use on the same sheet as the design. A director sees what was planted years earlier: the route board that became a punishment didn't affect that year alone. It taught Field to fight, with good technical arguments, anything that showed where the order had stopped.
+
 # quebre
 
 ## Silence needs a watcher, and the watcher knows the flow

@@ -449,6 +449,43 @@ A decisão mais cuidadosa ainda é tomada por quem foi convidado. Três ausênci
 
 Há também um cuidado com quem criou o produto. Aposentar uma tabela é, para alguém, ver o trabalho de um ano sair da lista. Agradecer por escrito, dizendo o que ela permitiu decidir, custa uma frase. E ensina ao resto do time que propor uma aposentadoria não é acusar ninguém. Sem isso, as pessoas passam a esconder o que já não serve.
 
+## "Melhor não mexer, vai que alguém reclama"
+Quem já tentou suspender um remédio antigo de uma paciente conhece esta reunião. Kristen Anderson e colegas reuniram 21 estudos sobre o que impede profissionais de retirar medicamentos possivelmente inadequados. Uma das barreiras é a inércia: a pessoa reconhece o problema e continua receitando, porque parar parece render menos do que seguir. Outra é o respeito pelo colega que começou o tratamento, sobretudo quando é especialista. Alguns preferiam que outra equipe suspendesse, para não levar a culpa [@anderson2014]. São entrevistas e grupos de conversa, quase todos com atenção primária a pessoas idosas. Tabela não é remédio, e parar um remédio pode fazer mal de um jeito que uma tabela não faz. O raciocínio, porém, é quase o mesmo, e você vai reconhecê-lo.
+
+Uma fábrica fictícia de tintas tem uma tabela chamada `fechamento_comercial_v2`. Tem onze anos. Custa R\$ 1.300 por mês e, no mesmo mês, umas três madrugadas de Lívia, que a conserta. O registro mostra nove leitores, todos programas. Na revisão de maio, Quitéria, principal de dados, propõe aposentá-la. Cinco pessoas concordam que ninguém mais precisa dela. E as cinco votam por manter.
+
+"Vai que alguém reclama."
+
+Ela pede que cada uma diga quem é o alguém.
+
+- Bruno, das finanças, pensa na auditoria, que pediu um número parecido há quatro anos.
+- A coordenadora de vendas pensa em Osmar. Ele criou a tabela quando era analista e hoje é diretor regional.
+- O representante de TI pensa em si mesmo: em 2021, desligou um relatório inútil, a presidência o abriu no dia seguinte, e ele é lembrado disso até hoje.
+- Lívia não diz nada. É a mais nova na sala, e a única que perde o sono pela tabela.
+
+Repare na conta que cada um faz. Se a tabela sai e alguém reclama, há um culpado com nome. Se ela fica, o prejuízo se divide em doze parcelas e três madrugadas por mês, e a pessoa que as paga está calada. **Manter parece não ser uma decisão. É a única decisão da sala que ninguém assinou.**
+
+Quitéria mudou a pergunta. Em vez de "quem aprova desligar?", perguntou "quem assina que ela fica, até maio do ano que vem, com o custo e as madrugadas na mesma linha?". Ofereceu a caneta a Bruno. Ele riu, leu a linha outra vez e disse que a auditoria aceitaria uma cópia guardada.
+
+Faltava Osmar, e aqui os caminhos se dividiam. Avisá-lo depois é o mais rápido, e faz de um diretor o "alguém". Pedir autorização a ele trata a tabela como propriedade, quando ele deixou de usá-la há seis anos. Quitéria telefonou para perguntar o que só ele sabia: "que decisão esta tabela tomava, quando você a fez?". Ele contou quinze minutos de história. Naquele tempo, as lojas mandavam o fechamento por fax, e ela acabou com uma briga mensal entre duas diretorias. "Pode desligar. Só guarde a regra do desconto, que ninguém mais tem." Era verdade, e não estava em documento nenhum.
+
+O aviso saiu com o nome dele, o que a tabela resolveu e a data. Deu seis semanas e a promessa de religar em uma hora.
+
+**Alguém reclamou.** Na quinta semana depois do desligamento, a assistente da presidência escreveu que um gráfico tinha ficado em branco. Era o pior lugar possível para um gráfico em branco, e a sala inteira olhou para Quitéria. Ela religou a tabela em vinte minutos, perguntou para que servia o gráfico e ouviu: "acho que para nada, mas está sempre lá". Mesmo assim, custou uma explicação ao presidente e a impressão, para quem só soube da metade, de que a área de dados desliga coisas sem olhar. A tabela saiu de vez em setembro.
+
+Um experimento sugere por que o telefonema a Osmar e o aviso valeram a pena. No Quebec, farmácias sorteadas mandavam à paciente um folheto sobre o remédio e, ao mesmo tempo, uma opinião fundamentada a quem o receitou. Em seis meses, 43% das pacientes desse grupo tinham deixado de usar o remédio, contra 12% no grupo de comparação [@martin2018]. O ensaio não separa o efeito de cada peça e avisa que o resultado pode mudar depois de seis meses. A passagem para a tabela é da aula: retirar anda melhor quando quem usa e quem criou recebem o motivo juntos, e a decisão não fica nas costas de uma pessoa só.
+
+::: exercicio Quem é o alguém?
+Escolha uma tabela, um relatório ou uma reunião que ninguém defende e ninguém desliga. Escreva: (a) o nome do "alguém" que cada pessoa imagina; (b) a linha que quem quiser manter terá de assinar, com custo, quem paga e validade; (c) a primeira frase do telefonema a quem criou; (d) o que você dirá no dia em que alguém reclamar.
+:::
+::: solucao
+(b) "Eu, Bruno, peço que a tabela fique até maio de 2028. Custa R\$ 15.600 no ano e cerca de 36 madrugadas de Lívia. O motivo é a auditoria." (c) "Quero entender o que ela resolvia, antes de propor o fim. O que nós perderíamos sem saber?" (d) "Religamos agora. Enquanto isso, me conte o que você ia decidir com ela. Se houver uma decisão, ela volta para a lista com o seu nome."
+
+**Correção, de 0 a 5.** Troca o "alguém" por nomes ou funções (1). A linha de manter tem custo, quem o paga e validade (1). Inclui o custo que recai sobre quem costuma ficar calada (1). A frase ao criador pede conhecimento, e não licença (1). A resposta à reclamação conserta primeiro e pergunta pela decisão depois, sem ironia (1).
+:::
+
+**Um degrau acima.** Quem é principal calcula o preço de não decidir com o mesmo cuidado com que calcula o risco de desligar, e põe os dois na mesma linha. Uma diretora pergunta o que a sala aprendeu com o relatório de 2021. Alguém desligou uma coisa inútil, a presidência se irritou por uma manhã, e ninguém acima dele disse "você fez o que pedimos". Desde então, cinco pessoas sensatas votam por manter o que sabem ser inútil. Aquela manhã de irritação custa R\$ 15.600 por ano só nesta tabela, e há dezenas iguais.
+
 # agora
 ## Exercícios, do dado na folha à decisão defendida
 ::: exercicio 1. Qual dos três se aposenta?

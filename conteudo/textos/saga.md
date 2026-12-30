@@ -617,6 +617,49 @@ O banco perdeu no primeiro julgamento. Só em setembro de 2022 o tribunal de ape
 
 Leia o caso com o vocabulário da aula. O passo era um pivô e foi tratado como compensável. A volta dependia da vontade de terceiros, e "um dia conclui" levou dois anos e um processo. Nenhuma repetição automática ajudaria. O que ajudaria está **antes** do pivô: o valor enviado era mais de cem vezes o esperado, e uma verificação de faixa teria recusado o passo.
 
+## Quem já trabalhou em cima do passo que voltou
+Dan Ariely, Emir Kamenica e Dražen Prelec pagaram estudantes para montar bonecos de Lego, por um valor que caía a cada unidade. Para uns, os bonecos prontos se acumulavam na mesa. Para outros, a pessoa do experimento desmontava cada boneco enquanto o seguinte era montado. O pagamento era igual. Os primeiros montaram 10,6 em média; os segundos, 7,2 [@ariely2008, p. 674-675].
+
+O outro experimento do artigo traz a surpresa. Estudantes marcavam letras em folhas de papel. Algumas folhas eram examinadas e arquivadas com o nome de quem fez. Outras iam para uma pilha, sem que ninguém olhasse. Outras iam direto para o triturador. As pessoas fizeram 9,03 folhas no primeiro caso, 6,77 no segundo e 6,34 no terceiro. A diferença entre ser **ignorado** e ser **triturado** não foi estatisticamente significativa [@ariely2008, p. 673].
+
+Guarde os dois números. Uma saga tritura trabalho por desenho, e às vezes precisa. Ignorar é outra decisão, e quase sempre ninguém a tomou.
+
+### Oitenta e quatro minutos de filme
+A cena é composta e fictícia, com números inventados. Um estúdio de legendas atende produtoras. O pedido é uma saga: reservar a tradutora, reservar a revisão, confirmar a licença do filme com a cliente. Se a licença não sai, o sistema compensa e devolve a agenda da tradutora ao estado anterior.
+
+Marisol traduziu 61 dos 84 minutos em duas noites. Na quinta, às 8h10, o filme não está mais na lista dela. Não há mensagem. A agenda mostra dois dias livres. Ela pergunta no grupo se perdeu algum arquivo.
+
+Ninguém perdeu nada. Caetano escreveu a compensação conforme o pedido: "liberar a reserva". No painel dele, o mês está perfeito: 140 pedidos, 21 compensados, 21 compensações concluídas. Em 8 delas havia trabalho começado, somando 46 horas de tradução. O painel não tem essa coluna.
+
+Neusa, das vendas, começa os pedidos antes da licença assinada. Tem motivo: as concorrentes começam no mesmo dia, e em 119 dos 140 pedidos deu certo. Ela supunha que a tradutora era avisada "pelo sistema". Caetano supunha que era avisada pelas vendas. Os dois supuseram com boa-fé, e a mensagem ficou no meio.
+
+### Horas de uma pessoa não voltam com uma escrita
+A leitura técnica ajuda. A agenda é um dado, e volta. As duas noites são uma **ação real**, no sentido de Gray, e não voltam. Quando alguém começa a trabalhar, a reserva deixa de ser um passo que se desfaz de graça. O desenho não registrava essa passagem.
+
+| Caminho | Ganha | Custa |
+|---|---|---|
+| Reservar a tradutora só depois da licença | nenhuma hora perdida | dois dias a mais em **todos** os pedidos, e alguns clientes |
+| Manter a ordem; ao voltar, avisar com o motivo e pagar as horas feitas | a velocidade continua | perto de R$ 3.220 por mês, a R$ 70 a hora |
+| Só avisar | custa quase nada | a tradutora sabe por que trabalhou de graça |
+
+Escolhem o segundo, com uma regra: passadas oito horas de trabalho, a saga não volta sozinha. Ela para e chama Neusa, que decide se insiste com a cliente. O que o contrato e a lei mandam pagar por trabalho feito é pergunta ao jurídico, e não um parâmetro de Caetano. O preço da escolha é de Neusa: o custo da pressa, que não aparecia, agora sai da conta das vendas.
+
+### O que esses estudos não autorizam
+Os dois experimentos de 2008 têm 104 e 40 participantes, em universidades, com tarefas sem importância. Dana Chandler e Adam Kapelner levaram a ideia a cerca de 2.500 pessoas em um mercado real de tarefas pela internet. Um grupo soube que o trabalho seria descartado. Comparado a quem não recebeu explicação nenhuma, não fez menos: fez **pior**, com precisão cerca de 7 pontos menor. E, perguntadas depois, essas pessoas não disseram ter visto menos sentido na tarefa [@chandler2013, p. 12-15]. Para a sua equipe, isso sugere não esperar queixa: o efeito pode aparecer antes na qualidade.
+
+São tarefas de minutos, feitas por desconhecidos. Uma tradutora que volta todo mês tem mais a perder, e também mais modos de reagir. Essa extensão é da aula.
+
+**Um degrau acima.** Uma principal acrescenta uma pergunta à tabela de passos: entre a ida e a volta, **quem** já começou a trabalhar, e como fica sabendo? Uma diretora repara na palavra "concluída". Ela pediu um painel que mostrasse compensações sem falha, e recebeu 100%. Se quer saber quanto custa a pressa de começar antes da licença, precisa pedir a coluna que lhe dará um número pior.
+
+::: exercicio Escreva a mensagem que a saga manda
+A compensação acaba de tirar um trabalho já começado da lista de alguém. Escreva o texto automático, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Marisol, o pedido do filme 311 foi cancelado hoje às 8h10, porque a cliente não obteve a licença. O motivo não tem relação com a sua tradução. O arquivo com os 61 minutos feitos está guardado, e as horas registradas até agora serão pagas no fechamento deste mês. Se o registro de horas estiver incompleto, responda até sexta. Quem decidiu e pode explicar é a Neusa, das vendas."
+
+**Correção, de 0 a 5.** Diz o que foi desfeito e quando (1). Dá o motivo verdadeiro, e separa-o da qualidade do trabalho (1). Diz o que acontece com o que já estava feito: arquivo e pagamento (2). Põe o nome de uma pessoa, e não "o sistema" (1). Perde ponto o "lamentamos o transtorno" que ocupa o lugar do motivo. E só vale prometer o pagamento se ele estiver mesmo combinado.
+:::
+
 ## Sagas em produção, contadas por quem as operou
 
 **Halo 4, estatísticas de partidas.** Caitie McCaffrey, que trabalhou no serviço, descreve sagas em produção para gravar o resultado de cada partida no registro de cada participante. O exemplo da palestra usa recuperação para a **frente**: se a gravação de uma pessoa falha, repete-se a gravação, e por isso cada uma precisa ser idempotente [@mccaffrey2015, p. 80-87]. Não há compensação, porque apagar a estatística das outras pessoas não faria sentido para ninguém. É o caso R R R do teorema da forma.

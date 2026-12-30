@@ -590,6 +590,48 @@ A ferramenta do dia a dia continua sendo a da aula: a mesma bateria contra cada 
 
 Quando uma das versões é um serviço de fora, a bateria não precisa rodar a cada alteração do seu código. Fowler sugere seguir o ritmo das mudanças do serviço, muitas vezes uma vez por dia, e tratar a falha como um aviso para conversar, sem parar a entrega [@fowler2011]. É assim que o dublê da aula [aula:inverter] deixa de concordar com tudo.
 
+## Quem conhece a promessa é quem vai ser substituído
+O original serve de referência para testar a versão nova. Quase sempre há uma pessoa que é o original: ela sabe o que ninguém escreveu. E a ela se pede que ajude a tornar o próprio trabalho dispensável. O instituto de meteorologia desta cena, com pessoas e números, é fictício.
+
+Rufino mantém há onze anos o serviço que lê 180 medidores de chuva. A equipe de Anaí escreveu outro, mais rápido, para entrar em junho. Clóvis, o diretor, escreve a Rufino: "preciso que você documente o comportamento atual até sexta". Rufino manda quatro linhas.
+
+O serviço novo passa em todos os testes feitos com as quatro linhas. Os dois rodam juntos por precaução. Na primeira semana de chuva, nove medidores ficam sem sinal. O antigo responde `-1`, que quer dizer "não sei". O novo responde `0`, que quer dizer "não choveu". Se só o novo estivesse no ar, três bairros sob temporal apareceriam secos no mapa de alerta.
+
+"Você escondeu isso", diz Anaí. "Todo mundo sabe que é menos um", diz Rufino.
+
+### Má vontade é a primeira hipótese, e talvez a pior
+As duas frases podem ser sinceras. Para Rufino, o `-1` deixou de ser um detalhe há dez anos. Ele não o omitiu; nem lhe ocorreu que alguém não soubesse. Para Anaí, quatro linhas em resposta a um pedido oficial são um recado.
+
+Há ainda o que Rufino não disse, porque ninguém perguntou: o que acontece com ele em julho? Clóvis não sabe. Pensou no assunto e resolveu falar quando tivesse a resposta. Rufino soube, pelo silêncio, que não havia resposta.
+
+Gabriel Szulanski estudou 122 transferências de boas práticas dentro de oito empresas. O costume é culpar a motivação. O que mais travava era outra coisa: quem recebia não tinha base para absorver, ninguém sabia dizer ao certo **por que** aquilo funcionava, e a relação entre os dois lados era penosa [@szulanski1996]. Lemos o resumo. Ali se transferia uma prática que continuaria existindo na origem. Aqui, a origem vai ser desligada, e a motivação pode pesar mais do que o estudo sugere. Mesmo assim, ele muda a ordem das perguntas. Antes de "por que ele não quer?", vem "que pergunta faria aparecer o que ele nem sabe que sabe?".
+
+### Do interrogatório à lista
+Pedir "documente o comportamento" não ajuda, porque o que falta é invisível para quem escreve. Anaí troca o pedido. Leva a Rufino os casos em que os dois serviços discordaram e pergunta, um por um: isto é promessa, defeito ou acaso?
+
+Em duas semanas, são 23 diferenças:
+
+| O que Rufino diz | Quantas | O que se faz |
+|---|---|---|
+| promessa, e alguém depende dela | 14 | vira teste de contrato |
+| defeito antigo, que os usuários aprenderam a contornar | 6 | conserta e **avisa**, porque alguém conta com ele |
+| "nunca entendi por quê" | 3 | pergunta a quem usa, antes de escolher |
+
+As seis do meio são a armadilha desta aula. Copiar o original com os defeitos seria mais seguro para a data. Consertar sem avisar quebraria quem se adaptou.
+
+Clóvis tem duas opções razoáveis. Manter junho e aceitar as 14 promessas já testadas, com três perguntas abertas na estação das chuvas. Ou rodar os dois serviços até agosto, com o custo das máquinas em dobro e uma equipe vigiando a comparação. Ele escolhe agosto. A equipe de Anaí perde a comemoração de junho e fica dois meses sem começar o projeto seguinte. E ele faz, tarde, o que devia ter vindo antes do pedido: diz a Rufino o que está decidido sobre o cargo dele, e o que não está.
+
+::: exercicio Peça o que só ele sabe
+Você precisa que uma pessoa ajude a escrever os testes do sistema que vai substituir o dela. O futuro dela não está decidido. Escreva o pedido, em até sete frases.
+:::
+::: solucao
+Uma versão: "Rufino, o serviço novo discordou do seu em 23 casos, e eu não sei julgar nenhum sozinha. Queria passar um por um com você: é promessa, é defeito ou é acaso? São quatro encontros de uma hora, e a lista sai com os nossos dois nomes. Sei que estou pedindo ajuda para desligar o que você construiu. Perguntei ao Clóvis o que acontece com a sua função em julho, e ele ainda não decidiu; combinei que ele fala com você até quarta, mesmo que seja para dizer isso. Se preferir ouvir isso dele antes de começarmos, eu espero. O que você acha que eu ainda não perguntei?"
+
+**Correção, de 0 a 5.** Traz casos concretos, em vez de pedir "a documentação" (1). Dá crédito e diz o tamanho do trabalho (1). Diz com franqueza o que o pedido significa para a pessoa (1). Não promete o que não pode: separa o decidido do que falta decidir, e diz quem responde (1). Deixa espaço para esperar e para o que você não viu (1). "Sua experiência é muito importante para nós", sem mais nada, vale zero.
+:::
+
+**Um degrau acima.** Uma principal põe no plano da troca uma linha para o que só existe na cabeça de alguém, com tempo e dono, como põe as máquinas. Clóvis precisa ver a sequência do que fez. Pediu a um homem que descrevesse o próprio substituto, até sexta, sem lhe dizer o que viria depois. As quatro linhas foram uma resposta proporcional ao pedido. Os três bairros secos no mapa quase foram o preço.
+
 # agora
 ## Exercícios, do primeiro ao de qualificação
 ::: exercicio Pode ou não pode

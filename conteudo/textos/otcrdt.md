@@ -573,6 +573,77 @@ Os autores dizem com clareza que o modelo é subjetivo, apoiado no comportamento
 
 **Desfazer.** Ana pinta de vermelho, Davi pinta de verde, Ana desfaz. O que volta: a cor anterior à última mudança de qualquer pessoa, ou a anterior à última mudança de Ana? Stewen e Kleppmann testaram seis produtos de planilha, apresentação e desenho. Cinco desfazem a última ação da própria pessoa, mesmo que isso apague o efeito de outra; um bloqueia o desfazer quando alguém mexeu depois [@stewen2024, p. 1-2]. O histórico deixou de ser uma linha, e o botão com a seta continua prometendo uma.
 
+## O número que ninguém escreveu, e o que sumiu sem avisar
+Este caso junta as falhas desta parte em uma tarde. A prefeitura, as pessoas e os números são fictícios.
+
+O edital para reformar passarelas dizia "prazo de 30 dias" para entregar o projeto. Solano, da engenharia, seleciona "30" e escreve 60. No mesmo minuto, Iracema, do jurídico, seleciona "30" e escreve 90. Pouco depois, ela leva o item 8 inteiro para o fim do documento, com recortar e colar, enquanto ele corrige ali "12 passarelas" para 13.
+
+O programa refaz as duas junções com letras que têm nome, como na família CRDT.
+
+```python rodar
+def novo(texto, quem):
+    return [[c, (quem, i), True] for i, c in enumerate(texto)]
+
+
+def troca(doc, velho, posto, quem):
+    vivos = [x for x in doc if x[2]]
+    a = "".join(x[0] for x in vivos).index(velho)
+    trecho = [x[1] for x in vivos[a : a + len(velho)]]
+    return set(trecho), trecho[-1], novo(posto, quem)
+
+
+def junta(doc, mudancas):
+    doc = [list(x) for x in doc]
+    for apagadas, vizinha, letras in mudancas:
+        for x in doc:
+            x[2] = x[2] and x[1] not in apagadas
+        i = [x[1] for x in doc].index(vizinha)
+        doc[i + 1 : i + 1] = letras
+    return "".join(x[0] for x in doc if x[2])
+
+
+prazo = novo("prazo de 30 dias", "base")
+solano = troca(prazo, "30", "60", "Solano")
+iracema = troca(prazo, "30", "90", "Iracema")
+print(junta(prazo, [iracema, solano]))
+
+item = novo("8. Reformar 12 passarelas.", "base")
+recorta = troca(item, "8. Reformar 12 passarelas.", "", "I")
+corrige = troca(item, "12", "13", "S")
+print("onde estava o item 8:", junta(item, [recorta, corrige]))
+print("no fim do documento: 14. Reformar 12 passarelas.")
+```
+
+O prazo virou 6090 dias. Com o outro desempate, seriam 9060. Esse erro grita. O segundo sussurra: a correção de Solano foi parar no lugar de onde o item saiu, como um "13" solto no meio da página. A pessoa que revisou achou que era sujeira e apagou.
+
+Todas as telas estavam iguais, e o edital saiu assim. Sete empresas perguntaram pelo prazo. Só na segunda semana alguém contou as passarelas. A republicação levou 12 dias úteis.
+
+### O documento era o lugar da briga
+Na apuração, cada um disse "eu escrevi certo", e o histórico confirmou. Ele mostrava mais: nas três semanas anteriores, o prazo tinha ido de 30 para 60, para 90, para 60 e de volta a 30. Ninguém deixou comentário.
+
+Solano queria 60 porque as chuvas começam em outubro, e obra parada no meio deixa gente atravessando a avenida. Iracema queria 90 porque, no ano anterior, um prazo curto foi contestado por empresas de fora, e tudo voltou ao começo. São dois riscos reais, e o número errado não nasceu do algoritmo. O algoritmo só tirou uma fotografia de duas pessoas que discordavam **sem se falar**.
+
+### A etiqueta que some no fim do prazo
+Ida Larsen-Ledet e Henrik Korsgaard fizeram 23 entrevistas com 32 pessoas que escrevem em grupo na universidade. Muitas evitavam tocar no texto dos outros: deixavam um comentário, para que a autora decidisse. Uma delas disse não achar aceitável apagar o que alguém escreveu sem explicar por quê [@larsenledet2019, p. 25]. Perto da entrega, essa etiqueta afrouxava [@larsenledet2019, p. 28].
+
+Há o outro lado no mesmo estudo. Uma participante pedia "mude direto", e os colegas insistiam em comentar, o que lhe dava mais trabalho [@larsenledet2019, p. 27]. Cortesia também custa. São textos acadêmicos, sem edital nem prejuízo público, e as páginas são as da versão que os autores deixaram aberta. Uma ferramenta que mostra tudo ao vivo não cria essa etiqueta sozinha, e o prazo a desfaz na hora em que ela mais faria falta.
+
+### Tirar os números do texto corrido
+Travar o documento por parágrafo pararia as duas equipes na semana mais cheia. Exigir sugestão em tudo afogaria todos em avisos. O combinado foi mais estreito: os nove números que obrigam a prefeitura, como prazo, quantidade e multa, foram para um quadro no início, cada um com **duas** iniciais. O texto aponta para o quadro. Mudou o número, as duas iniciais caem, e o edital não sai sem elas. Nas últimas 24 horas, ninguém edita, e duas pessoas leem o quadro em voz alta.
+
+Iracema perdeu a liberdade de corrigir um prazo às 23h, e isso já a tinha salvado antes. O ritual acrescenta dois dias a cada edital. E sobra um risco que ele não cobre: uma frase sem número que some em um recorte. Para ela, o que existe é comparar as versões antes de publicar.
+
+::: exercicio Alguém trocou o seu número
+Pela segunda vez, uma colega de outra área mudou um valor que você tinha escrito em um documento comum, sem comentário. Você acha que o seu está certo. Escreva a mensagem, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Oi, Iracema. Vi que o prazo voltou para 90, e eu tinha posto 60. Pus 60 porque a obra precisa começar antes das chuvas de outubro. O que acontece do seu lado se ficar em 60? Se não acharmos um número que sirva aos dois, levo as duas razões à Dalila até quinta, com o seu texto junto do meu, e até lá deixo o campo como 'em discussão'."
+
+**Correção, de 0 a 5.** Descreve o fato sem atribuir intenção (1). Diz a razão do próprio número (1). Pergunta pelo risco do outro lado de um modo que possa mudar a sua opinião (1). Propõe quem decide e quando, levando as duas razões (1). Para de editar enquanto isso, e deixa a dúvida à vista (1).
+:::
+
+**Um degrau acima.** Uma principal lê o histórico de um documento como lê o de um programa: um valor que muda quatro vezes em três semanas é uma decisão sem dono. Dalila, a diretora das duas áreas, tinha sido procurada duas vezes, uma por cada lado, e respondeu "entendam-se". Ela achou que estava dando autonomia. Deixou o prazo de uma obra ser decidido por quem salvasse por último.
+
 ## O placar das funções publicadas
 
 Kevin De Porre refez em 2022, com um verificador automático, a conferência de cinco funções de transformação publicadas [@deporre2022, tabela 6.2].

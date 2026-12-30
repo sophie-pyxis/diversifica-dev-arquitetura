@@ -431,6 +431,47 @@ The model suffers from the same illness. Trained on 30 June, it learns that 45% 
 
 The three together say: update, with mature labels, at an agreed pace, and be wary of the alarm that promises to know the right moment.
 
+## The label that never came because someone was ashamed
+Part of the delay is not slowness. It is silence, and it has a shape the dashboard does not show. The scene is composite and fictional, with invented numbers.
+
+Romilda has kept a garage's accounts for twenty years. One Thursday, persuaded by a false call, she sends R\$4,300 to someone she should not have. The app asked whether it was really her. It was. She realises it was a scam that same night, and goes **19 days** without telling anyone. When she finally rings Banco Alameda, the conversation is this:
+
+- "Do you acknowledge that you confirmed the transaction?"
+- "I did confirm it, but..."
+- "And why did you confirm it?"
+- "Never mind. Thank you."
+
+Lisandra, who took the call, followed the form. Those two questions were its first two compulsory fields. The case closes as "ended by the customer", and the payment enters the training data with the label **honest**.
+
+**A month later, in another room.** Macário, who looks after the models, shows the sums for the question "was it you?". Of a thousand payments confirmed in the month, 14 became reports. Aristides, from product, concludes: "we bothered 986 people to find 14. Let's take out the question and the option to ask for help". The sum is correct. But 14 is not the number of scams. It is the number of people who endured the form to the end.
+
+Aristides is defending people in a hurry who did nothing wrong, and those people exist. Macário is defending the data, and cannot see what never arrived. Lisandra has suspected all this for months. Nobody asked her, because a closed case does not call a meeting.
+
+### Twenty hours to learn the size of the silence
+Lisandra proposes ringing 200 of the thousand who confirmed, drawn at random, and asking a different question. At 6 minutes each, that is 20 hours of people taken out of the analysis queue. If the true proportion were 1.4%, she would find about 3 cases. If it were 4%, about 8.
+
+The team debates the price, which is high on both sides. Nearly two hundred honest people will get a call from the bank about a payment, and that is how many scams begin. So the call asks for no data at all, and invites the person to hang up and ring the number on their card. The alternative is to decide about the question with a number everyone knows to be low.
+
+They find **8**. Projected onto the thousand, that would be 40, with a wide margin: a sample of that size would bring 3 to 14 cases 97% of the time. It is enough not to remove the question. It is not enough to say that the question works. On the contrary: if there are 40, confirmation let every one of them through.
+
+### How much does shame explain?
+Cassandra Cross, Kelly Richards and Russell Smith interviewed 80 people in Australia who had lost ten thousand Australian dollars or more to online fraud. Shame or embarrassment was among the most common reactions [@cross2016, p. 4]. Some were told, by those who should have helped, that they had given the money away of their own free will [@cross2016, p. 10]. And these are the ones who **reported**. The authors warn that they may not represent the others [@cross2016, p. 8].
+
+Steven Kemp analysed two editions of a representative survey in Catalonia and arrived somewhere else. The most common reasons for not reporting were the cost of doing so, in time and effort, and expected usefulness weighed more than socio-demographic factors. Online fraud was even reported **more** often than the offline kind [@kemp2020]. We read the abstract.
+
+The two fit together, and they change the repair. If it were shame alone, changing the tone would do. If it were cost alone, shortening the form would do. Without knowing the proportion, Alameda does both: three fields in place of eleven, and a new label, "authorised under deception", which forces nobody to choose between "it was me" and "it wasn't me".
+
+::: exercicio Change the first question
+Rewrite the start of the conversation with Romilda: Lisandra's first three lines. The bank still needs to know whether she made the payment herself.
+:::
+::: solucao
+One version: "I'm glad you rang. This happens to a great many people, and the one in the wrong is whoever deceived you." Then: "I'm opening the dispute now, while we talk. Did you send it yourself, believing someone, or did another person use your account? Both can be disputed." And: "This is your reference number. I can't guarantee the money will come back, and you will get the answer in writing."
+
+**Marking, from 0 to 5.** It starts acting before it investigates (1). It asks who sent the money, with two dignified ways to answer (2). It does not promise a refund (1). It asks for no password or code, and does not ask "why?" (1). Lose a mark for comforting so much that the reference number is forgotten.
+:::
+
+**One step up.** A principal writes, beside each fraud metric, who it depends on in order to exist: this one depends on someone ashamed getting past eleven fields. A director remembers what she celebrated. In the previous quarter, she praised the fall in reports and asked for call times to fall as well. The two numbers fell together, and **the second produced part of the first**. If you are in Romilda's place now, the steps and the official channels in Brazil are in [aula:pixreal]. Telling the bank early is what helps most.
+
 ## How much can be known about those who were refused
 The dashboard also shows "precision of refusals". That number has a hole in the middle. About a refused person, you know only what someone investigated or what they came to tell you.
 

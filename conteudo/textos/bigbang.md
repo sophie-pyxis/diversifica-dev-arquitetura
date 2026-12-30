@@ -384,6 +384,52 @@ Nos dois bancos centrais, a data também era pública, e foi remarcada seis veze
 
 Daí uma regra de desenho, que é desta aula. Trate a data como trata uma parte do sistema: ela pode falhar, precisa de alternativa e tem dono. **Uma troca única sem o direito de adiar não é uma decisão. É um agendamento.**
 
+## Como um "não" vira "quase" no caminho até quem prometeu
+A regra acima diz que a data tem dono. Falta contar por que a informação de que ela vai falhar demora tanto a chegar a ele. A cena é composta e fictícia, com números inventados.
+
+Uma rede de 64 supermercados vai trocar todos os caixas em 1º de novembro. A data nasceu em agosto, no palco de uma convenção. Otília, a presidente, prometeu a 300 fornecedores que o cupom de desconto deles funcionaria em todas as lojas a partir daquele dia. Foi aplaudida de pé. Ninguém da tecnologia estava na sala.
+
+Acompanhe uma mesma informação, em uma semana de outubro:
+
+1. **Segunda, a equipe de testes:** "dos 50 cenários de caixa, 41 passaram. Entre os nove que faltam está vender com a internet fora".
+2. **Terça, Priscila, que conduz o projeto, no relatório:** "82% dos cenários concluídos; restam pontos de contingência".
+3. **Quarta, Sandro, diretor de lojas, no corredor:** "mais de 80%, reta final".
+4. **Quinta, a folha de Otília:** um círculo verde.
+
+Ninguém mentiu. Cada frase é uma versão honesta e um pouco mais curta da anterior. Priscila trocou "sem internet" por "contingência" porque Sandro não gosta de detalhe. Sandro arredondou porque, em setembro, trouxe um problema e ouviu "eu quero solução". Otília viu verde e confirmou a data a mais um fornecedor.
+
+Charalambos Iacovou, Ronald Thompson e H. Jeff Smith perguntaram a 561 gerentes de projetos como relatavam a situação a quem os dirigia. Enfeitar piorava a qualidade do relatório. E três coisas de quem **recebe** mexiam direto com o relato seletivo: o poder que tem, a confiança que inspira e a qualidade com que se comunica [@iacovou2009]. Lemos o resumo; é o que as pessoas dizem de si, em questionário. A pergunta útil deixa de ser "quem enfeitou?" e vira "o que aconteceu com quem trouxe a última má notícia?".
+
+O silêncio também não é uma lei da natureza. Em um experimento de laboratório, ChongWoo Park, Ghiyoung Im e Mark Keil viram a disposição de contar mudar conforme de quem era a falha e quanta pressa havia. Quando a culpa era de um fornecedor de fora, que não conseguiria esconder tudo, contar podia ficar **mais** provável [@park2008]. Também lemos o resumo. A consequência é incômoda: se a má notícia só anda depressa quando a culpa é dos outros, a sua empresa vai saber primeiro dos erros alheios.
+
+### A pergunta que abriu a data
+Priscila pede vinte minutos a Otília, com Sandro junto e avisado do assunto. Leva uma folha.
+
+**Priscila:** "Hoje, se a internet de uma loja cair, o caixa novo para. Com as 64 lojas trocadas, uma tarde ruim de dezembro, a 95 mil por loja, custa 6 milhões em vendas. Com seis lojas, 570 mil."
+
+**Otília:** "Eu dei a minha palavra, em um palco."
+
+**Priscila:** "O que a senhora prometeu que eles não podem perder: a data, as 64 lojas ou o cupom no Natal?"
+
+A presidente demora. "O cupom no Natal. Foi por isso que aplaudiram."
+
+A pergunta partiu a promessa em três, e só uma era cara. A proposta: seis lojas em 1º de novembro, escolhidas nas cidades dos maiores fornecedores; as outras 58 em 12 de janeiro; no Natal, o cupom funciona nas 58 por digitação do código no caixa antigo.
+
+Isso custa. Os fornecedores pagariam 420 mil pela campanha completa e descontam a parte das 58 lojas, 381 mil. Manter dois tipos de caixa por dez semanas sai por mais 180 mil. São 561 mil para comprar o direito de falhar pequeno, e talvez nada falhasse. Digitar código cria fila em dezembro, e quem ouve a reclamação é a pessoa do caixa. Otília terá de ligar para cinco fornecedores, ela mesma, antes que saibam por outros. A alternativa, ir com as 64 e uma equipe de prontidão em cada região, também é defensável, desde que alguém escreva quanto se aceita perder em uma tarde.
+
+::: exercicio Desfaça os arredondamentos
+Reescreva a folha de quinta-feira para Otília, em até cinco linhas, sem círculo colorido. Depois escreva a pergunta que ela deveria fazer toda semana a quem lhe traz verde.
+:::
+::: solucao
+Uma versão: "Decisão até sexta: manter ou não as 64 lojas em 1º de novembro. Passaram 41 de 50 cenários. O que falta e mais importa: vender com a internet fora, que hoje para o caixa. Consertar e testar leva de quatro a seis semanas. Recomendo seis lojas em novembro e 58 em janeiro, com perda de 561 mil."
+
+A pergunta: "o que ainda não funciona, e quem me contaria se piorasse?".
+
+**Correção, de 0 a 5.** Começa pela decisão e pela data dela (1). Diz o que falta com o efeito na loja, e não com o nome técnico (2). Traz prazo em faixa e o preço da recomendação (1). A pergunta pede o que falta, e não a porcentagem (1). Folha que troca o verde por amarelo e não diz por quê vale zero.
+:::
+
+**Um degrau acima.** Uma principal procura a frase original de cada verde e a cola, sem resumir, na folha de quem decide. Otília pode mandar que "tragam os problemas mais cedo", e nada mudará. O que ela causou foi outra coisa: prometeu em público antes de perguntar em particular, e respondeu à primeira má notícia pedindo solução. Quem estava embaixo aprendeu depressa. O verde da quinta-feira foi feito por quatro pessoas, e a primeira delas estava no palco.
+
 ## Quando o domingo dá certo
 Se a troca única fosse sempre um erro, estes casos não existiriam.
 

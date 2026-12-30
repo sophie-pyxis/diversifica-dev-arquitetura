@@ -405,6 +405,51 @@ Um único elo sem limite faz o aviso sumir. Os lugares onde ele costuma se perde
 
 Em todos, a fila existe. Só não tem nome, limite nem gráfico. A pergunta de revisão é uma só: "se a saída parar agora, onde o trabalho se acumula, e o que acontece quando esse lugar enche?"
 
+## O limite que uma equipe impõe à outra
+Muitas pressões que se perdem no meio não foram esquecidas. Alguém recebeu um limite que não entendeu e deu um jeito. A cena é composta e fictícia, com números inventados.
+
+Um estúdio de animação tem 96 máquinas que calculam os quadros do filme, 12 minutos por quadro, 480 quadros por hora. Eliseu cuida delas. Todo dia, às 18h, a equipe de luz, de Ulisses, envia 2.000 quadros de uma vez. São 4 horas e 10 minutos de fila. Quem chega depois espera tudo isso, e quem chega depois é quase sempre a equipe de composição, de Leocádia, que precisa de 40 quadros para fechar uma cena.
+
+Em uma segunda-feira, Eliseu põe um limite: no máximo 100 quadros em aberto por equipe. Manda um aviso com o número e a data. É crédito, a técnica certa desta aula.
+
+Na quinta, a memória das máquinas está ótima, e o clima, péssimo. A equipe de luz escreveu um programa que guarda 1.900 quadros em uma planilha e repõe os que saem. A fila continua existindo. **Agora ela mora onde Eliseu não vê, sem gráfico e sem dono.** E Leocádia ouviu que "a infraestrutura não deixa trabalhar".
+
+### O que cada um sabia, e não disse
+**Ulisses** tem entrega na sexta. Mandar tudo às 18h não é gula: a cena só fica pronta às 18h. Ele percebeu que o trabalho passou a terminar mais tarde e concluiu que foi castigado.
+
+**Eliseu** recebeu durante semanas as queixas de Leocádia, e ela pediu que ele não contasse de quem vinham. Então ele escreveu "por motivos de capacidade", que não explica nada. Ulisses leu como desconfiança.
+
+**Leocádia** não queria briga com a equipe que lhe entrega a matéria-prima. Só soube do limite pelo corredor.
+
+E o número tinha um erro de verdade. Entre um quadro acabar e o próximo da planilha chegar, passam 3 minutos. O caminho de ida e volta leva 15, e não 12. Pelo teorema da janela, 100 quadros em aberto rendem 400 por hora, e não 480. À noite, com as máquinas livres, o envio de Ulisses leva 5 horas em vez de 4h10. **Ele tinha perdido 50 minutos por dia, e ninguém sabia dizer por quê.**
+
+### O custo escondido de limitar alguém
+Armin Falk e Michael Kosfeld fizeram um jogo com 804 estudantes. Uma pessoa podia exigir da outra um esforço mínimo, ou deixar por conta dela. A maioria dos que receberam a exigência se esforçou menos do que faria sem ela, e muitos a leram como sinal de desconfiança [@falk2006, p. 4, 5 e 10]. Isso parece dar razão a Ulisses.
+
+Outra equipe repetiu o jogo quatro vezes, com 476 pessoas. O custo escondido apareceu de novo, mas em geral não foi grande o bastante para anular o ganho de controlar [@ziegelmeyer2012]. Lemos o resumo deste. São jogos entre desconhecidos, e um teto de máquinas não é um piso de esforço. A lição possível é modesta: o limite costuma valer a pena, **e cobra uma taxa em boa vontade que convém orçar.**
+
+### Renegociar o número com quem vive nele
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Tirar o limite | Ulisses termina às 22h10 | Leocádia volta a esperar 4 horas por 40 quadros |
+| Manter e proibir a planilha | a regra fica de pé | a próxima planilha será mais bem escondida |
+| 120 em aberto, com um corredor de 10% para pedidos de até 50 quadros | as máquinas ficam cheias, e a composição passa | o envio grande perde até 48 quadros por hora quando o corredor é usado |
+
+Eliseu chama os dois, com autorização de Leocádia para dizer de onde veio o pedido. Mostra a espera dela antes da regra. Ulisses, que nunca tinha visto aquele número, muda de tom e mostra os 50 minutos. O limite passa a 120, que é a vazão vezes o caminho de ida e volta, e entra o corredor. A planilha acaba, porque a fila das máquinas passa a aceitar a lista inteira e mostrar quantos quadros esperam, por equipe.
+
+O preço: em uma noite cheia, o envio de Ulisses termina cerca de meia hora mais tarde do que terminaria sozinho. Ele aceita, com uma cláusula para a semana de entrega: o corredor pode ser suspenso, e quem suspende é Leocádia. Eliseu passa a ter uma reunião de 15 minutos por mês sobre o número. Ele preferia não ter.
+
+::: exercicio Imponha um limite a uma equipe que não é sua
+Você precisa limitar o que outra equipe envia ao seu sistema. Escreva o aviso, em até seis frases, de modo que ela não precise esconder a fila de você.
+:::
+::: solucao
+Uma versão: "Ulisses, a partir da outra segunda, cada equipe terá até 120 quadros em aberto por vez. O motivo é que os 2.000 das 18h fazem a composição esperar quatro horas por 40 quadros. O número saiu desta conta: 480 por hora, com 15 minutos de ida e volta. Pode enviar a lista inteira de uma vez; ela fica na nossa fila, e você vê a posição. Calculo que o seu envio termine até meia hora mais tarde em noite cheia. Isso quebra alguma entrega? Se quebrar, quero mudar o número antes da segunda."
+
+**Correção, de 0 a 5.** Diz quem é protegido pelo limite, com autorização dessa pessoa (1). Mostra de onde vem o número (1). Diz o que o outro vai perder (1). Dá um lugar visível para o que não couber (1). Abre uma data para contestar antes de valer (1).
+:::
+
+**Um degrau acima.** Uma principal desconfia do limite que ninguém contesta: ou ele é folgado, ou já existe uma planilha. Uma diretora repara no calendário. Foi ela quem marcou as entregas de luz e de composição para a mesma sexta, com as mesmas 96 máquinas, e deixou que duas equipes descobrissem isso uma pela outra. O limite de Eliseu é a decisão de prioridade que ela não tomou.
+
 ## Quando a contrapressão é a resposta errada
 Quem escreve sobre o tema costuma tratá-la como virtude. Dois autores mostram o outro lado.
 

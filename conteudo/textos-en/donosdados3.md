@@ -445,6 +445,49 @@ Nirian Santos compared, in a dissertation at the Catholic University of Brasíli
 
 Three questions separate a role from an ornament: when was the last time this person said no? How many hours of their week are for this? Who answered when they were away?
 
+## Fourteen seconds of silence
+“And who owns the special assistance data?”, asks Ravena, principal for data at a fictional airline. It is the record of who needs a wheelchair, a companion, a space for a guide dog. Six people in the room. Fourteen seconds.
+
+“I only use it”, says Gilson, who heads the airports.
+“We store it”, says Plínio, from infrastructure.
+“Couldn't it be legal?”, somebody asks.
+“Put Plínio down for now”, says Teodora, the customer director, looking at the clock.
+
+Nobody there is lazy. The last owner of similar data at the company was a co-ordinator called Everaldo. When a list leaked, it turned out that he had asked, in writing and twice, for access to be cut. Even so, he was the one who gave evidence, alone, at the inquiry. Everyone in the room knows the story, and nobody mentions it.
+
+Refusing, then, is a correct reading of the place. Zhang, Nahrgang, Ashford and DeRue put names to what holds people back before they take on leadership their post does not demand: the risk to **relationships**, the risk to **image** and the **practical** risk of ending up worse off. They followed 454 people in 89 consulting teams on a business degree. When somebody's perception of risk fell over time, their contribution as a leader rose, though not in the same way for the three risks. In teams with more personal conflict, two of them, relationships and image, fell less [@zhang2020]. We read the abstract. They are students in temporary teams, and the owner of data is appointed, and not a volunteer. The study serves here as a list of questions.
+
+Ravena put all three to Gilson, the next day, over a coffee well away from the room.
+
+*“Who will you be fighting with if you accept?”* The managers of six airports, who today send the list by text message to the people who push the chairs. “I'll be the bore who took their list away.”
+
+*“What will people think of you if something goes wrong?”* “That I don't understand data. And I don't.”
+
+*“What do you stand to lose?”* “My job, if it leaks. Look at Everaldo.”
+
+There was a fourth thing, which he said at the door. In May, a passenger spent 50 minutes in a chair, in a corridor, because the list had the wrong date. “That one I remember every week.” Gilson already felt he owned the consequence. What he was refusing was the signature without the means.
+
+**Three proposals reached Teodora.** The first was her own: Plínio, for now. It closes the item today and hands the “what for?” to someone who has never met a passenger. And “for now”, with no date, is one of the names of for ever. The second was to appoint Gilson by decree: he is the right person, and he would accept, with the face of someone being handed a fine. The third came from Gilson himself, on half a page, and Ravena corrected only the order:
+
+- Four hours a week, and he leaves the uniforms committee.
+- A named deputy, Anastácia, from the busiest airport.
+- The right to cut off an access the same day, without asking leave.
+- If he recommends a safeguard and the company decides not to pay for it, **whoever decided signs for the risk**.
+- Six months, and then the question returns: does this work, and does it work with him?
+
+The fourth line spent three days on Teodora's desk. She would have to sign, with her own name, for the safeguards she did not fund. She signed. The first signature came quickly: replacing the radios that broadcast names out loud was put off to the following year, and the sheet says by whom. Nobody enjoyed reading it. The project that was waiting for an owner slipped by two weeks, and the uniforms committee chose a fabric Gilson detests.
+
+::: exercicio The conditions of someone who is going to accept
+You are asked to be the owner of some data that you use a great deal and control very little. Write: (a) what you fear, one item for each risk (relationships, image, practical); (b) up to five conditions, each tied to a fear; (c) the sentence you would say if only three were accepted. Say which of the five you will not negotiate, and why.
+:::
+::: solucao
+An example: I fear fighting with the branches, so I ask for the director to announce the change, and not me. I fear looking as if I do not understand, so I ask for a technical person two hours a week. I fear answering for what I could not prevent, so I ask for a refused risk to be signed by whoever refused it. The sentence: “with these three, I accept for 90 days and only for new access; for the old, whoever opened it still answers”. The last condition is not up for negotiation, because without it the role serves to choose a culprit before the accident.
+
+**Marking, from 0 to 5.** Names real fears, without belittling themselves or accusing others (1). Ties each condition to a fear (1). Asks for means, such as hours, a deputy and the right to refuse, and not only for support (1). The counter-proposal narrows the scope instead of accepting all or nothing (1). Justifies the non-negotiable condition by its effect on the people in the data, and not only by their own protection (1).
+:::
+
+**One step up.** A principal hears the silence as data about the post, and not about the people, and does not fill it with the technology team, who would say yes out of politeness. A director asks a question nobody will ask her: what happened to the last person who accepted? Teodora leaked no list. She read Everaldo's two warnings, replied “we'll see” and let him give evidence alone. The fourteen seconds began there. A public conversation about what the company owed him would do more for the next owners than any new policy.
+
 ## In 382 federal bodies, the roles were the start of the conversation
 In 2022, Brazil's Federal Court of Accounts assessed how 382 federal public organisations were adapting to the LGPD. The method was self-assessment: a questionnaire with 60 questions, answered by the management itself. The largest share, 58.9%, was at the start of the road [@tcu2022resumo].
 

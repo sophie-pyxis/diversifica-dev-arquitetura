@@ -445,6 +445,49 @@ Nirian Santos comparou, em dissertação na Universidade Católica de Brasília,
 
 Três perguntas separam papel de enfeite: quando foi a última vez que esta pessoa disse não? Quantas horas da semana dela são para isto? Quem atendeu quando ela faltou?
 
+## Quatorze segundos de silêncio
+"E quem é a dona do dado de assistência especial?", pergunta Ravena, principal de dados de uma companhia aérea fictícia. É o cadastro de quem precisa de cadeira de rodas, de acompanhante, de um lugar para o cão-guia. Seis pessoas na sala. Quatorze segundos.
+
+"Eu só uso", diz Gilson, que chefia os aeroportos.
+"Nós guardamos", diz Plínio, da infraestrutura.
+"O jurídico não pode ser?", pergunta alguém.
+"Põe o Plínio por enquanto", diz Teodora, a diretora de clientes, olhando o relógio.
+
+Ninguém ali é preguiçoso. O último dono de um dado parecido na empresa foi um coordenador chamado Everaldo. Quando uma lista vazou, descobriu-se que ele tinha pedido, por escrito e duas vezes, que se cortassem acessos. Mesmo assim, foi ele quem depôs, sozinho, na investigação. Todos na sala conhecem a história, e ninguém a menciona.
+
+Recusar, então, é uma leitura correta do lugar. Zhang, Nahrgang, Ashford e DeRue deram nome ao que segura as pessoas antes de assumir uma liderança que o cargo não exige: o risco nas **relações**, o risco para a **imagem** e o risco **prático**, de sair prejudicada. Acompanharam 454 pessoas em 89 equipes de consultoria de um curso de administração. Quando a percepção de risco de alguém diminuía com o tempo, a contribuição como liderança aumentava, embora não do mesmo modo para os três riscos. Em equipes com mais conflito pessoal, dois deles, o das relações e o da imagem, diminuíam menos [@zhang2020]. Lemos o resumo. São estudantes em equipes temporárias, e a dona de um dado é nomeada, e não voluntária. O estudo serve aqui como lista de perguntas.
+
+Ravena fez as três a Gilson, no dia seguinte, tomando café longe da sala.
+
+*"Com quem você briga se aceitar?"* Com os gerentes de seis aeroportos, que hoje mandam a lista por mensagem a quem empurra as cadeiras. "Vou ser o chato que tirou a lista deles."
+
+*"O que vão pensar de você se algo der errado?"* "Que eu não entendo de dado. E não entendo mesmo."
+
+*"O que você perde?"* "O emprego, se vazar. Olha o Everaldo."
+
+Havia uma quarta coisa, que ele disse na porta. Em maio, uma passageira ficou 50 minutos em uma cadeira, em um corredor, porque a lista tinha a data errada. "Dessa eu lembro toda semana." Gilson já se sentia dono da consequência. O que ele recusava era a assinatura sem os meios.
+
+**Três propostas chegaram a Teodora.** A primeira era a dela: Plínio, por enquanto. Fecha a pauta hoje e entrega o "para quê?" a quem nunca viu uma passageira. E "por enquanto", sem data, é um dos nomes de sempre. A segunda era nomear Gilson por portaria: ele é a pessoa certa, e aceitaria, com a cara de quem recebe uma multa. A terceira veio do próprio Gilson, em meia página, e Ravena só corrigiu a ordem:
+
+- Quatro horas por semana, e ele sai do comitê de uniformes.
+- Uma substituta com nome, Anastácia, do aeroporto de maior movimento.
+- Direito de cortar um acesso no mesmo dia, sem pedir licença.
+- Se ele recomendar um cuidado e a empresa decidir não pagar, **quem decidiu assina o risco**.
+- Seis meses, e depois a pergunta volta: serve, e serve com ele?
+
+A quarta linha ficou três dias na mesa de Teodora. Ela teria de assinar, com o próprio nome, os cuidados que não pagasse. Assinou. A primeira assinatura veio logo: a troca dos rádios que transmitiam nomes em voz alta ficou para o ano seguinte, e a folha diz por quem. Ninguém gostou de a ler. O projeto que esperava uma dona atrasou duas semanas, e a comissão de uniformes escolheu um tecido que Gilson detesta.
+
+::: exercicio As condições de quem vai aceitar
+Pedem que você seja a dona ou o dono de um dado que você usa muito e controla pouco. Escreva: (a) o que você teme, um item para cada risco (relações, imagem, prática); (b) até cinco condições, cada uma ligada a um temor; (c) a frase que diria se só três fossem aceitas. Diga qual das cinco você não negocia, e por quê.
+:::
+::: solucao
+Um exemplo: temo brigar com as filiais, então peço que a diretora anuncie a mudança, e não eu. Temo parecer que não entendo, então peço uma pessoa técnica duas horas por semana. Temo responder pelo que não pude evitar, então peço que o risco recusado seja assinado por quem o recusou. A frase: "com estas três, aceito por 90 dias e só para os acessos novos; para os antigos, continua a responder quem os abriu". A última condição não se negocia, porque sem ela o papel serve para escolher um culpado antes do acidente.
+
+**Correção, de 0 a 5.** Nomeia temores verdadeiros, sem se diminuir nem acusar (1). Liga cada condição a um temor (1). Pede meios, como horas, substituta e direito de recusar, e não só apoio (1). A contraproposta reduz o alcance em vez de aceitar tudo ou nada (1). Justifica a condição inegociável pelo efeito sobre quem está no dado, e não só pela própria proteção (1).
+:::
+
+**Um degrau acima.** Quem é principal ouve o silêncio como dado sobre o cargo, e não sobre as pessoas, e não o preenche com o time de tecnologia, que diria sim por educação. Uma diretora faz uma pergunta que ninguém lhe fará: o que aconteceu com a última pessoa que aceitou? Teodora não vazou lista nenhuma. Ela leu os dois avisos de Everaldo, respondeu "vamos ver" e o deixou depor sozinho. Os quatorze segundos começaram ali. Uma conversa pública sobre o que a empresa devia a ele faria mais pelos próximos donos do que qualquer política nova.
+
 ## Em 382 órgãos federais, os papéis foram o começo da conversa
 O Tribunal de Contas da União avaliou, em 2022, como 382 organizações públicas federais se adaptavam à LGPD. O método foi a autoavaliação: um questionário de 60 perguntas, respondido pela própria gestão. A maior parte, 58,9%, estava no início do caminho [@tcu2022resumo].
 

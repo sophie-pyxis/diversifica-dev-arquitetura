@@ -443,6 +443,61 @@ Malhotra e colegas mostraram em 2016 que um atacante na rede podia mudar a hora 
 
 A resposta de 2020 foi o NTS, que autentica as mensagens de hora [@franke2020]. Como vimos, ele não impede o atraso proposital. Para o arquiteto, a lição é pôr a hora na lista de dependências de segurança. Expiração de sessão, validade de certificado, prazo de trava e carimbo de auditoria confiam nela.
 
+## Quando a diferença entre dois relógios vira acusação
+A hora também serve para apontar o dedo. A empresa de trens, as pessoas e os números desta cena são fictícios.
+
+Jurema conduz trens há onze anos. Recebeu uma carta: "partida sem autorização, conforme registros". O anexo tem duas linhas, em ordem de horário.
+
+| Hora | Origem | Fato |
+|---|---|---|
+| 07:42:10,3 | computador do trem | partida |
+| 07:42:12,1 | centro de controle | autorização 8817 emitida |
+
+Partiu 1,8 segundo antes de poder. Ela diz que esperou, como sempre.
+
+Percival, da segurança, assinou a carta e não é um perseguidor. No ano anterior houve três partidas sem autorização de verdade. Se ele fechar um caso desses sem agir e acontecer um acidente, é o nome dele que estará na pasta. Ilka montou o relatório. Pediram "os eventos em ordem", e ela ordenou pela coluna de hora, que era a que havia.
+
+### O registro também depõe a favor dela
+Ilka voltou aos dados quando soube para que o relatório tinha sido usado. O relógio do trem é acertado no pátio, de madrugada, e pode errar 3 segundos. O do centro erra 0,2. Com 3,2 segundos de dúvida somada, uma diferença de 1,8 **não diz** quem veio antes.
+
+Dava para saber mais. O centro manda mensagens, e o trem anota quando cada uma chega. Nenhuma chega antes de sair. Se os registros dizem o contrário, o relógio do trem está atrasado em pelo menos aquele tanto. O programa usa cinco mensagens daquela manhã, em segundos depois das 7h42.
+
+```python rodar
+mensagens = [(3.0, 1.2), (12.1, 9.8), (21.4, 18.8), (30.9, 28.7), (44.0, 41.5)]
+
+atraso = max(saiu - chegou for saiu, chegou in mensagens)
+partida, autorizacao = 10.3, 12.1
+print(f"relógio do trem atrasado em pelo menos {atraso:.1f} s")
+print(f"partida, no mínimo: {partida + atraso:.1f} s")
+print(f"autorização: {autorizacao:.1f} s")
+print(f"folga: {partida + atraso - autorizacao:.1f} s")
+```
+
+A partida aconteceu, no mínimo, 0,8 segundo **depois** da autorização. A conta supõe que o atraso do relógio não mudou dentro daquele minuto, o que é razoável para um cristal e precisa estar escrito. A segunda mensagem da lista é a própria 8817. O computador do trem anotou a chegada dela às 07:42:09,8 e a partida às 07:42:10,3. No relógio que registrou as duas coisas, a ordem sempre esteve certa. Só a mistura com o outro relógio a inverteu.
+
+### Uma presunção que já custou caro
+Peter Ladkin, Bev Littlewood, Harold Thimbleby e Martyn Thomas examinaram uma regra dos tribunais ingleses: na falta de prova contrária, presume-se que o computador funcionava. Eles a consideram incompatível com o que se sabe sobre programas. Um dos casos que contam é o de duas enfermeiras acusadas de falsificar anotações, porque estas não batiam com o sistema. O julgamento desabou três anos depois, quando um técnico do fabricante admitiu a causa da diferença [@ladkin2020, p. 4].
+
+O texto é um argumento de especialistas em programas, sobre a lei inglesa, e não um levantamento de quantos registros erram. Também seria um engano concluir o oposto, que registro não vale nada: foi com registros que Ilka defendeu Jurema. O que muda é a pergunta. Em vez de "o que diz o sistema?", pergunte "qual relógio, com que erro, comparado com qual?".
+
+### Corrigir um caso ou abrir os quatorze
+Percival poderia retirar a carta em silêncio. Ilka trouxe o resto: em dois anos, 14 advertências usaram o mesmo relatório. Em cinco, a diferença era menor que 3,2 segundos. Em duas, passava de 40, e nenhuma dúvida de relógio as explica.
+
+Rever as cinco tinha preço. A empresa admitiria por escrito que puniu sem prova. As duas partidas perigosas seriam contestadas junto, com a frase "o relógio de vocês não presta". O setor jurídico entrou antes da primeira carta, porque punição no trabalho tem regra e canal próprios, e esta aula não os ensina.
+
+Reabriram as cinco. O relatório ganhou uma coluna de incerteza e um terceiro resultado possível, "ordem não determinada". Percival perdeu algo real: haverá casos em que ele vai desconfiar e não poderá agir. Em troca, quando a diferença for de 40 segundos, a palavra dele vai pesar mais.
+
+::: exercicio Escreva a linha do relatório
+O crachá de Tomé abriu a sala às 22:04:31. O alarme registrou "porta forçada" às 22:04:29. São dois sistemas, cada um com erro de até 2 segundos. Alguém escreveu: "Tomé forçou a porta e depois passou o crachá". Reescreva em até quatro frases.
+:::
+::: solucao
+Uma versão: "Há dois registros com 2 segundos de diferença: alarme às 22:04:29 e crachá às 22:04:31. Os relógios podem discordar em até 4 segundos, então a ordem não pode ser determinada por eles. Os registros também não dizem quem forçou a porta. Para saber, faltam a câmera do corredor e a conversa com Tomé, que ainda não foi ouvido."
+
+**Correção, de 0 a 5.** Soma os dois erros e compara com a diferença (2). Escreve "não determinada", sem trocar por "provavelmente" (1). Separa o que o registro mostra de quem fez (1). Diz que prova resolveria, e inclui ouvir a pessoa (1).
+:::
+
+**Um degrau acima.** Uma principal nota que o relatório foi feito para acompanhar a operação e virou prova sem que ninguém mudasse a precisão dele. Ela escreve no cabeçalho para que ele **não** serve. Uma diretora olha o pedido que fez em janeiro, "tolerância zero, resposta em 48 horas". Com esse prazo, ninguém tinha tempo de perguntar pelo relógio. A pressa era dela, e quem recebeu a carta foi Jurema.
+
 ## O vetor errado também perde gravação
 Trocar a hora por contadores não encerra o assunto. Preguiça e colegas mostraram um defeito em bancos que guardam um contador por *servidor* [@preguica2010, seção 3.2]. Duas pessoas leem o mesmo dado e gravam pelo mesmo servidor, sem se ver. O servidor numera as gravações 1 e 2. Pela regra do vetor, a 2 inclui a 1, e a primeira pessoa perde o que escreveu.
 

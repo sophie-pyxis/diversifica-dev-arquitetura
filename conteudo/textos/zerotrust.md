@@ -500,6 +500,56 @@ Barreiras de leitura, de movimento, de memória ou de conexão também contam. U
 
 Para o público em geral, a primeira passada já avisou: o NIST escreveu os princípios para o trabalho dentro da organização e com parceiros, porque uma empresa não impõe política interna a clientes [@rose2020, p. 7]. O governo dos Estados Unidos fez a mesma separação. Para servidores, o segundo fator resistente a isca é obrigatório. Para o público, precisa ser uma **opção** oferecida [@omb2022, p. 5, 9].
 
+## Vinte e seis exceções para oito pessoas
+A seção anterior olhou para quem não consegue cumprir a regra. Há também quem consiga não cumprir. A cena é composta e fictícia, com números inventados.
+
+Uma exportadora de flores tem 130 pessoas. Seis meses depois de exigir segundo fator, papel e aparelho em dia, Otoniel, que responde pela segurança, conta as exceções concedidas.
+
+| Grupo | Pessoas | Exceções | Por pessoa |
+|---|---|---|---|
+| Diretoria | 8 | 26 | 3,25 |
+| Vendas, que viaja | 9 | 14 | 1,56 |
+| Todo o resto | 113 | 12 | 0,11 |
+
+Metade das exceções está com 6% das pessoas. Uma parte disso é viagem, e a segunda linha ajuda a ver quanto. Outra parte, não. Das 26 da diretoria, 17 não tinham prazo e continuam abertas. São as contas que alcançam preços, contratos e folha.
+
+Ninguém pediu privilégio com essa palavra. Cada pedido era razoável, urgente e feito por telefone a quem atende o suporte.
+
+### Quarta-feira, 14h20
+Dione é analista de suporte, no segundo ano de casa. O telefone toca. "É a Estela. Estou na feira, o meu computador morreu, comprei outro aqui. Preciso da tabela de preços para uma reunião às 15h. Libera este aparelho, por favor."
+
+Estela é a diretora comercial. A voz parece a dela. Dione sabe duas coisas ao mesmo tempo. Que uma voz ao telefone não prova quem fala. E que, no ano passado, um colega disse não a um diretor e passou a ser "aquele que não ajuda".
+
+A regra da casa permite que o suporte libere "em caso justificado". Quem escreveu isso empurrou a decisão da empresa para a pessoa com menos poder de recusar.
+
+Dione pode liberar em dois minutos. Provavelmente era mesmo Estela, e a exceção número 27 ficaria aberta como as outras. Pode negar e citar a política, com razão, enquanto a reunião acontece sem tabela. Faz o seguinte: "esse aparelho eu não consigo liberar para ninguém. Consigo abrir a tabela para leitura, na tela, depois que você confirmar pelo segundo fator do seu celular. Vou ligar para o seu número cadastrado, e a gente faz junto". Leva 25 minutos, entre a ligação de volta e uma senha esquecida.
+
+A tabela abre às 14h45. O pedido de desconto, que exigia a planilha inteira, não anda. O cliente fecha metade do que se esperava e promete conversar em outubro. Estela escreve ao presidente ainda no corredor da feira: "a nossa segurança está vendendo flores para a concorrência".
+
+### Cada lado, sem caricatura
+Estela responde por metade da receita e estava sozinha, em pé, em outro fuso. Ela aprovou a regra em janeiro. Não imaginou que "aparelho em dia" incluía aquele, comprado às pressas. Otoniel precisa que a regra sobreviva e sabe que ela morre no dia em que o presidente mandar abrir. Dione precisa que alguém acima diga, antes da próxima ligação, que ela agiu certo.
+
+### O que a pesquisa ajuda a ver
+Adam Beautement, Angela Sasse e Mike Wonham entrevistaram 17 pessoas de duas grandes empresas sobre por que cumprem ou não as regras de segurança. Propuseram uma imagem: cada pessoa tem um **orçamento** de esforço para gastar com a regra. Cada interrupção consome um pedaço, e quando ele acaba vêm os atalhos [@beautement2008, p. 6-7 do manuscrito].
+
+A imagem defende Estela melhor do que o e-mail dela. Quem viaja gasta mais desse orçamento por semana. E complica a defesa. Se a diretoria nunca gasta o seu, porque pede e é atendida, ela decide sobre um custo que não sente. Esta última frase é leitura da aula. O estudo é de entrevistas, não separou diretoria dos demais e não mediu incidentes.
+
+### Quinta-feira
+Otoniel leva a tabela ao presidente antes que o e-mail vire uma ordem. Não defende a regra inteira. Propõe três mudanças. Dois computadores de viagem, sempre em dia, por 9.600 reais. O suporte perde o poder de abrir exceção e ganha uma frase: "isso quem decide é o Otoniel, vou ligar para ele com você na linha". E toda exceção nasce com data, inclusive a do presidente. As 17 abertas vencem em dez dias.
+
+Custa mais do que os computadores. Na primeira semana, dois diretores ficam sem acesso em uma manhã, porque ninguém leu o aviso. Otoniel passa a atender ligações às 6h. E a venda daquela quarta não volta.
+
+::: exercicio A ligação das 14h20
+Você é Dione, e a regra ainda é a antiga. Escreva o que diz a Estela, em até cinco frases, e a mensagem de duas linhas que manda a Otoniel logo depois.
+:::
+::: solucao
+Uma versão, a Estela: "Consigo ajudar, e vai dar tempo de abrir a tabela antes das 15h. O aparelho novo eu não libero para ninguém, porque não sei o que há nele. Vou desligar e ligar para o seu celular cadastrado, e você confirma por lá. Aí a tabela abre só para leitura. O que mais você precisa para a reunião, além dela?" A Otoniel: "Estela está na feira com aparelho não cadastrado; abri a tabela para leitura às 14h45, com segundo fator. Ela precisa da planilha de desconto e vai reclamar. A decisão é sua."
+
+**Correção, de 0 a 5.** Começa pelo que dá para fazer (1). Confirma por um caminho que já existia antes da ligação (2). Diz o limite como regra para todos, e não como suspeita sobre ela (1). Sobe o caso na hora, com fato e com o que falta (1). Perde dois pontos quem pede a prova pela própria ligação.
+:::
+
+**Um degrau acima.** Quem é principal ordena as exceções por alcance, e não por quantidade, e começa pelas 17 sem data. A leitura da diretoria é mais dura. Oito pessoas aprovaram uma regra para 130 e a gastaram pelo telefone, cada uma achando que era a única. O presidente percebe que a primeira exceção sem prazo da lista é a dele.
+
 ## O registro que protege também vigia
 O princípio 7 pede coletar o máximo possível de informação sobre o estado dos aparelhos, da rede e das comunicações [@rose2020, p. 7]. O mesmo documento, 25 páginas depois, avisa que parte desse tráfego tem informação privada e pede que a organização identifique os riscos, informe as pessoas e, quando for o caso, peça consentimento [@rose2020, p. 32].
 

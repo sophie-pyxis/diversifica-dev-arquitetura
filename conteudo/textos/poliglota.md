@@ -367,6 +367,54 @@ A leitura tem um lado incômodo. Um banco que quase não dá problema é uma bê
 
 A evidência contrária também existe e precisa entrar. Sriram Narayanan e colegas acompanharam 88 pessoas em 5.711 tarefas de manutenção de software. Especializar-se aumentou a produtividade. A variedade também influiu, de forma não linear: **variedade demais** atrapalha o aprendizado, e o melhor resultado veio do equilíbrio. E quando alguém deixava o grupo, perder a experiência variada dessa pessoa pesava mais do que perder a especializada [@narayanan2009]. Dois ou três produtos podem formar profissionais melhores do que um. O estudo não diz onde fica o ponto no caso de bancos, e a aula também não sabe.
 
+## "Se ela sempre atende, então está coberto"
+A fórmula pede que todas as pessoas da escala saibam cada banco. Na prática, a conta costuma fechar de outro jeito: alguém atende fora da escala, e o painel fica verde. A empresa de guinchos desta cena, com pessoas e números, é fictícia.
+
+A frase do título é de Adalberto, que coordena cinco pessoas. A empresa socorre carros parados na estrada, 24 horas por dia. Há vinte meses, um banco de grafos escolhe o guincho que chega primeiro. Só Ligiane sabe consertá-lo. A conversa foi assim:
+
+**Ligiane:** Quero três semanas de férias em maio. E quero deixar de ser a única.
+
+**Adalberto:** As férias, sim. O resto está coberto, você sempre atende em dez minutos. Consigo um extra de 1.500 por mês.
+
+**Ligiane:** O extra é bom, e eu quase aceitei. Ele me paga para continuar sendo a única.
+
+**Adalberto:** São poucas chamadas. Uma por mês.
+
+**Ligiane:** Foram 23 noites em vinte meses. Em 19, eu não estava na escala.
+
+Adalberto olha os registros. No papel, cada pessoa cobre uma semana em cinco. Para esse banco, Ligiane cobre as 52 do ano. Ela não viaja para onde não há sinal. Dorme com o volume alto.
+
+### O que ela demorou a dizer
+Ligiane não esconde a outra metade. Gosta de ser quem resolve. O diretor a conhece pelo nome por causa daquelas noites, e ela não sabe quanto disso sobra depois de ensinar os outros.
+
+Os colegas também têm uma razão. Quem aprende entra na lista de quem é acordado. Dois já disseram, meio a sério: "melhor eu não saber". E Abelardo, que propôs o banco, foi promovido e está em outra área. O projeto dele terminou no dia em que entrou no ar.
+
+### Uma chamada por mês é pouco?
+Eva Bamberg e colegas acompanharam 31 pessoas de uma empresa de serviços de informática, quatro dias em plantão e quatro fora dele. No plantão havia mais irritação, humor pior e menos vida social e tarefas de casa. Quem foi chamado e quem **não** foi chamado não diferiram de modo significativo. O cortisol, uma medida do corpo ligada ao estresse, não mudou [@bamberg2012]. É um grupo pequeno, e lemos o resumo.
+
+Carla Ziebertz e colegas chegaram perto disso com 157 trabalhadores holandeses. O cansaço se ligava ao estresse de não saber se o telefone vai tocar, e não às horas de plantão nem ao número de chamadas. É um retrato de um momento só, e as autoras e os autores avisam que ele não prova causa [@ziebertz2015]. Os dois estudos respondem a Adalberto: diminuir as chamadas pode não devolver a noite a Ligiane. O que a prende é a possibilidade.
+
+### A madrugada pode ficar um pouco pior
+Eles põem os caminhos na mesma folha.
+
+- **Pagar o extra.** São 18 mil por ano, e em maio ninguém sabe consertar nada.
+- **Ensinar os outros quatro.** São 120 horas, fora os ensaios. Resolve no papel e espalha a noite ruim por cinco casas.
+- **Tirar o banco da madrugada.** Se ele cair entre 22h e 6h, o sistema escolhe o guincho pela distância em linha reta, com o relacional que todos conhecem. Ninguém é acordado. Num teste com noites passadas, a espera média foi de 31 para 38 minutos.
+- **Voltar ao relacional de vez.** São 900 horas, e a perda dos sete minutos fica para sempre.
+
+Escolhem o terceiro, com duas pessoas treinadas para o conserto de dia. O custo cai em alguém que não está na sala. Numa noite de queda, são uns 22 chamados. Somados, dão 154 minutos a mais de espera no acostamento. Por isso Adalberto não decide sozinho. Leva o número ao diretor, com uma exceção já escrita: criança, pessoa ferida ou pista sem acostamento sai da fila automática e vai para um atendente. As noites que Ligiane já fez são outra conversa, com o RH e o jurídico, e ela tem o registro das 19.
+
+::: exercicio Peça para deixar de ser a única
+Só você sabe operar uma peça que falha de noite. Escreva o pedido à sua chefia, em até seis frases.
+:::
+::: solucao
+Uma versão: "Em vinte meses fui chamada 23 noites para o banco de rotas, e em 19 eu não estava na escala. A partir de 1º de maio não atendo mais fora da minha semana, e quero que a passagem esteja pronta antes disso. Proponho que, de madrugada, o sistema use a regra da distância, e que duas pessoas aprendam o conserto comigo, 30 horas cada uma, em abril. Isso atrasa o relatório de frota em umas duas semanas; prefere atrasar ele ou outra entrega? O que muda para o cliente são sete minutos a mais nas noites de queda, e essa decisão não é minha nem sua. Podemos levá-la ao diretor até o dia 10?"
+
+**Correção, de 0 a 5.** Traz o número de noites fora da escala (1). Põe um limite com data, sem ameaça (1). Oferece um caminho para a passagem, com as horas dela (1). Diz o que atrasa ou piora (1). Leva a decisão a quem pode tomá-la (1). Pedir desculpas por ter férias custa um ponto.
+:::
+
+**Um degrau acima.** Uma principal pergunta, para cada produto, quantas vezes foi chamado alguém que não estava na escala. O diretor, Marcolino, aprovou o banco em quarenta minutos, em uma demonstração às três da tarde, e ninguém falou das três da manhã. Promoveu quem entregou e não perguntou quem ficaria. Na avaliação de Ligiane, escreveu "indispensável", como elogio. Lida de novo, a palavra descreve um risco que ele assumiu em nome dela.
+
 ## Escolher o melhor conjunto é um problema difícil, e a sua empresa é pequena o bastante para resolvê-lo
 A escolha de tecnologias com ganho repartido tem uma estrutura conhecida: abrir unidades com custo fixo para atender clientes com ganho. É o problema clássico de localização de instalações. Existe uma razão para ninguém achar uma regra curta que sempre acerte.
 

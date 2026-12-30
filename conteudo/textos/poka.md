@@ -532,6 +532,57 @@ Diante dessa lista, há duas reações. A primeira é proibir os atalhos, com ad
 
 O pior desfecho é o do meio: manter a regra no papel, tolerar o atalho e guardar a advertência para o dia do acidente. A organização fica com a aparência do controle, e quem trabalha fica com a culpa.
 
+## Quinze e quarenta: a trava recusa, e o telefone toca
+O relato abaixo é de um teleférico turístico fictício. A trava impede a partida quando o vento passa de 50 km/h. A chave que a libera fica com quem opera a cabine de comando.
+
+- **15h40.** O sensor marca 56. A trava segura as cabines. Há 240 pessoas na fila, com bilhetes de 45 reais.
+- **15h44.** Dirceu, o gerente, liga: "aqui embaixo não venta nada. Vira a chave".
+- **15h45.** Safira, a operadora, diz que o sensor marca 56.
+- **15h46.** "Esse sensor vive errado. Eu me responsabilizo."
+- **15h47.** Safira olha para a chave. Tem 7 meses de casa.
+
+Todo o desenho desta aula cabe na pergunta desse minuto: por que a decisão mais pesada do dia está na mão de quem tem menos poder para recusá-la?
+
+### Dirceu não está inventando
+A trava parou o teleférico 19 vezes na temporada. Em 4 delas, uma em cada cinco, o sensor estava com defeito e o vento era fraco. Ele pediu a troca em outubro. A fila de agora vale 10.800 reais, e há uma excursão de crianças que viajou três horas. Vilma, a secretária de turismo, ligou para ele às 15h41, e não foi para perguntar do vento.
+
+Ele também está errado em algo que não percebe. "Eu me responsabilizo" não muda o vento. E, se algo acontecer, a mão na chave é a dela.
+
+### O que ela fez
+Safira poderia virar a chave: o chefe mandou, e em 4 de 19 vezes ele teria razão. Poderia recusar e desligar, certa, com três meses de escala ruim pela frente. O que ela fez foi mudar o pedido de lugar: "não consigo saber daqui se o sensor errou. O Baltazar, da manutenção, está na torre e lê o outro aparelho em dez minutos. Se os dois derem abaixo de 50, eu parto. O senhor pode avisar a fila?".
+
+O segundo aparelho marcou 54. O teleférico ficou parado até o fim da tarde. Os bilhetes foram devolvidos. Dirceu não falou com ela naquele dia.
+
+**O preço.** Dez mil e oitocentos reais, uma excursão que voltou sem passeio e uma operadora que passou a noite pensando em emprego. Não houve acidente evitado para mostrar. Talvez não houvesse acidente. Um controle que funciona deixa quem o respeitou sem nenhuma prova de que valeu a pena.
+
+### Um treino curto ajuda quem precisa contestar, e não resolve sozinho
+Zeev Friedman e colegas puseram 34 residentes de anestesia em uma emergência simulada, em que um superior tomava decisões claramente erradas. Uns tiveram um superior rígido; outros, um aberto. A diferença entre os grupos não foi conclusiva. Nos dois, os residentes não conseguiram contestar de modo eficaz [@friedman2015]. Um chefe simpático, sozinho, não resolveu.
+
+Dois anos depois, o mesmo pesquisador sorteou 50 residentes. Quem recebeu um treino curto sobre como contestar tirou nota 5,0 em uma situação parecida, duas semanas depois; quem não recebeu, 3,5 [@friedman2017]. Lemos os resumos. São simulações, com gente em formação, e não sabemos quanto o ganho dura. As duas juntas sugerem uma ordem: treine as pessoas e, ao mesmo tempo, pare de depender da coragem delas.
+
+### A chave mudou de mão
+Uma semana depois, o desenho novo cabia em quatro linhas.
+
+1. A chave fica com a manutenção, que não responde à bilheteria.
+2. Libera-se com **duas leituras** abaixo do limite, de aparelhos diferentes, nunca com uma ligação.
+3. Quem pede a liberação escreve o nome e a hora, inclusive a diretoria.
+4. O número de paradas sem razão vai todo mês à mesma reunião que decide a compra do sensor.
+
+A quarta linha é de Dirceu, e é a que conserta a causa. A primeira tem um custo diário: dez minutos de fila a cada dúvida, mesmo quando o vento é fraco. O limite de 50, aliás, não é assunto de nenhum deles. Vem do fabricante e de quem responde tecnicamente pela instalação, e esta aula não o ensina.
+
+::: exercicio "Pode liberar, eu assumo"
+Você cuida de pagamentos. O sistema recusa um de 60 mil por falta de contrato. O diretor, no aeroporto, liga: "é o fornecedor da obra, vai parar tudo. Libera, eu assumo". Escreva a sua resposta, em até cinco frases, e uma mudança no desenho para que a próxima pessoa não precise tê-la pronta.
+:::
+::: solucao
+"Entendi que a obra para sem isso. Não consigo liberar sem o contrato, e um telefonema não me deixa provar que era você. Dois caminhos rápidos: o jurídico manda o contrato assinado, ou você e a diretora financeira abrem a exceção no sistema, com o motivo. Já estou ligando para o jurídico. Se a obra tiver risco para pessoas hoje, me diga, porque aí a conversa é outra."
+
+Desenho: exceção com duas pessoas nomeadas, nenhuma delas subordinada a quem pede; e retorno da ligação para o número do cadastro, porque o pedido urgente por telefone também é o jeito preferido dos golpes.
+
+**Correção, de 0 a 5.** Recusa a abertura, e não a pessoa (1). Oferece um caminho rápido e legítimo (1). Pergunta por risco a gente (1). A mudança tira o peso de quem tem menos poder (1). Prevê que quem liga pode não ser quem diz (1).
+:::
+
+**Um degrau acima.** Uma principal testa cada trava com uma pergunta de organograma: quem pode mandar abrir, e o que acontece com quem disser não? Uma diretora soma o que deixou montado: um sensor ruim que não trocou, uma meta de bilhetes sem a conta do vento e a chave na mão de quem chegou há sete meses. A ligação das 15h44 estava pronta desde outubro.
+
 ## O pino que faltava
 Em janeiro de 2002, duas mulheres morreram no mesmo hospital, na mesma sala, durante um exame de rotina do coração. Receberam óxido nitroso no lugar de oxigênio. O encaixe dos dois gases tinha pinos em posições diferentes, para que um nunca entrasse no lugar do outro. Um pino estava quebrado [@grout2007, p. 63-64].
 

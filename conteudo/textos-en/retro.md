@@ -416,6 +416,46 @@ Four agreements reduce the risk:
 - The public minutes carry the decisions; what people said stays in the room. Dingsøyr and colleagues suspect that minutes open to the whole project, including the customer, may have toned down the criticism [@dingsoyr2018, p. 5].
 - Nothing said there goes into a performance appraisal.
 
+## The chair at the back
+A fictional taxi co-operative has a team of seven looking after its app. Abílio heads the team and is fond of it. At every retrospective he sits at the back and announces: “pretend I'm not here, I'm one of you”. For six meetings, the notes have been about tests, coffee and time zones.
+
+Yara runs them. At the seventh, she asks each person to write down, in silence, one fact that delayed the fortnight. She reads the slips aloud.
+
+“Four finished versions waited to be released. Three days on average.”
+
+Silence. Dirceu examines the cap of his pen. The person who releases versions is Abílio, and nobody else.
+
+“Is that me?” says Abílio, smiling. “Good that it's come up. It's a phase, I've been travelling a lot. I'll look at it later. Who wrote it?”
+
+Nobody answers. Nádia suggests talking about the tests.
+
+The scene lasted forty seconds, and it held a kind boss, a measured fact, an invitation to speak and no change at all. Notice the three things Abílio did without malice. He explained before asking. He asked for the name. And he left the “later” without a date.
+
+**What each of them was protecting.** Abílio releases alone because last year a bad version left 90 drivers without fares on the eve of a public holiday, and he was the one who took the phone calls. He thinks nobody complains because nobody minds. Dirceu, who wrote the slip, has his annual review next month. Nádia changed the subject out of tact towards both. Yara receives the complaint from the team, and her salary from the boss.
+
+**What research adds.** Leigh Tost, Francesca Gino and Richard Larrick had groups solve problems together and made some of the people leading them **feel** more powerful. Those leaders took up more of the talking time, and their groups communicated less openly and performed worse [@tost2013, p. 20-21 and 39 of the manuscript]. It only happened when the person held the position: the group co-operated with its own silence. And there is a finding that helps Yara. When leaders were reminded that the others were needed for the result, the effect practically vanished [@tost2013, p. 39 of the manuscript]. These are classroom or laboratory simulations, with students, groups of three to six and bosses who lasted an hour. Abílio hardly speaks. The study does not cover the quiet boss whose glance is enough, and that part remains this lesson's observation. It does suggest, though, that the useful sentence is not “talk less”. It is “we need what they know, and you have no way of knowing it alone”.
+
+**Yara's decision.** That same afternoon, she thought of three moves.
+
+The first was to ask Abílio to stop coming. The talk would be frank the next day, and releases would go on depending on someone who had not heard it. The second was to take him the complaint, on the team's behalf. It is quick, and it turns Yara into a messenger: next time nobody writes, because she tells. The third was to take him **the fact alone** and ask him for something visible, in front of everyone. It takes longer, and depends on Abílio accepting some discomfort.
+
+She went for the third, with a few sentences said in private: “The slip said three days. I checked the dates: 3.2. I won't say who wrote it, and I'm asking you not to ask again. At the next meeting, could you open by saying what you're going to try, and leave after ten minutes?”
+
+Abílio did not like the request about the name. He was curt with her for two days. At the next meeting he opened like this: “I was releasing everything because I'm afraid of another holiday eve. For two weeks, whoever reviewed it releases it, except on Fridays. If it goes wrong, the phone call is still mine”. And he left. The experiment had a rule, a measure and a date, as this lesson asks. None of the other six could have proposed it.
+
+The price was shared around. A version released by Nádia broke the receipts for an afternoon. And Dirceu never knew whether the boss had found out who wrote the slip. Nor did Yara.
+
+::: exercicio Thirty seconds in the chair at the back
+Part one: you are Abílio, and the slip was read out a second ago. Write what you would say, in up to three sentences. Part two: you are running the meeting, and the boss has answered as in the scene. Write what you would say **there and then**, so that the topic does not die. Part three: say in what case the boss should not be in the room at all.
+:::
+::: solucao
+Abílio: “That delay is me. I don't need to know who wrote it. On the 25th I'll bring a proposal, and I'd like you to tell me now what must not get worse.” Whoever runs the meeting: “The slip stays on the board with a return date, the 25th. On to the next one, and the name doesn't matter for this”. The boss stays out when the subject is how they have treated someone, when a review or a dismissal is under way, or when the team asks. If there is humiliation or harassment, the retrospective is not the place: the organisation has its own channel for that, and whoever runs the meeting should know which it is.
+
+**Marking, from 0 to 5.** The boss's words own it without explaining it away (1), do without the name (1) and carry a date (1). Whoever runs the meeting keeps the topic alive without cornering anybody (1). The case for absence is concrete and recognises the right channel for what is serious (1).
+:::
+
+**One step up.** A principal notices that six retrospectives without a hard topic are a piece of data, and asks what the team has decided not to say. Abílio's director has a mirror of her own. After the holiday eve, she told him: “don't let this happen again”. He obeyed in the only way that depended on him alone, by becoming the door everything goes through. The three days of waiting were born in that sentence, and only she can exchange it for another: “what risk do you accept, and on which day of the week?”. What holds the conversation up when the boss is in the room is the subject of [aula:segpsico].
+
 ## Changing the game freshens the talk and does not guarantee the change
 When the retrospective grows stale, the most common advice is to change the activity: a boat, the mood of the month, an awards ceremony. There are two serious studies of this.
 

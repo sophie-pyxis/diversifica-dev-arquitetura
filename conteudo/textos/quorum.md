@@ -617,6 +617,48 @@ A lição é sobre método. Explicar um incidente com o artigo do protocolo, e n
 
 Consenso sobre **quem manda** não é consenso sobre **o que foi gravado**. Sempre que um produto diz "usa Raft", pergunte o que passa pelo registro do Raft: os dados, ou só o nome da líder.
 
+## A unidade certa, no lado errado da conta
+Nos casos acima, a maioria decidiu e alguém ficou de fora. Vale ouvir quem fica de fora, porque a máquina dessa pessoa está perfeita. A fábrica de vidro, as pessoas e os números desta cena são fictícios.
+
+São três unidades, com um servidor em cada uma. O registro de lotes passa por consenso, e lote sem número não sai do pátio: se um vidro estilhaçar em um carro, é o número que diz quais outros recolher.
+
+**2h14.** O enlace do Litoral, a menor das três, cai. O servidor de lá está ligado e sem defeito, e é um contra dois. Para de confirmar. O forno despeja quatro toneladas por hora, seis lotes, e todo lote sem número vai para a sucata.
+
+**2h31.** Abner, gerente da noite no Litoral, liga para Suzana, que está de plantão. "O servidor daqui funciona. Manda ele seguir sozinho. Eu sei que existe um comando, usaram no ano passado."
+
+Existe. Ele diz a um servidor que o grupo agora tem um membro só. É a regra "conte quem existe, e não quem respondeu", desligada à mão.
+
+### A resposta que acalma e a que é verdade
+Suzana tem uma saída tentadora: "o sistema não deixa". A pesquisa até explica a tentação. John Shaw, Eric Wild e Jason Colquitt juntaram 54 amostras sobre o efeito de explicar decisões. Explicar ajuda muito, sobretudo quando a notícia é ruim. E ajuda mais quando toma a forma de **desculpa** ("não dependia de mim") do que de **justificativa** ("dependia, e escolhi assim por este motivo") [@shaw2003]. Lemos o resumo. O estudo mede a reação de quem ouve, e não se a desculpa era verdadeira.
+
+Aqui ela seria falsa, e Abner sabe do comando. Suzana escolhe a frase mais cara: "O comando existe e eu não vou usar sozinha. Se eu rodar, as outras duas continuam numerando, e vocês começam a repetir números. Vou chamar o Heitor agora, com você na linha."
+
+**2h40.** Heitor, o diretor industrial, atende. Os três põem as saídas na mesa:
+
+- **Esperar.** Se o enlace voltar às 5h44, como o fornecedor promete, vão embora 14 toneladas, R\$ 8.680.
+- **Forçar.** O forno segue, e 21 lotes nascem com números que as outras unidades também usaram. Desfazer isso leva um dia. Se um deles sair do pátio antes, um recolhimento futuro pode buscar os carros errados.
+- **Produzir em quarentena.** O vidro segue para o pátio com etiqueta de papel e ganha número quando a rede voltar. Exige duas pessoas da embalagem, um pátio que lota em quatro horas e letra legível.
+
+Heitor escolhe a terceira. Ela começa às 3h04, com cinco lotes já perdidos. Dos 16 seguintes, dois chegam à manhã com a etiqueta ilegível e são quebrados. O prejuízo fica em R\$ 2.893. Abner perdeu quase cinco toneladas e a noite, e disse que com o comando não teria perdido nenhuma. É verdade, naquela noite.
+
+### Quem segura a chave quando o caso é raro
+Katherine Klein e colegas estudaram a chefia em um centro de trauma: 33 entrevistas e cerca de 175 atendimentos observados. Na rotina, quem tem mais experiência recua e deixa a pessoa mais nova conduzir. Quando o caso é **urgente** ou **novo**, retoma o comando, e depois o devolve [@klein2006, p. 12, 13 e 26 do manuscrito]. Os autores ligam isso a uma hierarquia de competência que todos reconhecem [@klein2006, p. 42 do manuscrito]. É um hospital só, com gente presente na mesma sala, e nós trazemos a ideia para uma ligação de madrugada.
+
+Dela sai um combinado que faltava. Religar um serviço é rotina, e Suzana faz sozinha. Mudar a conta da maioria é raro e difícil de desfazer: pede duas pessoas, uma delas com autoridade sobre as três unidades, e um telefone que alguém atende.
+
+E o próximo corte? Cada unidade recebe, por turno, um bloco de 60 números reservado pelo consenso enquanto a rede está boa. O Litoral aguenta dez horas sozinho, sem repetir nenhum. O preço são buracos na sequência, que a auditoria não queria e passou a aceitar com uma linha de explicação por turno.
+
+::: exercicio São 2h31 e o telefone tocou
+Você está de plantão. A filial isolada de uma rede de laboratórios pede que você force o servidor dela, para continuar numerando amostras. Escreva o que diz, em até seis frases.
+:::
+::: solucao
+Uma versão: "Entendi: as amostras estão chegando e vocês não conseguem numerar. O comando para forçar existe, e eu não vou usar agora, porque a matriz continua numerando e duas pessoas poderiam ficar com o mesmo código. Enquanto isso, recebam com etiqueta provisória, nome e hora, e não descartem nada. Estou chamando a diretora técnica na linha, porque essa troca não é só minha. Quantas amostras vocês aguentam guardar, e até que horas? Ligo de volta em quinze minutos, com ou sem novidade."
+
+**Correção, de 0 a 5.** Admite que o comando existe (1). Diz o dano de forçar em termos de quem usa, e não de protocolo (1). Oferece algo que a filial pode fazer já (1). Chama quem tem autoridade sobre os dois lados (1). Pergunta pelo limite do outro e marca a volta (1). "O sistema não deixa" perde os dois primeiros pontos.
+:::
+
+**Um degrau acima.** Uma principal anota que o desenho dizia "tolera a queda de uma unidade" e ninguém perguntou **o que a unidade caída faz enquanto isso**. Heitor, como diretor, ouviu de Suzana por que ela hesitou nove minutos antes de ligar: da última vez, ele tinha reclamado de ser acordado. Esses minutos custaram um lote. Reclamar do telefonema também é uma decisão de arquitetura.
+
 ## O que os estudos de falhas dizem, e o que não dizem
 
 Alquraan e outros analisaram 136 falhas causadas por partição de rede em 25 sistemas. Das estudadas, 80% tiveram efeito catastrófico, como perda de dado, e 90% foram silenciosas. A eleição de líder foi o mecanismo mais afetado, com 40%, e o defeito mais comum foi haver duas líderes ao mesmo tempo. Isolar um único servidor reproduzia 88% dos casos [@alquraan2018].

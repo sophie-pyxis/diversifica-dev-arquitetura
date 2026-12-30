@@ -562,6 +562,49 @@ The name `internal` says "this may change", and not "this will change". Whoever 
 
 The owner can learn from this. Hora, Valente, Robbes and Anquetil saw that, in five Java systems, 195 of 2,722 internal interfaces ended up promoted to public ones. Those promoted had more users [@hora2016]. An internal access repeated many times is a request: a question is missing at the counter.
 
+## Hiding the structure protects, hiding the reason isolates
+The word "hide" has two meanings at work, and they often live in the same module. One is this lesson's: the decision stays behind the interface so that it can change. The other is human: someone knows why the number is what it is and doesn't say. The factory, the people and the numbers below are invented.
+
+A paint factory has a module that everyone avoids opening. It answers one question, "how many grams of each pigment for so many litres of this colour?". Genival wrote it seven years ago. Inside there is a table of corrections: each batch of pigment arrives a little stronger or weaker, and the sum adjusts.
+
+On Friday Genival replaced the table with a faster one. He was entitled to, and the doses came out perfect. On Monday the report belonging to Doroteia, from quality control, showed a correction of zero for everything. Her program read the internal table. So did the ones in purchasing and in the laboratory.
+
+Genival writes: "the table is internal, I'm locking access today". Doroteia replies to the whole group: "he hides everything, he always has".
+
+### Two things locked in the same drawer
+Anyone reading the exchange picks a side quickly. First, separate what is hidden:
+
+| What is hidden | Who gains from it | Who loses |
+|---|---|---|
+| The shape of the table | everyone: it could change in a day | nobody, if the right question exists |
+| The correction in force for a batch | nobody | the three departments, which need it to do their work |
+| The reason why blue has 1.08 | nobody | whoever inherits the module, and Genival, who can't fall ill or change department in peace |
+
+In the first row, Genival is right. In the second, a question is missing at the counter. The third is the one nobody mentions. Doroteia had already asked about the blue. The answer was "it's complicated".
+
+What did "it's complicated" mean? Genival has an explanation he hasn't given anyone: the 1.08 came from two batches measured in 2019, on a rushed afternoon. He doesn't know whether it still holds. The three times he told people something about the module, he was called in to explain someone else's mistake. Keeping quiet seemed safer. Doroteia, for her part, signs certificates with a number she can't justify.
+
+### What research calls hiding
+Catherine Connelly and colleagues studied people who deliberately conceal what a colleague has asked for. They found three forms: answering evasively, giving a justification for not telling, and pretending not to know. **Distrust** predicted all three, and each also had causes of its own [@connelly2011]. A meta-analysis from 2023, with 131 studies and 47,348 participants, adds a useful detail: hiding is not the opposite of sharing. The two measures don't go together [@skerlavaj2023]. A person can help a great deal and, on one subject, dodge.
+
+There is also a finding that goes against the tone of Doroteia's message. Those who met the refusal did not always see it as harm, and some forms of hiding may even improve the relationship between colleagues [@connelly2014]. We read the abstracts of all three. They support a distinction, and not a diagnosis of Genival: saying "I can't vouch for this, and here is why" is very different from saying "it's complicated".
+
+### Count before you lock
+Doroteia proposes a count in place of the quarrel. In one month, the three programs read the table 41 times. In 36 of them the question was the same: which correction applies to this batch? The other 5 asked for the history, for an audit.
+
+Genival adds two questions to the interface and keeps the old table for six weeks, with notice. He loses the freedom to touch the structure during that time, and takes on two answers he will have to maintain for years. The departments lose the shortcut that satisfied any curiosity. And the reason is now written beside the number: "1.08, two batches from 2019, to be confirmed". That line costs him the most, because it shows a weakness with his name on it. Doroteia offers to measure three new batches. It isn't a favour: the certificate is hers.
+
+::: exercicio The module's card
+Write the card for the dosing module in five lines: what it hides, why, which questions it answers, what it doesn't promise and what is still unknown.
+:::
+::: solucao
+One version: "**Hides** how the corrections are stored. **Because** that has changed twice and will change again. **Answers** the dose by colour and litres, the correction in force for a batch and the history of a batch. **Does not promise** order or response time. **We don't know** whether the correction for blue, 1.08, still holds: it came from two batches in 2019, and quality control will measure three new ones by the 20th."
+
+**Marking, from 0 to 5.** States the hidden decision, and not the module's function (1). The reason is about change, and not about protection from colleagues (1). The questions are the ones the departments really ask (1). There is a line for what isn't promised (1). The doubt appears with its origin, a person responsible and a date, without blaming whoever did the sum (1).
+:::
+
+**One step up.** A principal treats every reading of someone else's interior as a request, and not as a break-in. Whoever runs the department should be troubled by something else. For seven years the module was praised because it "never gives any trouble". Nobody asked who else would know how to change it. Genival's silence was rewarded, until the day it became an accusation.
+
 ## How many changes break somebody: two studies of the same repository
 ::: debate Raemaekers and colleagues; Ochoa and colleagues
 Semantic versioning promises that only a new major number breaks the public interface [@semver]. Is that respected?
@@ -698,7 +741,7 @@ Add to the stock's interface the question `deliveries(name)`, which returns how 
 | Claim | Status |
 |---|---|
 | two representations joined by a correspondence are indistinguishable | proved, within the assumptions |
-| each extra question in the interface never enlarges the set of possible implementations | proved in exercise 7 |
+| each extra question in the interface never enlarges the set of possible implementations | proved in exercise 8 |
 | accepting more and varying less breaks no correct user | proved; real users are not always correct |
 | the cut by decisions hits fewer modules in the changes Parnas imagined | shown in one small example, chosen by him |
 | users end up depending on details that were not promised | measured in tests of Java projects and in Eclipse plug-ins |

@@ -258,6 +258,51 @@ A demonstração expõe dois cuidados que o número 10% esconde:
 
 Brooker defende essa solução na Amazon e prefere o saldo de fichas ao disjuntor, porque o disjuntor introduz um segundo modo de funcionamento, difícil de testar e que pode atrasar a volta [@brooker2019]. A aula seguinte examina o disjuntor com a atenção que ele merece.
 
+## Três equipes prudentes produzem vinte e sete chamadas
+O orçamento e a regra de repetir em uma camada só resolvem a conta. Falta decidir **qual** camada, e aí a conta vira conversa: quem abre mão das próprias tentativas fica exposto primeiro. A cena é composta e fictícia, com números inventados.
+
+Em um aeroporto, a etiqueta da mala passa por três sistemas em fila. O aplicativo da companhia aérea é de Januário. O serviço de etiquetas do terminal é de Florinda. O portão que fala com a triagem das malas é de Edmundo. Cada um faz até 3 tentativas. Em uma quinta-feira, a triagem parou por 4 minutos e ficou no chão por 50. No pior momento, cada toque de um passageiro virava 27 chamadas.
+
+Na reunião de segunda, os três mostram a própria configuração. As três estão certas, vistas de perto.
+
+### Por que ninguém quer ser o primeiro
+**Januário** responde pela nota do aplicativo. São 40 mil etiquetas por dia, e a rede entre o celular e o terminal falha em 0,5% delas. Sem repetição, 200 pessoas por dia veriam um erro e teriam de tocar de novo, algumas com criança no colo e fila atrás.
+
+**Florinda** foi cobrada no ano passado porque o serviço dela "derrubou o embarque". As tentativas entraram na semana seguinte. Tirá-las parece desfazer a lição, e com a assinatura dela.
+
+**Edmundo** fica no fim da linha e recebe tudo. Ele pede aos outros que parem, e os outros ouvem alguém pedindo que o problema dele seja resolvido com o erro deles.
+
+Pela conta, há muita sobra. Se uma tentativa falha em 2% das vezes em um dia comum, 3 tentativas em **um** lugar só deixam passar 8 em cada milhão. As outras 24 não servem para nada no dia bom, e no dia ruim são o estrago. Mesmo assim, para cada equipe sozinha, tirar as suas é um risco com nome, e manter é um risco sem dono.
+
+### Conversar muda a conta?
+Esse formato, em que a escolha prudente de cada um piora a de todos, é estudado há décadas com o nome de dilema social. Daniel Balliet juntou 45 medidas de experimentos em que as pessoas podiam ou não conversar antes de decidir. Conversar aumentou bastante a cooperação. O efeito foi grande cara a cara (1,21) e bem menor por mensagens escritas (0,46) [@balliet2009].
+
+Lemos o resumo. São dilemas montados para estudo, e não equipes que respondem a um chefe depois. Falar também não obriga ninguém a cumprir. O que se aproveita é a ordem: **primeiro a conversa, com os três na mesma sala, e depois o documento.** Edmundo vinha fazendo o contrário. Mandou três mensagens longas, com gráficos corretos.
+
+### O acordo, e quem fica com o prejuízo
+| Quem repete | Pior caso por toque | Quem fica exposto |
+|---|---|---|
+| Os três, 3 vezes (hoje) | 27 | os passageiros de todas as companhias, por quase uma hora |
+| Só o aplicativo, 3 vezes | 3 | a triagem, se muitos celulares repetirem juntos |
+| Só o serviço de etiquetas, 3 vezes, com orçamento de 10% | 3, e 1,1 em uma falha longa | Januário: 200 pessoas por dia tocam de novo |
+
+Os três escolhem a última linha, porque Florinda está logo acima de quem recusa e enxerga todas as companhias. O prejuízo cai em Januário, e a reunião diz isso em voz alta. Por isso o acordo tem contrapartida. A tela dele passa a dizer "a etiqueta não saiu, toque de novo", em vez de "erro inesperado". O número de 200 vai para o painel **dos três**. E, se passar de 400 por dia durante uma semana, a regra é revista, sem que ele precise pedir.
+
+Florinda quer uma garantia: que o próximo incidente não seja atribuído a quem tirou tentativas porque o grupo combinou. A ata leva três assinaturas. Edmundo aceita um custo que não esperava: recusar cedo e responder com clareza, em vez de deixar o pedido vencer na fila. É trabalho de três semanas para a equipe que tinha chegado como vítima.
+
+O acordo é frágil em um ponto. Se uma quarta companhia chegar com as próprias tentativas, ninguém ali vai perceber. Eles acrescentam um teste, todo mês, que derruba a triagem de mentira e conta as chamadas.
+
+::: exercicio Peça que alguém abra mão da própria defesa
+Você precisa que outra equipe remova as novas tentativas dela. Para ela, o dia comum piora um pouco, e o ganho aparece em um dia ruim que talvez não venha. Escreva a abertura da conversa, em até seis frases.
+:::
+::: solucao
+Uma versão: "Januário, as suas três tentativas fazem sentido sozinhas, e as minhas também. Juntas com as da Florinda, viram 27 no dia em que a triagem para. Proponho que só uma camada repita, e que não seja a sua. Isso custa a você umas 200 pessoas por dia tocando de novo, e quero esse número no meu painel também. Do meu lado, passo a recusar cedo, com uma resposta que o seu aplicativo consiga explicar. O que mais quebraria para você, que eu não estou vendo?"
+
+**Correção, de 0 a 5.** Reconhece que a defesa do outro é razoável (1). Mostra o efeito conjunto, com número (1). Diz o preço que cai sobre ele, sem que ele precise descobrir (1). Traz o que você também vai mudar (1). Pergunta algo que pode alterar a proposta (1).
+:::
+
+**Um degrau acima.** Uma principal multiplica as tentativas de todas as camadas e leva as pessoas, não o gráfico, para a mesma sala. Uma diretora repara no que cada área colhe: ela cobra de cada chefe o erro da **sua** etapa, e por isso cada um se defendeu com o que tinha à mão. As 27 chamadas são o produto exato do que ela pediu. O número que falta na avaliação dos três é o mesmo: quantas malas saíram com etiqueta.
+
 ## Uma fila que cabe no prazo nunca trabalha para quem foi embora
 A simulação mostrou que descartar o vencido salva o sistema. Há um modo de conseguir quase o mesmo efeito sem olhar o relógio de cada pedido.
 

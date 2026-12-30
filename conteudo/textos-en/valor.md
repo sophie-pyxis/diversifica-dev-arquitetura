@@ -410,6 +410,45 @@ The lesson for the definition of value is direct. A measure that improves for th
 
 In technology the equivalent has a name. Todd Sedano, Paul Ralph and Cécile Péraire followed teams at a software company for more than two years and built a list of nine wastes from what they saw. Among them, alongside building the wrong thing and rework, are needless mental load and psychological distress [@sedano2017]. The classic factory list would have seen neither.
 
+## Crossing out the bulletin felt like crossing out Firmino
+When somebody writes "adds no value" beside a task, the person who has done it for eleven years reads a different sentence. The workshop in this lesson needs to know how to handle that, because there will always be somebody behind the crossed-out step.
+
+A fictional operator runs a motorway through the hills. Every day, Firmino puts together the road bulletin: works, accidents, weather, queues at the toll. It takes 2 hours a day and 4 more on Fridays, 14 per week. Samara runs the value workshop. She checks the logs: 37 recipients and, in the last month, 3 openings. The red label goes up on the wall. Firmino arrives after lunch and sees it before he sees Samara.
+
+### Where the bulletin came from
+It was requested by a superintendent who left six years ago. Nobody cancelled it, and nobody told Firmino that the reader had gone. Aurélio, today's superintendent, promised the board to "cut waste by June" and needs examples. Samara has the data in her hand and a duty to show it. Firmino has an archive of 2,800 editions and the memory of a flood in which, he says, "the road only reopened because page 4 existed".
+
+All three are right about a part. Samara then does what the workshop's second step asks for, look at cases: she telephones the three people who opened it. Two open it out of habit. The third is Lurdes, who coordinates the night rescue crew. She only reads page 4, with rain and works by kilometre, and uses it to decide where to park the ambulance.
+
+The value was there. It was 3 of the 14 hours.
+
+### Three ways to end the meeting
+Aurélio could keep everything, out of respect. Within a month Firmino would realise that he writes for nobody, now with everyone aware of it. He could cut everything and announce 672 hours a year, with the night crew finding out in the first rain. Or he could keep page 4, start delivering it straight to Lurdes and answer the question that is left: what will Firmino do with 11 hours a week?
+
+It was the last, and the order was decisive. Aurélio went to his desk before speaking to the board. "This chair asked for the bulletin, and this chair forgot about it. Page 4 stays, with your name on it. The rest ends on Friday. You know every kilometre: I want you and Lurdes to decide together what she receives. If you would prefer something else, I am listening until Thursday."
+
+**The price.** The board heard 11 hours, and not 14, in a smaller example than the one promised. Firmino accepted, and was quiet for weeks. A piece of work with eleven years of care in it came to an end, and a good conversation does not change that fact. Samara could not say that everybody had gained.
+
+### How many people think their own job is useless?
+The anthropologist David Graeber became famous for saying that a huge share of jobs, between 37% and 60%, serve no purpose, and that the people in them know it. Magdalena Soffia, Alex Wood and Brendan Burchell tested the claim with a representative European survey. In 2015, among almost 30 thousand employed people, 4.8% said that they rarely or never had the feeling of doing useful work. Ten years earlier it was 7.8% [@soffia2021, p. 823 to 826].
+
+What went most closely with the feeling of usefulness was being respected by one's boss, with a correlation of 0.32. Next came being able to use one's own ideas [@soffia2021, p. 833 and 834]. It is a snapshot, and does not prove what causes what. Even so, it changes the question in front of the red label. The feeling of uselessness speaks of how a person is treated as much as it speaks of the task. The reverse also holds, and it falls to Samara to remember it: Firmino finding the bulletin useful does not make anybody read it.
+
+::: exercicio The label has an author
+In your workshop, a 20-page monthly report shows up as waste. The person who writes it is in the room, and it is half her workload. Write what you would do before putting up the label, the sentence you would use instead of "adds no value" and what you would ask of senior management.
+:::
+::: solucao
+**Beforehand.** Ask who requested it and when; see who opens it; ring those who do and ask what decision they take with it. Talk to the author before the workshop and ask which part she herself would remove.
+
+**The sentence.** "We have not found anybody who decides something with these 20 pages, apart from the table on page 7. Does anybody here use another part?" It describes the use, and allows an answer.
+
+**To senior management.** That they say, before the cut, what will be done with half her workload, and that they own up to who commissioned the report.
+
+**Marking, from 0 to 5.** Looks for the real reader, and not only the count of openings (1). Speaks to the author first (1). The sentence is about the use, and not about the person or the effort (1). Asks where the hours will go before the cut (1). Admits that the report may end even when everything has been talked through well (1).
+:::
+
+**One step up.** For every task without a reader, a principal looks for whoever commissioned it, and asks that person to bring it to an end. A director lists the reports that were born of a question she asked once, in a corridor. Asking costs a sentence. Nobody below her feels entitled to stop, and part of the waste she sends people to hunt in June is in her own handwriting.
+
 ## When the target is to run improvements, improvement becomes a punishment
 For a master's degree at the Federal University of Minas Gerais, Jaime Campos Junior interviewed 23 managers at a large private hospital in São Paulo with long experience of Lean. Most saw gains and associated them with removing waste [@campos2019, p. 7, 110]. Amid the praise there is one precise complaint. A manager dislikes it when the number of projects each area must deliver in the year is set in advance: instead of choosing a subject that deserves improvement, the area has to fill the quota, and the work becomes a punishment [@campos2019, p. 115].
 

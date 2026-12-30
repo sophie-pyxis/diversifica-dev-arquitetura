@@ -67,6 +67,52 @@ The same pain arrives in different forms depending on the chair of the person sp
 
 Nádia leads, and spoke like someone who leads. That does not diminish her request; it says that four chairs are missing. Two ten-minute conversations, one with whoever answers the public and one with whoever operates, cost less than any shell. And when two chairs mention the **same date**, the pain has stopped being an opinion.
 
+## Forty delays read twice
+A sign-making company delivered 40 jobs late in one quarter. A single system takes each order from drawing to installation. Lurdes, who runs the company, asked for two readings of the same list, without either person seeing the other's. Cida coordinates cutting and painting. Silas looks after the clients. The company, the people and the numbers in this scene are fictional.
+
+Each marked, for every delay, the pain they saw: a **stage** that cannot move on its own, a **variation** for one client that disturbs the work of others, or neither.
+
+| | Silas: stage | Silas: variation | Silas: neither |
+|---|---|---|---|
+| **Cida: stage** | 9 | 14 | 0 |
+| **Cida: variation** | 2 | 11 | 0 |
+| **Cida: neither** | 0 | 0 | 4 |
+
+They agree on 24 of the 40, or 60%. That seems reasonable. But two people marking at random, with the same proportions, would agree on 37%. With chance removed, a little over a third of the possible agreement is left, a measure known as kappa, which here comes to 0.36.
+
+Cida saw stages in 23 jobs and proposed a pipeline. Silas saw variation in 25 and proposed a microkernel, with one plug-in per client.
+
+### The style also hands out desks
+The first reading is that each pulled towards their own side. It is worth telling what each design would do for them. In the pipeline, painting becomes the stage that sets the pace, and Cida would have an argument for the post she has been requesting for a year. In the microkernel, Silas could promise a special rule without joining anyone's queue.
+
+And each has a motive that is not self-interest. Cida receives drawings with the wrong measurements at six in the evening. Silas reads the email from the client who threatens to leave. Both describe faithfully the part they can reach.
+
+The research on this changes its answer with the way the question is put. A 1958 study became famous for suggesting that executives see the problems of their own department. James Walsh revisited the idea thirty years later, with richer measures, and did not find managers so confined [@walsh1988]. Janice Beyer and colleagues repeated both and put much of the difference down to the **way of asking**: when encouraged to name more problems, managers see further. Experience could also hide subjects, and not only bring them forward [@beyer1997]. Of these two, we read the abstracts.
+
+Lurdes had asked for one mark per delay. It was the question that narrowed the answer.
+
+### The fourteen in the middle
+She brought the two together in front of the 14 cases in which Cida saw a stage and Silas a variation. She changed the question: "what would have had to be different for this one to go out on time? Say everything you remember".
+
+In eight, the answer was under neither mark. The work was ready and waited for the client to approve the colour sample. Sometimes for eleven days. Neither a pipeline nor a plug-in shortens that wait. The other six divided: four stages, two variations.
+
+There were three reasonable decisions. Approve the pipeline, which serves 13 confirmed cases and Cida's post. Approve the microkernel, with another 13. Or approve no style at all and change the contract: the colour is approved before cutting, within three days.
+
+Lurdes took the third, for 60 days, and stated its price aloud. Cida goes on without the post and with the six o'clock drawings. Silas will have to take to difficult clients a clause they did not ask for, and may lose one. The two proposals are kept with a return date, and not filed away with a compliment.
+
+Sarah Kaplan followed from the inside how one company set its strategy, and saw disputes like this one decide more than the design: when readings do not match, people work to make their own prevail, and whoever succeeds also gains power [@kaplan2008]. It is the case of one company, and we read the abstract. It helps explain why postponing both styles displeased them both. Whoever names the pain often receives the keys to the building work.
+
+::: exercicio Hand back the reading without giving offence
+Write to Cida and Silas, in a single message, what Lurdes decided. Up to seven sentences. Both need to recognise their own work in it.
+:::
+::: solucao
+One version: "Thank you for the two readings; it was the difference between them that showed what was missing. You marked the same 40 delays, and in 14 each of you saw a different pain. When the three of us looked at those 14, eight were waiting for the client to approve the colour. For 60 days, we will approve the colour before cutting. That postpones the pipeline and the plug-ins per client, and I know that Cida keeps the wrong drawings at the end of the day and that Silas has a hard conversation ahead with two clients. On 2 March we will redo the count together. If stages or variations pass ten cases, the matching proposal comes back with priority."
+
+**Marking, from 0 to 5.** Uses the disagreement as a finding, and not as somebody's mistake (1). Gives the number that changed the decision (1). Says what each person loses (2, one per person). Sets a date and a criterion for coming back (1).
+:::
+
+**One step up.** A principal asks for two readings before accepting the name of a style, and looks first at the cell where they fight. A director notices that she learned the size of the problem from a request for a post and a threat from a client. If the only way to get people or autonomy in the company is to propose building work, she will go on receiving building work.
+
 ## The other side: what if the problem is not ready to be recognised?
 There is a respectable theory that casts doubt on the title of this lesson. Paul Ralph brings together two ways of explaining how software is designed. In the first, the rational one, there are goals, constraints and a search for the best option. In the second, the empirical one, there is a fallible person, with ambiguous goals, who explores solutions by improvising. His theory describes the work as a coming and going: organising what is perceived of the context, refining **at the same time** the understanding of the context and that of the possible solutions, and building [@ralph2013sci, p. 1-3].
 

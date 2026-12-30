@@ -573,6 +573,51 @@ Agora dê a cada time o arquivo das próprias rotas, com teste automático, e de
 
 O sinal que antecede o problema é social. Os times começam a pedir "uma rota genérica, que aceite tudo depois de `/v1/`", para não voltar à fila. A rota genérica apaga a portaria sem desligá-la.
 
+## Onze dias de espera, trinta e cinco minutos de trabalho
+A fórmula mostra o tamanho da fila. Falta ver por que gente sensata a constrói. A rede de postos de combustível desta cena, com pessoas e números, não existe.
+
+O pedido 311 tem uma linha: "publicar `/abastecimentos` para o cartão de frota". Este é o histórico dele, em dias úteis.
+
+| Dia | O que aconteceu | Mãos no pedido |
+|---|---|---|
+| 0 | Salete, do cartão de frota, abre o pedido | 5 min |
+| 4 | A equipe da portaria lê e pergunta: "qual o prazo, e quem chama?" | 5 min |
+| 5 | Salete responde | 5 min |
+| 9 | Alguém escreve a rota, outra pessoa revisa | 20 min |
+| 11 | A rota sai, na janela semanal | 0 |
+
+São 35 minutos de trabalho em 88 horas de expediente. Salete já contou isso a quem quisesse ouvir. A portaria, com três pessoas, atende onze equipes. O apelido dela nos corredores é "o cartório".
+
+### O que o apelido não conta
+Nicanor coordena a portaria e conhece o apelido. Em agosto, uma equipe pediu pressa, ele atendeu, e a rota nova engoliu o caminho das bombas. Por 40 minutos, ninguém pagou no cartão em posto nenhum. O relatório trouxe o nome dele. O nome de quem pediu pressa ficou em uma nota de rodapé. Desde então, todo pedido passa por ele. Para Salete, isso é apego ao controle. Visto da cadeira dele, é a única defesa de quem paga sozinho pelo erro dos onze.
+
+Há um segundo motivo, que Nicanor só admite a Corina, da própria equipe. Ele pediu duas contratações para o ano que vem, e a justificativa é o tamanho da fila. Se a fila encolher, o pedido encolhe junto.
+
+Corina faz o que ninguém tinha feito: lê os 132 pedidos do trimestre. Em 96, a mudança só tocava o serviço de quem pediu. Quem sabia a resposta era a equipe que esperava. Os outros 36 mexiam em algo comum, como identidade, vagas ou um nome disputado. Nesses, a portaria sabia mais.
+
+### Quando o porteiro ajuda, e quando atrasa
+Michael Tushman e Ralph Katz estudaram "porteiros" de outra espécie: pessoas que traziam informação de fora para grupos de pesquisa e desenvolvimento, em uma única organização. Compararam projetos com e sem elas. O intermediário ajudava quando a tarefa era local, cheia de vocabulário próprio da casa. Quando a tarefa falava uma língua universal, o contato direto funcionava melhor [@tushman1980]. Lemos o resumo. A ponte para rotas é da aula, e combina com a contagem de Corina: vale a pena um intermediário onde ele traduz algo que o outro lado não sabe.
+
+Sobre aprovação de mudanças, o programa de pesquisa DORA relata que a revisão feita por gente de fora da equipe aparece junto de entrega pior, sem evidência de menos falhas [@dora2026]. São associações tiradas de questionários, e quem publica também recomenda um jeito de trabalhar. O achado enfraquece a frase "é lento, mas é seguro". Não prova que tirar a revisão deixe tudo igual na rede de Nicanor.
+
+### Duas saídas, e as duas doem
+**Contratar duas pessoas.** Alivia em uns quatro meses, e um par de olhos só continua vendo tudo. A causa da fila fica onde está.
+
+**Devolver os 96.** Cada equipe escreve as próprias rotas, e um teste automático recusa prefixo repetido, rota sem dono e prazo acima do teto. A portaria fica com os 36 e promete resposta em dois dias. O preço: construir os testes toma cinco semanas das mesmas três pessoas, e nesse período a espera sobe para uns 15 dias. Depois, alguma rota ruim vai passar, e quem acorda é a equipe que a escreveu. Salete queria rapidez. Vai receber também um telefone.
+
+Nicanor escolhe a segunda, com quatro equipes primeiro. E refaz o pedido de contratação: uma pessoa, em vez de duas, para cuidar dos testes. É um pedido mais fraco e mais verdadeiro.
+
+::: exercicio Avise que vai piorar
+Escreva a mensagem de Nicanor às onze equipes, em até seis frases. A espera sobe de 11 para 15 dias durante cinco semanas, e a culpa que cabe a cada um não precisa aparecer.
+:::
+::: solucao
+Uma versão: "Dos 132 pedidos do trimestre, 96 só mexiam no serviço de quem pediu, e vocês esperaram 11 dias por algo que sabiam melhor do que nós. A partir de 5 de maio, quatro equipes escreverão as próprias rotas, com um teste no lugar da nossa leitura. Para construir isso, a espera sobe para uns 15 dias até lá. Pedido que protege cliente ou dinheiro fura a fila: escrevam 'urgente' e o motivo. Junto com a rota vem o alarme dela, e eu queria ouvir agora quem não tem como atendê-lo. Na sexta, às 10h, mostro os 36 casos que continuam conosco e por quê."
+
+**Correção, de 0 a 5.** Diz que vai piorar, com número e data de fim (2). Mostra a contagem que justifica a mudança (1). Conta o que as equipes ganham **e** o que passam a carregar (1). Abre um caminho para o urgente ou para quem não consegue (1). Perde um ponto quem usa agosto para se defender.
+:::
+
+**Um degrau acima.** Uma principal separa os pedidos por uma pergunta: quem já sabia a resposta? Radamés, o diretor, tem mais a rever. Depois de agosto ele quis saber "quem deixou passar?", e a meta que deu à portaria foi "nenhum incidente". Foi atendido. No relatório anual, a linha dos incidentes traz um zero, e nenhuma linha conta os dias. Ele comprou cautela, e a conta chegou às onze equipes sem o nome dele.
+
 ## Quem fica do lado de fora
 O limite por endereço de internet parece neutro. Ele trata como uma pessoa só todo mundo que sai pela mesma conexão: a escola, a biblioteca, o posto de saúde, o bairro atendido por um provedor pequeno. Quem tem conexão própria nunca vê o 429. Quem divide a conexão vê, e lê na tela que **ela** está abusando.
 

@@ -505,6 +505,46 @@ By March 2015, 15 were live and another five were open on trial [@gds2015]. By t
 
 High volume served the job of **delivering**. The job of **informing** stopped halfway: rebuilding the screen without touching the system behind it teaches you to rebuild screens. Take one question to your list: *does this journey cross the old system from one side to the other, or does it stop at the door?* A thin first journey that crosses teaches more than a wide one that stops at the door.
 
+## The shop window has a point too, as long as it goes by another name
+The 25 services were chosen to be seen. Inside a team, that choice has a face, and the person who prefers the visible is hardly ever a fool. The scene is composite and fictional, with invented numbers.
+
+A company runs ferries between four towns on a wide river. The crossings system is 19 years old and will leave in parts. There are two candidates to open the queue. The **live map** shows on a phone where each ferry is. It is ready in 6 weeks, does not touch the old system and answers one of the six questions the programme has to answer. **Changing a car booking**, at the smaller port, takes 11 weeks. It happens about 45 times a week, crosses the system from end to end and answers five of the six. Nobody outside the port will notice.
+
+Raimunda, the director, wants the map. In 20 weeks comes the hearing that decides whether the concession continues. "Without a concession, there is no second journey," she says. Vicente, who leads the technical side, thinks the map teaches nothing. In the meeting, what he says is: "it's a great start". Socorro, who serves customers at the smaller port, was not invited. She changes car bookings in a notebook when the system goes down.
+
+### Vicente's silence has a logic
+The company's poster says "fail fast". Vicente's bonus depends on delivering without an incident. Fiona Lee and colleagues studied precisely signals that contradict each other: values that support experimenting and rewards that do not. Under **strong** pressure of evaluation, people experimented less when the signals clashed. Under weak pressure the opposite happened: inconsistency came with more experiments [@lee2004]. We read the abstract, of a field study followed by a laboratory one. It helps to explain why Vicente agreed to the map: the journey that teaches is also the one that can fail with his name on it.
+
+Raimunda has research on her side too. Catrien Termeer and Art Dewulf argue, for public policy, that progress should be judged by small wins: they energise the people involved instead of paralysing them. The map is good for that. The authors add a second step, which applause tends to skip: checking whether the wins are **adding up** to a larger change [@termeer2018]. It is a proposal, read in the abstract, and not a measurement of how well it works. The map passes the first step. On its own, it does not pass the second.
+
+### What Vicente said the second time
+He went back to Raimunda's office with a sum of three lines.
+
+- Both in a queue will fit: $6 + 11 = 17$ weeks, before the 20 of the hearing.
+- Starting with the bookings protects the learning and leaves the directors 11 weeks with nothing to show.
+- Starting with the map protects the hearing and leaves 3 weeks of slack, all on the bookings' side.
+
+"I said the map was a great start. That isn't what I think. It's a great **shop window**, and we need one. The first journey is the bookings. I propose the map in front, with a sentence in the minutes."
+
+The sentence: *"The map shows that we can deliver. It does not prove that we can migrate. The bookings journey will answer that, and it starts in week 7 whatever the map's result."*
+
+Raimunda cut "does not prove that we can migrate", afraid the minutes would reach the hearing. Vicente asked for the idea to stay, in other words. What stayed was: "the ability to migrate will be demonstrated by the bookings journey". It is weaker. Both of them signed.
+
+The map came out in week 6 and had 38,000 views in its first week. The regional newspaper printed a photo. On the following Tuesday, Raimunda asked: "what if we did two more like that?". Vicente opened the minutes. The bookings journey started in week 7, with Socorro on the team two days a week. On the third day she showed them the notebook. Half of the changes also swapped the **driver**, and the system had no field for that.
+
+The arrangement had a cost. The 3 weeks of slack went on that field, and the bookings journey went live on the eve of the hearing. Vicente slept badly for a month. Any later, and the company would have arrived there with a pretty map and no migration.
+
+::: exercicio Give the start its right name
+Whoever leads wants to open the programme with a showy delivery that teaches little. You have already agreed in public. Write: (a) the sentence with which you go back on it, in up to four lines; (b) the line in the minutes that stops the shop window's success from postponing the journey that teaches.
+:::
+::: solucao
+(a) "In the meeting I said it was a great start, and I should have said more. The delivery is there to have work to show before the hearing, and I agree with it. It does not touch the old system, so we will not learn whether we can migrate. I propose keeping it in front and fixing the date of the one that answers that." (b) "Journey X starts on the 14th, whatever the result of delivery Y. To change this date, the two people named below sign the reason."
+
+**Marking, from 0 to 5.** It corrects your own words without blaming anyone (1). It recognises what the shop window buys, with the reason of whoever wants it (1). It says what it does not answer, in one concrete sentence (1). The line in the minutes has a date and also holds in case of **success** (2). Anyone who hides the disagreement and plans the teaching journey in secret loses a point.
+:::
+
+**One step up.** A principal calls the shop window a shop window on day one, and can then support it wholeheartedly. A director hears the word "great" said too quickly and asks what is missing. Raimunda had set up both of the things that silenced Vicente: the bonus for making no mistakes and the sentence "without a concession, there is no second", which made any doubt sound like disloyalty. And she only learnt about the driver because someone, at last, invited the person who used the notebook.
+
 ## Those who volunteered: three Brazilian debuts
 Brazil has public examples of a well-designed first stage, and each solves a different problem.
 

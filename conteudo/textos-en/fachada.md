@@ -493,6 +493,36 @@ The dash is honest. And the sentence about the workers does what few minutes do:
 
 There is also the work it creates and nobody sees. Someone wakes up when the certificate expires. Someone explains, to each new person, why statements go through there. The University of Brasília, when it adopted a bus to integrate old systems, noted that more than one instance would be needed to avoid a single point of failure, and left the load test in real conditions as **future work** [@agilar2016, p. 64 and 93]. The study is honest in saying so. In many places, the future work is discovered by whoever is on call.
 
+### Thirty requests, two ways of waiting
+Go back to the platform team, with two people and eight teams at the door. Let us see it from the inside, in a composite, fictional case with invented numbers: a network of charging points for electric cars, which is replacing its station system behind a facade.
+
+::: exercicio What the average does not tell
+In one quarter, Joana and Téo dealt with 30 route requests. The board received one number: "average wait of 12.6 days". Twelve requests arrived by conversation, in the corridor or by message, and waited 3 days. Eighteen came through the form. (a) How long did the ones on the form wait? (b) Who tends to use each path? (c) Write the sentence you would put in place of the average.
+:::
+::: solucao
+(a) $30 \times 12.6 = 378$ days in all. The conversations add up to $12 \times 3 = 36$. That leaves 342 for 18 requests: **19 days** each. (b) Conversation is used by those who sit nearby, hold a senior post or know someone on the team. The form is used by those who are far away or have recently arrived. It is a hypothesis, and the list can check it. (c) "Those who talk to Joana wait 3 days; those who fill in the form wait 19."
+
+**Marking, from 0 to 5.** The sum adds up (2). The hypothesis about who waits is stated as a hypothesis, with a way to check it (1). The sentence shows both groups (1). No line accuses Joana or Téo (1).
+:::
+
+Mirela looks after charging in blocks of flats, with one other person. Her request, a route for the visitor's code, has been on the form for 34 days. Afonso, from the app, got three routes in the same month. "You only have to go over and ask," he explains, wanting to help.
+
+Joana does not know she does this. When someone stops beside her with an urgent problem, solving it is the kind thing to do. The form has no face. And she carries something nobody sees from outside: the wrong rule that brings down charging in an entire city at 7 p.m. wakes **her**. Asking for patience, to Joana, is care. To Mirela, it is a door that opens for others.
+
+### Where a power nobody asked for comes from
+In 1971, David Hickson and colleagues proposed an explanation that does not depend on anyone's personality. A department's power would come from three things: coping with other people's uncertainty, being central to their work and being hard to replace [@hickson1971]. The facade hands all three to whoever runs it. Everything goes through it, its failures land on everybody, and only two people know how to change it.
+
+The same group went on to test the idea in seven organisations, with four departments in each [@hinings1974]. That is 28 departments, decades ago. The order of importance among the factors is presented as tentative. We read the abstract of both. The use made of them here is the lesson's: if the power comes from the place, swapping Joana for someone friendlier does not shorten Mirela's queue.
+
+### Open the door without taking off the lock
+Joana goes through the list of 30 requests with Mirela and Téo. In 21 of them, the rule only changed a destination. Nine did something else: they translated, calculated or touched identity.
+
+The decision separates the two kinds. A change of destination is now made by the team that needs it, with an automatic test, approval by a second person and the same release in waves that every rule goes through. The other nine stay with Joana and Téo, in a queue **visible to all eight teams**, with the date of entry. Anyone who wants to go ahead writes the reason there, in full view.
+
+The price appeared in three weeks. One team pointed a route at the wrong address, and 1% of fleet charges failed for 14 minutes. Téo would have seen the mistake. Joana lost the conversations that kept her in touch with everything, and said she missed being sought out. Afonso now waits like everybody else, and complained. The other way out, hiring a third person for the platform team, would keep an experienced eye on each rule. It would cost a salary and leave the path through the corridor untouched.
+
+**One step up.** A principal measures the wait by way in, and not only in total, and treats "talk to Joana" as a defect in the design. Whoever leads has often created the queue without noticing. The board put two people on a piece that eight teams go through, called it a saving and praised Joana, in public, for "sorting everything out on the spot". The praise was deserved, and it taught the company to go by the corridor.
+
 ## The piece that stayed
 The last way of failing makes no noise. The migration ends, and the facade carries on. All the sources agree that it should leave, and differ on how hard they insist.
 

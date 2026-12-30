@@ -543,6 +543,50 @@ O uso defensável tem o processo no título, a equipe que o executa como primeir
 **Onde cada um tem razão.** A resposta clássica decide **quem não deve ser cobrado**. Ela não diz que ninguém deve. Dentro dos limites, a pergunta sobe de nível: quem pode mudar o processo, e quando vai decidir? Um gráfico estável e ruim, sem dona da mudança, é um pedido arquivado.
 :::
 
+## A reunião das sete e meia dava mais do que explicações
+Vinte e dois dias úteis, 14 pessoas, 40 minutos: 205 horas de gente no mês. Todo dia, às sete e meia, a direção de uma empresa fictícia de trens urbanos repassa a pontualidade da véspera, e cada linha explica o seu número. Rute, a analista, pôs os 22 dias em um gráfico. Vinte cabiam na faixa. Dois eram sinais.
+
+A conclusão parece pronta: acabar com a reunião. Rute levou o gráfico a Amadeu, que chefia a operação, esperando um aliado. Ele fechou a porta. "Se você tirar as sete e meia, eu não falo mais com a presidenta."
+
+### O que cada pessoa vai buscar ali
+**Leonor**, a presidenta, criou o encontro há dois anos, depois de uma porta aberta com o trem em movimento. Ela soube pela televisão, com um microfone na frente. Desde então, a pergunta de todo dia, "o que houve ontem?", quer dizer outra coisa: "há algo que eu vou descobrir pelos outros?".
+
+**Amadeu** consegue ali, em trinta segundos, o que por escrito leva três semanas. A verba dos freios saiu de uma dessas manhãs. **As chefias de linha** levantam às cinco para montar a desculpa do dia. Uma delas contou a Rute que tem um arquivo com frases prontas. **Leonor acredita no encontro**, e tem um motivo que os olhos confirmam: depois de quase toda bronca, o dia seguinte melhora. Quem leu a parte sobre o susto, mais acima, sabe que melhoraria de qualquer jeito.
+
+Um gráfico que diz "vinte dessas reuniões não tinham assunto" é verdadeiro e soa como "a senhora perdeu dois anos".
+
+### O que Rute propôs
+Ela não propôs o fim. Propôs separar as quatro coisas que estavam misturadas em 40 minutos.
+
+- **Não ser surpreendida.** Toda manhã, uma mensagem de três linhas: dentro ou fora da faixa, houve risco a passageiro ou não, o que a imprensa pode perguntar. Risco a passageiro vai na hora, por telefone, com gráfico ou sem ele.
+- **Entender um sinal.** Reunião só no dia de sinal, com as cinco pessoas que podem saber, por uma hora.
+- **Mudar o de sempre.** Uma vez por mês, 90 minutos com as 14, sobre um único tema: por que a faixa é tão larga, e o que custa estreitá-la.
+- **Falar com a presidenta.** Quinze minutos por semana com cada chefia, na agenda, para o assunto que a pessoa trouxer.
+
+Em um mês como aquele, os dois itens do meio somam 31 horas de gente, no lugar de 205. Leonor respondeu: "e se no dia em que eu não perguntar acontecer alguma coisa?". Rute não prometeu que não aconteceria. Aceitaram testar por dois meses, com a volta das sete e meia já marcada caso uma notícia chegasse à presidenta por fora.
+
+**O preço.** Amadeu perdeu a sua janela diária e ganhou quinze minutos semanais; no primeiro mês, uma compra atrasou por isso. Leonor passou a saber menos detalhes e a depender de quem escreve as três linhas. E Rute respondeu pela mensagem do dia em que um atraso dentro da faixa irritou um deputado. "Estava dentro da faixa" não é resposta que se dê a ele.
+
+### Explicar tudo é um modo de parecer no comando
+Gerald Salancik e James Meindl leram 18 anos de explicações de presidentes de empresas aos acionistas. Compararam empresas de resultado estável com outras de resultado instável. As direções das instáveis reivindicavam mais a responsabilidade por tudo, o bom e o ruim, e relutavam em atribuir o ruim a algo fora do seu controle. Os autores leem isso como estratégia para mostrar comando onde ele faltava [@salancik1984]. Lemos o resumo.
+
+O mesmo resumo traz o que complica a história. As empresas que faziam isso foram melhor depois. Há mais de uma leitura: a imagem de comando pode ajudar de verdade, com crédito e com a equipe, ou a melhora viria de qualquer modo. Leve as duas a sério. A reunião das sete e meia não explicava trens. Talvez acalmasse uma empresa que tinha se assustado, e a proposta de Rute precisava pôr algo nesse lugar.
+
+::: exercicio Tire a reunião e guarde o que ela dava
+Sua diretora reúne 10 pessoas por 30 minutos, todo dia, para comentar as vendas da véspera. Em 20 dias, 19 estiveram na faixa. Calcule as horas. Depois escreva três perguntas que faria a ela antes de propor qualquer mudança, e a proposta, em até seis frases.
+:::
+::: solucao
+São $10 \times 0{,}5 \times 20 = 100$ horas de gente.
+
+Perguntas: "quando este encontro começou, e o que tinha acontecido?"; "o que você ficaria sem saber se ele não existisse?"; "quem consegue falar com você só ali?".
+
+Proposta: "Quero testar por um mês. Toda manhã, você recebe duas linhas: dentro ou fora da faixa, e o que pode virar problema hoje. No dia fora da faixa, chamamos quem sabe, por uma hora. Uma vez por mês, discutimos por que a faixa é o que é. Quem usava a manhã para falar com você ganha um horário próprio. Se algo a pegar de surpresa, voltamos ao formato antigo no dia seguinte."
+
+**Correção, de 0 a 5.** Conta certa (1). Procura a origem do encontro e o que ele protege (1). Separa sinal, processo e acesso à diretora (1). Cuida de quem perde a janela (1). Dá um modo de voltar atrás (1).
+:::
+
+**Um degrau acima.** Quem é principal pergunta a que susto cada rito responde, antes de medir quanto ele custa. Uma diretora faz a pergunta mais difícil: por que o único caminho até ela é uma reunião em que todos se defendem? O arquivo de frases prontas foi escrito para agradá-la. E a notícia da porta não chegou, há dois anos, porque alguém calculou o que custaria levá-la.
+
 ## Quando estável é inaceitável
 Há processos em que a pergunta "é acaso ou sinal?" está errada desde o começo. Um centro cirúrgico com uma gaze esquecida por trimestre é estável. Um sistema que expõe os dados de duas pessoas por mês é estável. Nenhum gráfico deveria dispensar a investigação desses casos.
 

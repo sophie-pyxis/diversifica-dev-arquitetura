@@ -611,6 +611,50 @@ Meiklejohn and colleagues take the idea to whole services: their tool starts fro
 **The real difference.** The bucket protects the dependency from amplification, and the first call goes on working as a probe. The breaker also protects **the caller**, who does not get stuck waiting. If your wait is already bounded by short time limits and by a limit on simultaneous calls, the breaker adds little. If each stuck call is expensive and there is a good fallback, it adds a lot. The lesson's decision has a fallback ready, and keeps the breaker for that reason. Without one, the second option in the table, a time limit and a fallback answer, would be the first choice.
 :::
 
+## Five layers, a conference talk and a sentence better left unsaid
+The debate above is about technique. This one starts when somebody suspects the motive of the person proposing. The company, the people and the numbers in this scene are fictional.
+
+A lift maintenance company queries a supplier's parts catalogue 3,000 times a day. The query fails 15 times. Each time, somebody is standing in a machine room, waiting. Jandir proposes the full stack, with a service mesh, on all 14 of the company's dependencies. The document is good. On the last page, he mentions that a talk of his on the subject has been accepted at a conference, in October.
+
+Rosângela, who leads the technical side, says in the meeting: "this solves your CV's problem, and not ours". The room goes silent. Nobody discusses the parts catalogue any further.
+
+### What the sentence spoiled
+It may even be true. And it does not help, for three reasons.
+
+**It cannot be checked.** All Jandir can do is deny it, and denying seems to confirm it. **It does not assess the proposal.** A bad design from somebody with no interest in it is still bad, and the opposite holds too. **And it cuts both ways.** Three years ago, Rosângela brought in the message queue that only she can operate. The promotion came six months later. Nobody commented, and everybody in the room remembered.
+
+Jandir has interests, like everyone there. He wants to learn something the market asks for. And the one asking is the company itself: the job advert open that very week required "experience with a service mesh", which it does not have.
+
+Fritzsch and colleagues surveyed 591 people in the field and gave the phenomenon a name. Among those who apply for jobs, about 82% believed that using trending technology makes them more attractive. Among those who hire, close to 60% admitted that fashion influences their job adverts [@fritzsch2021, p. 5]. The same study goes against Rosângela's haste. When asked what weighs in the choice, people gave the highest score to the system's requirements, 3.54 out of 4. Trending technology came third of four factors, with 1.72. About 20% said they had at some point used something fashionable knowing that it was not right for the case [@fritzsch2021, p. 5]. These are answers from people who chose to reply, close to 90% of them in Germany, and the authors make no claim about cause [@fritzsch2021, p. 8]. One in five justifies **asking**. It does not justify asserting.
+
+### The question that brought the meeting back
+Fabíola, who looks after the field technicians, knows nothing about meshes. She asks: "of these 15 failures, how many does each layer solve?".
+
+Jandir had the figure and had not shown it. Twelve of the 15 are passing failures: the second call gets an answer. The other three come together, when the supplier goes down.
+
+| | What it solves | What now exists |
+|---|---|---|
+| Timeout, one retry and yesterday's catalogue with its date | the 12, and the three get a useful answer in most cases | three numbers to calibrate, in one place |
+| The full stack on 14 dependencies | the same 15 | six numbers per dependency, 84 in all, and a mesh that takes two people three months to bring up |
+
+The full stack has an argument that the table hides. If one of the other 13 dependencies hangs on a busy day, the concurrency limit contains the fall, and the small version does not. Jandir said so, and he was right. The trouble is that nobody had measured any of the 13.
+
+### What was agreed
+The small version goes into the catalogue query in two weeks. Jandir gets a month to measure the 13 dependencies, with a rule written beforehand: any that shows failures in a row or calls that hang receives a circuit breaker and a limit. The mesh is refused, with the trigger written down: five dependencies in that situation.
+
+The choice has a price. He loses the project he wanted. The talk changes its title to "what we measured before saying no", and may bring fewer invitations. The company runs the risk of losing him, and knows it. Rosângela spoke to him in private the same day: "I judged your motive in public, and I should have asked about the numbers. I will say so at the next meeting". She did. And she asked that he be the second person to learn her queue.
+
+::: exercicio Answer the proposal, and not the motive
+A colleague proposes replacing a system that works with another that is in fashion. You suspect her interest in it. Write the comment you would leave on the document, in up to six sentences.
+:::
+::: solucao
+One version: "The problem on page 1 is real: 15 queries a day fail. What I need, before I can decide, is how many of them each piece solves. I would rather begin with the version that has a timeout, a retry and yesterday's catalogue, which you describe on page 4. What would we lose with it? If the measurements show failures in a row on other dependencies, I will support the next step. And I want to understand what you would like to learn in this project, because there may be another way to fit it in."
+
+**Marking, from 0 to 5.** Recognises the problem the proposal solves (1). Asks for a figure that would change your opinion (1). Offers an alternative and asks what it loses (1). Says on what condition you would support the whole proposal (1). Treats the wish to learn as a legitimate and separate subject, with no insinuation (1). Zero for anyone who writes "CV" in the document.
+:::
+
+**One step up.** A principal puts a fixed question in the proposal template: "who learns from this, and who will look after it two years from now?". Asked of everybody, herself included, the question stops accusing. A director reads the job advert and the proposal side by side. It was the company that told the market, and its own people, that a service mesh is worth a promotion. She also wonders when anybody there was last promoted for not building something.
+
 ## What is still open
 ::: aberto Protection against failures nobody foresaw
 **Where it comes from.** Bronson and colleagues state that the known techniques were born after each incident, and that a systematic way of building systems that withstand **unknown** persistent failures remains open [@bronson2021, abstract].

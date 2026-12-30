@@ -715,6 +715,47 @@ Protecting data only with the person's own key transfers to them a risk that bel
 
 And whoever holds a share of the key takes on a burden. The guardian is called in the middle of the night, comes under pressure, may be threatened. That is work. It needs a name on paper, a substitute, payment where appropriate and the right to say no to an order without the second vote.
 
+## The share only Silvério has
+"When it's needed, I'll recover it." Silvério said so in 2019, in 2022 and last Tuesday.
+
+The scene is composite and fictional, with invented numbers. A water company keeps the contracts and plans of 31 towns encrypted. The master key has one recovery copy, and Silvério is the only person who knows where it is and how to use it. In eleven years he has answered 23 out-of-hours calls and come back from holiday twice. Regiane arrived four months ago to look after security. She proposes three guardians, with a quorum of two. He replies that her design is worse than the present one.
+
+**He has a technical reason, and he is right.** The other two guardians are on Regiane's team. Two people who answer to the same manager make a quorum of one.
+
+**He may have another, which he has not mentioned.** For six weeks there has been a rumour that his area will be handed to a contractor. If it is true, the copy is the one thing that makes him hard to let go. Regiane does not know whether that is what weighs on him. She knows that, in his place, she would think about it.
+
+She has something to protect too. The auditors gave sixty days, and the report will carry her name. If Silvério has an accident tomorrow, 31 towns lose access to their own plans, and nobody will ask how many months ago she arrived.
+
+### An order to hand it over fixes the paperwork
+The shortest route is an order from the board: hand it over within 48 hours. Silvério would hand over what was asked for. What nobody knew to ask for would stay with him, and perhaps he would not notice either. Waiting until he feels ready is kind, and leaves the company, for as long as that takes, one illness away from the loss.
+
+Regiane chooses a middle route, over four weeks. On the first day, a second copy goes into the director's safe, in a sealed and numbered envelope. Silvério reviews the list of guardians. In the fourth week there is a rehearsal in which he watches and touches nothing.
+
+**The price fits this lesson's sums.** Take the chances from the section on choosing three out of five: 5% loss and 2% theft per copy, in a year, with no link between them. Over four weeks, a single copy has a 0.39% chance of vanishing. The chance of both vanishing in the same month is the square of that, close to 0.0016%. The chance of theft, however, rises from 0.15% to 0.30%. Regiane accepts doubling one small risk to almost wipe out the other, for a month, and writes that down. An envelope left there for years would be the "1 of 2" design, which nobody chose.
+
+### The conversation before the envelope
+"I've heard the same rumour as you. I don't know whether it's true, and I can't promise you your job. I've asked the director, and she will answer you by Friday. What I'm asking doesn't depend on the answer: that 31 towns shouldn't depend on you picking up the phone. And about the guardians, you're right. Who would you choose?"
+
+He chooses someone from the legal office, in another building, and asks for the 23 calls to go on record. They do.
+
+The rehearsal takes 3 hours and 10 minutes. The first attempt fails, because the card reader works only with an old cable, which was in Silvério's drawer. He had not hidden it. He had used that cable for so long that he had forgotten it was special. **A secret kept on purpose is rare beside the knowledge people do not realise only they have.** That last sentence is this lesson's experience, and not a measurement.
+
+### What is known about keeping what you know
+Alexander Serenko and Nick Bontis surveyed 691 people at 15 North American credit unions. Job insecurity went together with hiding knowledge. Having knowledge management systems and policies made no difference; a culture that values sharing did. And each person believed they hid **less** than their colleagues [@serenko2016]. We read the abstract. It is a questionnaire: it shows what goes together, and not what causes what.
+
+There are two honest uses. A new policy on keys may not, on its own, change Silvério. And Regiane should ask herself what **she** has not yet told him.
+
+::: exercicio Ask for the rehearsal without asking for a head
+A colleague is the only one who knows how to recover a system. You need a rehearsal in which she touches nothing. Write the message, in up to six sentences.
+:::
+::: solucao
+One version: "Palmira, payroll recovery today depends on you picking up the phone, and that's bad for the company and for your holidays. I'd like a rehearsal on the 14th, with two people following your script while you only watch. Whatever fails goes on the script's list, and not into your appraisal; I've agreed that with your manager. Who do you think should try it? And what in this process works only because you are the one doing it?"
+
+**Marking, from 0 to 5.** It states the risk without calling the person a risk (1). It asks for something with a date and clear roles (1). It gives her a real choice (1). It asks about what is not written down (1). It promises only what the writer can deliver (1). If the protection in the appraisal was never agreed with the manager, that sentence scores zero and loses a further mark.
+:::
+
+**One step up.** A principal asks of every key "who is missing if I ring at 3 am?", and brings the whole list instead of dealing with one name at a time. A director looks at what she rewarded. She thanked Silvério in public for the two interrupted holidays, and never asked why they were interrupted. For eleven years, the company praised the dependence it now orders to be fixed. And the rumour filled six weeks only because she knew the answer and did not give it.
+
 ## When not to move encryption up, or not to have your own vault
 - **The attack that worries you comes from someone with permission.** Encrypting again changes nothing for that person. Invest in access and logs.
 - **The team cannot rehearse.** Your own key equipment with no copy, no on-call rota and no rehearsal swaps a risk of leakage for an almost certain risk of loss. It was the reason for the refusal in the first pass, and it is still a good one.

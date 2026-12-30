@@ -512,6 +512,47 @@ Nilo signs that he accepts an altered request for a month. The person who would 
 
 There is also the effect on who is seen as a threat. A support account with too much access is a flaw in the design, and not an accusation against support staff. Write the role, and never the name.
 
+## "We need security's OK by 10 am tomorrow"
+A threat sheet supposes that somebody was called in time. Often, nobody was. The message in the title reaches Wilma on a Wednesday, at 4 pm. The scene is composite and fictional, with invented numbers.
+
+The company sells tickets. Benício leads the product that will open sales for a festival on Friday at noon: 60 thousand places. One field is missing on the launch form, "security". Wilma is half of the security team, which has two people for nine teams. She did not know the product existed.
+
+Her first reaction is the expected one: "you always call us on the last day". Benício opens his mailbox and shows her. In **August** he had sent the design through security's own form. He got an automatic reply: "your request is in the queue; estimated wait, 15 weeks".
+
+### The last minute was manufactured by the queue
+Do the sum nobody had done. Each team sends about four requests a quarter: that makes 36. Wilma and her colleague manage two reviews a week, 26 a quarter, at six hours each. The queue grows by ten requests every three months. After nine months it holds thirty, and whoever joins it waits **fifteen weeks**. A team that has learned this stops sending anything. It turns up at the last minute, because at the last minute somebody answers.
+
+From Benício's side, security is a hole you drop documents into. From Wilma's side, teams hide what they are doing. Each has evidence.
+
+Research knows both sides. Lena Reinfelder and colleagues interviewed seven security managers at large German companies. Without a structure that brought users into the process, they ended up, unintentionally, with a negative view of them. Out of that distrust came controls nobody could discuss, and from those, more workarounds [@reinfelder2019]. It is seven interviews, and we read the abstract.
+
+### From 4 pm on Wednesday to 10 am on Thursday
+Wilma cancels her evening. In three hours with the team she goes through four of the nine arrows in the design. Two threats that matter come out. The **transfer a ticket** screen changes the holder's name without confirming with the person who bought it: somebody with another person's password ends up with their place, and the festival finds out at the gate. And the seat lookup has no limit: a flood stops the sale.
+
+The second is fixed that same night. The first needs a week.
+
+She can **refuse the OK**. The sale slips, the festival's promoter charges a penalty, and the nine teams learn to fill in the field by themselves. She can **give the OK**, with an e-mail saying there was no time. The e-mail protects Wilma, and not whoever is left standing at the gate.
+
+She proposes a third thing: open sales on Friday **without** transfers, which come back in three weeks with confirmation by the buyer. And in the field she writes: "I looked at four arrows out of nine. I did not look at payment, refunds, or the partner's two. I will come back to them by the 20th. With transfers switched on, my opinion is against".
+
+Benício agrees, and pays dearly. People who bought tickets as presents cannot change the name. Customer service gets 400 extra contacts over the weekend, and the promoter complains in writing. Wilma signs a paper that shows five arrows not looked at, with her name on it. If anything happens in one of them, that sheet will be read aloud.
+
+### On an ordinary Monday
+That evening's goodwill changes nothing by itself. Andreas Poller and colleagues followed a development group during and after a security consultancy, with testing and training. People understood the subject better and fixed the flaws. The way they built new features **stayed the same**. The group recognised the need to change and defended the structure that prevented it [@poller2017]. It is one group, and we read the abstract. It discourages anyone who expects training alone to do the job.
+
+So Wilma and Benício change the structure. Every new design gets a **twenty-minute** conversation in the week it is born. That is 12 hours a quarter for the 36. The six-hour review is kept for those that move money or people's data, about ten: another 60. The total, 72 hours, fits within the 156 the pair have. What is lost is said to all nine teams: 26 designs a quarter will get only the conversation, and some defect will slip past it.
+
+::: exercicio Answer the message
+It is 4.05 pm. You are Wilma, you do not yet know about the August message, and you have read the title of this section. Write your reply, in six sentences at most.
+:::
+::: solucao
+One version: "I can do three hours today, from 5 to 8 pm, with whoever knows the design. I will not get through everything, and I will write down what I saw and what I did not. Tell me now: what in this product touches money, a name or somebody's access? I will start there. If something serious comes up, I would rather propose opening without that part than ask you to stop. And afterwards I want to understand why this reached me today: the mistake may be on our side."
+
+**Marking, from 0 to 5.** Offers something concrete, with a time (1). Says beforehand that the opinion will be partial (1). Asks what would hurt most (1). Shows there is a way out between yes and no (1). Leaves open that the cause may lie with security itself (1). Lose two points for starting with a telling-off, even a deserved one.
+:::
+
+**One step up.** A principal reads the queue as part of the design: a control with a fifteen-week wait is a control teams have learned to avoid. The technology director finds her own name in the story. She held Benício to the date and Wilma to "no incidents", and nobody answered for the conversation between the two. In March she turned down security's third post with the words "you are coping". The dashboard showed 26 reviews delivered. There was no line for requests without an answer.
+
 # agora
 ## Exercises
 From the first to the last, the difficulty rises. Try before you open the solution.

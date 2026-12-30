@@ -439,6 +439,42 @@ Renato Teixeira, na UTFPR, entrevistou profissionais de organizações latino-am
 
 Existe também um uso ruim do padrão. Chamar o sistema dos outros de "corrupção", erguer uma camada e não conversar mais com a equipe de lá. A camada foi pensada para quando a comunicação é insuficiente. Usada como desculpa, ela garante que continue sendo. A pessoa que sabe o significado do `12` responde a uma mensagem gentil em dez minutos. Sem ela, a dedução leva uma semana e pode sair errada.
 
+## No slide estava escrito "corrupção", e o outro lado leu
+Comece pelo exercício. A história vem depois, e fica diferente se você já tiver respondido. A federação de xadrez, as pessoas e os números são fictícios.
+
+::: exercicio Quem mais lê este slide?
+Leandra vai mostrar o projeto novo na reunião anual, diante de clubes, árbitros e funcionários. O slide tem três caixas, da esquerda para a direita: "LEGADO (1999)", em vermelho; "CAMADA ANTICORRUPÇÃO", com um escudo; "NOVA PLATAFORMA", em verde. Embaixo: "legado sai em dezembro". Diga quem lê cada caixa de um jeito que Leandra não pretendia, e reescreva os quatro textos.
+:::
+::: solucao
+**Leituras.** Quem mantém o sistema de 1999 lê que o seu trabalho é a fonte da corrupção, que alguém precisa se proteger dele e que há uma data para acabar. Um clube pode ler que houve corrupção de verdade na federação. Um árbitro pode concluir que os registros antigos não valem.
+
+**Uma versão.** "Cadastro atual (48 mil jogadores)", "Tradução dos códigos", "Nova tela de inscrição". Embaixo: "o cadastro atual continua em uso; a data de troca será decidida com quem o mantém".
+
+**Correção, de 0 a 5.** Encontra quem mantém o sistema (1) e alguém de fora da tecnologia (1). Troca o nome da camada por um que diga o que ela faz (1). Tira da frase de baixo o que ainda não foi conversado (2). Pôr "legado querido" ou um coração na caixa vermelha não soma ponto.
+:::
+
+O slide foi mostrado como estava. Na plateia, Petrônio e Isaura, que cuidam do cadastro há mais de vinte anos, souberam ali da data de dezembro.
+
+Antes da reunião, Leandra tinha feito onze perguntas a eles, e a resposta costumava vir em um dia. Depois, fez oito, e a demora foi para nove dias. Faltavam 17 códigos. "Estão boicotando", ela concluiu.
+
+### A explicação mais curta, e a que faltava
+Petrônio tinha três torneios para fechar naquele mês. Isso explica quase toda a demora. O resto Isaura disse a uma árbitra, e não a Leandra: "fizemos 26 campeonatos sem perder um registro, e viramos uma doença com escudo".
+
+A distância entre os dois lados já foi observada. Ravi Khadka e colegas entrevistaram 26 profissionais e ouviram outros 198 em um questionário. A pesquisa costumava tratar sistema legado como coisa ultrapassada, embora vital. Quem trabalhava com eles lhes dava **muito valor**, e apontava dificuldades de negócio e de organização, além das técnicas [@khadka2014].
+
+Blake Ashforth e Glen Kreiner estudaram, em teoria, ocupações que a sociedade trata como "trabalho sujo". Em vez de se sentir menor, o grupo costuma reforçar a própria cultura e dar menos peso à opinião de fora [@ashforth1999]. Manter um cadastro não é uma dessas ocupações, e a comparação é da aula. Ela sugere o que esperar de um rótulo ruim: menos protesto e mais silêncio. Lemos os resumos dos dois.
+
+### Uma frase valia mais que a dedução
+Leandra já tinha deduzido um dos códigos sozinha. `14`, no campo de título, aparece em 212 jogadores, quase todos sem partidas recentes. Ela anotou "título suspenso". Com isso, 212 pessoas ficariam fora da inscrição do estadual, que abre em cinco semanas. Isaura explica em uma frase, quando é perguntada: "é título ganho em torneio de fora, válido, à espera de carimbo". A dedução estava bem feita e errada.
+
+O que falta agora tem tamanho. São 17 códigos, a uns 40 minutos cada um, com exemplos: 11 horas e 20 minutos de duas pessoas que já trabalham no limite. Leandra pode continuar deduzindo, sem depender de ninguém, e correr o risco de outros `14`. Pode esperar o fim da temporada e perder o estadual. Ou pode pedir essas horas a quem manda na agenda deles, e aí alguma coisa deles atrasa.
+
+Ela vai à mesa dos dois antes de ir à chefia. Diz que o slide foi um erro dela, sem explicar que "é o nome técnico". Propõe quatro manhãs, com o relatório dos clubes adiado em duas semanas, por escrito, para que o atraso não apareça como falha de Isaura. Petrônio põe uma condição: participar da reunião que decidir o destino do cadastro. Leandra não pode prometer que a data mude. Promete o convite, e avisa que é só isso.
+
+No fim das quatro manhãs, doze códigos ficam como "confirmado", com o nome de quem confirmou. Cinco continuam "deduzido": nem Isaura sabe. Ela responde a tudo e segue de poucas palavras. O pedido de desculpas abriu a agenda, e não devolveu o dia da plateia.
+
+**Um degrau acima.** Uma principal lê cada nome do desenho em voz alta, imaginando na sala quem está do outro lado da seta. Eulália, que dirige a federação, viu o slide na véspera e só pediu letras maiores. A frase "sai em dezembro" era dela. Ela tinha a data e nenhum plano para as duas pessoas, e deixou que um projetor desse a notícia. O silêncio que atrasou o projeto começou naquela decisão, e não na demora de Petrônio.
+
 ## Quando não usar
 - **Os modelos já são parecidos.** Uma função de conversão resolve o formato, e a camada só acrescenta lugar para errar.
 - **O outro sistema vai sair em semanas.** O andaime custa mais do que a obra.

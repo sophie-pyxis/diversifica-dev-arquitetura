@@ -486,6 +486,47 @@ The `_v1` in the name is not decoration. `create or replace view` accepts new co
 
 One caution: moving the table to another schema breaks whoever calls it `public.rooms`. Change its place **after** the measurement shows every reader on the view. Or leave a view with the old name in the old place, as in the first example of this section.
 
+## Who becomes the owner of a column that two teams write
+The `alter table` above takes a second. Before it, somebody has to decide **who** `bookings_owner` is. When there are two candidates, the permission becomes a decision about people. The case is composite and fictional, with invented numbers.
+
+A factory that makes furniture to order keeps its orders in one table. This is the history of a single row, the wardrobe in order 1,187:
+
+| Who wrote to `delivery` | Value | What it meant |
+|---|---|---|
+| Day 3, Sales | day 30 | "it's what I promised the customer" |
+| Day 9, Production | day 41 | "it's what the queue allows" |
+| Day 10, Sales | day 30 | "the customer rang, and we agreed on 30" |
+| Day 16, Production | day 41 | "the wood only arrives on day 35" |
+
+The column held two true pieces of information, one rubbing out the other. In thirty days there were 312 writes, 118 from Sales and 194 from Production. Kenji, who looks after the database, proposed what this lesson teaches: one owner. And both of them wanted to be it.
+
+Evandro, from Sales, argues that the date is a promise, and he is the one who promises. Marli, from Production, argues that the date is a calculation, and she is the one who knows the queue. Each has already had to explain to a customer a date that the other had written. Neither of them made the problem up.
+
+### The separation shows what the column was hiding
+Kenji swaps the dispute for two columns: `promised`, written only by Sales, and `forecast`, written only by Production. The day before publishing, he compares the two. Of the 240 open orders, 38 have a promise earlier than the forecast, 16% of the total. The delay had always existed. While there was one column, it showed up for a few days and vanished with the next write.
+
+The new screen was going onto the dashboard of Ivete, who owns the factory. Evandro asks Kenji to wait. "It will look as if I lie to customers." Marli wants to publish now. "I've been warning you for two years."
+
+Both requests are reasonable. Publishing at once protects the 38 customers and puts one person in the dock for a defect that belonged to the table. Waiting gives Evandro the chance to put right what is his and turns Kenji into someone who knows about a delay and keeps quiet. He picks a middle way, and tells all three in the same message: Ivete learns today that there are 38 cases and that the full list comes out in four weeks; until then, Evandro and Marli go through them order by order, together, on Tuesdays.
+
+By the deadline, 11 orders fitted their date after a swap in the queue. Thirteen customers were told and accepted another one. And **14 ran late without a warning**, because their turn in the conversation came too late. That was the price of waiting, and those who paid it were not on the message.
+
+### What research says about defending what feels like yours
+Graham Brown, Craig Crossley and Sandra Robinson asked people about something at work that felt like theirs and, separately, heard from a colleague of each one. Where the atmosphere was one of trust, feeling like an owner came with **less** defending of territory. And, in that same atmosphere, anyone who defended it all the same was seen as contributing less to the team [@brown2013]. We read the abstract. It is a questionnaire, with varied people and objects of work, and not tables.
+
+The finding cuts both ways. It suggests looking after trust before handing out owners. And it warns that the label "territorial" weighs on a person, sometimes unfairly. Evandro was defending the column. He was also defending a customer who had been given a date.
+
+**One step up.** A principal does not ask "whose table is it?". She asks how many meanings the column carries and what will become visible on the day they part, and she talks to whoever is going to appear. Ivete faces a less comfortable sum. She pays Sales per order closed and holds Production to deadlines met. Nobody in the factory answered for the distance between the two numbers, and the disputed column was the only place where they met.
+
+::: exercicio Write the notice before the screen
+You have split one column into two, and the difference between them exposes a team. The screen goes out in a week. Write the message to both teams and to whoever leads them, in up to eight sentences.
+:::
+::: solucao
+One version: "The `delivery` column held two things: the date promised and the date forecast. Separated, they show 38 orders, out of 240, with a promise earlier than the forecast. The difference already existed, and the table rubbed it out with each write. I am asking Evandro and Marli to start tomorrow with the orders due this week. Sales will tell those customers by Friday. The full list goes onto the dashboard on the 20th, with what has been solved alongside. I do not know yet why the promises come out short. If anyone does, I want to hear it before the 20th."
+
+**Marking, from 0 to 5.** It tells everybody the same thing on the same day (1). It attributes the defect to what the table allowed, without hiding the effect (1). It puts first the people outside who may be harmed now (2). It gives a date for full publication and says what is not known (1). A message that reaches only one of the teams loses the first point.
+:::
+
 ## The contract has more in it than columns
 Publishing the view answers "which fields". Readers depend on other things, and none of them appears in the `create view`. Write them on one page, next to the view. This is Maré Mansa's.
 

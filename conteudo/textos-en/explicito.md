@@ -426,6 +426,50 @@ From this comes a yardstick for acceptable magic. It has four questions, and the
 
 `@app.get` in a web framework passes all four. `globals()["price_" + kind]` fails every one.
 
+## The decorator that spares three people and stops the fourth
+The four-question yardstick judges the magic. It doesn't say **for whom** it is magic. Whoever wrote it sees through the shortcut, and whoever arrived yesterday walks into it. The station, the people and the numbers below were made up for the lesson.
+
+At a radio station, every programme slot is a function marked with `@on_air`. The mark books the studio, writes the log and, if the slot fails, puts a song in its place. Betânia wrote it after a night with four minutes of silence on air. In two years and 64 slots, the silence hasn't come back. Three people use the mark without giving it a thought.
+
+Gildo joined in August. Betânia told her manager, Otília, that his first slot would be ready in two days. It took nine, and it was wrong: Gildo asked for 30 minutes, and 29 went out. The mark takes off one minute for the adverts. That is in a 40-page manual, on page 31.
+
+"It's in the manual", says Betânia. "Let's get rid of this magic", writes Gildo in the team channel.
+
+### Apply the yardstick, and not the opinion
+| Question | `@on_air` |
+|---|---|
+| Is the rule the same everywhere, and written down? | yes, on page 31 |
+| Does a tool show what was filled in? | no |
+| Does the gap show up before going on air? | no, the slot comes out shorter |
+| Can it be swapped for an explicit version in one place? | yes |
+
+There are two "no" answers, and both fall on whoever doesn't know the rule yet. Betânia is right to say that the mark protects the station. Gildo is right to say that it lies about the minutes. What each needs to hear from the other is precisely the half they are missing.
+
+Betânia fears going back to that night. If each person looks after their own silence, someone will forget. Gildo fears looking slow. He spent four of the nine days trying to find out by himself, because the two-day forecast, made in public, turned the question into something like a confession.
+
+### Why those who know get the forecast wrong
+Pamela Hinds asked experts, intermediate users and novices to predict how long novices would take over a complex task. **Those who knew more predicted worse**, and resisted the techniques designed to correct the underestimate. Those at an intermediate level may be the most accurate [@hinds1999]. We read the abstract.
+
+Jonathan Tullis and Brennen Feder found something similar in another task. The same people estimated how many others would be able to answer general knowledge questions, before and after learning the answers. As they learned, the estimates got worse. And the cause didn't seem to be too much weight given to their own experience: what they used as a clue became less informative [@tullis2022]. That changes the advice. Asking Betânia to "put herself in Gildo's shoes" tends to yield little, because the clue she would have to use has already faded. Neither study looked at programming, and that application is ours.
+
+### What stays hidden and what moves up to the call
+Removing the mark would please Gildo and expose 64 slots. Leaving it as it is would please the three and charge every new person nine days. The lesson has already given the criterion, in the part on context: whatever serves to log and protect can stay hidden, and whatever **changes the result** goes in the call.
+
+The mark still takes care of the studio, the log and the song. The deduction now shows: `@on_air(advert_minutes=1)`. A new command displays the day's schedule with the minutes that will go out.
+
+Nobody gets off free. There are 64 lines to alter, two days of Betânia's time, and three people who will read, every day, a number they didn't need. Betânia accepts, in public, that her mark had a defect. Gildo accepts that it stays. From now on, the forecast for the next newcomer comes from Gildo, who still remembers.
+
+::: exercicio Report the stumble
+You are the new person and you lost days to a piece of the project's magic. Write the message to the team in up to six sentences, without apologising for not knowing and without attacking whoever wrote it.
+:::
+::: solucao
+One version: "I took nine days over my first slot, and four went on a single question: why did I ask for 30 minutes and get 29? The mark takes off a minute for adverts, and that shows neither in the call nor in the output. I understand that it exists so there is no silence on air, and I would keep that part hidden. I suggest showing in the call whatever changes the length. I can make the change in the 64 slots, with someone reviewing. Does anyone who uses it daily see a reason for the number to stay hidden?"
+
+**Marking, from 0 to 5.** States the cost with a number and isolates the cause (1). Recognises what the magic protects (1). Asks for a change the size of the problem, and not the removal of everything (1). Takes on part of the work (1). Asks those who know the history, in a way that allows a contrary answer (1). "This is confusing" scores nothing: it describes the reader, and not the code.
+:::
+
+**One step up.** A principal measures an internal tool by two sums: what it prevents and what the next person costs. Otília had only the first. She celebrated two years without silence and, on the same wave, cut the induction week, because "the tool does it all". Gildo's nine days are, in part, that week charged later.
+
 ## Reflection and annotations: what is lost and what is gained
 **Reflection** is a program examining and calling itself by names assembled on the spot, like the `globals()["price_" + kind]` of the challenge. Landman, Serebrenik and Vinju analysed its use in open Java projects. In 78% of them there was at least one use of the parts that analysis tools cannot resolve with certainty [@landman2017, p. 7]. The effect does not stay at the point of use. A single dynamic call may, in principle, reach any method in the system, and that blurs the entire call map [@landman2017, p. 2]. It is the same reason why the search for `price_half` found nothing.
 

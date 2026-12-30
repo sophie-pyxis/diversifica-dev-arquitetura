@@ -488,6 +488,42 @@ The question that protects both sides is the same: “**who loses if this choice
 **Where each is right:** inside a team that talks every day, with few dependents, emergence wins. Between teams, with stored data, outsiders or a rule in the middle, intention wins. The mistake on both sides is to choose **one** mode for the whole system. The unit is the decision, one by one.
 :::
 
+## Four dates in the life of a decision nobody wanted to sign
+A fictional cold storage company keeps fish, ice cream and livestock vaccine. Each pallet carries a label with the batch code. Follow the story by the calendar.
+
+**4 May.** Two large customers ask for different code formats. Duílio, the commercial director, has already said yes to both. Saulo, the principal architect, sees the clash and writes in the minutes: “the batch format will emerge from use”. He has a handsome argument about learning before deciding. He also has a reason he did not write down: choosing one format means contradicting Duílio in front of the board.
+
+**19 May, 2.40 a.m.** Sixty pallets arrive with no code the system will accept. Wanda, the night supervisor, rings two numbers and nobody answers. Fish does not wait on the dock. She adds “-B” to the end of the code and sends them in. It works.
+
+**30 June.** There are 4,100 pallets with “-B”. Billing reads the hyphen as an error, and three customers are charged twice.
+
+**2 July.** At the meeting, somebody asks who authorised the “-B”. They look at the night rota.
+
+Wanda took the decision that four better-paid people had avoided. She could not put it off, and so hers is the only name in the story. That is the detail to keep: **the choice the minutes call emergent travels downwards until it meets someone who cannot wait.**
+
+Nobody there wished Wanda ill. Duílio was fighting to keep a contract that pays for two warehouses, and never knew that “each with their own code” had a cost. The operations director, Graça, read “will emerge” and assumed there was a plan. Saulo meant to talk to Duílio the following week, and the following week brought another fire.
+
+Mary Steffel, Elanor Williams and Jaclyn Perrmann-Graham studied the act of passing a choice along. In a series of experiments, people delegated more when the choice affected somebody else, and above all when every option was poor. Avoiding blame explained part of it. The other part was not wanting to feel responsible for someone's bad outcome, even with nobody knowing whose choice it was [@steffel2016]. An option that is bad for one of the customers is exactly what lay on Saulo's desk.
+
+The study also goes against our story. The participants avoided passing the decision to those **below** them, because the blame would come back. Saulo did not delegate to Wanda, and would swear so in all sincerity. He delegated to nobody, and the night shift did the rest. Omission reaches the people whom delegation would spare. That comparison is this lesson's. Of the study, we read the press release from the first author's university, and not the article, which did not open; the situations were imagined ones, such as booking a hotel.
+
+**What Saulo could have done on 4 May.** Decide himself and announce it: settled in a day, and he then discovers that he had no mandate to overrule sales. Take the clash to the two directors, with a date: it exposes Duílio, costs a relationship that took years, and the decision may be slow. Declare the wait, with a rule for the small hours: nobody loses face, and what remains is a stopgap that puts down roots.
+
+**What he did on 2 July.** He spoke before the question reached Wanda. “The '-B' was the right answer to a question I left open in May. I knew about the clash between the two formats and wrote 'will emerge' so as not to bring the matter to this table. The mistake is mine, and so is the repair.” Then he asked Graça and Duílio, the two of them together, for a decision by Friday: one internal company code, with each customer's code in a field beside it.
+
+It cost him. Duílio heard in public what he should have heard in May, in private, and spent a month replying to Saulo by email with others copied in. Relabelling the 4,100 pallets took nine nights. And one of the customers, who had the promise in writing, was given a discount.
+
+**One step up.** A principal has a test for her own “let's wait”: if the missing conversation were a pleasant one, would I have had it already? If the answer is yes, this is not architecture, it is fear, and fear calls for help, and not for a principle. A director in Graça's place goes deeper. Two incompatible yeses left the company because Duílio's commission counts signed contracts, and nobody obliges him to ask operations. Was I the one who approved that formula? Then the “-B” carries my signature too.
+
+::: exercicio Find the subject of the sentence
+Look in your project's minutes for a sentence about a choice with nobody in it: “will emerge”, “to be defined”, “we'll see later”. Rewrite it with who decides, by when, what applies meanwhile and **who will run into it first, and at what time of day**. Add one line you would not put in the minutes: the reason why nobody had written it like that.
+:::
+::: solucao
+An example: “Graça and Duílio choose the batch format by 11 May. Until then, customer A's code applies to everyone, and customer B gets a temporary number from the list on the dock. The first to run into this is the night shift, at 2 a.m.; the number to ring is Saulo's.” And the line kept out of the minutes: “nobody wanted to tell sales that the two yeses do not fit together”.
+
+**Marking, from 0 to 5.** Gives a name with authority, and not “the team” (1). Has a date (1). Has a temporary rule that the person at the sharp end can apply alone (1). Names who runs into it first, and gives them someone to ring (1). The private line is honest and does not turn into an accusation (1).
+:::
+
 # agora
 ## Exercises, from recognition to decision
 

@@ -370,6 +370,54 @@ Three sentences of that charter took work and deserve copying.
 
 **"Stopping ends nobody."** Closing a project has consequences for those who work on it. If the person who presses the button loses their job for it, the button does not exist.
 
+## One person stopped, and it was nothing
+The sentence "one person can stop" is comfortable to write and hard to uphold the following Monday. The scene is composite and fictional, in another organisation, with invented numbers.
+
+A motorway operator is replacing the system that charges tolls by tag. There are 18 toll plazas, in six waves of three. The third wave goes in on a Thursday, the eve of a public holiday. At 5.40 pm, Janete, the duty supervisor, sees in the check 11 passages charged twice, out of 4,200. Nobody knows the cause. The stopping letter is clear: a wrong charge with no known cause, and the duty supervisor stops. She stops.
+
+On Saturday the cause turns up. A maintenance contractor's car had **two tags** on the windscreen and had gone through eleven times. No driver lost anything. The next free date is four weeks away, and the delay costs 180 thousand reais.
+
+Valmor, the operations director, drops by her office on Monday at 8 am. He is cordial. "You did what was written. Next time, ring me first."
+
+### What was known at 5.40 pm
+To judge Janete by the maintenance car is to judge her with Saturday's information. Do the sum again with Thursday's.
+
+The three plazas would take 360 thousand passages over the holiday. If 11 in 4,200 were the true rate, that would be about **940 double charges**. The team put the cost of letting a real defect run through the holiday at 1.2 million: refunds, the contract penalty and a wave undone in a hurry. Stopping costs 180 thousand. So stopping pays whenever the chance that the defect is real is above $180/1{,}200 = 15\%$.
+
+And what was that chance? In the two earlier waves and the rehearsals, eight alarms of this kind had been investigated. Two were defects. That gives 25%, from a small sample. **The same sum that recommends stopping predicts three needless stops for each right one.** Whoever writes the rule buys the whole package.
+
+### "Ring me first" might even be a good rule
+Valmor does not want to hide defects. He answers to the public authority for the date, and he learned of the stop from an outside phone call. The request deserves a sum, and not a frown.
+
+| For every eight alarms | Needless stops | Defects that get through | Cost |
+|---|---|---|---|
+| Janete stops on her own | 6 | 0 | 1.44 million |
+| She rings first, and the call avoids 4 of the 6 stops but lets 1 of the 2 defects through | 2 | 1 | 1.74 million |
+| She rings first, and the call avoids all 6 and lets none through | 0 | 0 | 0.36 million |
+| Nobody stops | 0 | 2 | 2.40 million |
+
+The third row would be excellent. It supposes that, at 5.40 pm on the eve of a holiday, a director with the date on his mind judges better than the check does. He may. But the phone call changes the question. Janete stops asking "is this wrong?" and starts asking "am I sure enough to bother Valmor?".
+
+One aggravating factor has been measured. Sriraj Aiyer and colleagues repeated a classic experiment online with 692 people: the same medical decision, described with a good or a bad ending. The ending changed the mark given to the **decision** by a good deal. It did so even among people who said the result ought not to count [@aiyer2023]. These are written scenarios, with no boss and no money. The warning suits Valmor: he may believe he is judging the rule, and be judging Saturday.
+
+### What was agreed
+Iolanda, who answers for the sequence of waves, brings the two together. It is left like this: Janete stops on her own, and **then** rings. A second person has one hour to look for the cause, with a short list that begins with "is it one of our cars?". If it is found, the wave resumes the same day, with both signatures. Valmor is told within ten minutes, by message, and will never again hear it from outside.
+
+Would that have saved that Thursday? Perhaps. The hour of searching needs a second person on duty on the eve of a holiday, and somebody missed a family trip during the next wave. The rule will also go on stopping for nothing. Iolanda writes it into the plan: "we expect three false alarms for each true one, until we have better data".
+
+One thing was missing, and it fits in no letter. At Wednesday's meeting, with thirty people in the room, somebody makes a joke about "Janete's holiday".
+
+::: exercicio What Valmor says on Wednesday
+Write what Valmor says, in six sentences at most, straight after the joke. The 180 thousand is real, and everybody knows it.
+:::
+::: solucao
+One version: "We stopped on Thursday because of my rule, and it worked. At 5.40 pm there were double charges with no explanation, and I would have stopped too. It cost 180 thousand, which comes out of the project's budget and not out of Janete's. I asked her to ring me before stopping. I take that back: she stops, and then tells me. What changes is that now somebody looks for the cause in the first hour."
+
+**Marking, from 0 to 5.** Defends the decision with what was known at the time (2). States the cost and where it falls (1). Corrects in public the sentence said in private (1). Announces an improvement in finding the cause, and not in the courage to stop (1). Lose one point for treating Janete as a heroine: the next person needs to think that stopping is part of the job.
+:::
+
+**One step up.** A principal counts the stops. If six waves go by without a single needless one, they suspect that the button is not being used. A director looks at that sentence from 8 am on Monday. Said kindly, by the person who signs the appraisals, "ring me first" revoked a rule the whole board had approved, and nobody recorded the change. The stopping letter is worth whatever its signatory says after the first mistaken stop.
+
 # quebre
 ## Swapping the order is the visible mistake; these are the others
 In the first pass, Bruna proposed customers before staff and multiplied by 150 the number exposed to the first way back. It is a mistake you can see on the board. The ones that bring down approved plans are more discreet.

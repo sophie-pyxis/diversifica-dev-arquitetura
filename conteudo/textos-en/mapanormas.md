@@ -489,6 +489,53 @@ The second question hands over the fact, the two pressures, a proposal and the d
 
 Keep the answer on the map, with a name and a date, next to the row. It is the evidence of the reasoning that an open duty demands. Six months later, nobody will remember the conversation in the corridor.
 
+## "The LGPD doesn't allow it", and the conversation was over
+Sometimes a rule enters the room to prevent the question. The LGPD is Brazil's data protection law. The scene is composite and fictional, with invented numbers. The law was read on 30 December 2026, and nothing here is legal advice.
+
+A property management company looks after 64 buildings. On Tuesday 9 March 2027 somebody takes Dirce's bicycle from the garage. On Thursday she asks for two hours of camera footage. Evandro, who is responsible for compliance, answers in one line: "Unfortunately, the LGPD does not allow it".
+
+Dirce insists, and the case joins the legal team's queue, with a deadline of ten working days. The answer will arrive on 25 March. The recorder erases everything after 15 days. **The footage disappears on the 24th.** Nobody decided to refuse. The calendar refused, with a day to spare.
+
+### What the sentence lumped together
+Read the sentence with this map's questions: which article, what relationship, for whom?
+
+| What Evandro said | What the law says |
+|---|---|
+| "Does not allow" | It lists conditions under which processing may take place. Among them are the regular exercise of rights in proceedings and the legitimate interest of the controller **or of a third party**, except where the rights of the person filmed prevail [@lgpd2018, art. 7, VI and IX] |
+| "The footage" | Only what the purpose needs: the garage, in those two hours, and not the lift for the whole week [@lgpd2018, art. 6, III] |
+| (did not say) | If Dirce appears, she can ask for access to what is **hers**; the full statement has a deadline of up to 15 days [@lgpd2018, art. 18, II and 19, II] |
+| (did not say) | Other people appear as well, and the law protects them |
+
+The last row supports part of Evandro's fear. Handing the whole file to whoever asks may be wrong. What the law does not contain is the word he used. Between "hand over everything" and "no" there is room for four acts: **keep** the clip now, so that the decision stays possible; show it with the other faces covered; hand it to the police or under a court order; or refuse, with the reason and the article. The first discloses nothing to anybody. Which of the others fits is a question for the lawyers.
+
+### Evandro learned to say no
+Two years ago a doorman sent a resident's video to a messaging group. It was Evandro who wrote the apology, dealt with the family and heard from the company's owner: "never again". He heard nothing else. Since then, every "yes" has carried his name, and every "no" has carried the law's.
+
+The numbers tell the rest. Of the 31 requests for footage last year, 27 got the same sentence. That is 87%. In none of them did anybody keep the clip. Not one privacy complaint was recorded, and management praised him.
+
+Dirce hears something else: that the building is protecting whoever took the bicycle. Márcia, who chairs the residents' association, was the one who promised "we'll look at the cameras", and now she avoids the lift.
+
+### Professionals enlarge the law too
+There is a studied precedent. In the United States, a change in the courts allowed some dismissed employees to sue their employer. Lauren Edelman and colleagues compared the real risk, from the published cases in six states, with what personnel and law journals were writing about it. The threat the professionals described was **far larger** than the one in the cases [@edelman1992]. The study's conclusion: those who interpret the law for a company shape what the company believes the law requires.
+
+We read the abstract. It is another country, another field and another decade, and nobody there measured data protection. Nor does the study say that the exaggeration is in bad faith. A large risk brings work and importance to whoever looks after it, and erring on the side of caution is seldom held against anyone. The opposite also exists, and this course has shown it: people who say "the law allows it" without having opened the article.
+
+### Reopening without winning the argument
+Dirce comes back with Márcia and a better question: "I am not asking you to give it to me. I am asking you to keep it. Does the law forbid keeping it for two more weeks?". Evandro opens the text in front of them both. It takes a while. "Forbid, no. I need a written reason, and I have one." The clip is set aside on Monday the 15th.
+
+The way out charges all three. Dirce does not see the video that day, nor will she know whether it shows anything. The lawyers conclude that it will be handed to the police. Evandro takes on a task he did not have: 31 clips a year to keep, with restricted access, a time limit and disposal. And he loses the shelter of the sentence.
+
+::: exercicio Swap the sentence for an answer
+Write the reply Evandro could have sent Dirce on that Thursday, in six sentences at most. He has not yet spoken to the lawyers.
+:::
+::: solucao
+One version: "I am sorry about the bicycle. I have already set aside the garage footage from 8 to 10 pm on Tuesday, so that it is not erased while we decide. It shows other people, and so I cannot send it to you today. The law provides for uses in defence of rights, and our lawyers will say which one fits here by the 25th. If you report the theft, the police can ask us for the clip directly. If the answer is no, you will have it in writing, with the reason and the article."
+
+**Marking, from 0 to 5.** Preserves before deciding (2). Says what stands in the way today, without crediting the law with a prohibition it does not contain (1). Remembers the other people filmed (1). Gives a date, a route and the form of the reply (1). Lose one point for promising to hand it over.
+:::
+
+**One step up.** A principal adds to the map a column that hardly any map has: **what this rule does not forbid**. A director looks again at her own praise. "No privacy complaints" was achieved with 27 people sent away, and she was measuring only one side. As long as a "yes" has an owner and a "no" is free, every rule in the house will look stricter than it is.
+
 ## The public sector piles up layers, and some point into the void
 Federal bodies follow the national policy, the instructions of the Institutional Security Office and, when they have a unit in the government's technology system, the PPSI. The PPSI guide does something rare and valuable: for each measure, it shows the **reference rules** that support it.
 

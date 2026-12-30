@@ -617,6 +617,48 @@ The lesson is about method. Explaining an incident with the paper of the protoco
 
 Consensus about **who is in charge** isn't consensus about **what was written**. Whenever a product says "uses Raft", ask what goes through the Raft log: the data, or only the name of the leader.
 
+## The right plant, on the wrong side of the count
+In the cases above, the majority decided and someone was left out. It is worth listening to whoever is left out, because that person's machine is in perfect order. The glass factory, the people and the numbers in this scene are fictional.
+
+There are three plants, with one server in each. The batch register goes through consensus, and a batch without a number doesn't leave the yard: if a pane shatters in a car, it is the number that says which others to recall.
+
+**2:14.** The link to Coast, the smallest of the three, drops. The server there is switched on and free of faults, and it is one against two. It stops confirming. The furnace pours four tonnes an hour, six batches, and every batch without a number goes to scrap.
+
+**2:31.** Abner, the night manager at Coast, rings Suzana, who is on call. "The server here works. Tell it to carry on alone. I know there's a command, they used it last year."
+
+There is. It tells a server that the group now has a single member. It is the rule "count who exists, and not who answered", switched off by hand.
+
+### The answer that soothes and the one that is true
+Suzana has a tempting way out: "the system won't let me". Research even explains the temptation. John Shaw, Eric Wild and Jason Colquitt brought together 54 samples on the effect of explaining decisions. Explaining helps a great deal, above all when the news is bad. And it helps more when it takes the form of an **excuse** ("it wasn't up to me") than of a **justification** ("it was up to me, and I chose this for this reason") [@shaw2003]. We read the abstract. The study measures the reaction of the listener, and not whether the excuse was true.
+
+Here it would be false, and Abner knows about the command. Suzana picks the more expensive sentence: "The command exists and I'm not going to use it on my own. If I run it, the other two go on numbering, and you start repeating numbers. I'm going to call Heitor now, with you on the line."
+
+**2:40.** Heitor, the industrial director, picks up. The three of them lay out the options:
+
+- **Wait.** If the link comes back at 5:44, as the supplier promises, 14 tonnes are lost, £8,680.
+- **Force it.** The furnace carries on, and 21 batches are born with numbers the other plants have also used. Undoing that takes a day. If one of them leaves the yard before then, a future recall may go after the wrong cars.
+- **Produce in quarantine.** The glass goes to the yard with a paper label and gets a number when the network returns. It takes two people from packing, a yard that fills up in four hours, and legible handwriting.
+
+Heitor chooses the third. It starts at 3:04, with five batches already lost. Of the 16 that follow, two reach the morning with an unreadable label and are broken up. The loss ends at £2,893. Abner lost nearly five tonnes and his night, and said that with the command he wouldn't have lost any. That is true, for that night.
+
+### Who holds the key when the case is rare
+Katherine Klein and colleagues studied leadership in a trauma centre: 33 interviews and about 175 patients' treatment observed. In routine work, the more experienced person steps back and lets the junior one lead. When the case is **urgent** or **new**, they take command again, and afterwards hand it back [@klein2006, p. 12, 13 and 26 of the manuscript]. The authors link that to a hierarchy of expertise that everyone recognises [@klein2006, p. 42 of the manuscript]. It is a single hospital, with people present in the same room, and carrying the idea over to a phone call in the small hours is our doing.
+
+Out of it comes an agreement that was missing. Restarting a service is routine, and Suzana does it alone. Changing the count of the majority is rare and hard to undo: it takes two people, one of them with authority over all three plants, and a telephone that someone answers.
+
+And the next cut? On each shift, every plant receives a block of 60 numbers, reserved through consensus while the network is healthy. Coast can last ten hours on its own, without repeating any. The price is gaps in the sequence, which the auditors didn't want and came to accept with one line of explanation per shift.
+
+::: exercicio It is 2:31 and the phone has rung
+You are on call. The isolated branch of a chain of laboratories asks you to force its server, so that it can go on numbering samples. Write what you say, in up to six sentences.
+:::
+::: solucao
+One version: "I understand: the samples keep arriving and you can't number them. The command to force it exists, and I'm not going to use it now, because head office is still numbering and two people could end up with the same code. Meanwhile, take them in with a temporary label, name and time, and don't throw anything away. I'm bringing the technical director onto the line, because this change isn't mine alone. How many samples can you hold, and until what time? I'll ring back in fifteen minutes, with or without news."
+
+**Marking, from 0 to 5.** Admits that the command exists (1). States the harm of forcing it in the users' terms, and not in the protocol's (1). Offers something the branch can do right away (1). Brings in whoever has authority over both sides (1). Asks about the other person's limit and sets a time to call back (1). "The system won't let me" loses the first two points.
+:::
+
+**One step up.** A principal notes that the design said "tolerates the loss of one plant" and nobody asked **what the lost plant does in the meantime**. Heitor, as director, heard from Suzana why she hesitated for nine minutes before ringing: last time, he had complained about being woken up. Those minutes cost a batch. Complaining about the phone call is an architecture decision too.
+
 ## What studies of failures say, and what they don't
 
 Alquraan and others studied 136 failures caused by network partitions in 25 systems. Of those studied, 80% had a catastrophic effect, such as data loss, and 90% were silent. Leader election was the mechanism most affected, with 40%, and the commonest flaw was having two leaders at the same time. Isolating a single server reproduced 88% of the cases [@alquraan2018].

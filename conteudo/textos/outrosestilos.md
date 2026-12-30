@@ -67,6 +67,52 @@ A mesma dor chega diferente conforme a cadeira de quem fala. A tabela é da aula
 
 Nádia dirige e falou como quem dirige. Isso não diminui o pedido dela; diz que faltam quatro cadeiras. Duas conversas de dez minutos, uma com quem atende e outra com quem opera, custam menos do que qualquer casca. E quando duas cadeiras contam a **mesma data**, a dor deixou de ser opinião.
 
+## Quarenta atrasos lidos duas vezes
+Uma empresa de letreiros atrasou 40 trabalhos em um trimestre. Um sistema só leva cada pedido do desenho à instalação. Lurdes, que dirige a casa, pediu duas leituras da mesma lista, sem que uma pessoa visse a da outra. Cida coordena o corte e a pintura. Silas cuida dos clientes. A empresa, as pessoas e os números desta cena são fictícios.
+
+Cada um marcou, para cada atraso, a dor que via: **etapa** que não anda sozinha, **variação** de um cliente que mexe no trabalho dos outros, ou nenhuma das duas.
+
+| | Silas: etapa | Silas: variação | Silas: nenhuma |
+|---|---|---|---|
+| **Cida: etapa** | 9 | 14 | 0 |
+| **Cida: variação** | 2 | 11 | 0 |
+| **Cida: nenhuma** | 0 | 0 | 4 |
+
+Eles concordam em 24 dos 40, ou 60%. Parece razoável. Só que duas pessoas marcando ao acaso, com as mesmas proporções, concordariam em 37%. Descontado o acaso, sobra pouco mais de um terço do acordo possível, uma medida conhecida como kappa, que aqui dá 0,36.
+
+Cida viu etapas em 23 trabalhos e propôs um pipeline. Silas viu variação em 25 e propôs um microkernel, com uma peça por cliente.
+
+### O estilo também distribui mesas
+A primeira leitura é que cada um puxou para o seu lado. Vale contar o que cada desenho faria com eles. No pipeline, a pintura vira a etapa que dita o ritmo, e Cida teria argumento para a vaga que pede há um ano. No microkernel, Silas poderia prometer uma regra especial sem entrar na fila de ninguém.
+
+E cada um tem um motivo que não é interesse. Cida recebe desenhos com a medida errada às seis da tarde. Silas lê o e-mail do cliente que ameaça sair. Os dois descrevem com fidelidade a parte que alcançam.
+
+A pesquisa sobre isso muda de resposta conforme se pergunta. Um estudo de 1958 ficou famoso por sugerir que executivos enxergam os problemas da própria área. James Walsh refez a ideia trinta anos depois, com medidas mais ricas, e não encontrou gestores tão presos assim [@walsh1988]. Janice Beyer e colegas repetiram os dois e atribuíram boa parte da diferença ao **modo de perguntar**: incentivados a apontar mais problemas, os gestores enxergam mais longe. A experiência também podia esconder assuntos, e não só destacá-los [@beyer1997]. Destes dois, lemos os resumos.
+
+Lurdes tinha pedido uma marca por atraso. Foi a pergunta que estreitou a resposta.
+
+### Os quatorze do meio
+Ela juntou os dois diante dos 14 casos em que Cida viu etapa e Silas, variação. Trocou a pergunta: "o que precisaria ter sido diferente para este sair no prazo? Digam tudo o que lembrarem".
+
+Em oito, a resposta não estava em marca nenhuma. O trabalho ficou pronto e esperou o cliente aprovar a amostra de cor. Às vezes, onze dias. Nem pipeline nem peça de encaixe encurta essa espera. Os outros seis se dividiram: quatro etapas, duas variações.
+
+Havia três decisões razoáveis. Aprovar o pipeline, que atende 13 casos confirmados e a vaga de Cida. Aprovar o microkernel, com outros 13. Ou não aprovar estilo nenhum e mudar o contrato: a cor é aprovada antes do corte, em até três dias.
+
+Lurdes ficou com a terceira, por 60 dias, e contou o preço em voz alta. Cida segue sem a vaga e com os desenhos das seis da tarde. Silas terá de levar a clientes difíceis uma cláusula que eles não pediram, e pode perder um. As duas propostas ficam guardadas com data de volta, e não arquivadas com um elogio.
+
+Sarah Kaplan acompanhou por dentro a definição de estratégia de uma empresa e viu disputas como esta decidirem mais do que o desenho: quando as leituras não combinam, as pessoas trabalham para que a sua prevaleça, e quem consegue também ganha poder [@kaplan2008]. É o caso de uma empresa, e lemos o resumo. Ele ajuda a entender por que adiar os dois estilos desagradou aos dois. Quem dá o nome da dor costuma receber a chave da obra.
+
+::: exercicio Devolva a leitura sem ofender
+Escreva a Cida e a Silas, em uma mensagem só, o que Lurdes decidiu. Até sete frases. Os dois precisam reconhecer o próprio trabalho nela.
+:::
+::: solucao
+Uma versão: "Obrigada pelas duas leituras; foi a diferença entre elas que mostrou o que faltava. Vocês marcaram os mesmos 40 atrasos, e em 14 cada um viu uma dor. Quando os três olhamos esses 14, oito estavam esperando o cliente aprovar a cor. Por 60 dias, vamos aprovar a cor antes de cortar. Isso adia o pipeline e as peças por cliente, e sei que Cida continua com o desenho errado no fim do dia e que Silas terá uma conversa difícil com dois clientes. Em 2 de março, refazemos a contagem juntos. Se as etapas ou as variações passarem de dez casos, a proposta correspondente volta com prioridade."
+
+**Correção, de 0 a 5.** Usa a discordância como achado, e não como erro de alguém (1). Dá o número que mudou a decisão (1). Diz o que cada um perde (2, um por pessoa). Marca data e critério de volta (1).
+:::
+
+**Um degrau acima.** Uma principal pede duas leituras antes de aceitar um nome de estilo, e olha primeiro para a célula em que elas brigam. Uma diretora repara que aprendeu o tamanho do problema por um pedido de vaga e uma ameaça de cliente. Se o único jeito de conseguir gente ou autonomia na casa é propor uma obra, ela continuará recebendo obras.
+
 ## O outro lado: e se o problema não estiver pronto para ser reconhecido?
 Existe uma teoria respeitável que põe o título desta aula em dúvida. Paul Ralph reúne dois jeitos de explicar como se projeta software. No primeiro, racional, há objetivos, restrições e uma busca pela melhor opção. No segundo, empírico, há uma pessoa falível, com objetivos ambíguos, que explora soluções de modo improvisado. A teoria dele descreve o trabalho como um vaivém: organizar o que se percebe do contexto, refinar **ao mesmo tempo** a compreensão do contexto e a das soluções possíveis, e construir [@ralph2013sci, p. 1-3].
 

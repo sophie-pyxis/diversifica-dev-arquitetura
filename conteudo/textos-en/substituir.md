@@ -590,6 +590,48 @@ The everyday tool is still the lesson's: the same set of tests against each vers
 
 When one of the versions is an outside service, the tests need not run at every change to your code. Fowler suggests following the rhythm of changes to the service, often once a day, and treating a failure as a prompt for a conversation, without stopping the delivery [@fowler2011]. That is how the double from the lesson [aula:inverter] stops agreeing with everything.
 
+## Whoever knows the promise is the one being replaced
+The original serves as the reference for testing the new version. There is nearly always a person who is the original: they know what nobody wrote down. And they are asked to help make their own work unnecessary. The weather institute in this scene, with its people and numbers, is fictional.
+
+For eleven years Rufino has maintained the service that reads 180 rain gauges. Anaí's team wrote another, faster one, to go live in June. Clóvis, the director, writes to Rufino: "I need you to document the current behaviour by Friday". Rufino sends four lines.
+
+The new service passes every test built from the four lines. The two run side by side as a precaution. In the first week of rain, nine gauges lose their signal. The old service answers `-1`, which means "I don't know". The new one answers `0`, which means "it didn't rain". If only the new one had been live, three neighbourhoods in a storm would have looked dry on the warning map.
+
+"You hid this", says Anaí. "Everybody knows it's minus one", says Rufino.
+
+### Ill will is the first hypothesis, and maybe the worst
+Both sentences may be sincere. To Rufino, the `-1` stopped being a detail ten years ago. He didn't leave it out; it never crossed his mind that anyone didn't know. To Anaí, four lines in answer to an official request are a message.
+
+There is also what Rufino didn't say, because nobody asked: what happens to him in July? Clóvis doesn't know. He thought about it and decided to speak once he had the answer. Rufino learned, from the silence, that there was no answer.
+
+Gabriel Szulanski studied 122 transfers of good practice within eight companies. The habit is to blame motivation. What got in the way most was something else: the receivers had no grounding with which to absorb it, nobody could say for certain **why** it worked, and the relationship between the two sides was laborious [@szulanski1996]. We read the abstract. There, the practice being transferred would go on existing at the source. Here, the source is going to be switched off, and motivation may weigh more than the study suggests. Even so, it changes the order of the questions. Before "why doesn't he want to?" comes "what question would bring out what he doesn't even know he knows?".
+
+### From interrogation to list
+Asking someone to "document the behaviour" doesn't help, because what is missing is invisible to the writer. Anaí changes the request. She takes Rufino the cases in which the two services disagreed and asks, one by one: is this a promise, a defect or an accident?
+
+In two weeks, there are 23 differences:
+
+| What Rufino says | How many | What is done |
+|---|---|---|
+| a promise, and someone depends on it | 14 | becomes a contract test |
+| an old defect, which users learned to work around | 6 | fix it and **say so**, because someone relies on it |
+| "I never understood why" | 3 | ask the users, before choosing |
+
+The six in the middle are this lesson's trap. Copying the original with its defects would be safer for the date. Fixing them without notice would break whoever had adapted.
+
+Clóvis has two reasonable options. Keep June and accept the 14 promises already tested, with three open questions in the rainy season. Or run both services until August, with the cost of twice the machines and a team watching the comparison. He chooses August. Anaí's team loses its June celebration and spends two months unable to start the next project. And he does, late, what should have come before the request: he tells Rufino what has been decided about his post, and what hasn't.
+
+::: exercicio Ask for what only he knows
+You need a person to help write the tests for the system that will replace theirs. Their future hasn't been decided. Write the request, in up to seven sentences.
+:::
+::: solucao
+One version: "Rufino, the new service disagreed with yours in 23 cases, and I can't judge any of them alone. I'd like to go through them with you one by one: is it a promise, a defect or an accident? That's four meetings of an hour, and the list goes out with both our names. I know I'm asking for help to switch off what you built. I asked Clóvis what happens to your post in July, and he hasn't decided yet; we agreed that he'll speak to you by Wednesday, even if only to say that. If you'd rather hear it from him before we start, I'll wait. What do you think I haven't asked yet?"
+
+**Marking, from 0 to 5.** Brings concrete cases, instead of asking for "the documentation" (1). Gives credit and says how much work it is (1). Says frankly what the request means for the person (1). Doesn't promise what they can't: separates what is decided from what isn't, and says who will answer (1). Leaves room to wait and for what you haven't seen (1). "Your experience is very important to us", with nothing else, scores nothing.
+:::
+
+**One step up.** A principal puts a line in the replacement plan for whatever exists only in someone's head, with time and an owner, as she does for the machines. Clóvis needs to look at the sequence of what he did. He asked a man to describe his own replacement, by Friday, without telling him what came next. The four lines were an answer in proportion to the request. Three dry neighbourhoods on the map were nearly the price.
+
 # agora
 ## Exercises, from the first to a qualifying one
 ::: exercicio Allowed or not allowed

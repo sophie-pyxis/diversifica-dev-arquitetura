@@ -522,6 +522,44 @@ The rule behind it: it is worth extending the deadline from $d$ to $d'$ while th
 
 The values are a judgement, and that is the point. The sum forces someone to say, beforehand, that the offers are worth less than the card. Without it, every part has the same deadline, and the part that belongs to whoever stands highest in the organisation chart ends up mandatory.
 
+## "Optional" is a term on the sheet, and someone hears it as a verdict
+The sum above forces someone to say that one part is worth less than another. Whoever looks after that part is listening too. The scene is composite and fictional, with invented numbers.
+
+A bike-share company is going to rebuild the "unlock a bike" screen. It joins three services: Stations says how many bikes are there, Account checks the credit, and Routes suggests the way. Laís, who designs the composer, takes the finished sheet to the meeting. The line for Routes says "optional".
+
+Benício coordinates Routes, with five people. "Optional is what gets cut when money runs short," he says. "Routes is the heart of the product." Laís replies with the number she brought. The screen opens 62,000 times on a working day, and Routes fails to answer in 1.3% of them. If it were mandatory, 806 openings a day would end with someone on foot next to a free bike. Benício repeats that Routes matters. Laís repeats the number. Odete, the director, closes the item: "you two can sort it out later".
+
+The two were talking about different things, and each was right about their own. Laís was describing a morning of failure. Benício was thinking about the budget: the year before, a team that Odete called "ancillary" lost two posts. Nobody had said that the word on the sheet was not meant for that.
+
+### The fact that did not come up in the meeting
+The next day, Laís went to see him without the sheet. She asked a different question: "when Routes doesn't answer, what is the worst thing that can happen to the person cycling?".
+
+The answer came at once. Four stretches are closed for works, and 2.1% of trips would go through one of them. The warning comes from Routes. Without it, about 17 of those 806 people would ride towards a closed stretch.
+
+"Why didn't you say that yesterday?" "You were proving that I'm not needed. It would have sounded like an excuse."
+
+Corinne Bendersky and Nicholas Hays studied this kind of dispute, in which people argue over each one's position in the group and not over the task. It harmed the groups' performance and got in the way of sharing information more than other types of conflict did [@bendersky2012]. We read the abstract. These are working groups, not service owners; reading the scene through that study is this lesson's step. Beware of the opposite use as well. Whoever insists is not always fighting for a place. Sometimes "this is important" means only that, and nobody has asked "important to whom, and at what hour?".
+
+### Split the part
+Mandatory, Routes protects 17 people and leaves 806 without a bike. Optional, as on the sheet, does the reverse. Laís proposes separating what had been joined. The **drawing of the route** becomes something the screen can open without, on a short deadline. The **closed-stretch warning** travels in the answer from Stations, which is already mandatory and keeps a copy of the list, renewed every hour.
+
+The arrangement charges everybody. Stations gains data that is not its own and one more routine to watch. A closed stretch may now take up to an hour to appear. Benício is no longer the only path for the warning, and says that this bothers him. Laís loses her one-word sheet: the column "mandatory?" becomes "does the screen open without it?".
+
+Changing the word does not settle the fear of cuts. Only Odete could answer that, and Laís asked her in writing: "the screen sheet will not be used to decide funding". Odete agreed with an honest reservation. Every team's funding would be reviewed in March, on other criteria, and she was not promising the result.
+
+::: exercicio Tell him the screen will open without him
+A colleague looks after a part that will no longer hold the screen back. Write the question you would ask before deciding and then the message, in up to six sentences.
+:::
+::: solucao
+**The question:** "when your part is missing, what is the worst thing that happens to the person using it?".
+
+**One version of the message:** "Benício, the screen will open even when Routes doesn't answer: today that would be 806 blocked openings a day. You told me about the closed stretches, and so the warning now travels with Stations, with Routes named as the source. This decides what to do in a failure, and not what the team is worth. Funding is Odete's, and I have already asked her. What have I not seen yet?"
+
+**Marking, from 0 to 5.** The question comes first and can change the design (2). The message shows the effect on users without comparing teams (1). It separates failure from worth and does not promise what you do not decide (1). It gives credit for what the person told you (1). "Your team is still very important", with nothing else, scores nothing.
+:::
+
+**One step up.** A principal reads each column of the sheet asking who could use it against whom, and settles that before the meeting. Odete has to recognise her own part. It was the word "ancillary", followed by two fewer posts, that taught the company to read criticality as a threat. Since then, every service owner has had a good reason to ask for "mandatory", and the screens grow a little more fragile with each request granted.
+
 ## When the sum turns towards the ready-made copy
 The first pass turned down the copy with everything together and said that it wins at eight services. Where does the turning point come from? Count the work per second.
 

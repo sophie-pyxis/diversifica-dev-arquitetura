@@ -623,6 +623,49 @@ The bank lost the first trial. Only in September 2022 did the appeal court concl
 
 Read the case in this lesson's vocabulary. The step was a pivot and was treated as compensatable. The undo depended on the will of third parties, and "completes one day" took two years and a lawsuit. No automatic retry would have helped. What would have helped lies **before** the pivot: the amount sent was more than a hundred times the one expected, and a range check would have refused the step.
 
+## Whoever has already worked on top of the step that was undone
+Dan Ariely, Emir Kamenica and Dražen Prelec paid students to build Lego figures, at a price that fell with each unit. For some, the finished figures piled up on the desk. For others, the person running the experiment took each figure apart while the next was being built. The pay was the same. The first group built 10.6 on average; the second, 7.2 [@ariely2008, p. 674-675].
+
+The other experiment in the paper brings the surprise. Students marked letters on sheets of paper. Some sheets were examined and filed with the name of whoever had done them. Others went on a pile, with nobody looking. Others went straight into the shredder. People did 9.03 sheets in the first case, 6.77 in the second and 6.34 in the third. The difference between being **ignored** and being **shredded** wasn't statistically significant [@ariely2008, p. 673].
+
+Keep both numbers in mind. A saga shreds work by design, and sometimes it has to. Ignoring is another decision, and almost always one that nobody took.
+
+### Eighty-four minutes of film
+The scene is composite and fictional, with invented figures. A subtitling studio serves production companies. The order is a saga: reserve the translator, reserve the revision, confirm the film's licence with the client. If the licence doesn't come through, the system compensates and returns the translator's diary to its earlier state.
+
+Marisol translated 61 of the 84 minutes over two nights. On Thursday, at 8.10 am, the film is no longer on her list. There is no message. Her diary shows two free days. She asks in the group whether she has lost a file.
+
+Nobody has lost anything. Caetano wrote the compensation as requested: "release the reservation". On his dashboard, the month is perfect: 140 orders, 21 compensated, 21 compensations completed. In 8 of them work had started, adding up to 46 hours of translation. The dashboard has no such column.
+
+Neusa, in sales, starts orders before the licence is signed. She has a reason: competitors start on the same day, and in 119 of the 140 orders it worked out. She assumed that the translator was told "by the system". Caetano assumed that she was told by sales. Both assumed it in good faith, and the message fell between them.
+
+### A person's hours don't come back with a write
+The technical reading helps. The diary is data, and it goes back. The two nights are a **real action**, in Gray's sense, and they don't. Once someone starts to work, the reservation stops being a step that can be undone for free. The design didn't record that passage.
+
+| Route | Gains | Costs |
+|---|---|---|
+| Reserve the translator only after the licence | no lost hours | two more days on **every** order, and some clients |
+| Keep the order; when undoing, say why and pay for the hours worked | the speed stays | about £1,150 a month, at £25 an hour |
+| Only say so | costs next to nothing | the translator knows why she worked for nothing |
+
+They choose the second, with a rule: after eight hours of work, the saga doesn't go back on its own. It stops and calls Neusa, who decides whether to press the client. What the contract and the law require to be paid for work done is a question for the legal team, and not one of Caetano's parameters. The price of the choice is Neusa's: the cost of haste, which never showed, now comes out of the sales budget.
+
+### What these studies don't allow
+The two experiments of 2008 have 104 and 40 participants, in universities, with tasks of no importance. Dana Chandler and Adam Kapelner took the idea to about 2,500 people in a real online market for small tasks. One group knew that the work would be thrown away. Compared with those who were given no explanation at all, they didn't do less: they did it **worse**, with precision about 7 points lower. And when asked afterwards, those people didn't say they had seen less meaning in the task [@chandler2013, p. 12-15]. For your team, this suggests not waiting for a complaint: the effect may show in the quality first.
+
+These are tasks of a few minutes, done by strangers. A translator who comes back every month has more to lose, and also more ways to respond. That extension is this lesson's.
+
+**One step up.** A principal adds one question to the table of steps: between the step and its undo, **who** has already started to work, and how do they find out? A director notices the word "completed". She asked for a dashboard that showed compensations without failures, and she got 100%. If she wants to know what the haste of starting before the licence costs, she has to ask for the column that will give her a worse number.
+
+::: exercicio Write the message the saga sends
+The compensation has taken a job already under way off someone's list. Write the automatic text, in up to five sentences.
+:::
+::: solucao
+One version: "Marisol, the order for film 311 was cancelled today at 8.10 am, because the client didn't obtain the licence. The reason has nothing to do with your translation. The file with the 61 minutes you finished has been kept, and the hours logged so far will be paid at the end of this month. If your log of hours is incomplete, reply by Friday. The person who decided and can explain is Neusa, in sales."
+
+**Marking, from 0 to 5.** Says what was undone and when (1). Gives the true reason, and separates it from the quality of the work (1). Says what happens to what had already been done: file and payment (2). Gives a person's name, and not "the system" (1). A "we apologise for any inconvenience" that takes the place of the reason loses a point. And the payment may only be promised if it has really been agreed.
+:::
+
 ## Sagas in production, told by those who ran them
 
 **Halo 4, match statistics.** Caitie McCaffrey, who worked on the service, describes sagas in production for writing each match's result to every participant's record. The talk's example uses **forward** recovery: if writing one person's result fails, the write is repeated, which is why each one must be idempotent [@mccaffrey2015, p. 80-87]. There is no compensation, because deleting the other people's statistics would make sense to nobody. It is the R R R case of the theorem on shape.

@@ -570,7 +570,7 @@ Duas classes de tarefa chegam ao acaso a um atendente único: vendas, com uso $\
 
 O motivo está na forma da conta. O dano vem do relatório **em andamento**, que está em $R$, e a prioridade não toca em $R$. Com relatórios que lotassem a máquina, ela teria mais valor, porque o fator deixaria de ser $1/(1-\rho_1-\rho_2)$.
 
-**3.** Se a venda interrompe, ela não vê mais o relatório: vale a fila só de vendas, com 0,5 milissegundo. O preço é guardar e retomar o estado do relatório. Picar a tarefa, como no terceiro exercício, é uma interrupção feita à mão.
+**3.** Se a venda interrompe, ela não vê mais o relatório: vale a fila só de vendas, com 0,5 milissegundo. O preço é guardar e retomar o estado do relatório. Picar a tarefa, como no quarto exercício, é uma interrupção feita à mão.
 :::
 
 ## Um roteiro de pesquisa que cabe em quatro semanas

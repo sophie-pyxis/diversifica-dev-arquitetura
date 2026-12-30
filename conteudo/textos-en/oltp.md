@@ -568,7 +568,7 @@ Two classes of task arrive at random at a single server: sales, with utilisation
 
 The reason is in the shape of the sum. The damage comes from the report **in progress**, which is in $R$, and priority does not touch $R$. With reports that filled the machine, it would be worth more, because the factor would no longer be $1/(1-\rho_1-\rho_2)$.
 
-**3.** If the sale interrupts, it no longer sees the report: the sales-only queue applies, with 0.5 milliseconds. The price is saving and resuming the state of the report. Chopping up the task, as in the third exercise, is an interruption made by hand.
+**3.** If the sale interrupts, it no longer sees the report: the sales-only queue applies, with 0.5 milliseconds. The price is saving and resuming the state of the report. Chopping up the task, as in the fourth exercise, is an interruption made by hand.
 :::
 
 ## A research plan that fits in four weeks

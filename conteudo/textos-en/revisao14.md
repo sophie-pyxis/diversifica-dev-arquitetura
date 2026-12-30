@@ -368,6 +368,64 @@ The credits consumer keeps the keys it has seen for 24 hours. A message failed o
 (d) Make the key permanent where the fact is permanent: a uniqueness constraint in the credits table itself. The cost is an index that grows with the credits, which would be kept anyway. Another way out is for the message to carry the total with a version, and for the consumer to keep one number per account. **Mixed up with:** a defect in the dead-letter queue, which did what it promised. Redo [aula:dlq], [aula:outbox] and [aula:projeto14].
 :::
 
+## The twelve cases in a group, and a manager asking for the scores
+Done alone, this review exposes you only to yourself. In a group, it gains an audience, and sometimes it gains a spreadsheet. The container terminal, the people and the numbers in this scene are fictional.
+
+A port terminal runs a system that talks to ships, customs and hauliers. Juçara brings six people together and gives them the twelve cases above. On the case of the partner's silence, Glória, 22 years at the terminal, answers before anyone else: "no reply in 30 seconds, cancel it and ask again". She did not say "I think". Two colleagues who had written "query by the key" rub out their answer.
+
+Juçara saw them both do it. She could have corrected Glória there and then. She preferred another order: "before the solution, everyone reads aloud what they had written **first**, including anything crossed out". The two of them read. Glória listened, thought about it and said: "they are right. It is what I have done on the phone for twenty years: I ring and ask whether it arrived. I don't know why I answered something else here".
+
+### Being wrong and certain is not the worst mistake
+Janet Metcalfe and Bridgid Finn studied errors made with great confidence. After correction, they were **easier** to put right than errors made with doubt. And when people said "I knew it all along", there tended to be truth in it: given a second chance, they reached the right answer more often [@metcalfe2011]. These were university students with general knowledge questions, and no manager nearby. The study helps to read Glória's sentence with generosity. It does not say what happens when the error is public and a reputation is at stake.
+
+Two mistakes were made at that table, and only one was hers. The other belonged to those who knew and rubbed it out. If nobody had asked for the crossed-out answers, the group would have left believing that they had all been wrong together.
+
+### Haroldo's request
+On Friday, Haroldo, who manages the on-call rota, writes: "could you send me the scores? I have to choose who covers nights alone from May". The request looks intrusive, and there is a serious reason behind it. If he chooses badly, a ship stands idle, and a person is left alone with a problem they do not know how to handle.
+
+Juçara had said that the review was for learning. Before speaking of what was agreed, she does a sum: what do twelve cases say about two people, one who is truly right 80% of the time and one who is right 70%?
+
+```python rodar
+from math import comb
+
+
+def chances(n, p):
+    return [comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(n + 1)]
+
+
+def ties_or_beats(n, strong, weak):
+    a, b = chances(n, strong), chances(n, weak)
+    return sum(a[i] * b[j] for i in range(n + 1) for j in range(i, n + 1))
+
+
+for n in [12, 48, 200]:
+    print(f"{n:>3} cases: {ties_or_beats(n, 0.80, 0.70):.0%}")
+```
+
+With twelve cases, the person who knows less ties or comes out ahead more than a third of the time. The ranking Haroldo would ask for does not even serve what he wants. It is the same lesson as the four questions in the "Predict" part, now with somebody's job inside it.
+
+### Three possible answers
+**Send the scores.** He decides today. At the next review, six people will study so as not to stand out, and crossed-out answers will no longer be read aloud.
+
+**Refuse and stop there.** The agreement stands. Haroldo chooses all the same, by impression, and whoever speaks with most certainty has the advantage. That week, it would have been Glória on her worst day.
+
+**Separate the two things.** Today he receives the **pairs** the group confused, without names: four out of six took silence for refusal. For the night rota, there will be another activity, announced beforehand: each person runs two simulated incidents, with the list of what is expected in their hand and Haroldo in the room. Anyone who does not pass repeats it, with support.
+
+Juçara proposes the third. The price is clear. It takes three weeks, and until then nights are still covered in pairs, with six extra nights to pay for. Haroldo accepts, with a fair question: "and if you find out that somebody is a risk?". She replies that she will tell that person, and him, on the same day, without waiting for any activity. The confidentiality of a study group does not cover danger.
+
+A meta-analysis of 24 studies, almost all in classrooms, gives this separation partial support. Practice tests before the exam **reduced** anxiety about it, with an average effect of 0.52. When people had to remember with no options to tick, as here, the result was smaller and uncertain. The authors recommend that such tests carry no marks [@yang2023, p. 15, 19, 20 and 28 of the manuscript]. These are students, and their exam does not decide who gets to sleep.
+
+::: exercicio Answer whoever asked for the scores
+You promised a group that the review was for learning. Management asks for the results person by person. Write the reply in up to six sentences.
+:::
+::: solucao
+One version: "Haroldo, I told the group this was for learning, and I want to keep to that. The scores would also mislead you: with twelve cases, the person who knows less ties or comes out ahead a third of the time. What I can give you now is what the group confuses: four out of six treat silence as refusal. For nights, I propose two simulated incidents per person, announced, with you in the room, by the 24th. Until then, the pairs continue. If I see a risk before that, I will speak to the person and to you on the same day."
+
+**Marking, from 0 to 5.** Keeps to the agreement and says what it was (1). Recognises the need of the person asking (1). Gives a reason beyond the promise, one that serves him too (1). Offers another path, with a date and a cost (1). Says in which case confidentiality does not hold (1).
+:::
+
+**One step up.** Before any review or simulation, a principal decides what the results are for, who sees them and what will never be done with them. She writes it in the invitation. A director asks why Haroldo had to request the scores of a study group. For years the terminal put people on nights alone, without agreeing what being ready means. A criterion was missing, and its absence pushed a careful manager towards the first number that turned up.
+
 ## Build your own review queue
 The program takes the history of answers for each question and says when to come back. Each correct answer in a row lengthens the gap; a miss goes back to the beginning.
 

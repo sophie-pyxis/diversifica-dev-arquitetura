@@ -617,6 +617,49 @@ Mostrar o trabalho costuma ajudar. Até mostrar que ele não acontece. Ryan Buel
 
 Uma linha do tempo bonita com um passo parado há três dias é um anúncio da própria falha. Isso não é motivo para esconder o passo. É motivo para a linha do tempo trazer, em cada etapa, quem está com o pedido e até quando. E para a equipe olhar a mesma tela que a pessoa olha.
 
+## Três versões de uma frase, na sexta à tarde
+O exemplo de Boston diz o que acontece quando a tela mostra o que parou. Falta quem decide mostrar. A cena é composta e fictícia, com números inventados.
+
+O Vizinhança vai lançar a portabilidade de crédito. Falta uma frase: a do quarto dia útil, quando o banco atual da pessoa ainda não respondeu. Há três rascunhos no documento, cada um com um autor.
+
+1. **"Quase lá! Seu pedido está na reta final."** É de Petrônio, que responde pelo produto.
+2. **"Solicitação em processamento, sujeita à análise das instituições envolvidas."** É de Ursulina, do jurídico.
+3. **"O seu banco atual ainda não respondeu. O prazo dele terminou ontem."** É de Agenor, que coordena o atendimento.
+
+Cada frase protege alguém. A de Petrônio protege a pessoa da ansiedade, e o painel de desistências dele. A de Ursulina protege a casa de afirmar o que não consegue provar. A de Agenor protege quem está esperando, e as ligações do piloto, que a equipe dele atende sem ter o que dizer. **Nenhum dos três quer enganar Zenaide**, que está no piloto e já avisou o marido que a parcela vai cair.
+
+### A conta que tirou uma frase da mesa
+Agenor pediu os tempos do piloto. De 500 pedidos, 430 receberam a resposta do banco atual em até três dias úteis, que é o prazo da norma para trocas pelo Open Finance [@cmn5057, art. 8º, II]. Setenta passaram. Desses, 28 foram respondidos nos dois dias seguintes.
+
+Então, para quem lê a tela no quarto dia, a chance de "quase lá" ser verdade é de 28 em 70, ou 40%. É a mesma armadilha de "Já esperei tanto, falta pouco", no começo desta aula. Petrônio olha o número e risca a própria frase. "No segundo dia ela seria boa." Seria mesmo, e fica guardada para o segundo dia.
+
+### A objeção de Ursulina melhora a frase de Agenor
+"O prazo dele terminou" afirma que outra instituição descumpriu uma norma. E se a resposta chegou e o nosso sistema a perdeu? Agenor tinha escrito como quem sabe. O que o Vizinhança sabe é menos: **não recebemos**, até tal hora.
+
+Sobra uma disputa verdadeira. O banco em questão é parceiro do Vizinhança em outro produto, e Petrônio teme o telefonema de segunda. As opções são nomear o banco ou escrever "a outra instituição". Omitir evita o telefonema e deixa Zenaide sem saber a quem cobrar. Nomear dá a ela o próximo passo e custa a Petrônio uma conversa ruim. Eles nomeiam, com uma condição dele: avisar o banco **antes** do lançamento, mostrando a tela.
+
+A frase que foi ao ar, como alguém a leria em uma quinta-feira: *"Até as 9h de hoje, não recebemos a resposta do Banco Tal, onde está o seu crédito. O prazo era ontem, quarta. Cobramos de novo hoje. Avisamos você na sexta, até as 18h, com ou sem resposta. Seu crédito continua como está, e a parcela também: pague normalmente."*
+
+A última oração veio do atendimento. Duas pessoas do piloto tinham deixado de pagar, achando que a troca já valia.
+
+### Quem dá a má notícia paga um pouco por ela
+Petrônio tinha um receio que não disse com todas as letras: que a pessoa ficasse com raiva do aplicativo por um atraso que não era dele. A pesquisa lhe dá razão. Leslie John, Hayley Blunden e Heidi Liu fizeram onze experimentos, e em geral quem trazia má notícia era visto como menos simpático, mesmo sem culpa nenhuma. O efeito crescia quando a notícia era **inesperada**. E diminuía quando ficava clara a boa intenção de quem a trazia [@john2019]. Lemos o resumo. Eram pessoas, e não telas.
+
+Se valer também aqui, o estudo não manda calar. Sugere duas coisas para o texto. Avisar no primeiro dia que alguns pedidos passam do prazo, para que o quarto não seja surpresa. E mostrar o que o aplicativo está fazendo pela pessoa, "cobramos de novo hoje", desde que a cobrança exista. Uma frase de boa intenção sem ninguém cobrando é a pior das três.
+
+::: exercicio A frase do dia seguinte
+Zenaide leu a frase acima na quinta. Agora é sexta, 17h50, e não houve resposta. Escreva o que Zenaide lê, em até quatro frases. Depois, em duas frases, o que você diz a Petrônio, que propôs adiar o aviso para segunda.
+:::
+::: solucao
+**Para Zenaide:** "Prometemos notícias até as 18h de hoje, e o Banco Tal ainda não nos respondeu. Seu crédito continua lá, nas mesmas condições: pague a parcela normalmente. Você pode reclamar direto com ele, com este número do pedido, ou desistir da troca aqui. Voltamos a avisar na terça, até as 12h."
+
+**Para Petrônio:** "Eu também preferia ter uma notícia melhor. Mas a única coisa que prometemos, e que depende só de nós, é avisar hoje."
+
+**Correção, de 0 a 5.** Cumpre o aviso, mesmo sem novidade (1). Diz o que sabe e até que hora (1). Dá um passo que ela possa dar, sem empurrar (1). Marca nova data que dependa de você, e não do banco (1). Responde a Petrônio pelo compromisso, sem acusá-lo de esconder (1).
+:::
+
+**Um degrau acima.** Quem é principal tira essa briga da sexta à tarde: cada estado que pode atrasar já nasce com a frase do atraso, o dono da cobrança e a data do próximo aviso. Uma diretora repara no contrato que ela mesma assinou com o banco parceiro, com meta de volume e nenhuma linha sobre prazo de resposta. Petrônio tinha medo do telefonema porque **ela nunca disse de que lado ficaria quando ele tocasse**. Dizer isso, por escrito, custa menos do que qualquer uma das três frases.
+
 ## O resultado que chegou depois que a pessoa foi embora
 Um hospital vive o mesmo problema com outro nome. A pessoa recebe alta, e o exame ainda não ficou pronto. O resultado chega dias depois. Quem lê?
 

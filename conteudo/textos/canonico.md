@@ -522,6 +522,52 @@ Há também o erro oposto, o de mandar demais. Um formato com todos os campos en
 
 Valores inventados para passar na validação são a forma mais comum de um formato comum mentir. O campo está cheio, e o painel de qualidade fica verde.
 
+## "Linha: 99": o formulário que ensina a mentir
+São seis da tarde. Wilma cadastra uma viola que levou 190 horas para ficar pronta. O formato comum pede a linha do produto, de 01 a 40. Nenhuma serve, e ela digita 99, "outros". Pede o modelo, e ela digita 0000. Pede as horas de fabricação por unidade, e aceita no máximo 8. Ela digita 8. O sistema agradece.
+
+A fábrica de instrumentos, o ateliê e os números desta cena são fictícios. A fábrica faz 41 mil peças por ano. No ano passado, comprou um ateliê de seis pessoas que faz 52. O formato "Produto" já existia, com nove sistemas ligados a ele, e foi estendido ao ateliê sem mudar um campo.
+
+### O que o relatório viu
+| No ano | Fábrica | Ateliê, pelo formato | Ateliê, de verdade |
+|---|---|---|---|
+| Receita | R\$ 28,7 milhões | R\$ 754 mil | R\$ 754 mil |
+| Horas de fabricação | 61.500 | 416 | 9.880 |
+| Receita por hora | R\$ 467 | R\$ 1.812 | R\$ 76 |
+
+Na segunda coluna de números, o ateliê parece quase quatro vezes mais produtivo que a fábrica. Cleusa, a diretora, fez o que o relatório pedia: dobrou a meta para 104 instrumentos, com as mesmas seis pessoas. Seriam 3.293 horas por pessoa no ano, o dobro do que cada uma já trabalha.
+
+Ninguém mentiu por vontade. Wilma obedeceu ao campo.
+
+### O limite de 8 horas tinha uma boa razão
+Aderbal cuida do formato e é da fábrica. O limite nasceu depois que alguém digitou 80 em vez de 8, e o planejamento parou uma linha por um dia. Cada campo que muda custa dois dias em cada um dos nove sistemas, ou 18 ao todo. Quando ouve "o ateliê é diferente", ele lembra que as cinco oficinas da fábrica já disseram a mesma frase, e em quatro delas não era verdade.
+
+No comitê do formato há seis votos: cinco da fábrica e um do ateliê. Wilma propôs mudar o limite uma vez. Perdeu por cinco a um, em quatro minutos, e não voltou ao assunto.
+
+### Não caber custa, mas depende de quem olha
+Ezra Zuckerman estudou empresas americanas na bolsa, de 1985 a 1994. As que não eram acompanhadas pelos analistas especializados nos setores delas valiam menos [@zuckerman1999]. Quem não cabe na gaveta de quem avalia paga um desconto, mesmo sem ter feito nada errado.
+
+Lionel Paolella e Rodolphe Durand olharam para escritórios de advocacia de Londres, Nova York e Paris e acharam o **contrário**: os que atravessavam categorias eram mais bem avaliados, e mais ainda quando a combinação era ampla. A explicação que propõem está em clientes que esperam serviço sofisticado e valorizam a mistura [@paolella2016]. Lemos os dois resumos. Bolsa e advocacia não são formulários. O par deixa uma pergunta útil: quem vai ler este campo, e com que gaveta na cabeça?
+
+### Três consertos, três contas
+**Abrir a linha 41, "peça única", e tirar o limite.** São 18 dias da equipe de Aderbal, e o erro do 80 volta a ser possível para as 41 mil peças.
+
+**Uma extensão do ateliê, com as horas certas.** Três dias. O relatório da diretoria não lê extensões, e a meta de 104 continuaria de pé.
+
+**Tirar as horas do formato para o ateliê.** Venda e estoque seguem comuns, porque ali os dois mundos se parecem. Nas horas, o ateliê envia "não se aplica", e o relatório mostra isso escrito, no lugar do 8.
+
+Wilma e Aderbal levam a terceira. Ela tem um preço que os dois dizem em voz alta. Cleusa perde a tabela única que compara tudo. Wilma passa a entregar um relatório próprio, todo mês. E o número verdadeiro fica à vista: 76 reais por hora, contra 467. O 8 falso protegia o ateliê dessa conversa, até o dia em que virou meta. Alguém pode perguntar se vale a pena manter seis pessoas fazendo violas. Wilma prefere responder a essa pergunta a continuar escondida em "outros".
+
+::: exercicio Noventa segundos com um voto em seis
+Você representa a área pequena no comitê do formato, e a última proposta caiu em quatro minutos. **Fale**, sem ler, por até um minuto e meio. Grave e ouça.
+:::
+::: solucao
+Uma fala possível: "Eu trouxe uma viola. Ela levou 190 horas. No nosso sistema, levou 8, porque o campo não aceita mais, e esse 8 é meu: fui eu que digitei. Com ele, o relatório diz que rendemos quase quatro vezes o que a fábrica rende, e a nossa meta dobrou para algo que não cabe no ano. Eu sei por que o limite existe, e ele protege vocês de um erro que já parou uma linha. Por isso não peço para mudá-lo. Peço que as horas do ateliê saiam deste formato e que o relatório escreva 'não se aplica'. Custa três dias a uma pessoa. O que vocês perdem é a comparação direta, e hoje ela está errada. Alguém aqui usa essas horas para algo que eu não conheço?"
+
+**Correção, de 0 a 5.** Mostra o dano em um caso concreto (1). Admite a própria parte, sem se humilhar (1). Reconhece a razão da regra (1). Pede algo de tamanho conhecido e diz o que os outros perdem (1). Termina com uma pergunta que pode mudar a proposta (1). Perde um ponto quem passa do tempo, e outro quem usa "vocês nunca nos ouvem".
+:::
+
+**Um degrau acima.** Uma principal procura os 99 e os 0000 de cada formato. São o lugar em que alguém desistiu de avisar. Cleusa tinha uma meta de qualidade: "100% dos campos preenchidos". Conseguiu. Ela também aceitou que o peso no comitê acompanhasse o volume, o que parece justo e garante que a exceção perca sempre. A meta impossível do ateliê foi escrita com um número que ela mesma tinha mandado existir.
+
 # agora
 ## Um roteiro para a segunda-feira
 Escolha **um** assunto que vários sistemas trocam. Uma semana resolve os cinco primeiros passos.

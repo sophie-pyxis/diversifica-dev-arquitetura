@@ -602,6 +602,44 @@ Whoever read the other team's table was in a hurry and had a reason. If the conv
 
 The credential closes the door. It is fair only when another door is already open. Taking the permission away first and discussing later teaches teams that the border is a punishment.
 
+### The 6.40 am spreadsheet
+Sometimes the shortcut is three years old, and nobody can say what depends on it. The two messages below reached Bertolina on the same Tuesday, 10 November. The school uniform factory, the people and the numbers are fictional.
+
+**From Severino, orders team:** "Last week we closed direct access to our tables. In September, renaming a column took three weeks, because we didn't know who was reading. We gave notice on the technical channel a month ago. It is part of the plan you approved."
+
+**From Delfina, purchasing:** "My 6.40 am spreadsheet came up with zero new orders and no error at all. I bought fabric on the strength of it and we were 3,400 metres short. The emergency purchase came out 18% dearer. Nobody told me."
+
+Both are telling the truth. The technical channel exists, and Delfina isn't on it. The spreadsheet got a refusal from the database and displayed it as zero. The fence is a good one, and it closed with someone inside. At 22 reais a metre, the 18% cost 13,464 reais.
+
+**What neither message says.** Two years ago, Delfina asked the orders team for a query for purchasing. The request was closed with "out of scope". She opened the spreadsheet, got the database address from a colleague and solved it in an afternoon. The email she sends at 7 am, with the week's fabric, is read by the directors. It is what they know her for. If the orders team publishes the same number, it stops being hers.
+
+Severino has something to protect as well. The closed border is the piece of work he means to show in his annual review. Reopening looks like a retreat.
+
+Both are defending a territory, and that is common. Graham Brown, Craig Crossley and Sandra Robinson asked working people to talk about something important in their jobs, and asked a colleague of each to rate them. Where there was trust, feeling that you owned the thing led less often to fencing it off. But when someone fenced it off all the same, the colleague rated that person as contributing **significantly less** to the team [@brown2013]. We read the abstract, and a database table wasn't on the list. Take from it a caution for this lesson's border. Having a single owner is a technical rule. The way the door is closed tells other areas what the owner thinks of them.
+
+**The choice, in November.** The schools' peak runs until early February, and haste gets in the way of both sides.
+
+| Path | In its favour | The price |
+|---|---|---|
+| Keep it closed and build a daily file this week | The border stays standing | A new number, unchecked, in the month when a mistake costs most |
+| Reopen everything until February | Delfina is back at work tomorrow | The "only for now" that nobody ends |
+| Reopen three columns, in one read-only view, with a credential in Delfina's name and an end on 2 February | Little exposed, with a name and a date | 12 weeks without being able to change those columns; the orders team starts looking after them at 6.40 am |
+
+Severino chooses the third row, reluctantly. Of the 19 columns the spreadsheet read, only three enter the fabric sum. He takes on something he didn't want: if the view fails before dawn, his team is the one that gets up. Delfina rewrites the formulas in December, the worst month, and accepts that the number will go out under the orders team's name. The 7 am email is still hers, with the part no table holds: which supplier runs late and which school always changes its mind.
+
+::: exercicio Write the notice that reaches people you don't know
+You are about to close direct access and suspect there are readers who aren't on your list. Write the notice, in up to five sentences, and say where you will send it.
+:::
+::: solucao
+One version: "On 2 February, the orders tables will stop accepting direct reads. If you have a spreadsheet, dashboard or routine that shows orders, this probably means you, even if you have never spoken to us. Reply with the name of the file and the decision that depends on it, and we'll build the query before the date. On 12 January, from 9 to 11 am, we'll close for two hours, to see what stops. After the closure, anyone who tries to read gets an **error with this text**, and never an empty list."
+
+**Where to send it:** to the addresses that the database's access log has shown in the last four weeks, to the heads of each area and to the technical channel, in that order.
+
+**Marking, from 0 to 5.** Describes the reader by their situation, and not by the table's name (1). Offers the new door before closing the old one (1). Rehearses the cut (1). Makes sure the failure makes a noise (1). Looks for readers in the log, and not only among those already on the channel (1).
+:::
+
+**One step up.** A principal reads the access log before the plan and treats every hidden reader as a request that someone turned down. Bertolina read the 7 am email for three years and praised its speed, without asking where it came from. She also approved the border without asking who was on the other side. And the "out of scope" of two years ago answered to a target she had written: the orders team was measured by sales features. Serving purchasing didn't count.
+
 ## Separating in stages that have a way back
 GitLab divided the change into seven phases, and in six of them going back was trivial [@gitlab2022a]. The idea serves any size. The table adapts the phases to a small team.
 

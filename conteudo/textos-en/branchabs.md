@@ -714,6 +714,40 @@ Step 2 says to move every use. That assumes you can **see** them all and change 
 
 The way out, when none of this is possible, is to move the diversion down: the old library keeps its name and starts calling the new one from inside. Its users do not change a line. The abstraction, in that case, already existed. It was the library itself.
 
+### "I've sent the finished change", and the door closed
+The part's owner can do the work for the others. The advice is right and has a hole in it: it does not say what the other person feels on opening the computer to find their own folder changed. The scene is composite and fictional, with invented numbers.
+
+A games studio is replacing its sound engine. Nilza created the abstraction, moved 23 of the 26 uses and switched the new engine on. The three that remain live in the levels, a repository that belongs to Tomé. The launch is seven weeks away. While the two engines coexist, Nilza's team spends 5 hours a week testing twice.
+
+On Monday she sends the complete change, with tests, and writes: "All done, it only needs your approval :)". She had worked on it for a whole Sunday. Tomé rejects it in four minutes: "nobody touches the levels before the launch".
+
+In the team channel, each has an audience. To Nilza, he rejected it without reading. To Tomé, she decided his week without asking. Wanda, the producer, reads them both and writes: "folks, let's get this sorted soon".
+
+### The study both of them could have quoted
+Christian Bird and colleagues looked at who changed what in Windows Vista and Windows 7. Components with many people passing through, each with under 5% of the changes, had more failures, even after discounting size, complexity and volume of change [@bird2011, p. 3 and 7]. One of the recommendations goes against Nilza's Sunday. Instead of making the change directly, an outsider should find someone who knows the component and say what is needed, so that this person makes it [@bird2011, p. 10]. A point to Tomé.
+
+Yet the authors warn that the rule may not fit when too many people need to change the same component [@bird2011, p. 10]. And Matthieu Foucault and colleagues repeated the analysis in seven open source projects. The relationship was weak: at best, fewer than half of the projects showed a correlation, and the size of the module weighed more [@foucault2014]. Of this one we read the abstract. A point to Nilza. A small studio is neither Microsoft nor an open source project. What the two studies allow us to say is modest: **finished does not mean agreed**, and "it's my folder" is not an argument about quality either.
+
+### One hour at the same screen
+Nilza deletes her next message before sending it and writes another: "I sent it without asking, at the worst time. I'm sorry. Could you spare an hour to look at the three uses with me? I want to know what it breaks in your week, and not only in the code".
+
+They open all three. Two are a change of name, and Tomé approves them there and then. The third is a scene in which a door opens **when** its creak ends. The new engine reports the end of the sound 80 thousandths of a second earlier. The door would go through the character. None of Nilza's tests saw this, because she did not know that the picture depended on the sound. Tomé knew, and the four-minute rejection did not say so.
+
+There were two reasonable ways out. Adjusting the scene now would close the swap and put the launch at risk. Waiting keeps both engines for seven weeks, 35 hours of Nilza's team, with one more switch in the game that goes to the shops. They wait. The switch's leaving date changes, and the new one carries **two** names: Nilza deletes, and Tomé adjusts the scene in the first week after the launch. If he cannot, he says so by the day before.
+
+**One step up.** A principal writes down, as early as step 2, which uses live in someone else's house, and books that conversation before writing the new part. Wanda can read her own "sorted soon" again. She was the one who gave Nilza a target of finishing the swap within the quarter and Tomé one of zero risk in the levels, without telling either about the other's. The team channel only showed the place where the two met.
+
+::: exercicio The message before the code
+Your change depends on three files that belong to another team, in a bad week for them. Write the first message, in up to six sentences, **before** touching their code. Say also what you would do if the answer were a no without an explanation.
+:::
+::: solucao
+One version: "Tomé, we are retiring the old sound engine, and three uses are left in the levels. I can write the change, or would you rather do it? Either way I need an hour of yours to learn what depends on the sound there. If before the launch is a bad time, it can wait: it costs my team 5 hours a week, and we can manage until December. Which of the three do you think is riskiest?"
+
+Faced with a bare no: ask "what would it break?", once, in private. If there is still no reason, record the cost of waiting and take the choice of date, and not the person, to whoever leads both targets.
+
+**Marking, from 0 to 5.** It offers two ways of doing it, and both are real (1). It says what waiting costs, without a threat (1). It asks something only the other person knows (2). Faced with the no, it looks for the reason before escalating, and escalates with the cost (1).
+:::
+
 ## The side that is off needs testing too
 With the flag at 80%, the pipeline's tests usually run with it on, because that is the future. The old one stops being tested and is still the way back. Three weeks later, someone changes a table only it uses. On the day the return is called for, it does not work.
 

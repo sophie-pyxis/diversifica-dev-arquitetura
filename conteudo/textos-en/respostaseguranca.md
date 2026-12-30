@@ -404,6 +404,51 @@ The answer you sent stays alive for as long as the contract lasts. If someone sw
 
 When should you tell them? The contract usually says; if it does not, Joana's question works as a yardstick: "if I knew this, would my decision be different?". A one-hour fault on an unused account does not pass it. Discovering that the report never included the emergency accounts does.
 
+## The wrong answer was signed by the person who is now your boss
+The whole route above assumes that the correction belongs to whoever answered. And when it does not? The scene is composite and fictional, with invented numbers.
+
+Ícaro joined a subtitling company of 48 people four months ago. It receives films before their release, and so its clients ask a great many questions. The largest of them, 30% of revenue, renews its contract in three weeks. Ícaro is preparing the new questionnaire and opens the one from two years ago to compare.
+
+Question 27 said: "Are video files deleted within 30 days of delivery?". Answer: "Yes". Signed by Paloma, then a coordinator. Today she is director of operations, and she is the one who hired him.
+
+He checks. The server used by people who subtitle from home holds 6,200 files. Of those, **1,140 are past the 30 days**, more than 18%. The oldest is 26 months old. The "yes" was already false when it was signed.
+
+### The sentence that settles everything too fast
+Paloma listens, turns pale and is quick: "Delete them today. Then the answer becomes true".
+
+The sentence is worth understanding before it is judged. In 2024 she had two days for 140 questions. She looked at the main server, where automatic cleaning works to this day. Nobody told her about the other one. Her answer was sincere, and it had a scope she did not know she was using. Now she is thinking of 48 jobs.
+
+And part of her sentence is right. The files **do** have to go. The flaw is in the order. Deleting before noting destroys the only list of what was left exposed, whose it was and for how long. And an answer that becomes true today does not make the one from two years ago true.
+
+Ícaro has something to lose. He is on probation, and the person who will assess him is the one who signed. If he keeps quiet, nobody will know that he saw. Until somebody asks who generated that listing.
+
+### Three ways of telling, and what each one charges
+**Correct it going forward.** In the new questionnaire the answer becomes "in part", with a date. It is true. The client will compare it with the old one and ask what changed. The company will have chosen to be found out.
+
+**Tell after the renewal.** That protects three quiet weeks, and the 48 jobs in the short term. It exchanges a mistake made in 2024 for an omission made now, by people who already knew. It is the change of category this part described under "Does admitting a gap break trust?".
+
+**Tell before, by the person who signed.** That is what they do. First they save the list: name, date, client. They ring the lawyer the same day, because the contract may set a deadline for notice. Only then do they delete. On Thursday Paloma telephones the client: "our answer 27, from 2024, was wrong. I was the one who signed it. I have the list of what is yours and what we have already done".
+
+The price is not symbolic. The client suspends deliveries until an audit, and the renewal slips by five weeks. One big film goes to a competitor. In April the company postpones two hires. Keeping quiet might have cost nothing. Nobody there will ever know.
+
+### The signature did not do its job
+Paloma signed underneath "I declare that the information is true". What was that for?
+
+A famous article from 2012 said that signing at the **start** of a form, rather than at the end, reduced dishonesty. Governments took up the idea. In 2020 a group that included the original authors tried again, in six studies, and found no effect at all from where the signature goes [@kristal2020]. The 2012 article was retracted in 2021 [@pnas2021]. The 2020 one received a correction in June 2026, for errors in a table and in sample descriptions; it keeps the absence of effect.
+
+Mind the reach. These are short tasks, for small sums, and what was compared was the **place** of the signature. The studies do not say that signing is useless. What they remove is the hope that the form will produce truth by itself. And Paloma's case was not even one of dishonesty. No signature, anywhere on the page, would have shown her the second server. Somebody who subtitles from home would have, if anyone had asked.
+
+::: exercicio The nine o'clock conversation
+You are Ícaro. You have the listing and fifteen minutes with Paloma, before she knows anything. Write your opening sentences, six at most, and your answer to "delete them today".
+:::
+::: solucao
+One version: "Paloma, I found something in answer 27 from 2024, and I wanted to talk to you before anyone else. The main server clears at 30 days, as it says. The one used by people working from home does not: there are 1,140 files past the limit. From what I have seen, nobody had a way of knowing at the time. The renewal is in three weeks, and I would like the news to come from us." To "delete them today": "We will delete them, and today. First I need to save the list of what was there, because without it we do not even know whom to tell. Can we ring the lawyer at ten?"
+
+**Marking, from 0 to 5.** Tells her first, with the fact and the number (1). Separates the mistake from the person, without inventing an innocence that was not checked (1). Refuses to delete before saving the list, and says why (2). Proposes the next step, with a time (1). If she orders the deletion anyway, Ícaro takes the case to the lawyer or to the company's reporting channel, in writing. That is not to be used as a threat in the first conversation.
+:::
+
+**One step up.** A principal looks for the "yes" that nobody could check alone, and gives it a second owner. The partner who runs the company remembers 2024: she asked for the form "yesterday" and thanked Paloma for being fast. Now she decides more than the phone call. If Ícaro passes his probation and Paloma stays a director, those 48 people will have learned what happens to people who tell. If either of them is gone by July, they will have learned that too.
+
 # quebre
 ## The answer said "second factor", and the insurance ceased to exist
 In March 2022, the president of an American electronics manufacturer, International Control Services, signed an application for cyber insurance and a declaration on the use of a second factor. The policy began on 4 April. In May, the company suffered a ransomware attack [@insurancejournal2022ago].

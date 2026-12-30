@@ -545,6 +545,54 @@ A lentidão mora na soma: três programas disputam um processador de celular. A 
 
 Três combinações tiram o problema do limbo. A **página inteira** tem medida e dono próprios, e esse dono é quem cuida da casca. Cada registro de erro leva o nome e a versão de todos os pedaços presentes, e não só do que falhou. E o tempo de processador é repartido como o peso: um limite por pedaço, conferido em aparelho modesto. Sem a primeira, as outras duas produzem dados que ninguém lê.
 
+## Cinco painéis verdes e uma cliente com a tela impressa
+Nair chega ao balcão de uma ótica com uma folha na mão. A página dizia R\$ 389 e "pronto em 2 dias". O caixa diz R\$ 742 e nove dias. Percival, que vende ali há onze anos, já sabe o que houve: o preço era da armação sem as lentes, e o prazo também. Ele dá um desconto do próprio limite e pede desculpas por uma página que nunca viu por dentro. A rede de óticas, as pessoas e os números desta cena são fictícios.
+
+A página do produto tem cinco pedaços, de cinco equipes: armação, grau, preço, prazo e loja. À tarde, os cinco responsáveis se reúnem, e cada um abre o próprio painel.
+
+**Teodora, do preço:** O meu mostrou o valor certo da armação.
+
+**Wanderley, do grau:** O meu gravou a receita sem erro.
+
+**Teodora:** Só que gravou depois de eu mostrar.
+
+**Wanderley:** Ninguém me disse que havia um "depois".
+
+Os dois dizem a verdade. O defeito mora entre os pedaços: quando a receita chega, o preço não é avisado.
+
+### A parte que nenhum painel mostra
+Os painéis marcam, na ordem, 99,2%, 98,5%, 99,0%, 98,8% e 99,4% de visitas sem erro. Se as falhas fossem independentes, a página inteira funcionaria em 95,0% das visitas. Júnia, analista, assistiu a gravações de visitas anônimas e contou outra coisa: 91,2%.
+
+Em dez mil visitas, 880 terminam mal, e os cinco painéis explicam 500. As outras 380 falharam **sem que pedaço nenhum falhasse**. Percival atendia esse número sem saber que era um número.
+
+Por que ninguém o tinha visto? Cada equipe é avaliada pelo próprio painel, e quem fez essa regra queria clareza: dono, medida, cobrança. Olhar a emenda gasta horas de uma equipe para melhorar o resultado de outra. Não é preguiça. É o que a regra paga.
+
+### Quem aceita ser dona da página
+Aparecem três propostas, e a primeira parece bom senso.
+
+*Uma meta comum para as cinco.* É barata e parece justa. Tobias Kretschmer e Phanish Puranam estudaram a ideia em um modelo formal: premiar a colaboração sem resolver a dificuldade de coordenar pode deixar a organização **pior** do que se o ganho conjunto fosse ignorado [@kretschmer2008]. Lemos o resumo, e é um modelo, sem dados de empresas. A tradução é nossa: com meta comum e mais nada, cinco equipes passam a responder por algo que nenhuma enxerga.
+
+*Uma equipe dona da página inteira.* Resolve a visão e cria uma porta por onde tudo passa. Teodora recusa: a equipe dela levou um ano para publicar sem pedir licença.
+
+*Uma pessoa dona da página, com poder curto.* Ela assiste a dez visitas por semana, mantém o número da página inteira e pode exigir uma coisa só: que duas equipes sentem juntas em até três dias.
+
+Ficaram com a terceira. Júnia aceitou, com uma condição e um custo à vista. A condição: um dia por semana, tirado do trabalho atual, e não somado a ele. O custo: a melhoria que ela preparava para a busca de lojas atrasa dois meses, e a equipe de loja, que esperava por isso, não foi quem criou o problema.
+
+Katherine Kellogg, Wanda Orlikowski e JoAnne Yates observaram uma organização de marketing interativo em que comunidades de ofícios diferentes trabalhavam juntas e depressa. Tornar o trabalho visível e legível para os outros permitia ajustar o conjunto no caminho. O mesmo estudo diz o que isso não fez: os conflitos de território continuaram, e apareceram retrabalho e pressa no lugar de qualidade [@kellogg2006]. Também aqui lemos o resumo. É um bom aviso para Júnia: mostrar a página inteira não fará Teodora e Wanderley concordarem sobre quem espera quem.
+
+Eles não concordaram. O acordo durou uma linha: enquanto não houver receita, o preço aparece como "armação, sem lentes". Teodora não gostou. O preço sozinho rendia mais cliques, e ela vai ver o painel dela cair.
+
+**Um degrau acima.** Uma principal desenha a medida da página junto com o corte, e não um ano depois. Uma diretora pergunta quem escreveu cinco metas que podem ser cumpridas ao mesmo tempo em que a cliente é enganada. A resposta costuma ser ela. E pergunta quanto Percival gastou em descontos: a conta da emenda estava no caixa da loja, lançada como simpatia.
+
+::: exercicio O convite para olhar junto
+Você é Júnia. Escreva a mensagem às cinco equipes que apresenta os 380 casos e pede a primeira reunião, em até sete frases, sem apontar culpada.
+:::
+::: solucao
+Uma versão: "Assisti a gravações de visitas à página do produto. Em cada dez mil, 880 terminam mal. Os painéis de vocês explicam 500, e estão certos. As outras 380 acontecem com os cinco pedaços funcionando: o mais comum é o preço aparecer sem as lentes, porque a receita chega depois. Na loja, isso vira desconto dado pelo vendedor. Quero mostrar três gravações na quinta, por vinte minutos, e sair com a ordem entre receita e preço combinada. Se alguma equipe achar que essa ordem piora o número dela, traga o número, porque ele entra na decisão."
+
+**Correção, de 0 a 5.** Separa o que os painéis explicam do que não explicam, com números (2). Mostra o efeito em uma pessoa de fora da sala (1). Pede uma decisão pequena, com data (1). Abre espaço para quem perde com ela (1). Perde ponto a frase "a equipe do grau quebrou o preço".
+:::
+
 ## Quem fica com a conta no Brasil
 Na pesquisa TIC Domicílios 2025, 65% das pessoas que usam a internet no Brasil o fazem **só pelo celular**. Nas classes D e E, são 87%. Entre pessoas pretas, 73%; entre pardas, 69%. Mais da metade de quem tem celular, 52%, usa plano pré-pago [@ticdom2025, p. 4].
 

@@ -532,6 +532,57 @@ Faced with that list, there are two reactions. The first is to forbid the shortc
 
 The worst outcome is the one in the middle: keep the rule on paper, tolerate the shortcut and save the written warning for the day of the accident. The organisation keeps the appearance of control, and the people who do the work keep the blame.
 
+## Twenty to four: the lock refuses, and the telephone rings
+The account below is of a fictional tourist cable car. The lock prevents departure when the wind goes above 50 km/h. The key that releases it is kept by whoever operates the control cabin.
+
+- **15:40.** The sensor reads 56. The lock holds the cars. There are 240 people in the queue, with tickets at 45 reais.
+- **15:44.** Dirceu, the manager, rings: "there is no wind at all down here. Turn the key".
+- **15:45.** Safira, the operator, says that the sensor reads 56.
+- **15:46.** "That sensor is always wrong. I will take responsibility."
+- **15:47.** Safira looks at the key. She has been there for 7 months.
+
+The whole of this lesson's design fits in that minute's question: why is the weightiest decision of the day in the hands of the person with the least power to refuse it?
+
+### Dirceu is not making it up
+The lock stopped the cable car 19 times in the season. On 4 of them, one in five, the sensor was faulty and the wind was light. He requested a replacement in October. The queue now is worth 10,800 reais, and there is a party of children who travelled for three hours. Vilma, the tourism secretary, rang him at 15:41, and it was not to ask about the wind.
+
+He is also wrong about something he does not notice. "I will take responsibility" does not change the wind. And if something happens, the hand on the key is hers.
+
+### What she did
+Safira could turn the key: the boss gave the order, and on 4 out of 19 occasions he would be right. She could refuse and hang up, in the right, with three months of bad shifts ahead of her. What she did was move the request elsewhere: "I cannot tell from here whether the sensor is wrong. Baltazar, from maintenance, is on the tower and can read the other instrument in ten minutes. If both give less than 50, I will start. Could you let the queue know?".
+
+The second instrument read 54. The cable car stood still until the end of the afternoon. The tickets were refunded. Dirceu did not speak to her that day.
+
+**The price.** Ten thousand eight hundred reais, a party that went home without its ride and an operator who spent the night thinking about her job. There was no avoided accident to show. Perhaps there would have been no accident. A control that works leaves the person who respected it with no proof that it was worth it.
+
+### A short course helps those who must object, and does not solve it alone
+Zeev Friedman and colleagues put 34 trainee anaesthetists in a simulated emergency in which a senior took decisions that were clearly wrong. Some had a strict senior; others, an open one. The difference between the groups was not conclusive. In both, the trainees did not manage to challenge effectively [@friedman2015]. A friendly boss, on his own, did not solve it.
+
+Two years later, the same researcher drew lots among 50 trainees. Those who received a short course on how to challenge scored 5.0 in a similar situation two weeks later; those who did not, 3.5 [@friedman2017]. We read the abstracts. These are simulations, with people in training, and we do not know how long the gain lasts. Together, the two suggest an order: train people and, at the same time, stop depending on their courage.
+
+### The key changed hands
+A week later, the new design fitted in four lines.
+
+1. The key stays with maintenance, which does not report to the ticket office.
+2. It is released with **two readings** below the limit, from different instruments, never with a phone call.
+3. Whoever asks for the release writes down name and time, senior management included.
+4. The number of needless stops goes every month to the same meeting that decides on buying the sensor.
+
+The fourth line is Dirceu's, and it is the one that repairs the cause. The first has a daily cost: ten minutes of queue for every doubt, even when the wind is light. The limit of 50, by the way, is no business of any of them. It comes from the manufacturer and from whoever is technically responsible for the installation, and this lesson does not teach it.
+
+::: exercicio "You can release it, I will answer for it"
+You look after payments. The system refuses one of 60 thousand because there is no contract. The director, at the airport, rings: "it is the supplier for the building work, everything will stop. Release it, I will answer for it". Write your answer, in up to five sentences, and one change to the design so that the next person does not need to have it ready.
+:::
+::: solucao
+"I understand that the work stops without this. I cannot release it without the contract, and a phone call does not let me prove it was you. Two quick ways: legal sends the signed contract, or you and the finance director open the exception in the system, with the reason. I am already ringing legal. If the building work is a danger to people today, tell me, because then it is a different conversation."
+
+Design: an exception with two named people, neither of them reporting to the person who asks; and a call back to the number on file, because the urgent request by telephone is also the fraudsters' favourite method.
+
+**Marking, from 0 to 5.** Refuses the release, and not the person (1). Offers a quick and legitimate way (1). Asks about danger to people (1). The change takes the weight off the person with the least power (1). Foresees that the caller may not be who they say (1).
+:::
+
+**One step up.** A principal tests every lock with a question about the organisation chart: who can order it opened, and what happens to the person who says no? A director adds up what she left in place: a bad sensor she did not replace, a ticket target that takes no account of the wind and the key in the hands of somebody who arrived seven months ago. The 15:44 call had been ready since October.
+
 ## The missing pin
 In January 2002, two women died in the same hospital, in the same room, during a routine heart examination. They were given nitrous oxide instead of oxygen. The connectors for the two gases had pins in different positions, so that one would never fit in the other's place. One pin was broken [@grout2007, p. 63-64].
 

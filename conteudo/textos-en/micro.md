@@ -605,6 +605,51 @@ There is a quieter part: energy. In the study of environmental models, the most 
 
 And there are those who lose power. In a single piece with one owner, the person who knows everything has a lot of say and cannot take a holiday. Splitting may be a gesture of internal justice. It may also be used for the opposite: giving each team a service and no decision, and calling it autonomy. Ask what each team will be able to **refuse** after the change.
 
+## The on-call duty went with the service, and nobody signed
+A company that runs parcel lockers, the kind found in blocks of flats and stations, separated the opening of the doors into a service of its own. Saulo's team, of eight people, did the work in four months, did it well, and was praised at the all-staff meeting. The following Monday it moved to another project. The service stayed with Quitéria's team, which looks after the equipment and has three people. The company, the people and the numbers in this scene are fictional.
+
+Compare the rotas.
+
+| | Before, in the team of eight | After, in the team of three |
+|---|---|---|
+| Weeks on call per person, per year | 6.5 | 17.3 |
+| Night calls, per month | 9 | 14 |
+| Calls per person, per month | 1.1 | 4.7 |
+
+The drawing of the split showed the arrow between two systems. It did not show that a person would go from one week on call in every eight to one in every three. When Quitéria asked who had decided, the answer was "the service is about equipment, so it is yours". It was logical, and nobody had asked her.
+
+### What each person is defending
+Saulo heard "split it by June" and delivered. The new project has a date, and going back to answer for the old one feels like a punishment for having finished. Quitéria is not refusing the service. She is refusing to find out how it works at three in the morning. Damião, on her team, has a small child and has already asked to leave the rota. Fausto, who manages both, counted the project as closed on release day, because that is how the company's board counts.
+
+Norbert Semmer and colleagues give a useful name to what Quitéria feels. **Illegitimate tasks** are those a person thinks should not fall to them, because they are unnecessary or because they fall outside the role. In three Swiss studies, they went with more resentment towards the organisation, even after allowing for other problems at work [@semmer2015]. Larger studies, published in 2025 with 1,734 and 1,037 people, found a stronger link for tasks outside the role than for unnecessary ones. The part that follows each person over the months confirmed only some of what was expected [@stein2025]. Of this last one we read the abstract.
+
+All of them rest on what people report, and none deals with software on call. We use the idea to ask a question, and not to make a diagnosis: what would make **this** duty legitimate for the person who receives it? Quitéria answered without hesitating: having been consulted, having the authority to change the service and having people.
+
+### The negotiation
+Quitéria arrived with a request: "take it back". Saulo replied: "we can't". Fausto nearly closed the meeting there. What opened the conversation was the list of the 14 calls, read one by one. In ten, nobody was waiting: it was a battery alarm that could ring in the morning. In four, somebody was standing in front of a closed door.
+
+The agreement had four parts:
+
+1. The ten alarms move to 8 a.m., with Fausto's written acceptance. If a battery runs out overnight because of that, the decision was his.
+2. For 90 days, the rota belongs to both teams together. With eleven people, each does less than two weeks in that period.
+3. At the end, Quitéria takes the service if calls with someone waiting are at four a month or fewer and if she has fixed at least two on her own.
+4. If not, the period is not extended: the company hires, or the opening goes back into the old piece.
+
+The price was Saulo's. The new project slipped by three weeks, and he had to explain a delay that was not his fault. The alternative, leaving it with Quitéria, delayed no project at all. It only wore out three people in silence, until one of them resigned, and then the cost would appear on another sheet.
+
+Rest, standby and on-call pay have rules of their own, and the people department answers for them, with the legal team. An agreement between teams does not replace that.
+
+::: exercicio The line missing from the proposal
+Your team is going to separate a billing service that another team will look after. Write the "who answers afterwards" section of the proposal, in up to seven lines.
+:::
+::: solucao
+One version: "The service goes to the billing team, which has four people. Today each of them is on call every eight weeks, because we share the rota with you; afterwards, it would be every four. We asked the team on Tuesday, and the answer was: they accept, if they can change the service without asking us and if alarms with no customer waiting are left for the morning. For 60 days the rota is joint. The handover happens once they have solved three calls without us. This costs our team about two weeks of work, already included in the date. If the condition is not met in 60 days, the service stays with us."
+
+**Marking, from 0 to 5.** Shows the effect per person, and not the total number of calls (1). Brings the other team's answer, and not a guess about it (1). Puts the cost of the handover on whoever separates (1). A handover condition that can be checked (1). Says what happens if it fails (1).
+:::
+
+**One step up.** A principal does not approve a design that splits a service without the rota on both sides, before and after. A director looks at the praise in the all-staff meeting: she applauded the release, and the release was half the work. As long as "done" means "live", every fast team will leave an on-call duty to a quiet one. A small change does more than a speech: the project only counts as delivered when the people who kept it say that they have it.
+
 # agora
 ## Exercises, from the network journey to a decision with conflicting data
 ::: exercicio 1. The hidden loop

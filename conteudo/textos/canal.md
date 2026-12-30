@@ -416,6 +416,41 @@ Três usos corroem a separação que o tópico prometia.
 - **O campo que só um assinante usa.** A nota pede um campo novo, a loja o põe no evento de todos. Depois ninguém sabe quem depende dele. Laigner e colegas encontraram dúvidas recorrentes sobre modelar eventos e sobre cargas grandes demais [@laigner2024, p. 27, 30].
 - **O roteador com consulta ao banco.** A rota passa a depender do estado do banco no momento em que a mensagem passou. A mesma mensagem, reprocessada amanhã, vai a outro lugar. O roteador deixou de ser uma função da mensagem, e o reprocessamento deixou de ser confiável.
 
+## O assinante que ninguém convidou
+Um tópico deixa quem publica livre de conhecer quem lê. A obrigação com essas pessoas não some junto. Comece pelo exercício, antes da história. A cena é composta e fictícia, com números inventados.
+
+O serviço de meteorologia de uma cidade publica `leitura_de_chuva`: 48 pluviômetros, uma mensagem por minuto cada um. São 69.120 mensagens por dia. Celina, que cuida do tópico, recebeu ordem de cortar custo, e uma leitura a cada dez minutos reduziria tudo a 6.912. O cadastro mostra cinco assinantes. A contagem de grupos que leem mostra nove.
+
+::: exercicio Escreva para quem você não conhece
+Escreva o aviso de mudança que Celina manda aos cinco cadastrados e publica no mural da prefeitura para os quatro desconhecidos. Até seis frases.
+:::
+::: solucao
+Uma versão: "A partir de 3 de maio, `leitura_de_chuva` passará de uma leitura por minuto para uma a cada dez minutos, para reduzir custo. Quem usa a média do dia não deve notar. Quem decide algo **durante** a chuva pode ser prejudicado, e é essa pessoa que eu mais preciso encontrar. Há quatro programas lendo o tópico sem cadastro, e não há problema em aparecer agora. Responda até 12 de abril dizendo o que o seu programa decide e quantos minutos ele aguenta esperar. Se isso machucar alguém, a mudança espera."
+
+**Correção, de 0 a 5.** Diz o que muda, quando e por quê (1). Descreve o uso que será prejudicado, para que a pessoa se reconheça (2). Tira o medo de quem está sem cadastro (1). Pede um dado que muda a decisão, com prazo (1). "Favor verificar impactos" vale zero: transfere o trabalho e não ajuda ninguém a saber se é com ele.
+:::
+
+### Quem respondeu
+Ismael, da secretaria de transportes, escreveu no mesmo dia. O programa dele lê seis pluviômetros perto de três passagens subterrâneas. Se a chuva aperta, ele manda as peruas escolares por outro caminho. A água sobe ali em cerca de oito minutos. Com uma leitura a cada dez, o aviso pode chegar depois da água.
+
+Por que ele nunca se cadastrou? Porque tentou. O formulário pedia três assinaturas, e a última levou seis semanas. As aulas começavam em duas. Ele tinha uma credencial de outro projeto, o tópico estava aberto, e o programa funcionou. Depois disso, aparecer significava confessar.
+
+Lourival, que administra a plataforma, criou o formulário por um motivo bom: um ano antes, um tópico com endereço de moradores tinha sido lido por quem não devia. Ele aplicou a mesma regra a tudo, da chuva ao CPF. Nenhum dos três agiu mal. O resultado foi uma decisão sobre crianças apoiada em um assinante que oficialmente não existia.
+
+### Por que quem consome demora a falar
+Cleidson de Souza e colegas acompanharam por 11 semanas um projeto de software com 57 pessoas em cinco times. As interfaces entre os times faziam o que se espera delas: cada um trabalhava sem esperar pelo outro. O efeito colateral foi perder o outro de vista. Havia quem publicasse uma interface sem saber quem a consumia, e mudanças que não chegavam a quem dependia delas. E havia consumidores que evitavam perguntar, para não parecer que pressionavam [@desouza2004, p. 2-3 e 5-6 do PDF].
+
+Era uma empresa só, com chamadas entre programas, e não tópicos. Em um tópico, a aula supõe que o efeito seja mais forte, porque o anonimato é o próprio recurso. O estudo não mediu isso.
+
+### Três caminhos, e o que cada um tira de alguém
+- **Desligar por uma hora e ver quem reclama.** Acha todos depressa. Aqui, poderia achar uma perua dentro da água. Só serve onde a falta não machuca.
+- **Manter tudo por minuto.** Ninguém se fere, e Celina explica sozinha por que não cortou o custo.
+- **Seis pluviômetros por minuto e 42 a cada dez.** São 14.688 mensagens por dia, 79% a menos, e não 90%. Celina fica abaixo da meta e com dois ritmos para manter.
+
+Escolhem o terceiro. O cadastro muda junto. Para tópicos sem dado pessoal, vira um registro de três linhas, sem aprovação: quem lê, o que decide, quem chamar. Em troca, só quem está registrado tem a garantia de 30 dias de aviso. Lourival perde o portão que o protegia, e pergunta com razão quem responderá se um tópico for classificado errado. A resposta fica escrita: quem o publica. É mais uma tarefa para Celina, que tinha começado a semana querendo cortar uma.
+
+**Um degrau acima.** Uma principal compara, todo mês, a lista de cadastrados com a de grupos que leem de verdade, e trata a diferença como medida do **cadastro**, e não da disciplina alheia. Uma diretora nota que pediu corte de custo e controle de acesso a duas pessoas, em meses diferentes, e não perguntou a nenhuma o que a outra regra faria. Ismael contornou um processo que ela aprovou.
+
 ## O que as comparações de produtos medem
 Dobbelaere e Esmaili publicaram uma das comparações mais citadas entre Kafka e RabbitMQ. O texto mostra boa prática: define critérios antes, separa análise e medida, e avisa que a tabela de decisão simplifica demais o problema [@dobbelaere2017, p. 23]. Uma lição sobrevive aos números. No Kafka testado, a vazão subiu com as partições até um ponto e depois caiu; naquele servidor, o pico foi perto de 200 [@dobbelaere2017, p. 17]. Tudo rodou em uma máquina só, por 60 segundos por teste [@dobbelaere2017, p. 13]. O pico será outro na sua, e existe. Ele também mostra o limite do gênero. É de 2017, e os dois produtos mudaram. Naquele retrato, um consumidor por partição era a regra no Kafka. A documentação atual traz os grupos de compartilhamento: vários consumidores leem a mesma partição, cada registro é confirmado sozinho e as tentativas são contadas [@kafka44, seção The Share Consumer]. A diferença "Kafka é registro, RabbitMQ é fila" ficou mais fraca. Decida pela semântica que você precisa e confira na documentação da versão que vai usar.
 

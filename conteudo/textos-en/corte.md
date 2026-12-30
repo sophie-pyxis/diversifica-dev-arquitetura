@@ -500,6 +500,52 @@ What changes in the plan:
 
 And there is a cost that does not enter the spreadsheet. Cutovers happen at night, on public holidays, with people who have small children, another job or a life. If the cutovers always fall on the same people, the quality of the 3 am decision drops, and the team shrinks. Put into the runbook the change of shift, the rest on the following day and the name of whoever will **not** be there.
 
+## 2.40 am: changing hands in the middle of the cutover
+The previous section says to arrive rested. This one tells what to do when it is too late for that. The company, Travessias do Canal, the people and the numbers are fictional.
+
+**11.30 pm.** The ticketing system of three ferry terminals begins to change over. The first ferry leaves at 5.30 am, full of the people who clean and open the buildings on the other side. There are 52 steps and a six-hour window. By the sum at the start of this lesson, with 10 minutes to decide, 50 of fixed return and a quarter of a minute of return per minute of advance, the last moment to turn back is **3.30 am**.
+
+**2.35 am.** Forty steps done. Durval, whose hands are on the keyboard, reads step 41 aloud and types step 42. Geni, who keeps the log, notices and speaks up. Nothing is damaged. Odila, who is conducting, asks what time he got up. At five o'clock yesterday morning. Nobody had taken Durval off his normal shift, and he has been awake for more than twenty-one and a half hours.
+
+"I'll finish it. I wrote this runbook. It's swapping now that is dangerous," he says.
+
+**2.37 am.** Odila has four paths. She works each one out on the sheet, supposing a restart at 2.40.
+
+| Path | When it ends | What weighs against it |
+|---|---|---|
+| Durval carries on alone | 3.20 am, with 10 minutes to spare | The next mixed-up step may be one that deletes |
+| Geni takes over, with a 25-minute handover | 3.55 am; with the pause, the limit moves to 3.35 am | Goes past the point where turning back is possible |
+| Geni types, Durval reads and confirms | 3.28 am, with 2 minutes to spare | Any stumble breaks the limit |
+| Turn back now | Old system up at 4.28 am | Loses the night; the next window is four weeks away |
+
+Durval is right on one annoying point: the full swap is the only path that overruns the limit. And he is wrong on another. Someone who has been tired for that long is a poor judge of his own tiredness. That is no flaw of his, and so it should not depend on him.
+
+Geni is afraid too, and says so: "I have rehearsed this twice. If I get it wrong, they'll say you should have left it to Durval".
+
+**2.40 am.** Odila chooses the third path, with one line written before they start again: at 3.15 am, if we are not at step 48, we turn back. She reads the line aloud and adds: "changing hands is my decision, and it is in the log under my name".
+
+**3.15 am.** They are at step 45. The five steps were done without error and took seven minutes each, instead of four. Odila calls the return. Durval asks for ten more minutes. She points at the line.
+
+**5.11 am.** The old system is up. At 5.30 the ferry leaves, and nobody in the queue knows what happened. The team has lost four weeks. Durval has lost the night he spent months preparing. Would carrying on have worked? Perhaps. There is no way to know, and Odila writes that in the log as well.
+
+### Two studies that seem to disagree
+**Handing work over with a script helps.** Nine hospitals trained residents to hand over their shift in a fixed sequence, spoken and written. Medical errors fell from 24.5 to 18.8 per 100 admissions, without making the conversation longer [@starmer2014]. It is a before-and-after comparison.
+
+**Changing hands less often did no harm either.** In 117 surgical programmes in the United States, a draw separated those who kept strict shift limits from those who could stay longer. Death or a serious complication happened to 9.1% of patients in the flexible group and 9.0% in the other. In the flexible group, fewer residents reported having left in the middle of an operation: 7.0%, against 13.2% [@bilimoria2016].
+
+Together, they take apart both certainties of that night. "Swapping is dangerous" ignores that a handover can be trained. "If tired, always swap" ignores that leaving in the middle has a cost. The second study does not acquit Durval: it compares rota rules under supervision, and not someone awake for almost 22 hours typing commands. We read the two abstracts, and the bridge to a cutover is ours. What it suggests is modest: **the moment for changing hands is chosen in the plan, at a step where things stand still, and rehearsed like the other steps.**
+
+::: exercicio Write the handover
+The next cutover has 52 steps, starts at 11.30 pm and changes hands at 1.30 am, at step 26. Write the handover from Durval to Geni, in up to six lines, to be read aloud. Then say in one sentence what Odila does if Geni does not feel ready.
+:::
+::: solucao
+One version: "Steps 1 to 25 are done, checked by me and by the log. Step 26 has not started. Off the runbook: step 19 was repeated, and its return is unchanged. Watch step 31, which deletes the fares table; stop before it and ask for the second reading. If you need to turn back from here, start at page 4. Now tell me what you are going to do first." If Geni is not ready, Odila postpones the swap to the next still step and counts those minutes against the limit; she does not debate Geni's courage.
+
+**Marking, from 0 to 5.** Says where things stopped and who checked (1). Tells what left the runbook and the effect on the return (1). Points to the dangerous step ahead (1). Has the other person repeat it in her own words (1). Treats "I'm not ready" as information, with an effect on the clock (1). "It's all fine, carry on" is worth zero.
+:::
+
+**One step up.** A principal looks in the runbook for the line "change of hands" and, if it is missing, sends the plan back. The director of operations approved the window, the budget and the mirror. She did not ask who would cover Durval's shift the day before. His manager had requested a replacement, and the request came back with "please cope for this one week". The cutover began to fail there, at five in the morning, with her signature on it.
+
 # agora
 ## The cutover sheet, filled in
 One page, written the week before and read aloud at the start. The example is from Rede Aroeira, with invented numbers.

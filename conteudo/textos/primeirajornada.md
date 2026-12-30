@@ -505,6 +505,46 @@ Em março de 2015, 15 estavam no ar e outros cinco abertos em teste [@gds2015]. 
 
 O volume alto atendeu ao emprego de **entregar**. O de **informar** ficou no meio do caminho: refazer a tela sem mexer no sistema de trás ensina a refazer telas. Leve uma pergunta para a sua lista: *esta jornada atravessa o sistema antigo de um lado ao outro, ou para na porta?* Uma primeira jornada fina e que atravessa ensina mais do que uma larga que para na porta.
 
+## A vitrine também tem razão, desde que tenha outro nome
+Os 25 serviços foram escolhidos para mostrar. Dentro de uma equipe, essa escolha tem rosto, e quem prefere o visível quase nunca é tolo. A cena é composta e fictícia, com números inventados.
+
+Uma empresa opera balsas entre quatro cidades de um rio largo. O sistema de travessias tem 19 anos e vai sair por partes. Há dois candidatos a abrir a fila. O **mapa ao vivo** mostra no celular onde está cada balsa. Fica pronto em 6 semanas, não toca no sistema antigo e responde a uma das seis perguntas que o programa precisa responder. **Remarcar a reserva do carro**, no porto menor, leva 11 semanas. Acontece umas 45 vezes por semana, passa pelo sistema de ponta a ponta e responde a cinco das seis. Ninguém fora do porto vai notar.
+
+Raimunda, a diretora, quer o mapa. Em 20 semanas há a audiência que decide se a concessão continua. "Sem concessão, não existe segunda jornada", diz. Vicente, que conduz a parte técnica, acha que o mapa não ensina nada. Na reunião, o que ele diz é: "é um ótimo começo". Socorro, que atende no porto menor, não foi chamada. Ela remarca carros em um caderno quando o sistema cai.
+
+### O silêncio de Vicente tem lógica
+O cartaz da empresa manda "errar rápido". A bonificação de Vicente depende de entregar sem incidente. Fiona Lee e colegas estudaram justamente sinais que se contradizem: valores que apoiam o experimento e recompensas que não. Sob **forte** pressão de avaliação, as pessoas experimentaram menos quando os sinais brigavam. Sob pressão fraca, aconteceu o contrário: a incoerência veio com mais experimentos [@lee2004]. Lemos o resumo, de um estudo de campo seguido de um de laboratório. Ele ajuda a entender por que Vicente concordou com o mapa: a jornada que ensina é também a que pode falhar com o nome dele.
+
+Raimunda também tem pesquisa do seu lado. Catrien Termeer e Art Dewulf defendem, para políticas públicas, avaliar o avanço por vitórias pequenas: elas dão energia a quem participa, em vez de paralisar. O mapa serve para isso. Os autores acrescentam um segundo passo, que o aplauso costuma pular: conferir se as vitórias estão **se somando** em uma mudança maior [@termeer2018]. É uma proposta, lida no resumo, e não uma medida do quanto funciona. O mapa passa no primeiro passo. No segundo, sozinho, não.
+
+### O que Vicente disse na segunda vez
+Ele voltou à sala de Raimunda com uma conta de três linhas.
+
+- As duas em fila cabem: $6 + 11 = 17$ semanas, antes das 20 da audiência.
+- Começar pela remarcação protege o aprendizado e deixa a direção 11 semanas sem nada para mostrar.
+- Começar pelo mapa protege a audiência e deixa 3 semanas de folga, todas do lado da remarcação.
+
+"Eu disse que o mapa era um ótimo começo. Não é o que penso. Ele é uma ótima **vitrine**, e a gente precisa de uma. A primeira jornada é a remarcação. Proponho o mapa na frente, com uma frase na ata."
+
+A frase: *"O mapa mostra que sabemos entregar. Ele não prova que sabemos migrar. Isso será respondido pela remarcação, que começa na semana 7 com qualquer resultado do mapa."*
+
+Raimunda cortou "não prova que sabemos migrar", por medo de a ata chegar à audiência. Vicente pediu que a ideia ficasse, com outras palavras. Ficou: "a capacidade de migrar será demonstrada pela remarcação". É mais fraco. Os dois assinaram.
+
+O mapa saiu na semana 6 e teve 38 mil acessos na primeira semana. O jornal da região publicou uma foto. Na terça-feira seguinte, Raimunda perguntou: "e se a gente fizesse mais dois desses?". Vicente abriu a ata. A remarcação começou na semana 7, com Socorro na equipe, dois dias por semana. No terceiro dia ela mostrou o caderno. Metade das remarcações trocava também o **motorista**, e o sistema não tinha campo para isso.
+
+O arranjo custou. As 3 semanas de folga foram gastas nesse campo, e a remarcação entrou no ar na véspera da audiência. Vicente dormiu mal por um mês. Se atrasasse mais, a empresa chegaria lá com um mapa bonito e nenhuma migração.
+
+::: exercicio Dê o nome certo ao começo
+Quem dirige quer abrir o programa por uma entrega vistosa que ensina pouco. Você já concordou em público. Escreva: (a) a frase com que volta atrás, em até quatro linhas; (b) a linha da ata que impede o sucesso da vitrine de adiar a jornada que ensina.
+:::
+::: solucao
+(a) "Na reunião eu disse que era um ótimo começo, e devia ter dito mais. A entrega serve para mostrar serviço antes da audiência, e concordo com ela. Ela não toca no sistema antigo, então não saberemos se conseguimos migrar. Proponho mantê-la na frente e deixar marcada a que responde a isso." (b) "A jornada X começa no dia 14, com qualquer resultado da entrega Y. Para mudar esta data, os dois nomes abaixo assinam o motivo."
+
+**Correção, de 0 a 5.** Corrige a própria fala sem culpar ninguém (1). Reconhece o que a vitrine compra, com o motivo de quem a quer (1). Diz o que ela não responde, em uma frase concreta (1). A linha da ata tem data e vale também em caso de **sucesso** (2). Perde um ponto quem esconde a discordância e planeja a jornada de ensino em segredo.
+:::
+
+**Um degrau acima.** Uma principal chama a vitrine de vitrine no primeiro dia, e então pode apoiá-la inteira. Uma diretora escuta a palavra "ótimo" dita depressa demais e pergunta o que falta. Raimunda tinha montado as duas coisas que calaram Vicente: a bonificação por não errar e a frase "sem concessão não existe segunda", que fazia qualquer dúvida soar como deslealdade. E só soube do motorista porque alguém, enfim, chamou quem usava o caderno.
+
 ## A de quem se ofereceu: três estreias brasileiras
 O Brasil tem exemplos públicos de primeira etapa bem pensada, e cada um resolve um problema diferente.
 

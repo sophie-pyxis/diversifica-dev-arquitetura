@@ -497,6 +497,43 @@ The method's vocabulary came from machines. "Exploit the constraint" is the orig
 
 **Alignment without a voice.** Aligning means that other people change their own day for the benefit of one stage. In the shop, it was Joana who offered to do the cleaning. Had Pedro ordered it, the sum would be the same, and the following week would be different. The text on the courts discusses imposing schedules on lawyers and on the prison service, because the judge has the legal power to do so [@barniv2010, p. 270]. The article sees an advantage in that. It is worth asking the question it does not ask: how much of other people's time is being spent to spare the constraint's, and has anyone added it up?
 
+## The slide said "bottleneck: Iolanda", and forty people read it
+"I was at the back of the room. I saw my name before I understood the chart."
+
+Iolanda inspects welds in a yard that builds fishing boats. The case is fictional, and so are the numbers. No hull moves on without her release. Renan, a consultant hired to find the constraint, found it: 11 release requests arrive per day, and she does 8. In 30 working days, the queue reached 90. He wrote down what he had measured and projected it at the monthly meeting, in red.
+
+The measurement was right. The sentence was not. Everything passes through inspection; inspection is not a person.
+
+### What the slide did not show
+After the meeting, Marta, who coordinates the hulls, sat down beside her with a notebook. Of the 8 hours in the day, 3 go on hunting for material certificates that the work crews do not attach. And there were two pieces of paper that Renan had not asked to see. In March and in August, Iolanda had requested the training of a second person, for 14 thousand reais. Evaristo, the industrial director, refused both times. In the same period the yard paid 35 thousand in penalties for 14 days of delay.
+
+Evaristo was not careless. In March the bank cut the credit line, and he refused everything that was not steel or wages. Renan had a ten-day contract and a duty to show a finding. Neither of them meant to hurt anybody.
+
+One interest is missing, the most delicate, and it was Iolanda herself who told Marta: "if another person comes, I lose the overtime. And I lose being the one who sorts things out". A fifth of her pay is overtime. Someone who asks for help can also fear its arrival. Saying so aloud does not make her guilty of the queue; it helps to design a way out that she can accept.
+
+### Apologise where?
+Renan wants to apologise to her, in private. That is decent, and leaves forty people with the slide in their memory. Marta argues for correcting it in the same room, at the next meeting. That brings up what nobody wanted to project: the two refused requests. The person who pays for that correction is Evaristo.
+
+They did both. Renan spoke to her the same day. Before the meeting, Marta showed Evaristo the papers, alone, and asked how he wanted to tell it. He chose to tell it: "the constraint is inspection. I was asked for help twice, and I said no, because of cash. Looking at the penalties, I said no to the cheaper one". The new slide carried the 3 hours of hunting and the name of the missing rule: with no certificate attached, the request does not join the queue.
+
+**The price.** Training somebody takes 6 of Iolanda's 40 weekly hours for four months. Meanwhile, if the hunt for certificates does not shrink, she releases about 6.8 per day instead of 8, and the queue grows faster. And the arrangement about money cost the yard something: her average overtime becomes an allowance for whoever trains and signs, in writing, with a review in a year. Another inspector could ask why only she gets it.
+
+### What is known about concentrating questions on one person
+Anna Velyka and Marco Guerzoni mapped who goes to whom among 303 claims professionals at an Italian insurer. Knowledge rested on a few people. The more requests one of them received, the lower the chance of the answer being given the top mark [@velyka2020, p. 18 and 21]. It is a preliminary text, with no peer review that we could find, and the marks were given by colleagues at a single moment. It supports a suspicion: the most sought-after person gets worse by being sought after. It does not prove that removing requests would make her better.
+
+On the sentence in red, there are two experiments by Jana Raver and colleagues. People who receive criticism that is inconsiderate in form and content tend to see an intention to harm, to blame the speaker and to trust him less [@raver2011]. We read the abstract. Renan had no such intention, and the finding explains why that did not help him.
+
+::: exercicio Swap the name for the step
+A report you are about to present says: "The delay is caused by Fausto, in legal, who takes too long to approve contracts". Rewrite the sentence, say what you would check before the meeting, and what you would tell Fausto the day before.
+:::
+::: solucao
+Sentence: "Contracts wait at legal approval: more arrive than one person can read, and some go back because an annex is missing". Beforehand: how many arrive and leave, how much of his time is hunting or returning, whether somebody has already asked for help and what they were told. To Fausto: "tomorrow I will show that the queue is at approval. I want you to see it first and tell me what is wrong or missing. Is there something you have already asked for that I should mention?"
+
+**Marking, from 0 to 5.** The new sentence has the step and a mechanism, without erasing the problem (1). Looks for what eats his time (1). Looks for earlier requests and who answered them (1). Fausto sees it first and can correct it (1). Does not promise to hide the data to please him (1).
+:::
+
+**One step up.** Beside every constraint that carries a person's name, a principal looks for the request for help that somebody turned down. A director reads the slide differently: the name missing from it is hers. She let a signature depend on one person, rewarded the one who always coped with more overtime and called it dedication. Nobody who became indispensable appointed herself.
+
 ## Courts: a case with a measurement, and what Brazil adds
 The best published application outside factories is that of the Jerusalem District Court. Shany Azaria, Boaz Ronen and Noam Shamir reviewed the judicial process with the tools of the theory, put operational changes in place and compared data from before and after. The abstract speaks of the *potential* for reducing lead time [@azaria2023]. It is a careful word, and it suits a before-and-after study in one court. The same abstract reports that the intervention won an award from the foundation that bears Goldratt's name. Both pieces of information help to weigh the result.
 

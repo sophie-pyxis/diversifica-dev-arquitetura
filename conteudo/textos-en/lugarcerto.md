@@ -383,6 +383,48 @@ If the place depends on who decides, it is worth recording who decides. A reposi
 
 The example is not executed, and the names are fictional. Notice the useful side effect: **writing this file tests your design**. If one path needs three owners, there are three subjects in it. If the rule about fines is in `/storage/`, the review goes to people who do not decide the price.
 
+## "It's the rule" doesn't say what the rule protects
+A file can record who approves. An architecture rule goes further: it decides the place before the case exists. When the reason is lost, an order remains, and whoever applies it can no longer defend it. The supermarket chain in this scene, with its people and numbers, does not exist.
+
+The rule is one line long: "business rules only in the central service". Quitéria reviews the projects and enforces it. Evaldo looks after the tills in 11 shops.
+
+In the last quarter, the shops' connection to the central service dropped 27 times, 14 hours in all. During that time the till goes on selling, but it doesn't work out "buy 3, pay for 2". The customer pays in full, complains and comes back. Refunds came to £8,900. Evaldo asks to work out the offer in the till itself when the connection drops.
+
+Quitéria refuses: "that's the rule". Evaldo asks why. She answers: "because business rules live in the central service". What he hears is that nobody read the request. She, on her way to the next meeting, thinks she has explained.
+
+### A sentence with "because" and no reason
+Quitéria's second answer has the shape of an explanation and repeats the rule. This was studied in a photocopier queue. In 1978, Ellen Langer, Arthur Blank and Benzion Chanowitz had people ask to go first, sometimes with a reason that made sense, sometimes with one that said nothing. They concluded that, if the request has the usual shape and demands no effort, people respond without noticing that the reason says nothing [@langer1978].
+
+The result became a legend on persuasion courses, and deserves its other half. In 1985, Valerie Folkes recreated the situation in four studies. She didn't reproduce the result in the two that tested it, and saw people **weigh** the reason: those who said they didn't want to wait got less than those who said they were feeling ill [@folkes1985]. We read both abstracts.
+
+For a project, the two studies together suggest caution. Don't rely on the empty sentence even when it gets through. The 1978 work itself foresaw the exception: a request that costs a lot makes people pay attention. Accepting 27 drops costs Evaldo a lot.
+
+### The story that was missing
+Quitéria tries to write down the reason and finds that she doesn't know it. She inherited the rule. She asks Leonor, the director who signed it, and the story comes out. Two years ago, each shop worked out the offer in its own way. There were four versions, and the same basket cost different amounts in two parts of town.
+
+The rule protected **a single definition**. It was never about which machine does the sum. The lesson separated those two things: where the rule is written and where it is run. Now the proposals can be compared by the reason:
+
+| Proposal | A single definition? | Works without a connection? | Price |
+|---|---|---|---|
+| Everything in the central service | yes | no | £8,900 a quarter, and the ill will |
+| Each till with its own sum | no | yes | the return of the four versions |
+| Definition in the centre, table published every night and applied in the till | yes | yes | an offer cancelled in the morning still holds, until night, in a till with no connection |
+
+They recommend the third to Leonor, with its price in plain view. Someone in the commercial department will have to accept, in writing, that a withdrawn offer may hold for a few more hours in a shop without a network. The till gains a copy, and the centre checks afterwards, sale by sale, whether the sum was the same. Evaldo gets what he needed and also an obligation: a table more than 24 hours old is not used.
+
+Quitéria loses something that wasn't on the table. She spent two years saying no with conviction, and some of those refusals may have had no reason. Instead of defending the past, she reopens three refusals from the last six months and tells the people who asked.
+
+::: exercicio Rewrite the order
+Turn "business rules only in the central service" into a rule that someone can defend and challenge. Use up to five sentences.
+:::
+::: solucao
+One version: "Each pricing rule has a single definition, in the central service, with an owner in the commercial department. Reason: in 2024, four versions of the same offer charged different amounts for the same basket. Another system may **run** the rule from the published table, if it checks the version and refuses an expired table. Writing the sum again elsewhere needs a record with a reason, an owner and an end date. Anyone who thinks the rule gets in the way brings the case and the cost to Thursday's review, and gets an answer within five days."
+
+**Marking, from 0 to 5.** Says what it protects, with the fact that gave rise to it (2). Separates what is forbidden from what only looks forbidden (1). Opens a route for exceptions with an owner and an end (1). Says how to challenge it and how soon the answer comes (1). "Except where justified", without saying by whom, scores nothing.
+:::
+
+**One step up.** A principal tests each rule she applies with one question: which case would it let through? If none, it has become a reflex. Leonor can recognise her part. She signed the rule the day after the problem, with the reason so fresh that writing it down seemed unnecessary. Two years later, the person charged with defending it could only repeat it, and got the name for being inflexible in place of the one who signed.
+
 # quebre
 ## The tool that suggests a place knows neighbours, not owners
 There is real research on moving methods to the right class, and part of it is Brazilian. The shared idea: a function belongs with whatever it talks to most.

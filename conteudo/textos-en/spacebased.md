@@ -644,6 +644,51 @@ The design can make life better for whoever loses out. Four precautions fit into
 
 The last one is a choice about power. A system that loses the record and asks the person for proof passes on to them the cost of a decision they didn't take. Those with more time, more schooling and a phone that keeps screenshots defend themselves better. Those who entered on a borrowed phone don't.
 
+## The loss was approved in money by people who do not receive it
+"Maximum loss: 59 payments, or £236." The sentence was in the decision record for a city's on-street parking, signed by technology and by finance. It is everything this lesson asks for: a number, an owner and a date. And it went wrong. The city, the people and the numbers in this scene are fictional.
+
+The driver pays £4 in the app, memory answers "paid", and the database receives batches of 60. One Tuesday, the node went down with 47 payments pending. The city's loss: £188. Over the next two hours, wardens walked the streets, checked the database and issued 40 fines of £200. Nine were for people who had paid.
+
+Rosália, a courier, was one of the nine. She showed the screen that said "paid". The appeal form asked for proof **from the system**, the same one that had lost the record.
+
+### The same batch, at each desk's price
+Nilce handles the appeals. She was not in the meeting about the batch and learned of the failure from her queue. The sum she took to Josué, in technology, uses the formula for the cheapest batch, with 2.4 million payments a year, £0.002 per write and three failures.
+
+To finance, a lost payment costs £4. To the city as a whole, one in five becomes a fine, with £200 for the driver and £45 of work on the appeal: $4 + 0.2 \times 245 = 53$ pounds.
+
+| Batch | Cost per year, if each loss is worth £4 | If it is worth £53 |
+|---|---|---|
+| 60 (in use) | £434 | £4,771 |
+| 28 | **£333** | £2,318 |
+| 8 | £642 | **£1,157** |
+
+Moving from 60 to 8 costs £520 more in writes, per year. The amount is small, and that is why the scene is uncomfortable: nobody chose to hurt Rosália in order to save £520. The question "what is a lost one worth?" was put to the people who answered for revenue.
+
+None of the three was careless. Josué wrote the loss as a number, which few people do. Plínio, in finance, approved what was his to approve. And Nilce had not complained before because those appeals arrived mixed with the ones from people who really had not paid.
+
+### Who carries the doubt
+The smaller batch shrinks the problem and does not remove it: up to seven payments still vanish in each failure. What remains to be decided is whom to believe.
+
+**Cancelling every fine in the failure window** protects the nine people and forgives the other 31. That is £6,200 per failure, in a city where some people pay every day. **Asking each person for proof** keeps the revenue and selects by patience: those with time appeal. Plínio defends the second, Nilce the first, and both have an argument about fairness.
+
+Josué points out that one record does not depend on memory: the card operator's. Checked the next day, it finds seven of the nine. The other two had used credit stored in the app itself. The rule that came out: after each failure, the team checks with the operator **before** the fine is sent; for whatever is left, the word of the person who declares they paid is accepted. The price is one of Josué's mornings per failure, three more days for every fine in that window and a few false declarations that nobody will ever find. Plínio accepted with a limit: if they pass ten in a month, the rule comes back to the table.
+
+::: exercicio Who was missing from the signatures
+A hospital adopts memory with write-behind for inpatient meal orders. The record says: "maximum loss of 19 orders, £380". Write the message asking for a third signature, in up to six sentences.
+:::
+::: solucao
+One version: "Before we release, the record is missing a line. The £380 is the cost of the food. If the lost order is for a restricted diet, the cost is different, and I do not know what it is. I would like nutrition to answer two things: what happens in the room when an order vanishes, and how long it takes someone to notice. If the answer changes the value per order, I will redo the batch sum. Until then, I suggest writing restricted diets to the database before answering, which slows those screens by about a tenth of a second."
+
+**Marking, from 0 to 5.** Says whose cost is on the paper (1). Names who suffers the loss and did not sign (1). Asks a question whose answer can change the batch (2). Proposes a temporary protection, with its price (1). Marks are lost for treating the figure in pounds as bad faith.
+:::
+
+### What the research allows us to say
+It is tempting to conclude that people take more risk when the risk belongs to others. The meta-analysis by Eleanor Batteux, Eamonn Ferguson and Richard Tunney, with 49 studies, found no difference overall. When the options were losses, participants were even **more** cautious on another person's behalf [@batteux2019].
+
+The result removes the villain from the story and points somewhere else. In those studies, whoever decides knows there is another person at the far end. In the parking record she did not appear: there were "59 payments". That her absence from the paper explains the mistake is this lesson's inference, and not a finding of the study.
+
+**One step up.** A principal adds a column to the record: "what it costs the person who loses, and who from that area signed". A director finds her own handwriting in the problem. She was the one who asked for decisions with one signature from technology and one from finance, to move quickly. They moved. The cost that belonged to neither ended up in Nilce's queue, with no number and no owner.
+
 ## When not to use it
 Bringing the sums and the cases together, these questions come before the tool. The table is the lesson's.
 

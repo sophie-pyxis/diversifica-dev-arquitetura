@@ -380,6 +380,51 @@ Step 3 has a trap: it works. Nothing breaks, the dashboard goes green, and the b
 
 Step 2 brings the question that is almost never tested: what happens to the service when the helper goes down? With a sidecar, the answer is usually "the service goes with it", because all its networking passes through there. Find that out with a service that may stop.
 
+## The eve of strict mode: three requests to stay out
+Step 4 is the first that says no to someone. Until then, a team running late was only in its own way. On the day strict mode begins, whoever hasn't come in stops being served. The motorway operator, the people and the numbers in this scene are fictional.
+
+Firmina coordinates the platform. Strict mode starts on Monday 15 June, and the audit is on the 30th. Of the 29 services, 26 are ready. On Thursday afternoon, three requests arrive:
+
+1. **Toll booths, from Genésio.** "With the helper, our 99th percentile went from 38 to 46 milliseconds. The barrier's limit is 50. On the public holiday on the 19th, three times as many cars come through."
+2. **Lorry scales, from a supplier.** "The equipment is ours, and we don't accept a helper. The contract runs until December."
+3. **Overnight settlement, from Deolinda.** "We ran out of time."
+
+Before you go on, decide all three. Who stays out, until when, and what do you say to the people who lost sleep to meet the date?
+
+### The request that looked the worst
+The third one annoys Firmina. It is the shortest, and it comes from the team that had already missed two meetings. She looks through the history so as to answer firmly, and finds a message from Deolinda dated 22 January: "our job is born, works for 20 minutes and dies. The helper stays alive, and the job never finishes. What do we do?". Nobody had replied. By 15 June, 144 days will have gone by.
+
+Deolinda's team had stopped at the one problem it couldn't solve alone. To her, asking again meant reminding the platform that the platform had let her down. "We ran out of time" was the polite way of not saying so.
+
+Firmina has a reason of her own for wanting to say no. In January, the director promised the board 100%. And there is Clóvis, who cancelled a week of his team's leave to be in by May. If three stay out at no cost, he will have been made to look a fool.
+
+### Three different answers, by the same criterion
+She writes the criterion before the names: every exception has a reason that can be tested, protection in place of the encryption, an owner and an end date.
+
+| Request | Answer | Who pays |
+|---|---|---|
+| Toll booths | Out until 13 July; delay measured every week | Genésio, with the measurements and an encrypted entry point |
+| Scales | Out until December, behind an encrypted entry point; a requirement in the new contract | The supplier, and whoever negotiates with it |
+| Settlement | Out until 13 July; someone from the platform works there for two weeks | Firmina |
+
+The cost is public. The board gets 26 of 29, and not 100%. The audit will see three open rows, each with an owner. The platform loses a person for two weeks, in the very month of the audit.
+
+### What is known about making it compulsory
+Susan Brown and colleagues studied, in a bank, how people came to accept a technology whose use was compulsory. The relations that explain voluntary adoption did not repeat themselves in the same way [@brown2002]. It is a warning to anyone who plans the move into the mesh as if teams were customers making a choice.
+
+Audrey Korsgaard, David Schweiger and Harry Sapienza ran an experiment with management teams that already worked together. When members' contributions were considered and influenced the decision, they saw the process as fairer, and with that came more commitment and more trust in the leader [@korsgaard1995]. We read the abstracts of both. Neither deals with a date already set. This lesson's inference is a narrow one: the question in January could still have had an influence, and the one in June, almost none.
+
+::: exercicio Answer the one who complied
+Clóvis writes: "I cancelled leave to meet the date. Next time I'll ask for an exception too". Reply in up to five sentences.
+:::
+::: solucao
+One version: "You are right to raise it, and your team paid for a date that I held for some and moved for others. The three exceptions are written down, with reason, protection and date; the settlement one exists because I left a question unanswered since January. Had your team been in one of those situations, it would have been given the same. I can't give back the lost leave on my own: I've taken the request for compensation to the directors and will bring you their answer on Wednesday. For the next date, the list of open questions goes out every Friday, with my name against those that depend on me."
+
+**Marking, from 0 to 5.** Acknowledges the cost without arguing with it (1). Explains the criterion, and not colleagues' private circumstances (1). Owns the platform's part (1). Doesn't promise what depends on someone else (1). Changes something in the process that follows (1). Nothing for "we appreciate your commitment" and no more.
+:::
+
+**One step up.** A principal reads the exceptions as a map of what the platform doesn't yet serve: a short job, a thin margin, someone else's equipment. Each becomes a line in the plan. Ariovaldo, the director, can look at his sentence from January. He announced 100% before asking 29 teams what would stop them. From then on, every honest doubt looked like lateness, and Deolinda's stayed silent for almost five months.
+
 ## Five proofs worth more than the dashboard
 A dashboard shows what the mesh **believes** it is doing. These questions call for a test:
 

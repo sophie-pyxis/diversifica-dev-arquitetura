@@ -392,6 +392,51 @@ Lercher e colegas entrevistaram 17 pessoas, em 11 empresas, sobre a evolução d
 
 O tradutor é quem paga por essa economia. Sem documento, o significado de cada campo é descoberto lendo exemplos, e exemplo não mostra o que é proibido. O conjunto é pequeno e formado por contatos dos pesquisadores, o que limita a generalização. Serve como pergunta para a sua próxima revisão: onde está escrito o que `prazo` quer dizer?
 
+## Antes do programa, o tradutor era Edinalva
+Entre dois sistemas que não se entendem quase sempre existe uma pessoa, e ela traduz mais do que campos. A cena é composta e fictícia, com números inventados.
+
+Uma cooperativa de 38 sítios vende fruta a uma rede de restaurantes. O sistema de compras da rede pede quilos. Os produtores mandam áudio: "hoje tem trinta caixas de caqui". Edinalva ouve, converte, digita e liga quando algo está estranho. Leva três horas por dia, 66 por mês.
+
+A cooperativa contrata um programa que transcreve o áudio e converte caixa em quilo. Na primeira semana, ele usa 22 quilos por caixa, que é o peso da caixa de **manga**. A de caqui tem 18. Trinta caixas viram 660 quilos na nota, e chegam 540. Murilo, comprador da rede, escreve que a cooperativa entrega menos do que cobra. Seu Anselmo, dono do sítio, diz que nunca foi chamado de ladrão.
+
+### O que estava no trabalho dela e não estava no pedido
+| O que Edinalva fazia | O programa faz? |
+|---|---|
+| Converter caixa em quilo | Sim, se souber a fruta |
+| Perceber que "caixa" mudou de sentido | Não: usa o último valor |
+| Perguntar quando o número é estranho | Não: grava |
+| Dizer ao produtor que o preço caiu, de um jeito que dê para ouvir | Não |
+| Aguentar a irritação dos dois lados | Não, e a irritação continua existindo |
+
+As duas primeiras linhas são de tradutor no sentido desta aula. As outras são de relação, e ninguém as tinha escrito, nem ela.
+
+Suzanne Pawlowski e Daniel Robey entrevistaram 23 pessoas, entre profissionais de tecnologia e usuários, em uma grande empresa. O papel de quem fica entre as áreas aparece em quatro práticas: conseguir permissão para atravessar a fronteira, questionar o que cada lado supõe, traduzir e interpretar, e **abrir mão da posse** do que sabe [@pawlowski2004]. Natalia Levina e Emmanuelle Vaast, com dois estudos de campo, acrescentam uma condição: é preciso que se construa uma prática comum, em que cada lado muda um pouco o próprio jeito para acomodar o outro [@levina2005]. Lemos os resumos dos dois. Eles descrevem o papel, e não medem quanto vale nem quanto cansa.
+
+### A pessoa também perde informação
+É tentador concluir que Edinalva era o tradutor perfeito. Não era. Em março, Murilo escreveu: "se falhar de novo, trocamos de fornecedor". Ela disse aos produtores: "eles estão precisando muito, vamos caprichar". Quis proteger as pessoas, e protegeu. Também tirou delas um aviso que mudaria a decisão de colher ou não debaixo de chuva. Pela definição do começo da aula, foi uma tradução **com perda**, e quem perdeu não ficou sabendo.
+
+Ela tinha motivo. Quem leva a má notícia recebe a primeira raiva, dos dois lados, todo dia, sem cargo que a proteja. Suavizar era o único desconto que podia dar a si mesma.
+
+### O que fazer com a parte que não se converte
+Dona Odete, que preside a cooperativa, tem três caminhos.
+
+- **Corrigir a tabela de pesos e seguir sem Edinalva.** Custa menos. O próximo sentido novo de "caixa" será descoberto por uma acusação.
+- **Voltar ao que era.** Funciona, enquanto Edinalva não adoece nem tira férias.
+- **Dividir.** O programa converte o que tem uma leitura só: fruta conhecida, peso dentro da faixa. O resto vai para ela, com o áudio original. E o trabalho ganha nome, horário e o direito de levar a mensagem inteira.
+
+O terceiro é o recomendado, e tem um preço que quase ninguém menciona. Os casos fáceis eram o descanso do dia. Com o programa, sobram a Edinalva só os difíceis, e três horas variadas podem virar uma hora e meia de conflito seguido. Por isso o combinado inclui revezar com outra pessoa, uma ligação semanal direta entre Murilo e dois produtores, e rever tudo em 60 dias com ela na mesa. A ligação direta diminui a importância dela. Foi ela quem sugeriu.
+
+::: exercicio Traduza sem perder e sem ferir
+Passe para os produtores a mensagem de Murilo: "Terceira entrega abaixo do peso. Isso é falta de respeito. Se acontecer de novo, trocamos de fornecedor." Até cinco frases.
+:::
+::: solucao
+Uma versão: "O comprador contou três entregas abaixo do peso da nota e está irritado. Ele disse que, se houver outra, troca de fornecedor; levem isso a sério. Já sei que em uma delas o erro foi da nossa conversão, que usou o peso da caixa de manga para o caqui, e vou dizer isso a ele hoje. Das outras duas eu não sei a causa. Quem entregou nos dias 4 e 9 pode me dizer quantas caixas eram e de que fruta?"
+
+**Correção, de 0 a 5.** A consequência chega inteira, com as mesmas condições (2). A irritação é informada, e o insulto não é repassado como se fosse seu (1). O que é da própria casa aparece como tal (1). Separa o que se sabe do que falta saber, e pergunta (1). Perde dois pontos quem escreve "ele pediu mais atenção": ficou educado, e ficou falso.
+:::
+
+**Um degrau acima.** Uma principal desconfia de toda integração descrita como "a gente só digita no outro sistema" e passa uma manhã sentada ao lado de quem digita. Uma diretora encontra, na folha de pagamento, "auxiliar administrativa". Por seis anos, o cargo escondeu de quem decidia que o contrato mais importante da casa dependia de uma pessoa, e foi com esse nome errado que se calculou a economia do programa.
+
 ## O tradutor escrito por um modelo de linguagem
 É tentador pedir a um modelo de linguagem que descubra as correspondências entre dois formatos. Parciak e colegas testaram isso em 2024 com nove conjuntos da área de saúde, que somam 49 correspondências verdadeiras, só com nomes e descrições dos campos.
 

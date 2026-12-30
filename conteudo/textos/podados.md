@@ -409,6 +409,46 @@ Cada melhoria pedida por um consumidor pode cair ali. "Queremos presença por au
 
 Acrescente ao modelo de item uma linha: **quem vai digitar, medir ou marcar a mais, e quanto tempo**. Se a resposta for "ninguém", confira duas vezes.
 
+## A promessa que mostra quem falhou
+Às seis e meia, Marcílio, dono da fábrica de gelo, liga para Dália. Ela é a product owner da tabela de desembarque de pescado de uma associação fictícia de cinco portos. "Mandei gelo para 9 toneladas no porto Norte. Chegaram 23. Joguei peixe fora." A tabela dizia 9 porque a contagem da tarde não tinha subido.
+
+A tabela promete estar completa em 95% dos dias. Dália abre a medida dos últimos 60.
+
+| Porto | Dias completos | Taxa |
+|---|---|---|
+| Sul, Baía, Farol e Ilha | 58, 59, 57 e 60 | de 95% a 100% |
+| Norte | 37 | 62% |
+| Todos juntos | 271 de 300 | 90% |
+
+O item que ela quer pôr no backlog parece inocente: publicar a completude **por porto**, na página que Marcílio, as cooperativas e a diretoria abrem toda manhã. Ela escreve a Eurico, que chefia o porto Norte, por cortesia. Ele responde em um minuto: "se isso sair, você acaba comigo".
+
+**O que Eurico não disse na mensagem.** A balança do Norte quebra desde março. Ele pediu a troca duas vezes, e a verba foi para o píer da Baía. A contagem é feita à mão por uma pessoa, depois do turno. E há boatos de que um porto será fechado. O número é verdadeiro, e ele tem razão em temer o que farão com ele.
+
+**O que Dália também sabe.** Marcílio perde dinheiro toda semana por causa de um dado que ela assina. A média de 90%, que está na página há um ano, esconde o Norte e ainda põe uma suspeita leve sobre os outros quatro. Foi ela que escolheu mostrar a média, para evitar justamente esta conversa.
+
+**Tornar público ajuda?** A pergunta tem décadas de estudo na saúde. Hibbard, Stockard e Tusler compararam, no estado americano de Wisconsin, hospitais com o desempenho divulgado ao público e hospitais que só receberam o relatório em particular. Divulgar pareceu estimular ações de melhoria justamente nas áreas de nota baixa [@hibbard2003]. É o argumento de Dália. Uma revisão Cochrane de 2018, porém, reuniu 12 estudos e concluiu, com certeza baixa, que a divulgação pode fazer pouca ou nenhuma diferença no desempenho de quem é avaliado. Alguns resultados de pacientes podem melhorar um pouco, e a base não chega para orientar decisões [@metcalfe2018]. Dos dois, lemos os resumos, e hospital não é porto. Leve a dúvida para a mesa: **o número à vista move quem tem como agir.** Eurico não tem como comprar uma balança, e a vergonha não pesa peixe.
+
+Então o item mudou de forma antes de entrar na lista. Dália descartou duas versões. Publicar no dia seguinte seria a mais rápida e protegeria Marcílio. Eurico passaria a completar a contagem no chute, e a tabela ficaria verde e errada. Mostrar a taxa a Eurico em particular, e a mais ninguém, preservaria a relação. Marcílio continuaria comprando gelo para um peixe que não conhece.
+
+O que entrou no backlog foram três itens, nesta ordem:
+
+1. **Avisar hoje quem se machuca.** A linha do Norte aparece com "contagem parcial até 18h", a partir de amanhã. Marcílio telefona antes de mandar o gelo.
+2. **Levar a causa a quem pode pagar.** Uma folha para Socorro, a diretora: 23 dias incompletos, dois pedidos de balança, o gelo perdido. Eurico assina junto e fala primeiro.
+3. **Publicar por porto em 30 dias**, os cinco, cada um com uma linha de causa escrita pelo próprio porto. A data vale com ou sem balança nova.
+
+O terceiro item é o que dói. Eurico pediu que a data dependesse da balança, e Dália disse não: outra promessa sem prazo devolveria o prejuízo a Marcílio. Os dois ficaram sem se falar por uma semana. No dia da publicação, a linha do Norte dizia "71%; balança trocada no dia 22". Um conselheiro leu só o 71%.
+
+::: exercicio A linha que expõe um colega
+Uma promessa do seu produto de dados falha por causa de uma área só. Escreva: (a) o item do backlog que protege, amanhã, quem usa o dado; (b) a mensagem à pessoa que chefia a área, antes de qualquer publicação; (c) a linha de causa que você aceitaria que ela escrevesse, e uma que você recusaria.
+:::
+::: solucao
+(a) "Marcar a linha da área como parcial, com a hora em que fecha. Pronto quando a pessoa que decide com ela disser que viu." (b) "A sua área aparece com 62%, e a média escondia isso, por escolha minha. Quero publicar por área no dia 30. Antes, preciso entender a causa e levar com você o que não depende de você. Posso passar aí na terça?" (c) Aceitaria "contagem manual desde março; pedido de balança em 4 de abril e 9 de junho". Recusaria "erro da equipe da tarde", que troca a causa por gente.
+
+**Correção, de 0 a 5.** O primeiro item protege quem usa sem esperar o acordo (1). A mensagem chega antes, com o número e a data (1). Reconhece a própria parte na demora (1). Separa o que a área controla do que ela não controla (1). A linha de causa aceita é verificável, e a recusada culpa pessoas (1).
+:::
+
+**Um degrau acima.** Quem é principal repara que escolher a média já foi uma decisão política, tomada em silêncio pela equipe de dados. Socorro, a diretora, tem uma leitura mais dura à disposição. Os dois pedidos de balança pararam na mesa dela, e ela só os viu como despesa, porque ninguém os ligou ao gelo. E o boato sobre fechar um porto saiu de uma pergunta que ela fez e não explicou. Enquanto um número ruim puder decidir quem fecha, todo porto terá um bom motivo para mandar números bons.
+
 ## O dado chegou, e ninguém fez nada com ele
 O defeito mais triste não está na tabela. Maria das Graças Santiago analisou, em dissertação na UFBA, os relatórios de frequência e de acompanhamento de crianças de uma escola pública de Salvador que descumpriam a condição do Bolsa Família. Os documentos registravam motivos, inclusive problemas coletivos que dificultavam o acesso à escola. As ações de acompanhamento das famílias eram raríssimas [@santiago2017].
 

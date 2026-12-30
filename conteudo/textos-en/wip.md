@@ -430,6 +430,47 @@ Other deaths are slower. In the six start-ups interviewed by the São Carlos stu
 | Nobody ever hits the limit | It is too high to say anything | Lower it until it hurts once a week |
 | The board looks splendid and people who ask complain | The queue has moved elsewhere | Publish the wait outside |
 
+## By Wednesday the limit had three holes, all from the same office
+The sample room of a shoe factory builds the models that go to the trade fair. The scene is a composite and fictional, with invented numbers. Two models leave each day. Rosângela, who coordinates the room, announced a limit of 8 on the Friday. Ataliba, the sales director, answered the email with a thumbs up.
+
+By Wednesday there are 11 models open. The three extra ones came from him, one at a time, through the door and not through the list. With 8 open and 2 leaving per day, a model spends about 4 days in the room. With 11, it spends 5.5. Vera, the pattern maker, asks the question everybody is keeping to themselves: "is the limit for everyone, or is it for us?".
+
+### What was inside each hole
+Rosângela did not go to his office with the sum. She went with a question: "what was at stake in each one?". The answers differ.
+
+- **The first** was for a client who decides at the fair, nine days away. Ataliba had promised the model before the limit existed.
+- **The second** was a favour to a long-standing agent, with no date at all.
+- **The third** was "only a change of colour". A change of colour takes up the cutting table like any other model.
+
+Ataliba is right about something too. Nobody asked him anything before setting the number. The thumb meant "seen", and Rosângela read "agreed". He lives on orders that arrive without warning, and his team's targets fall due at the end of the fair. She has something else to protect: last week she assured three smaller clients that their turn would not be swapped.
+
+### Three possible answers
+| Answer | What is gained | What is lost |
+|---|---|---|
+| Make all three and say nothing | Peace with the directors this week | The room learns that the number applies to people without an office |
+| Refuse all three by the rule | Consistency | The fair client, and a rule Ataliba never accepted |
+| Reserve 2 of the 8 slots for sales, for him to choose | He decides what goes in, without going over the total | The other areas are left with 6, and the privilege is now in writing |
+
+She proposed the third, and asked him to announce it. Ataliba put the fair client in one slot and the colour in the other, and telephoned the agent. On Thursday he told the room: "I opened three without asking what I was pushing aside. My slots are two".
+
+**The price.** Two slots with an owner may stand empty in a slow week, and the room cannot use them without asking. A buyer from another area asked, rightly, why sales has a reservation and she does not. The honest answer is that he has more power to break the limit, and that the reservation makes that power visible and countable. That may not be enough for her. The reservation will be reviewed after the fair.
+
+### Why a hole from above costs more
+Tony Simons used the name **behavioural integrity** for how far people see a match between what a manager says and what she does. In the article that proposed the idea, he argues that observers tend to explain a mismatch by character, "she is a fake", and not by the situation. He also proposes that, over time, the manager herself pays less attention to the mismatch [@simons2002, p. 14 and 28 of the manuscript]. These are propositions, not measurements. A later meta-analysis, led by the same author, found the match associated with trust, task performance and unprompted help [@simons2015]. We read its abstract. These are associations, and neither text is about work limits.
+
+The theory gives Rosângela a reason to begin by asking. Vera already had the explanation by character ready. The visit turned up a promise older than the rule, a habit and a misunderstanding about the cutting table.
+
+::: exercicio The exception came from the person who signed
+Your team agreed on at most 12 open requests and finishes 3 per day. In the first week, the director who approved the limit added 3 more, saying each time "it is only this one". Write what you would say to her, in up to six sentences, and one sentence for the team.
+:::
+::: solucao
+One version: "The three are in, and today there are 15 open. Each request has gone from about 4 days to about 5. I need to understand what each one protects, because the limit may have forgotten a kind of work. If any of them has an outside date, I will tell you what comes out so that it can go in. If this is going to happen again, I would rather reserve slots for you within the 12. Will you tell the team, or shall we tell them together?" To the team: "the director and I will decide by tomorrow what comes out; until then, nobody starts a sixteenth".
+
+**Marking, from 0 to 5.** Brings the right sum, 4 and 5 days (1). Asks what is inside each request before judging (1). Offers a way out that fits the total (1). Asks the director herself to speak to the team (1). Neither exposes her in the message to the team nor pretends that nothing happened (1).
+:::
+
+**One step up.** A principal does not announce a limit before talking to whoever has the power to break it, and treats a thumb in an email as a sign of reading, not as an agreement. A director asks herself how many rules she has approved without noticing that they applied to her. The room did not measure what Ataliba said on Friday. It measured who came through the door on Monday.
+
 ## When not to use a limit
 - **When waiting outside is more dangerous than waiting inside.** The case of the ambulances.
 - **When sizes are very unequal and nobody can cut them.** First, places by size.

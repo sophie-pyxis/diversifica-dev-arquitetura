@@ -439,6 +439,42 @@ Renato Teixeira, at UTFPR, interviewed professionals from Latin American organis
 
 There is also a bad use of the pattern. Calling other people's system "corruption", raising a layer and never talking to the team over there again. The layer was meant for when communication is insufficient. Used as an excuse, it makes sure it stays that way. The person who knows the meaning of `12` answers a kind message in ten minutes. Without her, the deduction takes a week and may come out wrong.
 
+## The slide said "corruption", and the other side read it
+Start with the exercise. The story comes after, and it reads differently once you have answered. The chess federation, the people and the numbers are fictional.
+
+::: exercicio Who else reads this slide?
+Leandra is going to show the new project at the annual meeting, to clubs, arbiters and staff. The slide has three boxes, from left to right: "LEGACY (1999)", in red; "ANTI-CORRUPTION LAYER", with a shield; "NEW PLATFORM", in green. Underneath: "legacy goes in December". Say who reads each box in a way Leandra didn't intend, and rewrite the four texts.
+:::
+::: solucao
+**Readings.** Those who maintain the 1999 system read that their work is the source of the corruption, that somebody needs protecting from it and that it has an end date. A club may read that there was real corruption in the federation. An arbiter may conclude that the old records don't count.
+
+**One version.** "Current register (48,000 players)", "Translation of the codes", "New entry screen". Underneath: "the current register stays in use; the date of the change will be decided with those who maintain it".
+
+**Marking, from 0 to 5.** Finds the people who maintain the system (1) and someone from outside technology (1). Swaps the layer's name for one that says what it does (1). Takes out of the bottom line what hasn't been discussed yet (2). Writing "beloved legacy", or putting a heart in the red box, earns no point.
+:::
+
+The slide was shown as it stood. In the audience, Petrônio and Isaura, who have looked after the register for more than twenty years, learned there of the December date.
+
+Before the meeting, Leandra had asked them eleven questions, and the answer usually came within a day. Afterwards she asked eight, and the wait went to nine days. There were 17 codes to go. "They're sabotaging us", she concluded.
+
+### The shortest explanation, and the missing one
+Petrônio had three tournaments to close that month. That explains nearly all of the delay. The rest Isaura told an arbiter, and not Leandra: "we've run 26 championships without losing a record, and now we're a disease with a shield".
+
+The distance between the two sides has been observed before. Ravi Khadka and colleagues interviewed 26 professionals and surveyed another 198. Research tended to treat a legacy system as something obsolete, though vital. The people who worked with them valued them **highly**, and pointed to business and organisational difficulties as well as technical ones [@khadka2014].
+
+Blake Ashforth and Glen Kreiner studied, in theory, occupations that society treats as "dirty work". Instead of feeling smaller, the group tends to strengthen its own culture and give less weight to what outsiders think [@ashforth1999]. Maintaining a register is not one of those occupations, and the comparison is this lesson's. It suggests what to expect from a bad label: less protest and more silence. We read the abstracts of both.
+
+### One sentence was worth more than the deduction
+Leandra had already deduced one of the codes on her own. `14`, in the title field, appears for 212 players, almost all with no recent games. She noted "title suspended". With that, 212 people would be shut out of entry to the state championship, which opens in five weeks. Isaura explains it in one sentence, once she is asked: "it's a title won at an outside tournament, valid, waiting for a stamp". The deduction was well made and wrong.
+
+What is missing now has a size. There are 17 codes, at about 40 minutes each, with examples: 11 hours and 20 minutes from two people who already work at their limit. Leandra can go on deducing, depending on nobody, and run the risk of another `14`. She can wait for the end of the season and miss the championship. Or she can ask for those hours from whoever controls their diary, and then something of theirs runs late.
+
+She goes to their desk before she goes to management. She says the slide was a mistake of hers, without explaining that "it's the technical name". She proposes four mornings, with the clubs' report put back two weeks, in writing, so that the delay doesn't show up as Isaura's failure. Petrônio sets a condition: to be in the meeting that decides the register's future. Leandra can't promise that the date will change. She promises the invitation, and says that it is only that.
+
+At the end of the four mornings, twelve codes are marked "confirmed", with the name of whoever confirmed them. Five are still "deduced": not even Isaura knows. She answers everything and is still sparing with words. The apology opened the diary, and didn't give back that day in the audience.
+
+**One step up.** A principal reads every name in the drawing aloud, imagining in the room whoever is at the other end of the arrow. Eulália, who runs the federation, saw the slide the day before and asked only for bigger letters. The line "goes in December" was hers. She had the date and no plan for the two people, and let a projector break the news. The silence that held up the project began in that decision, and not in Petrônio's delay.
+
 ## When not to use it
 - **The models are already alike.** A conversion function settles the format, and the layer only adds a place to go wrong.
 - **The other system will leave within weeks.** The scaffolding costs more than the work.

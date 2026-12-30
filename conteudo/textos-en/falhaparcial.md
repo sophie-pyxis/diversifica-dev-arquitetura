@@ -398,6 +398,49 @@ If A calls B, and B calls C, a silence from C leaves B in doubt. What should B t
 
 The last row is absorbing: one unknown step makes the whole unknown. In practice, many services in the middle catch the expired deadline and return a generic error, and whoever is above reads "it failed". The information is lost in translation. Stoica and others document a loss in the opposite direction, in Hadoop: a permission error, which should not be retried, was wrapped in a general exception that always was [@stoica2024, p. 65]. An error type of its own for "I don't know", which crosses the layers without being converted, avoids both cases.
 
+## Saying "I don't know yet" when someone demands yes or no
+The dedicated error type crosses the program's layers. The last layer is missing, and it is made of people. There, the "unknown" is often erased out of politeness, fear or hurry. The scene is composite and fictional, with made-up numbers.
+
+At a fishing port, the auction starts at 4 am. Each winning bid is recorded by a service, which returns "sold". At 5.40, the network wavers, and 38 lots are left with no answer. The service is being restarted, and the record can only be checked again at 6.10. Baltazar, who bought seven of those lots, has his lorry running: "is it mine or isn't it?".
+
+Jacira runs the auction system. She knows how to work out what silence says. In that system, 0.2% of requests are lost on the way out, and 1.8% of replies are lost on the way back. By the lesson's formula, the chance that a lot with no answer was sold is **90%**.
+
+### Two sensible requests that collide
+Norberto, the auction manager, wants to announce that everything is sold. Ninety per cent is a lot. Fish loses value every half hour, there are 20 lorries at the dock, and the last time the auction stopped two buyers went off to the port next door.
+
+Cidália sells for the cooperative. If a lot was not recorded and the lorry takes it, she will have handed over fish with no sale on record, and the people waiting for the money are a boat's crew. If the lot is held for no reason, she loses too. She wants an answer, whatever it is, that won't change afterwards.
+
+Jacira does the sum nobody asked for. With 38 lots at 90%, we expect 34 sold and 4 not. The chance that **all** of them are sold is 1.8%. Norberto is right about each lot and wrong about the announcement.
+
+### Which costs more: hesitating or having to take it back?
+People who speak with confidence are more convincing. That has been measured, and it is in Norberto's favour. Elizabeth Tenney and colleagues added what happens next. In two experiments on testimony, an error took more credibility away from someone who had stated it with certainty than from someone who had shown doubt. After the error, the less confident person could even look more trustworthy [@tenney2007].
+
+We read the abstract. The study is about testimony, not about an auction with a lorry running, and in it the error does come out. When nobody checks, false certainty may cost nothing to whoever voiced it. At the port, the record comes back at 6.10 and checks everything.
+
+### Three possible answers at 5.45
+| Answer | Gains | Loses |
+|---|---|---|
+| "Everything is sold" | the lorries leave now | some 4 lots will leave with no sale, and nobody will know which until 6.10 |
+| "Everything stops until the system is back" | no mistakes | half an hour of fish on the dock, for 34 lots that were right |
+| "These 38 are in doubt. The rest is confirmed and can go. At 6.10 I'll tell you lot by lot" | only what has to stop stops | 25 minutes, ice, and the anger of those with their engines running |
+
+Jacira chooses the third and says it over the loudspeaker. Baltazar shouts that she doesn't know her job. Norberto stands next to her, and that is the support that was missing, because the sentence alone can't withstand the pressure of twenty drivers. He offers the house's ice for the 38 lots.
+
+At 6.10 the record answers: 33 sold, 5 not. The five go back to auction, and one of them goes for less. Baltazar loses a lot he took to be his. He leaves angry, with the right invoice.
+
+What Jacira did **not** say counts too. She didn't say "it's probably sold". Baltazar would have heard the last word and loaded the lorry.
+
+::: exercicio Answer someone who demands yes or no
+An important customer asks whether their operation happened. The system didn't answer, and you will only know in half an hour. Your manager is listening. Write what you would say, in up to four sentences.
+:::
+::: solucao
+One version: "Baltazar, I don't know yet whether these seven lots were recorded, and nobody here does. At 6.10 the record comes back, and I'll come to you with the answer for each one. Until then, they stay on ice at our expense, and nothing will be sold to anyone else. Your other four are confirmed and can be loaded now."
+
+**Marking, from 0 to 5.** Says "I don't know" in so many words, without "probably" (1). Gives the time and who brings the answer (1). Protects the person while the doubt lasts, with something concrete (1). Separates what is already certain (1). Doesn't blame the network or a colleague (1). If the time is a guess, say that it is, and set when you will speak again.
+:::
+
+**One step up.** A principal takes the scene into the design: Jacira's screen only has "sold" and "not sold", and the third state had to come out of her own mouth. A director asks what made "I don't know" a sentence that takes courage at that port. If the last person who stopped the dock was told off and the one who guessed right was praised, she is the one who took the third state out of the system, long before the network went down.
+
 ## The detector can say "alive" while the work has stopped
 Many teams try to reduce the doubt by checking the health of the service. Lou, Huang and Smith analysed 100 cases of partial failure in five systems. In 48% of them, some function was stuck while the process was still up [@lou2020]. A sign of life sent by another thread carries on as normal. Huang and others report the same in Microsoft's cloud: virtual machines without a network, whose detector received signals by a path that did not go through the broken part [@huang2017, p. 2]. Knowing that the service is alive does not answer "did my payment happen?". Only the record does.
 

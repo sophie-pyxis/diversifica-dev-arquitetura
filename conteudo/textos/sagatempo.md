@@ -524,6 +524,51 @@ A equipe discute pesos por uma hora, e a orquestração já ganhava em 453 das 6
 
 Outra saída é não somar. Prazo com dono é uma **exigência**, não um ponto: se ninguém pode responder pelo atraso, a opção está fora, por melhor que seja nos outros critérios.
 
+## Quem fica com o coordenador fica sabendo de todos
+A conta de pesos esconde outra pergunta, que costuma travar a reunião sem ser dita. Um coordenador registra onde cada pedido parou. Logo, a área que cuida dele passa a ver o atraso das outras. A cena é composta e fictícia, com números inventados.
+
+Um provedor de internet por fibra instala 1.900 casas por mês e promete sete dias. Em 209 casos, o prazo estoura. O pedido passa por três áreas: Comercial vende e agenda, Campo puxa o cabo, Rede ativa a porta. Aurora, a arquiteta, recomenda um coordenador, com os argumentos desta aula. Ninguém discorda da técnica. A discussão começa em "e onde ele fica?".
+
+| Onde mora o coordenador | Argumento a favor | O que as outras áreas ouvem |
+|---|---|---|
+| No Comercial | é quem fala com o cliente | "vão cobrar o nosso atraso e esconder o deles" |
+| No Campo | é onde o pedido passa mais tempo | "vão mudar a regra para caber na agenda deles" |
+| Em um grupo comum, com uma pessoa de cada área | nenhuma área é juíza da outra | "mais uma reunião, e ninguém manda" |
+| Em lugar nenhum: eventos e um vigia | cada área segue autônoma | "de novo, ninguém responde ao cliente" |
+
+### O que cada pessoa sabe e não diz
+Perpétua, do Comercial, quer o coordenador porque é a equipe dela que ouve "já faz doze dias". Edson, do Campo, defende a coreografia. Fala de acoplamento e de ponto único de falha, e os argumentos são corretos. Ele também tem 60 técnicos na rua e lembra do ano em que um painel de rotas virou lista de punição. Mei, da Rede, não se manifesta. Ela sabe que faltam portas em três bairros, e que ninguém pediu esse número.
+
+A objeção de Edson é técnica **e** é medo de vigilância. As duas partes merecem resposta. Responder só à primeira dá uma vitória no quadro branco e um coordenador alimentado com horários inventados.
+
+### O receio dele tem apoio em pesquisa
+Daniel Ravid e colegas reuniram 94 amostras sobre monitoramento eletrônico do trabalho, com 23.461 pessoas. Não encontraram evidência de que ele melhore o desempenho, e encontraram mais estresse [@ravid2022, p. 2 e 28-29 do manuscrito]. As atitudes foram melhores quando o monitoramento era transparente e quando a pessoa tinha algum controle sobre ele [@ravid2022, p. 31-33 do manuscrito].
+
+O estudo trata de vigiar **quem trabalha**. Um coordenador de saga acompanha **pedidos**, e os autores não falam dele. A separação, porém, depende de escolhas de projeto: se cada evento leva o nome do técnico e a hora, o registro de pedidos vira registro de pessoas sem que nenhuma linha de código mude. E o próprio resumo serve de aviso a quem promete ganho: "vamos medir e todos vão correr mais" não tem esse apoio.
+
+### A decisão, e quem paga por ela
+Aurora recomenda o grupo comum, com três condições escritas antes de ligar:
+
+1. O registro guarda a **etapa** e a hora, e não o nome de quem executou.
+2. A etapa conta o tempo de espera de cada área, inclusive o que ela espera das outras.
+3. Usar o registro para avaliar alguém exige a concordância das três áreas.
+
+O custo aparece logo. Mudar uma regra passa a pedir três assinaturas, e a primeira mudança leva 16 dias. Cada área cede uma pessoa boa. Perpétua esperava responder ao cliente em uma semana e vai esperar um mês. E a condição 3 tem um lado ruim: se um técnico não aparece, o coordenador não dirá quem foi. O Campo assume essa conversa, por outros meios.
+
+::: exercicio Responda em voz alta, em dois minutos
+Na reunião, Edson pergunta: "isso é para vigiar o meu pessoal?". Grave a sua resposta e ouça uma vez antes de corrigir.
+:::
+::: solucao
+Uma versão: "A pergunta é justa, porque o mesmo registro poderia servir para isso. O que proponho guarda a etapa e a hora do pedido, e não o nome do técnico. Ele vai mostrar quando um pedido espera pelo Campo. Vai mostrar também quando o Campo espera pelo Comercial ou pela Rede, e isso hoje não aparece em lugar nenhum. Não posso prometer que ninguém vai querer usar de outro jeito daqui a dois anos. Por isso a regra de uso fica escrita, e mudar a regra pede a sua assinatura. O que mais precisaria estar nela para você confiar?"
+
+**Correção, de 0 a 5.** Aceita que a pergunta tem fundamento, sem ironia (1). Diz o que será visto **do Campo**, em vez de prometer que nada será (2). Nomeia o risco que continua e o que o limita (1). Termina com uma pergunta que pode mudar o desenho (1). Perde ponto "quem não deve não teme" e toda variação dessa frase.
+:::
+
+### O que a primeira contagem mostrou
+Depois de um mês, os 209 atrasos têm endereço. Em 96, o pedido esperava o cliente confirmar a data, etapa do Comercial. Em 71, esperava um técnico. Em 42, esperava uma porta de rede. Cada diretor, antes, jurava que o problema era da área vizinha. Quem mais defendia o coordenador ficou com a maior fatia.
+
+**Um degrau acima.** Uma principal percebe que "orquestrar ou coreografar" era, em parte, "quem vai poder me cobrar", e põe a regra de uso na mesma folha do desenho. Uma diretora vê o que plantou anos antes: o painel de rotas que virou punição não afetou só aquele ano. Ele ensinou o Campo a combater, com bons argumentos técnicos, qualquer coisa que mostrasse onde o pedido parou.
+
 # quebre
 
 ## O silêncio precisa de um vigia, e o vigia conhece o fluxo

@@ -70,6 +70,50 @@ All these options converge. None is the right one. Preguiça gives an example in
 
 One detail surprises people who come from databases. Suppose Ana adds compost and removes seeds, while Beto adds seeds and removes compost. Under the "add wins" rule both items stay. No order of execution, one action after another, produces that result, because the last action in the queue would be a removal. The founding paper uses a scenario like this to prove that strong eventual consistency isn't a weaker version of sequential consistency: each allows things the other forbids [@shapiro2011, section 3.3]. For a shopping list, the result is excellent. For reasoning such as "the last line of the log says how things ended", it is a trap.
 
+## Who chose that adding wins?
+The table above looks like a menu. In many projects, nobody ever gets to read it: the rule comes inside the library. The nursery network, the people and the numbers in this scene are fictional.
+
+Each nursery has a list of adults authorised to collect each child, on tablets that work without internet. One Thursday, at 14:05, a mother hands in a written request: the uncle may no longer collect her daughter. Marlúcia, in the office, removes the name. At 14:07, on the tablet at the gate, still offline, Benta corrects the same uncle's phone number. The program records the correction as "remove the old one, add the new one".
+
+At 15:00, the two tablets meet. Benta's addition is a new dot, which Marlúcia's removal hadn't seen. Adding wins. The uncle is back on the list, on every copy, and no screen gives any warning.
+
+At 17:20 he appears at the gate. Benta checks the name, it is there, and she only holds the child back because the girl herself mentions the change. Nobody did anything wrong, and neither did the system: it followed the rule. Tobias, who built it, had never read that there was one.
+
+### Changing the rule changes who waits
+The first reaction was to ask for "remove wins". Tobias counted three months of history before answering.
+
+| If the rule is | What it gets wrong | Times in three months |
+|---|---|---|
+| Add wins | puts back on the list someone removed for **protection** | 3 |
+| Remove wins | wipes an addition made at the same time as a tidying of the list | 14 |
+
+Marlúcia looks at the first row: three times is three times too many. Benta looks at the second. That is fourteen people stopped at the gate, such as a grandmother the mother has recently added. About 25 minutes each, with a child watching the others go home and a teacher who should already have left. The two of them defend the same child, at different hours of the day.
+
+Comparing 3 with 14 would be a mistake, because the harms aren't the same size. But calling the second row "a detail" would be one too. Whoever says that doesn't stand at the gate.
+
+### What comes already chosen is seldom reviewed
+Tianyin Xu and colleagues examined real configurations and requests for help from four systems. Among the configuration errors, from 17.5% to 53.3%, depending on the program, came from leaving the factory value where it didn't suit [@xu2015, p. 311 and 312]. Many people left it alone because they didn't know what it did [@xu2015, p. 311].
+
+These are options in databases, servers and storage, reported by those who asked for help, and a CRDT's policy doesn't always appear as an option. The article itself warns that it hasn't shown that fewer options would mean fewer errors [@xu2015, p. 312]. For this lesson, it offers a modest warning: a silent default isn't a decision that someone made, and whoever uses it tends to think it is.
+
+### Two removals, with two names
+The way out resembles the one for Preguiça's chat room, a little further up. The screen came to have two gestures. **Tidying the list** is weak: any concurrent addition wins. **Barring** is strong: it beats everything, today and later, until the office undoes it with the family present.
+
+That has its price. In the first month, someone used "bar" to clear a repeated name, and a grandmother had to go to the office. And no merge rule solves the tablet that **hasn't received** the bar yet. Between 14:05 and 15:00, the gate had no way of knowing. So the list now says "received at 11:10". If it is more than two hours old, Benta rings the office before handing the child over. That is about four calls a day, at the worst hour, and she accepted it because she helped to choose the number.
+
+Marlúcia wanted every removal to be strong. She gave way when she saw the 14. Benta wanted no calls at all. She gave way when she heard about the three.
+
+::: exercicio Show the case to the people who use it
+A warehouse keeps dangerous tools. A list on tablets says who may take them out. The coordinator removes a person's name at the same time as the storekeeper updates that person's training. Write the question you would put **to both of them**, without mentioning CRDTs, in up to five sentences.
+:::
+::: solucao
+One version: "Sometimes the two of you will change the same name without seeing each other. Suppose coordination took Lia off the list and, in the same minute, the store recorded her course. When the tablets come together, should she be able to take the saw or not? Does it make any difference if she left the list because she changed departments, and not because of a risk? And, when in doubt, would you rather stop someone who was allowed or let through someone who wasn't?"
+
+**Marking, from 0 to 5.** Tells a case with people and a time (1). Makes both answer the same question (1). Looks for more than one reason for removing (2). Shows that each answer errs towards one side (1). Asking "which policy do you want?" scores zero: it hands them your job.
+:::
+
+**One step up.** A principal includes, in the choice of any synchronisation library, a compulsory line: "in a clash, X wins, and Y approved it". A director rereads the call for tenders she signed. It required the system to "work without internet and never lose data". Nobody told Tobias that forgetting an authorisation is, at times, what the system is for.
+
 ## Different authors, different objects
 
 The acronym appears in texts that aren't talking about the same thing. It pays to know which lens each statement comes from.

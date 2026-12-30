@@ -384,6 +384,52 @@ At the two central banks, the date was public too, and it was moved six times in
 
 Hence a design rule, which is this lesson's. Treat the date as you treat a part of the system: it can fail, it needs an alternative and it has an owner. **A single switch without the right to delay is not a decision. It is an appointment.**
 
+## How a "no" becomes an "almost" on its way to whoever promised
+The rule above says that the date has an owner. What is missing is why the news that it will fail takes so long to reach them. The scene is composite and fictional, with invented numbers.
+
+A chain of 64 supermarkets is going to replace every till on 1 November. The date was born in August, on the stage of a convention. Otília, the chief executive, promised 300 suppliers that their discount coupon would work in every shop from that day. She got a standing ovation. Nobody from technology was in the room.
+
+Follow one piece of information through a week in October:
+
+1. **Monday, the test team:** "of the 50 till scenarios, 41 passed. Among the nine missing is selling with the internet down".
+2. **Tuesday, Priscila, who runs the project, in the report:** "82% of scenarios complete; some contingency points remain".
+3. **Wednesday, Sandro, director of shops, in the corridor:** "over 80%, home straight".
+4. **Thursday, Otília's sheet:** a green circle.
+
+Nobody lied. Each sentence is an honest and slightly shorter version of the one before. Priscila swapped "internet down" for "contingency" because Sandro does not like detail. Sandro rounded because, in September, he brought a problem and heard "I want solutions". Otília saw green and confirmed the date to one more supplier.
+
+Charalambos Iacovou, Ronald Thompson and H. Jeff Smith asked 561 project managers how they reported the situation to the people above them. Making it look better damaged the quality of the report. And three things about whoever **receives** it bore directly on selective reporting: the power they hold, the trust they inspire and the quality of their communication [@iacovou2009]. We read the abstract; it is what people say of themselves, in a questionnaire. The useful question stops being "who dressed it up?" and becomes "what happened to whoever brought the last bad news?".
+
+Nor is silence a law of nature. In a laboratory experiment, ChongWoo Park, Ghiyoung Im and Mark Keil saw the willingness to tell change with whose fault it was and how much hurry there was. When the blame lay with an outside supplier who could not hide everything, telling could become **more** likely [@park2008]. We read the abstract here too. The consequence is uncomfortable: if bad news only travels fast when somebody else is to blame, your company will hear first about other people's mistakes.
+
+### The question that opened up the date
+Priscila asks Otília for twenty minutes, with Sandro there and told of the subject beforehand. She brings one sheet.
+
+**Priscila:** "Today, if a shop's internet goes down, the new till stops. With all 64 shops switched, one bad December afternoon, at 95,000 a shop, costs 6 million in sales. With six shops, 570,000."
+
+**Otília:** "I gave my word, on a stage."
+
+**Priscila:** "Of what you promised, which can they not lose: the date, the 64 shops or the coupon at Christmas?"
+
+The chief executive takes her time. "The coupon at Christmas. That's what they were clapping for."
+
+The question split the promise into three, and only one of them was precious. The proposal: six shops on 1 November, chosen in the cities of the largest suppliers; the other 58 on 12 January; at Christmas, the coupon works in those 58 by typing the code into the old till.
+
+This costs money. The suppliers would have paid 420,000 for the full campaign and deduct the share of the 58 shops, 381,000. Keeping two kinds of till for ten weeks comes to another 180,000. That is 561,000 to buy the right to fail small, and perhaps nothing would have failed. Typing a code makes queues in December, and the person at the till is the one who hears the complaints. Otília will have to ring five suppliers, herself, before they learn it from others. The alternative, going with all 64 and a team on standby in each region, is defensible too, as long as somebody writes down how much they accept losing in one afternoon.
+
+::: exercicio Undo the rounding
+Rewrite Thursday's sheet for Otília, in up to five lines, with no coloured circle. Then write the question she ought to ask every week of whoever brings her green.
+:::
+::: solucao
+One version: "Decision by Friday: keep all 64 shops on 1 November or not. 41 of 50 scenarios have passed. What is missing and matters most: selling with the internet down, which today stops the till. Fixing and testing takes four to six weeks. I recommend six shops in November and 58 in January, at a loss of 561,000."
+
+The question: "what does not work yet, and who would tell me if it got worse?".
+
+**Marking, from 0 to 5.** It opens with the decision and its date (1). It says what is missing by its effect in the shop, and not by its technical name (2). It gives a time range and the price of the recommendation (1). The question asks for what is missing, and not for the percentage (1). A sheet that swaps green for amber and does not say why is worth nothing.
+:::
+
+**One step up.** A principal looks for the original sentence behind each green and pastes it, unsummarised, onto the sheet of whoever decides. Otília can order people to "bring problems sooner", and nothing will change. What she caused was something else: she promised in public before asking in private, and she met the first bad news by asking for solutions. Those below learnt quickly. Thursday's green was made by four sets of hands, and one of them had been on the stage.
+
 ## When the Sunday works
 If the single switch were always a mistake, these cases would not exist.
 

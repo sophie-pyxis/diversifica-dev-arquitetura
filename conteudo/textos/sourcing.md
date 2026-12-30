@@ -605,6 +605,62 @@ Não encontramos nesta busca um experimento controlado que compare o custo total
 
 Os três têm razão em perguntas diferentes. Para o registro oficial, compense: outras pessoas já agiram com base no que estava lá. Para responder "quanto pagamos a mais por causa do defeito?", crie o ramo alternativo, compare e jogue-o fora. A diferença entre os dois resultados vira o valor de **um** evento de ajuste no registro oficial. A retroação calcula, e a compensação registra.
 
+## A correção fica, e o nome de quem errou também
+Compensar preserva o rastro. O rastro tem um autor, e quase nenhum desenho pergunta o que acontece com ele. O banco de sementes, as pessoas e os números desta cena são fictícios.
+
+Um banco de sementes guarda 11 mil lotes em câmara fria. Cada lote é um fluxo de eventos. Em março, a tela do histórico foi aberta às instituições parceiras, com todos os campos. Veja o que mudou:
+
+| | Antes de março | Depois |
+|---|---|---|
+| Correções de etiqueta registradas por mês | 26 | 9 |
+| Etiquetas erradas **sem** correção, na conferência anual | 5 em 400 lotes | 14 em 400 lotes |
+
+A diretora Clotilde pôs a primeira linha em um slide: "erros caem 65%". Em agosto chegou a segunda. O engano escondido tinha ido de 1,25% para 3,5% dos lotes conferidos. É uma amostra pequena de um lugar só, e ela aponta para uma explicação incômoda. As pessoas não passaram a errar menos. Passaram a contar menos.
+
+### O lote 3107
+Dois anos antes, Nélio trocou as etiquetas de dois feijões. Percebeu no mesmo dia e registrou a correção, como manda o método. Quarenta gramas já tinham saído para três parceiros, que foram avisados. O evento diz: `ErroDeIdentificacao, responsável: Nélio`.
+
+Em abril, uma visitante abriu o lote e brincou: "ah, você é o Nélio do 3107". Desde então, ele anota as trocas em um caderno e conserta a etiqueta sem gravar nada. Dois colegas fazem igual. Ele também foi a Edvaldo, que mantém o sistema, e pediu: "apaga aquela linha, eu já corrigi".
+
+Edvaldo respondeu que evento não se apaga. É verdade, e não responde ao que Nélio disse.
+
+- **Nélio** protege o próprio nome. A correção honesta, feita no dia, virou a única coisa que os parceiros sabem dele.
+- **Edvaldo** protege a promessa do log. Se reescrever uma linha a pedido, qual será o motivo para recusar a próxima?
+- **Eunice**, a curadora, protege a ciência. Três parceiros plantaram aquelas sementes. Em 2031, alguém vai perguntar por que duas colheitas diferem, e a resposta está no 3107.
+
+### O que uma cortina mostrou em uma fábrica
+Ethan Bernstein acompanhou uma fábrica de celulares na China em que tudo ficava à vista, de propósito. As equipes escondiam dos supervisores as melhorias que inventavam. Quatro linhas sorteadas, contando cada turno como uma, ganharam uma cortina em volta. A produção sem defeito subiu até 10% a 15% depois da primeira semana e continuou à frente das outras 28 por cinco meses [@bernstein2012, p. 20 a 22 do manuscrito]. Repare no que a cortina **não** tirou: a produção de cada linha continuou medida, hora a hora. Saiu a plateia, e ficou o resultado.
+
+Uma metanálise de 94 amostras sobre monitoramento eletrônico no trabalho vai na mesma direção. Ela não encontrou evidência de que ele melhore o desempenho, e o associou a mais estresse. Onde havia mais transparência sobre a vigilância e menos invasão, as atitudes eram melhores [@ravid2022]. Dessa lemos o resumo.
+
+São uma fábrica e muitos tipos de vigilância, e nenhum deles é um log de eventos. Bernstein avisa que o lugar único é o maior limite do estudo dele [@bernstein2012, p. 40 do manuscrito]. A ponte é nossa: um histórico feito para explicar valores vira monitoramento de gente no dia em que a tela mostra o nome.
+
+### O fato e a assinatura são dois dados
+| Saída | O que se perde |
+|---|---|
+| Apagar o evento | a explicação de três plantios, e a palavra do log |
+| Deixar como está | as correções que ninguém mais vai registrar |
+| Guardar no evento o fato e um código de autoria; o nome mora em outra tabela, com acesso por motivo | trabalho de conversão, e o contato direto entre parceiro e técnico |
+
+Eunice assinou a terceira. O evento passa a se chamar `LoteReclassificado` e diz o motivo, a data da saída, a data da correção e os parceiros avisados. No lugar do nome vai `autoria: p17`. Os 212 fluxos antigos são copiados e transformados. Pelo critério da próxima parte, nada se perde: enquanto a tabela existir, `p17` leva de volta à pessoa. Pelo mesmo motivo, `p17` continua sendo dado pessoal de quem trabalha ali, e [aula:titular] vale também para ele.
+
+O preço ficou escrito. São três semanas de Edvaldo. A dúvida de um parceiro agora passa pela mesa de Eunice, e demora um dia a mais. E a regra não dá anonimato. Quem investiga um padrão de trocas pede o nome, diz por quê, e o pedido também vira evento. Se o padrão for de uma pessoa, a conversa é com ela, em particular.
+
+Em novembro, as correções voltaram a 22 por mês. Pode ter sido o código, pode ter sido Clotilde, que contou em reunião por que tirou o slide. As duas coisas mudaram juntas, e ninguém ali consegue separá-las.
+
+::: exercicio Escreva a correção que vai ficar para sempre
+Você registrou 4 °C em uma câmara que estava a 14 °C, e percebeu três dias depois. Dois lotes já saíram. Escreva o evento de correção, em até cinco campos, e a mensagem a quem recebeu os lotes, em até quatro frases.
+:::
+::: solucao
+O evento: `TemperaturaCorrigida; medição de 6/5; de 4 para 14 °C; motivo: leitura do sensor vizinho; lotes afetados: 812 e 840`. A autoria vai pelo código, como em qualquer evento.
+
+A mensagem: "Os lotes 812 e 840 passaram até três dias a 14 °C, e não a 4 °C como informamos. O erro foi meu, na leitura do sensor. Não sabemos ainda se a germinação caiu; o teste sai no dia 20. Até lá, sugiro não plantar o lote inteiro."
+
+**Correção, de 0 a 5.** O evento diz o valor velho, o novo e o motivo, sem adjetivo sobre a pessoa (2). Liga o erro a quem foi afetado (1). A mensagem assume a autoria diante de quem precisa dela (1) e separa o que se sabe do que falta saber (1). Perde ponto quem escreve "houve uma inconsistência".
+:::
+
+**Um degrau acima.** Uma principal inclui, na revisão de qualquer histórico permanente, a pergunta "quem aparece aqui, para quem, e até quando?". Ela a faz antes do primeiro evento, porque depois custa 212 cópias. Uma diretora olha para o próprio slide. Foi ela quem premiou a queda do número, e por cinco meses quem calava parecia melhor do que quem registrava. Antes de comemorar menos erros, ela passa a pedir a segunda linha da tabela.
+
 ## Imutável até que ponto?
 Entre os 19 sistemas estudados, 8 nunca alteravam um evento, 3 permitiam cortes com cópia guardada para sempre, e 8 alteravam eventos em algumas ocasiões [@overeem2021, p. 6-7]. O dado incomoda quem ensina imutabilidade como mandamento. Ele também não é uma licença. Os autores registram que os sistemas do último grupo não atendem ao objetivo de uma trilha de auditoria completa.
 

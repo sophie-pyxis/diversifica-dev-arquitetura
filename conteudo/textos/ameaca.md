@@ -512,6 +512,47 @@ Nilo assina que aceita um pedido alterado por um mês. A pessoa que sairia com o
 
 Há também o efeito sobre quem é visto como ameaça. A conta de suporte com acesso demais é um defeito do desenho, e não uma acusação a quem atende. Escreva o papel, e nunca o nome.
 
+## "Precisamos do ok da segurança até amanhã, às 10h"
+Uma folha de ameaças supõe que alguém foi chamado a tempo. Com frequência, não foi. A mensagem do título chega a Wilma em uma quarta-feira, às 16h. A cena é composta e fictícia, com números inventados.
+
+A empresa vende ingressos. Benício lidera o produto que vai abrir, na sexta ao meio-dia, a venda de um festival: 60 mil lugares. Falta um campo no formulário de lançamento, "segurança". Wilma é metade da equipe de segurança, que tem duas pessoas para nove times. Ela não sabia que o produto existia.
+
+A primeira reação dela é a esperada: "vocês sempre nos chamam no último dia". Benício abre a caixa de mensagens e mostra. Em **agosto**, ele mandou o desenho pelo formulário da segurança. Recebeu uma resposta automática: "seu pedido está na fila; prazo estimado, 15 semanas".
+
+### A véspera foi fabricada pela fila
+Faça a conta que ninguém tinha feito. Cada time manda cerca de quatro pedidos por trimestre: são 36. Wilma e o colega conseguem revisar dois por semana, 26 no trimestre, a seis horas cada. A fila cresce dez pedidos a cada três meses. Depois de nove meses, tem trinta, e quem entra espera **quinze semanas**. Um time que aprendeu isso não manda mais nada. Aparece na véspera, porque na véspera alguém responde.
+
+Do lado de Benício, a segurança é um buraco onde se jogam documentos. Do lado de Wilma, os times escondem o que fazem. Cada um tem provas.
+
+A pesquisa conhece os dois lados. Lena Reinfelder e colegas entrevistaram sete responsáveis por segurança em grandes empresas alemãs. Sem uma estrutura que trouxesse as pessoas para dentro do processo, eles acabavam, sem querer, com uma imagem negativa delas. Da desconfiança saíam controles que ninguém podia discutir, e daí mais contorno [@reinfelder2019]. São sete entrevistas, e lemos o resumo.
+
+### Das 16h da quarta às 10h da quinta
+Wilma cancela a noite. Em três horas com a equipe, percorre quatro das nove setas do desenho. Saem duas ameaças que importam. A tela de **transferir o ingresso** troca o nome do titular sem confirmar com quem comprou: alguém com a senha de outra pessoa fica com o lugar dela, e o festival só descobre no portão. E a consulta de lugares não tem limite: uma enxurrada para a venda.
+
+A segunda se resolve na mesma noite. A primeira pede uma semana.
+
+Ela pode **negar o ok**. A venda atrasa, a produtora do festival cobra multa, e os nove times aprendem a preencher o campo sozinhos. Pode **dar o ok**, com um e-mail dizendo que não houve tempo. O e-mail protege Wilma, e não quem ficar no portão.
+
+Ela propõe uma terceira coisa: abrir a venda na sexta **sem** a transferência, que volta em três semanas, com confirmação por quem comprou. E escreve no campo: "vi quatro setas de nove. Não vi pagamento, reembolso, nem as duas do parceiro. Volto a elas até o dia 20. Com a transferência ligada, meu parecer é contrário".
+
+Benício aceita, e paga caro. Quem comprou para dar de presente não consegue trocar o nome. O atendimento recebe 400 contatos a mais no fim de semana, e a produtora reclama por escrito. Wilma assina um papel que mostra cinco setas não vistas, com o nome dela. Se algo acontecer em uma delas, a folha vai ser lida em voz alta.
+
+### Na outra segunda-feira
+A boa vontade daquela noite não muda nada sozinha. Andreas Poller e colegas acompanharam um grupo de desenvolvimento durante e depois de uma consultoria de segurança, com testes e treinamento. As pessoas entenderam melhor o assunto e corrigiram as falhas. O jeito de criar funções novas **continuou igual**. O grupo reconhecia a necessidade de mudar e defendia a estrutura que impedia a mudança [@poller2017]. É um grupo só, e lemos o resumo. Ele desanima quem espera que o treino, sozinho, resolva.
+
+Então Wilma e Benício mexem na estrutura. Todo desenho novo ganha **vinte minutos** de conversa na semana em que nasce. São 12 horas por trimestre para os 36. A revisão de seis horas fica para os que movem dinheiro ou dado de gente, uns dez: mais 60. O total, 72 horas, cabe nas 156 que a dupla tem. O que se perde é dito aos nove times: 26 desenhos por trimestre terão só a conversa, e algum defeito vai passar por ela.
+
+::: exercicio Responda à mensagem
+São 16h05. Você é Wilma, ainda não sabe da mensagem de agosto e acabou de ler o título desta seção. Escreva a resposta, em até seis frases.
+:::
+::: solucao
+Uma versão: "Consigo três horas hoje, das 17h às 20h, com quem conhece o desenho. Não vou conseguir ver tudo, e vou escrever o que vi e o que não vi. Me diga agora: o que neste produto mexe com dinheiro, com nome ou com acesso de alguém? Começo por aí. Se aparecer algo grave, prefiro propor abrir sem aquela parte a pedir que vocês parem. E depois quero entender por que isto chegou hoje: o erro pode ser do nosso lado."
+
+**Correção, de 0 a 5.** Oferece algo concreto, com hora (1). Diz antes que o parecer será parcial (1). Pergunta pelo que mais machuca (1). Mostra que existe saída entre o sim e o não (1). Abre a possibilidade de a causa ser da própria segurança (1). Perde dois pontos quem começa pela bronca, mesmo merecida.
+:::
+
+**Um degrau acima.** Quem é principal lê a fila como parte do desenho: um controle com quinze semanas de espera é um controle que os times aprenderam a evitar. A diretora de tecnologia encontra o próprio nome na história. Ela cobrava de Benício a data e de Wilma "nenhum incidente", e ninguém respondia pela conversa entre os dois. Em março, recusou a terceira vaga da segurança com a frase "vocês estão dando conta". O painel mostrava 26 revisões entregues. A linha dos pedidos sem resposta não existia.
+
 # agora
 ## Exercícios
 Do primeiro ao último, a dificuldade sobe. Tente antes de abrir a solução.

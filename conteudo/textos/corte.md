@@ -500,6 +500,52 @@ O que muda no plano:
 
 E há um custo que não entra na planilha. Cortes acontecem à noite, em feriados, com pessoas que têm filhos pequenos, outro emprego ou uma vida. Se os cortes caem sempre sobre as mesmas pessoas, a qualidade da decisão das 3h piora, e a equipe encolhe. Ponha no roteiro a troca de turno, o descanso do dia seguinte e o nome de quem **não** vai estar.
 
+## 2h40: trocar as mãos no meio do corte
+A seção anterior manda chegar descansado. Esta conta o que fazer quando já é tarde para isso. A empresa Travessias do Canal, as pessoas e os números são fictícios.
+
+**23h30.** Começa a troca do sistema de bilhetes de três terminais de balsa. A primeira balsa sai às 5h30, cheia de gente que limpa e abre os prédios do outro lado. São 52 passos e seis horas de janela. Pela conta do início desta aula, com 10 minutos para decidir, 50 de volta fixa e um quarto de minuto de volta por minuto de avanço, o último instante para voltar é **3h30**.
+
+**2h35.** Quarenta passos feitos. Durval, que está com as mãos no teclado, lê o passo 41 em voz alta e digita o 42. Geni, do registro, percebe e avisa. Nada se estragou. Odila, que conduz, pergunta a que horas ele acordou. Às cinco da manhã de ontem. Ninguém tinha tirado Durval do expediente normal, e ele está de pé há mais de 21 horas e meia.
+
+"Eu termino. Escrevi esse roteiro. Trocar agora é que é perigoso", diz ele.
+
+**2h37.** Odila tem quatro caminhos. Faz a conta de cada um na folha, supondo recomeçar às 2h40.
+
+| Caminho | Quando acaba | O que pesa contra |
+|---|---|---|
+| Durval segue sozinho | 3h20, com 10 minutos de sobra | O próximo passo trocado pode ser um que apaga |
+| Geni assume, com 25 minutos de passagem | 3h55; o limite, com a pausa, vai para 3h35 | Passa do ponto em que ainda dá para voltar |
+| Geni digita, Durval lê e confirma | 3h28, com 2 minutos de sobra | Qualquer tropeço estoura o limite |
+| Voltar já | Antigo no ar às 4h28 | Perde a noite; a próxima janela é daqui a quatro semanas |
+
+Durval tem razão em um ponto que irrita: a troca completa é a única que ultrapassa o limite. E está errado em outro. Quem está cansado há tanto tempo não é bom juiz do próprio cansaço. Isso não é defeito dele, e por isso não deveria depender dele.
+
+Geni também tem medo, e o diz: "ensaiei isso duas vezes. Se eu errar, vão dizer que era para ter deixado o Durval".
+
+**2h40.** Odila escolhe o terceiro caminho, com uma linha escrita antes de recomeçar: às 3h15, se não estivermos no passo 48, voltamos. Ela lê a linha em voz alta e acrescenta: "a troca de mãos é decisão minha, está no registro com o meu nome".
+
+**3h15.** Estão no passo 45. Os cinco passos foram feitos sem erro e levaram sete minutos cada, em vez de quatro. Odila chama a volta. Durval pede mais dez minutos. Ela aponta a linha.
+
+**5h11.** O sistema antigo está no ar. Às 5h30 a balsa sai, e ninguém na fila sabe o que houve. A equipe perdeu quatro semanas. Durval perdeu a noite que tinha preparado durante meses. Seguir teria dado certo? Talvez. Não há como saber, e Odila escreve isso no registro também.
+
+### Dois estudos que parecem discordar
+**Passar o trabalho com roteiro ajuda.** Nove hospitais treinaram residentes para passar o plantão com uma sequência fixa, falada e escrita. Os erros médicos caíram de 24,5 para 18,8 a cada 100 internações, sem alongar a conversa [@starmer2014]. É uma comparação de antes e depois.
+
+**Trocar menos vezes também não fez mal.** Em 117 programas de cirurgia dos Estados Unidos, um sorteio dividiu quem seguia limites rígidos de turno e quem podia ficar mais tempo. Morte ou complicação grave ocorreu em 9,1% dos pacientes no grupo flexível e em 9,0% no outro. No grupo flexível, menos residentes contaram ter saído no meio de uma cirurgia: 7,0%, contra 13,2% [@bilimoria2016].
+
+Juntos, eles desmontam as duas certezas daquela madrugada. "Trocar é perigoso" ignora que a passagem se treina. "Cansado, troca sempre" ignora que sair no meio tem custo. O segundo estudo não absolve Durval: compara regras de escala com supervisão, e não alguém com quase 22 horas de pé digitando comandos. Lemos os dois resumos, e a ponte para um corte é nossa. O que ela sugere é modesto: **a hora da troca de mãos se escolhe no plano, em um passo parado, e ensaia-se como os outros passos.**
+
+::: exercicio Escreva a passagem
+O próximo corte tem 52 passos, começa às 23h30 e troca de mãos à 1h30, no passo 26. Escreva a passagem de Durval para Geni, em até seis linhas, para ser lida em voz alta. Depois, diga em uma frase o que Odila faz se Geni não se sentir pronta.
+:::
+::: solucao
+Uma versão: "Feitos do 1 ao 25, conferidos por mim e pelo registro. O passo 26 não começou. Saiu do roteiro: o 19 foi repetido, e a volta dele continua igual. Fique de olho no 31, que apaga a tabela de tarifas; pare antes e peça a segunda leitura. Se precisar voltar daqui, comece pela página 4. Agora me diga você o que vai fazer primeiro." Se Geni não estiver pronta, Odila adia a troca até o próximo passo parado e conta esses minutos contra o limite; não discute a coragem dela.
+
+**Correção, de 0 a 5.** Diz onde parou e quem conferiu (1). Conta o que saiu do roteiro e o efeito na volta (1). Aponta o passo perigoso que vem (1). Faz a outra pessoa repetir com as palavras dela (1). Trata o "não estou pronta" como informação, com efeito no relógio (1). "Está tudo certo, é só seguir" vale zero.
+:::
+
+**Um degrau acima.** Quem é principal procura no roteiro a linha "troca de mãos" e, se não a encontra, devolve o plano. A diretora da operação aprovou janela, orçamento e espelho. Não perguntou quem cobriria o expediente de Durval na véspera. O gerente dele tinha pedido um substituto, e o pedido voltou com "aguentem só esta semana". O corte começou a falhar ali, às cinco da manhã, com a assinatura dela.
+
 # agora
 ## A folha do corte, preenchida
 Uma página, escrita na semana anterior e lida em voz alta no início. O exemplo é da Rede Aroeira, com números inventados.

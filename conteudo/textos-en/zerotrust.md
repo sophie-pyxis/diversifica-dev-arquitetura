@@ -498,6 +498,56 @@ Barriers of reading, movement, memory or connection count too. A six-digit code 
 
 For the general public, the first pass already gave the warning: NIST wrote the tenets for work inside the organisation and with partners, because a company does not impose internal policy on customers [@rose2020, p. 7]. The United States government made the same separation. For staff, the phishing-resistant second factor is compulsory. For the public, it has to be offered as an **option** [@omb2022, p. 5, 9].
 
+## Twenty-six exceptions for eight people
+The previous section looked at people who cannot meet the rule. There are also people who manage not to. The scene is composite and fictional, with invented numbers.
+
+A flower exporter has 130 people. Six months after requiring a second factor, a role and an up-to-date device, Otoniel, who answers for security, counts the exceptions granted.
+
+| Group | People | Exceptions | Per person |
+|---|---|---|---|
+| Directors | 8 | 26 | 3.25 |
+| Sales, who travel | 9 | 14 | 1.56 |
+| Everyone else | 113 | 12 | 0.11 |
+
+Half of the exceptions sit with 6% of the people. Some of that is travel, and the second row helps to show how much. Some of it is not. Of the directors' 26, 17 had no end date and are still open. Those are the accounts that reach prices, contracts and payroll.
+
+Nobody asked for a privilege by that name. Each request was reasonable, urgent and made by telephone to whoever was on the support desk.
+
+### Wednesday, 2.20 pm
+Dione is a support analyst, in her second year there. The phone rings. "It's Estela. I'm at the trade fair, my computer died, I bought another one here. I need the price list for a meeting at three. Clear this device for me, please."
+
+Estela is the commercial director. The voice sounds like hers. Dione knows two things at once. That a voice on the phone does not prove who is speaking. And that last year a colleague said no to a director and became "the one who doesn't help".
+
+The company's rule lets support clear a device "in justified cases". Whoever wrote that pushed the company's decision on to the person with the least power to refuse.
+
+Dione could clear it in two minutes. It probably was Estela, and exception number 27 would stay open like the others. She could refuse and quote the policy, rightly, while the meeting went ahead with no price list. What she does is this: "I can't clear that device for anyone. I can open the list for reading, on screen, once you confirm with the second factor on your own phone. I'll ring the number we have for you, and we'll do it together". It takes 25 minutes, between the call back and a forgotten password.
+
+The list opens at 2.45 pm. The discount request, which needed the whole spreadsheet, goes nowhere. The customer signs for half of what was hoped and promises to talk in October. Estela writes to the chief executive from the corridor of the fair: "our security is selling flowers for the competition".
+
+### Each side, without caricature
+Estela answers for half the revenue and was alone, on her feet, in another time zone. She approved the rule in January. It had not occurred to her that "up-to-date device" included that one, bought in a hurry. Otoniel needs the rule to survive, and knows it dies on the day the chief executive orders a door opened. Dione needs somebody above her to say, before the next call, that she did right.
+
+### What research helps us see
+Adam Beautement, Angela Sasse and Mike Wonham interviewed 17 people from two large companies about why they do or do not follow security rules. They proposed an image: each person has a **budget** of effort to spend on the rule. Every interruption uses up a piece, and when it runs out, the shortcuts come [@beautement2008, p. 6-7 of the manuscript].
+
+The image defends Estela better than her e-mail does. People who travel spend more of that budget each week. It also complicates the defence. If directors never spend theirs, because they ask and are served, they are deciding on a cost they do not feel. That last sentence is this lesson's reading. The study is made of interviews, did not separate directors from the rest and did not measure incidents.
+
+### Thursday
+Otoniel takes the table to the chief executive before the e-mail turns into an order. He does not defend the whole rule. He proposes three changes. Two travel computers, always up to date, for 9,600 reais. Support loses the power to open exceptions and gains a sentence: "that is Otoniel's decision, I'll ring him with you on the line". And every exception is born with a date, the chief executive's included. The 17 open ones expire in ten days.
+
+It costs more than the computers. In the first week, two directors lose a morning's access because nobody read the notice. Otoniel starts taking calls at 6 am. And that Wednesday's sale does not come back.
+
+::: exercicio The 2.20 pm call
+You are Dione, and the rule is still the old one. Write what you say to Estela, in five sentences at most, and the two-line message you send Otoniel straight afterwards.
+:::
+::: solucao
+One version, to Estela: "I can help, and there is time to open the list before three. I don't clear a new device for anyone, because I don't know what is on it. I'll hang up and ring your registered mobile, and you confirm from there. Then the list opens for reading only. What else do you need for the meeting besides that?" To Otoniel: "Estela is at the fair with an unregistered device; I opened the list for reading at 2.45 pm, with second factor. She needs the discount spreadsheet and is going to complain. The decision is yours."
+
+**Marking, from 0 to 5.** Begins with what can be done (1). Confirms by a route that existed before the call (2). States the limit as a rule for everyone, and not as suspicion of her (1). Passes the case up at once, with the facts and with what is missing (1). Lose two points for asking for proof on that same call.
+:::
+
+**One step up.** A principal sorts the exceptions by reach, and not by number, and starts with the 17 that have no date. The reading for the board is harder. Eight people approved a rule for 130 and spent it down by telephone, each believing they were the only one. The chief executive notices that the first exception without an end date on the list is his own.
+
 ## The log that protects also watches
 Tenet 7 asks for as much information as possible to be collected about the state of devices, the network and communications [@rose2020, p. 7]. The same document, 25 pages later, warns that part of that traffic contains private information and asks the organisation to identify the risks, inform people and, where appropriate, ask for consent [@rose2020, p. 32].
 

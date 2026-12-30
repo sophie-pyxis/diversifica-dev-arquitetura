@@ -467,6 +467,39 @@ Uma taxa de autonomia por time tem cheiro de nota. Três usos dela fazem mal, e 
 
 Há também quem perde do outro lado do balcão. Quem atendia chamados era procurada, conhecia todo mundo e resolvia problemas visíveis. Depois do conserto, o trabalho dela fica invisível justamente por ter dado certo. Combine antes o que ela passa a fazer, e com que nome isso aparece na avaliação do ano. Um time que teme sumir quando a fila acaba tem um bom motivo para não acabar com a fila.
 
+## O time que tinha um bom motivo para não acabar com a fila
+Uma emissora fictícia de rádio e televisão tem uma plataforma para montar relatórios de audiência. Em dois anos, os chamados caíram de 320 para 90 por mês. Iolanda, que coordena o time de seis pessoas, levou o gráfico à reunião de orçamento, orgulhosa. Marisa, da área financeira, fez a conta que qualquer pessoa na cadeira dela faria: "se o trabalho caiu 72%, o time pode cair de seis para quatro".
+
+Nas semanas seguintes, nada de escandaloso aconteceu. As respostas no canal ficaram mais curtas. A página que explicava como ligar uma fonte nova parou na metade. Caíque, o mais antigo, passou a resolver sozinho os casos de publicidade e a dizer "deixa comigo", com um sorriso. Em outubro, os chamados subiram para 130, e alguém no time comentou, sem olhar para ninguém: "viu como precisam da gente?".
+
+**Antes de procurar um culpado, faça a conta de Caíque.** Ele está na emissora há 19 anos e aprendeu sozinho, em fins de semana, como se mede publicidade. Se escrever tudo o que sabe, qualquer time segue sem ele, e isso será anunciado como sucesso. Se não escrever, é indispensável até dezembro. Ele não decidiu esconder nada. A cada tarde houve uma coisa mais urgente do que a página.
+
+Mindy Shoss e colegas pesquisaram o que as pessoas fazem quando sentem o emprego em perigo. Em dois estudos, um deles ao longo do tempo, examinaram desempenho, esconder conhecimento, condutas que prejudicam o trabalho e gestos para agradar. A conclusão é que a insegurança anda junto com comportamento estratégico quando a ameaça está próxima, e que esse esforço raramente serve à organização [@shoss2022]. Lemos o resumo, que não detalha o tamanho de cada efeito. Note o que ele contraria: a ideia de que um pouco de medo faz as pessoas renderem. E note o que ele não diz: que Caíque agiu assim. Iolanda precisava perguntar.
+
+Perguntou, e ouviu: "você quer que eu escreva o manual da minha demissão?". Ela não tinha resposta. Podia dizer "ninguém vai sair", e estaria prometendo o que é de Marisa. Podia lembrar que documentar faz parte do trabalho, o que é verdade, e receberia uma página correta e inútil.
+
+**Marisa também não estava sendo cruel.** O jornalismo local fechou uma redação em julho. Manter seis pessoas para um serviço que encolheu exige uma razão que ela possa repetir a quem ficou sem redação. "O time é ótimo" não é uma.
+
+Noêmi, principal de plataformas, propôs às duas que parassem de discutir quantos e discutissem **para quê**. De um lado da conversa estavam os 90 chamados de um mês comum. Uns 60 eram perguntas que nenhuma tela responde: cruzar audiência com contrato, medir um programa que ainda não existe. Do outro lado estavam 11 redações que nunca haviam usado a plataforma, e ninguém as contava. O acordo coube em quatro linhas:
+
+1. Uma vaga, a de quem se aposenta em março, não é reposta. Marisa leva essa economia.
+2. As outras cinco ficam garantidas por 12 meses, **por escrito e assinadas por Marisa**. Depois disso, ninguém promete.
+3. Caíque passa a acompanhar as redações novas, com esse nome na avaliação. A página de publicidade é a primeira entrega, e leva a assinatura dele.
+4. O time deixa de ser medido pela queda dos chamados. Passa a contar redações que fazem sozinhas o que antes não faziam.
+
+Marisa queria duas vagas e ficou com uma. O time queria uma garantia sem data e recebeu 12 meses. Caíque escreveu a página em nove dias, e ela era excelente. Em fevereiro, recebeu uma proposta de outra emissora e foi embora. Com a página no ar, a saída dele custou uma semana, e não um semestre. Iolanda demorou a decidir se aquilo tinha sido uma perda ou a prova de que o acordo funcionava. Foram as duas coisas.
+
+**Um degrau acima.** Quem é principal desenha a medida junto com o destino de quem a melhora: um indicador que, no extremo, elimina quem o produz vai parar de melhorar. Uma diretora financeira no lugar de Marisa reconhece o que disse sem dizer. A frase dos 72% durou dez segundos e chegou a todos os outros times antes do almoço. No trimestre seguinte, nenhum deles trouxe um gráfico em queda. A pergunta que teria trazido os 90 chamados à mesa era: "o que vocês fariam com esse tempo que hoje ninguém faz?".
+
+::: exercicio A pergunta de Caíque
+Alguém do seu time pergunta: "você quer que eu escreva o manual da minha demissão?". Escreva a resposta que daria hoje, sabendo só o que sabe e sem prometer o que não controla. Depois escreva o pedido, em até seis frases, que faria a quem decide o orçamento **antes** de cobrar qualquer página.
+:::
+::: solucao
+Resposta: "Eu entendo a pergunta. Não posso garantir a vaga de ninguém, e não vou fingir que posso. O que faço é não pedir a página antes de levar a questão a quem decide. Até sexta eu volto com o que ouvi, mesmo que seja ruim." Pedido: "Os chamados caíram porque o time se tornou menos necessário na parte repetida. Se o prêmio por isso for o corte, a queda para aqui. Proponho não repor a vaga de março e garantir as outras por 12 meses, por escrito. Em troca, o que hoje só uma pessoa sabe estará escrito em 60 dias, e abrimos a plataforma a quatro redações. Se em 12 meses isso não aparecer, voltamos a esta conversa sem mágoa".
+
+**Correção, de 0 a 5.** Não promete o que não controla (1). Não trata o receio como falta de caráter (1). Leva a questão antes de cobrar (1). Oferece a quem decide algo que ela possa defender, com número e data (1). Diz o que acontece quando a garantia acabar (1).
+:::
+
 # agora
 ## Exercícios, da leitura do registro à decisão
 ::: exercicio 1. Quem entra no denominador

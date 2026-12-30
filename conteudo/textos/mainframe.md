@@ -505,6 +505,52 @@ Marque uma hora, com o convite dizendo para que serve e o que acontece depois co
 
 A quinta pergunta separa regra herdada de regra órfã. A sétima costuma surpreender, porque quem mantém um sistema antigo conhece o que nele já morreu. Devolva a anotação no dia seguinte para ela corrigir, e ponha o nome dela no documento, se ela quiser.
 
+## A herdeira também tem o que perder
+Aquela hora de conversa supõe que alguém vai receber o que foi dito. Falta ouvir essa pessoa. A ferrovia de carga desta cena é fictícia.
+
+O programa que monta os trens decide que vagão pode ficar ao lado de qual. Teobaldo cuida dele há 27 anos e se aposenta em 30 de junho. Hoje é 3 de fevereiro: faltam **21 semanas**. São 64 regras de montagem, e 19 estão escritas. As outras 45 moram com ele.
+
+Maiara tem três anos de casa e foi escolhida para aprender. O diretor, Romeu, anunciou na reunião: "é uma honra, e uma prova de confiança". Ela agradeceu. À noite, começou a responder mensagens de recrutadores.
+
+### Quatro medos, e um só foi dito
+**Romeu** disse o dele: um trem montado errado. Já tem a solução no bolso, recontratar Teobaldo como consultor por R\$ 18 mil mensais, durante um ano. São R\$ 216 mil, e ele dorme.
+
+**Teobaldo** gostaria do contrato, e isso o constrange. Se ensinar tudo até junho, ninguém precisará dele em julho. Se ensinar devagar, vão dizer que escondeu. Ele não escolheu nenhuma das duas coisas; percebeu que o arranjo faz qualquer ritmo parecer interesse.
+
+**Maiara** olha para Teobaldo e vê 27 anos sem poder mudar de área, porque ninguém mais sabia. Ela não despreza o sistema. Teme virar a próxima pessoa insubstituível, com o salário de quem está aprendendo.
+
+**Cleonice**, chefe do plantão, soube que "cederia o Teobaldo duas horas por semana". Ninguém lhe disse quem atenderia o telefone nessas horas.
+
+### Duas horas por semana não chegam a junho
+Maiara cronometrou as três primeiras regras. Cada uma levou cerca de três horas dos dois, entre explicar, achar o caso real e escrever o teste. Para 45 regras são 135 horas.
+
+| Ritmo | Quando termina |
+|---|---|
+| 2 horas por semana, o prometido | 68 semanas: maio do ano seguinte, com a mesa de Teobaldo vazia |
+| 8 horas por semana | 17 semanas, com quatro de folga |
+
+A segunda linha tem dono e preço. Oito horas de Teobaldo saem do plantão. E, para que ninguém herde sozinha, aprendem duas pessoas: Maiara e Adalberto, da operação de pátio, que conhece os vagões e não programa. Somadas, são 24 horas por semana, ou 408 em 17 semanas. O portal de consulta para clientes, prometido para maio, vai para agosto.
+
+Romeu podia recusar. O contrato de consultoria custa mais dinheiro e não atrasa nada. É uma resposta razoável, com um defeito: em junho do ano que vem a pergunta volta igual, com Teobaldo um ano mais longe do sistema. Ele ficou com um meio-termo. O plano de 8 horas começa já, e o contrato encolhe para dez dias avulsos, usados quando Maiara e Adalberto chamarem.
+
+Maiara pôs as condições dela por escrito, e Romeu assinou duas das três: rodízio em 18 meses, com a data e o nome de quem entra depois dela; e o trabalho reconhecido no cargo, e não só no discurso. A terceira, escolher a área seguinte, ele disse que não podia prometer. Ela aceitou, porque ouviu um "não" em vez de um "vamos ver".
+
+### Nem tudo o que se perde é regra, e nem tudo o que se perde faz falta
+Joe, Yoong e Patel entrevistaram 17 pessoas em cinco empresas pequenas e médias da Nova Zelândia sobre o que some quando um especialista experiente sai. Além do conhecimento do assunto, apareceram as relações de negócio, a memória da casa, o saber sobre processos e sobre quem decide [@joe2013]. É um estudo pequeno, e lemos o resumo. Ele corrige a planilha de Maiara: 45 regras não incluem **para quem Teobaldo liga** quando o pátio de Serra Funda diz que o vagão não existe. Ela acrescentou uma folha de telefones, e o motivo de cada um.
+
+O contraponto vem de longe. Pierre Azoulay e colegas acompanharam o que houve em subáreas da biomedicina depois da morte prematura de 452 cientistas de destaque. As publicações de quem colaborava com eles caíram cerca de 21%. As de quem **não** colaborava subiram perto de 9% [@azoulay2019]. Gente de fora entrou com outras ideias. Ferrovia não é ciência: um erro na montagem descarrila um trem, e Teobaldo está vivo e atende o telefone. A pergunta que atravessa é boa mesmo assim: qual das 45 regras só existe porque ninguém ousou perguntar a Teobaldo? Ele, consultado, riu e riscou quatro.
+
+::: exercicio Responda à honra
+Você é Maiara. Escreva a resposta a "é uma honra", em até seis frases. Você quer aprender o sistema e não quer ficar presa a ele. Teobaldo vai ler a mensagem.
+:::
+::: solucao
+Uma versão: "Romeu, quero fazer isto, e quero fazer direito. No ritmo de duas horas por semana, terminamos em maio do ano que vem; com oito, terminamos antes de Teobaldo sair. Peço três coisas: as oito horas dele fora do plantão, combinadas com Cleonice; uma segunda pessoa aprendendo comigo; e uma data, em até 18 meses, para eu passar isto adiante. Ele fez este trabalho por 27 anos sem ninguém ao lado, e não quero que a empresa repita isso com ele nem comigo. O que disso você pode decidir nesta semana? Se algo não for possível, prefiro saber agora."
+
+**Correção, de 0 a 5.** Aceita ou recusa com clareza (1). Traz a conta das semanas (1). Pede condições que protegem a empresa também, e não só ela (1). Trata Teobaldo com respeito, sem usá-lo como aviso do que não quer ser (1). Pede uma resposta com data e admite ouvir não (1). Ameaçar com a proposta de outra empresa, sem intenção de sair, tira um ponto.
+:::
+
+**Um degrau acima.** Uma principal conta, para cada sistema antigo, quantas pessoas sabem e qual foi a última a sair **por vontade própria** para outra área. Romeu tem uma lembrança a fazer. Teobaldo pediu um ajudante em três orçamentos seguidos. Foram três cortes, cada um justificado, e ele assinou os três. A pressa de fevereiro é a soma deles. O risco nunca foi a aposentadoria, que tinha data conhecida havia décadas.
+
 ## Exercícios
 ::: exercicio 1. Que caminho é este?
 Diga se cada proposta é conviver, mover, converter ou substituir, e que camada muda. (a) "Vamos recompilar os programas em servidores comuns." (b) "Uma ferramenta gera Java a partir do COBOL." (c) "O aplicativo novo chama o mainframe por uma API." (d) "Compramos um sistema de seguros pronto e adaptamos os produtos a ele."

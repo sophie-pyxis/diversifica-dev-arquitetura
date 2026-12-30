@@ -302,6 +302,51 @@ The alarm suffers the same erosion. Google's book on operations argues that ever
 
 The thesis by Gomes, defended at the Federal University of Ceará, organised 37 bad habits of observability in microservices, assessed by 60 specialists with 95% agreement, and mentions alert fatigue among the consequences of practice without standards [@gomes2026]. The number is agreement between specialists about the relevance of the list. It doesn't measure how much harm each habit does.
 
+## Two days until the problem deletes itself
+There is a queue worse than the forgotten one: the one everybody knows is there. The scene is composite and fictional, with invented figures.
+
+An association of songwriters pays out royalties every month, £350 a person on average. The `failed-royalties` queue holds 312 messages, and each one is a payment that didn't go out. Retention is 14 days. The oldest message has been there for 12. The day after tomorrow the system starts to delete, the queue shrinks, and the alarm goes quiet.
+
+**2 March.** The alarm rings. Renan, in IT, writes in the group: "there's something in the royalties queue". He gets two thumbs-up.
+
+**6 March.** He says it again, with the number. Valdete, in finance, answers that she is closing the month.
+
+**10 March.** Ivo, in member services, mentions that some songwriters have rung, and that he has already asked for a few cases to be paid by hand.
+
+**14 March, today.** Nobody has opened a message.
+
+### What each of them is afraid to find
+Renan can read the content, and can't order a payment. If he opens it and sees names, he will have a list of people without money and no power over it. Valdete fears the opposite: if someone resends everything, the association pays twice, and the signature is hers. Ivo fears finding out that the cases he settled by hand are in the queue too.
+
+There is a rule that nobody wrote and everybody follows: **whoever opens it becomes its owner**. As long as it holds, looking away is the sensible choice for each of them, and the sum of the three is bad for 312 payments.
+
+### What is known about preferring not to know
+Linh Vu and colleagues brought together 56 comparisons from one type of experiment, with 6,531 participants. The person chooses how much to earn, and can find out, at no cost, whether the choice harms someone. About 40% preferred **not** to know. And when the information was hidden behind that choice, generous decisions fell by 15.6 percentage points compared with people who were given the information outright [@vu2023, p. 611, 622 and 624].
+
+This doesn't prove that Renan, Valdete and Ivo are running away. These are games with little money, between strangers, in a laboratory or online, and the authors discuss whether part of the result could come from inattention. The shortest explanation is available here too: three busy people, each supposing that another had looked. The study is useful for the design, and not for the judgement. If knowing depends on a voluntary gesture, many good people don't make the gesture. So **put the information in the way**: instead of "312 in the queue", the alarm says "312 royalty payments stuck, the oldest from 2 March, they disappear on the 16th".
+
+### Forty minutes, three people
+| Way out | Gains | Costs |
+|---|---|---|
+| Extend the retention | two weeks | two more weeks without the royalties, with the feeling of having acted |
+| Resend everything | it ends today | pays twice for what Ivo has already settled |
+| Copy the queue to a place with restricted access and open it together | each reason leaves with an owner | Valdete's closing slips by half a day |
+
+Renan proposes the third, and changes the rule before opening: "whoever opens it doesn't become the owner; the owner is whoever has power over the reason". In forty minutes, the 312 became three lines. In 287, a bank had changed its branch codes: about £100,000 to resend at a controlled pace, with Valdete. In 19, Ivo had already paid by hand, and resending would pay twice. Six are understood by nobody, and stay with Renan until Friday.
+
+The cost doesn't end there. Ivo had to say, in front of Valdete, that he had been paying outside the system. She didn't like it, and she was right: 19 unrecorded payments are a risk as well. Renan took on an obligation that wasn't his. And someone still has to tell 287 songwriters why the money was late, without writing "technical fault".
+
+**One step up.** A principal tests whether the queue has an owner with one question: who can open it **and** resolve it? If those are different people, the queue has a reader and no owner. A director sees that the payment crosses three areas and that each accounts for its own part: system up, month closed, songwriter attended to. None accounts for the money in the account. She asked for three green reports, and she got them.
+
+::: exercicio Write the invitation that gets the queue opened
+It is 14 March. Write Renan's message to Valdete and Ivo, in up to six sentences.
+:::
+::: solucao
+One version: "There are 312 royalty payments to songwriters stuck. On the 16th the system starts to delete the oldest, and then we'll no longer know who went without. This afternoon I'll copy everything to a folder that only the three of us can enter, and that doesn't change any payment. I need you both tomorrow, from 2 pm to 2.40 pm, to sort them by reason. Valdete, nothing will be resent without your yes. Ivo, please bring the list of what has already been paid by hand, so that nobody is paid twice; this isn't a reproach."
+
+**Marking, from 0 to 5.** Says what the messages are for those who receive the royalties, and not only how many are in the queue (1). Gives the date on which the choice stops existing (1). Asks for a short, fixed time (1). Answers each person's fear, without exposing anyone (1). Says what Renan is already doing on his own, so that a "no" from the others doesn't delete the data (1). If nobody can make 2 pm, the next message goes to whoever is responsible for all three, and says so openly.
+:::
+
 ## The store of personal data that nobody listed
 The DLQ holds whole bodies: name, account, amount, sometimes health. It often has wider access than the database, because "it's only for debugging". In Brazil, the data protection law, the LGPD, requires personal data to be deleted once processing ends, with exceptions such as a legal obligation, and demands security measures against unauthorised access, loss and alteration [@lgpd, arts. 16 and 46]. Both rules reach the copy in the DLQ.
 

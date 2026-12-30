@@ -498,6 +498,43 @@ O vocabulário do método veio de máquinas. "Explorar a restrição" é a tradu
 
 **Alinhamento sem voz.** Alinhar significa que outras pessoas mudam o próprio dia em benefício de uma etapa. Na loja, foi Joana quem ofereceu a limpeza. Se Pedro tivesse mandado, a conta seria a mesma, e a semana seguinte seria outra. O texto sobre os tribunais discute impor horários a advogados e ao sistema prisional, porque o juiz tem poder legal para isso [@barniv2010, p. 270]. O artigo vê nisso uma vantagem. Vale fazer a pergunta que ele não faz: quanto tempo das outras pessoas está sendo gasto para poupar o da restrição, e alguém somou?
 
+## O slide dizia "gargalo: Iolanda", e quarenta pessoas leram
+"Eu estava no fundo da sala. Vi o meu nome antes de entender o gráfico."
+
+Iolanda inspeciona soldas em um estaleiro que faz barcos de pesca. O caso é fictício, e os números também. Nenhum casco segue sem a liberação dela. Renan, consultor contratado para achar a restrição, achou: chegam 11 pedidos de liberação por dia, e ela faz 8. Em 30 dias úteis, a fila foi a 90. Ele escreveu o que mediu e projetou na reunião mensal, em vermelho.
+
+A medida estava certa. A frase, não. Tudo passa pela inspeção; a inspeção não é uma pessoa.
+
+### O que o slide não mostrava
+Depois da reunião, Marta, que coordena os cascos, sentou ao lado dela com um caderno. Das 8 horas do dia, 3 vão embora procurando certificado de material que as frentes não anexam. E havia dois papéis que Renan não tinha pedido para ver. Em março e em agosto, Iolanda pediu a formação de uma segunda pessoa, por 14 mil reais. Evaristo, o diretor industrial, negou as duas vezes. No mesmo período, o estaleiro pagou 35 mil de multa por 14 dias de atraso.
+
+Evaristo não foi descuidado. Em março, o banco cortou o crédito, e ele recusou tudo o que não fosse aço ou salário. Renan tinha dez dias de contrato e a obrigação de mostrar um achado. Nenhum dos dois quis ferir ninguém.
+
+Falta um interesse, o mais delicado, e foi a própria Iolanda quem o disse a Marta: "se vier outra pessoa, eu perco as horas extras. E perco ser quem resolve". Ela recebe um quinto do salário em horas extras. Quem pede ajuda também pode temer que ela chegue. Dizer isso em voz alta não a torna culpada da fila; ajuda a desenhar uma saída que ela consiga aceitar.
+
+### Pedir desculpa onde?
+Renan quer se desculpar com ela, em particular. É decente e deixa quarenta pessoas com o slide na memória. Marta defende corrigir na mesma sala, na reunião seguinte. Aí aparece o que ninguém queria projetar: os dois pedidos negados. Quem paga essa correção é Evaristo.
+
+Foram as duas coisas. Renan falou com ela no mesmo dia. Antes da reunião, Marta mostrou os papéis a Evaristo, sozinhos, e perguntou como ele queria contar. Ele escolheu contar: "a restrição é a inspeção. Pediram reforço duas vezes, e eu disse não, por caixa. Olhando a multa, disse não ao mais barato". O slide novo trazia as 3 horas de procura e o nome da regra que faltava: sem certificado anexado, o pedido não entra na fila.
+
+**O preço.** Formar alguém tira 6 das 40 horas semanais de Iolanda durante quatro meses. Enquanto isso, se a procura por certificados não cair, ela libera perto de 6,8 por dia em vez de 8, e a fila cresce mais depressa. E o combinado sobre dinheiro custou ao estaleiro: a média das horas extras vira adicional de quem forma e assina, por escrito, com revisão em um ano. Outra inspetora poderia perguntar por que só ela.
+
+### O que se sabe sobre concentrar perguntas em uma pessoa
+Anna Velyka e Marco Guerzoni mapearam quem procura quem entre 303 profissionais de sinistros de uma seguradora italiana. O conhecimento se apoiava em poucas pessoas. Quanto mais pedidos uma delas recebia, menor a chance de a resposta ser avaliada com a nota máxima [@velyka2020, p. 18 e 21]. É um texto preliminar, sem revisão por pares que tenhamos encontrado, com notas dadas pelos próprios colegas em um momento só. Ele sustenta uma suspeita: a pessoa mais procurada piora por ser procurada. Não prova que tirar pedidos a faria melhorar.
+
+Sobre a frase em vermelho, há dois experimentos de Jana Raver e colegas. Quem recebe uma crítica sem consideração, na forma e no conteúdo, tende a ver intenção de ferir, a culpar quem falou e a confiar menos nele [@raver2011]. Lemos o resumo. Renan não teve essa intenção, e o achado explica por que isso não o ajudou.
+
+::: exercicio Troque o nome pela etapa
+Um relatório que você vai apresentar diz: "O atraso é causado pelo Fausto, do jurídico, que demora a aprovar contratos". Reescreva a frase, diga o que verificaria antes da reunião e o que falaria a Fausto na véspera.
+:::
+::: solucao
+Frase: "Os contratos esperam na aprovação jurídica: chegam mais do que uma pessoa consegue ler, e parte volta por falta de anexo". Antes: quantos chegam e saem, quanto do tempo dele é procura ou devolução, se alguém já pediu ajuda e o que ouviu. A Fausto: "amanhã vou mostrar que a fila está na aprovação. Quero que você veja antes e me diga o que está errado ou falta. Há algo que você já pediu e que eu deveria contar?"
+
+**Correção, de 0 a 5.** A frase nova traz a etapa e um mecanismo, sem apagar o problema (1). Procura o que consome o tempo dele (1). Procura pedidos anteriores e quem respondeu (1). Fausto vê antes e pode corrigir (1). Não promete esconder o dado para agradá-lo (1).
+:::
+
+**Um degrau acima.** Uma principal procura, ao lado de toda restrição com nome de gente, o pedido de ajuda que alguém recusou. Uma diretora lê o slide de outro modo: o nome que falta ali é o dela. Ela deixou uma assinatura depender de uma pessoa, premiou quem sempre dava conta com mais horas extras e chamou isso de dedicação. Quem virou indispensável não se nomeou sozinha.
+
 ## Tribunais: um caso com medida, e o que o Brasil acrescenta
 A aplicação mais bem publicada fora das fábricas é a do Tribunal Distrital de Jerusalém. Shany Azaria, Boaz Ronen e Noam Shamir revisaram o processo judicial com as ferramentas da teoria, implantaram mudanças operacionais e compararam dados de antes e de depois. O resumo fala em *potencial* de reduzir o tempo [@azaria2023]. É uma palavra cuidadosa, e combina com um estudo de antes e depois em um tribunal. O mesmo resumo informa que a intervenção ganhou um prêmio da fundação que leva o nome de Goldratt. As duas informações ajudam a pesar o resultado.
 

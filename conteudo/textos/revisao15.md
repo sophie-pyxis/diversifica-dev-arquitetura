@@ -186,7 +186,7 @@ Há seis blocos, e cada pergunta atravessa exatamente três. São necessárias p
 *Seis bastam.* Numere os blocos de 1 a 6 e use as perguntas 123, 124, 345, 346, 156 e 256. Confira os quinze pares: 12, 13 e 23 estão na primeira; 14 e 24, na segunda; 34, 35 e 45, na terceira; 36 e 46, na quarta; 15, 16 e 56, na quinta; 25 e 26, na sexta.
 :::
 
-Com 1 = decidir, 2 = desenhar, 3 = estilos, 4 = integrar, 5 = modernizar e 6 = segurança e tempo real, as seis perguntas da prova são os exercícios 1 a 6 desta aula. Os exercícios 7 a 12 repetem os trios com outros casos.
+Com 1 = decidir, 2 = desenhar, 3 = estilos, 4 = integrar, 5 = modernizar e 6 = segurança e tempo real, as seis perguntas da prova são os exercícios 2 a 7 desta aula. Os exercícios 8 a 13 repetem os trios com outros casos.
 
 A prova serve além daqui. Uma banca com seis especialistas que só pode reunir três de cada vez precisa de seis reuniões para que toda dupla converse. Uma reunião com os seis juntos resolve em uma, e nela metade das pessoas costuma ficar calada; esse segundo custo a matemática não vê.
 
@@ -351,6 +351,44 @@ Amy Starmer e colegas acompanharam 10.740 internações em nove hospitais, antes
 O que trazer para uma proposta? Peça a quem vai cumprir o fio que o **escreva com as próprias palavras**, na folha dela. "Você disse que copiamos até junho. Entendi que, se a cópia parar em um sábado, eu volto ao antigo no domingo. É isso?" Muitas vezes não é. A comparação com o hospital é nossa: ninguém mediu isso em arquitetura, que tenhamos encontrado.
 
 A diferença entre concordar e devolver é grande. "Tudo certo por mim" conserva o mal-entendido inteiro. Uma frase devolvida o mostra em dez segundos.
+
+## O fio partido que três pessoas viram e ninguém disse
+No corredor, depois da reunião, Quirino comenta: "fiquei com uma dúvida boba. Quem avisa a escola quando a visita é cancelada?". Lucinda para de andar. "Eu também não achei." Pascoal diz que imaginou que estivesse na folha dela. A proposta tinha sido aprovada havia seis minutos.
+
+A cena é composta e fictícia. Um museu de ciências vai trocar o caderno de visitas escolares por um sistema de agendamento. Josefa escreveu a decisão, Pascoal o desenho, Lucinda o plano e Quirino a folha de acesso. Emerenciana, que dirige o museu, abriu a reunião com simpatia: "espero que hoje seja só para assinar". Durante quarenta minutos, três pessoas tiveram a mesma dúvida, e cada uma concluiu que o problema era dela.
+
+Volte aos quarenta minutos e veja o que cada silêncio protegia. **Quirino** é o mais novo ali, e perguntar o que todos pareciam saber custava caro. **Pascoal** almoça com Josefa, que passou três fins de semana naquele texto. **Lucinda** achou que a resposta estava em outra folha, e não quis dizer em público que não a tinha lido. Nenhum deles foi covarde. Cada um leu o silêncio dos outros como resposta.
+
+### O nome disso, e onde foi medido
+A psicologia chama de **ignorância pluralista**: quase todos têm uma dúvida, e cada um acredita ser o único. James Westphal e Michael Bednar a procuraram em um lugar cheio de gente experiente e com poder para falar: conselhos de administração de empresas médias dos Estados Unidos. Quando a empresa ia mal, conselheiros de fora subestimavam o quanto os colegas partilhavam da preocupação deles com a estratégia. Por isso falavam menos, e a estratégia mudava menos [@westphal2005]. Lemos o resumo.
+
+O mesmo estudo traz um dado que contraria um conselho comum. O efeito dependia da composição do grupo: pesavam a semelhança entre os conselheiros e os laços de amizade entre eles. O resumo não diz quanto. Portanto, "somos um time unido" não é prova de que as dúvidas apareceram. E são questionários de conselheiros, em outro país; levar isso a uma mesa de quatro pessoas é da aula.
+
+Uma conta mostra por que não dá para contar com a coragem. Suponha que cada um dos três tivesse 30% de chance de falar, sem influência dos outros. A dúvida apareceria em 66% das reuniões. Em uma de cada três, ninguém falaria. E a suposição é otimista, porque quem vê os outros calados fala menos ainda.
+
+### Reabrir ou consertar em silêncio
+Quirino volta à mesa com um problema que ele mesmo criou ao comentar. Duas respostas são razoáveis.
+
+**Consertar sem alarde.** Lucinda acrescenta uma linha no plano, "a recepção telefona", e amanhã ninguém se lembra. É rápido e poupa Josefa. Mas a decisão continua dizendo que "o sistema avisa", e agora há duas folhas com respostas diferentes. A próxima pessoa a ler vai escolher uma.
+
+**Reabrir.** Emerenciana precisa voltar atrás em algo que já assinou. A aprovação atrasa seis dias, e a primeira escola, que contava com a data, terá de esperar. Josefa ouve, na frente de todos, que faltou uma frase no texto dela.
+
+Quirino procura Josefa **antes** de procurar a diretora. "Achei um buraco que está nas quatro folhas, inclusive na minha. Quero reabrir, e prefiro que você saiba por mim." Ela não gosta. Pergunta por que ele não falou na hora. Ele responde: "porque achei que só eu não sabia". Ela pensa um pouco e diz que também tinha ficado em dúvida, na terça, escrevendo.
+
+Eram **quatro**.
+
+A proposta é reaberta. Os seis dias se perdem mesmo. A escola que esperava remarca, reclama, e tem razão.
+
+::: exercicio Uma frase para reabrir o que já foi aprovado
+Você percebeu, uma hora depois da aprovação, que nenhuma folha diz quem faz uma coisa importante. Diga em voz alta o que falaria a quem assinou. Cabe em trinta segundos. Depois escreva.
+:::
+::: solucao
+Uma versão: "Emerenciana, preciso reabrir um ponto do que aprovamos às dez. Nenhuma das quatro folhas diz quem avisa a escola quando a visita é cancelada, e a minha é uma delas. Eu tive a dúvida na reunião e não falei. Se deixarmos assim, uma turma chega e encontra a porta fechada. Proponho decidir isso até quarta e assinar de novo só esse trecho. O custo é adiar a primeira visita em seis dias."
+
+**Correção, de 0 a 5.** Diz o buraco em uma frase que quem não é técnica entende (1). Inclui a própria folha e o próprio silêncio (1). Mostra a consequência em gente, e não em documento (1). Pede algo pequeno, com data (1). Diz o preço de reabrir (1). Perde dois pontos quem conta quem mais ficou calado: essa parte é de cada um.
+:::
+
+**Um degrau acima.** Quem é principal não pede coragem na próxima reunião. Pede que cada pessoa escreva, antes de abrir a boca, uma dúvida que não conseguiu resolver, e lê todas sem dizer de quem são. Leva três minutos. Uma diretora repara na frase com que abriu a manhã. "Espero que hoje seja só para assinar" era gentileza com quem tinha trabalhado muito, e **avisou a todos o preço de uma pergunta**. Na vez seguinte, ela abre assim: "eu assino quando alguém me disser onde esta proposta quebra".
 
 ## Seis frases que costumam esconder um fio partido
 | Frase da proposta | A tradução que ninguém fez |

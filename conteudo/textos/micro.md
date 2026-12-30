@@ -605,6 +605,51 @@ Há uma parcela mais silenciosa: a energia. No estudo dos modelos ambientais, o 
 
 E há quem perde poder. Em uma peça única com um dono só, a pessoa que conhece tudo manda muito e não consegue tirar férias. Separar pode ser um gesto de justiça interna. Também pode ser usado para o contrário: dar a cada equipe um serviço e nenhuma decisão, e chamar isso de autonomia. Pergunte o que cada equipe poderá **recusar** depois da mudança.
 
+## O plantão foi junto com o serviço, e ninguém assinou
+Uma empresa de armários de encomenda, daqueles de prédio e de estação, separou a abertura das portas em um serviço próprio. A equipe de Saulo, com oito pessoas, fez o trabalho em quatro meses, bem feito, e recebeu elogio na reunião geral. Na segunda-feira seguinte, foi para outro projeto. O serviço ficou com a equipe de Quitéria, que cuida dos equipamentos e tem três pessoas. A empresa, as pessoas e os números desta cena são fictícios.
+
+Compare as escalas.
+
+| | Antes, na equipe de oito | Depois, na equipe de três |
+|---|---|---|
+| Semanas de plantão por pessoa, por ano | 6,5 | 17,3 |
+| Chamados de noite, por mês | 9 | 14 |
+| Chamados por pessoa, por mês | 1,1 | 4,7 |
+
+O desenho da separação mostrava a seta entre dois sistemas. Não mostrava que uma pessoa sairia de uma semana de plantão em cada oito para uma em cada três. Quando Quitéria perguntou quem tinha decidido, a resposta foi "o serviço é de equipamento, então é de vocês". Era lógico, e ninguém tinha perguntado a ela.
+
+### O que cada um está defendendo
+Saulo ouviu "separem até junho" e cumpriu. O projeto novo tem data, e voltar a atender o antigo parece castigo por ter terminado. Quitéria não recusa o serviço. Recusa descobrir às três da manhã como ele funciona. Damião, da equipe dela, tem um filho pequeno e já pediu para sair da escala. Fausto, o gerente dos dois, contou o projeto como encerrado no dia da publicação, porque é assim que o quadro da empresa conta.
+
+Norbert Semmer e colegas dão um nome útil ao que Quitéria sente. **Tarefas ilegítimas** são as que alguém acha que não deveriam lhe caber, por serem desnecessárias ou por fugirem do papel. Em três estudos suíços, elas se associaram a mais ressentimento contra a organização, mesmo descontando outros problemas do trabalho [@semmer2015]. Estudos maiores, publicados em 2025 com 1.734 e 1.037 pessoas, acharam a ligação mais forte nas tarefas fora do papel do que nas desnecessárias. A parte que acompanha cada pessoa ao longo dos meses confirmou só parte do esperado [@stein2025]. Deste último lemos o resumo.
+
+Todos se apoiam no que as pessoas relatam, e nenhum trata de plantão de software. Usamos a ideia para fazer uma pergunta, e não um diagnóstico: o que tornaria **este** plantão legítimo para quem o recebe? Quitéria respondeu sem hesitar: ter sido consultada, ter autoridade para mudar o serviço e ter gente.
+
+### A negociação
+Quitéria chegou com um pedido: "devolvam". Saulo respondeu: "não dá". Fausto quase encerrou ali. O que abriu a conversa foi a lista dos 14 chamados, lida um por um. Em dez, nenhuma pessoa esperava: era um alarme de bateria que podia tocar de manhã. Em quatro, havia alguém diante de uma porta fechada.
+
+O combinado teve quatro partes:
+
+1. Os dez alarmes passam para as 8h, com o aceite escrito de Fausto. Se uma bateria acabar de madrugada por causa disso, a decisão foi dele.
+2. Por 90 dias, a escala é das duas equipes juntas. Com onze pessoas, cada uma faz menos de duas semanas nesse período.
+3. No fim, Quitéria recebe o serviço se os chamados com gente esperando ficarem em até quatro por mês e se ela tiver consertado sozinha ao menos dois.
+4. Se não ficarem, o prazo não se prorroga: a empresa contrata, ou a abertura volta para a peça antiga.
+
+O preço foi de Saulo. O projeto novo atrasou três semanas, e ele teve de explicar o atraso de algo que não era defeito seu. A alternativa, deixar com Quitéria, não atrasava projeto nenhum. Só gastava três pessoas em silêncio, até uma delas pedir demissão, e então o custo apareceria em outra folha.
+
+Descanso, sobreaviso e pagamento de plantão têm regra própria, e quem responde por ela é a área de pessoas, com o jurídico. Um acordo entre equipes não substitui isso.
+
+::: exercicio A linha que faltou na proposta
+Sua equipe vai separar um serviço de cobrança que outra equipe passará a atender. Escreva a seção "quem atende depois" da proposta, em até sete linhas.
+:::
+::: solucao
+Uma versão: "O serviço passa à equipe de cobrança, que tem quatro pessoas. Hoje, cada uma faz plantão a cada oito semanas, porque dividimos a escala com vocês; depois, seria a cada quatro. Perguntamos à equipe na terça, e a resposta foi: aceitam, se puderem mudar o serviço sem nos pedir e se os alarmes sem cliente esperando ficarem para a manhã. Durante 60 dias, a escala é conjunta. A passagem acontece quando eles tiverem resolvido três chamados sem nós. Isso custa à nossa equipe cerca de duas semanas de trabalho, que já estão no prazo. Se em 60 dias a condição não for cumprida, o serviço fica conosco."
+
+**Correção, de 0 a 5.** Mostra o efeito por pessoa, e não o total de chamados (1). Traz a resposta da outra equipe, e não uma suposição sobre ela (1). Põe na conta de quem separa o custo da passagem (1). Condição de passagem que se verifica (1). Diz o que acontece se ela falhar (1).
+:::
+
+**Um degrau acima.** Uma principal não aprova desenho de separação sem a escala dos dois lados, antes e depois. Uma diretora olha para o elogio na reunião geral: ela aplaudiu a publicação, e a publicação era metade do trabalho. Enquanto "pronto" significar "no ar", toda equipe rápida deixará um plantão para uma equipe calada. Uma mudança pequena resolve mais que um discurso: o projeto só conta como entregue quando quem ficou com ele diz que ficou.
+
 # agora
 ## Exercícios, da viagem de rede à decisão com dados que brigam
 ::: exercicio 1. O laço escondido

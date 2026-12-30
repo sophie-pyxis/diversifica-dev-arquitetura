@@ -438,6 +438,40 @@ Os três estudos não brigam. O efeito sobre as pessoas depende de quem pode diz
 - Os dados do time são usados para comparar pessoas?
 - Alguém já parou uma prática porque ela fazia mal, e o que aconteceu com essa pessoa?
 
+## Quando a agilidade chega por circular
+Uma empresa fictícia de manutenção de elevadores tem 14 times de tecnologia. Em março, todos receberam esta mensagem:
+
+*"A partir de 30 de junho, os 14 times trabalharão de forma ágil. Reunião diária às 9h30, sprint de duas semanas, quadro no modelo único. Otávio, da transformação, acompanhará a adesão. Não haverá exceções."*
+
+O time de Rosana faz o sistema que manda técnicos aos prédios. Há três anos, às 6h40, ela e dois colegas falam por dez minutos com quem está saindo para a rua. É ali que se descobre que o endereço aparece cortado na tela, ou que uma peça mudou de código. Às 9h30, os técnicos estão dentro de um poço de elevador. A circular criou uma reunião diária e, sem saber, acabou com a que servia.
+
+Rosana responde na mesma tarde: "isso é teatro". Vale parar antes de lhe dar razão inteira.
+
+**Celina**, a diretora que assinou, passou por um vexame em dezembro. Três times disseram que tudo ia bem até a véspera, e o conselho soube do atraso por um cliente. Ela quer enxergar os 14 do mesmo jeito. **Otávio** já viu "cada um faz como quer" virar desculpa para ninguém mostrar nada, e o seu contrato será avaliado pela adesão. **Edmar**, o desenvolvedor mais novo do time de Rosana, não acha a circular um teatro. Com ela, haveria uma lista à vista. Hoje a ordem do trabalho mora na cabeça de Rosana, e ele descobre as prioridades quando erra. Quem defende o jeito do time também defende, às vezes, o próprio lugar nele.
+
+A resposta que chegou a Celina foi escrita por Noa, principal da área. Ela tinha dois caminhos razoáveis à mão. O primeiro era cumprir e consertar depois: a ordem protege os times pequenos de anos de discussão, e a base comum ajuda quem muda de equipe. O segundo era pedir que cada time escolhesse: preserva o que funciona, e deixa Edmar sem a lista e Celina sem resposta. Noa separou o que a circular tinha misturado:
+
+- **Igual para todos, sem exceção.** Uma lista de trabalho visível, em ordem. A cada quinze dias, algo em uso mostrado a quem usa. Atraso avisado no dia em que se sabe.
+- **De cada time, por escrito.** Que reuniões faz, a que horas e com quem. Uma linha diz o que cada uma permite mudar.
+- **Data para rever.** Em 90 dias, comparam-se avisos de atraso e novidades em uso. Ninguém conta reuniões.
+
+O preço apareceu logo. Celina perdeu a frase "100% dos times ágeis", que já estava no rascunho da apresentação ao conselho. Cinco times pediram arranjos próprios, e dois ouviram não: um queria mostrar o trabalho uma vez por semestre. E Rosana teve de escrever a lista, em ordem, à vista de Edmar. Foi a parte de que ela menos gostou.
+
+**O que a pesquisa diz sobre mandar.** Riemenschneider, Hardgrave e Davis perguntaram a 128 pessoas que desenvolviam software, em uma grande organização, se pretendiam seguir a metodologia que ela havia implantado. A ordem da empresa pesava. Pesavam também a utilidade percebida, a compatibilidade com o jeito de trabalhar e a opinião de colegas e chefias [@riemenschneider2002]. Em outro artigo de campo, os mesmos nomes encontraram os quatro fatores de novo, e a ordem era o de influência direta **mais fraca**. A conclusão deles é que mandar não garante o uso continuado [@hardgrave2003].
+
+Isso não autoriza a frase "ordem não funciona". Ela funcionou, em parte. Lemos os dois resumos; os estudos medem intenção declarada, são anteriores à expansão do ágil e vêm cada um de uma só organização, talvez a mesma. O que sustentam é mais modesto: se a prática não parece útil nem cabe no dia, a circular compra a presença e pouca coisa além dela. Por isso a pergunta de Noa aos 14 times foi "o que isto atrapalha que hoje funciona?", e não "vocês concordam?".
+
+::: exercicio A resposta à circular
+O seu time recebeu uma ordem parecida, e uma das práticas exigidas acaba com algo que funciona. Escreva a resposta a quem assinou, em até oito frases. Depois escreva uma frase sobre o que você, pessoalmente, perde se a ordem valer.
+:::
+::: solucao
+Uma versão: "Celina, o objetivo de ver atrasos cedo é bom, e apoiamos. Às 9h30, os técnicos estão em serviço; a nossa conversa com eles é às 6h40 e mudou 11 itens da lista no último trimestre. Propomos manter esse horário. A lista em ordem e a demonstração a cada quinze dias, adotamos já na segunda. Se em 90 dias você souber de um atraso nosso por outra pessoa, passamos ao modelo único sem discutir. Pode responder até sexta?" E a frase pessoal: "perco a liberdade de mudar a ordem do trabalho sem explicar".
+
+**Correção, de 0 a 5.** Reconhece o problema real de quem mandou (1). Mostra com um fato o que a prática atual muda (1). Aceita alguma parte que custa ao próprio time (1). Oferece um critério que pode dar razão ao outro lado (1). A frase pessoal nomeia uma perda verdadeira, e não uma virtude disfarçada (1).
+:::
+
+**Um degrau acima.** Quem é principal traduz a ordem em dois ou três resultados inegociáveis e leva a tradução a quem assinou, antes que 14 times inventem 14 obediências. Uma diretora reconhece o caminho da circular. Em dezembro, três times esconderam um atraso porque o último a avisar tinha sido chamado à sala dela. A resposta foi exigir reuniões, e reunião nenhuma conserta o que acontece com quem avisa. O combinado sobre o que conta como pronto, que também muda de sentido quando vem de cima, está em [aula:dod].
+
 ## No Brasil, o dado conta sobre expectativa, cultura e contrato
 A pesquisa nacional mais citada é a de Melo e coautores, com 471 respostas colhidas em 2011. O principal motivo para adotar ágil era aumentar a produtividade, marcado como muito importante ou mais por 91%. A iniciativa vinha sobretudo dos times e de lideranças técnicas, e não da alta direção [@melo2013, p. 12-13]. A amostra é de conveniência, reunida em listas e eventos da comunidade, o que tende a ouvir quem já gosta do tema. E o motivo declarado contrasta com o texto de 2001, que fala em valor para o cliente e em simplicidade, e não em produzir mais.
 

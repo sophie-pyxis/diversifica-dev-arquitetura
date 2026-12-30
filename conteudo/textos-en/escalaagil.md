@@ -450,6 +450,44 @@ And there is a finding that deserves to be read aloud. At the public body, auton
 
 Casper Lassenius and Torgeir Dingsøyr propose that we stop speaking of autonomy as a single thing. They separate 21 types of decision, in three areas, and five levels of who decides, from the individual to the project [@lassenius2025, p. 1, 5]. It is a preliminary proposal, with an immediate use: instead of arguing whether the method “takes autonomy away”, list the decisions and mark who decides today and who will decide afterwards.
 
+## The forecast that became a demand teaches people to forecast less
+Start with the numbers, which are invented. A toll road operator has six teams that plan the quarter together: tolls, cameras, breakdown recovery, message signs, app and billing.
+
+| Quarter | Items forecast | Items delivered | “Predictability” |
+|---|---|---|---|
+| 1 | 52 | 37 | 71% |
+| 2 | 38 | 37 | 97% |
+
+Evandro, the vice-president, showed the last column to the board as the great improvement of the year. Look at the two in the middle. The road received 37 things in both quarters. What changed was what people were willing to say out loud.
+
+Between one and the other, there was a meeting. Evandro put up the list of the six teams, from the highest rate to the lowest. The signs team came last, with 4 out of 11. Jurandir, who leads it, explained that seven items depended on roadworks. “Then you shouldn't have promised”, replied Evandro. He did not shout. The sentence was enough, and the following quarter Jurandir forecast four.
+
+Suzana runs the joint planning and saw it all from the front row. She also knew what had vanished. In quarter 1, the signs list included “warn of fog in the hills, depends on the roadworks”. It was a poor forecast and an excellent piece of information: it told the roadworks that somebody was waiting for them. In quarter 2, the item was nowhere to be found. The roadworks finished in August, and the fog went without a warning until November, because nobody else had said they needed one.
+
+**Where the demand came from.** Evandro has a date with the body that oversees the concession, and a delay there becomes a fine. When he asks “can I count on this?”, he wants an answer that can bear a fine. The question is legitimate. The planning gave him a list of 52 wishes, without saying which of them would take weight. The teams wanted to be able to get a forecast wrong without a hearing. And Suzana had an interest she preferred not to look at: her bonus goes up with the predictability rate. The rise from 71% to 97% had paid her as well.
+
+Economics has a name for what Jurandir did, the **ratchet effect**: if showing more today raises tomorrow's requirement, it pays to show less. Charness, Kuhn and Villeval set up the situation in a laboratory. Those doing the work held back output substantially when there was no competition between firms or workers. When there was, the effect nearly disappeared [@charness2011]. The second half is awkward for our explanation, because a ranking is a competition too. But there they were competing **for contracts**, free to go elsewhere. Jurandir competes for the right not to be shamed, and he cannot take the signs to another road. The transfer is this lesson's, and we read the article's abstract.
+
+**The new design.** Suzana took Evandro a sheet with two lists, and not one.
+
+- **Commitments.** At most one per team, with slack, signed by the team and by Evandro. These are the ones he can quote to the regulator. If one of them wobbles, the warning goes out the same day, and the conversation is about what to clear from its path.
+- **Forecasts.** Everything else, as a range, with the dependency written beside it. Nobody calculates a rate on them. What gets measured is something else: how many dependencies came to light in time for somebody to act.
+
+There was another reasonable way out, which was to keep the rate and stop showing it by team. It is less work and removes the shame. It leaves the incentive standing, which would go on paying Suzana for everyone to forecast little.
+
+Evandro accepted, and the price fell on him first. The board's table lost its handsome line, and one board member asked why the 97% had gone. The list of commitments had six items, and he was hoping for twenty. Two teams said they felt less pressed and, at first, delivered less. Suzana asked for her bonus to stop depending on the rate before she proposed the change. Had she asked afterwards, the proposal would have looked like a sacrifice. Had she not asked, somebody would have noticed in the end.
+
+::: exercicio Two lists for someone who wants one
+Take the last forecast your team gave. Choose **one** item you would sign with a fine attached and write the commitment, with the condition that would bring it down. Choose another that you were only forecasting and write it as a range, with its dependency. Finally, answer in two sentences whoever says: “if you're not going to meet it, why tell me?”.
+:::
+::: solucao
+Commitment: “The signs on the southern stretch show the right speed limit by 20 June. It falls if power at kilometre 40 is not back by 1 June; I will tell you on the 2nd.” Forecast: “Fog warning in the hills: July to September, depends on the roadworks releasing the post.” Answer: “We tell you because the roadworks need to know somebody is waiting for them. If this list is policed like the other one, it shrinks, and you find out about the fog from the newspaper.”
+
+**Marking, from 0 to 5.** The commitment has a date, a condition and a day for the warning (2). The forecast is a range and names whom it depends on (1). The answer says what the forecast is good for to the person receiving it (1). Does not promise that all will go well, nor use uncertainty to dodge the commitment (1).
+:::
+
+**One step up.** A principal distrusts predictability that rises without delivery rising alongside it, and asks what has vanished from the list. A director or a vice-president looks at what was bought: with a sorted table and one short sentence, Evandro traded the information of six teams for a number for the board. The fog without a warning began on that screen. The three conversations that got mixed up there, forecasting, wanting and promising, are taken apart in [aula:estimativa].
+
 ## The quarter in which everything gets worse
 Those who adopt a scaling method learn while they deliver. Dina Koutsikouri and colleagues followed a train at a Swedish manufacturer for a year, with 25 interviews and group conversations, from the point of view of those who work there. People described confusion, anxiety and a long period with less output, although the goal was to speed up. One person who tests software said they wanted to get back to the level of before [@koutsikouri2020, p. 157-159].
 

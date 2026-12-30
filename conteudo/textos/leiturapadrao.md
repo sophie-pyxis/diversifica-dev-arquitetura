@@ -568,6 +568,51 @@ Um desenho de acesso distribui poder, e vale olhar para quem.
 
 Nada disso é motivo para voltar à escrita aberta. São custos do desenho, e quem os esconde perde a confiança de que o desenho precisa.
 
+## "Seu privilégio foi revogado"
+Falta a pessoa que tinha a escrita e deixou de ter. Os casos anteriores falam de quem pede. Este fala de quem perde. É composto e fictício, com números inventados.
+
+O e-mail automático saiu em uma sexta, às 18h02:
+
+::: exemplo O aviso que Osvaldo recebeu
+"Prezado usuário, seu privilégio de escrita no banco PESAGEM foi revogado por não conformidade. Em caso de dúvida, abra um chamado."
+:::
+
+Osvaldo trabalha em uma usina de açúcar. Tinha aquele acesso havia dez anos, desde a noite em que consertou a balança dos caminhões no meio da safra e o diretor mandou "deixar com ele". Na segunda, às 5h10, um caminhão entra com a placa digitada errada, e a pesagem trava. Ele abre a tela, vê a recusa, e só então entende o e-mail. Ficam 38 caminhões parados por 2 horas e 20 minutos. São quase 89 horas de caminhão, com a cana perdendo qualidade no sol.
+
+"Dez anos sem errar um registro", ele diz a Noêmia, que cuida da plataforma. "E eu sou o não conforme."
+
+### Os dois tinham razão antes de sexta
+Noêmia tem 14 pessoas com escrita em produção e um apontamento da auditoria com data. No ano passado, um comando sem filtro alterou 212 pesagens de uma vez. Não foi Osvaldo. Ela não lembra a ele, porque sabe como soaria.
+
+Osvaldo não pensa em norma. Para ele, o acesso era a única coisa que a empresa lhe deu por mérito, sem cerimônia e sem aumento. Perdê-lo por mensagem automática foi ouvir que o mérito acabou.
+
+Ela puxa o registro dos últimos 90 dias, coisa que devia ter feito antes. Das 14 pessoas, nove nunca usaram a escrita. Houve 117 alterações, 96 feitas por Osvaldo. Dessas, 71 eram a mesma: placa trocada na entrada. O dado dizia duas coisas ao mesmo tempo. Tirar a escrita de nove pessoas não custaria nada. E Osvaldo era, havia dez anos, **o botão que faltava**.
+
+### Devolver, segurar ou outra coisa
+Devolver o acesso naquela manhã acalmaria a balança. Antes do almoço, dois colegas pediriam o deles, com o mesmo argumento, e a auditoria acharia tudo igual. Segurar, e pôr alguém de plantão às 5h, cumpriria a regra. A pessoa do plantão não sabe o que é uma pesagem.
+
+Noêmia faz um terceiro caminho, e ele tem defeitos. Osvaldo volta a escrever por 30 dias, só na tabela de entrada, com o valor de antes e o de depois, e com a balança como segunda pessoa. Nesse mês, os dois constroem o programa "corrigir placa", que serve a qualquer turno. O apontamento da auditoria fica aberto mais um mês, com o nome dela e o motivo.
+
+O que o caminho não resolve: no dia 31, Osvaldo perde o acesso do mesmo jeito. Ganha o próprio nome na tela do programa e a tarefa de ensinar três turnos. Ele diz que está bem. Noêmia não tem certeza, e não finge que tem.
+
+### Explicar muda alguma coisa?
+Jerald Greenberg estudou uma perda parecida na forma: a proibição de fumar em uma empresa, anunciada a 732 funcionários de escritório. Os anúncios variavam na quantidade de informação sobre o motivo e no cuidado com o incômodo de cada um. Informação ajudou a aceitar. Cuidado ajudou. Os dois juntos ajudaram ainda mais. Quem fumava muito foi quem **menos** aceitou, e também quem mais ganhou com o anúncio bem feito. Para quem não fumava, a forma do anúncio não fez diferença [@greenberg1994].
+
+Lemos o resumo. Os questionários foram respondidos logo depois do anúncio, e nada diz sobre a segunda-feira seguinte. Mesmo assim, o desenho cabe aqui. As nove pessoas que nunca usaram a escrita podiam receber qualquer e-mail. Osvaldo, não. E uma boa explicação aumenta a aceitação de quem perde **sem transformar a perda em ganho**.
+
+O estudo carrega um risco, e convém dizê-lo. Se o cuidado faz aceitar, ele também serve para passar uma decisão ruim. O teste é a ordem dos fatos: se Noêmia tivesse conversado antes de sexta, teria descoberto as 71 placas, e **a decisão** teria mudado. Conversa que não pode mudar nada é anúncio.
+
+::: exercicio Reescreva o aviso
+Você é Noêmia, uma semana antes daquela sexta, já com o registro na mão. Escreva a Osvaldo, em até oito frases, no meio que achar melhor. Diga qual meio escolheu.
+:::
+::: solucao
+Uma versão, dita no posto da balança, às 6h, e confirmada por escrito: "Vou tirar a escrita direta de todo mundo até o fim do mês, inclusive a minha. No ano passado, um comando errado mudou 212 pesagens, e hoje eu não teria como impedir outro. Vi que você fez 96 das 117 correções dos últimos três meses, e 71 foram placa. Isso é um programa que nós devíamos ter feito há anos. Preciso de você para desenhá-lo. Até ele funcionar na sua madrugada, o seu acesso fica. O que mais você conserta que não aparece nesse registro? E o que eu não estou vendo?"
+
+**Correção, de 0 a 5.** Diz o motivo com fato, sem apontar Osvaldo (1). Mostra que olhou o trabalho dele (1). Não retira antes de existir substituto (1). Faz ao menos uma pergunta que pode mudar o plano (1). Diz claramente que a escrita vai acabar, sem esconder no meio do elogio (1).
+:::
+
+**Um degrau acima.** Quem é principal lê o registro de uso antes de cortar, e trata a pessoa com mais alterações como a melhor fonte de requisitos da casa. Uma diretora repara em quem criou a situação. "Deixa com ele" foi uma decisão da direção, dita em uma noite de safra, sem prazo e sem reconhecimento no cargo. Durante dez anos, a usina pagou Osvaldo com um acesso. Quando o tirou, ninguém percebeu que estava tirando um pagamento.
+
 ## Um programa que age sozinho não tem cuidado
 Tudo o que a aula disse sobre pessoas vale com mais força para um assistente que escreve e roda comandos. Ele não cansa e também não hesita. Uma instrução em português, "não altere produção", é um **aviso**, no sentido da nossa tabela: depende de o programa ler, entender e obedecer. A identidade de leitura não depende de nada disso. A aula [aula:menorprivagente] desenvolve o assunto. A regra curta é não dar a um programa que decide uma credencial que você não daria a uma pessoa no primeiro dia.
 

@@ -239,6 +239,53 @@ Stirman e colegas criaram um roteiro para descrever mudanças em práticas de sa
 
 A última linha é acréscimo desta aula. Sem ela, a adaptação fica órfã: daqui a dois anos, alguém encontrará um intervalo estranho e não saberá se pode mexer. O lugar natural desse registro é o documento de decisão, tratado em [aula:adr].
 
+## Nove de nove: a adaptação que ninguém podia contar
+A tabela acima supõe que alguém possa preenchê-la sem medo. Nem sempre pode. O grupo de laticínios, as pessoas e os números desta cena são fictícios.
+
+O grupo comprou uma queijaria de 14 pessoas. Todas as sete unidades seguem o mesmo padrão de sistemas distribuídos, com nove itens: outbox, chave no destino, conferência diária, saga, plantão de 24 horas e mais quatro. Uma vez por ano, cada unidade marca **sim** ou **não** em cada um. O painel da diretora de tecnologia, Clarice, mostra 100% há dois anos.
+
+Em junho, a queijaria pagou duas vezes 38 produtores de leite. Jurandir, arquiteto do grupo, vai ajudar e abre o código. Dos nove itens, há cinco.
+
+Ivonete, que cuida sozinha dos sistemas da queijaria, não disfarça: "marquei sim em tudo. Um **não** abre comitê, plano de ação e reunião toda semana. Eu tenho 60 horas por mês para sistemas. Só o plantão de 24 horas pede uma pessoa acordada as 720 horas do mês. E o formulário não tem *não se aplica*".
+
+### Uma mentira pequena com vários autores
+Não falta quem veja aqui uma pessoa desonesta. Olhe os quatro itens ausentes antes de aceitar.
+
+| Item ausente | Pela pergunta desta aula | Era grave? |
+|---|---|---|
+| Saga | há dois passos, sem o que coordenar | não |
+| Plantão de 24 horas | nada roda depois das 22h | não |
+| Chave no destino | o aviso pode chegar duas vezes | **sim**, é núcleo |
+| Conferência diária | era a última defesa | **sim**, é núcleo |
+
+Ivonete sabia dos dois primeiros e tinha razão neles. Dos outros dois, não sabia: achou que "outbox pronto" já incluía a chave. O **sim** falso escondeu, no mesmo gesto, uma adaptação boa e um buraco. Se ela pudesse ter escrito o que mudou, alguém teria visto o buraco em uma leitura de dez minutos.
+
+Isso combina com um estudo de Gabriel Szulanski sobre 122 transferências de boas práticas dentro de oito empresas. A explicação costumeira para a prática que não pega é falta de vontade. As barreiras maiores que ele encontrou eram outras: quem recebe ainda não tem o conhecimento para aproveitar, não está claro o que faz a prática funcionar, e a relação entre quem manda e quem recebe é difícil [@szulanski1996]. Patricia Bromley e Walter Powell chamam de desacoplamento a distância entre a regra e a prática, e avisam de outra menos notada: cumprir tudo e o resultado não vir [@bromley2012]. Dos dois lemos o resumo. Nenhum trata de software, e nenhum absolve um formulário falso.
+
+### O que Jurandir faz com o que ouviu
+Ivonete contou porque confiou nele. Ele tem três caminhos, e nenhum sai de graça.
+
+- **Consertar e calar.** Os dois itens entram em duas semanas, e ela fica protegida. Só que as outras seis unidades talvez tenham o mesmo buraco, e ele passa a guardar um segredo que um dia será perguntado.
+- **Relatar o formulário falso.** É verdadeiro, e a próxima pessoa a quem ele perguntar algo vai mentir também.
+- **Contar o fato e o motivo, com ela sabendo antes.** Ele não pode prometer que não haverá consequência.
+
+Ele disse a ela, ainda na queijaria: "isto eu não posso guardar, porque houve pagamento em dobro. Posso contar como aconteceu, e quero que você leia antes de eu mandar. Quer escrever a sua parte?". Ela quis. Pediu para trocar "omitiu" por "não havia onde declarar", e deixou no texto que não avisou ninguém do que faltava. As duas frases eram justas.
+
+O formulário ganhou uma terceira resposta, **atendemos de outro jeito**, com as perguntas da tabela acima e validade de um ano. Itens de núcleo não aceitam essa resposta. As sete unidades tiveram 30 dias para refazer a declaração sem punição pelo que estava errado. Quatro das outras seis mudaram alguma linha. O painel caiu de 100% para 71%: 45 dos 63 itens cumpridos à risca, 13 atendidos de outro jeito e 5 que faltavam de verdade.
+
+O preço apareceu em lugares diferentes. Clarice levou ao conselho um número pior do que o do ano anterior. Jurandir ganhou 13 adaptações para ler todo ano. E quem tinha implantado os nove itens de verdade, em uma unidade grande, perguntou por que fez tudo aquilo. A resposta honesta é que ali havia volume que justificava, e que isso também deveria estar escrito.
+
+::: exercicio Peça uma dispensa que se sustente
+O padrão da empresa exige um plantão de 24 horas. O seu sistema funciona das 6h às 22h, e a equipe tem duas pessoas. Escreva o pedido de adaptação em até seis linhas.
+:::
+::: solucao
+Uma versão: "Pedimos atender o item 7 de outro jeito. O item existe para que uma parada não passe a noite sem resposta. Nada nosso roda das 22h às 6h: o que chega nesse período fica na fila e é tratado de manhã, com até oito horas de espera. No lugar do plantão, haverá um alarme às 5h30 se a fila não andar, e uma de nós atende. Isso não cobre uma falha de segurança à noite, e para ela precisamos do plantão do grupo. Vale por um ano, ou até o sistema passar a funcionar depois das 22h."
+
+**Correção, de 0 a 5.** Diz para que serve o item, e não só que ele é pesado (1). Mostra que a função continua atendida, com número (1). Declara o que **não** fica coberto (2). Dá prazo e o fato que encerra a dispensa (1). Pedido que só fala do tamanho da equipe recebe no máximo 1.
+:::
+
+**Um degrau acima.** Uma principal mede um padrão também pelas exceções declaradas. Zero exceções em sete unidades tão diferentes era o sinal, e ficou dois anos no painel, em verde. Uma diretora reconhece o que o verde custou. Ela pediu 100%, cobrou quem dizia **não** com reunião semanal e recebeu exatamente o que pediu. Ivonete assinou o formulário, e foi Clarice quem definiu o preço de dizer a verdade nele.
+
 ## A regra brasileira já vem com régua
 A terceira condição do programa, `regra`, é um sim ou não. Os textos em vigor são mais finos. Foram lidos em 26 de dezembro de 2026; confirme com o jurídico quais alcançam você.
 

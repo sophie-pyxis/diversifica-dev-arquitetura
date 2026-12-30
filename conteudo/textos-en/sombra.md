@@ -509,6 +509,54 @@ The table has a deliberate absence: "irrelevant". Whoever marks a difference as 
 
 The fifth row causes the most friction. The old system has been wrong for eight years, and the new one is right. Switching the new one on **changes** what people pay. To them, no defect was corrected: there was a price rise. The choice between copying the error, correcting it on the day of the switch or correcting it later is not a technical one. It is nearly always safer to copy the error first, with the decision recorded, and correct it on another date. That way, if something goes wrong, there is one candidate cause, not two.
 
+## Thirty-seven lines that did not belong to the project
+"Only 37 left. They are all the same, and the error is in the old system. Shall I mark them as expected, and we cut over on the 30th?"
+
+The message is from Hélder, who leads the replacement of the grants system at Fundação Arandu. Salete, who triages the list, read it and did not answer for two days. The case, people and numbers included, is fictional.
+
+The foundation pays 4,180 grant holders a month. The rules give a fieldwork supplement of £90 **per project**. The old program pays one per person. Thirty-seven grant holders have two projects. The new system gets it right, and so they appear on the list every month, with the same difference and the same sign.
+
+Salete has looked after the old system for fourteen years, and this was not the first time she had seen it. In 2021 she wrote to the coordinator of the day: "people with two projects get only one supplement, is that right?". He did not reply, and she did not ask again. Now the question was back, with a name, a number and an amount.
+
+### Two days of silence had three explanations
+**Hélder** did not want to hide anything. The project's target is "zero differences without a cause", and this one has a cause. By the letter of the rule, he is right. An old debt is out of scope, and he has seen projects die from trying to mend the world on the way.
+
+**Salete** feared one sentence: "so you knew?". She had known of a doubt, and not of an error. The gap is wide to her, and it vanishes in a set of minutes.
+
+**Aurélia**, the finance director, still knew nothing. Hélder assumed she would say no, with the year's budget closed. Nobody had asked her.
+
+The sums at stake:
+
+- Each month, £3,330 is missing.
+- The error is at least six years old. If it had always been 37 people, that would be £239,760, or £6,480 each. It is an order of magnitude: the number of people has changed, and somebody has to count month by month.
+
+### Two decisions were stuck together as one
+Hélder was asking what to do **with the line on the list**. There was another question, about what to do **with the people**, and it belonged neither to him nor to Salete.
+
+For the line, the previous section advises copying the error and fixing it on another date. Here the advice hurts. Copying means writing into a new program a rule known to be wrong, and underpaying for one more month. Fixing it on cutover day pays correctly and spoils the evidence: if the total moves, nobody knows whether it was the rule or a defect.
+
+Salete found a third way. The two systems stay the same, error included, until one month-end after the cutover. Meanwhile, the 37 receive the supplement through a manual entry, starting with this month's payroll. The comparison stays clean, and nobody waits for the project in order to be paid.
+
+The price has a name too. It is 37 manual entries a month, made by her. And there is a trap with a date on it: on the day the new system is corrected, the manual entry has to stop, or everyone is paid twice. The line went into the cutover plan, with an owner and a check.
+
+The old debt went to Aurélia the same day. How far back, in what form and with what notice are questions for her, with the legal team. The project brought the fact, the sum and the 2021 message.
+
+::: exercicio Tell the person who did not ask
+Write the message from Hélder and Salete to Aurélia, in up to seven sentences. She does not know that the comparison found an old error, and she has promised the board a cutover on the 30th.
+:::
+::: solucao
+One version: "Aurélia, comparing the two systems has shown an error in the old one, and not in the new one. For at least six years, people with two projects have received one fieldwork supplement instead of two. Today that is 37 people and £3,330 a month. The total going back may come close to £240,000, and it still has to be counted. The cutover on the 30th still stands. We are asking for two things: approval by Friday of this month's manual payment, and a decision with the legal team on how to treat the past. Salete raised the doubt in 2021 and had no reply; we attach the message, because you will need the date."
+
+**Marking, from 0 to 5.** Says whose error it is and who was affected, with a number (1). Separates what is known from what is estimated (1). Separates the current month from the old debt (1). Asks for a decision with a date (1). Tells the story of 2021 as a fact, without accusing the coordinator or exposing Salete (1). Loses a point for burying the matter at the end of a report on the cutover.
+:::
+
+### Research on errors that come to light
+Amy Edmondson studied medication errors in teams at two hospitals. The teams differed in how many errors they made, and also in how likely they were to **notice** them and learn from them [@edmondson1996]. For anyone reading a list of differences, the consequence is direct: a short list may be the sign of a good system or of a frightened triage. The number alone does not tell the two apart.
+
+And the fear that telling people will bring a flood of claims? A university hospital in Michigan began telling patients about errors and offering compensation. Lawsuits fell from 2.13 to 0.75 a month per 100,000 patient encounters [@kachalia2010]. It is a before and after, claims were already falling in the state, and the authors say that the design does not prove cause. We read the abstract of both studies. Neither deals with payroll. They do not guarantee that Aurélia will be well received. They weaken the sentence "if we tell them, it will be worse".
+
+**One step up.** Before switching the shadow on, a principal agrees where a defect **in the old system** goes, with an owner and a deadline, because one nearly always turns up. Aurélia has more to reconsider. She asked for "an empty list by the 30th" and, without meaning to, rewarded whoever closed the line fastest. It was also her own house that left a question from 2021 unanswered. The shadow only repeated it, with 37 names.
+
 ## The one-penny slack that costs ten thousand pounds
 "We accept a difference of up to one penny." The sentence sounds prudent, and the first pass has already given the example that knocks it down. The program compares 8,000 amounts with the slack switched on.
 

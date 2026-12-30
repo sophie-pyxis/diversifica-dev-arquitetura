@@ -416,6 +416,46 @@ Quatro combinados reduzem o risco:
 - A ata pública traz as decisões; as falas ficam na sala. Dingsøyr e colegas suspeitam que atas abertas a todo o projeto, inclusive ao cliente, tenham suavizado as críticas [@dingsoyr2018, p. 5].
 - Nada dito ali entra em avaliação de desempenho.
 
+## A cadeira do fundo
+Uma cooperativa fictícia de táxi tem um time de sete pessoas que cuida do aplicativo. Abílio chefia o time e gosta dele. Em toda retrospectiva, senta-se no fundo e avisa: "finjam que não estou aqui, sou um de vocês". Faz seis encontros que as atas falam de testes, de café e de fuso horário.
+
+Yara conduz. No sétimo encontro, ela pede que cada pessoa escreva em silêncio um fato que atrasou a quinzena. Lê os papéis em voz alta.
+
+"Quatro versões prontas esperaram liberação. Média de três dias."
+
+Silêncio. Dirceu examina a tampa da caneta. Quem libera versão é Abílio, e só ele.
+
+"Isso é comigo?", diz Abílio, sorrindo. "Ótimo que apareceu. É uma fase, tenho viajado muito. Depois eu vejo. Quem escreveu?"
+
+Ninguém responde. Nádia propõe falar dos testes.
+
+A cena durou quarenta segundos, e nela houve um chefe gentil, um fato medido, um convite a falar e nenhuma mudança. Repare nas três coisas que Abílio fez sem maldade. Explicou antes de perguntar. Pediu o nome. E deixou o "depois" sem data.
+
+**O que cada um estava protegendo.** Abílio libera sozinho porque, no ano passado, uma versão ruim deixou 90 motoristas sem corrida em uma véspera de feriado, e foi ele quem atendeu os telefonemas. Ele acha que ninguém reclama porque ninguém se incomoda. Dirceu, que escreveu o papel, tem a avaliação anual no mês seguinte. Nádia mudou de assunto por delicadeza com os dois. Yara recebe do time a queixa e, do chefe, o salário.
+
+**O que a pesquisa acrescenta.** Leigh Tost, Francesca Gino e Richard Larrick puseram grupos para resolver problemas em conjunto e fizeram parte das pessoas que lideravam **sentir-se** mais poderosas. Essas lideranças ocuparam mais tempo de fala, os grupos se comunicaram menos abertamente e renderam menos [@tost2013, p. 20-21 e 39 do manuscrito]. Só acontecia quando a pessoa tinha o cargo: o grupo colaborava com o próprio silêncio. E há um achado que ajuda Yara. Quando se lembrava à liderança que as outras pessoas eram necessárias ao resultado, o efeito praticamente sumia [@tost2013, p. 39 do manuscrito]. São simulações de uma aula ou de laboratório, com estudantes, grupos de três a seis pessoas e chefias que duravam uma hora. Abílio quase não fala. O estudo não cobre o chefe calado cujo olhar já cala os outros, e essa parte continua sendo observação da aula. Ele sugere, porém, que a frase útil não é "fale menos". É "precisamos do que eles sabem, e você não tem como saber sozinho".
+
+**A decisão de Yara.** Na mesma tarde, ela pensou em três movimentos.
+
+O primeiro era pedir que Abílio não viesse mais. A conversa ficaria franca no dia seguinte, e a liberação continuaria a depender de quem não ouviu. O segundo era levar a queixa a ele, em nome do time. É rápido, e transforma Yara em mensageira: na próxima vez, ninguém escreve, porque ela conta. O terceiro era levar **só o fato** e pedir a ele uma atitude visível, na frente de todos. Demora mais, e depende de Abílio aceitar um desconforto.
+
+Ela foi pelo terceiro, com poucas frases, ditas a sós: "O papel dizia três dias. Conferi nas datas: 3,2. Não vou dizer quem escreveu, e peço que você não pergunte de novo. No próximo encontro, você pode abrir dizendo o que vai testar e sair depois de dez minutos?"
+
+Abílio não gostou do pedido sobre o nome. Ficou dois dias seco com ela. No encontro seguinte, abriu assim: "Eu liberava tudo porque tenho medo de outra véspera de feriado. Por duas semanas, quem revisou libera, menos na sexta. Se der errado, o telefonema continua sendo meu". E saiu. O experimento tinha regra, medida e data, como manda esta aula. Nenhum dos outros seis podia tê-lo proposto.
+
+O preço ficou com mais gente. Uma versão liberada por Nádia quebrou o recibo por uma tarde. E Dirceu nunca soube se o chefe tinha descoberto o autor do papel. Yara também não soube.
+
+::: exercicio Trinta segundos na cadeira do fundo
+Primeira parte: você é Abílio, e o papel acaba de ser lido. Escreva o que diria, em até três frases. Segunda parte: você conduz, e quem chefia respondeu como na cena. Escreva o que diria **ali**, na hora, para o assunto não morrer. Terceira parte: diga em que caso a pessoa que chefia não deveria estar na sala de modo nenhum.
+:::
+::: solucao
+Abílio: "Esse atraso sou eu. Não preciso saber quem escreveu. No dia 25, trago uma proposta, e quero que vocês me digam agora o que não pode piorar." Quem conduz: "O papel fica no quadro com a data de volta, dia 25. Vamos ao próximo, e o nome não importa para isto". A chefia fica fora quando o assunto é a conduta dela com alguém, quando há avaliação ou demissão em curso, ou quando o time pede. Se houver humilhação ou assédio, a retrospectiva não é o lugar: existe o canal próprio da organização, e quem conduz deve saber qual é.
+
+**Correção, de 0 a 5.** A fala da chefia assume sem se explicar (1), dispensa o nome (1) e tem data (1). Quem conduz mantém o assunto vivo sem encurralar ninguém (1). O caso de ausência é concreto e reconhece o canal certo para o que é grave (1).
+:::
+
+**Um degrau acima.** Quem é principal nota que uma retrospectiva sem assunto difícil por seis encontros é um dado, e pergunta o que o time decidiu não dizer. A diretora de Abílio tem um espelho próprio. Depois da véspera de feriado, ela lhe disse: "que isto não se repita". Ele obedeceu do único jeito que dependia só dele, virando a porta por onde tudo passa. Os três dias de espera nasceram naquela frase, e só ela pode trocá-la por outra: "que risco você aceita, e em que dia da semana?". O que sustenta a conversa quando a chefia está na sala é assunto de [aula:segpsico].
+
 ## Trocar de jogo renova a conversa e não garante a mudança
 Quando a retrospectiva cansa, o conselho mais comum é mudar a dinâmica: barco, humor do mês, premiação. Há dois estudos sérios sobre isso.
 

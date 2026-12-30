@@ -456,6 +456,43 @@ Three reasons explain the shrinking, and the library will face all three:
 
 The prediction for the network should, as a rule, be smaller than the pilot's result. Whoever promises the mayor the same 12 points has already lost the next meeting.
 
+## The pilot worked, and the spreadsheet did not say why
+In Valdete's notebook there are 160 addresses crossed off. Beside some of them, a phrase: "gran sorts, grandson mixes"; "thinks pizza boxes go in"; "come back Thursday, after seven".
+
+Valdete works for a fictional recycling company. The pilot was testing one thing only, a sticker on the bin saying what goes in. In eight weeks, the rubbish mixed in with the recycling fell from 28% to 13% on her route. On the comparison route, it went from 27% to 25%. The difference is 13 points, and the comparison was well made. Murilo, the manager, already had the sentence for the report: "the sticker works; take it to all 12 routes".
+
+The notebook turned up by chance, on the lorry's dashboard. After her shift, Valdete went from door to door, about 9 hours a week. Nobody asked her to. Nobody paid.
+
+### What kept each of them quiet
+She was not hiding it to deceive. She feared being told that unauthorised overtime is misconduct, and she badly wanted it to work: that street is her sister's. Murilo did not ask, although the number had struck him as odd. The contract with the city expires in four months, and a good pilot is the best argument he has. Odete, the director, praised "Valdete's grit" at a meeting, without knowing what she was talking about.
+
+Do the sum of what the report was promising without saying so. Nine hours on 12 routes are 108 hours a week, the work of almost three people on a 40-hour week. If the effect came from the sticker, expanding costs paper. If it came from the visits, it costs wages, or it costs the evenings of twelve people.
+
+### The second turn
+Murilo could send the report and leave the notebook in the lorry. He could forbid the visits, in the name of the rules, and lose what might be the good part. He did something less comfortable: he told Odete and asked for eight weeks. Three groups of routes drawn at random: the sticker only; sticker and visit, with the time paid and at most 4 hours a week; and nothing, until their turn. The 72 hours Valdete had already worked went to the personnel department to settle, and not into a thank-you note.
+
+Her first reaction was bad. "I help, and you pay me to help less?" Murilo had no good answer. He said that four hours was what another person, with no sister on that street, could bear to repeat for a year.
+
+**The price.** The announcement was two months late, inside a contract that expires in four. The second turn may show a smaller gain, and the city will ask about the earlier number. And part of what Valdete did, the conversation with no fixed end, does not fit in the plan.
+
+### Dedication gets tired too
+Mark Bolino and colleagues followed 273 people and those who worked beside them, at more than one point in time. They were looking for the tiredness that comes from doing more than the job asks. Extra effort went more closely with tiredness when the person felt little support from the company. And those who got tired helped less afterwards [@bolino2015]. We read the abstract. The same work blocks the hasty reading: with good ties between colleagues and little pressure, help came with less tiredness, and not with more. Helping is not the problem. The problem begins when the plan counts on it and does not say so.
+
+::: exercicio Who was holding up your pilot?
+A new way of serving customers cut drop-outs from 20% to 12% in a month. You find out that Breno, one of the six agents, was phoning those who had dropped out in the evenings. Write the sentence for the report, the conversation with Breno, in up to four sentences, and the design of the next turn.
+:::
+::: solucao
+**Report.** "Drop-outs fell by 8 points with the new service **and** with unplanned evening calls. This test does not separate the two."
+
+**Breno.** "I found the calls, and they may be the best part. I do not want them to depend on your evenings. Tell me what people were saying. The hours you worked go to the personnel department today."
+
+**Next turn.** By random draw, some cases with the new service and some with it plus a call during working hours, with the time recorded.
+
+**Marking, from 0 to 5.** The report mentions the help that was not in the plan (1). Does not promise the 8-point gain when expanding (1). Acknowledges Breno without a telling-off and without turning him into a hero (1). Deals with the hours through the right channel (1). The next turn separates the effects and puts the time in the sum (1).
+:::
+
+**One step up.** A principal adds a line to every test plan: "who did something that was not written down, and how many hours was it?". A director looks again at her praise. Applauding grit, without asking what it was made of, told twelve crews the price of being mentioned at the next meeting.
+
 ## The method did not fail, it was not used? Beware of that defence
 When a programme of cycles fails, there is a ready answer: "they did not do it properly". The data give it some support. In the English programme studied by McNicholas and colleagues, only 2% of the 421 cycles met all six criteria, even with support [@mcnicholas2019]. In a Nigerian state, an adapted version had a very good design and a flawed execution: repeated cycles fell short by 17% and documentation by 50% [@eboreime2021].
 

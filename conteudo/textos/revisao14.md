@@ -362,6 +362,64 @@ O consumidor de créditos guarda as chaves vistas por 24 horas. Uma mensagem fal
 (d) Torne a chave permanente onde o fato é permanente: uma restrição de unicidade na própria tabela de créditos. O custo é um índice que cresce com os créditos, que já seriam guardados de qualquer modo. Outra saída é a mensagem trazer o total com versão, e o consumidor guardar um número por conta. **Confunde com:** defeito na fila de falhas, que fez o que prometeu. Refaça [aula:dlq], [aula:outbox] e [aula:projeto14].
 :::
 
+## Os doze casos em grupo, e a chefia pedindo as notas
+Feita a sós, esta revisão só expõe você a si mesma. Em grupo, ela ganha plateia, e às vezes ganha uma planilha. O terminal de contêineres, as pessoas e os números desta cena são fictícios.
+
+Um terminal portuário opera um sistema que conversa com navios, alfândega e transportadoras. Juçara junta seis pessoas e aplica os doze casos acima. No caso do silêncio do parceiro, Glória, 22 anos de casa, responde antes de todos: "sem resposta em 30 segundos, cancela e pede de novo". Ela não disse "acho". Dois colegas que tinham escrito "consultar pela chave" apagam a resposta.
+
+Juçara viu os dois apagarem. Ela podia corrigir Glória ali. Preferiu outra ordem: "antes da solução, cada um lê em voz alta o que estava escrito **primeiro**, inclusive o que foi riscado". Os dois leram. Glória ouviu, pensou e disse: "eles têm razão. É o que eu faço no telefone há vinte anos: ligo e pergunto se chegou. Não sei por que aqui respondi outra coisa".
+
+### Errar com certeza não é o pior erro
+Janet Metcalfe e Bridgid Finn estudaram erros ditos com muita confiança. Depois da correção, eles eram **mais** fáceis de consertar do que os erros ditos com dúvida. E, quando a pessoa dizia "no fundo eu já sabia", costumava haver verdade nisso: com uma segunda chance, ela chegava à resposta certa mais vezes [@metcalfe2011]. Eram estudantes universitários com perguntas de conhecimento geral, sem chefia por perto. O estudo ajuda a ler a frase de Glória com generosidade. Não diz o que acontece quando o erro é público e a reputação está em jogo.
+
+Dois erros aconteceram naquela mesa, e só um era dela. O outro foi de quem sabia e apagou. Se ninguém pedisse as respostas riscadas, o grupo teria saído achando que todos erraram juntos.
+
+### O pedido de Haroldo
+Na sexta-feira, Haroldo, gerente do plantão, escreve: "me manda as notas? Preciso escolher quem fica sozinho de madrugada a partir de maio". O pedido parece invasivo, e tem um motivo sério. Se ele escolher mal, um navio fica parado, e uma pessoa fica sozinha com um problema que não sabe tratar.
+
+Juçara tinha dito que a revisão era para aprender. Antes de falar de combinado, ela faz uma conta: o que doze casos dizem sobre duas pessoas, uma que acerta 80% de verdade e outra que acerta 70%?
+
+```python rodar
+from math import comb
+
+
+def chances(n, p):
+    return [comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(n + 1)]
+
+
+def empata_ou_passa(n, forte, fraca):
+    a, b = chances(n, forte), chances(n, fraca)
+    return sum(a[i] * b[j] for i in range(n + 1) for j in range(i, n + 1))
+
+
+for n in [12, 48, 200]:
+    print(f"{n:>3} casos: {empata_ou_passa(n, 0.80, 0.70):.0%}")
+```
+
+Com doze casos, a pessoa que sabe menos empata ou fica na frente em mais de um terço das vezes. O ranking que Haroldo pediria não serve nem para o que ele quer. É a mesma lição das quatro perguntas da parte "Preveja", agora com o emprego de alguém dentro.
+
+### Três respostas possíveis
+**Mandar as notas.** Ele decide hoje. Na próxima revisão, seis pessoas vão estudar para não aparecer, e as respostas riscadas não serão mais lidas em voz alta.
+
+**Recusar e parar aí.** O combinado fica de pé. Haroldo escolhe do mesmo jeito, por impressão, e quem fala com mais certeza leva vantagem. Naquela semana, seria Glória no pior dia dela.
+
+**Separar as duas coisas.** Ele recebe hoje os **pares** que o grupo confundiu, sem nomes: quatro de seis trocaram silêncio por recusa. Para o plantão, haverá outra atividade, avisada antes: cada pessoa conduz dois incidentes simulados, com a lista do que se espera na mão e Haroldo na sala. Quem não passar repete, acompanhada.
+
+Juçara propõe a terceira. O preço é claro. Leva três semanas, e até lá o plantão continua em dupla, com seis noites pagas a mais. Haroldo aceita, com uma pergunta justa: "e se você souber que alguém é um risco?". Ela responde que dirá à própria pessoa, e a ele, no mesmo dia, sem esperar atividade nenhuma. Sigilo de estudo não cobre perigo.
+
+Uma metanálise de 24 estudos, quase todos em sala de aula, dá apoio parcial a essa separação. Exercícios de teste antes da prova **reduziram** a ansiedade diante dela, com efeito médio de 0,52. Quando a pessoa precisava lembrar sem alternativas para marcar, como aqui, o resultado foi menor e incerto. Os autores recomendam que esses exercícios não valham nota [@yang2023, p. 15, 19, 20 e 28 do manuscrito]. São estudantes, e a prova deles não decide quem dorme.
+
+::: exercicio Responda a quem pediu as notas
+Você prometeu a um grupo que a revisão era para aprender. A chefia pede os resultados por pessoa. Escreva a resposta em até seis frases.
+:::
+::: solucao
+Uma versão: "Haroldo, eu disse ao grupo que era para aprender, e quero manter isso. As notas também enganariam você: com doze casos, quem sabe menos empata ou passa em um terço das vezes. O que já posso dar é o que o grupo confunde: quatro de seis tratam silêncio como recusa. Para o plantão, proponho dois incidentes simulados por pessoa, avisados, com você na sala, até o dia 24. Até lá, a dupla continua. Se eu vir um risco antes disso, falo com a pessoa e com você no mesmo dia."
+
+**Correção, de 0 a 5.** Mantém o combinado e diz qual era (1). Reconhece a necessidade de quem pediu (1). Dá uma razão além da promessa, que também sirva a ele (1). Oferece outro caminho, com data e custo (1). Diz em que caso o sigilo não vale (1).
+:::
+
+**Um degrau acima.** Uma principal decide, antes de qualquer revisão ou simulado, para que servem os resultados, quem os vê e o que nunca será feito com eles. Escreve isso no convite. Uma diretora pergunta por que Haroldo precisou pedir a nota de um grupo de estudo. O terminal pôs gente sozinha de madrugada durante anos, sem combinar o que é estar pronta. Faltava um critério, e a falta dele empurrou um gerente cuidadoso para o primeiro número que apareceu.
+
 ## Monte a sua fila de revisão
 O programa recebe o histórico de acertos de cada pergunta e diz quando voltar. Cada acerto seguido alonga o intervalo; um erro volta ao começo.
 

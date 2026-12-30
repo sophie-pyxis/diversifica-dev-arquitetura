@@ -612,6 +612,48 @@ Daí sai uma previsão, que é da aula: se cada equipe escolher sozinha, a orige
 
 Há três contrapesos possíveis. O primeiro é um teto de tamanho combinado. O segundo é uma pessoa que responde pela mensagem e pode dizer não. O terceiro é a revisão anual em que cada campo precisa de um ouvinte que o defenda. O desenho das equipes costuma vencer o desenho do sistema, como mostra [aula:conway]. Vale combinar o contrapeso antes de escolher o conteúdo.
 
+## A mudança foi anunciada a três ouvintes, e havia quatro
+Uma cooperativa de apicultores recebe tambores de mel. A balança publica "lote pesado", com o produtor e os quilos, e quem precisa escuta. A história abaixo durou nove dias. A cooperativa, as pessoas e os números são fictícios.
+
+- **Dia 1.** Germano, da recepção, corrige um incômodo antigo: o campo `kg` trazia o peso bruto, com o tambor. Passa a trazer o líquido. Ele avisou com três semanas de antecedência os três ouvintes do registro: estoque, laboratório e transporte.
+- **Dias 2 a 6.** Tudo normal nos painéis.
+- **Dia 7.** Belmiro, produtor, pesa o mel em casa antes de entregar. Ele liga: "faltam 18 quilos em cada tambor". A atendente responde que o sistema está certo.
+- **Dia 8.** Mais onze ligações. Cleonice, dos pagamentos, para e relê o próprio programa. Há dois anos ela escuta "lote pesado" e desconta 18 quilos do tambor. Agora o desconto é feito duas vezes.
+- **Dia 9.** A soma: 212 tambores, 3.816 quilos, R\$ 45.792 que 64 famílias deixaram de receber.
+
+A ficha desta aula pede "quem ouve e para quê". Estava preenchida. Faltava Cleonice.
+
+### Por que ela não se registrou
+Entrar na lista exigia um formulário e a aprovação de um comitê que se reunia a cada três semanas. Dois anos antes, a safra estava chegando, e ler o evento não pedia licença a ninguém. Ela resolveu um problema real em uma tarde e contou a um colega que depois saiu.
+
+Germano fez o que a regra mandava, e fez bem. Ao saber do quarto ouvinte, disse: "se não está na lista, não é problema meu". A frase é dura e tem lógica: quem escuta sem avisar tira de quem publica a chance de cuidar.
+
+Christopher Bogart e colegas ouviram a mesma conversa em 28 entrevistas com quem mantém pacotes de software aberto. A maioria evitava quebrar os programas dos outros quando podia. Muitos avisavam com antecedência, mantinham as duas versões ou procuravam as pessoas uma a uma. E um deles contou que quem sofre em silêncio, sem saber como alcançá-lo, é como a árvore que cai na floresta sem fazer barulho [@bogart2016, p. 5 e 6]. Os autores comparam três comunidades e mostram que cada uma distribui de um jeito o custo da mudança: em uma, quem muda trabalha mais; em outra, quem usa que se cuide [@bogart2016, p. 6 e 7].
+
+São pacotes públicos, em que quem publica não pode obrigar ninguém. Dentro de uma cooperativa, dá para **escolher** a distribuição. Germano e Cleonice estavam brigando sobre uma regra que a casa nunca escreveu.
+
+### Depois de pagar, decidir quem se cuida
+Primeiro veio o dinheiro. As famílias receberam a diferença em dois dias, com uma carta que dizia a causa e trazia a conta de cada tambor. Só depois se discutiu a regra.
+
+Germano queria: ouvinte não registrado corre o próprio risco. Cleonice queria: ninguém muda um campo sem o aceite de todos. A primeira poupa quem publica e deixa o erro cair em Belmiro, que não escolheu nada. A segunda protege Belmiro e dá a qualquer ouvinte o poder de travar a balança.
+
+Escolheram um caminho com mais trabalho. Mudança de significado ganha **campo novo**: `kg_bruto` e `kg_liquido` convivem por 60 dias. O registro passou a levar cinco minutos, sem comitê. E houve uma semana de anistia: "diga o que você escuta, e ninguém vai perguntar por que não disse antes".
+
+Apareceram mais cinco ouvintes. Um deles alimentava o relatório que a diretoria mostra ao banco.
+
+O custo ficou com Germano. São 60 dias com dois campos, e a balança tem nove destinos para considerar, em vez de três. Ele disse que preferia não saber. Foi uma frase honesta: a ignorância dele era confortável, e quem pagava por ela era outra pessoa.
+
+**Um degrau acima.** Uma principal trata cada ouvinte escondido como um defeito do registro, e mede quantos minutos custa se declarar. Uma diretora lembra que o comitê de três semanas nasceu de um pedido dela por controle. O controle existia no papel, e seis áreas tinham aprendido a passar por fora em silêncio. Se a anistia tivesse virado punição, a lista voltaria a ter três nomes, e todos os relatórios diriam que estava completa.
+
+::: exercicio A mensagem da anistia
+Escreva o aviso que convida as áreas a declarar o que escutam. Até seis frases. Quem lê precisa acreditar que não haverá cobrança.
+:::
+::: solucao
+Uma versão: "Na semana passada, 64 famílias receberam a menos porque uma leitura do evento da balança não estava na nossa lista. A falha foi do registro, que levava três semanas. Agora ele leva cinco minutos. Até sexta, diga qual evento a sua área lê e para quê; o que for declarado ganha aviso de mudança com 60 dias. Não vamos perguntar desde quando nem por que não foi dito, e a diretora assina esta mensagem comigo. Depois de sexta, mudanças seguem a lista, e quem ficar de fora pode ser surpreendido."
+
+**Correção, de 0 a 5.** Conta o que aconteceu sem nomear quem escutava (1). Assume a parte da regra antiga (1). Diz o que a pessoa ganha ao se declarar (1). Promessa de não cobrar com alguém que pode cumpri-la (1). Diz o que muda depois do prazo (1). Se houver suspeita de uso indevido de dado pessoal, a promessa não cabe a você: o assunto vai à pessoa encarregada da proteção de dados.
+:::
+
 ## Quem paga pela cópia não é quem a pediu
 Miguel perguntou o que acontece quando Beatriz pedir para apagar. A lei brasileira responde uma parte. O tratamento deve se limitar ao mínimo necessário para a finalidade. Quem trata os dados deve avisar **de maneira imediata** aqueles com quem os compartilhou sobre correção, eliminação, anonimização ou bloqueio, para que repitam o procedimento, salvo quando isso for comprovadamente impossível ou exigir esforço desproporcional [@lgpd, art. 6º, III, e art. 18, § 6º].
 

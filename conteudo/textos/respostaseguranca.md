@@ -404,6 +404,51 @@ A resposta enviada continua viva enquanto o contrato durar. Se em abril alguém 
 
 Quando avisar? O contrato costuma dizer; se não diz, a pergunta de Joana serve de régua: "se eu soubesse disso, minha decisão seria outra?". Uma falha de uma hora em uma conta sem uso não passa por ela. Descobrir que o relatório nunca incluiu as contas de emergência passa.
 
+## A resposta errada foi assinada por quem hoje é sua chefe
+Todo o roteiro acima supõe que a correção é de quem respondeu. E quando não é? A cena é composta e fictícia, com números inventados.
+
+Ícaro entrou há quatro meses em uma empresa de legendagem com 48 pessoas. Ela recebe filmes antes da estreia, e por isso os clientes perguntam muito. O maior deles, 30% da receita, renova o contrato em três semanas. Ícaro prepara o novo questionário e abre o de dois anos atrás para comparar.
+
+A pergunta 27 dizia: "Os arquivos de vídeo são apagados em até 30 dias após a entrega?". Resposta: "Sim". Assinado por Paloma, então coordenadora. Hoje ela é diretora de operações, e foi quem o contratou.
+
+Ele confere. No servidor usado pelas pessoas que legendam de casa há 6.200 arquivos. Deles, **1.140 passaram dos 30 dias**, mais de 18%. O mais velho tem 26 meses. O "sim" já era falso quando foi assinado.
+
+### A frase que resolve tudo depressa demais
+Paloma ouve, fica pálida e é rápida: "Apaga hoje. Aí a resposta passa a ser verdade".
+
+Vale entender a frase antes de julgá-la. Em 2024, ela tinha dois dias para 140 perguntas. Olhou o servidor principal, onde a limpeza automática funciona até hoje. Ninguém lhe falou do outro. A resposta dela era sincera e tinha um escopo que ela não sabia que estava usando. Agora ela pensa em 48 empregos.
+
+E a frase dela tem uma parte certa. Os arquivos **precisam** sair. O defeito está na ordem. Apagar antes de anotar destrói a única lista do que ficou exposto, de quais clientes e por quanto tempo. E uma resposta que passa a ser verdadeira hoje não torna verdadeira a de dois anos atrás.
+
+Ícaro tem o que perder. Está na experiência, e a pessoa que vai avaliá-lo é a que assinou. Se ficar quieto, ninguém saberá que ele viu. Até alguém perguntar quem gerou aquela listagem.
+
+### Três jeitos de contar, e o que cada um cobra
+**Corrigir para a frente.** No questionário novo, a resposta vira "em parte", com data. É verdadeira. O cliente vai comparar com a antiga e perguntar o que mudou. A empresa terá escolhido ser descoberta.
+
+**Contar depois da renovação.** Protege três semanas de sossego e os 48 empregos no curto prazo. Troca um engano de 2024 por uma omissão de agora, feita por quem já sabia. É a passagem de categoria que esta parte descreveu em "Admitir uma falta quebra a confiança?".
+
+**Contar antes, por quem assinou.** É o que fazem. Primeiro guardam a lista: nome, data, cliente. Ligam para a advogada no mesmo dia, porque o contrato pode ter prazo de aviso. Só então apagam. Na quinta, Paloma telefona ao cliente: "a nossa resposta 27, de 2024, estava errada. Fui eu que assinei. Tenho a lista do que é seu e o que já fizemos".
+
+O preço não é simbólico. O cliente suspende os envios até uma auditoria, e a renovação atrasa cinco semanas. Um filme grande vai para a concorrente. Em abril, a empresa adia duas contratações. Pode ser que calar tivesse saído de graça. Ninguém ali saberá.
+
+### A assinatura não fez o trabalho dela
+Paloma assinou embaixo de "declaro que as informações são verdadeiras". Serviu para quê?
+
+Um artigo famoso de 2012 dizia que assinar no **começo** do formulário, em vez do fim, reduzia a desonestidade. Governos adotaram a ideia. Em 2020, um grupo que incluía os autores originais tentou de novo, em seis estudos, e não achou efeito nenhum da posição da assinatura [@kristal2020]. O artigo de 2012 foi retirado em 2021 [@pnas2021]. O de 2020 ganhou uma correção em junho de 2026, com erros de tabela e de amostra; ela mantém a ausência de efeito.
+
+Cuidado com o alcance. São tarefas curtas, por pouco dinheiro, e o que se comparou foi o **lugar** da assinatura. Os estudos não dizem que assinar é inútil. O que eles tiram é a esperança de que o formulário produza verdade sozinho. E o caso de Paloma nem era de desonestidade. Nenhuma assinatura, em lugar nenhum da página, teria mostrado a ela o segundo servidor. Uma pessoa que legenda de casa teria, se alguém perguntasse.
+
+::: exercicio A conversa das nove da manhã
+Você é Ícaro. Tem a listagem e quinze minutos com Paloma, antes de ela saber de qualquer coisa. Escreva as suas primeiras frases, até seis, e a resposta a "apaga hoje".
+:::
+::: solucao
+Uma versão: "Paloma, achei uma coisa na resposta 27 de 2024 e quis falar com você antes de qualquer pessoa. O servidor principal limpa em 30 dias, como está escrito. O de quem trabalha de casa não limpa: há 1.140 arquivos fora do prazo. Pelo que vi, ninguém tinha como saber na época. A renovação é em três semanas, e eu gostaria que a notícia partisse de nós." A "apaga hoje": "Vamos apagar, e hoje. Antes, preciso guardar a lista do que estava lá, porque sem ela não sabemos nem a quem avisar. Podemos ligar para a advogada às dez?"
+
+**Correção, de 0 a 5.** Conta primeiro a ela, com o fato e o número (1). Separa o engano da pessoa, sem inventar inocência que não conferiu (1). Recusa apagar antes de guardar a lista, com motivo (2). Propõe o próximo passo, com hora (1). Se ela mandar apagar assim mesmo, Ícaro leva o caso à advogada ou ao canal da empresa, por escrito. Isso não vale como ameaça na primeira conversa.
+:::
+
+**Um degrau acima.** Quem é principal procura o "sim" que ninguém poderia conferir sozinho e lhe dá uma segunda dona. A sócia que dirige a empresa se lembra de 2024: pediu o formulário "para ontem" e agradeceu a Paloma pela rapidez. Agora ela decide mais do que o telefonema. Se Ícaro passar na experiência e Paloma continuar diretora, as 48 pessoas terão aprendido o que acontece com quem conta. Se um dos dois sair em julho, também terão.
+
 # quebre
 ## A resposta dizia "segundo fator", e o seguro deixou de existir
 Em março de 2022, a presidência de uma fabricante americana de eletrônicos, a International Control Services, assinou o pedido de um seguro cibernético e uma declaração sobre o uso de segundo fator. A apólice começou em 4 de abril. Em maio, a empresa sofreu um ataque de sequestro de dados [@insurancejournal2022ago].

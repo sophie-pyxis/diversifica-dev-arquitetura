@@ -565,6 +565,52 @@ The repair is cheap and is rarely in a plan: support needs a button that shows *
 
 The same question applies to the cash machine, the PDF file and the voice assistant. Make a list of every place where the balance appears. Write, beside each one, which of the numbers it shows and how old it is. It is common to find three definitions in a single company.
 
+## Two correct balances and a promise made over lunch
+Two messages went out in the same minute, from two neighbouring rooms. The scene is composite and fictional, with invented numbers.
+
+**Virgílio, sales, to 15 stalls:** "Confirmed! The R\$6,000 advance for each of you lands on Friday."
+
+**Adalgisa, finance, to Virgílio:** "I saw the message. That's 90 thousand. We have 71."
+
+Virgílio opens his screen: **R\$118 thousand**. He replies with a photo of it and the words "the system says otherwise". Adalgisa reads that as a challenge. He thought he was helping.
+
+The association that runs the street market has one account. The sales screen shows the balance. The finance screen shows what is available for advances. Both say "Balance", in the same typeface.
+
+| Part | R\$ thousand | Who sees it |
+|---|---|---|
+| Account balance | 118 | both |
+| Held for purchases not yet charged | -32 | finance only |
+| Council money that may pay only for cleaning | -15 | finance only |
+| **Available to advance** | **71** | finance only |
+
+The table takes ten minutes to build and ends the argument about **who is right**. The hard one remains: 15 stallholders are now counting on 6 thousand on Friday, and two of them have signed to buy stock for cash because of it.
+
+### What each of them protects
+Virgílio has spent the year persuading stalls not to move to the market in the next district. His word is what he has to offer. Adalgisa answers for it if a purchase already approved cannot be paid, and answers to the council if the cleaning money turns into advances. Neither of them hid anything. The 118 had been on his screen for two years, and the 71 on hers, and nobody had put the two together.
+
+In the next room, someone suggests: "pay the 90; the holds rarely come in full". It is this lesson's theorem turned inside out. There would be 19 thousand missing, taken from promises already made to other people. It may work. If it does, the association learns that it can.
+
+### Why 118 looked like the right answer
+Maurice Schweitzer and Christopher Hsee ran four experiments on how people communicate uncertain information that only they hold, when something is at stake for them. The vaguer the information, the further the reported value stretched towards the convenient side, even with the gain and the cost of exaggerating held constant. And there was a brake: people went as far as they could **justify to themselves** [@schweitzer2002]. We read the abstract.
+
+The bridge to this scene is the lesson's. The experiments had no balances and no market. But two numbers with one name are slack ready for use: each area keeps the one that suits it, with a clear conscience. The finding also brings good news. If exaggeration depends on slack, giving each number its own name does more than asking for honesty from people who already think themselves honest.
+
+### Friday, with a price for each
+Adalgisa could refuse the lot and send Virgílio to explain himself. She would win the argument, and the stalls would lose their Friday. The two build another way out: **4 thousand per stall on Friday**, 60 in all, and the rest on the Wednesday after, **if** the holds are settled and the balance allows. That leaves 11 thousand of slack. The first draft said "the rest on Wednesday". Adalgisa crossed it out: it would be the same promise again, with another date.
+
+The prices are real. Virgílio goes back on his word in writing, with 15 people reading. Adalgisa accepts the thinnest slack of the year. And the two stalls that have already bought need a phone call before the general message. One of them loses the deposit it paid.
+
+::: exercicio The message that undoes the other one
+Write Virgílio's message to the 15 stalls, in up to six sentences. It goes out today, Wednesday.
+:::
+::: solucao
+One version: "On Monday I confirmed R\$6,000 for each stall on Friday, and I was wrong: I looked at the account balance without taking off what was already committed. On Friday, R\$4,000 will land for each of you. The other 2,000 depends on purchases still to be charged, and I'll tell you by next Tuesday whether it comes on the Wednesday. Please don't count on it until then. If you've already committed to something because of my message, ring me today, because I want to look at each case. The mistake was mine, and not finance's."
+
+**Marking, from 0 to 5.** It gives the right amount and the day in the first two sentences (1). It separates the guaranteed from the possible, with a date for knowing (2). It owns the mistake without blaming the screen or Adalgisa (1). It looks for those who have already acted on the promise (1). Take a mark off for "for operational reasons".
+:::
+
+**One step up.** A principal does not merge the screens into one number. She names both, "in the account" and "free to advance", and puts on each the question it answers. A director goes back to Monday's meeting. She was the one who asked "how much cash do we have?", heard 118 and said "great, tell them, then". Nobody deceived her. **She asked a question with two answers and rewarded the faster one.** The following week she starts asking: "how much can we promise today, and what have we already promised?".
+
 ## The hold that nobody buried
 Ask for the list of holds open for more than thirty days. In a new system, it comes back empty. In a three-year-old system, it brings surprises: a stall that closed, a test made in production, a charge that failed halfway.
 

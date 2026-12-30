@@ -251,6 +251,45 @@ O mesmo atraso e o mesmo banco dão 0,62% ou 46,1%, conforme quem lê. A primeir
 O resultado é uma curva de leituras antigas por atraso, e ela diz qual limite vale a pena comprar. Ameaça à validade: uma hora de terça-feira não representa o dia do pagamento.
 :::
 
+## Quem lê o dado velho pode ser quem leva a culpa
+O programa mostrou que tudo depende de quem lê. Isso tem uma consequência humana: as leituras antigas não se espalham por igual, e caem sobre quem **acabou** de fazer alguma coisa. A companhia de água, as pessoas e os números desta cena são fictícios.
+
+Osvaldo chega às 10h31 para cortar a água de uma casa. O tablet diz: "conta em aberto". Nilce mostra no celular o comprovante das 10h12. Ele confere de novo, e a tela repete a resposta, com uma linha embaixo: "consultado às 10h31". No formulário, a opção mais próxima do que está acontecendo é "cliente alega ter pago". Ele marca, pede desculpa e corta. A palavra "alega" fica na ficha dela.
+
+O tablet lê de uma cópia, que naquela manhã estava 25 minutos atrás do líder. Tudo o que ele sabia era o mundo das 10h06. A hora na tela era a da **pergunta**, e ninguém ali tinha como saber que não era a do **dado**.
+
+### 0,02% no painel, 4% na porta
+Tainá cuida dos bancos e tinha um painel tranquilo: 1,9 milhão de leituras por dia nas cópias, 380 antigas, 0,02%. Só que o aviso de corte faz as pessoas pagarem. De 480 visitas diárias, 96 são de quem pagou nas duas horas anteriores. Com 25 minutos de atraso, $96 \times 25/120 = 20$ dessas casas aparecem como devedoras. São 4% das visitas, no lugar em que o erro seca a torneira de uma família.
+
+Todos tinham um motivo. Gervásio, da cobrança, escreveu a regra "vale o sistema" porque um em cada nove comprovantes mostrados na porta era falso. Tainá mantinha a regra "nenhuma tela nova lê do líder", porque ele passa o dia a 82% de uso. Osvaldo já tinha sido advertido por deixar um corte para depois. E Nilce tinha pago.
+
+### Foi obediência ao computador?
+Parece um caso de confiança cega na máquina. Saar Alon-Barkat e Madalina Busuioc testaram essa ideia em três experimentos na Holanda, o último com 1.345 servidores públicos. Cada pessoa recebia uma nota, dada por um algoritmo ou por especialistas, que contrariava outra informação à vista. A grande maioria **contrariou a nota**, e a do algoritmo não foi mais seguida que a humana [@alonbarkat2022, p. 7 e 11 do PDF].
+
+O segundo experimento traz um alerta diferente: o conselho pesou mais quando combinava com um estereótipo sobre a pessoa avaliada. O terceiro, feito logo depois de um escândalo com famílias acusadas de fraude, não repetiu isso [@alonbarkat2022, p. 1 e 11 do PDF]. São decisões de questionário, sobre renovar ou não o contrato de um professor inventado, sem chefe nem meta.
+
+A diferença ajuda a ler a cena. Osvaldo **não acreditou** na tela. Ele não tinha botão, nem autorização, para agir conforme o que via. Treiná-lo para "questionar o sistema" cobraria dele uma coragem que a regra pune. E a pesquisa deixa uma pergunta para Gervásio medir: em quais bairros o comprovante é aceito com um sorriso, e em quais vira "alega"?
+
+### O conserto técnico resolve 20 de 36
+Tainá propôs uma exceção: a consulta da porta lê do líder. São 480 leituras por dia, que não mudam os 82%. A regra contra telas novas tinha sido escrita para milhões delas.
+
+Só que as equipes recebem 36 comprovantes por dia. A leitura no líder acerta 20. Outros 12 são de pagamentos que o banco ainda não informou, e nesses o líder também está atrasado: ele é uma cópia do que aconteceu no banco. Quatro são falsos.
+
+Por isso entrou uma segunda parte. Com comprovante, o corte espera 24 horas. Isso custa quatro novas visitas por dia, R\$ 152. Cortar as 32 casas que pagaram custava R\$ 2.432 por dia, entre a visita e a religação, sem contar o dia sem água. Gervásio aceitou com uma condição justa: rever em 60 dias, porque a história da espera vai correr, e os comprovantes falsos podem aumentar.
+
+A tela mudou em duas linhas. "Dados até 10h06" tomou o lugar de "consultado às 10h31". E "cliente alega" virou "comprovante das 10h12, posterior aos dados do sistema". Tainá pediu ainda que alguém relesse as fichas antigas e ligasse para as famílias. Foi a parte mais cara, em horas e em constrangimento.
+
+::: exercicio A tela e a frase
+Em uma academia, a catraca nega a entrada: "mensalidade em aberto". A aluna diz que pagou há dez minutos. A catraca lê de uma cópia, que hoje está 15 minutos atrás. Escreva o texto da tela e o que a pessoa da recepção diz, em até quatro frases.
+:::
+::: solucao
+Uma versão. Tela: "Não encontrei o pagamento de dezembro. Meus dados vão até 18h05." Recepção: "O sistema está uns 15 minutos atrasado, então o seu pagamento pode não ter chegado aqui. Pode entrar; eu confiro às 19h. Se ele não aparecer, mando mensagem, e a gente vê juntas."
+
+**Correção, de 0 a 5.** A tela diz até quando vão os dados, e não a hora da consulta (2). A fala põe a dúvida no sistema, e não na pessoa (1). Quem está na recepção tem autorização para agir (1). Diz o que acontece se o pagamento não aparecer, sem ameaça (1). "O sistema diz que a senhora não pagou" zera a questão, mesmo dito com gentileza.
+:::
+
+**Um degrau acima.** Uma principal acrescenta duas colunas ao inventário de telas: quem sofre se o dado estiver velho, e se essa pessoa tem como contestar. Uma diretora procura a própria assinatura na cena. A meta que ela aprovou conta cortes por dia, e a religação sai do orçamento de outra área. Osvaldo cumpriu a meta às 10h35. O erro dela só apareceria na planilha do vizinho.
+
 # linhas
 ## O caminho de uma mudança tem quatro paradas
 No programa, `hora + atraso <= agora` resume em uma soma um caminho com várias etapas. No PostgreSQL, a mudança percorre estas: o líder grava a linha no próprio disco; a cópia recebe e escreve a linha no sistema operacional; a cópia força a linha para o disco; a cópia **aplica** a linha, e só então uma consulta a enxerga. A documentação dá um nome e uma medida a cada trecho [@pgmedida].
@@ -352,7 +391,7 @@ Toda forma de esconder o atraso move uma espera de lugar. Yang e outros nomeiam 
 
 Uma conta mostra a diferença. Suponha $N$ cópias com atrasos independentes e exponenciais de média $m$. Esperar **todas** custa, em média, o maior dos $N$ atrasos:
 $$ E[\max] = m\left(1 + \tfrac{1}{2} + \dots + \tfrac{1}{N}\right) $$
-Esperar **a primeira** custa o menor, $m/N$. Com três cópias e média de 10 milissegundos, são 18,3 contra 3,3. Com dez cópias, 29,3 contra 1. Esperar a primeira protege contra perda se o líder sumir, e nada diz sobre a leitura nas outras nove. Esta conta é da aula, e a dedução está no exercício 4.
+Esperar **a primeira** custa o menor, $m/N$. Com três cópias e média de 10 milissegundos, são 18,3 contra 3,3. Com dez cópias, 29,3 contra 1. Esperar a primeira protege contra perda se o líder sumir, e nada diz sobre a leitura nas outras nove. Esta conta é da aula, e a dedução está no exercício 5.
 
 Na espera na leitura quem paga é só quem lê, e só quando a cópia está de fato atrás. Em compensação, cada leitura faz uma pergunta ao líder. Yang e outros mediram o efeito: com esse desenho, passar de 1 para 8 cópias aumentou a vazão em apenas 21,05%, porque as perguntas afogavam o líder [@yang2023, p. 3764]. A proposta deles tem duas ideias que servem além do produto. Uma resposta do líder vale para todas as leituras que chegaram à cópia **antes** de a pergunta sair. E a cópia só precisa esperar se a mudança que falta for na tabela ou na página que a consulta toca [@yang2023, p. 3757-3758]. É a distinção entre atraso da cópia e atraso da chave, posta para trabalhar.
 

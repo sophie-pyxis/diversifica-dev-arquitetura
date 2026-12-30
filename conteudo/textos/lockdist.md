@@ -396,6 +396,42 @@ O Chubby escolheu travas **consultivas**: a trava só conflita com quem pede a m
 
 Esse é um motivo de projeto para preferir a regra no destino. Uma chave única ou um `where versao = ...` vale para todos os caminhos, inclusive o que ainda não foi escrito. A trava vale para quem se lembrou.
 
+## "A trava nunca falhou" e "eu salvei"
+As duas frases foram ditas na mesma reunião, sobre o mesmo defeito, e as duas eram verdade. A fundação, as pessoas e os números desta cena são fictícios.
+
+A fundação paga bolsas a 2.300 atletas. Às 23h, o robô da equipe de Lorena pega a trava `folha`, lê todas as bolsas, calcula e grava até perto da uma da manhã. Zuleide, da secretaria, corrige valores por uma tela que outra equipe fez dois anos depois. A tela não sabe que a trava existe.
+
+Às 23h40, Zuleide sobe a bolsa de Miro de R\$ 900 para R\$ 1.400. A tela diz "salvo". À 0h50, o robô grava o valor que tinha lido às 23h05. Miro recebe 900. Na segunda, alguém escreve no chamado: "secretaria esqueceu de atualizar". Em oito meses, isso aconteceu 17 vezes em 1.040 correções. Zuleide passou a fotografar a tela.
+
+### Como a proteção saiu sem ninguém notar
+Até março, o robô só gravava se a versão da linha fosse a mesma que ele tinha lido. Uma revisão de código tirou a conferência, com um comentário de Caetano: "redundante, a trava já garante". A documentação dizia "acesso exclusivo à folha durante o fechamento". Ele leu, acreditou e simplificou. A revisora aprovou em quatro minutos.
+
+É a história do começo da aula: a trava nasceu para que dois robôs não repetissem trabalho, e um dia alguém apoiou nela uma promessa maior. Procurar quem errou leva a Caetano, que seguiu o texto, ou a Zuleide, que fez o próprio trabalho.
+
+Há um experimento que ajuda a entender o relaxamento. Dietlind Cymek, Anna Truckenbrodt e Linda Onnasch pediram a 42 pessoas que procurassem defeitos em imagens de placas eletrônicas. Metade recebia as placas já conferidas por um robô. Nos cinco defeitos que o robô deixou passar, quem trabalhava sozinho achou 4,2, em média, e quem vinha depois dele, 3,3 [@cymek2023, p. 7 e 8]. O detalhe que interessa: as pessoas dos dois grupos olharam quase a placa toda, pelo mesmo tempo, e se disseram igualmente responsáveis. **Ninguém percebeu que estava olhando menos.**
+
+É um estudo pequeno, com estudantes, em laboratório, e as autoras pedem repetição com mais gente [@cymek2023, p. 8]. Um revisor de código não é um inspetor de placas. Fica como hipótese da aula: "já tem uma trava" pode baixar a atenção de quem revisa, sem que a pessoa sinta.
+
+### Quem paga por cada conserto
+Lorena propôs primeiro o que era mais perto dela: a tela passa a pedir a mesma trava. Zuleide perguntou o que isso queria dizer. Queria dizer ficar das 23h à uma sem corrigir nada, justamente nos cinco dias do mês em que a secretaria trabalha até a meia-noite. E a próxima tela, feita por uma terceira equipe, também não saberia da trava.
+
+Outra pessoa sugeriu um aviso: "não corrigir após as 23h". É de graça, e transfere o defeito para a memória de Zuleide.
+
+Ficou a conferência de volta, no destino. O robô grava só se a versão for a que ele leu, e **conta as recusas**. O preço caiu sobre Lorena: três dias de trabalho e uma lista, às 7h, das linhas que o robô não conseguiu gravar. Alguém precisa recalculá-las antes das 9h, quando o arquivo vai ao banco. Ela pediu, e conseguiu, que nesses cinco dias uma pessoa da secretaria ajude. A trava continuou onde estava, com a frase corrigida: "evita dois robôs ao mesmo tempo; não protege contra a tela nem contra outros programas".
+
+Faltava uma mensagem. Lorena escreveu ao mesmo grupo que tinha recebido os 17 chamados: "As correções estavam salvas. O nosso robô gravou por cima. Zuleide avisou em maio, e nós respondemos que a trava não falhava."
+
+::: exercicio A linha que parece sobrar
+Em uma revisão, você vê uma conferência de versão ser removida, com a justificativa "redundante, já temos a trava". Quem propõe está há duas semanas no time. Escreva o seu comentário, em até seis frases.
+:::
+::: solucao
+Uma versão: "Boa pergunta, porque a documentação dá mesmo a entender que sobra. A trava impede dois robôs ao mesmo tempo, mas vence em 30 segundos e não vale para a tela da secretaria, que grava na mesma tabela. A conferência cobre esses dois casos. Você consegue escrever um teste em que a tela grava no meio do cálculo? Se ele passar sem esta linha, eu aprovo a remoção. De qualquer jeito, vamos corrigir a frase da documentação que induziu a isto, e pode pôr o seu nome na mudança."
+
+**Correção, de 0 a 5.** Diz **qual** execução a linha protege, e não só "é mais seguro" (2). Aponta quem mais grava no mesmo lugar (1). Propõe uma prova que poderia dar razão à outra pessoa (1). Conserta a fonte do engano, sem expor quem perguntou (1).
+:::
+
+**Um degrau acima.** Uma principal pede que toda trava traga, na mesma linha, o que ela **não** protege e quem mais escreve naquele dado; e que remover uma conferência exija dizer o que fica no lugar. Uma diretora repara que a tela e o robô nasceram em duas equipes, pagas por dois projetos, sobre uma tabela sem dono. Foi ela quem aprovou os dois orçamentos, com um ano de diferença, e nenhum dos formulários perguntava "quem mais grava aqui?".
+
 ## Trocar a trava por um dono fixo não elimina a trava
 
 Uma saída comum é não disputar: todas as mensagens da conta 17 vão para o mesmo consumidor, que processa uma por vez. Sem disputa, sem trava. É um bom desenho, e diminui muito a coordenação.

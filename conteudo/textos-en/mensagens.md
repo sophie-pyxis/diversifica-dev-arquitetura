@@ -82,6 +82,45 @@ for k in (2, 3, 5):
 
 The fractions are invented for the lesson. Even with a favourite name, chosen by 40% of people, a group of five agrees spontaneously about 1% of the time. A vocabulary settled in advance doesn't improve the conversation a little: it replaces a lottery with an agreement.
 
+## "The channel is down"
+Agreeing on a vocabulary also takes a word away from someone. The scene is composite and fictional, with invented figures.
+
+Saturday, 9.04 pm, at a television station. The integration team writes in the on-call group: "the channel is down". Waldir, from transmission, looks at the monitors and replies: "channel on air, all fine". The team reads "all fine" and takes it that someone has already sorted it out. At 9.30 pm, Jussara, from advertising sales, asks why seven adverts that had been sold didn't run.
+
+Both sides told the truth. The **message** channel that takes the adverts to transmission had stopped. The channel that reaches people's homes was perfect. For 26 minutes everyone believed they had understood one another.
+
+### Everybody thought they had understood
+Becky Lau, Boaz Keysar and colleagues tell of a similar case: a hospital told the university that there was "a shooting on campus". It was a film crew [@lau2022, p. 2957]. In the experiment in the same paper, 120 pairs exchanged ambiguous phrases in their own language. Listeners got the meaning right 44% of the time and thought they had got it right 85% of the time. Speakers thought they had been understood 70% of the time. When both believed it had worked, they were wrong in almost half the cases [@lau2022, p. 2959].
+
+The phrases were chosen for being ambiguous, and nobody could ask back. The authors say that the result applies more to notes and emails than to conversation [@lau2022, p. 2960]. An on-call group is closer to the note. Look at what the numbers suggest: **the feeling of having been understood doesn't count as confirmation**.
+
+### Monday, the vocabulary meeting
+Cecília, the architect, proposes adopting the names in the book. Her diagnosis is right. When Waldir says "the channel didn't go down, it was the queue of adverts", she corrects him: "the right name for that is a channel". Someone laughs. Waldir has worked there for 31 years, and he stays silent for the rest of the meeting.
+
+Cecília wants the next incident to last two minutes, and not twenty-six. She also needs the design to match the tool bought last year, whose screen says "channel". Waldir wants to go on understanding his own work without asking for a translation from someone who arrived eight months ago. Jussara wants to know who will ring the advertisers.
+
+The silence has a cost that the minutes don't record. Waldir was about to say that the adverts in a break only count **together**: if one is missing, the whole break has to be put together again. That is an aggregator's closing rule, spoken without the word aggregator. The meeting agreed on four names and lost the information they exist to find.
+
+### Who gives up the word
+| Agreement | Gains | Costs |
+|---|---|---|
+| The book's name holds | design, tool and study share one language | transmission gives up a word it uses with viewers and with the board |
+| The house's name holds; the message one becomes "the belt" | nobody in the house has to relearn | newcomers and the tool's screen say something else |
+| A compulsory surname: "on-air channel" and "message channel" | both languages stay | longer sentences, and someone to remind people at three in the morning |
+
+Cecília comes back with the third agreement and two rules for whoever is on call: the word "channel" on its own doesn't count, and whoever receives a warning repeats what they understood **and what they are going to do**. Before that, she looks for Waldir. "I corrected your word in front of everyone, and I lost what you were about to say. Will you tell me?" The rule about the break enters the design that day, with his name on it. The price stays with her: half the finished diagrams have to be redone, and the glossary now has a monthly job that doesn't appear in any delivery.
+
+**One step up.** A principal judges a vocabulary by what people start to say with it, and notices who has stopped talking. A director realises that she approved a tool that uses the oldest word in the house with another meaning, and that nobody from transmission was there when it was chosen. Saturday's confusion was bought a year earlier.
+
+::: exercicio Write both messages again
+Rewrite the 9.04 pm warning and the reply from transmission, so that the misunderstanding shows in less than a minute. Up to four sentences each.
+:::
+::: solucao
+One version. Warning: "The **message** channel that takes adverts to transmission has stopped; the on-air signal isn't affected. No new advert has arrived since 8.58 pm. The 9.12 pm break may go out incomplete. Waldir, can you put that break together by hand, and how late can I leave it to tell you?" Reply: "Understood: the signal is on air, and the 9.12 pm adverts won't arrive on their own. I'll put the break together by hand from the afternoon schedule. I need Jussara's list by 9.09 pm."
+
+**Marking, from 0 to 5.** The warning says which channel, and also what has **not** stopped (1). States the effect on the reader's work, with a time (1). Asks something that forces an answer with content (1). The reply repeats what was understood in other words (1) and states the action (1). "OK", "noted" and a thumbs-up score zero, because they look the same from someone who understood and from someone who didn't.
+:::
+
 ## The right name helps you predict; the evidence is good and limited
 Unger and Tichy watched pairs of people maintain a design, before and after they learned design patterns. One person explained the design, and then the two discussed the change. The result pointed to a more condensed explanation and a more balanced exchange when both knew the patterns [@unger2000]. The paper itself warns that this is not a controlled experiment. The pairs may have learned to talk better in the first session, and the differences in communication between people were large [@unger2000].
 

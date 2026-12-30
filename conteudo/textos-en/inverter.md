@@ -363,6 +363,46 @@ The separate package avoids a technical problem. If the contract lives inside th
 
 Ian Robinson took the idea of the second position to services that talk over a network. Each consumer publishes what it really uses, and the provider gathers those expectations to learn what it can change without breaking anyone [@robinson2006]. The provider's contract stops being a guess and becomes the sum of what consumers declared. It is this lesson's question, "who writes it?", at another scale.
 
+## Whoever writes the contract stops depending, and the other side notices
+Turning an arrow round affects files and power. The supplier loses the privilege of saying how things are asked for. None of this shows in the `import`, and it shows a good deal in the meeting. The telephone company in this scene and everything that happens in it are fiction.
+
+The messaging team, four people, sends notices for nine teams. Firmino coordinates it. The interface is his: message template, handset number, queue and priority. Abigail looks after collections. In November, Firmino's team changed the meaning of "priority 2", and 1,300 bill reminders went out at 10.40 pm. The complaints were answered by her team.
+
+Abigail wants to write her own contract, `notify(customer, subject, by_when)`, and asks Firmino to meet it. This lesson's definition is on her side. The reply is curt: "if I accept your sheet, tomorrow it's nine sheets. There are four of us".
+
+### The two sides of the same arrow
+The refusal looks like possessiveness. Do the sum the lesson has already done: nine contracts of different shapes are nine translations. If they all stay with the supplier, Firmino ends up maintaining the vocabulary of teams he doesn't even know, and he is still the one on call.
+
+On Abigail's side, the dependency keeps office hours of its own. Any change in Firmino's vocabulary can turn into a night of complaints, and she only finds out afterwards.
+
+In 1962, Richard Emerson proposed a short theory that helps to read the scene: power and dependence form **a reciprocal relation**, and when it is out of balance, moves arise to restore the balance [@emerson1962]. Writing your own contract is one of those moves. Abigail presented it as code hygiene. Firmino took it for what it also was.
+
+Tiziana Casciaro and Mikołaj Piskorski separated two things that had been mixed up in that theory: power **imbalance** and **mutual dependence**. In mergers between American companies from different industries, from 1985 to 2000, mutual dependence favoured the deal, and imbalance got in its way [@casciaro2005]. We read the abstracts of both works. A merger is not an integration between teams, and the step from one to the other is this lesson's guess. The guess says where to start the conversation: with what each needs from the other.
+
+### What Firmino needs from Abigail
+She stops repeating the principle and asks. Collections accounts for 40% of the messages. When someone complains, it is her team that can say whether the text was wrong or went out at the wrong time, and today Firmino learns that from a weekly spreadsheet. He also needs something else: to know **before** releasing whether he is going to break someone.
+
+| Who maintains the translation | What Firmino loses | What Abigail loses |
+|---|---|---|
+| Firmino, one per team | four people's time, for ever | nothing, until his queue jams |
+| Nobody, as today | trust, with every change | evenings |
+| Abigail, with tests that he runs before releasing | the freedom to change without seeing who breaks | two days now, and the upkeep later |
+
+The third row keeps the inversion. The contract belongs to collections, in its own vocabulary, and so does the adapter. What crosses the border is a set of tests: "priority 2 arrives by 8 pm". Firmino runs them before releasing.
+
+They still have to agree what a red test means. To Abigail, "don't release". To Firmino, that would hand each of the nine teams a veto. They settle somewhere else: a red test obliges him to give five working days' notice, and doesn't stop the change. Firmino gives up the surprise. Abigail gives up the veto, and will have to react in five days when it happens.
+
+::: exercicio Propose the inversion to the supplier
+Write Abigail's proposal to Firmino, in up to seven sentences. He is in greater demand than you are and has reason to say no.
+:::
+::: solucao
+One version: "Firmino, in November priority 2 changed its meaning and 1,300 reminders went out at 10.40 pm. I don't want your team to maintain my vocabulary: the translation stays with me. What I'm asking is that you run six of our tests before releasing, about a minute's work. If one fails, you change it anyway and give me five days' notice. In return, I'll send you complaints about timing the same day, instead of on Friday as now. If the other eight teams want the same, does the rule work for all of them or does it become a burden for you? If it does, I'd rather change the proposal now."
+
+**Marking, from 0 to 5.** Takes on the work the inversion creates (1). Asks for something small, and says how small (1). Defines what happens when the test fails, without taking away the other's right to decide (1). Offers something he needs, without using the fact of being the largest customer as a threat (1). Thinks of the other eight teams (1). "By the inversion principle, the contract is mine" scores nothing: it is correct and doesn't persuade whoever is left with the bill.
+:::
+
+**One step up.** A principal draws the arrow and writes beside it who gains autonomy and who gains work. Solano, the director, measures Firmino by messages sent and Abigail by bills paid. The 10.40 pm notice counted as a success on one dashboard and as a loss on the other. With four people for nine teams, "no" was the only defence he had left Firmino.
+
 ## The smallest contract that works is the one that admits most people
 The ownership rule looks like a matter of habit. Part of it can be proved. Reduce the contract to a set of operations $K$. Each rule $r$ uses a set $U_r$, and each supplier $f$ offers a set $O_f$.
 

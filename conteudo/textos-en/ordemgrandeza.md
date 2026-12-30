@@ -278,6 +278,51 @@ The expected cost is $C(Q) = u\, E[(X-Q)^+] + o\, E[(Q-X)^+]$. Raising $Q$ sligh
 
 The problem comes from inventory theory and was treated by Arrow, Harris and Marschak, among others [@arrow1951]. If running short costs four times what a surplus costs, order the point that covers 80% of the scenarios: 295 TB. If it costs nine times, the 90% point: 385 TB. If you can buy more in an afternoon, as in many cloud services, running short costs little and the first order shrinks. The same estimate leads to different purchases, and the difference lies in the cost of being wrong, not in the sum.
 
+## The number given at the hearing lost its range on the way
+So far, the range has travelled with the sum. Outside the room where people estimate, it tends to fall off, and nobody has to lie for that to happen. The scene is composite and fictional, with made-up numbers.
+
+A public archive is going to digitise nineteenth-century newspapers. At the hearing that decides the money, a member of the assembly asks how much space this takes. Berenice, the engineer, answers off the top of her head: "it's 900,000 pages, some 45 megabytes each, two copies. About 80 terabytes". Ariovaldo, who runs the archive, repeats into the microphone: "80 terabytes". Isaura, who puts the budget together, has a field in her spreadsheet that takes a single number. She types 80. At £1,500 per terabyte, that is £120,000.
+
+In one week, the guess became funding, and the funding became a target. The "about" stayed in the room.
+
+Berenice redoes the sum with ranges: from 800,000 to 1.05 million pages, from 25 to 100 MB per page. The median comes to 92 TB, with a factor of 2.03, that is, from 45 to 186. The chance that 80 will not be enough is 62%. Her sum at the hearing was inside the range. The trouble is that nobody heard there was one.
+
+### What each of them had at stake
+Ariovaldo waited four years for that hearing. An answer such as "between 45 and 186" could sound unprepared, and the money would go to another project. He simplified to protect the archive.
+
+Isaura accounts for every line. An interval doesn't fit in her system, and asking for more in October counts against the whole department. She needs a figure that won't come back.
+
+Berenice wanted to help, and answering on the spot looked like helping. Now she is afraid of correcting her own boss. She also knows that, if she keeps quiet, November's sentence will be "engineering got it wrong".
+
+### The "roughly" that turns into a commitment
+Patrícia Matsubara and colleagues followed time estimates in five companies, four of them Brazilian, with 38 days of observation and interviews with 12 people. One leader said that if he tells the customer "around fifteen days", the customer hears fifteen. Another noticed that round numbers raise the suspicion of hidden slack, and so he turns 15 into 17 [@matsubara2021, p. 5]. The same study shows a way out: one leader started to set out the items in the estimate, and the customer became more willing to accept the deadlines.
+
+There is a warning in the same text. The search for a "defensible" number also pushed the estimators towards more optimistic values [@matsubara2021, p. 4 and 5]. These are accounts from a few teams, about time and not about disk. The bridge is this lesson's: **a number travels better when it takes its parts along, and the weak part has to go with a name.**
+
+### Three ways to put it right
+| Path | Gains | Costs |
+|---|---|---|
+| Stay at 80 and ask for more if it runs out | nobody takes anything back now | a 62% chance of running out, halfway through the scanning |
+| Ask for 186, the top of the range | near certainty that it fits | £279,000, more than double, and Isaura's trust in the next request |
+| Measure 200 pages before signing | a narrower range | two days, fragile volumes handled one more time, and a correction in public |
+
+They choose the third. The sample gives 68 MB per page, with an error factor of 1.2, because the oldest sheets are larger than anyone thought. The new sum is 125 TB, from 99 to 156. Berenice recommends 140, which covers 80% of the scenarios: £210,000.
+
+The price shows up at the next meeting. Ariovaldo has to say "the number I gave was low" to the people who had already praised him in public. Two rare titles will not be digitised this year, so that the increase fits. And the sample could have confirmed the 80: in that case, the two days would have looked wasted.
+
+Isaura changes something too. Her spreadsheet gets two columns next to the value: "where it came from" and "what would change it". The field still takes a single number. Now it points to the sum.
+
+::: exercicio Correct the number that is already out
+Your director repeated an estimate of yours in public, without the range, and the number is already in a document. You have found out that it is probably low. Write the message to her, in up to six sentences.
+:::
+::: solucao
+One version: "Ariovaldo, the 80 TB came from a sum I did on the spot, and I didn't say there was a range. I have redone it with care: the likely figure is 92, and it may go from 45 to 186. What weighs most is the size of the old pages, which we have never measured. I suggest measuring 200 pages by Thursday, before Isaura closes the figure. If you prefer to keep 80, the chance of running out of space is about 60%. Shall I write the correction with you?"
+
+**Marking, from 0 to 5.** Owns up to their part, without accusing whoever repeated it (1). Gives the range and says which part weighs most (2). Proposes a cheap step, dated before the decision (1). Says what happens if nothing changes (1). Hiding the correction in an attachment loses a mark.
+:::
+
+**One step up.** A principal never lets a number go without its pair: "about 80, and it may double; what decides is the size of the page". If there is only time for one part, she says the second. A director recognises her own hand in the scene. She was the one who asked "how much?" in front of everybody, praised the quick answer and never asked "from how much to how much?". As long as the short answer is the one that gets rewarded, the range will go on staying in the room.
+
 ## The factor that is in none of the lines
 A database doesn't take up the size of the data. Engineers at Facebook report that the pages of B-trees, the structure used by most transactional databases, were between half and two-thirds full in their production systems, which by itself means taking up more than 1.5 times the data [@dong2017, p. 3]. In structures that store records in levels, with each level ten times larger than the one before, the theoretical worst case for expired data not yet deleted is about 1.11 [@dong2017, p. 3].
 

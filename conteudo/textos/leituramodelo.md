@@ -296,6 +296,53 @@ Com 10% de folga, dez minutos de parada custam uma hora e quarenta. Os números 
 
 A mesma conta dá o tempo de uma reconstrução. Refazer 50 milhões de registros a 20 mil por segundo, com 200 chegando, leva $50\,000\,000 / 19\,800$, cerca de 2.525 segundos ou 42 minutos.
 
+## A projeção voltou às 10h25, e a tela só às 12h30
+A recuperação que a fórmula calcula não é um número abstrato. Durante ela, a tela está acesa, bonita e velha, e alguém a lê em voz alta para um cliente. A distribuidora de gás de cozinha, as pessoas e os números daqui são fictícios.
+
+É sábado. Chegam 30 mudanças de entrega por minuto: saiu, entregou, cancelou, trocou de rota. A projeção que alimenta a tela do atendimento aplica 36. Ela para às 10h.
+
+| Hora | A projeção | Idade da tela | Quem sabe |
+|---|---|---|---|
+| 10h00 | para | 0 | ninguém |
+| 10h25 | volta, com 750 mudanças na fila | 25 min | Tércio, que cuida dela, encerra o incidente como "resolvido" |
+| 11h15 | ainda faltam 450 | 15 min | Marilda, no telefone, desconfia |
+| 12h30 | alcança a fonte | 0 | ninguém |
+
+Nessas duas horas e meia, quatro atendentes receberam 220 ligações. Marilda disse "está a caminho" a um homem que tinha cancelado às 10h40. Disse "ainda não saiu" a uma mulher com o botijão na cozinha. As duas frases estavam na tela. Na segunda-feira, a nota dela caiu, com o comentário "mal informada", e a gerente Gilda marcou uma reciclagem.
+
+### Três pessoas certas dentro do próprio relógio
+**Tércio** mede a projeção, e ela voltou mesmo às 10h25. A meta dele é tempo parado: foram 25 minutos. A fila que sobrou não aparece em nenhum painel que ele precise olhar.
+
+**Gilda** é cobrada pela nota e pela duração das ligações. Ela viu quatro notas ruins no mesmo dia e supôs a causa mais próxima.
+
+**Marilda** percebeu às 10h50 que algo não batia. Não falou, porque o aviso do sistema dizia "normalizado", e quem diz a um cliente "a minha tela pode estar errada" ouve que devia saber o próprio trabalho.
+
+Madeleine Elish deu nome ao lugar em que ela ficou. Em um carro, a zona de deformação absorve a batida para proteger quem dirige. Nos acidentes de sistemas automatizados que a autora analisou, a pessoa mais próxima, com pouco controle, absorve a culpa e protege a imagem do **sistema** [@elish2019, p. 40 e 41]. Ela também diz quando isso não acontece: em um caso em que as investigações vieram antes da notícia, a responsabilidade foi parar no fabricante [@elish2019, p. 50 e 51]. São acidentes graves, de aviação e energia, lidos em documentos e na imprensa. Levar a ideia a uma central de gás é inferência nossa. Dela tiramos uma pergunta: quem fica sabendo primeiro, e com que prova na mão?
+
+### O que mudar, e quem paga cada mudança
+Tércio refaz a conta da seção com Gilda ao lado. Para recuperar 25 minutos parados em outros 25, a projeção teria de aplicar 60 por minuto, e não 36. Isso custa uma máquina maior todos os dias, por causa de poucos sábados. As alternativas:
+
+1. **Apagar a tela** quando a idade passar de 10 minutos. Ninguém repete informação velha, e ninguém responde nada.
+2. **Mostrar a idade em cima do dado** e, acima de 10 minutos, liberar um botão que consulta a fonte para **aquela** entrega. Cada ligação fica uns 40 segundos mais longa. Em um sábado como esse, são quase duas horas e meia a mais de conversa, divididas por quatro pessoas.
+3. **Comprar a folga**, e continuar sem avisar ninguém no próximo defeito de outro tipo.
+
+Escolheram a segunda. O botão tem limite de uso, para que a tela velha não derrube a fonte, que é o motivo de a tela existir. O custo cai no número pelo qual Gilda é cobrada, e por isso ela pôs uma condição: ligação feita com a tela atrasada não entra na média de duração nem na nota de quem atendeu.
+
+Mudou também a palavra "resolvido". O incidente agora só fecha quando a idade fica abaixo de 2 minutos, e quem confirma é o atendimento. Tércio perdeu uma estatística bonita. O mesmo sábado, medido assim, passa de 25 para 140 minutos.
+
+::: exercicio Fale por uma tela em que você não confia
+A tela que você lê está 15 minutos atrasada, e um cliente pergunta se o pedido saiu. Escreva o que você diz a ele, em até três frases, e o aviso que gostaria de ter recebido da equipe técnica às 10h25, em até três frases.
+:::
+::: solucao
+Ao cliente: "O último registro que vejo é das 11h, e ele diz que o pedido ainda não saiu. Isso pode ter mudado, então vou conferir direto na entrega; leva menos de um minuto. Se a ligação cair, eu volto a chamar neste número."
+
+Da equipe técnica: "A tela voltou a andar às 10h25, mas mostra o que valia às 10h. Ela deve ficar em dia por volta das 12h30; até lá, usem o botão de consulta antes de confirmar entrega ou cancelamento. Aviso de novo às 11h30, com a idade da tela."
+
+**Correção, de 0 a 5.** Diz a hora do dado, sem culpar "o sistema" nem fingir certeza (2). Oferece um próximo passo com tempo (1). O aviso separa "voltou a funcionar" de "está em dia" (1) e diz até quando vale o cuidado e o que fazer nesse intervalo (1).
+:::
+
+**Um degrau acima.** Uma principal põe no desenho de todo modelo de leitura uma linha que quase sempre falta: **quem fala com o cliente usando esta tela, e o que essa pessoa pode fazer quando ela atrasar**. Uma diretora repara que comprou a projeção para aliviar o banco e nunca perguntou ao atendimento quanto atraso cabia em uma ligação. A economia apareceu no relatório de tecnologia. O custo foi para a nota de Marilda, onde ninguém o reconheceu como custo de arquitetura.
+
 ## Quando refazer tudo sai mais barato
 Aplicar mudanças custa mais por linha do que varrer em bloco, porque cada uma procura o seu lugar. Se atualizar uma linha custa $a$ e refazer custa $b$ por linha da base, com $n$ linhas na base e $d$ mudanças, o caminho incremental ganha quando $a\,d < b\,n$, ou seja:
 $$ \frac{d}{n} < \frac{b}{a} $$

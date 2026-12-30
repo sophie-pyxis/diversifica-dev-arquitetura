@@ -52,7 +52,7 @@ And it hides the cheapest alternative, which is to change the recipe: dough prep
 # preveja
 ## Intuition extends the straight line
 
-From one machine to two, throughput went from 333 to 500. Many people expect it to grow at least a little from 4 to 8. The guess extends a straight line from the first points, and the first points of a scaling curve are always the ones that look most like a line. Exercise 2 measures the effect: up to four machines, a curve with coordination and one without it differ by 2%.
+From one machine to two, throughput went from 333 to 500. Many people expect it to grow at least a little from 4 to 8. The guess extends a straight line from the first points, and the first points of a scaling curve are always the ones that look most like a line. Exercise 3 measures the effect: up to four machines, a curve with coordination and one without it differ by 2%.
 
 ## Even specialists get the name of the bottleneck wrong
 
@@ -61,6 +61,51 @@ The most instructive case comes from data analytics. In 2015 Kay Ousterhout and 
 Removing the wait for the network would shorten jobs by at most 2%, at the median. Removing the wait for the disk, by at most 19%. The processor was the limit more often [@ousterhout2015, p. 293]. The authors warn that they measured few workloads, on groups of 5 to 20 machines, and that the result doesn't represent every case. What transfers is the **method**: ask how much the total would improve if a resource were infinite. If the answer is 2%, the purchase is turned down.
 
 The same question fits in one line for Banco Alameda. With an infinite processor, throughput stays at 500. With an infinite database, it goes to 1,333 with four machines. The sum names the bottleneck without relying on opinion.
+
+## The purchase has been announced, and the bottleneck belongs to someone else
+The infinite-resource question says in one line what the limit is. It doesn't say how to tell that to someone who has already promised something else. The scene is composite and fictional, with made-up numbers.
+
+A cinema chain sells tickets online. On the last big opening night, sales froze for 50 minutes. Evaristo, the commercial director, announced to the owners of the venues: "for the next one, on 14 May, we are going from 4 servers to 10". The audience applauded. The contract costs £37,800 a month.
+
+Lindalva, the engineer who will install the machines, does the sum first. Each sale takes 40 ms of processor, and each server has 8 cores: today that is 800 sales per second, and with 10 servers it would be 2,000. After the application, every sale goes through the seat map, which writes one seat at a time in 2.5 ms: **400 per second**. With 4 servers or with 10, 400 come out.
+
+The seat map belongs to Dagmar's team.
+
+### Why nobody said so earlier
+Lindalva takes the sum to her own manager and hears: "the money has been approved, install them". There are reasons behind the sentence.
+
+Evaristo gave his word in public, in front of people who lost money on opening night. A server is something you can show. "Changing the seat map" won't appear in any photo, and going back on it looks like weakness.
+
+Dagmar asked for two people in March to rework the seat map, and the request was turned down. Now somebody wants to write in a document that "the bottleneck is her team". She reads the sentence as a verdict. She has four people and an audit under way.
+
+Notice what technical language does without meaning to. **"Bottleneck" names a resource, and those who hear it tend to understand a person.** Lindalva changes the title of the document from "The bottleneck is the seat map" to "How many sales per second fit on opening night, and what changes that number".
+
+### Why the announced solution is nearly always a purchase
+Fillon and colleagues repeated experiments in which people propose improvements, with 477 French adults. They gave 1,155 ideas for adding something and 297 for taking something away. When the instruction reminded them that taking away was also possible, more people had at least one idea of that kind [@fillon2025, p. 1].
+
+These are laboratory tasks, with no budget and no audience, and the study doesn't say that taking away is better. Often the right thing is to buy. For this lesson, it suggests a cheap question, asked **before** the announcement: "what could we stop doing?". In the seat map, there was something. Each sale wrote the seat twice, once when choosing and once when paying. Joining the two brings the time down to 1.25 ms, and the limit goes up to 800.
+
+### Three paths to the 14th
+| Path | Sales per second | What is lost |
+|---|---|---|
+| Install the 6 servers, as announced | 400 | £37,800 a month, and Evaristo's word once more, on opening night |
+| Cancel everything and only rework the seat map | 800, with no slack at all | if a server goes down, it drops to 600; and Evaristo takes it back alone |
+| Rework the seat map and install 1 server | 800, even with one server down | five weeks of Dagmar's team, and the audit slips |
+
+Lindalva recommends the third and takes Dagmar with her to the meeting, having agreed that Dagmar is the one who explains the seat map. The promise changes shape. Instead of "10 servers", Evaristo starts to say "twice as many sales per second". It is what the venue owners wanted from the start, and it can be measured before the date.
+
+The price is written down. One of the two people Dagmar asked for in March arrives now, paid for with part of what was not spent. The audit gets three more weeks, and somebody has to ask the auditors for that. And if opening night goes over 800 per second, there will be a queue all the same. Lindalva says so in the meeting, not on the 15th.
+
+::: exercicio Challenge a purchase that has been announced
+Your director has announced a purchase that, by your sum, doesn't increase throughput. The limiting resource belongs to another team. Write what you would say to him, in up to six sentences, before talking to anyone else.
+:::
+::: solucao
+One version: "Evaristo, what you promised the venues was that opening night won't freeze, and I want that to happen. By today's measurement, 4 servers can take 800 sales per second, and writing the seats can take 400. With 10 servers, 400 still come out. We can double that number by changing how seats are written, in five weeks, with Dagmar's team, who asked for people to do this in March. Can I show you the test tomorrow, in 15 minutes? If it gives more than 400, I was wrong and I'll install all six."
+
+**Marking, from 0 to 5.** Starts from the purpose of the promise, not from the mistake (1). Gives both limits with a number (1). Doesn't turn the other team into the culprit (1). Offers a test that can prove you wrong, with a date (1). Brings a path he can announce (1).
+:::
+
+**One step up.** A principal talks to the owner of the resource **before** writing its name in a document. A director reads the scene backwards: in March, the company refused two people for the seat map, and in April it found £37,800 a month for servers. Whoever approved both taught the teams that a request for people is turned down and a request for machines is applauded.
 
 # rodar
 ## Near the limit, the change isn't a step

@@ -398,6 +398,53 @@ A regra europeia para o setor financeiro pede exatamente as duas pontas. A minut
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">O que a pressa pode e não pode cortar</text><rect x="40" y="46" width="344" height="38" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="54" y="71" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Segunda pessoa</text><text x="374" y="71" font-size="15" text-anchor="end" fill="#a9b7c6">5 minutos, nunca zero</text><circle cx="20" cy="65" r="8" fill="#6aaeff"/><rect x="40" y="94" width="344" height="38" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="54" y="119" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Volta dita em voz alta</text><text x="374" y="119" font-size="15" text-anchor="end" fill="#a9b7c6">antes de entrar</text><circle cx="20" cy="113" r="8" fill="#c084fc"/><rect x="40" y="142" width="344" height="38" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="54" y="167" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Aprovação</text><text x="374" y="167" font-size="15" text-anchor="end" fill="#a9b7c6">um de três nomes</text><circle cx="20" cy="161" r="8" fill="#facc15"/><rect x="40" y="190" width="344" height="38" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="54" y="215" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Poucas pessoas primeiro</text><text x="374" y="215" font-size="15" text-anchor="end" fill="#a9b7c6">depois todas</text><circle cx="20" cy="209" r="8" fill="#34d399"/><rect x="40" y="238" width="344" height="38" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><text x="54" y="263" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Revisão depois</text><text x="374" y="263" font-size="15" text-anchor="end" fill="#a9b7c6">até o 2º dia útil</text><circle cx="20" cy="257" r="8" fill="#f472b6"/><path d="M20 73V249" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"/><circle class="pulso" r="5" fill="#fff"><animateMotion dur="4s" repeatCount="indefinite" path="M20 65V257"/></circle></svg>
 ```
 
+## Duas exceções pedidas na mesma manhã
+O caminho estreito tem uma porta, e alguém fica nela. Em uma fábrica fictícia de chocolates, o pico é a Páscoa, 28 de março de 2027, e as mudanças param no dia 1º. A porta é de Marcelino, que cuida da operação. A equipe consegue pôr no ar e vigiar **uma** exceção por dia.
+
+Na terça-feira, 9 de março, chegam dois pedidos.
+
+**8h50, por mensagem no telefone.** Gláucia, diretora comercial: "Preciso ligar hoje o *leve 3, pague 2* no site. Já está testado. São R\$ 342 mil até a Páscoa". Marcelino responde às 9h10: "deixa comigo".
+
+**9h30, pelo formulário.** Odete, da qualidade: "Ajuste no modelo de etiqueta. Prioridade: média". O sistema devolve: "seu pedido será avaliado em até seis dias úteis".
+
+O formulário tinha um campo para anexo e nenhum para a consequência. No anexo estava o que importava. Quando o nome do produto é longo, a impressora corta a última linha da etiqueta. Em quatro das 120 etiquetas, a linha cortada é "contém castanhas".
+
+### Ninguém ali queria pôr uma pessoa em risco
+Gláucia faz o trabalho dela. Campanha de Páscoa que começa depois da Páscoa vale zero, e ela traz o número pronto. Odete seguiu a regra que a fábrica lhe ensinou, escreveu "média" porque "alta" exigia a assinatura de uma chefia em viagem, e achou que alguém abriria o anexo. Marcelino não prefere vendas a gente. Ele leu uma mensagem com valor e prazo, e um formulário que falava em modelo de etiqueta.
+
+Às 11h, Odete vai até a sala dele com uma barra na mão. Ele lê a etiqueta duas vezes e fica pálido.
+
+A primeira decisão não é sobre software. A produção dos quatro produtos para na hora, e a área regulatória é chamada para decidir o que fazer com o que já saiu. A segunda é qual das duas mudanças ocupa o dia. Marcelino tem três respostas:
+
+- **A etiqueta hoje, para todos os produtos.** Resolve de vez. E mexe na impressão das 120 na semana em que ela não pode parar.
+- **A etiqueta hoje, para quatro produtos e uma impressora**, com uma pessoa conferindo as primeiras caixas. Se falhar, param quatro, e não 120. A campanha espera até quinta.
+- **Etiqueta colada à mão, sem mudança nenhuma**, e a campanha hoje. Não toca no sistema. Depende de ninguém esquecer uma caixa, em três turnos, por dezenove dias.
+
+Ele escolhe a segunda. O preço é de dois dias de campanha, cerca de R\$ 36 mil pela conta de Gláucia. Ele liga para ela antes de escrever: "eu disse que dava hoje, e errei. Fica para quinta, e o motivo é este". Ela se irrita, ouve o motivo e pergunta o que a loja deve dizer a quem comprou. É a melhor pergunta da manhã.
+
+### A lista que ele nunca tinha somado
+Na sexta-feira, Marcelino junta os pedidos de exceção da temporada.
+
+| Origem | Pedidos | Aprovados | Espera pela resposta |
+|---|---|---|---|
+| Comercial | 6 | 6 | Uma hora ou menos |
+| Todas as outras áreas | 8 | 3 | Seis dias úteis, na maioria |
+
+Ele não encontra um caso de favor. Encontra duas portas. Pela do telefone passa quem tem o número dele. A outra tem fila, campo obrigatório e nenhuma pergunta sobre quem se machuca. Os cinco recusados foram recusados **sem conversa**, e ele não sabe dizer se algum era como o de Odete.
+
+O que se sabe sobre exceções dadas por julgamento próprio puxa para os dois lados. Em quinze empresas que passaram a usar um teste na contratação, gerentes que mais contrariavam a recomendação acabaram com contratações piores, em média [@hoffman2017]. Contra isso, um experimento deu à metade de 428 empresas que vendem a prazo um botão para ajustar a nota calculada por uma máquina. O risco melhorou, e **só** entre os clientes sobre os quais quase não havia informação pública. Onde havia disputa pelo cliente, quem podia ajustar ficou com risco maior e vendeu mais [@costello2019, p. 2, 5 e 6]. Do primeiro, lemos o resumo. Contratar e dar crédito não são publicar mudanças. A leitura da aula é uma suspeita útil: o julgamento de Marcelino vale mais quando ele sabe algo que o calendário não sabe, e vale menos quando a pressa vem de uma disputa por venda.
+
+::: exercicio Uma porta só
+Reescreva o pedido de exceção com, no máximo, quatro campos. Ele precisa servir para Gláucia e para Odete, e caber em uma mensagem de telefone. Depois, escreva a regra que diz qual dos dois vai primeiro.
+:::
+::: solucao
+Uma versão: "1. O que acontece, e com quem, se esperarmos até o fim da parada? 2. O que quebra se a mudança der errado, e como se volta? 3. Qual é a versão menor que resolve? 4. A partir de que hora deixa de adiantar?" A regra: "Dano a pessoas passa na frente de dinheiro, sem comparar valores. Entre dois pedidos do mesmo tipo, vai primeiro o que perde o sentido antes. Resposta no mesmo dia para todos, com o motivo, e a lista fica visível para todas as áreas."
+
+**Correção, de 0 a 5.** O primeiro campo pergunta pela consequência e por quem a sofre (1). Pede a volta (1). Pede a versão menor (1). A regra serve sem saber quem pediu (1). Há resposta com motivo e prazo também para o não (1). Perde dois pontos quem mantém um campo de prioridade preenchido por quem pede: foi ele que escondeu a castanha.
+:::
+
+**Um degrau acima.** Quem é principal soma as exceções por porta de entrada antes de discutir o critério. Gláucia, que é diretora, tem outra lição. Ela nunca pediu para passar na frente. Tinha o número de Marcelino, usou, e ele respondeu em vinte minutos porque ela é quem é. Cada atalho desses ensinou à fábrica que assunto importante chega pelo telefone. Odete, pensando em quem ia comer a barra, pegou a fila. Quem dirige conserta isso usando a porta comum, à vista de todos, na primeira vez em que tiver pressa.
+
 ## Quem escreve o calendário, e como ele vira acordo
 Um calendário feito só pela operação tem as datas de carga e esquece a campanha. Feito só pelo negócio, protege tudo. O que costuma funcionar é uma sequência curta, repetida duas vezes por ano.
 

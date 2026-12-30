@@ -347,6 +347,48 @@ The formula is the lesson's and simplifies a great deal. It serves to show where
 
 The second line is the one most often forgotten. A kind team, with no punishment at all, also falls silent when reporting an impediment leads nowhere. "Nobody is punished here" does not guarantee frank talk. "When someone reports, something happens by tomorrow" guarantees much more, and is within reach of whoever runs the meeting.
 
+## The same daily meeting, with and without the director
+A fictional publisher of school books has a team of nine on its digital editions. Since January, Valéria, the operations director, has sat in on the daily meeting. She stays in the corner, with her phone, and barely speaks. Here is an extract from one Tuesday.
+
+*Joel: "Yesterday I closed chapter 4. Today I carry on with 5. No blockers."*
+*Benedita: "Yesterday, answer keys. Today, answer keys. No blockers."*
+*Valéria: "Will 5 be out on Thursday?"*
+*Joel: "It will."*
+
+The following week, Valéria is travelling.
+
+*Benedita: "The answer key for 4 is wrong on two questions. I need somebody from maths."*
+*Joel: "Then 5 will not be out on Thursday, because it uses the same table. I'll drop 5 and look at this with you."*
+
+Ícaro, who acts as Scrum Master, counted the blockers said out loud. In ten meetings with Valéria, two. In ten without her, nine. The numbers are invented, and small: the weeks were different too. Even so, he had something better than an impression.
+
+The way out that looks evident is in the guide: the meeting belongs to those who develop. Ícaro could ask Valéria to stop coming. First he asked why she came. "In October we sent a book to 300 schools without the last page of the answer key. Everyone here knew, and I heard it from a teacher. This meeting is the only place where I hear anything." She was not there to keep watch. She was there because no other door was open, and her presence was closing that one.
+
+The team had its share in it too. In October, Benedita told Joel about the page, and Joel thought Ícaro had passed it on. Nobody lied. Each person assumed the message was somebody else's. Taking Valéria out of the room would leave that failure intact, and now without a witness.
+
+There were three possible arrangements, and every one of them lost something.
+
+**She leaves, and that is that.** The team goes back to talking among themselves tomorrow. Valéria goes back to not knowing, and at the next surprise she walks in again, with less patience.
+
+**She stays and asks nothing.** It costs everybody less pride. But Joel was not saying "it will" because of the question. He said it because she decides whether his contract is renewed.
+
+**She exchanges the meeting for another door.** Twice a week, ten minutes with whoever is holding the biggest risk, and not always with Ícaro. A rule goes with it: any risk that touches a date or a school reaches her the same day, in writing, with no culprit named. And at the sprint review she is invited, with a seat and a voice.
+
+They agreed on the third, for six weeks. In the second of them, a delay with the font supplier reached Valéria a day later than it would have if she had been in the room. She complained, and she was right. The same-day rule was extended to Ícaro, who had held the message back "to confirm it properly".
+
+::: exercicio Inviting somebody to leave the room
+You run the daily meeting, and the person who assesses the team attends it every day. Write the first three sentences of the conversation with that person, in private. Then describe the door you will open in exchange: what goes through it, how quickly, and what happens to whoever brings the news.
+:::
+::: solucao
+An opening: "I'd like to understand what you need to hear and only hear in there. I counted the blockers: more of them come out when none of us is being assessed on the spot, and that goes for me as well. May I suggest another way for you to know sooner, which we could try for six weeks?" The door: any risk to a date or a customer, the same day, in three lines; her reply starts with "what do you need?".
+
+**Marking, from 0 to 5.** Asks what the person is looking for before asking them to leave (1). Brings a fact, and states its limit (1). Accuses nobody of spying (1). The door has a set time and content (1). Says how bad news will be received, which is what decides whether the door gets used (1).
+:::
+
+**The study closest to this scene.** Stray, Sjøberg and Dybå followed 12 teams from three companies, in Malaysia, Norway, Poland and the United Kingdom. They interviewed 60 people and observed 79 daily meetings. What fed ill will most was reporting status to the manager, together with meeting too often and for too long. What fed goodwill most was sharing information with the team and solving problems [@stray2016]. We read the abstract. The study is about attitudes, and not results: it does not prove that Ícaro's team would deliver more without Valéria. And the lesson has a counterpoint to add. A manager who turns up once, asks "what is stuck?" and sorts it out that same morning may be the best visit of the month. What changes the meeting is who speaks to whom, and what people expect to hear.
+
+**One step up.** A principal reads the daily meeting as a symptom of the warning system. If a director has to walk into a fifteen-minute meeting to learn of a risk, the formal channel has already died. A director in Valéria's place asks herself how long it is since she heard anything but "it will". She taught that answer in October, when she asked "why did nobody tell me?" in front of everyone and did not ask, in private, what would have happened to the person who did. The difference between showing the work to those who do it and to those who assess it continues in [aula:kanban].
+
 ## The most cited theory of Scrum teams, and how much weight it bears
 Verwijs and Russo carried out thirteen case studies, drew a model from them and tested it with questionnaires from 4,940 people in 1,978 teams. Five factors would explain effectiveness: responsiveness, concern for stakeholders, continuous improvement, autonomy and management support [@verwijs2023].
 

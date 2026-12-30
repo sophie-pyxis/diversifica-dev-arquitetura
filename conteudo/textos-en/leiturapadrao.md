@@ -568,6 +568,51 @@ An access design distributes power, and it is worth looking at who gets it.
 
 None of this is a reason to go back to open writing. These are costs of the design, and whoever hides them loses the trust the design needs.
 
+## "Your privilege has been revoked"
+One person is missing: the one who had write access and no longer does. The earlier cases are about people who ask. This one is about somebody who loses. It is composite and fictional, with invented numbers.
+
+The automatic e-mail went out on a Friday, at 6.02 pm:
+
+::: exemplo The notice Osvaldo received
+"Dear user, your write privilege on database WEIGHING has been revoked for non-compliance. If in doubt, open a ticket."
+:::
+
+Osvaldo works at a sugar mill. He had held that access for ten years, since the night he fixed the lorry scales in the middle of the harvest and the director said "leave it with him". On Monday, at 5.10 am, a lorry comes in with its number plate mistyped, and the weighing jams. He opens the screen, sees the refusal, and only then understands the e-mail. In all, 38 lorries stand still for 2 hours and 20 minutes. That is almost 89 lorry-hours, with the cane losing quality in the sun.
+
+"Ten years without getting a record wrong," he tells Noêmia, who looks after the platform. "And I am the non-compliant one."
+
+### Both had been right before Friday
+Noêmia has 14 people who can write in production and an audit finding with a date on it. Last year a command with no filter changed 212 weighings in one go. It was not Osvaldo. She does not remind him of it, because she knows how it would sound.
+
+Osvaldo is not thinking about standards. To him, that access was the only thing the company had given him on merit, with no ceremony and no pay rise. Losing it by automatic message was being told that the merit had run out.
+
+She pulls the log for the last 90 days, which she should have done earlier. Of the 14 people, nine had never used their write access. There were 117 changes, 96 of them by Osvaldo. Of those, 71 were the same one: a number plate mistyped on entry. The data said two things at once. Taking write access from nine people would cost nothing. And Osvaldo had been, for ten years, **the missing button**.
+
+### Give it back, hold firm, or something else
+Giving the access back that morning would calm the scales. Before lunch, two colleagues would ask for theirs, with the same argument, and the audit would find everything as it was. Holding firm, and putting somebody on call at 5 am, would satisfy the rule. The person on call does not know what a weighing is.
+
+Noêmia takes a third path, and it has flaws. Osvaldo can write again for 30 days, only in the entry table, with the before and after values, and with the scales operator as second person. In that month, the two of them build the program "correct number plate", which any shift can use. The audit finding stays open for one more month, with her name and the reason.
+
+What the path does not solve: on day 31, Osvaldo loses the access all the same. He gains his name on the program's screen and the task of teaching three shifts. He says he is fine. Noêmia is not sure, and does not pretend to be.
+
+### Does explaining change anything?
+Jerald Greenberg studied a loss with a similar shape: a smoking ban at a company, announced to 732 clerical workers. The announcements varied in how much information they gave about the reason and in how much care they showed for each person's inconvenience. Information helped acceptance. Care helped. The two together helped even more. Heavy smokers were the ones who accepted it **least**, and also the ones who gained most from a well-made announcement. For non-smokers, the form of the announcement made no difference [@greenberg1994].
+
+We read the abstract. The questionnaires were filled in straight after the announcement, and say nothing about the following Monday. Even so, the pattern fits here. The nine people who had never used their write access could have received any e-mail at all. Osvaldo could not. And a good explanation raises acceptance in the person who loses **without turning the loss into a gain**.
+
+The study carries a risk, which ought to be said. If care produces acceptance, it can also be used to get a bad decision through. The test is the order of events: had Noêmia talked to him before Friday, she would have found the 71 number plates, and **the decision** would have changed. A conversation that cannot change anything is an announcement.
+
+::: exercicio Rewrite the notice
+You are Noêmia, one week before that Friday, with the log already in hand. Write to Osvaldo, in eight sentences at most, by whatever means you think best. Say which you chose.
+:::
+::: solucao
+One version, spoken at the scales at 6 am and confirmed in writing: "I am going to remove direct write access from everybody by the end of the month, mine included. Last year one wrong command changed 212 weighings, and today I could not stop another. I saw that you made 96 of the 117 corrections in the last three months, and 71 were number plates. That is a program we should have written years ago. I need you to design it with me. Until it works on your early shift, your access stays. What else do you fix that does not show in this log? And what am I not seeing?"
+
+**Marking, from 0 to 5.** Gives the reason with a fact, without pointing at Osvaldo (1). Shows that his work was looked at (1). Does not take away before a replacement exists (1). Asks at least one question that could change the plan (1). Says clearly that write access will end, without hiding it inside the praise (1).
+:::
+
+**One step up.** A principal reads the usage log before cutting, and treats the person with the most changes as the best source of requirements in the building. A director notices who created the situation. "Leave it with him" was a management decision, spoken on a harvest night, with no end date and no recognition in his post. For ten years the mill paid Osvaldo with an access right. When it took that away, nobody noticed that it was taking away a payment.
+
 ## A program that acts on its own takes no care
 Everything the lesson said about people holds with more force for an assistant that writes and runs commands. It does not get tired and it does not hesitate either. An instruction in plain words, "do not change production", is a **notice**, in the sense of our table: it depends on the program reading, understanding and obeying. The read identity depends on none of that. The lesson [aula:menorprivagente] develops the subject. The short rule is not to give a program that decides a credential you would not give a person on their first day.
 

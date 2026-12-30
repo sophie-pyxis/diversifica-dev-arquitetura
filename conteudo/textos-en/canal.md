@@ -414,6 +414,41 @@ Three uses wear away the separation that the topic promised.
 - **The field only one subscriber uses.** Invoicing asks for a new field, and the shop puts it in everyone's event. Later nobody knows who depends on it. Laigner and colleagues found recurring doubts about modelling events and about payloads that are too large [@laigner2024, p. 27, 30].
 - **The router with a database lookup.** The route now depends on the state of the database at the moment the message went by. The same message, reprocessed tomorrow, goes somewhere else. The router has stopped being a function of the message, and reprocessing has stopped being reliable.
 
+## The subscriber nobody invited
+A topic frees whoever publishes from knowing who reads. The obligation to those people doesn't go away with it. Start with the exercise, before the story. The scene is composite and fictional, with invented figures.
+
+A city's weather service publishes `rain_reading`: 48 rain gauges, one message a minute each. That is 69,120 messages a day. Celina, who looks after the topic, has been told to cut costs, and one reading every ten minutes would bring it all down to 6,912. The register shows five subscribers. A count of the groups that read shows nine.
+
+::: exercicio Write to people you don't know
+Write the notice of change that Celina sends to the five on the register and posts on the city council's noticeboard for the four unknown ones. Up to six sentences.
+:::
+::: solucao
+One version: "From 3 May, `rain_reading` will go from one reading a minute to one every ten minutes, to reduce costs. If you use the daily average, you shouldn't notice. If you decide something **while** it is raining, you may be harmed, and you are the person I most need to find. Four programs read the topic without being on the register, and there is no problem in coming forward now. Reply by 12 April saying what your program decides and how many minutes it can bear to wait. If this would hurt someone, the change waits."
+
+**Marking, from 0 to 5.** Says what changes, when and why (1). Describes the use that will be harmed, so that the person recognises themselves (2). Takes away the fear of whoever isn't on the register (1). Asks for a fact that changes the decision, with a date (1). "Please check for impacts" scores zero: it hands over the work and helps nobody find out whether it concerns them.
+:::
+
+### Who replied
+Ismael, from the transport department, wrote back the same day. His program reads six gauges near three underpasses. If the rain gets heavy, it sends the school minibuses another way. The water there rises in about eight minutes. With one reading every ten, the warning may arrive after the water.
+
+Why had he never registered? Because he tried. The form asked for three signatures, and the last one took six weeks. Term started in two. He had a credential from another project, the topic was open, and the program worked. After that, coming forward meant confessing.
+
+Lourival, who runs the platform, created the form for a good reason: a year earlier, a topic with residents' addresses had been read by someone who shouldn't have. He applied the same rule to everything, from rain to identity numbers. None of the three acted badly. The result was a decision about children resting on a subscriber that officially didn't exist.
+
+### Why those who consume are slow to speak
+Cleidson de Souza and colleagues followed, for 11 weeks, a software project with 57 people in five teams. The interfaces between the teams did what is expected of them: each one worked without waiting for the other. The side effect was losing sight of the other. Some people published an interface without knowing who consumed it, and some changes never reached those who depended on them. And some consumers avoided asking, so as not to seem to be applying pressure [@desouza2004, p. 2-3 and 5-6 of the PDF].
+
+It was one company, with calls between programs, and not topics. In a topic, this lesson supposes that the effect is stronger, because anonymity is the feature itself. The study didn't measure that.
+
+### Three routes, and what each takes from someone
+- **Switch it off for an hour and see who complains.** It finds everyone fast. Here, it might find a minibus in the water. It only serves where the gap hurts nobody.
+- **Keep everything by the minute.** Nobody is hurt, and Celina explains on her own why she didn't cut the cost.
+- **Six gauges by the minute and 42 every ten.** That is 14,688 messages a day, 79% fewer, and not 90%. Celina falls short of the target and has two rhythms to maintain.
+
+They choose the third. The register changes with it. For topics without personal data, it becomes a record of three lines, with no approval: who reads, what it decides, whom to call. In return, only those on the register are guaranteed 30 days' notice. Lourival loses the gate that protected him, and asks, with reason, who will answer if a topic is classified wrongly. The answer is written down: whoever publishes it. That is one more task for Celina, who had started the week wanting to cut one.
+
+**One step up.** Every month, a principal compares the list on the register with the groups that really read, and treats the difference as a measure of the **register**, and not of other people's discipline. A director notices that she asked two people, in different months, for a cost cut and for access control, and asked neither what the other rule would do. Ismael went round a process that she had approved.
+
 ## What product comparisons measure
 Dobbelaere and Esmaili published one of the best-known comparisons between Kafka and RabbitMQ. The paper shows good practice: it defines criteria first, separates reasoning from measurement, and warns that its decision table oversimplifies the problem [@dobbelaere2017, p. 23]. One lesson outlives the numbers. In the Kafka they tested, throughput rose with the partitions up to a point and then fell; on that server, the peak was close to 200 [@dobbelaere2017, p. 17]. Everything ran on a single machine, for 60 seconds per test [@dobbelaere2017, p. 13]. The peak will be different on yours, and there is one. It also shows the limit of the genre. It is from 2017, and both products have changed. In that portrait, one consumer per partition was the rule in Kafka. The current documentation includes share groups: several consumers read the same partition, each record is acknowledged on its own and attempts are counted [@kafka44, section The Share Consumer]. The difference "Kafka is a log, RabbitMQ is a queue" has grown weaker. Decide by the semantics you need, and check the documentation of the version you will use.
 

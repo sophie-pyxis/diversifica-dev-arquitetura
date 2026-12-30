@@ -451,6 +451,50 @@ Where the two groups part is on what to do. For Propper and colleagues, the meas
 
 For an office, the equivalent fits on one line: once a month, someone from outside draws ten finished requests and reconstructs the dates from the family's first contact.
 
+## The sum said ninety-one days, and the secretary had already said thirty
+Two hundred and thirty-four open requests. Eighteen finished per week, nineteen arriving. $234 \div 18 = 13$ weeks, or 91 days. Quitéria did it three times. The division was not the problem. The day before, Heitor, the state secretary, had promised on the radio: "an inspection within thirty days".
+
+The service is fictional. It inspects the safety of small guest houses before the season. The numbers are invented. Quitéria looks after the board. Valdir coordinates the inspectors and will present the results on Monday, with Heitor at the table. On Saturday he sends the slides back with a request: "take out the 91 one. Put in the 18 per week, which is a record".
+
+### What each of them is holding
+**Valdir** does not want to deceive anybody. The record is true, and the team worked two Saturdays for it. The last time he showed a bad number, he spent forty minutes explaining why he had not warned them sooner. **Heitor** made the promise after asking in the car "can we say thirty?" and hearing "we will work towards it". He heard a yes. **Quitéria** signs the spreadsheet. If somebody asks in March who knew, her name is on the file.
+
+And there is **Neide**, who owns six rooms in the hills. She heard the radio and took bookings for next month.
+
+### The same law, turned towards the promise
+A number that only says "no" leaves Heitor with nothing to do. Quitéria turns the sum three ways, for a promise of 30 days.
+
+| If we want 30 days | What would have to be true | Today |
+|---|---|---|
+| With the same team | At most 77 open requests | 234 |
+| With the same queue | Almost 55 inspections per week | 18 |
+| Only for some | Up to 77 guest houses that open first, in a queue of their own | No such queue exists |
+
+The third row is a way out, and it has a price: while 18 inspections a week go to those 77, the other 157 do not move.
+
+### Change the conversation, and keep the number
+Taking out the slide protects Valdir until somebody outside does the same division. Springing it on them, with Heitor at the table, protects Quitéria and corners the other two. She chooses a third way, which asks somebody else to be brave. She tells Valdir: "the record stays on the first slide. The 91 stays too, because I sign the spreadsheet. Shall we talk to him on Sunday? I will come with you".
+
+Valdir did not like it. He rang all the same. Heitor went quiet and asked: "how long have you known?". On Monday he went back on the radio: thirty days for those opening before the holiday, with the list published, and an estimate of three months for the rest. Two newspapers wrote "climbdown".
+
+**The price of the choice.** Heitor paid in public for a sentence that nobody corrected in time. Valdir went a month without being invited into the car. And Neide, whose guest house was not among the 77, had to cancel bookings. She found out in January, and not the day before. That was what the sum could give her.
+
+### The risk has been measured, and is more than a feeling
+Ethan Burris asked whether a manager's reaction depends on the way people speak up. In one field study and two experiments, those who spoke to **challenge** what exists were seen as worse performers, and their ideas got less support, than those who spoke to **support** what exists. A sense of threat and of disloyalty helped to explain the effect [@burris2012]. We read the abstract.
+
+There is a wrong way to use this finding: to conclude that Quitéria should wrap up the 91 until it sounds nice. The study measures how managers react, and not whether they decide better. What can be changed honestly is what comes with the number: the hour, the company, the ways out. The number stays.
+
+::: exercicio The promise that does not fit the queue
+A service centre has 120 open requests and finishes 8 per week. The director announced "four weeks" at the all-staff meeting. Write her a message, in up to six sentences, before anybody asks.
+:::
+::: solucao
+One version: "Before the date gets around, I need to show you a sum. With 120 open and 8 leaving per week, somebody who joins today waits about 15 weeks on average. Four weeks would take 30 per week, or at most 32 open. We can keep to four for a small group, and I have brought a rule for choosing it. The price is that the others wait longer. Would you rather correct it in the channel today, or shall I prepare the text?"
+
+**Marking, from 0 to 5.** Does the sum correctly, 15 weeks (1). Turns the law round to show what the promise would require (1). Offers a way out and says who pays for it (1). Arrives before the complaints, without blaming whoever promised (1). Keeps the number whole, without softening it (1).
+:::
+
+**One step up.** A principal has the division ready before the announcement, because afterwards the same sum becomes an accusation. A director looks again at the question she asked. "Can we say thirty?", in a car, to somebody who depends on her, is not a consultation. And the slide Valdir wanted to remove was written by those forty minutes: she had taught him the price of a bad number.
+
 ## The board knows what somebody remembered to move
 One source of error involves no bad faith at all. The numbers come from cards, and cards are moved by busy people. In Angelica Santos's dissertation, at the Federal University of São Carlos, on the use of boards in Brazilian software start-ups, one finding is that teams tend to make spoken agreements and not update the board. Another is that some people are frustrated by the effort of maintaining it [@santos2022, p. 48-49]. It is a qualitative study of a few companies, and serves to raise the suspicion, not to say how often it happens.
 

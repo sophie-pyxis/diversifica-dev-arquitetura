@@ -325,6 +325,56 @@ Com chances pequenas, esse valor é quase igual para todos. Tirar um ponto perce
 
 Dois limites práticos. Um serviço não pode melhorar mais do que o seu próprio $p_i$. Se 39 serviços atrasam 0,1% e um atrasa 5%, a tela atrasa 8,6%. Zerar esse um leva a 3,8%, e zerar **dez** dos outros leva só a 7,7%. E um serviço chamado várias vezes pela mesma tela conta várias vezes: com $k$ chamadas, a chance entra como $(1-p_i)^k$, e a derivada é multiplicada por quase $k$. Procure primeiro quem é chamado em laço.
 
+## A mesma cauda pesa mais em quem precisa de mais chamadas
+A seção anterior escolhe o serviço a melhorar pela tela. Falta perguntar **de quem** é a tela. Um leque que cresce com a vida da pessoa distribui a lentidão de modo desigual, mesmo quando cada serviço trata todo mundo igual. A cena é composta e fictícia, com números inventados.
+
+A rede municipal de ensino abriu a matrícula pela internet. A página faz 12 chamadas por criança, todas obrigatórias, e cada uma passa de 10 segundos em 1% das vezes. Quando passa, muita gente recomeça o formulário. Na primeira semana entraram 20 mil famílias.
+
+| Crianças na família | Famílias | Chamadas | Chance de tela lenta | Famílias com tela lenta |
+|---|---|---|---|---|
+| 1 | 14.000 | 12 | 11,4% | 1.591 |
+| 2 | 4.000 | 24 | 21,4% | 857 |
+| 3 | 1.400 | 36 | 30,4% | 425 |
+| 4 | 600 | 48 | 38,3% | 230 |
+
+A conta supõe independência, como no começo da aula. No total, 15,5% das telas foram lentas.
+
+### Três pessoas, três números verdadeiros
+Rosália, responsável pelo produto, apresenta à prefeitura: "84,5% das telas rápidas". É verdade, e o contrato pede 80%.
+
+Silas chefia o serviço de vagas, chamado em todas as telas. O p99 dele está na meta. Já passou dois fins de semana investigando "a lentidão das vagas" e não achou defeito, porque não há. Quando ouve falar em matrícula, prepara a defesa.
+
+Severina trabalha na secretaria de uma escola afastada. Ela não tem número, tem uma fila no balcão: mães e avós com três ou quatro crianças, celular emprestado, na terceira tentativa. Mandou um recado: "aqui não funciona". Responderam que o painel estava verde.
+
+### Quem reclama não é uma amostra de quem espera
+Rosália faz o que parece justo: abre as reclamações. São 96 de famílias com uma criança e 5 de famílias com quatro. Conclui que o problema está nas famílias pequenas. Divida pelo que cada grupo sofreu: reclamaram 6% das famílias de uma criança que pegaram tela lenta, e 2% das de quatro. Quem tem quatro crianças foi ao balcão, ou desistiu por aquele dia.
+
+Isso não é só da cena. Zhi Liu, Uma Bhandaram e Nikhil Garg estudaram mais de 100 mil avisos de moradores ao departamento de parques de Nova York. Usaram os avisos repetidos sobre o mesmo problema para estimar a demora em avisar. Problemas parecidos eram informados em ritmo bem diferente conforme o bairro, com diferenças de até três vezes, e o ritmo subia com renda e escolaridade [@liu2023, p. 1 e 3]. São árvores caídas, e não telas, e a correlação não diz a causa. A leitura desta aula é curta: **reclamação mede a lentidão multiplicada pela facilidade de reclamar.**
+
+E há um contrapeso honesto. Metade das telas lentas, 1.591 de 3.103, é mesmo de famílias com uma criança. Olhar só para as famílias grandes também deixaria muita gente esperando.
+
+### Três consertos, e quem paga cada um
+| Conserto | Telas lentas | Quem paga |
+|---|---|---|
+| Baixar a lentidão de cada serviço | depende de quanto cada um consegue | todas as equipes, inclusive as que já cumprem a meta |
+| Mostrar a página sem a lista de vagas | some a espera | a família, que escolhe a escola sem saber se há lugar |
+| Uma chamada por família, e não por criança | 11,4% para todos os tamanhos | a equipe de Silas, por seis semanas |
+
+O terceiro leva as telas lentas de 3.103 para 2.272 e acaba com a desigualdade entre famílias. A equipe de Silas não tem defeito nenhum e é quem vai trabalhar. A busca de vagas por mapa, que ela prometeu às escolas para março, passa para abril.
+
+Rosália leva a proposta e muda a frase de abertura. Em vez de "o seu serviço está lento", diz: "o seu serviço cumpre a meta. A nossa página é que o chama quatro vezes para a mesma família, e só você consegue mudar isso". Silas pede duas coisas: que o atraso do mapa seja anunciado por ela, com o motivo, e que o painel passe a mostrar a lentidão por número de crianças. Enquanto isso, Severina recebe um telefone para marcar matrícula assistida. É um remendo, custa horas de gente, e atende quem está na fila hoje.
+
+::: exercicio Mostre quem a média esconde
+O painel do seu produto está na meta, e uma pessoa que atende o público diz que "não funciona". Escreva a mensagem à responsável pelo produto, em até seis frases, propondo o que medir.
+:::
+::: solucao
+Uma versão: "Rosália, os 84,5% estão certos, e o recado da Severina também pode estar. A página faz 12 chamadas por criança, então a chance de lentidão vai de 11% com uma criança a 38% com quatro. As reclamações não mostram isso, porque quem tem mais crianças reclama menos vezes para cada tela lenta. Proponho abrir o painel por número de crianças nesta semana. Se a diferença não aparecer, a minha explicação está errada, e vou à escola ver o que acontece. Se aparecer, o conserto é nosso, e não da equipe de vagas."
+
+**Correção, de 0 a 5.** Não desmente o número existente (1). Liga a lentidão a uma característica de uso, com conta (2). Diz o que a derrubaria (1). Não acusa a equipe que cumpre a meta (1). Perde ponto quem usa a família como história comovente, sem propor medida.
+:::
+
+**Um degrau acima.** Uma principal pergunta, em todo painel, "quem faz mais chamadas do que a média?", porque essa pessoa mora na cauda. Uma diretora vê que aceitou uma meta única no contrato e, com ela, combinou que uma em cada cinco telas pode falhar sem que ninguém precise dizer de quem. O verde de Rosália e a fila de Severina saíram da mesma assinatura.
+
 ## Quanto vale um pedido de reserva, com a fórmula e com a dependência
 
 No pedido de reserva, a cópia sai depois de um prazo $d$. Se $X$ e $Y$ são os tempos das duas réplicas, o tempo percebido é $T = \min(X, d + Y)$. Com réplicas independentes e a mesma cauda $\bar F$:
@@ -350,7 +400,7 @@ O termo da variância é a parte da lentidão que a cópia **não** alcança. A 
 | 90% | 4,8% | 0,90% | 5 vezes |
 | 100% | 1,0% | 1,0% | nenhum |
 
-A coluna do meio nunca desce abaixo da fatia comum. Antes de construir a reserva, vale medir essa fatia, e o exercício 3 mostra como.
+A coluna do meio nunca desce abaixo da fatia comum. Antes de construir a reserva, vale medir essa fatia, e o exercício 4 mostra como.
 
 ## Quando a cópia deixa de ajudar: o limite de um terço
 

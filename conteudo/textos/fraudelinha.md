@@ -429,6 +429,47 @@ O modelo sofre do mesmo mal. Treinado em 30 de junho, ele aprende que 45% das fr
 
 Os três juntos dizem: atualize, com rótulo maduro, em um ritmo combinado, e desconfie do alarme que promete saber a hora certa.
 
+## O rótulo que não veio porque alguém teve vergonha
+Uma parte do atraso não é demora. É silêncio, e ele tem um formato que o painel não mostra. A cena é composta e fictícia, com números inventados.
+
+Romilda cuida das contas de uma oficina há vinte anos. Em uma quinta, convencida por uma ligação falsa, manda R\$ 4.300 a quem não devia. O aplicativo perguntou se era ela mesma. Era. Ela percebe o golpe na mesma noite, e passa **19 dias** sem contar a ninguém. Quando enfim liga ao Banco Alameda, a conversa é esta:
+
+- "A senhora reconhece que confirmou a transação?"
+- "Confirmei, mas..."
+- "E confirmou por quê?"
+- "Deixa. Obrigada."
+
+Lisandra, que atendeu, seguiu o formulário. As duas perguntas eram os dois primeiros campos obrigatórios. O chamado fecha como "encerrado pela cliente", e o pagamento entra na base de treino com o rótulo **honesto**.
+
+**Um mês depois, em outra sala.** Macário, que cuida dos modelos, mostra a conta da pergunta "foi você?". De mil pagamentos confirmados no mês, 14 viraram denúncia. Aristides, de produto, conclui: "incomodamos 986 pessoas para achar 14. Vamos tirar a pergunta e a opção de pedir ajuda". A conta está certa. O 14 é que não é o número de golpes. É o número de pessoas que aguentaram o formulário até o fim.
+
+Aristides defende quem está com pressa e não fez nada de errado, e essas pessoas existem. Macário defende a base, e não tem como ver o que não chegou. Lisandra desconfia de tudo isso há meses. Ninguém lhe perguntou, porque o chamado encerrado não gera reunião.
+
+### Vinte horas para saber o tamanho do silêncio
+Lisandra propõe ligar para 200 dos mil confirmados, sorteados, e fazer outra pergunta. São 6 minutos cada, 20 horas de gente que sairá da fila de análise. Se a proporção verdadeira fosse 1,4%, ela acharia uns 3 casos. Se fosse 4%, uns 8.
+
+A equipe discute o preço, que é alto dos dois lados. Quase duzentas pessoas honestas receberão uma ligação do banco sobre um pagamento, e é assim que muito golpe começa. Por isso a ligação não pede dado nenhum e convida a pessoa a desligar e chamar o número do cartão. A alternativa é decidir sobre a pergunta com um número que todos sabem ser baixo.
+
+Acham **8**. Projetado para os mil, seriam 40, com folga larga: uma amostra desse tamanho traria de 3 a 14 casos em 97% das vezes. É o suficiente para não tirar a pergunta. Não é suficiente para dizer que ela funciona. Pelo contrário: se são 40, a confirmação deixou passar todos.
+
+### Vergonha explica quanto?
+Cassandra Cross, Kelly Richards e Russell Smith entrevistaram 80 pessoas da Austrália que perderam dez mil dólares australianos ou mais em golpes pela internet. Vergonha ou constrangimento estava entre as reações mais comuns [@cross2016, p. 4]. Algumas ouviram de quem deveria ajudar que tinham entregado o dinheiro por vontade própria [@cross2016, p. 10]. E elas são as que **denunciaram**. Os autores avisam que podem não representar as outras [@cross2016, p. 8].
+
+Steven Kemp analisou duas edições de uma pesquisa representativa na Catalunha e chegou a outro lugar. Os motivos mais comuns para não denunciar eram o custo de fazê-lo, em tempo e trabalho, e a utilidade esperada pesava mais que os fatores sociodemográficos. A fraude pela internet era até **mais** denunciada que a outra [@kemp2020]. Lemos o resumo.
+
+Os dois cabem juntos, e mudam o conserto. Se fosse só vergonha, trocar o tom resolveria. Se fosse só custo, encurtar o formulário resolveria. Sem saber a proporção, o Alameda faz as duas coisas: três campos no lugar de onze, e um rótulo novo, "autorizou enganada", que não obriga ninguém a escolher entre "fui eu" e "não fui eu".
+
+::: exercicio Troque a primeira pergunta
+Reescreva o começo da conversa com Romilda: as três primeiras falas de Lisandra. O banco ainda precisa saber se ela mesma fez o pagamento.
+:::
+::: solucao
+Uma versão: "Que bom que a senhora ligou. Isso acontece com muita gente, e quem errou foi quem enganou." Depois: "Vou abrir a contestação agora, enquanto a gente conversa. Foi a senhora que fez o envio, acreditando em alguém, ou foi outra pessoa usando a sua conta? Os dois casos podem ser contestados." E: "O número do protocolo é este. Não posso garantir que o dinheiro volte, e a senhora vai receber a resposta por escrito."
+
+**Correção, de 0 a 5.** Começa a agir antes de investigar (1). Pergunta quem fez o envio com duas saídas dignas (2). Não promete a devolução (1). Não pede senha nem código, e não pergunta "por quê?" (1). Perde um ponto quem consola tanto que esquece o protocolo.
+:::
+
+**Um degrau acima.** Quem é principal escreve, ao lado de cada métrica de fraude, de quem ela depende para existir: esta depende de alguém envergonhado vencer onze campos. Uma diretora lembra o que comemorou. No trimestre anterior, ela elogiou a queda das denúncias e pediu que o tempo de atendimento caísse também. Os dois números caíram juntos, e **o segundo produziu parte do primeiro**. Se você está no lugar de Romilda agora, os passos e os canais oficiais estão em [aula:pixreal]. Avisar cedo é o que mais ajuda.
+
 ## Quanto se pode saber sobre quem foi recusado
 O painel também mostra "acerto das recusas". Esse número tem um buraco no meio. De quem foi recusado, só se sabe o que alguém investigou ou o que a própria pessoa veio contar.
 

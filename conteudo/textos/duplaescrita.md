@@ -435,6 +435,53 @@ Os totais batem: 670 e 670. Um fato sem aviso de 300 foi compensado por um aviso
 
 Esse prazo merece atenção. Sem ele, todo registro em trânsito vira alarme falso, e a equipe aprende a ignorar o alarme. Com um prazo longo demais, o erro demora a aparecer. Um ponto de partida defensável é o atraso máximo observado em operação normal, com folga, revisto quando o volume mudar. O nível seguinte tem uma aula inteira sobre reconciliação diária; aqui interessa a lição de projeto: *compare por chave, nos dois sentidos, com prazo*.
 
+## Cada área tinha uma prova de que o erro era da outra
+Uma escrita dupla costuma ligar duas áreas, e cada uma enxerga um lado só. Quando os lados discordam, a diferença técnica vira uma discussão sobre quem trabalha mal. A cena é composta e fictícia, com números inventados.
+
+Um parque natural vende vagas para uma trilha pelo site. O programa grava a venda no banco da central de reservas e depois avisa a lista da portaria. No sábado há 812 vendas válidas e 806 nomes no portão. Onze pessoas chegam sem nome na lista, a fila para, e a primeira caminhada sai 14 minutos atrasada.
+
+Na segunda-feira, a diretora do parque, Ofélia, pede explicações. Nestor, da portaria, diz: "a central esquece de mandar". Quitéria, da central, responde: "todas as vendas estão aqui, com pagamento. O portão é que não atualiza a lista". Os dois mostram a tela. As duas telas estão certas sobre o próprio lado.
+
+Tarsila, que cuida do programa, compara por chave, nos dois sentidos:
+
+| O que apareceu | Quantos | O que tinha acontecido |
+|---|---|---|
+| Venda paga, sem nome na lista | 9 | o aviso da venda se perdeu |
+| Nome na lista, sem venda válida | 3 | o aviso do **cancelamento** se perdeu |
+| Pessoa sem nome e sem venda | 2 | vaga de outra data |
+
+A diferença que todos discutiam era 6. Os erros eram 12. Três pessoas receberam o dinheiro de volta e entraram assim mesmo, e disso ninguém tinha reclamado.
+
+### Dois cadernos na gaveta
+Tarsila pergunta desde quando. Nestor abre um caderno com 37 nomes que ele deixou entrar nos últimos cinco meses, contra a regra do parque, porque a pessoa mostrou o comprovante. Quitéria tem uma planilha com 31 vendas que precisou reconferir. Nenhum dos dois sabia do registro do outro. Juntos, eram a conferência que faltava ao sistema, feita à mão e escondida.
+
+Esconder fazia sentido. O caderno provava que Nestor descumpria a regra. A planilha provava que Quitéria gastava horas em algo que "não acontecia". Ele é cobrado pelo tamanho da fila. Ela, pelos pedidos de devolução. Cada um protegeu os visitantes do seu jeito e, sem querer, protegeu também o defeito.
+
+### Por que a culpa vai para quem está perto
+Nelson Repenning e John Sterman estudaram por que melhorias de processo fracassam nas empresas. Uma parte da explicação serve aqui. As pessoas tendem a procurar a causa perto do efeito, no tempo e no espaço. Quem vê o defeito sair da mão de alguém conclui que a falha é dessa pessoa, enquanto a causa verdadeira pode estar longe e demorar a aparecer [@repenning2001, p. 76]. Eles descrevem também como a conclusão errada se confirma: a chefia aperta, o resultado melhora por um tempo, e a melhora parece provar que faltava esforço [@repenning2001, p. 77].
+
+O artigo trata de fábricas e de desenvolvimento de produtos, com casos e modelos, e não de programas que gravam em dois lugares. A ponte é desta aula. E há um limite na direção contrária: às vezes alguém esquece mesmo. A comparação por chave serve para isso também, porque distingue o esquecimento, que tem nome e hora, da janela, que não tem ninguém dentro.
+
+### O conserto certo não encerra a conversa
+| Caminho | Ganha | Custa |
+|---|---|---|
+| Consertar o programa e não comentar | duas semanas de trabalho e nenhum constrangimento | os dois seguem convencidos de que a culpa era do outro, e os cadernos continuam |
+| Conferir por chave 30 minutos antes de abrir, nos três dias cheios | os casos aparecem antes de o portão abrir | três horas por semana, somando duas pessoas, e cada área vê o erro da outra |
+| Dar à portaria o poder de aceitar o comprovante | ninguém volta para casa | alguém entra com vaga cancelada, e o parque assume essa perda |
+
+Tarsila recomenda o segundo caminho já no sábado seguinte, e o terceiro como regra escrita para o que escapar. O programa muda depois, com o que a próxima aula ensina. O preço cai mais sobre Nestor. A decisão que ele tomava sozinho, com gentileza, vira um procedimento, e ele deixa de ser quem resolve. Convém dizer isso a ele, e perguntar o que o caderno sabe que a regra nova ainda não sabe.
+
+::: exercicio Abra a segunda reunião
+Você tem a tabela por chave. As duas áreas chegam prontas para se defender. Escreva a sua fala de abertura, em até seis frases.
+:::
+::: solucao
+Uma versão: "No sábado houve 12 desencontros: 9 vendas que não chegaram ao portão e 3 cancelamentos que também não. Os dois têm a mesma causa, que está no programa: ele grava em um lugar, avisa o outro, e às vezes para no meio. As duas telas estavam certas. O que eu ainda não sei é quantas vezes isso ocorreu antes, e acho que vocês têm anotações que ajudam. O que estiver nelas serve para achar o defeito. Ofélia, você confirma que ninguém será cobrado por ter deixado entrar quem pagou?"
+
+**Correção, de 0 a 5.** Mostra os erros nos dois sentidos, com número (1). Diz a causa sem trocar um culpado por outro, inclusive por "a TI" (1). Reconhece que cada área tinha razão no que via (1). Pede as anotações e diz para que servem (1). Só promete proteção que alguém com poder para isso confirmou (1). Perde um ponto quem revela o caderno de Nestor diante da diretora sem ter falado com ele antes.
+:::
+
+**Um degrau acima.** Uma principal, ao ouvir duas áreas com provas contrárias, desconfia de que as duas provas são boas e procura o instante entre elas. A diretora tem algo menos confortável para ver. Por cinco meses ela pediu a cada área que explicasse o próprio lado, em separado. Recebeu duas defesas, e ensinou as duas a esconder o caderno.
+
 ## Amostrar também esconde
 Outra prática é conferir uma amostra. Suponha que você confira 10 mil registros ao acaso, sem achar diferença. O que pode afirmar? Se uma fração $p$ está errada, a chance de não ver nenhum erro em $n$ sorteios independentes é $(1 - p)^n$. O maior $p$ compatível com esse silêncio, com 95% de confiança, é o que faz essa chance valer 5%.
 

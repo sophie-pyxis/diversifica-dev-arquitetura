@@ -563,6 +563,48 @@ Torres comparou, dentro de uma mesma organização, sete sistemas em Java e sete
 
 Paulo Sobrinho estudou como cópia, classe grande e classe complexa aparecem juntas. Quando uma classe é grande e complexa, os clones são predominantemente internos a ela [@paulosobrinho2019]. Nesse caso, a cópia pode ser sintoma do tamanho, e extrair uma função compartilhada trataria o sintoma.
 
+## A peça comum tem autora, e sair dela parece uma crítica
+O limiar das mudanças comuns diz quando separar. Ele não diz como falar com quem passou anos construindo a peça que você quer deixar. A seguradora e as pessoas a seguir são fictícias, e os números foram inventados para caber no modelo da aula.
+
+`Proposta` é o formulário comum de cinco seguros: carro, casa, vida, animal de estimação e viagem. Ofélia o criou para os três primeiros. Eles nunca mais tiveram erro de cadastro, e a promoção dela citou esse trabalho. Hoje a peça tem 14 opções.
+
+Teodoro cuida do seguro de animais. Cada mudança dele leva 11 dias, porque os cinco produtos precisam ser testados de novo. Ele abre a reunião dizendo: "esse componente virou um monstro". Ofélia responde: "sem ele, você teria os erros que os outros já resolveram". A conversa acaba ali.
+
+### A mesma conta, feita duas vezes
+No último ano houve 30 mudanças. Seis valiam para todos. Dezoito eram só de animais ou de viagem, e seis, de um dos três primeiros. Use os custos do modelo desta aula ($e=2$, $v=1$, $g=4$, $r=3$):
+
+| Grupo | Mudanças comuns | Limiar $f^*$ | O que a conta diz |
+|---|---|---|---|
+| Os cinco juntos | 6 em 30, $f = 0{,}20$ | $8/28 \approx 0{,}29$ | separar |
+| Carro, casa e vida | 6 em 12, $f = 0{,}50$ | $6/16 \approx 0{,}38$ | manter juntos |
+
+Ofélia está certa sobre os produtos para os quais fez a peça. Teodoro está certo sobre os que entraram depois. Os dois discutiam uma peça só, e eram duas situações.
+
+### Por que ela a vê melhor, e ele a vê pior
+Michael Norton, Daniel Mochon e Dan Ariely pediram a algumas pessoas que montassem uma caixa de móvel e a outras que examinassem uma já montada. Quem montou ofereceu 63% a mais por ela [@norton2011, p. 8 do manuscrito]. Com dobraduras de papel, quem dobrou avaliava a própria peça em quase cinco vezes o que os outros pagariam por ela [@norton2011, p. 10 do manuscrito]. E esperava que os outros concordassem. Quando a pessoa desmontava o que tinha feito, a diferença deixava de ser significativa [@norton2011, p. 13 do manuscrito].
+
+São objetos baratos, montados em minutos por estudantes, e os próprios autores deixam em aberto o que acontece com coisas caras. Levar isso a três anos de código é inferência nossa. Ela serve para uma coisa: lembrar que Ofélia não precisa estar de má-fé para achar óbvio um valor que os outros não veem.
+
+O espelho também tem nome. Chama-se "não foi inventado aqui" a atitude negativa diante do que veio de fora. David Antons e Frank Piller observam que a ideia é muito citada e pouco entendida [@antons2015]. Lemos o resumo. Pergunte a Teodoro quais das 14 opções ele conhece. Ele usa três, e nunca abriu as outras. "Monstro" era, em parte, distância.
+
+### Sair sem levar o que era de todos
+Das seis mudanças comuns, quatro foram no texto de consentimento para uso de dados pessoais, que o jurídico decide. Essa é uma regra só, e copiá-la seria o defeito espelhado. A proposta fica assim: animais e viagem ganham formulários próprios, curtos. Carro, casa e vida continuam na peça, que perde as nove opções que só os dois usavam. O texto de consentimento vira uma função pequena, chamada pelos três formulários.
+
+O preço não é igual para todos. Teodoro passa a responder pelos próprios erros de cadastro, sem a proteção que criticava, e escreve os testes que não tinha. As outras duas mudanças comuns do ano, em validação de endereço, terão de ser feitas em três lugares, com o risco de esquecer um. Ofélia vê a peça cair de cinco produtos para três. Isso não é pouco, porque alguém contou "cinco" para promovê-la.
+
+Quem conduz pode fazer uma coisa por ela sem enfeitar: registrar o que a peça resolveu e com que número. Ela mesma escreve as razões de cada opção que sai, porque é a única que as conhece. Se a separação for contada como "corrigimos o erro da Ofélia", ninguém mais vai construir nada comum naquela casa.
+
+::: exercicio Abra a conversa de novo
+Teodoro vai procurar Ofélia depois da reunião ruim. Escreva o que ele diz, em até seis frases.
+:::
+::: solucao
+Uma versão: "Ofélia, chamei a peça de monstro e não conhecia nem metade dela. Fiz a conta do ano: para carro, casa e vida, metade das mudanças é comum, e ela se paga. Para animais e viagem, quase nada é comum, e cada mudança minha custa 11 dias aos cinco. Queria tirar os meus dois e deixar o consentimento em um lugar só. Quero ver com você o que eu perderia sem perceber: que erro essa peça evitou que eu voltaria a cometer? Se a conta estiver errada, me mostra onde."
+
+**Correção, de 0 a 5.** Retira a palavra, e não o problema (1). Mostra com número onde a peça funciona e onde não (1). Diz que regra continua comum (1). Pergunta algo que só ela sabe e cuja resposta pode mudar o plano (2). Elogio sem fato, dito para amaciar, tira um ponto: ela vai perceber.
+:::
+
+**Um degrau acima.** Uma principal revisa a peça comum uma vez por ano com uma pergunta combinada desde o começo: quem deveria sair? Assim, sair deixa de ser rebeldia. Iolanda, a diretora, tinha no painel o número de "produtos que usam o componente", com meta de subir. Foi essa meta que pôs animais e viagem lá dentro. Ofélia defendia a peça, e defendia também o número que lhe pediram.
+
 ## Onde o argumento de Metz para
 O ensaio de Metz descreve um padrão que muita gente reconhece. Ele não traz contagem, grupo de comparação nem critério para dizer, de fora, que uma abstração "está errada". Ela atribui a dificuldade de voltar atrás ao custo já gasto, que pesa na decisão embora não devesse [@metz2016]. É uma hipótese plausível sobre pessoas. Esta aula não encontrou, nas fontes lidas, um teste dela com código.
 

@@ -70,6 +70,50 @@ Todas essas opções convergem. Nenhuma é a certa. Preguiça dá um exemplo em 
 
 Há um detalhe que surpreende quem vem de bancos de dados. Suponha que Ana ponha adubo e tire semente, enquanto Beto põe semente e tira adubo. Com a regra "acrescentar vence", os dois itens ficam. Nenhuma ordem de execução, uma ação depois da outra, produz esse resultado, porque a última ação da fila seria uma retirada. O artigo fundador usa um cenário assim para provar que a consistência eventual forte não é uma versão mais fraca da consistência sequencial: cada uma permite coisas que a outra proíbe [@shapiro2011, seção 3.3]. Para uma lista de compras, o resultado é ótimo. Para um raciocínio do tipo "a última linha do registro diz como ficou", ele é uma armadilha.
 
+## Quem escolheu que acrescentar vence?
+A tabela acima parece um cardápio. Em muitos projetos, ninguém chega a lê-lo: a regra vem dentro da biblioteca. A rede de creches, as pessoas e os números desta cena são fictícios.
+
+Cada creche tem uma lista de adultos autorizados a buscar cada criança, em tablets que trabalham sem internet. Numa quinta, às 14h05, uma mãe entrega um pedido por escrito: o tio não pode mais buscar a filha. Marlúcia, da secretaria, tira o nome. Às 14h07, no tablet do portão, ainda sem ligação, Benta corrige o telefone do mesmo tio. O programa grava a correção como "tirar o antigo, pôr o novo".
+
+Às 15h, os dois tablets se encontram. O acréscimo de Benta é um ponto novo, que a retirada de Marlúcia não tinha visto. Vence quem acrescenta. O tio está de volta à lista, em todas as cópias, e nenhuma tela avisa nada.
+
+Às 17h20 ele aparece no portão. Benta confere o nome, está lá, e só não entrega a criança porque ela mesma fala da mudança. Ninguém agiu errado, e o sistema também não: ele cumpriu a regra. Tobias, que o construiu, nunca tinha lido que havia uma.
+
+### Trocar a regra muda quem espera
+A primeira reação foi pedir "tirar vence". Tobias contou três meses de histórico antes de responder.
+
+| Se a regra for | O que ela faz de errado | Vezes em três meses |
+|---|---|---|
+| Acrescentar vence | devolve à lista alguém retirado por **proteção** | 3 |
+| Tirar vence | apaga um acréscimo feito ao mesmo tempo que uma arrumação da lista | 14 |
+
+Marlúcia olha para a primeira linha: três vezes é três vezes demais. Benta olha para a segunda. São catorze pessoas barradas no portão, como uma avó que a mãe acabou de incluir. Cerca de 25 minutos cada, com uma criança que vê os outros irem embora e uma professora que já deveria ter saído. As duas defendem a mesma criança, em horas diferentes do dia.
+
+Comparar 3 com 14 seria um erro, porque os danos não têm o mesmo tamanho. Mas chamar a segunda linha de "detalhe" também seria. Quem diz isso não fica no portão.
+
+### O que já vem escolhido raramente é revisto
+Tianyin Xu e colegas examinaram configurações reais e pedidos de ajuda de quatro sistemas. Entre os erros de configuração, de 17,5% a 53,3%, conforme o programa, vinham de deixar o valor de fábrica onde ele não servia [@xu2015, p. 311 e 312]. Muitas pessoas não mexiam porque não sabiam o que aquilo fazia [@xu2015, p. 311].
+
+São opções de bancos, servidores e armazenamento, relatadas por quem pediu socorro, e a política de um CRDT nem sempre aparece como opção. O próprio artigo avisa que não mostrou que menos opções dariam menos erros [@xu2015, p. 312]. Para esta aula, serve um aviso modesto: um padrão silencioso não é uma decisão que alguém tomou, e quem o usa costuma achar que é.
+
+### Duas retiradas, com dois nomes
+A saída lembra a da sala de conversa de Preguiça, logo acima. A tela passou a ter dois gestos. **Arrumar a lista** é fraco: qualquer acréscimo concorrente vence. **Proibir** é forte: vence tudo, hoje e depois, até que a secretaria o desfaça com a família presente.
+
+Isso cobra o seu preço. No primeiro mês, alguém usou "proibir" para limpar um nome repetido, e uma avó precisou ir à secretaria. E nenhuma regra de união resolve o tablet que **ainda não recebeu** a proibição. Entre 14h05 e 15h, o portão não tinha como saber. Por isso a lista agora diz "recebida às 11h10". Se tiver mais de duas horas, Benta liga para a secretaria antes de entregar a criança. São umas quatro ligações por dia, no pior horário, e ela aceitou porque ajudou a escolher o número.
+
+Marlúcia queria que toda retirada fosse forte. Cedeu quando viu as 14. Benta queria nenhuma ligação. Cedeu quando soube das três.
+
+::: exercicio Mostre o caso a quem usa
+Um galpão guarda ferramentas perigosas. Uma lista em tablets diz quem pode retirá-las. A coordenadora tira o nome de uma pessoa ao mesmo tempo que o almoxarife atualiza o treinamento dela. Escreva a pergunta que você faria **aos dois**, sem falar em CRDT, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Às vezes vocês dois vão mexer no mesmo nome sem ver um ao outro. Suponham que a coordenação tirou a Lia da lista e, no mesmo minuto, o almoxarifado registrou o curso dela. Quando os tablets se juntarem, ela deve poder pegar a serra ou não? Muda alguma coisa se ela saiu da lista por ter trocado de setor, e não por risco? E, na dúvida, vocês preferem barrar quem podia ou liberar quem não podia?"
+
+**Correção, de 0 a 5.** Conta um caso com pessoas e hora (1). Faz os dois responderem à mesma pergunta (1). Procura se existe mais de um motivo para retirar (2). Mostra que cada resposta erra para um lado (1). Perguntar "qual política vocês querem?" vale zero: devolve a eles o seu trabalho.
+:::
+
+**Um degrau acima.** Uma principal inclui, na escolha de qualquer biblioteca de sincronização, uma linha obrigatória: "em caso de choque, ganha X, e quem aprovou foi Y". Uma diretora relê o edital que ela assinou. Ele exigia "funcionar sem internet e nunca perder dados". Ninguém disse a Tobias que esquecer uma autorização, às vezes, é a função do sistema.
+
 ## Autores diferentes, objetos diferentes
 
 A sigla aparece em textos que não falam da mesma coisa. Vale saber de qual lente vem cada afirmação.

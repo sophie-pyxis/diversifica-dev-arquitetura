@@ -435,6 +435,53 @@ The totals agree: 670 and 670. A 300 fact without a notice was offset by a 300 n
 
 That limit deserves attention. Without it, every record in transit becomes a false alarm, and the team learns to ignore the alarm. With a limit that is too long, the error takes a while to show. A defensible starting point is the largest delay seen in normal running, with some slack, reviewed when volume changes. The next level has a whole lesson on daily reconciliation; here the design lesson is what matters: *compare by key, in both directions, with a time limit*.
 
+## Each area had proof that the fault was the other's
+A dual write usually joins two areas, and each of them sees one side only. When the sides disagree, the technical difference turns into an argument about who works badly. The scene is composite and fictional, with invented figures.
+
+A nature park sells places on a trail through its website. The program saves the sale in the booking office database and then notifies the list at the gate. On Saturday there are 812 valid sales and 806 names at the gate. Eleven people arrive with no name on the list, the queue stops, and the first walk sets off 14 minutes late.
+
+On Monday the director of the park, Ofélia, asks for explanations. Nestor, from the gate, says: "the booking office forgets to send them". Quitéria, from the booking office, replies: "every sale is here, with its payment. It's the gate that doesn't refresh the list". Both show their screens. Both screens are right about their own side.
+
+Tarsila, who looks after the program, compares by key, in both directions:
+
+| What turned up | How many | What had happened |
+|---|---|---|
+| A paid sale, with no name on the list | 9 | the notice of the sale was lost |
+| A name on the list, with no valid sale | 3 | the notice of the **cancellation** was lost |
+| A person with neither name nor sale | 2 | a place on another date |
+
+The difference everyone was arguing about was 6. There were 12 errors. Three people got their money back and came in all the same, and nobody had complained about that.
+
+### Two notebooks in a drawer
+Tarsila asks how long this has been going on. Nestor opens a notebook with 37 names he has let in over the past five months, against the park's rule, because the person showed a receipt. Quitéria has a spreadsheet with 31 sales she had to check again. Neither knew about the other's record. Together they were the check the system lacked, done by hand and hidden.
+
+Hiding them made sense. The notebook proved that Nestor broke the rule. The spreadsheet proved that Quitéria spent hours on something that "didn't happen". He is judged by the length of the queue. She is judged by requests for refunds. Each of them protected the visitors in their own way and, without meaning to, protected the fault as well.
+
+### Why the blame goes to whoever is nearby
+Nelson Repenning and John Sterman studied why process improvement fails in companies. One part of their explanation is useful here. People tend to look for a cause close to its effect, in time and in space. Whoever sees the defect leave someone's hands concludes that the failing is that person's, while the true cause may be far away and slow to show [@repenning2001, p. 76]. They also describe how the wrong conclusion confirms itself: managers push harder, the result improves for a while, and the improvement seems to prove that effort was missing [@repenning2001, p. 77].
+
+The article deals with factories and product development, through cases and models, and not with programs that write to two places. The bridge is this lesson's. And there is a limit in the other direction: sometimes a person really does forget. Comparing by key helps with that too, because it separates forgetting, which has a name and a time, from the window, which has nobody inside it.
+
+### The right repair doesn't end the conversation
+| Route | Gains | Costs |
+|---|---|---|
+| Repair the program and say nothing | two weeks of work and no embarrassment | both stay convinced that it was the other's fault, and the notebooks go on |
+| Compare by key 30 minutes before opening, on the three busy days | the cases show before the gate opens | three hours a week, adding up two people, and each area sees the other's errors |
+| Give the gate the power to accept a receipt | nobody is sent home | someone gets in on a cancelled booking, and the park bears that loss |
+
+Tarsila recommends the second route from the very next Saturday, and the third as a written rule for whatever slips through. The program changes later, with what the next lesson teaches. The price falls mostly on Nestor. The decision he used to take alone, kindly, becomes a procedure, and he stops being the one who sorts things out. It is worth telling him so, and asking what the notebook knows that the new rule doesn't know yet.
+
+::: exercicio Open the second meeting
+You have the table by key. The two areas arrive ready to defend themselves. Write your opening words, in up to six sentences.
+:::
+::: solucao
+One version: "On Saturday there were 12 mismatches: 9 sales that didn't reach the gate and 3 cancellations that didn't either. All of them have the same cause, and it is in the program: it writes in one place, notifies the other, and sometimes stops halfway. Both screens were right. What I don't know yet is how often this happened before, and I think you have notes that would help. Whatever is in them will be used to find the fault. Ofélia, can you confirm that nobody will be called to account for letting in someone who had paid?"
+
+**Marking, from 0 to 5.** Shows the errors in both directions, with figures (1). States the cause without swapping one culprit for another, "IT" included (1). Recognises that each area was right about what it saw (1). Asks for the notes and says what they are for (1). Promises only the protection that someone with the power to give it has confirmed (1). Anyone who reveals Nestor's notebook in front of the director without having spoken to him first loses a point.
+:::
+
+**One step up.** A principal who hears two areas with opposite proofs suspects that both proofs are good, and looks for the instant between them. The director has something less comfortable to see. For five months she asked each area to explain its own side, separately. She received two defences, and taught both of them to hide the notebook.
+
 ## Sampling hides it too
 Another practice is to check a sample. Suppose you check 10 thousand records at random and find no difference. What can you claim? If a fraction $p$ is wrong, the chance of seeing no error in $n$ independent draws is $(1 - p)^n$. The largest $p$ compatible with that silence, at 95% confidence, is the one that makes this chance equal to 5%.
 

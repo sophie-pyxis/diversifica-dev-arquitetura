@@ -498,6 +498,43 @@ This is the method's gravest blind spot, and it is a technical one too. The whol
 These are proposals of this lesson. The second is an employment promise: whoever signs it must have the power to keep it, and the legal department or the union should take part.
 :::
 
+## The saving was already in the budget, with her job in it
+Cell F14 of the spreadsheet: "Lens efficiency, 2 posts, −124,800". Zenaide had opened the file to check an order for moulds. The project that produced that line had come from an idea of hers.
+
+The laboratory is fictional and assembles 900 lenses a day. Before the project, 12% came back to be redone: 108 a day. Four people dealt with them, 27 lenses each. Zenaide, one of the four, noticed that almost all the returns began with the prescription as it was typed in. She proposed checking the strength against a photo of the prescription on arrival. In three months, returns fell to 5%, or 45 a day. Forty-five lenses need fewer than two people. The sum that proved the worth of the idea was the same one that erased the post of the person who had it.
+
+### What each of them knew
+Olímpio, in finance, hid nothing: he entered what the project report had on the "gain" line. Nobody told him that there was an open question there. Gláucia, the director, approved the project charter and saw that the field "what we will do with the gain" was blank. She thought of raising it and put it off, because the answer was unpleasant. Zenaide does not want pity. She wants to know why nobody told her.
+
+And there are the 23 slips in this month's suggestion box. The whole team is watching her.
+
+### Doing the sum again before deciding
+Each lens redone costs 38 reais in materials and postage. There are 63 fewer a day. Over 250 days, 598,500 reais a year. The two posts are worth 124,800, about a fifth of that. **The bulk of the gain does not depend on dismissing anybody.** That sum was not in the spreadsheet because nobody had separated the two lines.
+
+It does not end the discussion. Olímpio has a good answer: "a fifth is not zero, and the year is tight". Gláucia had three ways out. Cut the two posts and keep the lot. Promise that nobody leaves, without saying what they will do. Or keep the four people, with defined work, and give up the 124,800 this year. She chose the third. Two people move to the arrival check, which until then had depended on favours. The other two, Zenaide among them, stay with the 45 lenses and with the hunt for the next cause. Posts that open through voluntary departures will not be filled again without this conversation.
+
+**The price.** Olímpio had to redo the budget, and the general pay rise in March shrank to close the gap. People who do not work with lenses paid for a piece of the promise, and asked why. Gláucia guaranteed one year, in writing, with the union at the table. She did not guarantee two, because she does not know, and she said so.
+
+### The cut also takes some of those who stayed
+Charlie Trevor and Anthony Nyberg gathered data from companies in several industries and asked what happens **after** a staff reduction to those who were not dismissed. Larger reductions came with more resignations, and a fall in commitment to the company explained part of it. The link was weaker where there were practices seen as fair, or that tied people to the place. It was stronger where the company invested in developing careers [@trevor2008]. We read the abstract.
+
+The last finding is uncomfortable, because it contradicts a common consolation. Training people well does not make up for the cut; it may help them leave. These are associations between companies, and the study does not measure ideas that stopped being offered. Whether the laboratory's box would go from 23 to 4, nobody knows. Gláucia decided without that proof, and put on record that it was a bet.
+
+**One step up.** A principal does not let a project out of the first stage with the destination of the gain left blank. An empty field is not neutral: somebody will fill it in on another spreadsheet. A director finds her own omission in cell F14. It was she who put the question off, and the answer reached the wrong person, in the worst way, in a file about moulds.
+
+::: exercicio The line that nobody explained
+Your project cut the reports redone each week from 80 to 30. Each one cost 90 reais in outside hours, and the year has 48 working weeks. The new budget foresees "1 post fewer, 70 thousand". The person in the post gave the idea. Write the note to the directors, with the two sums kept apart, and the first sentence you would say to her.
+:::
+::: solucao
+The outside hours: $50 \times 90 \times 48 = 216{,}000$ a year. The post: 70 thousand. Together, 286 thousand, and the post is a quarter.
+
+Note: "The project saves 216 thousand in outside hours, without touching the team. The budget adds to that a post of 70 thousand that the project did not propose. I ask for an explicit decision, with an owner and a date: keep it, and with what work; or cut it, announced by whoever decides. I recommend keeping it for a year. The cost is 70 thousand, and the next ideas depend on what the team sees now".
+
+To her: "there is a line in the budget about your post. It has not been decided, I have asked for a decision by Friday, and you needed to hear it from me".
+
+**Marking, from 0 to 5.** Separates the two savings, with the sums right (1). Asks for a decision with an owner and a date (1). Recommends and states the price (1). Tells the person early, without promising what cannot be kept (1). Treats finance as somebody who was given incomplete data, and not as an enemy (1).
+:::
+
 ## When the method becomes a religion
 3M grew with a reputation for invention. Researchers could use part of their time on ideas of their own, and the sticky note was born from a glue that had gone wrong. In the early 2000s, a new management, coming from General Electric, implemented Six Sigma across the company. Anna Canato and Davide Ravasi followed the process for years.
 

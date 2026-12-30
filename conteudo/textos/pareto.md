@@ -471,6 +471,59 @@ Um item sai da ordenação quando a consequência não pode ser trocada por hora
 
 A medicina vive esse dilema com as doenças raras. Cerca de 80% das pessoas com doença rara têm uma de 149 doenças. Alexandra Berger e colegas examinaram o ensino médico alemão e recomendam que ele inclua as mais frequentes desse grupo, já que não cabe tudo. O argumento é sensato, e o próprio estudo reconhece o limite: as ultrarraras continuam de fora [@berger2024]. Para os outros 20%, a prioridade bem calculada tem o rosto de uma porta fechada. O Pareto ajuda a gastar bem a primeira verba. Alguém precisa responder pela segunda.
 
+## "Divida a minha barra em três"
+Uma central que compra flores de pequenos sítios e entrega a floristas perdeu 270 mil reais em um semestre. Caso fictício, números inventados. Este é o gráfico que iria para a diretoria na quinta.
+
+| Causa | Perda (mil R\$) | Parte |
+|---|---|---|
+| Câmara fria | 96 | 36% |
+| Colheita fora do ponto | 70 | 26% |
+| Transporte | 60 | 22% |
+| Pedido cancelado | 44 | 16% |
+
+Na terça, Gaspar, que cuida da câmara, pede uma correção: "a câmara são três defeitos diferentes. Compressor, 38. Porta aberta, 33. Sensor, 25. Quem conserta um não conserta o outro". Berenice, que montou a folha, refaz o desenho. A nova primeira barra é a colheita, com 70.
+
+Só que a colheita não tem ninguém na sala. Ela é feita por 37 famílias, e o conserto já está escrito na ata: descontar do pagamento a flor que chegar aberta demais.
+
+### Gaspar está certo, e isso não encerra o assunto
+O argumento dele é o desta aula: uma causa que se conserta de três modos são três causas. Ele tem ainda um motivo que não disse. No semestre passado, a primeira barra foi a dele, e a reunião terminou com a frase "a manutenção não dá conta". Ninguém perguntou pelo compressor, que tem 14 anos.
+
+Berenice também tem um motivo para querer encerrar depressa. É a terceira versão da folha, e cada mudança depois de ver a ordem parece arranjo. Ela procura Honorina, que recebe as flores e fala com os sítios todo dia. "Descontar de quem?", pergunta Honorina. "Das 70, umas 34 são de gente que entrou neste ano e nunca recebeu a tabela do ponto de corte. Outras 21 foram na semana da chuva."
+
+Berenice aplica então a mesma faca a todas as barras: **divide-se quando o conserto e quem conserta mudam**.
+
+| Causa, com o mesmo corte | Perda (mil R\$) |
+|---|---|
+| Pedido cancelado | 44 |
+| Compressor | 38 |
+| Espera na doca | 36 |
+| Sítios novos sem orientação | 34 |
+| Porta da câmara aberta | 33 |
+| Sensor | 25 |
+| Caixa inadequada | 24 |
+| Semana de chuva | 21 |
+| Variedade frágil | 15 |
+
+A campeã passou a ser uma linha que ninguém discutia: o cancelamento, que não se dividiu porque tem uma regra só, da área comercial. E a distância entre as primeiras é tão pequena que a ordem quase não decide nada. O que decide é o preço de cada conserto. Uma mola de porta custa 6 mil e ataca 33. Uma visita aos sítios novos custa menos.
+
+**O preço da escolha.** O gráfico bonito, com uma barra alta, morreu. A diretoria queria um culpado e recebeu nove linhas. A área comercial, que achava a reunião assunto dos outros, saiu irritada. Gaspar ganhou a divisão e perdeu a proteção: o compressor de 14 anos está agora na lista com nome próprio, e a porta aberta é hábito da equipe dele.
+
+### Escolher a regra depois de ver o resultado
+Ninguém aqui mentiu. Linda Babcock e George Loewenstein reuniram estudos em que as pessoas julgavam o que é justo em uma disputa. O julgamento pendia para o próprio lado, e uma parte disso vinha de avaliar as informações de modo seletivo. O viés aparecia em laboratório e também em negociações de salário entre sindicatos de docentes e distritos escolares da Pensilvânia. Havia modos de reduzi-lo [@babcock1997]. Lemos o resumo. São negociações, e não gráficos. A ponte é nossa: um corte de categoria é uma decisão sobre quem paga, e cada um acha natural o corte que o poupa. Berenice inclusive, com pressa de fechar.
+
+Daí uma ordem de trabalho. Escreva a regra do corte antes dos totais, como pede a folha preenchida. Se alguém contestar depois, a contestação é bem-vinda com duas condições: vale para todas as barras, e as duas versões ficam no verso.
+
+::: exercicio Uma barra pede para sair de cena
+Os atrasos de uma transportadora, em horas: triagem 80, trânsito 65, endereço errado 55. A chefe da triagem pede para dividir a sua barra em "esteira" (45) e "leitura de etiqueta" (35). O trânsito passaria a primeiro. Os motoristas, terceirizados, não estão na reunião. O que você responde, e o que faz com as outras barras?
+:::
+::: solucao
+"A divisão faz sentido se quem conserta a esteira não é quem conserta a leitura. Vou aplicá-la, e vou aplicar a mesma pergunta às outras duas. No trânsito, quero separar o que é rota mal montada por nós do que é rua parada. No endereço, o que veio errado do cliente e o que digitamos errado. Mostro as duas versões, digo que a regra mudou depois de vermos a ordem, e chamo alguém dos motoristas antes de decidir qualquer coisa sobre eles."
+
+**Correção, de 0 a 5.** Aceita o que há de certo no pedido (1). Aplica o mesmo corte a todas as barras (1). Diz que a regra mudou depois da ordem e guarda as duas versões (1). Percebe quem subiria ao topo sem estar presente, e o chama (1). Não acusa a chefe da triagem de manobra (1).
+:::
+
+**Um degrau acima.** Uma principal repara em quem fica com a primeira barra depois de cada mudança de corte; se for sempre alguém fora da sala, há um problema com a lista. Uma diretora se lembra de como recebeu a última. Ela perguntou à maior barra "por que vocês não dão conta?", e ensinou todos os gestores a chegar com uma faca.
+
 ## A primeira barra encolheu, e as outras "cresceram"
 O motor foi consertado. No trimestre seguinte, ele custa 0, e o resto fica igual: pneu 20, porta 18, painel 5. Total, 43. O gráfico novo mostra a porta com 42% das horas. No anterior, ela tinha 17%.
 

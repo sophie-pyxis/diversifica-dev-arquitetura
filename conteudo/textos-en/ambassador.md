@@ -120,6 +120,41 @@ Network failures come in groups. If the carrier was out for a minute, three atte
 
 A rule of operation follows: the alarm belongs on the **rate of first attempts that fail**, measured by the helper, and not on the error rate the program shows. The first measures the supplier. The second measures the supplier after make-up.
 
+### The clean screen that cost a discount
+That witness with no reader also changes who is right in a meeting. A paper mill, as fictional as its people and numbers, weighs 640 lorries of waste paper a day. The weighbridge program dates from 2007 and queries a supplier's service before it opens the gate.
+
+The contract gives a discount of 3,800 reais in any month when more than 2% of queries fail. The screen did the measuring: every month Hélcio, in purchasing, noted the failures and claimed. It paid, because the rate hovered around 3%. Then Marinês, from the network team, installed a helper with three attempts.
+
+| | Failure per attempt | Failures on screen, per day | Discount claimed |
+|---|---|---|---|
+| Before the helper | 3% | 19 | yes |
+| Seven months later | 9% | one every two days | no |
+
+The last row uses the sum above, with independent failures. The supplier got three times worse. The screen got forty times better. In seven months the mill failed to claim 26,600 reais, and it renewed the contract at the same price.
+
+**Who had noticed.** Quirino operates the weighbridge. At the meeting where Marinês showed the chart, to applause, he said: "to me it's got worse. The lorry stands there longer". It was true: every new attempt holds the gate. Someone answered that the data showed the opposite, and the minutes recorded "operator's perception". He didn't press the point. Marinês didn't lie. She showed the number everyone had used for years, in the month it changed its meaning.
+
+**What she loses if she tells.** In the seventh month she opens the helper's log for another reason and sees the 9%. The applauded chart was hers. Hélcio signed the renewal on the strength of it. There are three ways to go:
+
+- **Fix the alarm quietly.** The supplier starts being watched, and nobody is embarrassed. The renewal stays expensive, and Quirino stays in the minutes as the one who got it wrong.
+- **Show both rates from now on, as something new.** It is half of the truth. Someone will ask since when, and the answer will land worse.
+- **Say what the chart was hiding, to the same people.** Marinês loses part of the credit from March, and Hélcio the peace of a closed matter.
+
+Charalambos Iacovou and two colleagues surveyed 561 project managers about what they told their executives. Reporting too optimistically made the quality of the reports worse, and better reports went along with projects that performed better. The power of whoever received the news, and the trust they inspired, influenced how much was held back [@iacovou2009]. We read the abstract, and it deals with project reports. The case here has something the study doesn't describe: the report came out wrong without anyone wanting it to.
+
+Marinês chooses the third. Hélcio has a hard week: he reopens a conversation he had closed, with a signed contract in the other side's hands. The supplier finds a good argument, because the helper sends 9.8% more calls. In the end it agrees to measure the first attempt from then on. The seven months don't come back.
+
+::: exercicio Say that your number was hiding a decline
+You presented the screen's chart in March. Write the message to those who were at the meeting, in up to six sentences.
+:::
+::: solucao
+One version: "The chart I showed in March is right about the screen and is no use for judging the supplier. The helper tries up to three times; the failure rate per attempt has gone from 3% to 9%, and the screen hardly shows it any more. Quirino said that day that it had got worse, and he was right. This affects the renewal Hélcio signed: for seven months we didn't claim a discount of 3,800 reais. From today the dashboard carries both rates, and the supplier's is the one for the first attempt. Hélcio, I can bring the logs to your conversation with them on Thursday."
+
+**Marking, from 0 to 5.** Says what the number measured and what it stopped measuring (1). Brings both rates (1). Gives credit back to the one who warned, by name and in front of the same people (1). States the consequence, including for the person who decided on the strength of it (1). Changes the measure and offers help (1). "We have identified an opportunity to improve the indicator" scores nothing.
+:::
+
+**One step up.** A principal requires every layer that corrects in silence to publish what it corrected, and asks which contract or target was using the old number. Guiomar, the director, had asked for "a single number per slide", and she led the applause. The clean chart was what she rewarded. Quirino would have needed courage to insist, and the minutes showed him how far that got him.
+
 ## The price of the hop depends on what is on either side of it
 Xiangfeng Zhu and colleagues broke the cost of an Envoy helper into parts. They used an echo server, messages of 100 bytes, 30,000 requests per second and 2.6 GHz machines [@zhu2022, p. 7-9]. The program below redoes the sums with the totals published in table 2 of the study.
 

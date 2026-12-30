@@ -208,6 +208,58 @@ The walk tends to stick at one point: the two people at the ends defend themselv
 
 Two questions usually close the door: "why does it take so long?" and "who was holding this?". The first asks for a defence. The second asks for a name. If the conversation heats up, go back to the paper and the time.
 
+## The longest wait was on the desk of the person who asked for the map
+Ivanildo measured the sheet with the ruler twice. One centimetre per hour: 120 centimetres of paper. Seventy-one of them, with no work at all, lay between the analysis and a signature. The signature belonged to Belmira, the finance director. It was she who had commissioned the map.
+
+The company is a fictional distributor of electrical supplies. The request followed is the registration of a new customer with credit.
+
+| Stretch | Wait before | Work |
+|---|---|---|
+| Check the documents | 9 h | 20 min |
+| Analyse the credit | 22 h | 2 h |
+| Sign | 71 h | 10 min |
+| Release in the system | 14 h 20 min | 1 h 10 min |
+
+Altogether, 3 hours and 40 minutes of work in 120 hours. Belmira's desk accounts for 59% of the time. She signs on Tuesdays and Fridays.
+
+### Why she signs
+Two years ago, a fake customer made off with 180 thousand reais of cable. The analyst of the time was dismissed, and Belmira explained the loss to the board alone. Since then, everything goes through her. Signing on Tuesdays and Fridays was the way to fit it into her diary. None of these decisions is foolish. Together, they make an electrician opening a first shop wait five days, and Jussara, in sales, lose some of them to the competitor.
+
+Ivanildo fears something concrete: the very sheet she requested to "find the team's bottleneck" points at her. Jussara wants the map on the wall now, with the name.
+
+### Before it goes on the wall
+He thought of writing "approval step" and letting everyone draw their own conclusions. That would be a kindness that hides: the widest box on the sheet, of all boxes, would have no owner. He thought of showing it only at the meeting. A director caught by surprise in front of the team defends herself, and the conversation changes subject.
+
+The rule he adopted applies to everyone, and so is no favour: **whoever stands on either side of a gap sees the sheet first, corrects the facts and cannot order the gap erased**. He went to checking, to analysis and to her, with the same words. In Belmira's office, the conversation went like this.
+
+- "The request got here on Tuesday, at 3 pm, after your batch. It left on Friday, at 2 pm. Is that right?"
+- "It is. Are you going to say that I am the problem?"
+- "I am going to say that it waited 71 hours for a rule that has existed since the fraud. What does the rule stop today?"
+
+She did not know. He had counted: of the month's 40 registrations, the signature changed 2, both above 50 thousand. Below that amount there were 31, and none was altered.
+
+Belmira took the sheet to the meeting herself. The new rule: up to 50 thousand, the analysis team signs, with a second reading of one in every ten, drawn at random. Above that, she does, on the same day.
+
+**The price.** Her safety shrank, and one month with 31 clean cases does not guarantee the next. The chance of a small swindle getting through went up, and the people who now sign saw a colleague dismissed over exactly that. The analyst asked, rightly, for a sentence in writing: if the procedure is followed, the loss is the company's. Without it, delegating would only have moved the fear to another desk.
+
+### Why it is hard to let go of the pen
+Jeffrey Pfeffer, Robert Cialdini and colleagues put 282 MBA students in the role of someone supervising the design of a wristwatch advertisement. The more control a person believed they had exercised, the better they judged the advertisement [@buell1997]. The article says that the work being judged was identical, and separates two effects: trusting more in what was supervised, and liking more what one had a hand in. A team arrangement reduced both [@pfeffer1998]. We read the article's abstract and the university's news story.
+
+The experiment uses students and an advertisement. It does not say that Belmira's signature was useless. Two cases in 40 were changed, and the existence of the signature may have kept away others that never arrived. What it does justify is distrusting the feeling of the person who signs, and counting.
+
+**One step up.** A principal asks for the map of any flow to include the desks of those who decide, because that is the very measurement that tends to be missing. A director notices what the dismissal of two years ago taught: nobody below her wanted to sign alone again. The 71 hours began there, and it was she who drew them.
+
+::: exercicio The wait is your manager's
+You followed a purchase that took 90 hours. Of these, 48 were a wait for the approval of your director, who approves everything on Sundays. Write how you would open the conversation with her, in up to five sentences, and one rule that would apply to every step on the map.
+:::
+::: solucao
+One version: "Before I show the map to the group, I am taking the sheet to each person who appears on it. The request was ready for you on Friday, at 9 am, and left on Sunday, at 9 am: 48 of the 90 hours. Is that right? What does this approval protect us from, and at what amount does it stop protecting? I want to take the data, and if you wish, the proposal goes out in your name."
+
+Rule: "every gap has a cause and an owner in writing; whoever appears checks the facts first; nobody removes a gap".
+
+**Marking, from 0 to 5.** Talks about the request and the hours, with the sum of 48 in 90 (1). Asks what the approval protects (1). Shows it first, without asking permission to show it (1). The rule applies to everybody, including the director (1). Neither accuses her nor disguises whose desk it is (1).
+:::
+
 ## A completed field sheet
 | Step | Ready | Start | End | Wait | Cause | What would release it sooner |
 |---|---|---|---|---|---|---|

@@ -502,6 +502,48 @@ Uma cópia parada também custa. O gh-ost avisa que, durante a pausa, ele deixa 
 
 Dê ao freio um prazo. "Se em três dias o avanço ficar abaixo de um terço do previsto, o plano volta para a mesa." A volta à mesa tem quatro opções: outra hora, menos volume, mais máquina, ou aceitar em público um pouco mais de espera.
 
+## "Qualquer pessoa pode parar", e ninguém parou
+Entre o freio que não traz o serviço de volta e o que nunca solta, existe um terceiro: o que está à mão, funciona, e a pessoa não puxa. O caso é fictício. Uma concessionária de estradas copia o cadastro das etiquetas dos carros para um banco novo, das 23h às 6h. São doze noites. A primeira linha do guia do plantão diz: "qualquer pessoa pode parar a cópia, a qualquer momento, sem pedir licença".
+
+Na quinta noite, às 5h10, Ezequiel estava sozinho no plantão. O tempo para reconhecer uma etiqueta e abrir a cancela subiu 2,2 segundos. O alarme não tocou, porque o limite era de 3. Ele viu a curva, abriu o guia, leu a primeira linha e resolveu esperar. A cópia terminaria às 6h, de qualquer modo.
+
+Dois segundos parecem pouco. Faça a conta de uma pista na época da safra.
+
+| | Antes | Com a cópia |
+|---|---|---|
+| Tempo por caminhão | 12 s | 14,2 s |
+| Quantos passam por hora | 300 | 254 |
+| Quantos chegam por hora | 264 | 264 |
+
+Com 12 segundos, a pista dá conta. Com 14,2, chegam mais do que passam, e a fila cresce dez caminhões por hora. Em 22 pistas e 50 minutos, foram cerca de **190 caminhões** parados na estrada, no escuro. Belmira, supervisora da praça, ligou três vezes para a central. A central não sabia que havia uma cópia.
+
+### Por que ele esperou
+Às 8h, Tibério perguntou, sem gritar: "por que você não parou?". Tibério conduz a migração. Ezequiel respondeu: "achei que ia passar". Era verdade, e não era tudo.
+
+Em janeiro, uma colega tinha parado a cópia em uma noite parecida. Era alarme falso. Ninguém a repreendeu. No dia seguinte, porém, ela explicou o que fez em três reuniões, a seis pessoas, e ouviu de Tibério um comentário cansado: "que pena, estava em 94%". Ezequiel estava na sala. Aprendeu ali o preço de usar a primeira linha do guia.
+
+Do lado de Tibério, a frase não era uma ameaça. Ele tinha prometido o fim da cópia para a sexta-feira e vinha de duas semanas dormindo mal. Nem se lembrava de tê-la dito.
+
+E havia um problema de desenho, que nenhum dos dois tinha criado de propósito. A única opção do guia era **parar**. Parar significava perder a noite, retomar à mão e dar explicações. Entre "está tudo bem" e "derrubei a migração", não havia nada.
+
+### O que a pesquisa diz sobre dar autoridade
+Jop Havinga, Kym Bancroft e Andrew Rae acompanharam de perto equipes de uma companhia de água e observaram como elas decidiam interromper um trabalho. Interrompiam com frequência, em geral passando a tarefa a outra equipe. A decisão era tranquila quando podia ser vista como **o melhor jeito de terminar o serviço**. O estudo põe em dúvida que o melhor apoio seja o treino de assertividade ou uma política de "autoridade para parar", e sugere oferecer outros modos de concluir, que a própria equipe possa acionar [@havinga2021]. É uma empresa só, em trabalho de campo, e lemos o resumo. A frase do guia era exatamente uma política de autoridade.
+
+Tibério começou por mudar as opções. O plantão ganhou três comandos: **devagar**, que baixa a cópia a um quarto do ritmo e não pede explicação; **pausa**, que retoma sozinha às 23h; e **parar tudo**, que chama alguém. "Devagar" é um modo de continuar.
+
+Depois veio a escolha cara. Os caminhões começam antes das 5h todos os dias, e não naquele. Parar sempre às 4h45 tira uma hora e quinze de cada noite, e as doze noites viram **quinze**. A alternativa era confiar no comando novo e manter o prazo. Belmira pediu a primeira. A diretoria comercial esperava a segunda, porque o desconto para frotistas dependia do banco novo. Tibério escolheu as quinze noites e avisou no mesmo dia que a sexta-feira não valia mais. A campanha saiu sem o desconto. Ele também deu à praça de Belmira o telefone do plantão, que devia estar lá desde a primeira noite.
+
+::: exercicio A manhã seguinte a um alarme falso
+Na nona noite, Ezequiel usa "pausa" às 3h. De manhã, descobre-se que a lentidão vinha de um relatório, e não da cópia. Perdeu-se 1 hora e 45 minutos de avanço; as quinze noites tinham pouco mais de duas horas de sobra. Escreva a mensagem que Tibério manda ao grupo, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Às 3h, Ezequiel pausou a cópia porque as cancelas ficaram lentas. A causa era outra, um relatório das 3h, que vai mudar de horário hoje. Com a informação que ele tinha, pausar era o certo, e eu quero que a próxima pessoa faça igual. A pausa gastou quase toda a sobra do plano; a data continua a mesma, e a próxima perda vai mudá-la. Belmira, a praça sentiu alguma coisa entre 2h30 e 3h?"
+
+**Correção, de 0 a 5.** Conta o fato antes do julgamento (1). Julga pela informação da hora, e não pelo desfecho (1). Diz o que muda no sistema, com data (1). Diz com franqueza o que a pausa custou, sem lamento (1). Procura quem estava na ponta (1). "Parabéns pela proatividade, mas vamos ter mais critério" vale zero: a segunda metade apaga a primeira, e o grupo só ouve a segunda.
+:::
+
+**Um degrau acima.** Quem é principal desconfia de um botão que nunca foi usado, e pergunta o que aconteceu com a última pessoa que o apertou. A diretora da concessionária acompanhava a obra por um único número, a porcentagem copiada, toda manhã às 9h. Ela nunca pediu a ninguém que ignorasse as filas. O painel dela pediu. Se ao lado dos 94% aparecesse "tempo na cancela, às 5h", a frase cansada de Tibério talvez fosse outra, e Ezequiel teria aprendido outra coisa.
+
 ## Trinta segundos parados não duram trinta segundos
 Algumas etapas não gastam máquina: elas **trancam**. Criar um índice do jeito comum, no PostgreSQL, impede gravações na tabela até o fim. Há uma forma que não impede, com mais trabalho total e mais demora, e o próprio manual avisa que o processador e o disco extras podem atrasar as outras operações [@pgindice].
 

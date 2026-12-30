@@ -509,6 +509,54 @@ A tabela tem uma ausência proposital: "irrelevante". Quem marca uma diferença 
 
 A quinta linha é a que mais causa atrito. O antigo está errado há oito anos, e o novo está certo. Ligar o novo **muda** o que as pessoas pagam. Para elas, não houve correção de defeito: houve um aumento. A decisão entre copiar o erro, corrigir no mesmo dia da troca ou corrigir depois não é técnica. Quase sempre é mais seguro copiar o erro primeiro, com a decisão registrada, e corrigir em outra data. Assim, se algo der errado, há uma causa candidata, e não duas.
 
+## Trinta e sete linhas que não eram do projeto
+"Só faltam 37. São todas iguais, e o erro é do antigo. Marco como esperada e a gente corta no dia 30?"
+
+A mensagem é de Hélder, que conduz a troca do sistema de bolsas da Fundação Arandu. Salete, que tria a lista, leu e não respondeu por dois dias. O caso, com pessoas e números, é fictício.
+
+A fundação paga 4.180 bolsistas por mês. O regulamento dá um adicional de campo de R\$ 90 **por projeto**. O programa antigo paga um por pessoa. Trinta e sete bolsistas têm dois projetos. O novo calcula certo, e por isso eles aparecem na lista todo mês, com a mesma diferença e o mesmo sinal.
+
+Salete cuida do sistema antigo há catorze anos, e não foi a primeira vez que viu aquilo. Em 2021, escreveu ao coordenador da época: "quem tem dois projetos recebe um adicional só, está certo?". Ele não respondeu, e ela não perguntou de novo. Agora a pergunta voltou com nome, matrícula e valor.
+
+### O silêncio de dois dias tinha três explicações
+**Hélder** não queria esconder nada. A meta do projeto é "zero diferença sem causa", e esta tem causa. Pela letra da regra, ele está certo. Dívida antiga não está no escopo, e ele já viu projeto morrer por tentar consertar o mundo no caminho.
+
+**Salete** temia uma frase: "então você sabia?". Ela sabia de uma dúvida, e não de um erro. A diferença é grande para ela e some em uma ata.
+
+**Aurélia**, diretora financeira, ainda não sabia de nada. Hélder supôs que ela diria não, com o orçamento do ano fechado. Ninguém tinha perguntado.
+
+As contas que estavam em jogo:
+
+- Por mês, faltam R\$ 3.330.
+- O erro tem pelo menos seis anos. Se fossem sempre 37 pessoas, seriam R\$ 239.760, ou R\$ 6.480 para cada uma. É uma ordem de grandeza: o número de pessoas mudou, e alguém precisa contar mês a mês.
+
+### Duas decisões estavam coladas em uma
+Hélder perguntava o que fazer **com a linha da lista**. Havia outra pergunta, sobre o que fazer **com as pessoas**, e ela não era dele nem de Salete.
+
+Para a linha, a seção anterior aconselha copiar o erro e corrigir em outra data. Aqui o conselho dói. Copiar significa escrever, em um programa novo, uma regra que se sabe errada, e pagar a menos por mais um mês. Corrigir no dia do corte paga certo e estraga a prova: se o total mudar, não se sabe se foi a regra ou um defeito.
+
+Salete achou uma terceira saída. Os dois sistemas seguem iguais, com o erro, até um fechamento depois do corte. Enquanto isso, os 37 recebem o adicional por um lançamento manual, já na folha do mês. A comparação continua limpa, e ninguém espera o projeto para receber.
+
+O preço também tem nome. São 37 lançamentos à mão por mês, feitos por ela. E há uma armadilha com data: no dia em que o novo for corrigido, o lançamento precisa parar, ou todos recebem duas vezes. A linha entrou no plano do corte, com dona e conferência.
+
+A dívida antiga foi para Aurélia no mesmo dia. Quanto tempo para trás, de que forma e com que aviso são perguntas para ela, com o jurídico. A equipe levou o fato, a conta e a mensagem de 2021.
+
+::: exercicio Conte a quem não perguntou
+Escreva a mensagem de Hélder e Salete a Aurélia, em até sete frases. Ela não sabe que a comparação encontrou um erro antigo e prometeu ao conselho o corte no dia 30.
+:::
+::: solucao
+Uma versão: "Aurélia, a comparação dos dois sistemas mostrou um erro do antigo, e não do novo. Há pelo menos seis anos, quem tem dois projetos recebe um adicional de campo em vez de dois. Hoje são 37 pessoas e R\$ 3.330 por mês. O total para trás pode chegar perto de R\$ 240 mil, e ainda falta contar. O corte do dia 30 continua de pé. Pedimos duas coisas: autorizar até sexta o pagamento manual deste mês, e decidir com o jurídico como tratar o passado. Salete levantou a dúvida em 2021 e não teve resposta; mandamos a mensagem junto, porque você vai precisar da data."
+
+**Correção, de 0 a 5.** Diz de quem é o erro e quem foi atingido, com número (1). Separa o que se sabe do que é estimativa (1). Separa o mês corrente da dívida antiga (1). Pede uma decisão com data (1). Conta a história de 2021 como fato, sem acusar o coordenador nem expor Salete (1). Perde um ponto quem esconde o assunto no fim de um relatório sobre o corte.
+:::
+
+### A pesquisa sobre erros que aparecem
+Amy Edmondson estudou erros de medicação em equipes de dois hospitais. As equipes diferiam em quantos erros cometiam, e também na chance de **perceber** e aprender com eles [@edmondson1996]. Para quem lê uma lista de diferenças, a consequência é direta: uma lista curta pode ser sinal de sistema bom ou de triagem com medo. O número sozinho não separa as duas.
+
+E o receio de que contar traga uma enxurrada de cobranças? Um hospital universitário de Michigan passou a contar os erros aos pacientes e a oferecer compensação. Os processos caíram de 2,13 para 0,75 por mês a cada 100 mil atendimentos [@kachalia2010]. É um antes e depois, as ações já vinham caindo no estado, e os autores dizem que o desenho não prova causa. Dos dois estudos, lemos o resumo. Nenhum trata de folha de pagamento. Eles não garantem que Aurélia será bem recebida. Tiram a força da frase "se contarmos, será pior".
+
+**Um degrau acima.** Quem é principal combina antes de ligar a sombra para onde vai o defeito **do antigo**, com dono e prazo, porque ele quase sempre aparece. Aurélia tem mais a rever. Ela pediu "lista zerada até o dia 30" e, sem querer, premiou quem fechasse a linha mais depressa. Também foi a casa dela que deixou uma pergunta de 2021 sem resposta. A sombra só a repetiu, com 37 nomes.
+
 ## A folga de um centavo que custa dez mil reais
 "Aceitamos diferença de até um centavo." A frase parece prudente, e a primeira passada já deu o exemplo que a derruba. O programa compara 8.000 valores com a folga ligada.
 

@@ -573,6 +573,51 @@ Now give each team the file with its own routes, with an automated test, and lea
 
 The sign that comes before the problem is social. Teams start asking for "a generic route, that accepts everything after `/v1/`", so as not to go back to the queue. The generic route erases the front desk without switching it off.
 
+## Eleven days of waiting, thirty-five minutes of work
+The formula shows the size of the queue. It doesn't show why sensible people build one. The chain of petrol stations in this scene, its people and its numbers do not exist.
+
+Request 311 has one line: "publish `/refuellings` for the fleet card". This is its history, in working days.
+
+| Day | What happened | Hands on the request |
+|---|---|---|
+| 0 | Salete, from the fleet card team, opens the request | 5 min |
+| 4 | The front desk team reads it and asks: "what time limit, and who calls it?" | 5 min |
+| 5 | Salete answers | 5 min |
+| 9 | Someone writes the route, someone else reviews it | 20 min |
+| 11 | The route goes out, in the weekly window | 0 |
+
+That is 35 minutes of work in 88 office hours. Salete has told this to anyone who would listen. The front desk, with three people, serves eleven teams. In the corridors its nickname is "the registry office".
+
+### What the nickname leaves out
+Nicanor coordinates the front desk and knows the nickname. In August a team was in a hurry, he obliged, and the new route swallowed the path used by the pumps. For 40 minutes nobody could pay by card at any station. The report carried his name. The name of whoever had asked him to hurry went into a footnote. Since then, every request goes through him. To Salete, that is clinging to control. From his chair, it is the only defence of someone who pays alone for the mistakes of eleven.
+
+There is a second reason, which Nicanor admits only to Corina, on his own team. He has asked for two new posts next year, and the case for them is the length of the queue. If the queue shrinks, the request shrinks with it.
+
+Corina does what nobody had done: she reads the quarter's 132 requests. In 96, the change touched only the service of whoever was asking. The team that knew the answer was the one waiting. The other 36 touched something shared, such as identity, slots or a disputed name. In those, the front desk knew more.
+
+### When a gatekeeper helps, and when it delays
+Michael Tushman and Ralph Katz studied "gatekeepers" of another kind: people who brought outside information to research and development groups, in a single organisation. They compared projects with and without them. The go-between helped when the task was local, full of the house's own vocabulary. When the task spoke a universal language, direct contact worked better [@tushman1980]. We read the abstract. The bridge to routes is this lesson's, and it agrees with Corina's count: a go-between is worth having where it translates something the other side doesn't know.
+
+On approving changes, the DORA research programme reports that review by people outside the team goes along with worse delivery, with no evidence of fewer failures [@dora2026]. These are associations drawn from surveys, and the people who publish them also recommend a way of working. The finding weakens the sentence "it's slow, but it's safe". It doesn't prove that taking the review away would leave everything else the same in Nicanor's chain.
+
+### Two ways out, and both hurt
+**Hire two people.** It brings relief in about four months, and a single pair of eyes still sees everything. The cause of the queue stays where it is.
+
+**Hand back the 96.** Each team writes its own routes, and an automated test refuses a repeated prefix, a route with no owner and a time limit above the ceiling. The front desk keeps the 36 and promises an answer in two days. The price: building the tests takes five weeks from the same three people, and in that time the wait rises to about 15 days. Afterwards, some bad route will get through, and the team that wrote it is the one that gets woken up. Salete wanted speed. She will get a pager as well.
+
+Nicanor chooses the second, with four teams first. And he rewrites his request for posts: one person instead of two, to look after the tests. It is a weaker request, and a truer one.
+
+::: exercicio Announce that it will get worse
+Write Nicanor's message to the eleven teams, in up to six sentences. The wait goes from 11 to 15 days for five weeks, and nobody's share of the blame needs to appear.
+:::
+::: solucao
+One version: "Of the quarter's 132 requests, 96 touched only the service of the team that asked, and you waited 11 days for something you knew better than we did. From 5 May, four teams will write their own routes, with a test in place of our reading. To build that, the wait goes up to about 15 days until then. A request that protects customers or money jumps the queue: write 'urgent' and the reason. The route comes with its alarm, and I'd like to hear now from anyone who has no way of answering it. On Friday at 10 am I'll show the 36 cases that stay with us, and why."
+
+**Marking, from 0 to 5.** Says it will get worse, with a number and an end date (2). Shows the count that justifies the change (1). Tells the teams what they gain **and** what they will carry (1). Opens a path for the urgent, or for those who can't manage (1). Anyone who uses August as a defence loses a point.
+:::
+
+**One step up.** A principal sorts the requests with one question: who already knew the answer? Radamés, the director, has more to look back on. After August he wanted to know "who let it through?", and the target he gave the front desk was "no incidents". He got it. In the annual report, the incidents row shows a zero, and no row counts the days. He bought caution, and the bill reached the eleven teams without his name on it.
+
 ## Who is left outside
 A limit per internet address seems neutral. It treats as one person everybody who goes out through the same connection: the school, the library, the health centre, the neighbourhood served by a small provider. Those with a connection of their own never see the 429. Those who share one do see it, and read on the screen that **they** are misusing the service.
 

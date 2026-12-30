@@ -312,6 +312,51 @@ A garantia é a do modelo. Um sistema real tem atraso entre mexer no regulador e
 ## Fazer de tudo uma prioridade
 O modo mais comum de perder o descarte não é técnico. Cada equipe tem um motivo sincero para ser essencial. A condição da parte anterior dá uma defesa objetiva: a soma das demandas essenciais no pico tem de caber com folga na capacidade. O Google escreve isso como obrigação: os serviços devem ter capacidade para todo o tráfego esperado das duas classes mais altas [@forero2016]. Quem quer entrar na classe alta paga a conta de máquina. A discussão muda de "quem é importante" para "quem reservou".
 
+## Quem é a pessoa por trás do pedido descartado
+Quem reservou entra, e quem não tem com que pagar a reserva fica de fora. Essa regra funciona entre equipes da mesma empresa. Quando o pedido vem de gente de fora, alguém precisa dizer quem é "a classe baixa" olhando para o rosto dela. A cena é composta e fictícia, com números inventados.
+
+Um banco de alimentos recebe pedidos pela internet às segundas, às 8h. Chegam 240 de uma vez, e o sistema só consegue processar 100 antes de os caminhões saírem com os alimentos frescos. O resto fica para terça, com o que sobrou. Amaro, que cuida do sistema, aplicou a regra desta aula: valor dividido por custo. Cada pedido custa quase o mesmo para processar, então ele ordenou por **quilos**. O painel melhorou na mesma semana.
+
+São 40 instituições grandes, de 700 kg em média, e 200 pequenas, de 30 a 90 kg. Entram as 40 grandes e as 60 maiores entre as pequenas: 32.860 kg, 82% do pedido total. Ficam de fora 140 cozinhas. Como a ordem depende do tamanho, são **sempre as mesmas 140**.
+
+Uma delas é a de Tomásia, que faz almoço para 45 pessoas no salão de uma igreja. Ela pede 38 kg. Há sete segundas-feiras recebe "tente novamente mais tarde", e há sete segundas-feiras tenta. O programa a chama de "requisição de baixo valor".
+
+### Ninguém decidiu isso, e todos ajudaram
+**Gildo**, da logística, é cobrado por quilo entregue. Alimento fresco que não sai estraga, e um caminhão cheio para um lugar custa menos que dez paradas.
+
+**Zoraide**, que visita as cozinhas, sabia. Falou em uma reunião que "as pequenas estão sofrendo", e a frase não virou número. Ela também depende de Gildo para as entregas dela.
+
+**Amaro** resolveu o que lhe pediram: o sistema não cair. Ele nunca tinha ouvido o nome de Tomásia. Quando ouve, a primeira reação é defender a conta, que está certa. O que ele escolheu sem perceber foi o **valor**, ao trocar "almoço" por "quilo".
+
+### Quando quem recebe ajuda a escrever a regra
+Min Kyung Lee e colegas trabalharam com uma organização parecida, que leva doações de alimentos a entidades. Vinte e três pessoas, entre doadores, voluntários, entidades e funcionárias, montaram cada uma o seu modelo de quem deveria receber, e os modelos votavam. Aplicada a cinco meses de doações já feitas, a regra conjunta dividiu melhor do que o trabalho manual. A metade das entidades que menos recebia passou de cerca de 5% para cerca de 20% das doações. A distância percorrida não aumentou [@lee2019, p. 10, 24 e 25].
+
+O limite é sério. Foi um teste sobre o passado, e não uma regra em uso, e as pessoas atendidas pelas entidades não participaram [@lee2019, p. 29]. O peso do voto também foi desigual, por escolha dos próprios participantes: 46% para a organização e 24% para as entidades [@lee2019, p. 16]. Participar não quer dizer mandar.
+
+### Três regras, com o que cada uma tira
+| Regra | Quilos na segunda | Quem fica de fora |
+|---|---|---|
+| Por quilo (hoje) | 32.860 | as mesmas 140, toda semana |
+| Sorteio entre as pequenas | 31.600 em média | 140 diferentes; por azar, umas 48 passam quatro semanas sem entrar |
+| Quem ficou de fora entra primeiro na semana seguinte | 31.600 em média | 140 por semana, e nenhuma por mais de quatro semanas |
+
+A terceira custa 1.260 kg por segunda, quase 4%. É comida de verdade, e parte dela pode estragar. Gildo diz isso, e tem razão em dizer. Também são quatro paradas a mais por rota, com cozinhas longe umas das outras.
+
+Eles escolhem a terceira, com três condições. A meta de Gildo passa a ter duas linhas, quilos e cozinhas atendidas no mês, porque sem isso ele seria punido por cumprir a regra. A recusa passa a dizer a verdade: "hoje não coube; a sua cozinha entra na próxima segunda". E a regra é mostrada a seis cozinhas antes de valer, com Zoraide na sala. Uma delas aponta o que ninguém viu: quem abre só às quartas não pode receber na segunda, e perderia a vez.
+
+Uma pergunta continua sem resposta. Uma cozinha de 45 almoços e uma de 20 valem um lugar cada. Alguém vai achar injusto, e estará em parte certo.
+
+::: exercicio Dê nome à classe mais baixa
+O seu sistema descarta uma categoria de pedidos quando enche. Escreva para quem decide, em até seis frases, dizendo quem são essas pessoas e o que você propõe.
+:::
+::: solucao
+Uma versão: "Gildo, às segundas recusamos 140 cozinhas, e pela regra atual são sempre as mesmas, as que pedem menos de 72 kg. Uma delas serve 45 almoços e está há sete semanas sem alimento fresco. A regra faz o que pedimos, que foi mais quilos. Proponho que quem ficou de fora entre primeiro na semana seguinte. Isso custa cerca de 1.260 kg por semana, perto de 4%, e mais paradas na sua rota. Se a sua meta não mudar junto, eu não acho justo começar."
+
+**Correção, de 0 a 5.** Diz quem é recusado, em palavras que não sejam "baixa prioridade" (1). Mostra se são sempre os mesmos (1). Põe o custo da mudança em número (1). Reconhece o que a regra atual protege (1). Trata da meta de quem vai executar (1). Perde ponto quem expõe o nome de uma pessoa sem ter pedido a ela.
+:::
+
+**Um degrau acima.** Uma principal pergunta, diante de toda ordem de descarte, "quem nunca passa?", e pede a lista antes do gráfico. Uma diretora vê que os 82% que mostrou aos doadores no mês passado eram feitos de 140 ausências. Foi ela quem pediu "mais quilos com a mesma equipe". O sistema obedeceu, e o único aviso chegou como sentimento, em uma reunião em que ela pedia dados.
+
 ## Classificar a pessoa ou classificar a sessão
 Dois trabalhos discordam em uma escolha que parece pequena. Mourão, em dissertação na USP, propôs admitir por **sessão**: um servidor web aceita uma sessão nova só quando estima que consegue levá-la até o fim, e os resultados dela indicam estabilidade e melhor atendimento das sessões [@mourao2006]. O raciocínio é bom: uma compra abandonada no último passo desperdiça todos os anteriores.
 

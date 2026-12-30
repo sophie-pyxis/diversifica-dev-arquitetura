@@ -445,6 +445,61 @@ Malhotra and colleagues showed in 2016 that an attacker on the network could cha
 
 The response, in 2020, was NTS, which authenticates the time messages [@franke2020]. As we saw, it doesn't prevent deliberate delay. For an architect, the lesson is to put the time on the list of security dependencies. Session expiry, certificate validity, lock deadlines and audit timestamps all trust it.
 
+## When the gap between two clocks becomes an accusation
+Time is also used to point the finger. The train company, the people and the numbers in this scene are fictional.
+
+Jurema has driven trains for eleven years. She received a letter: "departure without authorisation, according to the records". The attachment has two lines, in order of time.
+
+| Time | Source | Fact |
+|---|---|---|
+| 07:42:10.3 | train computer | departure |
+| 07:42:12.1 | control centre | authorisation 8817 issued |
+
+She left 1.8 seconds before she was allowed to. She says she waited, as always.
+
+Percival, in safety, signed the letter and is no persecutor. The year before there were three real departures without authorisation. If he closes a case like this without acting and there is an accident, his is the name on the file. Ilka put the report together. She was asked for "the events in order", and she sorted by the time column, which was the one there was.
+
+### The record also testifies in her favour
+Ilka went back to the data when she learned what the report had been used for. The train's clock is set in the depot, before dawn, and can be 3 seconds out. The centre's can be 0.2 out. With 3.2 seconds of combined doubt, a difference of 1.8 **doesn't say** which came first.
+
+There was more to be learned. The centre sends messages, and the train notes when each one arrives. None arrives before it leaves. If the records say otherwise, the train's clock is behind by at least that much. The program uses five messages from that morning, in seconds after 7:42.
+
+```python rodar
+messages = [(3.0, 1.2), (12.1, 9.8), (21.4, 18.8), (30.9, 28.7), (44.0, 41.5)]
+
+behind = max(sent - arrived for sent, arrived in messages)
+departure, authorisation = 10.3, 12.1
+print(f"train clock behind by at least {behind:.1f} s")
+print(f"departure, at the earliest: {departure + behind:.1f} s")
+print(f"authorisation: {authorisation:.1f} s")
+print(f"margin: {departure + behind - authorisation:.1f} s")
+```
+
+The departure happened at least 0.8 seconds **after** the authorisation. The sum supposes that the clock's lag didn't change within that minute, which is reasonable for a crystal and needs to be written down. The second message on the list is 8817 itself. The train's computer noted its arrival at 07:42:09.8 and the departure at 07:42:10.3. On the clock that recorded both things, the order was right all along. Only mixing it with the other clock turned it round.
+
+### A presumption that has already cost people dearly
+Peter Ladkin, Bev Littlewood, Harold Thimbleby and Martyn Thomas examined a rule of the English courts: in the absence of evidence to the contrary, the computer is presumed to have been working. They consider it incompatible with what is known about software. One of the cases they tell is that of two nurses accused of falsifying notes, because these didn't match the system. The trial collapsed three years later, when a technician from the manufacturer admitted the cause of the discrepancy [@ladkin2020, p. 4].
+
+The text is an argument by software specialists, about English law, and not a survey of how many records are wrong. It would also be a mistake to conclude the opposite, that records are worth nothing: it was with records that Ilka defended Jurema. What changes is the question. Instead of "what does the system say?", ask "which clock, with what error, compared with which?".
+
+### Correct one case or open all fourteen
+Percival could have withdrawn the letter quietly. Ilka brought the rest: in two years, 14 warnings had used the same report. In five, the difference was smaller than 3.2 seconds. In two, it was over 40, and no doubt about clocks explains those.
+
+Reviewing the five had a price. The company would admit in writing that it had punished without proof. The two dangerous departures would be contested along with them, with the sentence "your clock is no good". The legal department came in before the first letter went out, because discipline at work has rules and channels of its own, and this lesson doesn't teach them.
+
+They reopened the five. The report gained an uncertainty column and a third possible result, "order not determined". Percival lost something real: there will be cases where he is suspicious and can't act. In exchange, when the difference is 40 seconds, his word will carry more weight.
+
+::: exercicio Write the line in the report
+Tomé's badge opened the room at 22:04:31. The alarm recorded "door forced" at 22:04:29. These are two systems, each with an error of up to 2 seconds. Someone wrote: "Tomé forced the door and then used his badge". Rewrite it in up to four sentences.
+:::
+::: solucao
+One version: "There are two records 2 seconds apart: the alarm at 22:04:29 and the badge at 22:04:31. The clocks may disagree by up to 4 seconds, so they can't determine the order. Nor do the records say who forced the door. To find out, we still need the corridor camera and a conversation with Tomé, who hasn't been heard yet."
+
+**Marking, from 0 to 5.** Adds the two errors and compares them with the difference (2). Writes "not determined", without swapping it for "probably" (1). Separates what the record shows from who did it (1). Says what evidence would settle it, and includes hearing the person (1).
+:::
+
+**One step up.** A principal notices that the report was built to follow operations and turned into evidence without anyone changing its precision. She writes in the header what it is **not** for. A director looks at the request she made in January, "zero tolerance, answer within 48 hours". With that deadline, nobody had time to ask about the clock. The hurry was hers, and the letter went to Jurema.
+
 ## The wrong vector loses writes too
 Swapping the time for counters doesn't close the subject. Preguiça and colleagues showed a defect in databases that keep one counter per *server* [@preguica2010, section 3.2]. Two people read the same data and write through the same server, without seeing each other. The server numbers the writes 1 and 2. By the vector's rule, 2 includes 1, and the first person loses what they wrote.
 

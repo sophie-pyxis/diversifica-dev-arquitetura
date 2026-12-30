@@ -338,6 +338,45 @@ Isso vira conta, com números inventados. Um teatro fica partido, e o lado isola
 
 O livro e o teorema de Bailis respondem a perguntas diferentes. O teorema diz quando a regra vale *sempre* sem conversa. O livro pergunta se ela precisa valer sempre. Essa pergunta é do negócio, e vem antes.
 
+## "Projetado por quem?"
+Na conta do teatro, quem decide e quem perde é a mesma empresa. Quase nunca é assim. A cidade, as pessoas e os números desta cena são fictícios.
+
+A rede de acolhimento noturno de uma cidade distribui camas por duas centrais, a Sul e a Norte. Às 19h10 de uma noite fria, a ligação entre elas cai, com 52 camas livres. A Norte fica sem maioria. Até 21h40, a tela de Iolanda responde a cada pedido: "operação indisponível, tente mais tarde". Ela diz isso a 31 pessoas. Nove vão embora e não voltam.
+
+No dia seguinte, Fábio, que mantém o sistema, escreve no relatório: "comportamento conforme o projeto; nenhuma cama foi distribuída em dobro". Iolanda responde com uma linha: "projetado por quem?".
+
+A resposta honesta era: por ninguém. O banco veio de fábrica recusando no lado sem maioria. Fábio manteve o padrão, que de fato protege contra dois ocupantes para uma cama. Ele nunca soube que havia uma decisão a tomar em nome de Iolanda, e ela nunca soube que alguém poderia ter perguntado.
+
+### Aceitar tudo também tinha rosto
+Fábio refez a noite no papel. A Sul distribuiu 21 camas durante o corte. Se a Norte tivesse atendido as 31 pessoas às cegas, escolhendo ao acaso entre as mesmas 52, a média seria de $31 \times 21 / 52 \approx 12{,}5$ camas em dobro. Doze pessoas atravessariam a cidade às dez da noite para achar a cama ocupada.
+
+O medo dele era legítimo. A cama em dobro tem foto, nome e culpado. Os nove que foram embora não aparecem em gráfico nenhum. Mas os dois finais são dano, e o segundo só parece neutro porque a máquina disse "não" em vez de alguém dizer.
+
+### Recusar parece não fazer nada
+Siu Kit Yeung, Tijen Yay e Gilad Feldman reuniram 21 amostras de estudos sobre isso. Em média, as pessoas julgam o dano por omissão menos grave do que o mesmo dano causado por uma ação: diferença de 0,45 desvio-padrão, com intervalo de 0,14 a 0,77. O efeito é mais forte ao julgar e culpar do que ao decidir [@yeung2021]. Lemos o resumo, e ele traz as ressalvas: poucos estudos, sinais de viés de publicação e indício de que o **papel** da pessoa muda o resultado.
+
+A passagem para o CAP é desta aula. "Na dúvida, recuse" soa prudente em revisão de código porque a recusa parece uma ausência. Para quem segura o telefone na Norte, ela é um ato. O intervalo largo também pede cuidado: nem toda preferência por recusar é viés. Em um saque, a recusa costuma mesmo ser o dano menor.
+
+### Uma regra com dono
+Iolanda, Fábio e Regina, a secretária responsável, sentaram por uma hora. Saiu isto:
+
+- toda tarde, 18 das camas livres, as mais próximas da Norte, ficam reservadas a ela; sem ligação, a Norte as distribui sozinha;
+- acabada a reserva, Iolanda confirma cama por cama por telefone, uns quatro minutos cada; naquela noite seriam 13 pessoas e 52 minutos;
+- às 22h, com ou sem ligação, um telefonema devolve à outra central o que sobrou.
+
+O custo apareceu na primeira semana. Em uma noite tranquila na Norte, cinco camas ficaram vazias até as 22h, com gente esperando na Sul. Regina assinou sabendo disso. A regra **não elimina** a noite ruim. Ela escolhe quem espera, por quanto tempo, e quem responde por essa escolha.
+
+::: exercicio Faça a pergunta sem dizer CAP
+Duas rodoviárias emprestam cadeiras de rodas e usam o mesmo sistema. Se a rede cair, uma delas não consegue confirmar quais estão livres. Escreva à gerente do serviço a pergunta que ela precisa responder, em até seis frases.
+:::
+::: solucao
+Uma versão: "Lúcio, algumas vezes por ano as duas rodoviárias vão ficar sem se falar, por minutos ou horas. Nesse tempo, a menor não saberá quais cadeiras a outra já prometeu. Se ela parar de emprestar, quem desembarca ali fica sem cadeira, mesmo com cadeira no depósito. Se emprestar assim mesmo, de vez em quando duas pessoas terão a mesma prometida. Dá para reservar quatro cadeiras só para ela, e aí faltarão quatro na maior em dia cheio. Qual desses três problemas o seu pessoal prefere resolver no balcão, e quem assina?"
+
+**Correção, de 0 a 5.** Descreve a situação sem sigla nem culpa da rede (1). Diz o que acontece com uma pessoa em **cada** resposta, inclusive na recusa (2). Oferece uma saída combinada antes, com o preço dela (1). Pede uma decisão com dono, e não um "de acordo" (1).
+:::
+
+**Um degrau acima.** Uma principal procura no sistema todo "indisponível, tente mais tarde" e pergunta quem diz essa frase em voz alta, e a quem. Regina, na cadeira de diretora, descobre a sua parte. Depois de uma reportagem, ela tinha pedido "zero cama em dobro", e o painel que recebia toda segunda mostrava só isso. As recusas não eram contadas. Quem pede um único zero ensina o sistema, e as pessoas, a esconder o resto.
+
 # quebre
 ## Quarenta e três segundos sem rede, vinte e quatro horas de conserto
 Em 21 de outubro de 2018, às 22h52 UTC, uma manutenção em equipamento óptico cortou a ligação entre o principal centro de dados do GitHub na costa leste dos Estados Unidos e o ponto de rede da mesma região. A ligação voltou em 43 segundos. O serviço ficou degradado por 24 horas e 11 minutos [@warner2018].

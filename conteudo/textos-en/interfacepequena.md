@@ -397,6 +397,42 @@ When somebody added a health field to the record, `everything` began to hand it 
 
 Fowler gives a warning about harmless excess. A service may return more than was asked without offending the principle, as long as the client **ignores** what it does not use and checks only what it needs [@fowler2006]. The dependency lies in what is checked, and not in what arrives.
 
+## A compulsory contract teaches people to invent the number
+A method nobody knows how to fulfil becomes `NotImplementedError` or a false value. The first stops the program, and someone fixes it. The second gets through. When the implementer is a small organisation, and whoever wrote the contract pays the bills, the false value is the likeliest way out. The federation, the people and the numbers in this case are fictional.
+
+A federation brings together 31 recycling cooperatives. To sell jointly, each connects its program to the federation's through a contract with 12 operations: weight, type of material, date, and also moisture, density, a photo of the batch. Four large cooperatives have the instruments. The other 27 have a set of scales.
+
+The contract doesn't accept an empty field. So `moisture()` answers `0` in 27 cooperatives. In the federation's report, the average moisture of the cardboard is 1%, and with that number Marilda agreed a price with a factory. The factory measured the bales: 8%. Damp cardboard is worth less, and along came a discount nobody expected.
+
+Marilda talks of fraud. Dinis, from a cooperative of nine people, answers: "the program wouldn't let me send the weight without the moisture. I had a lorry waiting".
+
+### Each answered to what was being asked of them
+Dinis needed to sell the bale. The zero seemed to him to say "not measured", because anyone who knows cardboard knows that zero doesn't exist. Marilda needed a complete report. A foundation pays for the system and asks for "indicators from every cooperative". The foundation wanted to show that the money served the small ones. Nobody there meant to deceive the factory.
+
+The defect is the lesson's, made worse. Zélia, at the museum, was free not to apply. Dinis wasn't: outside the contract, he couldn't sell.
+
+Health care has studied this closely, because there too the compulsory field meets people in a hurry. Vincent Blijleven, Florian Hoxha and Monique Jaspers reviewed 62 studies of the workarounds that grow up around electronic patient records. Among the reasons is this one: the system forces staff to enter a piece of data that neither they nor the patient knows [@blijleven2022, results]. The workaround, there, is a response to the design. The study lists reasons, and doesn't say how often each occurs.
+
+And there is a case that goes against "compulsory never works". Alexander Avidan and Charles Weissman made the fields in an anaesthesia system compulsory **only when the situation called for them**. In a year, 99.6% of 12,290 records were complete. In the data that could be checked against the patient's age, agreement was 98.7% to 99.9% [@avidan2012]. We read the abstract, which warns that there was no comparison with another design. This lesson's reading is that demanding can work when the demand is the size of what the person knows at that moment.
+
+### Splitting the contract also splits the photograph
+The federation separates two roles. **Delivery**, with 4 operations, is fulfilled by all. **Quality**, with the other 8, only by those who measure. The buyer can now see, for each batch, whether a measurement was made.
+
+The costs show up the same week. The "moisture" indicator falls from 31 cooperatives to 4, and the foundation will ask what got worse. The factory starts to prefer measured batches and pays 3% more for them. Without meaning to, the small contract has created two classes of cooperative, and Dinis is in the second.
+
+Code doesn't solve that, and the federation discusses two ways out. Pay for a portable meter that visits the 27 in rotation, with a delay of up to three weeks and one more salary. Or do nothing and let the price decide. They choose the rotation for six months. The four large ones, which had already paid for their own instruments, complain of funding everyone else's, and they have a point. The agreement has the meter visit them too, to check the measurements they already make.
+
+::: exercicio Explain the number that fell
+Draft for Marilda the message she should send to the foundation: the moisture indicator is going from 31 cooperatives to 4. Use up to six sentences.
+:::
+::: solucao
+One version: "In the next report, moisture will come from 4 cooperatives, and not from 31. The earlier number was wrong: 27 cooperatives have no instrument, and our system demanded a value, so they sent zero. The mistake lay in our contract, and not with them. It cost us a discount on a sale of cardboard. We have separated what everyone reports from what only some measure, and a meter starts visiting the 27 in March. We ask that the indicator become 'batches with a real measurement', which starts low and has room to rise."
+
+**Marking, from 0 to 5.** Gives the bad news in the first sentence, with both numbers (1). Accepts the defect in the design, without exposing the cooperatives (1). States the consequence that has already happened (1). Shows what changed and when it improves (1). Proposes an indicator that doesn't reward the zero (1). Writing "methodological adjustment" without saying that the old number was false loses two marks.
+:::
+
+**One step up.** A principal is wary of a column that is always filled in and looks for the value that repeats too often. Whoever runs the foundation can look at its own form. It asked for "indicators from every cooperative" to protect the small ones. The request reached Dinis as a field that wouldn't let him work, and came back as a zero. Each step added a demand, and none asked who had the instrument.
+
 ## Four ways to go wrong when splitting
 **One contract per method.** Zero excess and no idea. Whoever reads `HasOpen`, `HasClose` and `HasCount` does not discover that there is a gatekeeper. Methods used together form the role; separating them erases the information.
 

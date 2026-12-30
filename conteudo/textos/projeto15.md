@@ -324,6 +324,24 @@ Repare também no que não está na tabela. A biblioteca que gera a chave do ped
 
 Assinar muda a decisão? Em um torneio de previsões com mais de mil pessoas sorteadas em grupos, quem prestava contas acertou mais [@chang2017, p. 610]. Não era arquitetura. E quem responde só pelo processo pode se abrigar no costume [@chang2017, p. 612]. Por isso o registro pede o nome **e** o motivo.
 
+## As pessoas que o dossiê toca, em uma folha que elas podem ler
+O desenho começa pelas pessoas que **usam** o sistema. Existe outra lista, mais curta e mais difícil: as pessoas cujo trabalho muda com ele. O projeto pede uma página sobre elas. Ela fica fora da pasta da banca e obedece a uma regra da prática da autora: **escreva só o que você mostraria à própria pessoa**.
+
+| Quem | O que protege | O que pode perder | O que o projeto deve a ela |
+|---|---|---|---|
+| Zuleica, presidência | a confiança de quem a elegeu | a data que já contou por aí | a notícia ruim antes da reunião, e não nela |
+| Dona Lurdes, guichê | oito empregos e quem paga em dinheiro | o jeito de atender que ela inventou em anos | uma resposta sobre o futuro do guichê |
+| Davi, motoristas | quem está no ponto às 5h | tempo de garagem para testar leitores | hora paga, e o crédito do ADR 3 |
+| Rogério, aplicativo | a tela que ele prometeu melhorar | a liberdade de gravar direto | ouvir o que a regra lhe tirou |
+| Caíque, operação | o domingo da equipe | o sono, por nove meses | escala escrita e folga depois de cada ensaio |
+| A contadora | um dia que fecha | o detalhe de cada recarga | poder dizer não ao ADR 4 |
+
+Preencha a segunda coluna antes da terceira. Quem começa pelo que a pessoa vai perder tende a escrever "resiste à mudança", e essa frase não caberia em uma folha que ela pudesse ler.
+
+Falta uma linha, e ela é a mais difícil de escrever: **Nair**. Ela protege o desenho. Pode perder a imagem de quem pensou em tudo. O que deve às outras é dizer cedo onde não pensou.
+
+A última coluna vira trabalho. Duas dívidas dessa tabela não cabem em arquitetura nenhuma, a do guichê e a de Zuleica. As próximas partes cuidam delas.
+
 ## As regras: o que cada uma vigia, onde roda e quem acorda
 | Regra | Onde roda | Quando reprova |
 |---|---|---|
@@ -370,7 +388,7 @@ Três consequências, para usar na segunda-feira.
 
 **Não é preciso supor independência.** A conta vale mesmo se a mesma equipe cansada tiver escrito todos os testes, que é quando a multiplicação de chances engana.
 
-**O melhor dia de trabalho vai para a maior dúvida barata.** O exercício 7 mostra a conta com seis partes.
+**O melhor dia de trabalho vai para a maior dúvida barata.** O exercício 10 mostra a conta com seis partes.
 
 ::: debate Pôr número na dúvida ajuda ou atrapalha?
 **Atrapalha.** Patrick Graydon e Michael Holloway examinaram doze técnicas que calculam a confiança em um argumento. Quase nenhuma tinha sido testada: os autores mostravam um exemplo que dava certo. E a dupla encontrou casos em que o resultado não fazia sentido. Em um deles, vinte perigos bem controlados viravam confiança **muito baixa** no sistema, porque a técnica multiplicava dúvidas pequenas [@graydon2016, resumo e p. 45].
@@ -491,6 +509,42 @@ Há outra perda. Escrever quem decidiu, em que dia e com que prova protege a org
 
 Por isso a regra desta aula para bancas: a pessoa que trouxe uma lacuna não é a mesma que ganha a tarefa de resolvê-la. Se for, ninguém traz a segunda.
 
+## A pergunta de Dona Lurdes não era sobre a tela
+O ADR 2 ficou uma semana aberto a comentários do guichê. A tela nova recebeu onze sugestões. Na sexta, Dona Lurdes fica depois do turno e pergunta outra coisa: "quando todo mundo recarregar pelo celular, o guichê fecha?".
+
+Nair tem três respostas prontas, e todas são ruins. "Ninguém falou em fechar" é verdade e foge da pergunta. "Isso não é da arquitetura" também é verdade, e quem trouxe a mudança foi ela. "Claro que não" é gentil, e ela não tem como saber.
+
+**A pergunta tem conta.** São 2 mil recargas por dia, 600 no guichê, 75 para cada uma das oito pessoas. Se a parte em dinheiro cair de três em dez para uma e meia, serão 37 ou 38 para cada uma. O projeto não prevê isso em folha nenhuma. Também não prevê o contrário. Uma decisão com esse tamanho estava escondida em um silêncio.
+
+E há uma troca que ninguém disse em voz alta. O projeto precisa que o guichê treine, teste, confira o caixa até ele bater por duas semanas e diga onde a tela falha. Está pedindo ajuda a oito pessoas para construir algo que talvez dispense quatro. **Elas já fizeram essa conta.** A arquiteta foi a última a saber.
+
+### Três caminhos, e o preço de cada um
+**Seguir e não tocar no assunto.** O prazo se mantém. As sugestões param, sem que ninguém diga por quê, e o próximo buraco do desenho aparece na rua.
+
+**Pedir a Zuleica uma garantia de emprego.** É o que mais acalma. Se ela a der por pressa e não puder cumprir, a perda será maior do que a do silêncio.
+
+**Levar a pergunta a quem decide, antes da porta 0, e escrevê-la na folha 6.** Custa duas semanas, porque a diretoria só se reúne no fim do mês. Pode vir uma resposta de que ninguém gosta. E a mudança ganha uma opositora com motivo, se a resposta for sim.
+
+Nair escolhe o terceiro. A linha nova da folha 6 diz: "O que acontece com as oito pessoas do guichê se o dinheiro cair pela metade? Pode custar a ajuda delas, e a confiança de quem não tem celular. Zuleica, com as oito na sala, antes da porta 0." Ela mostra o texto a Dona Lurdes antes de mostrá-lo à presidência. (A folha 6 que você lerá em "Agora você" é a da semana anterior, e ainda não traz essa linha.)
+
+A resposta veio, e não foi inteira. Ninguém será dispensado até o fim da migração. Depois disso, a cooperativa **não promete**. Duas pessoas pediram para aprender a conferência das 5h. Uma procurou outro emprego. Dona Lurdes continuou a apontar defeitos, e passou a dizer "eu acho que" com menos cuidado.
+
+### O que se sabe sobre chamar quem usa
+Jun He e William King juntaram 82 estudos sobre a participação de quem usa no desenvolvimento de sistemas. O benefício existe e é de mínimo a moderado. Aparece mais em atitudes, como aceitar o sistema, do que em produtividade. A recomendação deles separa dois motivos para chamar alguém: se você quer aceitação, a pessoa precisa se envolver de verdade; se quer um sistema melhor, precisa trazer o que sabe do trabalho [@he2008]. Lemos o resumo. A Linha Verde queria a segunda coisa e quase pagou só com a aparência da primeira.
+
+Há um resultado mais incômodo. Allan Lind, Ruth Kanfer e Christopher Earley mostraram que opinar antes de uma decisão faz o processo parecer mais justo. Opinar **depois**, sem chance de mudar nada, também faz, em grau menor [@lind1990]. Lemos o resumo. Dá para ler isso como receita: escute no fim, que as pessoas saem satisfeitas. É o uso que esta aula recusa. Se a decisão está tomada, diga que está tomada, e pergunte só sobre o que ainda pode mudar.
+
+::: exercicio Responda a Dona Lurdes hoje
+Ela perguntou se o guichê fecha. Você não sabe, e quem decide só se reúne em duas semanas. Escreva o que diria, em até seis frases.
+:::
+::: solucao
+Uma versão: "Não sei, e devia ter feito essa pergunta antes da senhora. Este projeto pode diminuir o movimento do guichê, e hoje ninguém decidiu o que acontece com vocês se isso ocorrer. Eu não tenho poder para prometer nada sobre emprego. O que eu posso fazer é pôr a pergunta na folha que Zuleica precisa ler antes de começarmos, e escrevi assim: posso lhe mostrar? A reunião é no dia 26, e pedi que vocês oito estejam na sala. Até lá, se a senhora preferir não ajudar com a tela, eu entendo."
+
+**Correção, de 0 a 5.** Admite que não sabe e que a pergunta procede (1). Diz o que está fora do próprio poder (1). Dá um passo concreto com data (1). Mostra o texto antes de levá-lo para cima (1). Deixa a pessoa livre para não ajudar, sem castigo (1). Zero no total para quem promete que ninguém perde o emprego.
+:::
+
+**Um degrau acima.** Quem é principal inclui em todo dossiê a pergunta "de quem é o trabalho que diminui se isto der certo?", e a faz antes de pedir ajuda a essa pessoa. Uma diretora olha para o documento em que aprovou o projeto. A justificativa falava em "ganho de eficiência no atendimento". **O guichê leu essa frase meses antes de Nair.** Quem assina uma economia sem dizer de onde ela sai deixa para a arquiteta, em uma sexta à noite, uma conversa que era sua.
+
 ## Quando não fazer um dossiê destes
 **Se a mudança se desfaz em um dia**, um ADR e um teste resolvem. [aula:reversivel] ajuda a separar.
 
@@ -606,6 +660,8 @@ São 20 pontos. Use para o seu e para o de outra pessoa.
 
 Acima da soma, há dois vetos. **Reprova** o dossiê que diz que a volta funciona sem mostrar que os dados voltam. E reprova o que não tem folha 6. Os pesos são escolha desta aula. Se mudar os seus, mude antes de ler.
 
+**À parte, cinco pontos sobre as pessoas.** Não entram na soma dos 20, para que ninguém compense uma volta sem prova com uma boa conversa. Dê um ponto por item: alguém que perde com a mudança foi ouvido **antes** da decisão, e uma página mudou por causa disso; a folha das pessoas poderia ser lida por cada uma delas; quem assina soube da pior notícia antes da banca; está escrito que trabalho diminui se der certo, e quem responde por isso; quem trouxe uma ideia aparece com o nome ao lado dela. **De 0 a 2**, adie a banca uma semana e vá conversar.
+
 Uma turma de mestrado na Holanda usa tabelas assim, em um curso em que quatro pessoas estudam e documentam um sistema aberto de verdade. A equipe que ensina publicou as suas, linha por linha [@vandeursen2017, p. 7-9 do relatório]. Dois resultados da pesquisa com a turma interessam a você. Um quarto das pessoas não achou útil a revisão que **recebeu**. Ninguém disse que foi inútil **escrever** uma [@vandeursen2017, p. 4 do relatório]. Responderam 48 de 104, e é opinião, não medida de aprendizado. Mesmo assim: corrija o dossiê de alguém antes de entregar o seu.
 
 ## Quarenta minutos de banca
@@ -630,6 +686,30 @@ O terceiro passo é o que as bancas lembram. Uma tela verde pede confiança. Uma
 | Quem apaga a peça provisória? | Uma pessoa, uma data e uma regra que cobra |
 | O que o ERP enxerga disso? | Os três números que precisam bater |
 | O que vocês fariam com o dobro do dinheiro? | Uma lacuna que sairia da lista. "Nada" também serve, se for verdade |
+
+## Antes da banca, com quem já prometeu
+A folha 1 diz quatro chances em dez de acabar em três meses. Uma semana antes da banca, Nair descobre no jornal do bairro uma frase de Zuleica: "em três meses, o crédito cai na hora". Ela falou de boa-fé. A primeira folha, meses atrás, dizia três meses, e foi Nair quem a escreveu.
+
+Levar o número novo direto à banca seria correto e cruel. Zuleica o ouviria diante de seis pessoas, com a entrevista na memória de todas, e defenderia a data. Suavizar o número na folha seria gentil e falso. Sobra a conversa a duas, que tem um risco próprio: **parecer combinação**. Por isso Nair decide antes o que não está à venda. A forma de contar se discute. Os 40% não.
+
+"Zuleica, a data de três meses saiu da minha primeira folha, e eu errei: contei o plano perfeito. Refiz a conta. Há quatro chances em dez de cumprirmos. Com nove meses, são nove em dez. Isso vai estar na primeira página na segunda, e eu não queria que você lesse lá."
+
+Zuleica fica em silêncio. Depois diz: "você sabe quantas vezes repeti isso?". E, um pouco mais tarde: "e se a gente tirar esse quadro da página e eu explico de viva voz?".
+
+É um pedido humano, e a resposta é não. Quem assina com Zuleica, e quem vai cobrar as duas daqui a um ano, lê a página. Nair oferece o que pode ceder: pôr ao lado do prazo o que a cooperativa **consegue** anunciar já. "Antes da primeira onda, o guichê inteiro vai estar na tela nova, e nenhum crédito terá mudado de lugar." É menor do que a promessa do jornal. É verdade.
+
+**O que custou.** Zuleica corrigiu a data em público, e um conselheiro usou isso contra ela. Nair perdeu, por algumas semanas, o acesso rápido que tinha à presidência. A arquitetura não ganhou a banca com esse gesto. Ganhou o direito de ser acreditada no terceiro mês, quando voltar com os números reais.
+
+::: exercicio Noventa segundos com quem prometeu
+Escolha uma promessa que alguém acima de você já fez e que a sua conta não sustenta. Fale em voz alta, em até noventa segundos, e grave. Depois ouça uma vez, contando só as frases em que **você** aparece como parte do erro.
+:::
+::: solucao
+**Correção, de 0 a 5.** A notícia vem nos primeiros vinte segundos (1). Diz o número e o que ele supõe (1). Assume a sua parte, se houver, e não inventa uma se não houver (1). Diz o que não vai mudar na página (1). Oferece algo verdadeiro que a pessoa possa dizer em público (1).
+
+Tire um ponto se você usou "infelizmente" para adiar o número. Tire dois se pediu segredo à outra pessoa: a conversa a duas serve para dar tempo, e não para decidir no lugar da banca.
+:::
+
+**Um degrau acima.** Quem é principal nunca entrega uma data sem a chance escrita ao lado, porque sabe que a data viaja sozinha. "Três meses" cabe em uma manchete. "Quatro chances em dez" não cabe. Uma diretora, no lugar de Zuleica, repara no que fez com a primeira folha: achou o prazo ótimo, não perguntou como tinha sido calculado e foi contar. **Se a boa notícia não recebe pergunta nenhuma e a má recebe vinte, a equipe aprende qual das duas trazer.**
 
 ## Uma resposta por escrito: "a arquitetura bloqueou"
 A banca quer ver a regra que reprova. O time quer ver como você trata quem foi reprovado. Esta parte da entrega é uma mensagem.

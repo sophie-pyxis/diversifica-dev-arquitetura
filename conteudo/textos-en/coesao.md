@@ -150,7 +150,7 @@ for copies in [2, 3, 5]:
 
 With two copies, more than half of the changes must be shared. With five, one fifth already pays. This gives a countable reason for the advice to wait for the third copy, which [aula:abstracao] discusses in depth.
 
-The model belongs to this lesson, not to a study, and it makes strong assumptions. Every file costs the same. Nobody forgets a copy. An exception always touches the shared file. If forgetting a copy is expensive, the threshold falls, and exercise 3 asks for that calculation.
+The model belongs to this lesson, not to a study, and it makes strong assumptions. Every file costs the same. Nobody forgets a copy. An exception always touches the shared file. If forgetting a copy is expensive, the threshold falls, and exercise 4 asks for that calculation.
 
 ## One more dependency can link everything to everything
 Counting the files that changed looks backwards. You can also look forwards: if I touch this file, how far **can** the effect travel? MacCormack, Rusnak and Baldwin called the answer propagation cost [@maccormack2006, p. 12].
@@ -536,7 +536,7 @@ Kirbas and colleagues looked at seven years of two industrial systems, a legacy 
 
 The second item needs care. The two ratios use different units, a file and a person, and do not form a direct ranking. Even so, they fit the finding by Cataldo and colleagues on work dependencies [@cataldo2009]. Looking only at the code shows you part of the story. The link between design and organisation is the subject of [aula:conway].
 
-The same pattern appears in an open project. Igor Wiese and colleagues, from universities in Paraná and São Paulo, Brazil, followed six releases of Apache Aries. Among the pairs that most often changed together, 57% to 100% had at least one defect linked to them, depending on the release, and the overall correlation was moderate, 0.46 [@wiese2015, section 3.1]. That correlation does not discount size, and fixing a defect itself creates the pair. Exercise 8 asks you to untie that knot.
+The same pattern appears in an open project. Igor Wiese and colleagues, from universities in Paraná and São Paulo, Brazil, followed six releases of Apache Aries. Among the pairs that most often changed together, 57% to 100% had at least one defect linked to them, depending on the release, and the overall correlation was moderate, 0.46 [@wiese2015, section 3.1]. That correlation does not discount size, and fixing a defect itself creates the pair. Exercise 9 asks you to untie that knot.
 
 ## Is copying always bad? Two studies, two answers
 ::: debate Juergens and colleagues on one side; Kapser and Godfrey on the other
@@ -548,6 +548,49 @@ Both can be right, because they answer different questions. One measures what ha
 :::
 
 The lesson [aula:abstracao] enters this dispute with more studies. What matters here is the link with the threshold model, which joins the two. A copy born to diverge has a low $p$, and gathering it would cost more. A copy that stands for a single rule has $p$ close to 1, and each one is a receipt saying 55, waiting for its turn.
+
+## Gathering the rule also decides who waits
+The threshold $1/k$ counts files. It doesn't count who has to ask whose permission. When three copies become one, someone gains the right to say "not yet", and that seldom shows up in the design. The company, the people and the numbers in this scene are fictional.
+
+A chain of car parks allows a few minutes' grace on the way out. The number lives in three programs: the **barrier**, the **cash desk** and the **app**. In March the grace period went from 10 to 15 minutes. The cash desk was left behind and wrongly charged £12 to 212 people. Hermínio, the director, paid back £2,544 and wrote to everyone: "from now on this rule exists in one place only".
+
+The year's history seems to prove him right. The rule changed 20 times, and 8 of the changes applied to all three programs. That is 40%, above one third.
+
+| Design | Files touched in the year | Who approves the change |
+|---|---|---|
+| Three copies | $8 \times 3 + 12 = 36$ | each team, its own |
+| One rule, in the barrier | $8 + 12 \times 2 = 32$ | the barrier team, always |
+| Shared rule, with exceptions in their own file | $8 + 10 + 2 \times 2 = 22$ | the barrier for the rule, the app for the exceptions |
+
+### What each team is defending
+Plínio looks after the barrier. If his program goes wrong at 11 pm, there is a car stuck, a queue behind it and a phone ringing, and the phone is his. That is why he releases every 14 days, after testing on a real barrier. To Plínio, gathering the rule there means putting the number where someone takes care of it.
+
+Zilda looks after the app. Of the 12 changes that concerned one program, 10 were hers: 30 minutes near the hospital, 25 on match days. She releases when she needs to. With the rule in the barrier, each promotion waits for Plínio's next release, seven days on average. Added up, that is 70 days of waiting a year that no file count shows.
+
+In the meeting Zilda says: "you are centralising because of a mistake that wasn't mine". Plínio answers: "and when your promotion traps a car, who picks up the phone?". Both are right.
+
+### Waiting grows with the number of people
+James Herbsleb and Audris Mockus measured delay in an organisation that developed software at several sites. A task split between sites took about two and a half times as long as a similar task done at a single site. The data point to one mechanism: the split task involves **more people**, and the number of people goes with calendar time. The result was repeated in another organisation [@herbsleb2003].
+
+We read the abstract. The study is about different sites, and Plínio's and Zilda's teams share a floor. Applying the idea to the border between two teams is this lesson's inference. It suggests a question missing from the threshold model: **for each change, how many people have to say yes?**
+
+### The way out costs both of them something
+They choose the third row of the table. The shared grace period lives in a file that belongs to the barrier. The exceptions live in another, which belongs to the app, and the barrier reads them. Zilda releases any exception between 15 and 30 minutes on her own. Outside that range, the barrier refuses the value and uses the shared one.
+
+Plínio loses the last word on what the barrier does, within the range. Zilda loses the freedom to announce a free hour on Saturday without agreeing it first. The project gains one more file, and the range check is new code that someone will have to test. Hermínio doesn't get the "one place" he asked for. He gets two places, each with one owner and one subject.
+
+The cash desk's copy disappears, and that was the defect in March. Notice that the second row would have solved it too. What the third adds is not making Zilda pay for the cash desk's mistake.
+
+::: exercicio Who can change it without asking
+Write the part of this decision record that says who can change what. Use up to six sentences and include what happens when the rule is broken.
+:::
+::: solucao
+One version: "The shared grace period belongs to the barrier team, which gives the others five days' notice. Exceptions by site and date belong to the app team, between 15 and 30 minutes, with no approval. Outside the range, the barrier ignores the exception, uses the shared value and alerts both teams. Changing the range takes both. The cash desk reads the two files and stores no number of its own. We review in six months, with two counts: exceptions refused and days spent waiting."
+
+**Marking, from 0 to 5.** Gives each part an owner (1). Says what each one does **without asking** (1). Defines what the program does with an invalid value, and not only what people should do (1). Says how the border itself is changed (1). Sets a review with a measure that catches waiting, besides files (1). A text that says "the teams should align" scores nothing: aligning is what they were already failing to do.
+:::
+
+**One step up.** A principal reads "one place only" and asks whose place, because every time code is gathered a decision is transferred. A director has something to notice about himself. Hermínio's message was born of a £2,544 loss, on a bad day, and it nearly put ten decisions a year in another team's queue. Nobody told him so, because the sentence had arrived as a solution. Had he written the problem, "nobody else may be charged under an old rule", the design would have come sooner.
 
 ## History also lies
 Joint change depends on how people make commits. If someone puts two subjects in the same commit, the measure invents a link.
@@ -584,7 +627,7 @@ If cohesion and coupling measure good division, a redesign done by people who kn
 
 The result went against expectations. The average cohesion of the packages **fell** with each version: 0.099, 0.087, 0.081 and 0.076. Average coupling hardly moved. The largest dependency cycle between packages grew from 16 to 66 packages. And nothing told the restructured versions apart from the ordinary one [@anquetil2011, tables 3 and 5].
 
-Part of the explanation is arithmetic, and the authors point it out. The cohesion they used divides the internal links by the square of the number of classes. If each class has the same number of links on average, the numerator grows like $n$ and the denominator like $n^2$. The module grows, the mark falls, and nobody made anything worse [@anquetil2011, section V-B]. Exercise 6 redoes that sum.
+Part of the explanation is arithmetic, and the authors point it out. The cohesion they used divides the internal links by the square of the number of classes. If each class has the same number of links on average, the numerator grows like $n$ and the denominator like $n^2$. The module grows, the mark falls, and nobody made anything worse [@anquetil2011, section V-B]. Exercise 7 redoes that sum.
 
 The other side is more awkward. The plain count of external classes, which does not have this problem, got worse as well. The authors favour the hypothesis that people who restructure work with concepts that these measures cannot see [@anquetil2011, section VI]. Santos, Valente and Anquetil looked for those concepts in the vocabulary of the code, in six restructurings of four systems. When a package was split, the new ones tended to have words more alike among themselves than the original package had [@santos2014]. The intention of the redesign showed in the names, and not in the calls.
 
@@ -628,7 +671,7 @@ The lessons [aula:chamardireto] and [aula:modular] deal with the decision to sep
 | lower propagation cost | add loose files that nobody uses | number of dependencies and size of the largest cycle |
 | low LCOM | make every method touch some variable or other | read the class |
 
-Zimmermann and colleagues noticed the first row in their own work: if all the code fitted into one file, suggesting that file would always be right and would be useless [@zimmermann2005, p. 440]. The third appears in Matthew LaMantia's master's dissertation at MIT. A product went from 18.7% to 10.3% propagation after a split, and the author warns that part of the fall may come from the new classes that entered the sum [@lamantia2006, p. 52 and 53]. Exercise 4 shows the trick with numbers.
+Zimmermann and colleagues noticed the first row in their own work: if all the code fitted into one file, suggesting that file would always be right and would be useless [@zimmermann2005, p. 440]. The third appears in Matthew LaMantia's master's dissertation at MIT. A product went from 18.7% to 10.3% propagation after a split, and the author warns that part of the fall may come from the new classes that entered the sum [@lamantia2006, p. 52 and 53]. Exercise 5 shows the trick with numbers.
 
 # agora
 ## Exercises, from the notebook to the examining board

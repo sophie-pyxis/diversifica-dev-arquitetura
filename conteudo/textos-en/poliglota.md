@@ -367,6 +367,54 @@ The reading has an uncomfortable side. A database that hardly ever gives trouble
 
 The contrary evidence exists too and has to come in. Sriram Narayanan and colleagues followed 88 people through 5,711 software maintenance tasks. Specialising raised productivity. Variety also mattered, in a non-linear way: **too much variety** gets in the way of learning, and the best result came from balance. And when someone left the group, losing that person's varied experience weighed more than losing the specialised kind [@narayanan2009]. Two or three products may train better professionals than one. The study does not say where the point lies for databases, and neither does this lesson.
 
+## "If she always picks up, then it's covered"
+The formula asks everyone on the rota to know each database. In practice, the sum is often balanced another way: someone picks up outside the rota, and the dashboard stays green. The breakdown recovery company in this scene, with its people and numbers, is fictional.
+
+The sentence in the title belongs to Adalberto, who coordinates five people. The company rescues cars stranded on the road, 24 hours a day. For twenty months, a graph database has been choosing the recovery truck that gets there first. Only Ligiane knows how to mend it. The conversation went like this:
+
+**Ligiane:** I want three weeks' leave in May. And I want to stop being the only one.
+
+**Adalberto:** The leave, yes. The rest is covered, you always pick up within ten minutes. I can get you an extra 1,500 a month.
+
+**Ligiane:** The extra is good, and I almost took it. It pays me to go on being the only one.
+
+**Adalberto:** There aren't many calls. One a month.
+
+**Ligiane:** It was 23 nights in twenty months. On 19 of them, I wasn't on the rota.
+
+Adalberto looks at the records. On paper, each person covers one week in five. For this database, Ligiane covers all 52 in the year. She doesn't travel where there is no signal. She sleeps with the volume up.
+
+### What she took a while to say
+Ligiane doesn't hide the other half. She likes being the one who solves it. The director knows her by name because of those nights, and she can't tell how much of that will be left once she has taught the others.
+
+Her colleagues have a point too. Whoever learns goes onto the list of people who get woken. Two have already said, half seriously: "I'd rather not know". And Abelardo, who proposed the database, was promoted and is in another area. His project ended on the day it went live.
+
+### Is one call a month too few to matter?
+Eva Bamberg and colleagues followed 31 people from an IT services company, on four days on call and four days off call. On call, there was more irritation, lower mood, and less social life and housework. Those who were called in and those who were **not** did not differ significantly. Cortisol, a measure in the body linked to stress, did not change [@bamberg2012]. It is a small group, and we read the abstract.
+
+Carla Ziebertz and colleagues came close to this with 157 Dutch workers. Tiredness went with the stress of not knowing whether the phone would ring, and not with the hours on call or the number of calls. It is a snapshot of a single moment, and the authors warn that it doesn't prove a cause [@ziebertz2015]. The two studies answer Adalberto: fewer calls may not give Ligiane her nights back. What ties her down is the possibility.
+
+### The small hours can get a little worse
+They put the paths on the same sheet.
+
+- **Pay the extra.** That is 18,000 a year, and in May nobody knows how to mend anything.
+- **Teach the other four.** That is 120 hours, not counting the drills. It solves the matter on paper and spreads the bad night across five homes.
+- **Take the database out of the night.** If it goes down between 10 pm and 6 am, the system picks the truck by straight-line distance, with the relational database that everyone knows. Nobody is woken. In a test with past nights, the mean wait went from 31 to 38 minutes.
+- **Go back to the relational one for good.** That is 900 hours, and the seven minutes are lost for ever.
+
+They choose the third, with two people trained to do the repair by day. The cost falls on someone who isn't in the room. On a night when it fails, there are about 22 call-outs. Added up, that is 154 more minutes of waiting on the hard shoulder. That is why Adalberto doesn't decide alone. He takes the number to the director, with an exception already written: a child, an injured person or a road with no hard shoulder leaves the automatic queue and goes to an operator. The nights Ligiane has already done are another conversation, with HR and the lawyers, and she has the record of the 19.
+
+::: exercicio Ask to stop being the only one
+Only you know how to operate a piece that fails at night. Write the request to your manager, in up to six sentences.
+:::
+::: solucao
+One version: "In twenty months I was called on 23 nights for the routing database, and on 19 of them I wasn't on the rota. From 1 May I won't be picking up outside my week any more, and I want the handover to be ready before then. I propose that, at night, the system uses the distance rule, and that two people learn the repair with me, 30 hours each, in April. That puts the fleet report back by about two weeks; would you rather delay that or something else? What changes for the customer is seven more minutes on the nights it fails, and that decision is neither mine nor yours. Can we take it to the director by the 10th?"
+
+**Marking, from 0 to 5.** Brings the number of nights outside the rota (1). Sets a limit with a date, without a threat (1). Offers a way to do the handover, with its hours (1). Says what is delayed or gets worse (1). Takes the decision to whoever can make it (1). Apologising for having leave costs a point.
+:::
+
+**One step up.** A principal asks, for each product, how many times someone was called who wasn't on the rota. The director, Marcolino, approved the database in forty minutes, in a demonstration at three in the afternoon, and nobody mentioned three in the morning. He promoted the person who delivered and didn't ask who would stay behind. In Ligiane's review he wrote "indispensable", as praise. Read again, the word describes a risk that he took in her name.
+
 ## Choosing the best set is a hard problem, and your company is small enough to solve it
 Choosing technologies whose gains overlap has a known structure: opening facilities at a fixed cost to serve customers at a gain. It is the classic facility location problem. There is a reason why nobody finds a short rule that is always right.
 

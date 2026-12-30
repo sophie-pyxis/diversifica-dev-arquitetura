@@ -369,6 +369,46 @@ O pacote separado evita um problema técnico. Se o contrato mora dentro do módu
 
 Ian Robinson levou a ideia da segunda posição para serviços que conversam pela rede. Cada consumidor publica o que de fato usa, e o provedor junta essas expectativas para saber o que pode mudar sem quebrar ninguém [@robinson2006]. O contrato do provedor deixa de ser uma suposição e passa a ser a soma do que os consumidores declararam. É a mesma pergunta desta aula, "quem escreve?", em outra escala.
 
+## Quem escreve o contrato deixa de depender, e o outro lado percebe
+Inverter uma seta mexe com arquivos e com poder. Quem fornece perde a prerrogativa de dizer como se pede. Nada disso aparece no `import`, e aparece bastante na reunião. A operadora de telefonia desta cena e tudo o que acontece nela são ficção.
+
+A equipe de mensagens, com quatro pessoas, envia avisos para nove equipes. Firmino a coordena. A interface é dele: modelo da mensagem, número do aparelho, fila e prioridade. Abigail cuida da cobrança. Em novembro, a equipe de Firmino mudou o sentido de "prioridade 2", e 1.300 lembretes de conta saíram às 22h40. Quem atendeu as reclamações foi a equipe dela.
+
+Abigail quer escrever o próprio contrato, `avisar(cliente, assunto, ate_quando)`, e pede que Firmino o cumpra. A definição desta aula está do lado dela. A resposta vem seca: "se eu aceitar o seu papel, amanhã são nove papéis. Somos quatro".
+
+### Os dois lados da mesma seta
+A recusa parece apego. Faça a conta que a aula já fez: nove contratos de formas diferentes são nove traduções. Se todas ficarem com quem fornece, Firmino passa a manter o vocabulário de equipes que ele nem conhece, e o plantão continua sendo dele.
+
+Do lado de Abigail, a dependência tem hora marcada. Qualquer mudança no vocabulário de Firmino pode virar uma noite de reclamações, e ela só fica sabendo depois.
+
+Richard Emerson propôs, em 1962, uma teoria curta que ajuda a ler a cena: poder e dependência formam **uma relação recíproca**, e quando ela está desequilibrada surgem movimentos para reequilibrar [@emerson1962]. Escrever o próprio contrato é um desses movimentos. Abigail o apresentou como higiene de código. Firmino o recebeu como o que também era.
+
+Tiziana Casciaro e Mikołaj Piskorski separaram duas coisas que andavam misturadas nessa teoria: o **desequilíbrio** de poder e a **dependência mútua**. Em fusões entre empresas americanas de setores diferentes, de 1985 a 2000, a dependência mútua favorecia o acordo, e o desequilíbrio o atrapalhava [@casciaro2005]. Lemos os resumos dos dois trabalhos. Fusão não é integração entre equipes, e a passagem de uma para a outra é um palpite desta aula. O palpite diz por onde começar a conversa: pelo que cada um precisa do outro.
+
+### O que Firmino precisa de Abigail
+Ela para de repetir o princípio e pergunta. A cobrança responde por 40% das mensagens. Quando alguém reclama, é a equipe dela que sabe dizer se o texto estava errado ou se saiu na hora errada, e Firmino hoje descobre isso por uma planilha semanal. Ele também precisa de algo: saber **antes** de publicar se vai quebrar alguém.
+
+| Quem mantém a tradução | O que Firmino perde | O que Abigail perde |
+|---|---|---|
+| Firmino, uma por equipe | tempo de quatro pessoas, para sempre | nada, até a fila dele travar |
+| Ninguém, como hoje | confiança a cada mudança | noites |
+| Abigail, com testes que ele roda antes de publicar | a liberdade de mudar sem ver quem quebra | dois dias agora, e a manutenção depois |
+
+A terceira linha mantém a inversão. O contrato é da cobrança, no vocabulário dela, e o adaptador também. O que atravessa a fronteira é um conjunto de testes: "prioridade 2 chega até as 20h". Firmino os roda antes de publicar.
+
+Falta combinar o que significa um teste vermelho. Para Abigail, "não publique". Para Firmino, isso daria a cada uma das nove equipes um veto. Eles fecham em outro ponto: teste vermelho obriga a avisar com cinco dias úteis, e não impede a mudança. Firmino cede a surpresa. Abigail cede o veto, e terá de reagir em cinco dias quando acontecer.
+
+::: exercicio Proponha a inversão a quem fornece
+Escreva a proposta de Abigail a Firmino, em até sete frases. Ele é mais requisitado do que você e tem motivo para dizer não.
+:::
+::: solucao
+Uma versão: "Firmino, em novembro a prioridade 2 mudou de sentido e 1.300 lembretes saíram às 22h40. Não quero que a sua equipe mantenha o meu vocabulário: a tradução fica comigo. O que eu peço é que vocês rodem seis testes nossos antes de publicar, coisa de um minuto. Se um falhar, você muda assim mesmo e me avisa com cinco dias. Em troca, mando no mesmo dia as reclamações de horário, que hoje chegam a você na sexta. Se as outras oito equipes quiserem o mesmo, a regra serve para todas ou vira peso para vocês? Se virar, prefiro mudar a proposta agora."
+
+**Correção, de 0 a 5.** Assume o trabalho que a inversão cria (1). Pede algo pequeno, com o tamanho dito (1). Define o que acontece quando o teste falha, sem tomar o direito de decidir do outro (1). Oferece algo de que ele precisa, sem lembrar que é a maior cliente como ameaça (1). Pensa nas outras oito equipes (1). "Pelo princípio de inversão, o contrato é meu" vale zero: está certo e não convence quem fica com a conta.
+:::
+
+**Um degrau acima.** Uma principal desenha a seta e escreve ao lado quem ganha autonomia e quem ganha trabalho. O diretor Solano mede Firmino por mensagens enviadas e Abigail por contas recebidas. O aviso das 22h40 contou como sucesso no painel de um e como prejuízo no do outro. Com quatro pessoas para nove equipes, "não" era a única defesa que ele tinha deixado a Firmino.
+
 ## O menor contrato que serve é o que aceita mais gente
 A regra de propriedade parece uma questão de costume. Parte dela pode ser demonstrada. Simplifique o contrato a um conjunto de operações $K$. Cada regra $r$ usa um conjunto $U_r$, e cada fornecedor $f$ oferece um conjunto $O_f$.
 

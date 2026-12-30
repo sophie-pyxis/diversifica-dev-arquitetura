@@ -534,6 +534,54 @@ O 268 da parte curta foi um sorteio de sorte: o esperado com 4 pedaços sorteado
 
 Outras duas curas mudam o problema. Para **leitura**, um cache pequeno: Liu e colegas citam o resultado de que guardar da ordem de $n \log n$ itens mais quentes equilibra $n$ servidores, qualquer que seja a distribuição, desde que o cache aguente toda essa carga [@liu2019, seção 1]. Para **contagens e somas**, dar a cada chave duas máquinas possíveis e escolher a menos cheia a cada mensagem. A tese de Mitzenmacher mostra por que a segunda opção muda tanto o resultado: com $n$ bolas em $n$ caixas, a pior caixa cai da ordem de $\log n / \log\log n$ para $\log\log n$ [@mitzenmacher1996, resumo]. Nasir e colegas levaram isso a fluxos com chaves repetidas, com até 60% mais vazão em um sistema real; em troca, o total de cada chave fica em dois lugares e precisa ser somado [@nasir2015, p. 1-2].
 
+## O cliente grande enche a máquina, e o pequeno não reclama
+O teorema diz que a chave quente segura a frota. Falta dizer quem **mora com ela**. A empresa, as pessoas e os números desta cena são fictícios.
+
+Um serviço atende 640 administradoras de condomínio: boletos, portaria, reserva do salão. Os dados são divididos por administradora, em oito máquinas. A Cedro Grande tem 900 prédios e 31% da carga. O hash a colocou junto com outras 79, quase todas de três ou quatro prédios. Essas 79 somam 8,5% da carga. A máquina delas trabalha com 39,5% do total, mais de três vezes a média.
+
+No dia 5, a Cedro emite boletos. No prédio de dona Celeste, que administra quatro condomínios com a filha, a tela da portaria leva 14 segundos para dizer se o entregador pode subir. O porteiro desiste e anota no caderno.
+
+### O que chega à reunião
+Rogério cuida da conta da Cedro. Ivana coordena o atendimento. Naldo mantém os bancos. Na mesa, um gráfico de chamados do trimestre: Cedro, 41; as outras 79 juntas, 6.
+
+Rogério pede prioridade para a Cedro, e tem base. Ela paga 22% da receita, o que inclui a equipe de Naldo, e o contrato que ele assinou diz "sem limite de emissão". Naldo quer mexer em uma coisa de cada vez. Ivana sente que falta algo no gráfico e não sabe provar.
+
+O que faltava estava em outra planilha, a de cancelamentos:
+
+| | Clientes | Saíram no trimestre |
+|---|---|---|
+| Vizinhas da Cedro | 79 | 11 (14%) |
+| As que moram nas outras máquinas | 560 | 22 (4%) |
+
+Se as vizinhas saíssem como as demais, seriam três. Dona Celeste não abriu chamado nesse trimestre. Pediu a exportação dos dados.
+
+### Reclamar também é coisa de quem se sente ouvido
+Albert Hirschman deu nome às duas reações de quem recebe um serviço pior: **sair** ou **falar**. Joshua Gans, Avi Goldfarb e Mara Lederman foram contar as falas. Juntaram dois anos de mensagens públicas a sete companhias aéreas dos Estados Unidos com os atrasos dos voos de cada dia. Mais atraso trazia mais mensagens, sobretudo nos aeroportos em que a companhia dominava [@gans2017, p. 3 do manuscrito]. E ela respondia mais a quem valia mais para ela: gente desses lugares, ou quem citava o programa de fidelidade [@gans2017, p. 4 do manuscrito].
+
+A explicação dos autores é um acordo não escrito: quem espera ser atendido avisa, e quem não espera vai embora. Eles marcam a parte das respostas como mais especulativa, porque só viam as públicas [@gans2017, p. 4 do manuscrito]. São passageiros em uma rede social, e não administradoras com contrato. Repare também no outro lado: a fala **subia** quando o serviço piorava, então chamado traz informação.
+
+Para a mesa de Ivana, sobra uma pergunta. A Cedro tem uma pessoa cujo trabalho é abrir chamado, e sempre recebeu resposta. Dona Celeste abriu um, no ano anterior, e ele foi fechado por falta de retorno. O gráfico mede o problema junto com a esperança de cada cliente.
+
+### Três consertos e o que cada um esconde
+**Dar uma máquina só para a Cedro.** É a ideia que todos trazem, por R\$ 6.900 ao mês. Salva as vizinhas. A Cedro, porém, ficaria com 31% da carga em uma de nove máquinas, 2,8 vezes a média, e continuaria lenta no dia 5.
+
+**Limitar a Cedro.** Fica pronto em um dia, e protege todo mundo, menos ela: os boletos passariam a sair em 3 horas, e não em 1h10. Contraria a palavra de Rogério.
+
+**Dividir a Cedro por condomínio.** São 900 chaves pequenas no lugar de uma enorme, e a carga se espalha. Custa cinco semanas de trabalho. O relatório consolidado, que a direção da Cedro abre toda manhã, passa a consultar as oito máquinas, de 3 para 11 segundos.
+
+Escolheram a terceira, com a segunda como ponte durante as cinco semanas. Rogério ligou para a Cedro **antes** de o limite entrar: "No próximo dia 5 os boletos saem em três horas. Eu prometi sem limite, e hoje isso atrasa vocês e quem divide a máquina com vocês. Em cinco semanas, o limite acaba. O relatório da manhã vai ficar mais lento, e quero combinar isso agora." A Cedro pediu um desconto de um mês, e levou. Dona Celeste não recebeu telefonema nenhum até Ivana perguntar quem ligaria para ela.
+
+::: exercicio Fale por quem não abriu chamado
+Uma plataforma de cursos divide os dados por escola. A maior rede abriu 30 chamados sobre lentidão no dia de provas. As 50 escolas pequenas da mesma máquina abriram dois. A reunião vai decidir o que consertar primeiro. Escreva a sua fala, em até seis frases.
+:::
+::: solucao
+Uma versão: "A rede maior está sofrendo, e o problema dela é real. Antes de ordenar pela contagem, quero lembrar que ela tem uma equipe para abrir chamado, e as escolas pequenas, não. Medi o tempo de resposta por escola: no dia de provas, as 50 esperam 12 segundos, contra 1 nas outras máquinas. Então o sintoma é o mesmo, e a causa também. Proponho dividir a rede maior por unidade, o que resolve os dois lados, e avisar as 50 que nós sabemos. Se só couber uma coisa nesta semana, peço o limite temporário, e eu ajudo a explicá-lo à rede."
+
+**Correção, de 0 a 5.** Reconhece o problema do cliente grande (1). Explica por que as duas contagens não se comparam (1). Traz uma medida que não depende de alguém reclamar (2). Propõe algo e diz o que custa ou quem explica (1). Transformar o cliente grande em vilão perde um ponto: ele paga por um serviço e recebe o mesmo atraso.
+:::
+
+**Um degrau acima.** Uma principal acrescenta ao painel o tempo de resposta **por cliente**, com o pior em cima, e a lista de quem mora com quem. Uma diretora divide receita por carga. A Cedro paga 22% e usa 31%; as 79 pagam 9% e usam 8,5%. As pequenas ajudavam a pagar a lentidão que as expulsava. A tabela de preços, que cobra por administradora e não pelo uso, tinha sido aprovada por ela.
+
 ## A pergunta que não traz a chave
 Uma consulta sem a chave de divisão vai a todas as máquinas. Seja $f$ a fração dessas consultas, e suponha que cada máquina gaste com ela o mesmo que gastaria com uma consulta comum. Cada máquina recebe $(1-f)/N$ da carga normal e a totalidade das consultas largas. A vazão, em unidades de uma máquina, é
 

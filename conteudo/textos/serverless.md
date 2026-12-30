@@ -515,6 +515,52 @@ A saída não é prometer um valor. É entregar três.
 
 A terceira linha é a que tranquiliza ou assusta. Se 3.500 é inaceitável, o teto está alto demais para o dinheiro, mesmo que o banco aguente. Um teto de 5 baixaria a linha para uns 216 dólares e deixaria a migração levar meia hora. Quem aprova o orçamento entende essa troca melhor do que qualquer explicação sobre partida a frio. A tabela só conta execução; registros, rede e armazenamento ganham as próprias linhas. O resto da prática está em [aula:finops].
 
+## A casa pouparia 157 mil, e duas áreas foram contra
+Um instituto aplica provas de idioma. Quatro vezes por ano, dezenas de milhares de pessoas entram no mesmo minuto; no resto do tempo, quase ninguém. É o caso que o teorema do pico e da média descreve. O instituto, as pessoas e os números desta cena são fictícios, em milhares de reais por ano.
+
+| Bolso | Servidores fixos | Funções | Diferença |
+|---|---|---|---|
+| Infraestrutura (Dagmar) | 420 | 60 | −360 |
+| Produto Provas (Hermes) | 0 | 150 | +150 |
+| Horas do time de Hermes para operar | 0 | 52,8 | +52,8 |
+| **Instituto** | **420** | **262,8** | **−157,2** |
+
+Edite, a arquiteta, levou a última linha para a reunião. Esperava aplausos. Dagmar perguntou se a segurança tinha sido ouvida. Hermes achou que era cedo. As duas objeções eram técnicas, e nenhuma falava do que preocupava quem as fez.
+
+Edite leu a tabela de novo, uma linha por vez, com a pergunta que faltava: o que acontece com **esta** pessoa em janeiro?
+
+- **Dagmar** perde 360 do orçamento. No instituto, o tamanho do orçamento define quantas pessoas a área pode ter. Dois dos cinco cargos dela entrariam em revisão. A economia foi construída com a ajuda dela, e a recompensa seria demitir.
+- **Hermes** tem um limite de 1.100, e o bônus do time depende de não passar dele. A conta nova estoura o limite em quase 14%. Ele seria punido por aceitar o projeto que poupa dinheiro à casa.
+- **O time de Hermes** ganha 40 horas por mês de tarefas que ninguém chamou de trabalho.
+- **Edite** é avaliada pela economia total. Era a única da sala para quem a tabela só tinha boas notícias.
+
+### O bolso errado tem nome
+Na saúde pública, chama-se **problema do bolso errado**. J. Mac McCullough o descreve assim: uma entidade paga por uma iniciativa, e o benefício aparece no orçamento de outra. O departamento que evita um caso de sarampo não recebe o que o seguro de saúde deixou de gastar. Por isso programas que rendem à sociedade perdem verba [@mccullough2019].
+
+O texto é um artigo de opinião, e não uma medida. O autor lista saídas, como dividir o custo com quem se beneficia ou juntar os orçamentos, e avisa que talvez nenhuma sirva para todos os casos. A passagem para dentro de uma empresa é nossa, e tem uma vantagem: aqui os dois bolsos têm a mesma chefe. O remédio que governos não conseguem aplicar cabe em uma reunião de uma hora.
+
+### Mover o dinheiro junto com a conta
+Edite voltou com três opções.
+
+A primeira era aprovar por ordem da direção. Rápida, e ensinaria a Dagmar que ajudar a economizar custa cargos. A segunda, manter a conta em Infraestrutura. Ninguém perderia nada, e quem escreve o código não veria o gasto que provoca. O teto e o tamanho da foto, assuntos desta aula, voltariam a ser problema de outro.
+
+A terceira transfere a verba com a despesa: no primeiro ano, 202,8 saem do orçamento de Dagmar e entram no de Hermes, incluídas as horas. Sobram 157,2. Metade volta ao instituto. A outra metade, 78,6, fica com Dagmar por um ano, para trocar a rede das salas de prova, que ela pedia havia três.
+
+Foi a escolhida, e tem perdas reais. A diretora Hilda anunciou ao conselho metade da economia que poderia anunciar. No segundo ano, os dois cargos voltam à pauta: a proposta comprou tempo e uma conversa às claras, e não uma garantia. Edite teve de dizer isso a Dagmar com todas as letras. Se houvesse decisão de demitir, quem conduz é a direção, com a área de pessoas e o jurídico.
+
+A pergunta sobre a segurança continuava na mesa. Edite a tratou como o que também era, uma boa pergunta: duas permissões estavam largas demais.
+
+**Um degrau acima.** Uma principal nunca leva só o total: leva a tabela por bolso, e conversa com cada dono antes da reunião. Uma diretora reconhece na recusa dos dois a regra que ela assinou. Orçamento que encolhe para quem economiza e bônus que pune quem recebe a despesa formam um sistema muito eficiente, e o que ele produz é gente defendendo servidores ligados à toa.
+
+::: exercicio Antes de mostrar o total
+Uma livraria vai trocar um servidor da área técnica por funções pagas pelo marketing. A casa poupa 30 mil por ano; o marketing passa a gastar 20 mil. Escreva a conversa que você teria **com a chefe do marketing**, em até seis frases, antes da reunião geral.
+:::
+::: solucao
+Uma versão: "Na quinta vou propor uma mudança que poupa 30 mil à livraria e põe 20 mil na sua conta. Vim contar antes, porque, do jeito que está, você paga por uma economia que aparece em outro lugar. Vou pedir que a verba venha junto, da área técnica para a sua, no primeiro ano. No mês da feira, o gasto pode dobrar, e quem decide o teto é você. Isso atrapalha alguma meta sua que eu não conheço? Se a verba não vier, eu mesma recomendo esperar."
+
+**Correção, de 0 a 5.** Diz o que cai na conta dela, com valor (1). Separa o ganho da casa do efeito na área (1). Propõe que a verba acompanhe a despesa (1). Mostra o mês ruim e quem controla o teto (1). Pergunta, e diz o que fará se a condição falhar (1).
+:::
+
 ## Cinco testes que rodam sem conta em nuvem
 A queixa sobre ferramentas de teste aparece nas entrevistas com quem usa funções [@leitner2019]. Boa parte do que esta aula contou, porém, se testa no computador de Sandro, porque os defeitos estão no programa e nas premissas dele.
 

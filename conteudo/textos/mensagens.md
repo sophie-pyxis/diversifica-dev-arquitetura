@@ -82,6 +82,45 @@ for k in (2, 3, 5):
 
 As frações são inventadas para a aula. Mesmo com um nome favorito, escolhido por 40% das pessoas, um grupo de cinco concorda de forma espontânea em cerca de 1% das vezes. Um vocabulário combinado antes não melhora um pouco a conversa: ele troca um sorteio por um acordo.
 
+## "O canal caiu"
+Um vocabulário combinado também tira a palavra de alguém. A cena é composta e fictícia, com números inventados.
+
+Sábado, 21h04, em uma emissora de TV. A equipe de integração escreve no grupo do plantão: "o canal caiu". Waldir, da exibição, olha os monitores e responde: "canal no ar, tudo certo". A equipe lê "tudo certo" e entende que alguém já resolveu. Às 21h30, Jussara, do comercial, pergunta por que sete anúncios vendidos não passaram.
+
+Os dois lados disseram a verdade. O canal **de mensagens** que leva os anúncios até a exibição estava parado. O canal que chega à casa das pessoas estava perfeito. Foram 26 minutos em que todos julgaram ter se entendido.
+
+### Todo mundo achou que tinha entendido
+Becky Lau, Boaz Keysar e colegas contam um caso parecido: um hospital avisou a universidade de que havia "a shooting on campus". A palavra inglesa serve para tiroteio e para filmagem. Era uma filmagem [@lau2022, p. 2957]. No experimento do mesmo artigo, 120 duplas trocaram frases ambíguas na própria língua. Quem ouvia acertou o sentido em 44% das vezes e achava ter acertado em 85%. Quem falava achava ter sido entendido em 70%. Nas vezes em que os dois julgaram ter dado certo, estavam errados em quase metade [@lau2022, p. 2959].
+
+As frases foram escolhidas por serem ambíguas, e ninguém podia perguntar de volta. Os autores dizem que o resultado vale mais para recados e e-mails do que para conversa [@lau2022, p. 2960]. Um grupo de plantão fica mais perto do recado. Repare no que os números sugerem: **a sensação de ter sido entendido não serve de confirmação**.
+
+### Segunda-feira, a reunião do vocabulário
+Cecília, a arquiteta, propõe adotar os nomes do livro. Tem razão no diagnóstico. Quando Waldir diz "o canal não caiu, caiu foi a fila dos comerciais", ela corrige: "o nome certo disso é canal". Alguém ri. Waldir trabalha ali há 31 anos, e fica calado pelo resto da reunião.
+
+Cecília quer que o próximo incidente dure dois minutos, e não vinte e seis. Também precisa que o desenho converse com a ferramenta comprada no ano passado, em que a tela diz "canal". Waldir quer continuar entendendo o próprio trabalho sem pedir tradução a quem chegou há oito meses. Jussara quer saber quem ligará para os anunciantes.
+
+O silêncio tem um custo que a ata não registra. Waldir ia contar que os comerciais de um intervalo só valem **juntos**: se um falta, o intervalo inteiro precisa ser remontado. É a regra de fechamento de um agregador, dita sem a palavra agregador. A reunião combinou quatro nomes e perdeu a informação que eles servem para achar.
+
+### Quem cede a palavra
+| Acordo | Ganha | Custa |
+|---|---|---|
+| Vale o nome do livro | desenho, ferramenta e estudo usam a mesma língua | a exibição abandona uma palavra que usa com os telespectadores e com a direção |
+| Vale o nome da casa; o de mensagens vira "esteira" | ninguém de casa precisa reaprender | quem chega de fora e a tela da ferramenta dizem outra coisa |
+| Sobrenome obrigatório: "canal no ar" e "canal de mensagens" | as duas línguas continuam | frases mais longas, e alguém para lembrar às três da manhã |
+
+Cecília volta com o terceiro acordo e duas regras de plantão: a palavra "canal" sozinha não vale, e quem recebe um aviso repete o que entendeu **e o que vai fazer**. Antes, ela procura Waldir. "Corrigi a sua palavra na frente de todos, e perdi o que você ia dizer. Pode me contar?" A regra do intervalo entra no desenho naquele dia, com o nome dele. O preço fica com ela: metade dos esquemas prontos precisa ser refeita, e o glossário passa a ter um trabalho mensal que não aparece em entrega nenhuma.
+
+**Um degrau acima.** Uma principal mede um vocabulário pelo que as pessoas passam a dizer com ele, e repara em quem parou de falar. Uma diretora percebe que aprovou uma ferramenta que usa a palavra mais antiga da casa com outro sentido, e que ninguém da exibição estava na escolha. A confusão de sábado foi comprada um ano antes.
+
+::: exercicio Refaça as duas mensagens
+Reescreva o aviso de 21h04 e a resposta da exibição, para que o engano apareça em menos de um minuto. Até quatro frases cada.
+:::
+::: solucao
+Uma versão. Aviso: "Parou o canal **de mensagens** que leva os anúncios à exibição; o sinal no ar não foi afetado. Desde 20h58 nenhum anúncio novo chega. O intervalo das 21h12 pode sair incompleto. Waldir, você consegue montar esse intervalo à mão, e até que horas preciso avisar?" Resposta: "Entendi: o sinal está no ar, e os anúncios das 21h12 não vão chegar sozinhos. Vou montar à mão com a grade da tarde. Preciso da lista da Jussara até 21h09."
+
+**Correção, de 0 a 5.** O aviso diz qual canal, e também o que **não** parou (1). Diz o efeito no trabalho de quem lê, com hora (1). Pergunta algo que obriga a uma resposta com conteúdo (1). A resposta repete o entendido com outras palavras (1) e diz a ação (1). "Ok", "ciente" e um polegar valem zero, porque são iguais para quem entendeu e para quem não entendeu.
+:::
+
 ## O nome certo ajuda a prever; a evidência é boa e limitada
 Unger e Tichy observaram pares de pessoas em uma tarefa de manutenção de um desenho, antes e depois de aprenderem padrões de projeto. Uma pessoa explicava o desenho, e depois as duas discutiam a mudança. O resultado indicou uma explicação mais condensada e uma troca mais equilibrada quando as duas conheciam os padrões [@unger2000]. O próprio artigo avisa que não se trata de um experimento controlado. Os pares podiam ter aprendido a conversar melhor na primeira sessão, e as diferenças de comunicação entre pessoas eram grandes [@unger2000].
 

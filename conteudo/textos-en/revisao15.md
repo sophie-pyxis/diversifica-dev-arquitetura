@@ -186,7 +186,7 @@ There are six blocks, and each question crosses exactly three. At least six ques
 *Six are enough.* Number the blocks 1 to 6 and use the questions 123, 124, 345, 346, 156 and 256. Check the fifteen pairs: 12, 13 and 23 are in the first; 14 and 24, in the second; 34, 35 and 45, in the third; 36 and 46, in the fourth; 15, 16 and 56, in the fifth; 25 and 26, in the sixth.
 :::
 
-With 1 = decide, 2 = draw, 3 = styles, 4 = integrate, 5 = modernise and 6 = security and real time, the six questions in the proof are exercises 1 to 6 of this lesson. Exercises 7 to 12 repeat the trios with other cases.
+With 1 = decide, 2 = draw, 3 = styles, 4 = integrate, 5 = modernise and 6 = security and real time, the six questions in the proof are exercises 2 to 7 of this lesson. Exercises 8 to 13 repeat the trios with other cases.
 
 The proof is useful beyond this. A panel of six specialists that can only gather three at a time needs six meetings for every pair to talk. A meeting of all six settles it in one, and there half the people usually stay silent; that second cost is invisible to the mathematics.
 
@@ -351,6 +351,44 @@ Amy Starmer and colleagues followed 10,740 admissions in nine hospitals, before 
 What can you bring to a proposal? Ask whoever is going to fulfil the thread to **write it in their own words**, on their own sheet. "You said we copy until June. I understood that, if the copy stops on a Saturday, I go back to the old one on Sunday. Is that right?" Often it is not. The comparison with the hospital is ours: nobody has measured this in architecture, as far as we found.
 
 The difference between agreeing and giving back is large. "Fine by me" preserves the whole misunderstanding. A sentence given back shows it in ten seconds.
+
+## The broken thread three people saw and nobody mentioned
+In the corridor, after the meeting, Quirino remarks: "I had a silly question. Who tells the school when a visit is cancelled?". Lucinda stops walking. "I couldn't find it either." Pascoal says he imagined it was on her sheet. The proposal had been approved six minutes earlier.
+
+The scene is composite and fictional. A science museum is about to replace its notebook of school visits with a booking system. Josefa wrote the decision, Pascoal the drawing, Lucinda the plan and Quirino the access sheet. Emerenciana, who runs the museum, opened the meeting warmly: "I hope today is only for signing". For forty minutes, three people had the same question, and each concluded that the problem was theirs.
+
+Go back to those forty minutes and see what each silence protected. **Quirino** is the newest there, and asking what everybody seemed to know was costly. **Pascoal** has lunch with Josefa, who spent three weekends on that text. **Lucinda** thought the answer was on another sheet, and did not want to say in public that she had not read it. None of them was a coward. Each read the others' silence as an answer.
+
+### Its name, and where it was measured
+Psychology calls it **pluralistic ignorance**: almost everyone has a doubt, and each believes they are the only one. James Westphal and Michael Bednar looked for it in a place full of experienced people with the power to speak: the boards of medium-sized companies in the United States. When the company was doing badly, outside directors underestimated how far their colleagues shared their concern about the strategy. So they spoke less, and the strategy changed less [@westphal2005]. We read the abstract.
+
+The same study brings a finding that goes against a common piece of advice. The effect depended on the make-up of the group: how alike the directors were, and the friendships among them, both mattered. The abstract does not say by how much. So "we are a close team" is no proof that the doubts came out. And these are questionnaires from directors, in another country; taking this to a table of four is the lesson's doing.
+
+A sum shows why courage cannot be relied on. Suppose each of the three had a 30% chance of speaking, with no influence from the others. The doubt would come up in 66% of meetings. In one out of three, nobody would speak. And the assumption is optimistic, because someone who sees the others silent speaks even less.
+
+### Reopen it, or repair it quietly
+Quirino goes back to his desk with a problem he created himself by mentioning it. Two answers are reasonable.
+
+**Repair it without fuss.** Lucinda adds a line to the plan, "reception telephones", and by tomorrow nobody remembers. It is quick and spares Josefa. But the decision still says "the system sends a notice", and now two sheets give different answers. The next person to read them will pick one.
+
+**Reopen it.** Emerenciana has to go back on something she has already signed. Approval slips by six days, and the first school, which was counting on the date, will have to wait. Josefa hears, in front of everyone, that a sentence was missing from her text.
+
+Quirino goes to Josefa **before** he goes to the director. "I've found a hole that is in all four sheets, mine included. I want to reopen it, and I'd rather you heard it from me." She is not pleased. She asks why he did not speak at the time. He answers: "because I thought I was the only one who didn't know". She thinks for a while and says that she had wondered too, on Tuesday, while writing.
+
+There were **four** of them.
+
+The proposal is reopened. The six days really are lost. The school that was waiting rebooks, complains, and is right to.
+
+::: exercicio One sentence to reopen what was approved
+An hour after the approval, you realised that no sheet says who does something important. Say aloud what you would tell the person who signed. It fits in thirty seconds. Then write it down.
+:::
+::: solucao
+One version: "Emerenciana, I need to reopen one point in what we approved at ten. None of the four sheets says who tells the school when a visit is cancelled, and mine is one of them. I had the question in the meeting and didn't raise it. If we leave it, a class will arrive and find the door shut. I suggest we decide this by Wednesday and sign only that part again. The cost is putting the first visit back by six days."
+
+**Marking, from 0 to 5.** It states the hole in a sentence a non-technical person understands (1). It includes your own sheet and your own silence (1). It shows the consequence in people, and not in documents (1). It asks for something small, with a date (1). It gives the price of reopening (1). Lose two marks for telling who else kept quiet: that part belongs to each of them.
+:::
+
+**One step up.** A principal does not ask for courage at the next meeting. She asks each person to write down, before anyone speaks, one question they could not settle, and reads them all without saying whose they are. It takes three minutes. A director notices the sentence with which she opened the morning. "I hope today is only for signing" was kindness towards people who had worked hard, and **it told everyone the price of a question**. The next time, she opens like this: "I'll sign when someone tells me where this proposal breaks".
 
 ## Six phrases that usually hide a broken thread
 | Phrase in the proposal | The translation nobody made |

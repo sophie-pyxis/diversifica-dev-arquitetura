@@ -571,6 +571,77 @@ The authors say clearly that the model is subjective, supported by the behaviour
 
 **Undoing.** Ana paints it red, Davi paints it green, Ana undoes. What comes back: the colour before anyone's last change, or the one before Ana's last change? Stewen and Kleppmann tested six spreadsheet, presentation and drawing products. Five undo the person's own last action, even if that wipes out the effect of someone else's; one blocks undo when someone has made a later change [@stewen2024, p. 1-2]. History has stopped being a line, and the button with the arrow goes on promising one.
 
+## The number nobody wrote, and what vanished without warning
+This case brings the failures of this part together in one afternoon. The city hall, the people and the numbers are fictional.
+
+The call for tenders to repair footbridges said "deadline of 30 days" for delivering the design. Solano, in engineering, selects "30" and types 60. In the same minute, Iracema, in legal, selects "30" and types 90. A little later, she takes the whole of item 8 to the end of the document, by cutting and pasting, while he is there correcting "12 footbridges" to 13.
+
+The program replays the two merges with letters that have names, as in the CRDT family.
+
+```python rodar
+def fresh(text, who):
+    return [[c, (who, i), True] for i, c in enumerate(text)]
+
+
+def swap(doc, old, new, who):
+    alive = [x for x in doc if x[2]]
+    a = "".join(x[0] for x in alive).index(old)
+    span = [x[1] for x in alive[a : a + len(old)]]
+    return set(span), span[-1], fresh(new, who)
+
+
+def merge(doc, changes):
+    doc = [list(x) for x in doc]
+    for deleted, neighbour, letters in changes:
+        for x in doc:
+            x[2] = x[2] and x[1] not in deleted
+        i = [x[1] for x in doc].index(neighbour)
+        doc[i + 1 : i + 1] = letters
+    return "".join(x[0] for x in doc if x[2])
+
+
+deadline = fresh("deadline of 30 days", "base")
+solano = swap(deadline, "30", "60", "Solano")
+iracema = swap(deadline, "30", "90", "Iracema")
+print(merge(deadline, [iracema, solano]))
+
+item = fresh("8. Repair 12 footbridges.", "base")
+cut = swap(item, "8. Repair 12 footbridges.", "", "I")
+correct = swap(item, "12", "13", "S")
+print("where item 8 used to be:", merge(item, [cut, correct]))
+print("at the end of the document: 14. Repair 12 footbridges.")
+```
+
+The deadline became 6090 days. With the other tie-break, it would be 9060. That mistake shouts. The second one whispers: Solano's correction ended up in the place the item had left, as a lone "13" in the middle of the page. The person proofreading thought it was a stray mark and deleted it.
+
+Every screen was the same, and the call went out like that. Seven companies asked about the deadline. Only in the second week did anyone count the footbridges. Publishing it again took 12 working days.
+
+### The document was where the argument lived
+In the inquiry, each of them said "I wrote it correctly", and the history confirmed it. It showed more: over the previous three weeks, the deadline had gone from 30 to 60, to 90, to 60 and back to 30. Nobody left a comment.
+
+Solano wanted 60 because the rains start in October, and works that stop halfway leave people crossing the avenue on foot. Iracema wanted 90 because, the year before, a short deadline had been challenged by companies from elsewhere, and everything went back to the start. Those are two real risks, and the wrong number wasn't born in the algorithm. The algorithm only took a photograph of two people who disagreed **without speaking**.
+
+### The etiquette that fades as the deadline nears
+Ida Larsen-Ledet and Henrik Korsgaard held 23 interviews with 32 people who write in groups at university. Many avoided touching other people's text: they left a comment, so that the author could decide. One of them said she didn't find it acceptable to delete what someone wrote without explaining why [@larsenledet2019, p. 25]. Close to the deadline, that etiquette loosened [@larsenledet2019, p. 28].
+
+The same study has the other side. One participant asked people to "change it directly", and her colleagues insisted on commenting, which gave her more work [@larsenledet2019, p. 27]. Courtesy costs something too. These are academic texts, with no tender and no public loss, and the page numbers are those of the version the authors left open. A tool that shows everything live doesn't create that etiquette by itself, and the deadline undoes it at the hour when it would be most missed.
+
+### Taking the numbers out of the running text
+Locking the document paragraph by paragraph would stop both teams in their busiest week. Requiring suggestions for everything would drown everyone in notices. The agreement was narrower: the nine numbers that bind city hall, such as deadline, quantity and penalty, went into a table at the front, each with **two** sets of initials. The text points to the table. If a number changes, both initials fall, and the call doesn't go out without them. In the last 24 hours, nobody edits, and two people read the table aloud.
+
+Iracema lost the freedom to correct a deadline at eleven at night, and that had saved her before. The ritual adds two days to every call. And one risk remains uncovered: a sentence with no number that vanishes in a cut. For that, what exists is comparing the versions before publishing.
+
+::: exercicio Someone changed your number
+For the second time, a colleague from another department has changed a value you had written in a shared document, with no comment. You think yours is right. Write the message, in up to five sentences.
+:::
+::: solucao
+One version: "Hi, Iracema. I saw that the deadline has gone back to 90, and I had put 60. I put 60 because the works need to start before the October rains. What happens on your side if it stays at 60? If we don't find a number that serves us both, I'll take the two reasons to Dalila by Thursday, with your text beside mine, and until then I'll leave the field as 'under discussion'."
+
+**Marking, from 0 to 5.** Describes the fact without attributing intent (1). Gives the reason for the writer's own number (1). Asks about the other side's risk in a way that could change the writer's mind (1). Proposes who decides and when, taking both reasons (1). Stops editing meanwhile, and leaves the doubt in view (1).
+:::
+
+**One step up.** A principal reads a document's history the way she reads a program's: a value that changes four times in three weeks is a decision without an owner. Dalila, the director of both departments, had been approached twice, once from each side, and answered "sort it out between you". She thought she was giving autonomy. She let the deadline for public works be decided by whoever saved last.
+
 ## The scoreboard of published functions
 
 In 2022, Kevin De Porre used an automatic verifier to check again five published transformation functions [@deporre2022, table 6.2].

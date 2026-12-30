@@ -385,6 +385,54 @@ Três frases dessa carta deram trabalho e merecem ser copiadas.
 
 **"Parar não encerra ninguém."** O encerramento de um projeto tem consequência para quem trabalha nele. Se a pessoa que aperta o botão perde o emprego por isso, o botão não existe.
 
+## Uma pessoa parou, e não era nada
+A frase "uma pessoa pode parar" é cômoda de escrever e difícil de sustentar na segunda-feira seguinte. A cena é composta e fictícia, em outra casa, com números inventados.
+
+Uma concessionária de rodovias troca o sistema que cobra o pedágio por etiqueta. São 18 praças, em seis ondas de três. A terceira onda entra em uma quinta-feira, véspera de feriado. Às 17h40, Janete, supervisora de plantão, vê na conferência 11 passagens cobradas em dobro, em 4.200. Ninguém sabe a causa. A carta de parada é clara: cobrança errada sem causa conhecida, o plantão para. Ela para.
+
+No sábado, a causa aparece. Um carro da empresa de manutenção levava **duas etiquetas** no vidro e passou onze vezes. Nenhum motorista foi prejudicado. A próxima data livre é dali a quatro semanas, e o atraso custa 180 mil reais.
+
+Valmor, diretor de operações, passa na sala dela na segunda, às 8h. É cordial. "Você fez o que estava escrito. Da próxima vez, me liga antes."
+
+### O que se sabia às 17h40
+Julgar Janete pelo carro da manutenção é julgá-la com uma informação de sábado. Refaça a conta com a de quinta.
+
+As três praças receberiam 360 mil passagens no feriado. Se 11 em 4.200 fosse a taxa de verdade, seriam cerca de **940 cobranças em dobro**. A equipe estimava em 1,2 milhão o custo de deixar um defeito real atravessar o feriado: devoluções, multa do contrato e a onda desfeita às pressas. Parar custa 180 mil. Então parar compensa sempre que a chance de o defeito ser real passar de $180/1.200 = 15\%$.
+
+E qual era a chance? Nas duas ondas anteriores e nos ensaios, oito alarmes desse tipo tinham sido investigados. Dois eram defeitos. Dá 25%, com uma amostra pequena. **A mesma conta que recomenda parar prevê três paradas à toa para cada uma certa.** Quem escreve a regra compra esse pacote inteiro.
+
+### "Me liga antes" pode até ser uma boa regra
+Valmor não quer esconder defeito. Ele responde ao órgão público pela data, e soube da parada por um telefonema de fora. O pedido merece uma conta, e não uma cara feia.
+
+| Para cada oito alarmes | Paradas à toa | Defeitos que passam | Custo |
+|---|---|---|---|
+| Janete para sozinha | 6 | 0 | 1,44 milhão |
+| Liga antes, e a ligação evita 4 das 6 paradas, mas deixa passar 1 dos 2 defeitos | 2 | 1 | 1,74 milhão |
+| Liga antes, e a ligação evita as 6 e não deixa passar nenhum | 0 | 0 | 0,36 milhão |
+| Ninguém para | 0 | 2 | 2,40 milhões |
+
+A terceira linha seria ótima. Ela supõe que, às 17h40 da véspera do feriado, um diretor com a data na cabeça julga melhor do que a conferência. Pode ser. Só que o telefonema muda a pergunta. Janete deixa de perguntar "isto está errado?" e passa a perguntar "tenho certeza bastante para incomodar o Valmor?".
+
+Há um agravante medido. Sriraj Aiyer e colegas repetiram, com 692 pessoas pela internet, um experimento clássico: a mesma decisão médica, descrita com final bom ou ruim. O final mudou bastante a nota dada à **decisão**. Mudou até entre quem declarou que o resultado não deveria contar [@aiyer2023]. São cenários escritos, sem chefe nem dinheiro. O aviso serve para Valmor: ele pode acreditar que julga a regra, e estar julgando o sábado.
+
+### O que ficou combinado
+Iolanda, que responde pela sequência das ondas, junta os dois. Fica assim: Janete para sozinha, e **depois** liga. Uma segunda pessoa tem uma hora para procurar a causa, com uma lista curta que começa por "é carro nosso?". Se achar, a onda volta no mesmo dia, com as duas assinaturas. Valmor é avisado em até dez minutos, por mensagem, e nunca saberá de fora.
+
+Teria salvado aquela quinta? Talvez. A hora de busca exige outra pessoa de plantão em véspera de feriado, e alguém perdeu a viagem com a família na onda seguinte. A regra também continuará parando à toa. Iolanda escreve isso no plano: "esperamos três falsos para cada verdadeiro, até termos dado melhor".
+
+Faltava uma coisa, e ela não cabe em carta nenhuma. Na reunião de quarta, com trinta pessoas, alguém faz piada com "o feriado da Janete".
+
+::: exercicio O que Valmor diz na quarta-feira
+Escreva a fala de Valmor, em até seis frases, logo depois da piada. Os 180 mil são reais, e todos sabem disso.
+:::
+::: solucao
+Uma versão: "Paramos na quinta por minha regra, e ela funcionou. Às 17h40 havia cobrança em dobro sem explicação, e eu teria parado também. Custou 180 mil, que saem do orçamento do projeto, e não da área da Janete. Pedi que ela me ligasse antes de parar. Retiro o pedido: ela para e depois me avisa. O que muda é que agora alguém procura a causa na primeira hora."
+
+**Correção, de 0 a 5.** Defende a decisão com o que se sabia na hora (2). Diz o custo e onde ele cai (1). Corrige em público a frase dita em particular (1). Anuncia uma melhoria na busca da causa, e não na coragem de parar (1). Perde um ponto quem trata Janete como heroína: a próxima pessoa precisa achar que parar é parte do trabalho.
+:::
+
+**Um degrau acima.** Quem é principal conta as paradas. Se em seis ondas não houver nenhuma à toa, desconfia de que o botão não está sendo usado. Uma diretora olha para a frase das 8h de segunda. Dita com simpatia, por quem assina as avaliações, "me liga antes" revogou uma regra que a diretoria inteira tinha aprovado, e ninguém registrou a mudança. A carta de parada vale o que quem a assinou disser depois da primeira parada errada.
+
 # quebre
 ## Trocar a ordem é o erro visível; estes são os outros
 Na primeira passada, Bruna propôs os clientes antes dos funcionários e multiplicou por 150 quem ficaria exposto à primeira volta. É um erro que se vê no quadro. Os que derrubam planos aprovados são mais discretos.

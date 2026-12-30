@@ -545,6 +545,54 @@ The slowness lives in the sum: three programs compete for one phone processor. T
 
 Three agreements take the problem out of limbo. The **whole page** has its own measure and owner, and that owner is whoever looks after the shell. Each error record carries the name and version of every piece present, and not only of the one that failed. And processor time is shared out like weight: a limit per piece, checked on a modest device. Without the first, the other two produce data that nobody reads.
 
+## Five green dashboards and a customer with a printed screen
+Nair walks up to an optician's counter with a sheet of paper in her hand. The page said £389 and "ready in 2 days". The till says £742 and nine days. Percival, who has sold there for eleven years, already knows what happened: the price was for the frame without the lenses, and so was the date. He gives a discount from his own allowance and apologises for a page he has never seen from the inside. The chain of opticians, the people and the numbers in this scene are fictional.
+
+The product page has five pieces, from five teams: frame, prescription, price, delivery date and shop. In the afternoon, the five people responsible meet, and each opens their own dashboard.
+
+**Teodora, price:** Mine showed the right amount for the frame.
+
+**Wanderley, prescription:** Mine saved the prescription without an error.
+
+**Teodora:** Except it saved it after I had shown the price.
+
+**Wanderley:** Nobody told me there was an "after".
+
+Both are telling the truth. The defect lives between the pieces: when the prescription arrives, the price is not told.
+
+### The part no dashboard shows
+The dashboards read, in order, 99.2%, 98.5%, 99.0%, 98.8% and 99.4% of visits without an error. If the failures were independent, the whole page would work in 95.0% of visits. Júnia, an analyst, watched recordings of anonymous visits and counted something else: 91.2%.
+
+In ten thousand visits, 880 end badly, and the five dashboards explain 500. The other 380 failed **without any piece failing**. Percival was serving that number without knowing it was a number.
+
+Why had nobody seen it? Each team is judged by its own dashboard, and whoever made that rule wanted clarity: an owner, a measure, accountability. Looking at the seam spends one team's hours to improve another team's result. That is not laziness. It is what the rule pays for.
+
+### Who agrees to own the page
+Three proposals appear, and the first sounds like common sense.
+
+*One shared target for all five.* It is cheap and seems fair. Tobias Kretschmer and Phanish Puranam studied the idea in a formal model: rewarding collaboration without solving the difficulty of coordinating can leave the organisation **worse off** than if the joint gain were ignored [@kretschmer2008]. We read the abstract, and it is a model, with no company data. The translation is ours: with a shared target and nothing else, five teams start answering for something none of them can see.
+
+*A team that owns the whole page.* It solves the view and creates a gate that everything passes through. Teodora refuses: her team took a year to be able to release without asking permission.
+
+*One person who owns the page, with narrow power.* She watches ten visits a week, keeps the number for the whole page and can demand one thing only: that two teams sit down together within three days.
+
+They chose the third. Júnia accepted, with a condition and a cost in plain sight. The condition: one day a week, taken out of her current work and not added to it. The cost: the improvement she was preparing for the shop finder slips by two months, and the shop team, which was waiting for it, did not create the problem.
+
+Katherine Kellogg, Wanda Orlikowski and JoAnne Yates observed an interactive marketing organisation in which communities from different trades worked together at speed. Making work visible and legible to others allowed the whole to be adjusted along the way. The same study says what that did not do: conflicts over territory continued, and rework appeared, along with speed in the place of quality [@kellogg2006]. Here too we read the abstract. It is a good warning for Júnia: showing the whole page will not make Teodora and Wanderley agree about who waits for whom.
+
+They did not agree. The settlement was one line long: while there is no prescription, the price appears as "frame, without lenses". Teodora did not like it. The price on its own brought more clicks, and she will watch her own dashboard fall.
+
+**One step up.** A principal designs the measure for the page together with the split, and not a year later. A director asks who wrote five targets that can all be met while the customer is misled. The answer is usually herself. And she asks how much Percival has spent on discounts: the bill for the seam was in the shop's till, recorded as kindness.
+
+::: exercicio The invitation to look together
+You are Júnia. Write the message to the five teams that presents the 380 cases and asks for the first meeting, in up to seven sentences, without pointing at a culprit.
+:::
+::: solucao
+One version: "I watched recordings of visits to the product page. In every ten thousand, 880 end badly. Your dashboards explain 500, and they are right. The other 380 happen with all five pieces working: the most common is the price appearing without the lenses, because the prescription arrives later. In the shop, that becomes a discount given by the salesperson. I would like to show three recordings on Thursday, for twenty minutes, and leave with the order between prescription and price agreed. If any team thinks that order makes its number worse, bring the number, because it is part of the decision."
+
+**Marking, from 0 to 5.** Separates what the dashboards explain from what they do not, with numbers (2). Shows the effect on a person outside the room (1). Asks for a small decision, with a date (1). Makes room for whoever loses by it (1). Marks are lost for the sentence "the prescription team broke the price".
+:::
+
 ## Who is left with the bill in Brazil
 In the TIC Domicílios 2025 household survey, 65% of internet users in Brazil go online **only by mobile phone**. In the two lowest income classes, D and E, it is 87%. Among Black people (*pretas*), 73%; among mixed-race people (*pardas*), 69%. More than half of those with a mobile phone, 52%, are on a prepaid plan [@ticdom2025, p. 4].
 

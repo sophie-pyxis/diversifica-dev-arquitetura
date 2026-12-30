@@ -492,6 +492,36 @@ O traço é honesto. E a frase sobre os trabalhadores faz o que poucas atas faze
 
 Há também o trabalho que ela cria e não aparece. Alguém acorda quando o certificado vence. Alguém explica, a cada pessoa nova, por que o extrato passa por ali. A Universidade de Brasília, ao adotar um barramento para integrar sistemas antigos, registrou que mais de uma instância seria necessária para não haver ponto único de falha, e deixou o teste de carga em condições reais como **trabalho futuro** [@agilar2016, p. 64 e 93]. O estudo é honesto ao dizê-lo. Em muitos lugares, o trabalho futuro é descoberto pelo plantão.
 
+### Trinta pedidos, dois jeitos de esperar
+Volte ao time de plataforma, com duas pessoas e oito equipes na porta. Vamos vê-lo por dentro, em um caso composto e fictício, com números inventados: uma rede de pontos de recarga para carros elétricos, que troca o sistema das estações atrás de uma fachada.
+
+::: exercicio O que a média não conta
+Em um trimestre, Joana e Téo atenderam 30 pedidos de rota. A diretoria recebeu um número: "espera média de 12,6 dias". Doze pedidos chegaram por conversa, no corredor ou por mensagem, e esperaram 3 dias. Dezoito vieram pelo formulário. (a) Quanto esperaram os do formulário? (b) Quem costuma usar cada caminho? (c) Escreva a frase que você poria no lugar da média.
+:::
+::: solucao
+(a) $30 \times 12{,}6 = 378$ dias no total. Os da conversa somam $12 \times 3 = 36$. Sobram 342 para 18 pedidos: **19 dias** cada. (b) Usa a conversa quem se senta perto, tem cargo ou conhece alguém do time. Usa o formulário quem está longe ou acabou de chegar. É uma hipótese, e se confere com a lista. (c) "Quem fala com a Joana espera 3 dias; quem preenche o formulário espera 19."
+
+**Correção, de 0 a 5.** A conta fecha (2). A hipótese de quem espera é dita como hipótese, com um jeito de conferir (1). A frase mostra os dois grupos (1). Nenhuma linha acusa Joana ou Téo (1).
+:::
+
+Mirela cuida da recarga em condomínios, com mais uma pessoa. O pedido dela, uma rota para o código de visitante, está no formulário há 34 dias. Afonso, do aplicativo, conseguiu três rotas no mesmo mês. "É só passar lá e pedir", ele ensina, querendo ajudar.
+
+Joana não sabe que faz isso. Quando alguém para ao lado dela com um problema urgente, resolver é a coisa gentil a fazer. O formulário não tem rosto. E ela carrega algo que ninguém vê do lado de fora: a regra errada que derruba as recargas de uma cidade inteira às 19h acorda **ela**. Pedir calma, para Joana, é cuidado. Para Mirela, é uma porta que abre para os outros.
+
+### De onde vem um poder que ninguém pediu
+Em 1971, David Hickson e colegas propuseram uma explicação que não depende da personalidade de ninguém. O poder de uma área viria de três coisas: lidar com a incerteza dos outros, ser central no trabalho deles e ser difícil de substituir [@hickson1971]. A fachada entrega as três a quem a opera. Tudo passa por ela, ela falha em cima de todos, e só duas pessoas sabem mexer.
+
+O mesmo grupo foi testar a ideia em sete organizações, com quatro áreas em cada uma [@hinings1974]. São 28 áreas, de décadas atrás. A ordem de importância entre os fatores é apresentada como tentativa. Dos dois trabalhos lemos o resumo. O uso que se faz aqui é da aula: se o poder vem do lugar, trocar Joana por alguém mais simpático não encurta a fila de Mirela.
+
+### Abrir a porta sem tirar a tranca
+Joana lê a lista dos 30 pedidos com Mirela e Téo. Em 21 deles, a regra só mudava um destino. Nove faziam outra coisa: traduziam, calculavam ou mexiam com identidade.
+
+A decisão separa os dois tipos. Mudança de destino passa a ser feita pela própria equipe, com teste automático, aprovação de uma segunda pessoa e a mesma entrada em ondas de todas as regras. Os outros nove seguem com Joana e Téo, em uma fila **visível para as oito equipes**, com a data de entrada. Quem quiser passar na frente escreve o motivo ali, à vista.
+
+O preço apareceu em três semanas. Uma equipe apontou uma rota para o endereço errado, e 1% das recargas de frotas falhou por 14 minutos. Téo teria visto o erro. Joana perdeu a conversa que a mantinha a par de tudo, e contou que sentia falta de ser procurada. Afonso agora espera como todo mundo, e reclamou. A outra saída, contratar uma terceira pessoa para a plataforma, manteria o olho experiente em cada regra. Custaria um salário e deixaria intacto o caminho do corredor.
+
+**Um degrau acima.** Uma principal mede a espera por caminho de entrada, e não só no total, e trata "fala com a Joana" como um defeito do desenho. Quem dirige costuma ter criado a fila sem notar. A diretoria pôs duas pessoas em uma peça por onde passam oito equipes, chamou isso de economia e elogiou Joana, em público, por "resolver tudo na hora". O elogio era merecido, e ensinou a empresa a ir pelo corredor.
+
 ## A peça que ficou
 O último modo de falhar não faz barulho. A migração termina, e a fachada continua. Todas as fontes combinam que ela deve sair, e discordam no quanto insistem.
 

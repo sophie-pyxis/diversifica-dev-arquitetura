@@ -467,6 +467,39 @@ An autonomy rate per team smells like a mark out of ten. Three uses of it do har
 
 Somebody also loses on the other side of the counter. The person who answered tickets was sought after, knew everyone and solved visible problems. After the repair, her work becomes invisible precisely because it went well. Agree beforehand what she will do next, and under what name it appears in the year's appraisal. A team that fears disappearing when the queue ends has a good reason not to end the queue.
 
+## The team that had a good reason not to end the queue
+A fictional radio and television broadcaster has a platform for building audience reports. In two years, tickets fell from 320 to 90 a month. Iolanda, who co-ordinates the team of six, took the chart to the budget meeting with pride. Marisa, from finance, did the sum anyone in her chair would do: "if the work has fallen by 72%, the team can fall from six to four".
+
+In the weeks that followed, nothing scandalous happened. Replies in the channel got shorter. The page explaining how to connect a new source stopped halfway. Caíque, the longest-serving, began to handle the advertising cases alone and to say "leave it with me", with a smile. In October, tickets rose to 130, and someone on the team remarked, looking at nobody: "see how much they need us?".
+
+**Before looking for a culprit, do Caíque's sum.** He has been at the broadcaster for 19 years and taught himself, at weekends, how advertising is measured. If he writes down everything he knows, any team can carry on without him, and that will be announced as a success. If he does not, he is indispensable until December. He did not decide to hide anything. Every afternoon there was something more urgent than the page.
+
+Mindy Shoss and colleagues researched what people do when they feel their job is in danger. In two studies, one of them over time, they looked at performance, hiding knowledge, conduct that harms the work and gestures meant to please. Their conclusion is that insecurity goes along with strategic behaviour when the threat is close, and that the effort rarely serves the organisation [@shoss2022]. We read the abstract, which does not detail the size of each effect. Notice what it goes against: the idea that a little fear makes people perform. And notice what it does not say: that Caíque behaved like this. Iolanda had to ask.
+
+She asked, and heard: "do you want me to write the manual for my own dismissal?". She had no answer. She could say "nobody is going to leave", and would be promising something that belongs to Marisa. She could point out that documenting is part of the job, which is true, and would receive a page that was correct and useless.
+
+**Marisa was not being cruel either.** Local news closed a newsroom in July. Keeping six people for a service that has shrunk calls for a reason she can repeat to those who lost their newsroom. "The team is great" is not one.
+
+Noêmi, the principal for platforms, suggested to both that they stop discussing how many and discuss **what for**. On one side of the conversation were the 90 tickets of an ordinary month. Some 60 were questions no screen answers: crossing audience with contracts, measuring a programme that does not exist yet. On the other side were 11 newsrooms that had never used the platform, and nobody was counting those. The agreement fitted into four lines:
+
+1. One post, that of the person retiring in March, is not filled. Marisa takes that saving.
+2. The other five are guaranteed for 12 months, **in writing and signed by Marisa**. After that, nobody promises.
+3. Caíque starts working alongside the new newsrooms, and his review says so by name. The advertising page is the first delivery, and it carries his signature.
+4. The team is no longer measured by the fall in tickets. It now counts newsrooms that do alone what they did not do before.
+
+Marisa wanted two posts and got one. The team wanted a guarantee with no date and received 12 months. Caíque wrote the page in nine days, and it was excellent. In February, he had an offer from another broadcaster and left. With the page live, his departure cost a week, and not half a year. Iolanda took a while to decide whether that had been a loss or the proof that the agreement worked. It was both.
+
+**One step up.** A principal designs the measure together with the fate of those who improve it: an indicator that, at the limit, eliminates whoever produces it will stop improving. A finance director in Marisa's place recognises what she said without saying it. The sentence about the 72% lasted ten seconds and reached every other team before lunch. The following quarter, not one of them brought a falling chart. The question that would have brought the 90 tickets to the table was: "what would you do with this time that nobody does today?".
+
+::: exercicio Caíque's question
+Someone on your team asks: "do you want me to write the manual for my own dismissal?". Write the answer you would give today, knowing only what you know and without promising what you do not control. Then write the request, in up to six sentences, that you would make to whoever decides the budget **before** chasing anyone for a page.
+:::
+::: solucao
+Answer: "I understand the question. I can't guarantee anybody's post, and I won't pretend that I can. What I will do is not ask for the page until I have taken this to the person who decides. By Friday I'll come back with what I heard, even if it is bad." Request: "Tickets fell because the team made itself less necessary for the repeated part. If the reward for that is a cut, the fall stops here. I propose not filling the March post and guaranteeing the others for 12 months, in writing. In exchange, what only one person knows today will be written down within 60 days, and we open the platform to four newsrooms. If that has not shown up in 12 months, we return to this conversation with no hard feelings".
+
+**Marking, from 0 to 5.** Does not promise what they do not control (1). Does not treat the fear as a flaw of character (1). Raises the question before chasing the page (1). Offers the decider something she can defend, with a number and a date (1). Says what happens when the guarantee runs out (1).
+:::
+
 # agora
 ## Exercises, from reading the record to deciding
 ::: exercicio 1. Who goes into the denominator

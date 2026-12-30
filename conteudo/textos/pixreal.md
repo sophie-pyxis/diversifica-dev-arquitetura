@@ -580,6 +580,51 @@ Há também uma palavra que as telas evitam. "Análise de segurança" não diz n
 
 Jane Ngan reconstruiu a história desse tipo de golpe no Reino Unido, com documentos, inquéritos parlamentares e relatos de vítimas. Segundo ela, a pressa por pagamentos instantâneos avançou apesar de riscos conhecidos, e a responsabilidade foi empurrada para o indivíduo sob o nome de educação do consumidor [@ngan2025, resumo]. O argumento serve de freio a uma saída fácil. Escrever mais avisos na tela é barato e transfere trabalho. Antes do próximo aviso, pergunte o que o banco poderia ter feito naquele segundo e não fez.
 
+## Setenta e duas horas, do lado de quem atende o telefone
+As quatro garantias acima estão na norma. Às 18h05 de uma sexta-feira, elas dependem de Corina, que tem cinco minutos por ligação. A cena é composta e fictícia, com números inventados.
+
+**17h40.** Higino monta móveis planejados. Um cliente novo paga R\$ 1.840 por Pix, e o Alameda retém. O valor é alto para a conta dele, e quem pagou nunca tinha pagado antes. O prazo máximo termina na segunda, às 17h40. No sábado, às 7h, ele precisa pagar o frete e o ajudante.
+
+**18h05.** Ele liga. Corina lê na tela: "restrição de segurança; não informar detalhes". Ela diz isso, com outras palavras. Ele pergunta até quando. Ela não pode dizer. Ele grita. Ela pede que aguarde.
+
+**18h11.** Ele desliga e liga de novo. Atende outra pessoa, e a história recomeça.
+
+### Três pessoas razoáveis e uma instrução ruim
+Orestes, da análise de fraude, escreveu a instrução. Ele tem um bom motivo: quem engana também liga, e cada detalhe sobre **critérios** ensina alguém a passar por baixo deles. Corina quer ajudar, e a nota dela cai quando a ligação se alonga. Higino quer organizar o sábado.
+
+Repare no que a instrução esconde. Motivo, valor, nome de quem pagou, hora e prazo máximo **já foram enviados a Higino**, porque o aviso é obrigatório [@requisitos, p. 44]. O texto do regulamento, lido em 29/12/2026, manda comunicar o bloqueio na hora e limita a retenção a 72 horas [@bcb1, regulamento, art. 39-B, §§ 3º e 4º]. Corina estava proibida de repetir o que o banco tinha acabado de escrever. E ninguém contou a ele a saída que mais servia: devolver o valor inteiro a quem pagou e receber por outro meio. O guia diz que essa função existe justamente para proteger quem foi retido sem motivo, sobretudo na urgência [@guiamed, p. 20].
+
+Orestes juntou em uma palavra, "detalhes", duas coisas diferentes: **o que aconteceu com o dinheiro**, que é de Higino, e **como o banco desconfia**, que não se conta.
+
+### Falar mais custa tempo, e calar também
+Domingas, que coordena o atendimento, faz a conta de um dia. São 60 pessoas retidas que ligam. Cada uma liga, em média, 2,6 vezes, e cada ligação dura 6 minutos: 15,6 horas. Se a primeira ligação levar 10 minutos e resolver mais, com 1,3 ligação por pessoa, são 13 horas. O 1,3 é uma aposta, a conferir em duas semanas de teste.
+
+A escolha tem dois preços. A média por ligação, que aparece no painel dela todo mês, piora de 6 para 10 minutos. E alguém mal-intencionado que ligar ouvirá, com calma, o que já leu no aviso. O primeiro preço é de Domingas. O segundo é pequeno, desde que Corina confirme quem está falando e **nunca** diga que sinal acendeu, nem que o dinheiro "vai sair". Ela não sabe se vai.
+
+::: exemplo A fala nova, com o que ela não pode dizer
+"Confirmei os seus dados. O banco reteve R\$ 1.840 que Fulano mandou hoje às 17h40, para conferir se há fraude. A decisão sai até segunda, 17h40, no máximo. Pode sair antes, e eu não consigo prometer. Se o senhor precisa receber hoje, há um caminho: devolver o valor inteiro a quem pagou, pelo aplicativo, e combinar outra forma. Quer que eu fique na linha enquanto o senhor decide?"
+
+**Fora da fala:** o critério usado, um palpite sobre o resultado e a palavra "suspeito" para falar de Higino.
+:::
+
+Naquela sexta ninguém disse isso. O cliente era honesto, o valor foi liberado no domingo, e Higino pagou o frete com dinheiro emprestado do cunhado.
+
+### O que a pesquisa mostra do outro lado da linha
+Lailah Vilela e Ada Ávila Assunção estudaram por dentro uma central brasileira com 2.285 pessoas. O tempo de cada ligação valia nota. Em um dos setores, passar de 4min46 para 5min02 derrubava a avaliação de oito para um [@vilela2004, p. 1072-1073]. **Dezesseis segundos.** Havia roteiro até para o tom de voz, e as situações reais não cabiam nele [@vilela2004, p. 1074-1075].
+
+O mesmo artigo impede uma conclusão apressada. Parte da pressa vinha de uma exigência do regulador, a de atender 95% das chamadas em menos de dez segundos [@vilela2004, p. 1072]. Essa regra protege quem está na fila. A empresa, segundo as autoras, a cumpriu apertando cada pessoa em vez de ajustar o número delas. É uma central de telefonia, em 2002, estudada a partir de queixas ao sindicato. Não é um retrato de todas.
+
+::: exercicio Quarenta segundos ao telefone
+Uma confeiteira ligou. O banco reteve R\$ 960 às 9h15 de quarta, e ela entrega um bolo amanhã. Escreva o que você diria e leia em voz alta. Precisa caber em 40 segundos.
+:::
+::: solucao
+Uma versão: "Obrigada, confirmei que é a senhora. O banco reteve os R\$ 960 que chegaram hoje às 9h15, para conferir se há fraude. O prazo máximo é sábado, às 9h15, e a senhora será avisada quando houver decisão. Eu não consigo acelerar nem saber o resultado. Se o dinheiro é para o bolo de amanhã, a senhora pode devolver o valor inteiro a quem pagou e receber de outro jeito. Mostro onde fica?"
+
+**Correção, de 0 a 5.** Diz valor, hora e prazo certo: quarta mais 72 horas é sábado (2). Oferece a devolução como escolha dela, sem empurrar (1). Admite o que não sabe (1). Não revela critério nem trata a pessoa como culpada (1). Se passou de 40 segundos, corte a desculpa, e não o prazo.
+:::
+
+**Um degrau acima.** Quem é principal trata a tela de Corina como parte do desenho do Pix, com o mesmo cuidado da tela de Higino, e põe no painel quantas pessoas ligaram de novo no mesmo dia. Uma diretora encontra a própria assinatura em dois lugares. Ela cobra de Orestes a fraude que passou e de Domingas o tempo da ligação. **Ninguém é cobrado pelo sábado de Higino.** E as 72 horas, que a norma dá como limite, viraram o plano de trabalho da equipe porque ela nunca perguntou quantas daquelas horas eram análise.
+
 ## Se você caiu em um golpe, comece por aqui
 Esta tabela é para ser usada, e não estudada. Lida em 29/12/2026. A pressa ajuda: o dinheiro costuma sair depressa da conta que o recebeu.
 

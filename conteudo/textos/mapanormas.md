@@ -489,6 +489,53 @@ A segunda pergunta entrega o fato, as duas pressões, uma proposta e a data. Diz
 
 Guarde a resposta no mapa, com nome e data, ao lado da linha. Ela é a prova do raciocínio que um dever aberto exige. Seis meses depois, ninguém vai se lembrar da conversa do corredor.
 
+## "A LGPD não deixa", e a conversa acabou
+Às vezes a norma entra na sala para impedir a pergunta. A cena é composta e fictícia, com números inventados. A lei foi lida em 30 de dezembro de 2026, e nada aqui é orientação jurídica.
+
+Uma administradora cuida de 64 prédios. Na terça, 9 de março de 2027, alguém leva a bicicleta de Dirce da garagem. Na quinta, ela pede duas horas de imagem da câmera. Evandro, responsável por conformidade, responde em uma linha: "Infelizmente, a LGPD não permite".
+
+Dirce insiste, e o caso vai para a fila do jurídico, com prazo de dez dias úteis. A resposta chegará em 25 de março. O gravador apaga tudo depois de 15 dias. **As imagens somem no dia 24.** Ninguém decidiu negar. O calendário negou, com um dia de folga.
+
+### O que a frase juntou
+Leia a frase com as perguntas deste mapa: qual artigo, que relação, para quem?
+
+| O que Evandro disse | O que a lei diz |
+|---|---|
+| "Não permite" | Lista condições em que o tratamento pode ser feito. Entre elas, o exercício regular de direitos em processo e o interesse legítimo do controlador **ou de terceiro**, salvo quando prevalecem os direitos da pessoa filmada [@lgpd2018, art. 7º, VI e IX] |
+| "As imagens" | Só o necessário para a finalidade: a garagem, naquelas duas horas, e não o elevador da semana inteira [@lgpd2018, art. 6º, III] |
+| (não disse) | Se Dirce aparece, ela pode pedir acesso ao que é **dela**; a declaração completa tem prazo de até 15 dias [@lgpd2018, art. 18, II e 19, II] |
+| (não disse) | Outras pessoas também aparecem, e a lei as protege |
+
+A última linha dá razão a uma parte do medo de Evandro. Entregar o arquivo inteiro a quem pede pode ser errado. O que a lei não tem é a palavra que ele usou. Entre "entregar tudo" e "não" cabem quatro gestos: **guardar já** o trecho, para que a decisão continue possível; mostrar com os outros rostos cobertos; entregar à polícia ou por ordem da Justiça; ou recusar com o motivo e o artigo. O primeiro não divulga nada a ninguém. Qual dos outros cabe é pergunta para o jurídico.
+
+### Evandro aprendeu a dizer não
+Há dois anos, um porteiro mandou o vídeo de uma moradora para um grupo de mensagens. Foi Evandro quem escreveu o pedido de desculpas, atendeu a família e ouviu do dono da empresa: "isso nunca mais". Ele não ouviu mais nada. De lá para cá, cada "sim" tem o nome dele, e cada "não" tem o nome da lei.
+
+Os números contam o resto. Dos 31 pedidos de imagem do último ano, 27 receberam a mesma frase. É 87%. Em nenhum deles alguém guardou o trecho. Nenhuma queixa de privacidade foi registrada, e a direção elogiou.
+
+Dirce ouve outra coisa: que o prédio protege quem levou a bicicleta. Márcia, a síndica, foi quem prometeu "vamos ver as câmeras", e agora evita o elevador.
+
+### Profissionais também aumentam a lei
+Isso tem precedente estudado. Nos Estados Unidos, uma mudança nos tribunais permitiu que alguns empregados demitidos processassem o empregador. Lauren Edelman e colegas compararam o risco real, pelas decisões publicadas em seis estados, com o que as revistas de recursos humanos e de direito escreviam sobre ele. A ameaça descrita pelos profissionais era **muito maior** que a dos casos [@edelman1992]. A conclusão do estudo: quem interpreta a lei para a empresa molda o que a empresa acredita que a lei manda.
+
+Lemos o resumo. É outro país, outro ramo e outra década, e ninguém ali mediu a proteção de dados. O estudo tampouco diz que o exagero é de má-fé. Um risco grande dá trabalho e importância a quem cuida dele, e errar para o lado do cuidado raramente é cobrado. O contrário também existe, e este curso o mostrou: gente que diz "a lei permite" sem ter aberto o artigo.
+
+### Reabrir sem ganhar a discussão
+Dirce volta com Márcia e uma pergunta melhor: "não estou pedindo que você me entregue. Estou pedindo que guarde. A lei proíbe guardar por mais duas semanas?". Evandro abre o texto na frente das duas. Demora. "Proibir, não. Preciso de um motivo escrito, e tenho um." O trecho é separado na segunda, dia 15.
+
+A saída cobra dos três. Dirce não vê o vídeo naquele dia, nem saberá se ele mostra alguma coisa. O jurídico conclui que a entrega será feita à polícia. Evandro assume uma tarefa que não tinha: 31 trechos por ano para guardar, com acesso restrito, prazo e descarte. E perde o abrigo da frase.
+
+::: exercicio Troque a frase por uma resposta
+Escreva a resposta que Evandro poderia ter mandado a Dirce na quinta-feira, em até seis frases. Ele ainda não falou com o jurídico.
+:::
+::: solucao
+Uma versão: "Sinto muito pela bicicleta. Já separei as imagens da garagem das 20h às 22h de terça, para que não sejam apagadas enquanto decidimos. Elas mostram outras pessoas, e por isso não posso enviá-las hoje. A lei prevê hipóteses de uso para defender direitos, e o jurídico vai dizer qual cabe aqui até o dia 25. Se você registrar a ocorrência, a polícia pode pedir o trecho direto a nós. Se a resposta for não, você a receberá por escrito, com o motivo e o artigo."
+
+**Correção, de 0 a 5.** Preserva antes de decidir (2). Diz o que impede hoje, sem atribuir à lei uma proibição que ela não traz (1). Lembra as outras pessoas filmadas (1). Dá data, caminho e forma da resposta (1). Perde um ponto quem promete entregar.
+:::
+
+**Um degrau acima.** Quem é principal acrescenta ao mapa uma coluna que quase nenhum tem: **o que esta regra não proíbe**. Uma diretora revê o próprio elogio. "Nenhuma queixa de privacidade" foi obtido com 27 pessoas mandadas embora, e ela só media um dos lados. Enquanto o "sim" tiver dono e o "não" for de graça, toda norma da casa vai parecer mais severa do que é.
+
 ## O setor público acumula camadas, e algumas apontam para o vazio
 Órgãos federais seguem a política nacional, as instruções do Gabinete de Segurança Institucional e, quando têm unidade no sistema de tecnologia do governo, o PPSI. O guia do PPSI faz algo raro e valioso: em cada medida, mostra as **normas de referência** que a sustentam.
 

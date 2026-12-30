@@ -392,6 +392,51 @@ Lercher and colleagues interviewed 17 people, in 11 companies, about how interfa
 
 The translator is the one who pays for that saving. Without a document, the meaning of each field is discovered by reading examples, and an example doesn't show what is forbidden. The group is small and was recruited through the researchers' contacts, which limits generalisation. It serves as a question for your next review: where is it written what `delivery_days` means?
 
+## Before the program, the translator was Edinalva
+Between two systems that don't understand each other there is almost always a person, and she translates more than fields. The scene is composite and fictional, with invented figures.
+
+A cooperative of 38 smallholdings sells fruit to a restaurant chain. The chain's purchasing system asks for kilos. The growers send voice messages: "thirty boxes of persimmons today". Edinalva listens, converts, types and rings up when something looks odd. It takes her three hours a day, 66 a month.
+
+The cooperative buys a program that transcribes the audio and converts boxes into kilos. In the first week, it uses 22 kilos a box, which is the weight of a box of **mangoes**. A box of persimmons holds 18. Thirty boxes become 660 kilos on the invoice, and 540 arrive. Murilo, the chain's buyer, writes that the cooperative delivers less than it charges for. Seu Anselmo, who owns the smallholding, says he has never been called a thief.
+
+### What was in her work and wasn't in the request
+| What Edinalva did | Does the program do it? |
+|---|---|
+| Convert boxes into kilos | Yes, if it knows the fruit |
+| Notice that "box" has changed its meaning | No: it uses the last value |
+| Ask when the number is odd | No: it saves it |
+| Tell the grower that the price has fallen, in a way that can be heard | No |
+| Bear the irritation of both sides | No, and the irritation is still there |
+
+The first two lines are a translator's, in this lesson's sense. The others are about relationships, and nobody had written them down, not even her.
+
+Suzanne Pawlowski and Daniel Robey interviewed 23 people, IT professionals and users, in a large company. The role of those who stand between areas appears in four practices: gaining permission to cross the boundary, questioning what each side assumes, translating and interpreting, and **giving up ownership** of what they know [@pawlowski2004]. Natalia Levina and Emmanuelle Vaast, with two field studies, add a condition: a shared practice has to be built, in which each side changes its own ways a little to accommodate the other [@levina2005]. We read the abstracts of both. They describe the role, and don't measure what it is worth or how tiring it is.
+
+### The person loses information too
+It is tempting to conclude that Edinalva was the perfect translator. She wasn't. In March, Murilo wrote: "if it fails again, we'll change supplier". She told the growers: "they really need it, let's do our best". She wanted to protect people, and she did. She also took away a warning that would have changed the decision to harvest or not in the rain. By the definition at the start of the lesson, it was a **lossy** translation, and those who lost never knew.
+
+She had a reason. Whoever carries bad news receives the first anger, from both sides, every day, with no position to protect her. Softening was the only discount she could give herself.
+
+### What to do with the part that doesn't convert
+Dona Odete, who chairs the cooperative, has three routes.
+
+- **Correct the table of weights and carry on without Edinalva.** It costs less. The next new meaning of "box" will be discovered through an accusation.
+- **Go back to how it was.** It works, as long as Edinalva doesn't fall ill or take a holiday.
+- **Divide it.** The program converts whatever has only one reading: a known fruit, a weight within range. The rest goes to her, with the original audio. And the work gains a name, set hours and the right to carry the whole message.
+
+The third is the one recommended, and it has a price that almost nobody mentions. The gentle cases were the rest in her day. With the program, Edinalva is left with the hard ones only, and three varied hours can become an hour and a half of unbroken conflict. So the agreement includes taking turns with someone else, a direct weekly call between Murilo and two growers, and a review of everything after 60 days with her at the table. The direct call reduces her importance. She was the one who suggested it.
+
+::: exercicio Translate without losing and without wounding
+Pass on Murilo's message to the growers: "Third delivery under weight. This shows a lack of respect. If it happens again, we'll change supplier." Up to five sentences.
+:::
+::: solucao
+One version: "The buyer counted three deliveries below the weight on the invoice and is annoyed. He said that if there is another, he will change supplier; take that seriously. I already know that in one of them the error was in our conversion, which used the weight of a mango box for persimmons, and I'll tell him so today. For the other two, I don't know the cause. Can whoever delivered on the 4th and the 9th tell me how many boxes there were, and of which fruit?"
+
+**Marking, from 0 to 5.** The consequence arrives whole, with the same conditions (2). The irritation is reported, and the insult isn't passed on as if it were your own (1). What belongs to your own house appears as such (1). Separates what is known from what is still to be found out, and asks (1). Whoever writes "he asked for more care" loses two points: it came out polite, and it came out false.
+:::
+
+**One step up.** A principal distrusts every integration described as "we only type it into the other system", and spends a morning sitting beside the person who types. A director finds, on the payroll, "administrative assistant". For six years, the job title hid from those who decided that the most important contract in the house depended on one person, and it was with that wrong name that the program's savings were worked out.
+
 ## The translator written by a language model
 It is tempting to ask a language model to discover the correspondences between two formats. Parciak and colleagues tested this in 2024 with nine datasets from the health domain, holding 49 true correspondences in all, with only the names and descriptions of the fields.
 

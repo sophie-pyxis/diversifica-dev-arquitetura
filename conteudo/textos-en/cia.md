@@ -298,6 +298,59 @@ The point of the proof is that **taking away** executions from a secure system c
 
 Three consequences for Monday. The **access log** shows who read, and not what could be deduced. A **test** that runs once does not verify secrecy; you have to run pairs that differ only in the secret and compare. And "we found no evidence of access" is worth something only when followed by "and we would have found it, because we record this and that".
 
+## The secret's only sensor may be a frightened person
+The program showed that looking at data does not reveal whether it has been seen. In real life, somebody sometimes knows. The scene is composite and fictional, with invented numbers.
+
+**Tuesday, 4.22 pm.** Tainá buys timber and fittings for a furniture factory. She has worked there for seven months. A moment ago she typed her password into a page that looked like a supplier's portal. The page flickered and went back to the start. She understood at once.
+
+Behind her there is a poster: "19 days without a dangerous click". Last month the counter went back to zero, and the name of the colleague who had clicked was read out at the general meeting. As a joke. He laughed.
+
+Tainá changes her password, closes the computer and goes home.
+
+**Wednesday, 11.10 am.** She tells Renan, in the coffee queue. He says: "let's go now, I'll come with you".
+
+### What changed in 18 hours and 48 minutes
+
+| Property | Had she told at 4.30 pm | When she told |
+|---|---|---|
+| Confidentiality | Close the open sessions; perhaps nothing would have left | Her account can read the folder with 340 employees' documents. The detailed log keeps 12 hours. Nobody can say that it was opened, or that it was not |
+| Integrity | Nothing had changed | At 7.05 pm a supplier's bank account was changed in the register. Payment goes out on Friday: **there is time** to undo it |
+| Availability | Intact | Intact |
+
+Read the last column from top to bottom. What was secret became a doubt that can no longer be settled. What was true can still be repaired, because she spoke on Wednesday and not on Friday night. **Telling late was still worth a great deal.** It was the first thing Edmar, who is responsible for security, said to her.
+
+Changing the password was a good reflex, and it did not close the sessions already open. She had no way of knowing. The person who knew was the one she was afraid to call.
+
+### The poster meant well
+Edmar put the poster up in March. He wanted the subject to exist on the factory floor, and not only in his office. The numbers encouraged him: known clicks fell from 14 to 1 a month. He took them to the management.
+
+On Wednesday afternoon he looks at the other column. **Reports** of suspicious messages fell from 40 to 6. Did the clicks fall, or did people stop telling? The two numbers cannot separate the cases. The indicator he showed management improves when somebody hides.
+
+The factory's owner has a legitimate and hurried interest: he wants to know who it was, because 340 people's documents are at stake. Tainá is two months from a permanent post. Renan, who came with her, now has his name in the case as well.
+
+### What the studies support
+**Fast reporting works.** Daniele Lain and colleagues followed 14,733 employees of one company for 15 months, with eight fake test messages for each. Almost a third, 32%, clicked on at least one. Of the reports that came in, about 10% arrived in the first five minutes and 30% to 40% within half an hour [@lain2022, p. 7, 11 of the arXiv version]. Detection by people worked. The voluntary training offered to those who slipped did **not** help: that group clicked more afterwards [@lain2022, p. 9-10]. It is a single company, and the clicks were on tests.
+
+**Shame silences.** Karen Renaud and colleagues asked people who had caused an incident to say what they had felt. Guilt and shame were common, and the company's reaction eased them or made them worse. Among the effects the study describes is a person losing the voice to admit what they did [@renaud2021, p. 9-12 of the repository version]. It draws on 124 participants with usable answers, recruited online: accounts, and not a measure of how much is hidden.
+
+### Edmar's decision
+He does not give the owner the name that afternoon. He says what the company needs in order to act: the time, the account, what it reaches, the changed register and what is not known. If the name is needed to investigate, it will go to whoever investigates. The person will be told first. The owner is annoyed, and Edmar leaves the room with less credit than he had going in.
+
+On Thursday the poster comes down. In its place there is one sentence: "clicked? Call extension 40. Nobody loses anything by telling". That has a price, which he accepts in writing. Somebody careless, for the third time, will be protected too. The limit he draws is a different one: slipping and telling carries no punishment. Knowing and denying it, when asked, will mean a conversation. And management has lost the only security number it understood at a glance.
+
+Notifying the 340 people and the authority has its own rule and deadline, which this lesson shows further on. The clock does not wait for certainty about the folder.
+
+::: exercicio The first two minutes
+Somebody comes to your desk and says in a low voice: "I think I did something stupid yesterday". Write what you say and ask in the first two minutes, in order. Give also one sentence you wanted to say and swallowed.
+:::
+::: solucao
+A defensible order: "Thank you for coming. There is still a lot we can do. What time was it, and what did you type or open? Do you have a session open anywhere? I am going to close everything now, in front of you. Does anyone else know? I will need to tell two people what happened, and I will tell you who they are before I speak to them." Sentences swallowed: "why didn't you come yesterday?" and "there was training on this".
+
+**Marking, from 0 to 5.** Thanks before asking (1). Asks for time and reach, which are what allow action (1). Acts in front of the person (1). Says who will be told, without promising total secrecy (1). Recognises the swallowed sentence and why it would cost the next report (1).
+:::
+
+**One step up.** A principal designs for the late report: a detailed log of 12 hours assumes that people tell on the same day. Management can look back at last month. The name was read out at the general meeting, everybody laughed, and nobody on the board said a word. That was where the factory lost its 18 hours.
+
 ## "It will come back one day" is not a promise
 Availability has the opposite trap. Bowen Alpern and Fred Schneider separated two kinds of requirement. In a **safety** requirement, in the technical sense, something bad never happens; if it does, there is a moment that shows it, and it cannot be undone. In a **liveness** requirement, something good eventually happens; and you can never say, looking at what has happened so far, that it failed, because it may still happen [@alpern1985, p. 181-182].
 

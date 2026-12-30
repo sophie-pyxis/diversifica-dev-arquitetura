@@ -296,6 +296,53 @@ With 10% to spare, a ten-minute stoppage costs an hour and forty. The figures ar
 
 The same sum gives the time of a rebuild. Redoing 50 million records at 20 thousand per second, with 200 arriving, takes $50\,000\,000 / 19\,800$, about 2,525 seconds or 42 minutes.
 
+## The projection came back at 10.25, and the screen only at 12.30
+The recovery the formula works out is not an abstract number. All that time, the screen is lit, handsome and old, and somebody is reading it aloud to a customer. The cooking gas supplier, the people and the numbers here are fictional.
+
+It is Saturday. Delivery changes arrive at 30 a minute: left, delivered, cancelled, changed route. The projection that feeds the call centre screen applies 36. It stops at 10.00.
+
+| Time | The projection | Age of the screen | Who knows |
+|---|---|---|---|
+| 10.00 | stops | 0 | nobody |
+| 10.25 | comes back, with 750 changes in the queue | 25 min | Tércio, who looks after it, closes the incident as "resolved" |
+| 11.15 | still has 450 to go | 15 min | Marilda, on the phone, has her doubts |
+| 12.30 | catches up with the source | 0 | nobody |
+
+In those two and a half hours, four agents took 220 calls. Marilda said "it is on its way" to a man who had cancelled at 10.40. She said "it has not left yet" to a woman with the gas bottle in her kitchen. Both sentences were on the screen. On Monday her rating fell, with the comment "badly informed", and Gilda, the manager, booked her on a refresher course.
+
+### Three people who are right by their own clocks
+**Tércio** measures the projection, and it really did come back at 10.25. His target is downtime: that was 25 minutes. The queue left behind appears on no dashboard he has to look at.
+
+**Gilda** answers for the ratings and for the length of the calls. She saw four bad ratings on one day and assumed the nearest cause.
+
+**Marilda** noticed at 10.50 that something did not add up. She said nothing, because the system notice read "back to normal", and anyone who tells a customer "my screen may be wrong" hears that they should know their own job.
+
+Madeleine Elish gave a name to the place where Marilda ended up. In a car, the crumple zone absorbs the crash to protect the driver. In the accidents with automated systems that she analysed, the nearest person, with little control, absorbs the blame and protects the image of the **system** [@elish2019, p. 40 and 41]. She also says when this does not happen: in one case where the investigations came before the news, responsibility landed on the manufacturer [@elish2019, p. 50 and 51]. Those are serious accidents, in aviation and energy, read through documents and the press. Taking the idea to a gas supplier's call centre is our inference. We draw one question from it: who finds out first, and with what proof in hand?
+
+### What to change, and who pays for each change
+Tércio redoes this section's sum with Gilda beside him. To recover from 25 stopped minutes in another 25, the projection would have to apply 60 a minute, and not 36. That costs a bigger machine every day, because of a few Saturdays. The alternatives:
+
+1. **Blank the screen** when its age passes 10 minutes. Nobody repeats old information, and nobody answers anything.
+2. **Show the age above the data** and, past 10 minutes, unlock a button that queries the source for **that** delivery. Each call gets about 40 seconds longer. On a Saturday like this one, that is almost two and a half more hours of talking, shared by four people.
+3. **Buy the headroom**, and go on telling nobody at the next fault of another kind.
+
+They chose the second. The button has a usage limit, so that the old screen does not bring down the source, which is the reason the screen exists. The cost falls on the number Gilda answers for, so she set a condition: a call handled with a late screen counts neither towards average length nor towards the agent's rating.
+
+The word "resolved" changed too. An incident now closes only when the age drops below 2 minutes, and the call centre is the one to confirm it. Tércio lost a handsome statistic. The same Saturday, measured this way, goes from 25 to 140 minutes.
+
+::: exercicio Speak for a screen you do not trust
+The screen you read from is 15 minutes behind, and a customer asks whether the order has left. Write what you say to them, in up to three sentences, and the notice you would have liked from the technical team at 10.25, in up to three sentences.
+:::
+::: solucao
+To the customer: "The last record I can see is from 11 o'clock, and it says the order has not left yet. That may have changed, so I am going to check with deliveries directly; it takes less than a minute. If we get cut off, I will ring you back on this number."
+
+From the technical team: "The screen started moving again at 10.25, but it is showing what was true at 10.00. It should be up to date at about 12.30; until then, use the query button before confirming a delivery or a cancellation. I will write again at 11.30, with the age of the screen."
+
+**Marking, from 0 to 5.** Gives the time of the data, without blaming "the system" or feigning certainty (2). Offers a next step with a time attached (1). The notice separates "working again" from "up to date" (1) and says how long the caution lasts and what to do meanwhile (1).
+:::
+
+**One step up.** In the design of every read model, a principal adds a line that is almost always missing: **who talks to customers using this screen, and what can that person do when it falls behind**. A director notices that she bought the projection to relieve the database and never asked the call centre how much delay fits in a phone call. The saving appeared in the technology report. The cost went to Marilda's rating, where nobody recognised it as a cost of architecture.
+
 ## When rebuilding everything is cheaper
 Applying changes costs more per row than sweeping in bulk, because each one looks for its place. If updating a row costs $a$ and rebuilding costs $b$ per row of the base, with $n$ rows in the base and $d$ changes, the incremental route wins when $a\,d < b\,n$, that is:
 $$ \frac{d}{n} < \frac{b}{a} $$

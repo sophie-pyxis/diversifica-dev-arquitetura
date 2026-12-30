@@ -654,6 +654,38 @@ People seldom start from scratch. The common case is a service that already perf
 
 The third step is the one teams skip, and it is the only one that produces evidence. It answers, with the system's own data, the question the previous lesson left without a public figure: how many notices are lost. The sequence is a proposal of this lesson, built from the properties in the definition.
 
+### The third step produces a number nobody asked for
+There is a human reason for skipping the third step: it counts how much the system was failing **before**. The scene is composite and fictional, with invented figures.
+
+A bus company sells card top-ups by phone. Benedito's team runs the comparison for ten days. There are 52,400 top-ups, and 47 had no notice: the money left, and the reader on the bus never knew. The service has been live for 425 days. If the proportion was always the same, close to 2,000 top-ups were lost, somewhere between 1,500 and 2,700 given the uncertainty of the count. At £10 each, that is about £20,000 paid for journeys that didn't exist.
+
+Benedito shows the number to Samira, who runs customer service. She goes quiet and opens another spreadsheet. In those 425 days there were 212 complaints of "I topped up and it never arrived". Her team closed 188 of them with the standard text: "please check that the card number was typed correctly". Samira did what her screen allowed. It showed the payment, and it didn't show the missing notice.
+
+### Three reasonable answers
+Otávio, the manager, has promised the new version for Monday. The options are on the table, and none of them comes from bad faith.
+
+- **Switch it on and carry on.** "We've repaired it. Why alarm people?" The date stands. The people who lost a top-up still don't know, and Samira still has 188 wrong answers signed by her team.
+- **Investigate everything first.** Six weeks to find case after case. The number comes out exact. Until then, those who know about the fault watch customer service repeat the standard text every day.
+- **Tell people now, with what is known.** The standard text goes today. Refunds start with the 47, who have names. The older ones are traced next. The date slips by two weeks.
+
+Benedito chooses the third, and the price is his. The first internal headline about the work he did well will be the fault that the work revealed. Someone will say "so it was your fault", and in part it was: the dual write came from that team, two years earlier, in the hurry of that moment.
+
+### What is known about owning up
+Peter Kim and colleagues asked business students to assess a candidate for an accounting post who had been accused of filling in a tax return wrongly. The fault was the same for everyone. The explanation changed: for some, lack of knowledge; for others, intent. When it looked like a lack of competence, **an apology** repaired more trust than a denial. When it looked like a lack of integrity, the reverse happened [@kim2004; @duggan2004].
+
+This doesn't recommend denial. In the same work, trust was repaired only when what came to light later matched the answer given before [@duggan2004]. These are recorded scenes, with students, and a hiring decision. We read the abstract and the account from the university of one of the authors. The next inference is this lesson's: a forgotten window between two systems is a failure of competence, and you own up to it. Silence from someone who **already knows** moves the fault elsewhere. On the day the number leaks, the question will stop being "how did this fail?" and become "how long have you known?".
+
+**One step up.** Before the comparison is switched on, a principal adds a line to the plan: "who receives this number, and within how many hours". Once it exists, the conversation starts off crooked. A director looks at the 188 answers. Customer service was measured by how long it took to close a complaint, and the systems board by being up. Both targets were green. Together they rewarded whoever was quickest to say that the mistake was the passenger's, and it was the board that chose them.
+
+::: exercicio Tell them before they find out
+Write Benedito's message to Otávio and Samira, in up to seven sentences, on the day the number appears.
+:::
+::: solucao
+One version: "We compared ten days of top-ups: in 47 out of 52,400, the passenger paid and the credit didn't reach the bus. The fault is in our program and has been there since the service began. If the proportion was the same, that is about 2,000 cases in 425 days; that total is an estimate, and the 47 are certain. Samira, please stop the standard text today, because it says the mistake was the person's. Tomorrow at 10 am I'll hand over the 47 cards for refunds, and on Friday I'll say how we'll find the older ones. Otávio, I recommend putting the switch back by two weeks to do this. The change that led to this comparison also stops it happening again."
+
+**Marking, from 0 to 5.** Says whose fault it is in the first half of the message (1). Separates what was counted from what was estimated (1). Asks for the one action that can't wait, with the reason (1). Gives a date for the people who lost out, and not only for the system (1). Leaves the good news until last, and keeps it short (1). Telling passengers in public, and what the law requires to be paid back, go through the board and the legal team: the message asks for that decision, and doesn't take it.
+:::
+
 ## What to take to an architecture review
 The outbox swaps a fault nobody sees for three costs that show: delay, repetition and a table to look after. The swap is good when the fact has value and the destination tolerates waiting. Before approving, ask for five answers in writing. Who inserts the row, and how do we make sure no path forgets it? What is the largest acceptable age for the oldest row, and who is told? How much spare capacity does the relay have on return from an outage? For which notices does order matter, and which lock upholds it? How long does the consumer remember, and what is the latest copy it may receive?
 

@@ -380,6 +380,51 @@ O degrau 3 tem uma armadilha: ele funciona. Nada quebra, o painel fica verde, e 
 
 O degrau 2 traz a pergunta que quase nunca é testada: o que acontece com o serviço quando o ajudante cai? No sidecar, a resposta costuma ser "o serviço some junto", porque toda a rede dele passa por ali. Descubra isso em um serviço que pode parar.
 
+## Véspera do modo estrito: três pedidos para ficar de fora
+O degrau 4 é o primeiro que diz não a alguém. Até ali, um time atrasado atrapalhava a si mesmo. Na data do modo estrito, quem não entrou deixa de ser atendido. A concessionária de rodovias, as pessoas e os números desta cena são fictícios.
+
+Firmina coordena a plataforma. O modo estrito liga na segunda-feira, 15 de junho, e a auditoria vem no dia 30. Dos 29 serviços, 26 estão prontos. Na quinta à tarde, chegam três pedidos:
+
+1. **Cabines de pedágio, de Genésio.** "Com o ajudante, o percentil 99 foi de 38 para 46 milissegundos. O limite da cancela é 50. No feriado do dia 19 passa o triplo de carros."
+2. **Balanças de caminhões, de um fornecedor.** "O equipamento é nosso, e não aceitamos ajudante. O contrato vai até dezembro."
+3. **Repasse da noite, de Deolinda.** "Não deu tempo."
+
+Antes de seguir, decida os três. Quem fica de fora, até quando, e o que você responde a quem ficou acordado para cumprir a data?
+
+### O pedido que parecia o pior
+O terceiro irrita Firmina. É o mais curto e vem da equipe que já tinha faltado a duas reuniões. Ela procura o histórico para responder com firmeza e acha uma mensagem de Deolinda, de 22 de janeiro: "a nossa tarefa nasce, trabalha 20 minutos e morre. O ajudante continua vivo, e a tarefa nunca termina. O que fazemos?". Ninguém respondeu. Em 15 de junho terão passado 144 dias.
+
+A equipe de Deolinda parou no único problema que não podia resolver sozinha. Perguntar de novo, para ela, era lembrar a plataforma de que a plataforma tinha falhado. "Não deu tempo" foi o jeito educado de não dizer isso.
+
+Firmina também tem um motivo para querer dizer não. Em janeiro, o diretor prometeu 100% ao conselho. E há Clóvis, que cancelou uma semana de folga da equipe para entrar em maio. Se três ficam de fora sem custo, ele terá feito papel de bobo.
+
+### Três respostas diferentes, pelo mesmo critério
+Ela escreve o critério antes dos nomes: toda exceção tem motivo que dê para testar, proteção no lugar da cifra, dono e data de fim.
+
+| Pedido | Resposta | Quem paga |
+|---|---|---|
+| Cabines | Fora até 13 de julho; medida de atraso toda semana | Genésio, com as medidas e um ponto de entrada cifrado |
+| Balanças | Fora até dezembro, atrás de um ponto de entrada cifrado; exigência no contrato novo | O fornecedor, e quem negocia com ele |
+| Repasse | Fora até 13 de julho; uma pessoa da plataforma trabalha lá por duas semanas | Firmina |
+
+O custo é público. O conselho recebe 26 de 29, e não 100%. A auditoria verá três linhas abertas, com dono. A plataforma perde uma pessoa por duas semanas, justo no mês da auditoria.
+
+### O que se sabe sobre obrigar
+Susan Brown e colegas estudaram, em um banco, a aceitação de uma tecnologia de uso obrigatório. As relações que explicam a adoção voluntária não se repetiram do mesmo jeito [@brown2002]. É um alerta para quem planeja a entrada na malha como se os times fossem clientes que escolhem.
+
+Audrey Korsgaard, David Schweiger e Harry Sapienza fizeram um experimento com equipes de gestão que já trabalhavam juntas. Quando a contribuição das pessoas era considerada e influía na decisão, elas viam o processo como mais justo, e com isso cresciam o compromisso e a confiança em quem liderava [@korsgaard1995]. Lemos os resumos dos dois. Nenhum trata de data já marcada. A inferência da aula é estreita: a pergunta de janeiro ainda podia influir, e a de junho, quase nada.
+
+::: exercicio Responda a quem cumpriu
+Clóvis escreve: "cancelei folga para cumprir a data. Da próxima vez, também vou pedir exceção". Responda em até cinco frases.
+:::
+::: solucao
+Uma versão: "Você tem razão em cobrar, e a sua equipe pagou por uma data que eu mantive para uns e movi para outros. As três exceções estão escritas, com motivo, proteção e data; a do repasse existe porque eu deixei uma pergunta sem resposta desde janeiro. Se a sua equipe tivesse caído em um desses casos, teria recebido o mesmo. A folga perdida eu não consigo devolver sozinha: levei o pedido de compensação à diretoria e trago a resposta na quarta. Na próxima data, a lista de dúvidas abertas sai toda sexta, com o meu nome nas que dependem de mim."
+
+**Correção, de 0 a 5.** Reconhece o custo sem discuti-lo (1). Explica o critério, e não casos particulares de colegas (1). Assume a parte da plataforma (1). Não promete o que depende de outra pessoa (1). Muda algo no processo seguinte (1). Zero para "agradecemos o seu comprometimento" e nada mais.
+:::
+
+**Um degrau acima.** Uma principal lê as exceções como um mapa do que a plataforma ainda não atende: tarefa curta, folga pequena, equipamento alheio. Cada uma vira uma linha do plano. Ariovaldo, o diretor, pode olhar para a frase de janeiro. Ele anunciou 100% antes de perguntar a 29 times o que os impediria. Dali em diante, cada dúvida honesta virava atraso, e a de Deolinda ficou quieta por quase cinco meses.
+
 ## Cinco provas que valem mais do que o painel
 Um painel mostra o que a malha **acha** que faz. Estas perguntas pedem um teste:
 

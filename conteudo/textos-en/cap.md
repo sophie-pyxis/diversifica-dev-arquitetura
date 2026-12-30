@@ -338,6 +338,45 @@ That becomes a sum, with invented numbers. A theatre is split, and the isolated 
 
 The book and Bailis's theorem answer different questions. The theorem says when the rule *always* holds without talking. The book asks whether it has to hold always. That question belongs to the business, and it comes first.
 
+## "Designed by whom?"
+In the theatre's sum, the one who decides and the one who loses are the same company. That is hardly ever so. The city, the people and the numbers in this scene are fictional.
+
+A city's network of night shelters hands out beds through two centres, South and North. At 19:10 on a cold night, the link between them drops, with 52 beds free. North is left without a majority. Until 21:40, Iolanda's screen answers every request with "operation unavailable, try again later". She says that to 31 people. Nine leave and don't come back.
+
+The next day Fábio, who maintains the system, writes in the report: "behaviour as designed; no bed was given out twice". Iolanda replies with one line: "designed by whom?".
+
+The honest answer was: by nobody. The database came from the factory refusing on the side without a majority. Fábio kept the default, which does protect against two occupants for one bed. He never knew there was a decision to be made on Iolanda's behalf, and she never knew that someone could have asked.
+
+### Accepting everything had a face too
+Fábio replayed the night on paper. South gave out 21 beds during the cut. If North had served its 31 people blindly, choosing at random among the same 52, the average would have been $31 \times 21 / 52 \approx 12.5$ beds given twice. Twelve people would cross the city at ten at night to find the bed taken.
+
+His fear was legitimate. A bed given twice has a photograph, a name and a culprit. The nine who left don't appear on any chart. But both endings are harm, and the second only looks neutral because the machine said "no" instead of a person saying it.
+
+### Refusing looks like doing nothing
+Siu Kit Yeung, Tijen Yay and Gilad Feldman brought together 21 samples from studies on this. On average, people judge harm by omission as less serious than the same harm caused by an action: a difference of 0.45 standard deviations, with an interval from 0.14 to 0.77. The effect is stronger in judging and blaming than in deciding [@yeung2021]. We read the abstract, and it carries its own caveats: few studies, signs of publication bias and an indication that the person's **role** changes the result.
+
+The step from there to CAP is this lesson's. "When in doubt, refuse" sounds prudent in a code review because the refusal looks like an absence. For whoever holds the telephone at North, it is an act. The wide interval calls for care too: not every preference for refusing is a bias. For a cash withdrawal, the refusal usually is the lesser harm.
+
+### A rule with an owner
+Iolanda, Fábio and Regina, the city secretary in charge, sat down for an hour. This came out of it:
+
+- every afternoon, 18 of the free beds, the ones closest to North, are set aside for it; with no link, North hands them out by itself;
+- once those run out, Iolanda confirms bed by bed over the telephone, about four minutes each; that night it would have been 13 people and 52 minutes;
+- at 22:00, link or no link, a phone call returns whatever is left to the other centre.
+
+The cost showed up in the first week. On a quiet night at North, five beds stayed empty until 22:00, with people waiting at South. Regina had signed knowing that. The rule **doesn't remove** the bad night. It chooses who waits, for how long, and who answers for that choice.
+
+::: exercicio Ask the question without saying CAP
+Two coach stations lend out wheelchairs and use the same system. If the network drops, one of them can't confirm which are free. Write to the manager of the service the question she needs to answer, in up to six sentences.
+:::
+::: solucao
+One version: "Lúcio, a few times a year the two stations will be unable to talk to each other, for minutes or hours. During that time, the smaller one won't know which chairs the other has already promised. If it stops lending, anyone arriving there goes without a chair, even with chairs in the store room. If it lends anyway, now and then two people will be promised the same one. We can set four chairs aside for it alone, and then the larger station will be four short on a busy day. Which of those three problems would your staff rather solve at the counter, and who signs for it?"
+
+**Marking, from 0 to 5.** Describes the situation with no acronym and without blaming the network (1). Says what happens to a person under **each** answer, including the refusal (2). Offers a way out agreed beforehand, with its price (1). Asks for a decision with an owner, and not for an "I agree" (1).
+:::
+
+**One step up.** A principal searches the system for every "unavailable, try again later" and asks who says that sentence out loud, and to whom. Regina, in the director's chair, discovers her own part. After a newspaper story, she had asked for "zero beds given twice", and the dashboard she received every Monday showed only that. The refusals weren't counted. Whoever asks for a single zero teaches the system, and the people, to hide the rest.
+
 # quebre
 ## Forty-three seconds without a network, twenty-four hours of repair
 On 21 October 2018, at 22:52 UTC, maintenance on optical equipment cut the link between GitHub's main data centre on the east coast of the United States and the network hub in the same region. The link came back in 43 seconds. The service was degraded for 24 hours and 11 minutes [@warner2018].

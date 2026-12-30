@@ -563,6 +563,48 @@ Within a single organisation, Torres compared seven systems in Java with seven i
 
 Paulo Sobrinho studied how copies, large classes and complex classes appear together. When a class is both large and complex, its clones are predominantly internal [@paulosobrinho2019]. In that case, the copy may be a symptom of size, and extracting a shared function would treat the symptom.
 
+## The shared piece has an author, and leaving it sounds like criticism
+The threshold of common changes says when to separate. It doesn't say how to talk to someone who spent years building the piece you want to leave. The insurance company and the people below are fictional, and the numbers were made up to fit the lesson's model.
+
+`Application` is the form shared by five insurance products: car, home, life, pets and travel. Ofélia created it for the first three. They never had a registration error again, and her promotion cited that work. Today the piece has 14 options.
+
+Teodoro looks after pet insurance. Each of his changes takes 11 days, because all five products have to be tested again. He opens the meeting by saying: "this component has turned into a monster". Ofélia answers: "without it, you'd have the errors the others have already solved". The conversation ends there.
+
+### The same sum, done twice
+There were 30 changes in the past year. Six applied to everyone. Eighteen concerned only pets or travel, and six, one of the first three. Use the costs from this lesson's model ($e=2$, $v=1$, $g=4$, $r=3$):
+
+| Group | Common changes | Threshold $f^*$ | What the sum says |
+|---|---|---|---|
+| All five together | 6 in 30, $f = 0.20$ | $8/28 \approx 0.29$ | separate |
+| Car, home and life | 6 in 12, $f = 0.50$ | $6/16 \approx 0.38$ | keep together |
+
+Ofélia is right about the products she built the piece for. Teodoro is right about the ones that came in later. They were arguing about one piece, and there were two situations.
+
+### Why she sees it as better, and he sees it as worse
+Michael Norton, Daniel Mochon and Dan Ariely asked some people to assemble a storage box and others to inspect one already assembled. Those who built it offered 63% more for it [@norton2011, p. 8 of the manuscript]. With folded paper, those who did the folding valued their own piece at nearly five times what others would pay for it [@norton2011, p. 10 of the manuscript]. And they expected others to agree. When people took apart what they had made, the difference was no longer significant [@norton2011, p. 13 of the manuscript].
+
+These are cheap objects, assembled in minutes by students, and the authors themselves leave open what happens with expensive things. Taking this to three years of code is our inference. It is good for one thing: remembering that Ofélia needs no bad faith to find evident a value that others don't see.
+
+The mirror image has a name too. "Not invented here" is the negative attitude towards whatever came from outside. David Antons and Frank Piller observe that the idea is much cited and poorly understood [@antons2015]. We read the abstract. Ask Teodoro which of the 14 options he knows. He uses three, and has never opened the others. "Monster" was, in part, distance.
+
+### Leaving without taking what belonged to everyone
+Of the six common changes, four were to the text giving consent for the use of personal data, which the legal department decides. That is a single rule, and copying it would be the mirror-image defect. The proposal is this: pets and travel get short forms of their own. Car, home and life stay in the piece, which loses the nine options only those two used. The consent text becomes a small function, called by all three forms.
+
+The price isn't the same for everyone. Teodoro now answers for his own registration errors, without the protection he was criticising, and writes the tests he didn't have. The year's other two common changes, to address validation, will have to be made in three places, with the risk of forgetting one. Ofélia sees the piece fall from five products to three. That is no small matter, because someone counted "five" when they promoted her.
+
+Whoever leads can do one thing for her without embellishment: record what the piece solved and with what number. She herself writes down the reasons for each option that goes, because she is the only one who knows them. If the split is told as "we fixed Ofélia's mistake", nobody will ever build anything shared in that company again.
+
+::: exercicio Open the conversation again
+Teodoro is going to see Ofélia after the bad meeting. Write what he says, in up to six sentences.
+:::
+::: solucao
+One version: "Ofélia, I called the piece a monster and I didn't know even half of it. I did the year's sum: for car, home and life, half the changes are common, and it pays for itself. For pets and travel almost nothing is common, and each change of mine costs all five of us 11 days. I'd like to take my two out and leave the consent text in one place. I want to go through with you what I'd lose without noticing: what error did this piece prevent that I would go back to making? If the sum is wrong, show me where."
+
+**Marking, from 0 to 5.** Takes back the word, and not the problem (1). Shows with numbers where the piece works and where it doesn't (1). Says which rule stays shared (1). Asks something only she knows and whose answer could change the plan (2). Praise without a fact, said to soften her up, loses a mark: she will notice.
+:::
+
+**One step up.** A principal reviews the shared piece once a year with a question agreed from the start: who should leave? That way, leaving stops being rebellion. Iolanda, the director, had on her dashboard the number of "products using the component", with a target to raise it. It was that target that put pets and travel in there. Ofélia was defending the piece, and also the number she had been asked for.
+
 ## Where Metz's argument stops
 Metz's essay describes a pattern that many people recognise. It offers no count, no comparison group and no criterion for telling, from outside, that an abstraction "is wrong". She attributes the difficulty of going back to the cost already spent, which weighs on the decision although it should not [@metz2016]. It is a plausible hypothesis about people. In the sources read, this lesson did not find a test of it with code.
 

@@ -580,6 +580,51 @@ There is also a phrase that screens hide behind. "Security review" says nothing.
 
 Jane Ngan reconstructed the history of this kind of scam in the United Kingdom, with documents, parliamentary inquiries and victims' accounts. In her view, the hurry for instant payments went ahead despite known risks, and responsibility was pushed onto the individual under the name of consumer education [@ngan2025, abstract]. The argument is a brake on a tempting way out. Writing more warnings on the screen is cheap and hands work over to others. Before the next warning, ask what the bank could have done in that second and did not do.
 
+## Seventy-two hours, from the end that answers the phone
+The four guarantees above are in the rules. At 6.05 pm on a Friday, they depend on Corina, who has five minutes per call. The scene is composite and fictional, with invented numbers.
+
+**5.40 pm.** Higino fits made-to-measure furniture. A new customer pays him R\$1,840 by Pix, and Alameda holds it. The amount is high for his account, and the payer has never paid him before. The time limit ends on Monday at 5.40 pm. On Saturday, at 7 am, he has to pay for the van and his assistant.
+
+**6.05 pm.** He rings. Corina reads on her screen: "security restriction; do not give details". She says so, in other words. He asks until when. She may not say. He shouts. She asks him to hold.
+
+**6.11 pm.** He hangs up and rings again. Someone else answers, and the story starts over.
+
+### Three reasonable people and a bad instruction
+Orestes, in fraud analysis, wrote the instruction. He has a good reason: people who deceive also ring up, and every detail about **criteria** teaches someone to slip under them. Corina wants to help, and her score drops when a call runs long. Higino wants to plan his Saturday.
+
+Notice what the instruction hides. The reason, the amount, the payer's name, the time and the maximum period **had already been sent to Higino**, because the notice is compulsory [@requisitos, p. 44]. The text of the regulation, read on 29 December 2026, orders the hold to be communicated at once and limits it to 72 hours [@bcb1, regulation, art. 39-B, §§ 3 and 4]. Corina was forbidden to repeat what the bank had written minutes before. And nobody told him the way out that suited him best: return the whole amount to the payer and be paid by other means. The guide says that this function exists precisely to protect people held without cause, above all when it is urgent [@guiamed, p. 20].
+
+Orestes had put two different things into one word, "details": **what happened to the money**, which belongs to Higino, and **how the bank becomes suspicious**, which is not for telling.
+
+### Saying more costs time, and so does silence
+Domingas, who coordinates the call centre, does the sums for one day. Sixty people with held money ring up. Each rings 2.6 times on average, and each call lasts 6 minutes: 15.6 hours. If the first call takes 10 minutes and settles more, at 1.3 calls per person, that is 13 hours. The 1.3 is a bet, to be checked in a two-week trial.
+
+The choice has two prices. The average per call, which appears on her dashboard every month, worsens from 6 to 10 minutes. And someone with bad intentions who rings will hear, calmly, what they have already read in the notice. The first price is Domingas's. The second is small, provided that Corina confirms who is speaking and **never** says which signal lit up, or that the money "will come through". She does not know whether it will.
+
+::: exemplo The new script, with what it may not say
+"I've confirmed your details. The bank has held R\$1,840 that So-and-so sent today at 5.40 pm, to check for fraud. The decision will come by Monday at 5.40 pm at the latest. It may come sooner, and I can't promise that. If you need to be paid today, there is a way: return the whole amount to the payer, in the app, and agree another method. Would you like me to stay on the line while you decide?"
+
+**Left out of the script:** the criterion used, a guess about the outcome, and the word "suspect" to describe Higino.
+:::
+
+That Friday nobody said this. The customer was honest, the money was released on Sunday, and Higino paid for the van with cash borrowed from his brother-in-law.
+
+### What research shows at the other end of the line
+Lailah Vilela and Ada Ávila Assunção studied, from the inside, a Brazilian call centre with 2,285 people. The length of each call earned a mark. In one department, going from 4 min 46 s to 5 min 02 s dropped the assessment from eight to one [@vilela2004, p. 1072-1073]. **Sixteen seconds.** There was a script even for tone of voice, and real situations did not fit inside it [@vilela2004, p. 1074-1075].
+
+The same article blocks a hasty conclusion. Part of the hurry came from a regulator's demand, that 95% of calls be answered in under ten seconds [@vilela2004, p. 1072]. That rule protects the people in the queue. The company, according to the authors, met it by squeezing each person instead of adjusting how many there were. It is a telephone company's call centre, in 2002, studied after complaints to the trade union. It is not a portrait of them all.
+
+::: exercicio Forty seconds on the phone
+A cake maker has rung. The bank held R\$960 at 9.15 am on Wednesday, and she delivers a cake tomorrow. Write what you would say and read it aloud. It has to fit in 40 seconds.
+:::
+::: solucao
+One version: "Thank you, I've confirmed it's you. The bank has held the R\$960 that arrived today at 9.15, to check for fraud. The latest it can take is Saturday at 9.15 am, and you'll be told when there's a decision. I can't speed it up or know the outcome. If the money is for tomorrow's cake, you can return the whole amount to the payer and be paid another way. Shall I show you where that is?"
+
+**Marking, from 0 to 5.** It gives the amount, the time and the right deadline: Wednesday plus 72 hours is Saturday (2). It offers the return as her choice, without pushing (1). It admits what it does not know (1). It reveals no criterion and does not treat her as guilty (1). If it ran past 40 seconds, cut the apology, and not the deadline.
+:::
+
+**One step up.** A principal treats Corina's screen as part of the Pix design, with the same care as Higino's screen, and puts on the dashboard how many people rang again the same day. A director finds her own signature in two places. She holds Orestes to the fraud that got through and Domingas to the length of the call. **Nobody is held to Higino's Saturday.** And the 72 hours, which the rules give as a limit, became the team's working plan because she never asked how many of those hours were analysis.
+
 ## If you have been caught by a scam, start here
 This table is for using, not for studying. It applies to Pix in Brazil and was read on 29 December 2026. Hurrying helps: the money usually leaves the receiving account quickly.
 

@@ -426,6 +426,50 @@ Daí sai uma régua para mágica aceitável. São quatro perguntas, e a síntese
 
 `@app.get` de um framework web passa nas quatro. `globals()["preco_" + tipo]` falha em todas.
 
+## O decorador que poupa três pessoas e trava a quarta
+A régua das quatro perguntas julga a mágica. Ela não diz para **quem** aquilo é mágica. Quem escreveu enxerga através do atalho, e quem chegou ontem bate nele. A emissora, as pessoas e os números abaixo foram criados para a aula.
+
+Em uma rádio, cada bloco da programação é uma função marcada com `@no_ar`. A marca reserva o estúdio, grava o registro e, se o bloco falhar, põe uma música no lugar. Betânia a escreveu depois de uma madrugada com quatro minutos de silêncio na transmissão. Em dois anos e 64 blocos, o silêncio não voltou. Três pessoas usam a marca sem pensar nela.
+
+Gildo entrou em agosto. Betânia avisou a chefe, Otília, que o primeiro bloco dele sairia em dois dias. Saiu em nove, e errado: Gildo pediu 30 minutos, e foram ao ar 29. A marca desconta um minuto para os anúncios. Isso está em um manual de 40 páginas, na página 31.
+
+"Está no manual", diz Betânia. "Vamos tirar essa mágica", escreve Gildo no canal do time.
+
+### Passe a régua, e não a opinião
+| Pergunta | `@no_ar` |
+|---|---|
+| A regra é a mesma em todo lugar, e está escrita? | sim, na página 31 |
+| Uma ferramenta mostra o que foi preenchido? | não |
+| A falta aparece antes de ir ao ar? | não, o bloco sai mais curto |
+| Dá para trocar por uma versão explícita em um ponto? | sim |
+
+São dois "não", e os dois caem sobre quem ainda não conhece a regra. Betânia tem razão em dizer que a marca protege a rádio. Gildo tem razão em dizer que ela mente sobre os minutos. O que cada um precisa ouvir do outro é justamente a metade que lhe falta.
+
+Betânia teme voltar àquela madrugada. Se cada pessoa cuidar do próprio silêncio, alguém vai esquecer. Gildo teme parecer lento. Ele passou quatro dos nove dias tentando descobrir sozinho, porque a previsão de dois dias, dita em público, fez a pergunta parecer uma confissão.
+
+### Por que quem sabe erra a previsão
+Pamela Hinds pediu a especialistas, a usuários intermediários e a novatos que previssem quanto tempo novatos levariam em uma tarefa complexa. **Os que sabiam mais previram pior**, e resistiram às técnicas criadas para corrigir a subestimação. Os de nível intermediário talvez sejam os mais precisos [@hinds1999]. Lemos o resumo.
+
+Jonathan Tullis e Brennen Feder encontraram algo parecido em outra tarefa. As mesmas pessoas estimaram quantas outras saberiam responder a perguntas de conhecimentos gerais, antes e depois de aprender as respostas. À medida que aprendiam, as estimativas pioravam. E a causa não parecia ser um peso exagerado dado à própria experiência: o que elas usavam como pista ficava menos informativo [@tullis2022]. Isso muda o conselho. Pedir a Betânia que "se ponha no lugar de Gildo" tende a render pouco, porque a pista que ela teria de usar já se apagou. Nenhum dos dois estudos olhou para programação, e essa aplicação é nossa.
+
+### O que fica escondido e o que sobe para a chamada
+Tirar a marca agradaria a Gildo e exporia 64 blocos. Deixar como está agradaria aos três e cobraria nove dias de cada pessoa nova. A aula já deu o critério, na parte sobre contexto: o que serve para registrar e proteger pode ficar escondido, e o que **muda o resultado** vai para a chamada.
+
+A marca continua cuidando do estúdio, do registro e da música. O desconto passa a aparecer: `@no_ar(minutos_de_anuncio=1)`. Um comando novo mostra a grade do dia com os minutos que irão ao ar.
+
+Ninguém sai de graça. São 64 linhas para alterar, dois dias de Betânia, e três pessoas que vão ler, todos os dias, um número de que não precisavam. Betânia aceita que a marca dela tinha um defeito, em público. Gildo aceita que ela fica. Daqui em diante, quem prevê o prazo da próxima pessoa nova é Gildo, que ainda se lembra.
+
+::: exercicio Relate o tropeço
+Você é a pessoa nova e perdeu dias em uma mágica do projeto. Escreva a mensagem ao time em até seis frases, sem pedir desculpa por não saber e sem atacar quem escreveu.
+:::
+::: solucao
+Uma versão: "Levei nove dias no primeiro bloco, e quatro foram para uma pergunta só: por que pedi 30 minutos e saíram 29? A marca desconta um minuto de anúncio, e isso não aparece na chamada nem na saída. Entendi que ela existe para não haver silêncio no ar, e essa parte eu manteria escondida. Proponho mostrar na chamada o que muda a duração. Posso fazer a alteração nos 64 blocos, com alguém revisando. Quem usa todo dia vê algum motivo para o número ficar escondido?"
+
+**Correção, de 0 a 5.** Diz o custo com número e isola a causa (1). Reconhece o que a mágica protege (1). Pede uma mudança do tamanho do problema, e não a retirada de tudo (1). Assume parte do trabalho (1). Pergunta a quem conhece a história, de um modo que admite resposta contrária (1). "Isto é confuso" vale zero: descreve quem lê, e não o código.
+:::
+
+**Um degrau acima.** Uma principal mede uma ferramenta interna por duas contas: o que ela evita e quanto custa a próxima pessoa. Otília só tinha a primeira. Ela celebrou dois anos sem silêncio e, no mesmo embalo, cortou a semana de acolhida, porque "a ferramenta já faz tudo". Os nove dias de Gildo são, em parte, essa semana cobrada depois.
+
 ## Reflexão e anotações: o que se perde e o que se ganha
 **Reflexão** é o programa examinar e chamar a si mesmo por nomes montados na hora, como o `globals()["preco_" + tipo]` do desafio. Landman, Serebrenik e Vinju analisaram o uso em projetos Java abertos. Em 78% deles havia ao menos um uso das partes que as ferramentas de análise não conseguem resolver com certeza [@landman2017, p. 7]. O efeito não fica no ponto de uso. Uma única chamada dinâmica pode, em princípio, alcançar qualquer método do sistema, e isso borra o mapa de chamadas inteiro [@landman2017, p. 2]. É o mesmo motivo por que a busca por `preco_meia` não achava nada.
 

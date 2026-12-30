@@ -449,6 +449,43 @@ The most careful decision is still taken by those who were invited. Three absenc
 
 Care is also due to whoever created the product. For somebody, retiring a table means watching a year's work leave the list. Thanking them in writing, saying what it made it possible to decide, costs one sentence. And it teaches the rest of the team that proposing a retirement accuses nobody. Without that, people begin to hide what no longer serves.
 
+## "Better leave it alone, somebody might complain"
+Anyone who has tried to stop a patient's long-standing medicine knows this meeting. Kristen Anderson and colleagues gathered 21 studies on what keeps professionals from withdrawing medicines that may be inappropriate. One of the barriers is inertia: the person recognises the problem and goes on prescribing, because stopping seems to offer less than carrying on. Another is respect for the colleague who began the treatment, above all when that person is a specialist. Some preferred another team to do the stopping, so as not to take the blame [@anderson2014]. These are interviews and discussion groups, almost all about primary care for older people. A table is not a medicine, and stopping a medicine can do harm in a way that a table cannot. The reasoning, though, is almost the same, and you will recognise it.
+
+A fictional paint factory has a table called `sales_closing_v2`. It is eleven years old. It costs £1,300 a month and, on average, three small-hours call-outs for Lívia, who repairs it. The log shows nine readers, all of them programs. At the May review, Quitéria, the principal for data, proposes to retire it. Five people agree that nobody needs it any longer. And all five vote to keep it.
+
+"Somebody might complain."
+
+She asks each of them to say who somebody is.
+
+- Bruno, from finance, is thinking of the auditors, who asked for a similar number four years ago.
+- The sales co-ordinator is thinking of Osmar. He created the table when he was an analyst and is now a regional director.
+- The IT representative is thinking of himself: in 2021 he switched off a useless report, the president's office opened it the next day, and he is still reminded of it.
+- Lívia says nothing. She is the newest in the room, and the only one who loses sleep over the table.
+
+Notice the sum each of them is doing. If the table goes and somebody complains, there is a culprit with a name. If it stays, the loss is split into twelve instalments and three call-outs a month, and the person paying them is silent. **Keeping looks like not deciding. It is the only decision in the room that nobody has signed.**
+
+Quitéria changed the question. Instead of "who approves switching it off?", she asked "who signs for it to stay, until May next year, with the cost and the call-outs on the same line?". She offered the pen to Bruno. He laughed, read the line again and said the auditors would accept a stored copy.
+
+That left Osmar, and here the paths divided. Telling him afterwards is the quickest, and makes a director the "somebody". Asking for his authorisation treats the table as property, when he stopped using it six years ago. Quitéria rang to ask what only he knew: "what decision did this table make, when you built it?". He told her fifteen minutes of history. In those days, shops sent in their closing figures by fax, and the table put an end to a monthly quarrel between two directorates. "Do switch it off. But keep the discount rule, which nobody else has." It was true, and it was not in any document.
+
+The notice went out with his name, what the table had solved and the date. It gave six weeks and a promise to switch it back on within an hour.
+
+**Somebody complained.** In the fifth week after the switch-off, the president's assistant wrote to say that a chart had gone blank. It was the worst possible place for a blank chart, and the whole room looked at Quitéria. She switched the table back on in twenty minutes, asked what the chart was for and heard: "nothing, I think, but it's always there". Even so, it cost an explanation to the president and the impression, among those who heard only half of it, that the data department switches things off without looking. The table went for good in September.
+
+An experiment suggests why the call to Osmar and the notice were worth it. In Quebec, pharmacies chosen at random sent the patient a leaflet about the medicine and, at the same time, a reasoned opinion to whoever had prescribed it. Within six months, 43% of the patients in that group had stopped using the medicine, against 12% in the comparison group [@martin2018]. The trial does not separate the effect of each piece and warns that the result may change after six months. The step across to the table is this lesson's: withdrawing goes better when those who use and those who created receive the reason together, and the decision does not sit on one person's shoulders.
+
+::: exercicio Who is somebody?
+Choose a table, a report or a meeting that nobody defends and nobody switches off. Write: (a) the name of the "somebody" each person has in mind; (b) the line that anyone wanting to keep it will have to sign, with the cost, who pays and an expiry date; (c) the first sentence of the call to whoever created it; (d) what you will say on the day somebody complains.
+:::
+::: solucao
+(b) "I, Bruno, ask for the table to stay until May 2028. It costs £15,600 a year and some 36 of Lívia's nights. The reason is the audit." (c) "I'd like to understand what it solved before proposing to end it. What would we lose without knowing it?" (d) "We're switching it back on now. Meanwhile, tell me what you were going to decide with it. If there is a decision, it goes back on the list with your name."
+
+**Marking, from 0 to 5.** Replaces "somebody" with names or roles (1). The line for keeping has a cost, who pays it and an expiry date (1). Includes the cost that falls on whoever tends to stay silent (1). The sentence to the creator asks for knowledge, and not for permission (1). The answer to the complaint repairs first and asks about the decision afterwards, without irony (1).
+:::
+
+**One step up.** A principal works out the price of not deciding with the same care as the risk of switching off, and puts both on the same line. A director asks what the room learnt from the 2021 report. Somebody switched off a useless thing, the president's office was annoyed for a morning, and nobody above him said "you did what we asked". Since then, five sensible people have voted to keep what they know to be useless. That morning of annoyance costs £15,600 a year on this table alone, and there are dozens like it.
+
 # agora
 ## Exercises, from the data on the sheet to the decision defended
 ::: exercicio 1. Which of the three is retiring?

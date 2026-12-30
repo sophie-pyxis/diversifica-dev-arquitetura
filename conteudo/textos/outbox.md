@@ -652,6 +652,38 @@ Raramente se começa do zero. O caso comum é um serviço que já faz escrita du
 
 O terceiro passo é o que as equipes pulam, e é o único que produz evidência. Ele responde com dados do próprio sistema à pergunta que a aula anterior deixou sem número público: quantos avisos se perdem. A sequência é uma proposta da aula, montada a partir das propriedades da definição.
 
+### O terceiro passo produz um número que ninguém pediu
+Há um motivo humano para pular o terceiro passo: ele conta quanto o sistema falhava **antes**. A cena é composta e fictícia, com números inventados.
+
+Uma empresa de ônibus vende recarga de cartão pelo celular. A equipe de Benedito roda a comparação por dez dias. São 52.400 recargas, e 47 ficaram sem aviso: o dinheiro saiu, e o validador do ônibus nunca soube. O serviço está no ar há 425 dias. Se a proporção foi sempre essa, perto de 2.000 recargas se perderam, algo entre 1.500 e 2.700 pela incerteza da contagem. A R$ 40 cada, são uns R$ 80 mil pagos por passagens que não existiram.
+
+Benedito mostra o número a Samira, que chefia o atendimento. Ela fica quieta e abre outra planilha. Nesses 425 dias houve 212 reclamações de "recarreguei e não caiu". A equipe dela encerrou 188 com o texto padrão: "verifique se o número do cartão foi digitado corretamente". Samira fez o que o painel permitia. O painel mostrava o pagamento, e não mostrava a falta do aviso.
+
+### Três respostas razoáveis
+Otávio, o gerente, prometeu a novidade para a segunda-feira. As opções estão na mesa, e nenhuma é de má-fé.
+
+- **Ligar e seguir.** "Consertamos. Para que assustar?" A data fica de pé. As pessoas que perderam a recarga continuam sem saber, e Samira continua com 188 respostas erradas assinadas pela equipe dela.
+- **Investigar tudo primeiro.** Seis semanas para achar caso por caso. O número sai exato. Até lá, quem sabe do defeito vê a equipe de atendimento repetir o texto padrão todo dia.
+- **Contar agora, com o que se sabe.** O texto padrão cai hoje. A devolução começa pelas 47, que têm nome. As antigas são procuradas em seguida. A data atrasa duas semanas.
+
+Benedito escolhe a terceira, e o preço é dele. A primeira manchete interna sobre o trabalho que ele fez bem será o defeito que o trabalho revelou. Haverá quem diga "então era culpa de vocês", e em parte era: a escrita dupla saiu daquela equipe, dois anos antes, com a pressa daquele momento.
+
+### O que se sabe sobre admitir
+Peter Kim e colegas pediram a estudantes de administração que avaliassem uma pessoa candidata a um cargo de contabilidade, acusada de ter preenchido mal uma declaração de imposto. A falta era a mesma para todos. Mudava a explicação: para uns, falta de conhecimento; para outros, intenção. Quando parecia falta de competência, **pedir desculpa** recuperou mais confiança do que negar. Quando parecia falta de integridade, ocorreu o contrário [@kim2004; @duggan2004].
+
+Isso não recomenda negar. No mesmo trabalho, a confiança só se recuperou quando o que veio à tona depois combinava com a resposta dada antes [@duggan2004]. São cenas gravadas, com estudantes, e uma decisão de contratação. Lemos o resumo e o relato da universidade de um dos autores. A inferência seguinte é da aula: uma janela esquecida entre dois sistemas é falha de competência, e se admite. O silêncio de quem **já sabe** muda a falta de lugar. No dia em que o número vazar, a pergunta deixará de ser "como isso falhou?" e passará a ser "desde quando vocês sabiam?".
+
+**Um degrau acima.** Uma principal inclui no plano, antes de ligar a comparação, a linha "quem recebe este número, e em quantas horas". Depois que ele existe, a conversa já nasce torta. Uma diretora olha para as 188 respostas. O atendimento era medido pelo tempo de encerrar a reclamação, e o painel de sistemas, por estar no ar. As duas metas estavam verdes. Juntas, elas premiaram quem respondia depressa que o erro era do passageiro, e foi a direção que as escolheu.
+
+::: exercicio Conte antes que descubram
+Escreva a mensagem de Benedito a Otávio e a Samira, em até sete frases, no dia em que o número aparece.
+:::
+::: solucao
+Uma versão: "Comparamos dez dias de recargas: em 47 de 52.400, o passageiro pagou e o crédito não chegou ao ônibus. O defeito é do nosso programa e existe desde o início do serviço. Se a proporção foi a mesma, são cerca de 2.000 casos em 425 dias; esse total é estimativa, e os 47 são certos. Samira, peço que o texto padrão pare hoje, porque ele diz que o erro foi da pessoa. Amanhã às 10h entrego os 47 cartões para devolução, e na sexta digo como vamos achar os antigos. Otávio, recomendo adiar a troca em duas semanas para fazer isso. A mudança que começou essa comparação também impede que o caso se repita."
+
+**Correção, de 0 a 5.** Diz de quem é o defeito na primeira metade da mensagem (1). Separa o que foi contado do que foi estimado (1). Pede a única ação que não pode esperar, com o motivo (1). Dá data para as pessoas prejudicadas, e não só para o sistema (1). Deixa a boa notícia por último e curta (1). Avisar passageiros em público, e o que a lei manda devolver, passa pela direção e pelo jurídico: a mensagem pede essa decisão, e não a toma.
+:::
+
 ## O que levar para uma revisão de arquitetura
 O outbox troca um defeito que ninguém vê por três custos que se veem: atraso, repetição e uma tabela para cuidar. A troca é boa quando o fato tem valor e o destino tolera espera. Antes de aprovar, peça cinco respostas por escrito. Quem insere a linha, e como se garante que nenhum caminho a esquece? Qual a idade máxima aceita para a linha mais velha, e quem é avisado? Qual a folga do publicador na volta de uma parada? Para quais avisos a ordem importa, e que trava a sustenta? Quanto tempo o consumidor lembra, e qual é a cópia mais atrasada que ele pode receber?
 

@@ -276,6 +276,51 @@ O custo esperado é $C(Q) = u\, E[(X-Q)^+] + o\, E[(Q-X)^+]$. Aumentar $Q$ um po
 
 O problema vem da teoria de estoques e foi tratado, entre outros, por Arrow, Harris e Marschak [@arrow1951]. Se faltar espaço custa quatro vezes o que custa sobrar, peça o ponto que cobre 80% dos cenários: 295 TB. Se custa nove vezes, o de 90%: 385 TB. Se dá para comprar mais em uma tarde, como em boa parte dos serviços de nuvem, a falta custa pouco e o pedido inicial encolhe. A mesma estimativa leva a compras diferentes, e a diferença está no custo de errar, não na conta.
 
+## O número dito na audiência perdeu a faixa no caminho
+Até aqui, a faixa acompanhou a conta. Fora da sala de quem estima, ela costuma cair, e ninguém precisa mentir para isso. A cena é composta e fictícia, com números inventados.
+
+Um arquivo público vai digitalizar jornais do século XIX. Na audiência que decide a verba, um deputado pergunta quanto espaço isso ocupa. Berenice, a engenheira, responde de cabeça: "são 900 mil páginas, uns 45 megabytes cada, duas cópias. Uns 80 terabytes". Ariovaldo, que dirige o arquivo, repete no microfone: "80 terabytes". Isaura, que monta o orçamento, tem na planilha um campo que aceita um número só. Digita 80. A R$ 1.500 por terabyte, são R$ 120 mil.
+
+Em uma semana, o palpite virou verba, e a verba virou meta. O "uns" ficou na sala.
+
+Berenice refaz a conta com faixas: de 800 mil a 1,05 milhão de páginas, de 25 a 100 MB por página. A mediana dá 92 TB, com fator 2,03, isto é, de 45 a 186. A chance de 80 não ser suficiente é de 62%. A conta dela na audiência estava dentro da faixa. O problema é que ninguém ouviu que havia uma.
+
+### O que cada um tinha em jogo
+Ariovaldo esperou quatro anos por aquela audiência. Uma resposta como "entre 45 e 186" poderia soar como falta de preparo, e a verba iria para outro projeto. Ele simplificou para proteger o arquivo.
+
+Isaura presta contas de cada linha. Um intervalo não cabe no sistema dela, e um pedido de reforço em outubro pesa na avaliação da área inteira. Ela precisa de um valor que não volte.
+
+Berenice quis ajudar, e responder na hora parecia ajudar. Agora teme corrigir o próprio chefe. Também sabe que, se ficar calada, a frase de novembro será "a engenharia errou".
+
+### O "mais ou menos" que vira compromisso
+Patrícia Matsubara e colegas acompanharam estimativas de prazo em cinco empresas, quatro delas brasileiras, com 38 dias de observação e entrevistas com 12 pessoas. Um líder contou que, se diz ao cliente "em torno de quinze dias", o cliente ouve quinze. Outro percebeu que números redondos despertam a suspeita de folga escondida, e por isso troca 15 por 17 [@matsubara2021, p. 5]. O mesmo estudo mostra uma saída: um líder passou a detalhar os itens da estimativa, e o cliente passou a aceitar melhor os prazos.
+
+Há um aviso no mesmo texto. A busca por um número "defensável" também empurrou quem estimava para valores mais otimistas [@matsubara2021, p. 4 e 5]. São relatos de poucas equipes, sobre prazo e não sobre disco. A ponte é desta aula: **o número viaja melhor quando leva junto as parcelas, e a parcela fraca precisa ir com nome.**
+
+### Três jeitos de corrigir
+| Caminho | Ganha | Custa |
+|---|---|---|
+| Ficar em 80 e pedir reforço se faltar | ninguém se desmente agora | 62% de chance de faltar, no meio da digitalização |
+| Pedir 186, o teto da faixa | quase certeza de caber | R$ 279 mil, mais que o dobro, e a confiança de Isaura no próximo pedido |
+| Medir 200 páginas antes de assinar | uma faixa menor | dois dias, volumes frágeis manuseados mais uma vez, e uma correção em público |
+
+Eles escolhem a terceira. A amostra dá 68 MB por página, com fator de erro 1,2, porque as folhas mais antigas são maiores do que se pensava. A nova conta é de 125 TB, de 99 a 156. Berenice recomenda 140, que cobre 80% dos cenários: R$ 210 mil.
+
+O preço aparece na reunião seguinte. Ariovaldo precisa dizer "o número que eu dei estava baixo" a quem já tinha feito o elogio público. Dois exemplares raros ficam sem digitalizar neste ano, para caber no reforço. E a amostra poderia ter confirmado os 80: nesse caso, os dois dias pareceriam perdidos.
+
+Isaura também muda uma coisa. A planilha ganha duas colunas ao lado do valor: "de onde veio" e "o que faria mudar". O campo continua aceitando um número só. Agora ele aponta para a conta.
+
+::: exercicio Corrija o número que já saiu
+Sua diretora repetiu em público uma estimativa sua, sem a faixa, e o número já está em um documento. Você descobriu que ele provavelmente é baixo. Escreva a mensagem a ela, em até seis frases.
+:::
+::: solucao
+Uma versão: "Ariovaldo, os 80 TB saíram de uma conta minha feita na hora, e eu não disse que havia uma faixa. Refiz com calma: o provável é 92, e pode ir de 45 a 186. O que mais pesa é o tamanho das páginas antigas, que nunca medimos. Proponho medir 200 páginas até quinta, antes de a Isaura fechar o valor. Se você preferir manter 80, a chance de faltar espaço é de cerca de 60%. Posso escrever com você a frase da correção?"
+
+**Correção, de 0 a 5.** Assume a própria parte, sem acusar quem repetiu (1). Dá a faixa e diz qual parcela pesa mais (2). Propõe um passo barato, com data anterior à decisão (1). Diz o que acontece se nada mudar (1). Perde ponto quem esconde a correção em um anexo.
+:::
+
+**Um degrau acima.** Uma principal não solta número sem o par: "uns 80, e pode dobrar; o que decide é o tamanho da página". Se só houver tempo para uma parte, ela diz a segunda. Uma diretora reconhece a própria mão na cena. Foi ela quem perguntou "quanto?" diante de todos, elogiou a resposta rápida e nunca perguntou "de quanto a quanto?". Enquanto a resposta curta for a premiada, a faixa vai continuar ficando na sala.
+
 ## O fator que não está em nenhuma linha
 Um banco de dados não ocupa o tamanho dos dados. Engenheiros do Facebook relatam que as páginas de árvores B, a estrutura usada pela maioria dos bancos transacionais, ficavam entre metade e dois terços cheias na produção deles, o que por si leva a ocupar mais de 1,5 vez o dado [@dong2017, p. 3]. Em estruturas de registros em níveis, com níveis dez vezes maiores que o anterior, o pior caso teórico de dado vencido ainda não apagado fica em torno de 1,11 [@dong2017, p. 3].
 

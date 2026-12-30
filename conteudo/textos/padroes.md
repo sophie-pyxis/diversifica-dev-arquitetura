@@ -490,6 +490,49 @@ A tese de Cheng Zhang ouviu mais gente: 206 respostas aproveitáveis, na maioria
 
 Esta aula fica com a terceira posição e acrescenta a conta: quando adiar custa pouco, a escolha inicial é o código direto. A recomendação de Prechelt nasceu de programas em C++, em que transformar um `switch` em classes depois custa caro. Em Python, para strategy, custa pouco. É uma inferência da aula, e nenhum dos experimentos a testou.
 
+## Dezessete comentários sobre um `if`
+Quando especialistas discordam em uma tabela, a discordância é um dado. Em uma revisão de código, ela vira uma relação entre duas pessoas, e uma delas costuma ter mais anos de casa. A empresa de manutenção de elevadores desta história é inventada.
+
+Vicente está no time há um ano. Ele manda para revisão 38 linhas: um elevador avisa a central quando há problema na porta ou no motor, e um `if` escolhe a mensagem. Dalila, com doze anos de experiência, comenta: "isso pede uma strategy, com factory". Vicente pergunta se precisa. Ela responde: "é o jeito certo". Outros comentários seguem: nome de variável, ordem dos métodos, aspas.
+
+São 17 comentários em seis dias. Vicente refaz tudo, e o código passa a ter 112 linhas. Um terceiro colega entra na conversa: "por que tanta classe para dois casos?". Vicente pensa em desistir da mudança. Um elevador com defeito na porta continua avisando por telefone.
+
+### O que cada um trouxe para a conversa
+Dalila já manteve um programa em C++ com quarenta casos em um `switch`. Cada tipo novo levava uma semana e quebrava outro. O comentário dela é uma lembrança, escrita como lei. Vicente quer ver a mudança no ar, e não sabe se discordar vai parecer arrogância. Ele obedeceu ao que não entendeu, e o time perdeu a pergunta que ele tinha.
+
+Pavlína Wurzel Gonçalves, Gül Çalıklı e Alberto Bacchelli entrevistaram 22 pessoas sobre conflitos em revisão. Todas menos uma tinham vivido algum [@goncalves2022, p. 12 da versão do arXiv]. Uma parte importante era sobre legibilidade e estilo, e uma das pessoas descreveu colegas que tratam o gosto pessoal como se fosse o da empresa inteira [@goncalves2022, p. 13 da versão do arXiv]. A experiência cria hierarquia: quem começa costuma aceitar, e quem tem mais tempo pode ficar rígido. Com isso, o conhecimento novo se perde [@goncalves2022, p. 19 e 20 da versão do arXiv].
+
+O mesmo estudo impede a conclusão apressada de que conflito é defeito. Várias pessoas o descreveram como útil, e uma lembrou que revisão sem tensão nenhuma também pode ser revisão que não aconteceu [@goncalves2022, p. 12 da versão do arXiv]. São entrevistas, com gente que os autores alcançaram pela própria rede. Elas mostram o que existe, e não com que frequência.
+
+### Uma pergunta separa gosto de motivo
+A pergunta é: **que caso, de hoje ou já marcado, dá errado com o código como está?**
+
+| Comentário | Caso que dá errado | Destino |
+|---|---|---|
+| usar strategy e factory | nenhum: a central não prevê tipo novo neste ano | fica anotado, com o gatilho "terceiro tipo" |
+| trocar aspas e ordem dos métodos | nenhum | vai para o formatador automático, e ninguém mais comenta |
+| o `else` trata qualquer outro tipo como motor | aviso com tipo `cabo` chama a equipe errada | corrige agora |
+
+A terceira linha estava no meio dos 17 comentários, com o mesmo tom dos outros. Era o único defeito, e Dalila o viu. **O gosto escondeu o achado.** Vicente respondeu às aspas e não percebeu o `else`.
+
+A conta da aula encerra a primeira linha. Em Python, criar a variação depois custa quase o mesmo que agora. Então esperar nunca é pior. Dalila não estava errada sobre o passado: no programa em C++, mudar depois custava caro. O que mudou foi o $M$.
+
+### O combinado, e o que se perde com ele
+O time adota três marcas nos comentários: **bloqueia**, com o caso que dá errado; **sugiro**, com o motivo; **gosto**, que ninguém precisa responder. Só a primeira impede a entrada.
+
+Há um custo, e Dalila o nomeia: "às vezes eu sei que vai dar problema e não sei dizer qual". Experiência chega primeiro como incômodo. Se só o que tem caso pronto vale, uma parte desse saber fica de fora. Por isso o "sugiro" precisa ser lido em voz alta uma vez por semana, com ela contando a história do `switch`. E Vicente perde um abrigo: não pode mais dizer que mudou porque mandaram.
+
+::: exercicio Responda sem ceder nem brigar
+Você recebeu "isso pede uma strategy, é o jeito certo", de alguém mais experiente. Você não vê motivo e pode estar errado. Escreva a resposta, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Quero entender o caso que você está vendo. Hoje são dois tipos, e a central não prevê outro neste ano. Pelo que calculei, trocar depois leva duas horas, o mesmo que agora. Se você já viu isso crescer de um jeito que eu não imagino, me conta, porque muda a decisão. Se não, deixo o `if` e anoto que o terceiro tipo pede a troca."
+
+**Correção, de 0 a 5.** Pergunta pelo caso antes de contestar (1). Traz um fato e uma estimativa, e não outra preferência (2). Diz o que o faria mudar de ideia (1). Propõe um fim com gatilho, para o assunto não voltar toda semana (1). "Prefiro assim" vale zero, e "tudo bem, vou mudar" também: nos dois casos ninguém ficou sabendo o motivo.
+:::
+
+**Um degrau acima.** Uma principal lê os próprios comentários do mês e conta quantos traziam um caso. É um número desconfortável e só dela. Mateus, que lidera a área, mostrava no painel a média de comentários por revisão como sinal de cuidado. Dalila tinha a maior média. Ele pediu volume e recebeu volume, com o único defeito perdido lá dentro, enquanto o aviso da porta esperava seis dias.
+
 ## Padrões também envelhecem
 Um padrão bem aplicado acumula, com os anos, métodos e ligações que não fazem parte dele. Isaac Griffith chama isso de sujeira de padrão (*design pattern grime*) e fez sete experimentos com 26 formas dela, em 16 tipos de padrão, medindo o efeito sobre manutenibilidade e dívida técnica [@griffith2021, resumo]. Em geral, quanto mais sujeira, maior a dívida estimada, com exceções por tipo [@griffith2021, p. 279 e 280].
 

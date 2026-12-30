@@ -208,6 +208,58 @@ A caminhada costuma travar em um ponto: as duas pessoas das pontas se defendem. 
 
 Duas perguntas costumam fechar a porta: "por que demora tanto?" e "quem ficou com isto?". A primeira pede uma defesa. A segunda pede um nome. Se a conversa esquentar, volte ao papel e ao horário.
 
+## A maior espera estava na mesa de quem pediu o mapa
+Ivanildo mediu a folha com a régua duas vezes. Um centímetro por hora: 120 centímetros de papel. Setenta e um deles, sem nenhum trabalho, ficavam entre a análise e uma assinatura. A assinatura era de Belmira, a diretora financeira. Foi ela quem encomendou o mapa.
+
+A empresa é uma distribuidora de material elétrico, fictícia. O pedido seguido é o cadastro de um cliente novo com crédito.
+
+| Trecho | Espera antes | Trabalho |
+|---|---|---|
+| Conferir documentos | 9 h | 20 min |
+| Analisar o crédito | 22 h | 2 h |
+| Assinar | 71 h | 10 min |
+| Liberar no sistema | 14 h 20 min | 1 h 10 min |
+
+Somados, 3 horas e 40 minutos de trabalho em 120 horas. A mesa de Belmira responde por 59% do prazo. Ela assina às terças e às sextas.
+
+### Por que ela assina
+Há dois anos, um cliente falso levou 180 mil reais em cabos. O analista da época foi demitido, e Belmira explicou a perda ao conselho sozinha. Desde então, tudo passa por ela. Assinar às terças e sextas foi o jeito de caber na agenda. Nenhuma dessas decisões é tola. Juntas, elas fazem um eletricista que abre a primeira loja esperar cinco dias, e Jussara, das vendas, perder parte deles para o concorrente.
+
+Ivanildo teme uma coisa concreta: a mesma folha que ela pediu para "achar o gargalo do time" aponta para ela. Jussara quer o mapa na parede já, com o nome.
+
+### Antes de colar na parede
+Ele pensou em escrever "etapa de aprovação" e deixar que cada um concluísse. Seria uma gentileza que esconde: a caixa mais larga da folha, justamente ela, ficaria sem dono. Pensou em mostrar só na reunião. Diretora surpreendida diante da equipe se defende, e a conversa muda de assunto.
+
+A regra que ele adotou vale para todos, e por isso não é favor: **quem está dos dois lados de um vão vê a folha antes, corrige os fatos e não pode mandar apagar o vão**. Foi à conferência, à análise e a ela, com as mesmas palavras. Na sala de Belmira, a conversa foi assim.
+
+- "O pedido chegou aqui na terça, às 15h, depois da sua leva. Saiu na sexta, às 14h. É isso?"
+- "É. Você vai dizer que eu sou o problema?"
+- "Vou dizer que ele esperou 71 horas por uma regra que existe desde a fraude. O que ela segura hoje?"
+
+Ela não sabia. Ele tinha contado: dos 40 cadastros do mês, a assinatura mudou 2, ambos acima de 50 mil. Abaixo desse valor havia 31, e nenhum foi alterado.
+
+Belmira levou a folha à reunião ela mesma. A regra nova: até 50 mil, assina a análise, com segunda leitura em um de cada dez, por sorteio. Acima disso, ela, no mesmo dia.
+
+**O preço.** A segurança dela diminuiu, e um mês com 31 casos limpos não garante o próximo. A chance de um golpe pequeno passar aumentou, e quem assina agora é gente que viu um colega ser demitido por isso. O analista pediu, com razão, uma frase por escrito: seguido o roteiro, a perda é da empresa. Sem ela, a delegação só teria mudado de lugar o medo.
+
+### Por que é difícil soltar a caneta
+Jeffrey Pfeffer, Robert Cialdini e colegas puseram 282 estudantes de MBA no papel de quem supervisiona a criação de um anúncio de relógio. Quanto mais controle a pessoa acreditava ter exercido, melhor julgava o anúncio [@buell1997]. O artigo diz que o trabalho avaliado era idêntico, e separa dois efeitos: confiar mais no que foi supervisionado e gostar mais daquilo em que se pôs a mão. Um arranjo de equipe reduziu os dois [@pfeffer1998]. Lemos o resumo do artigo e a notícia da universidade.
+
+O experimento usa estudantes e um anúncio. Ele não diz que a assinatura de Belmira era inútil. Dois casos em 40 foram mudados, e a existência da assinatura pode ter afastado outros que nunca chegaram. O que ele justifica é não confiar na sensação de quem assina, e contar.
+
+**Um degrau acima.** Uma principal pede que o mapa de qualquer fluxo inclua as mesas de quem decide, porque costuma faltar justamente essa medida. Uma diretora nota o que a demissão de dois anos atrás ensinou: ninguém abaixo dela quis mais assinar sozinho. As 71 horas começaram ali, e foi ela quem as desenhou.
+
+::: exercicio A espera é da sua chefe
+Você seguiu uma compra de 90 horas. Dessas, 48 foram espera pela aprovação da sua diretora, que aprova tudo aos domingos. Escreva como abriria a conversa com ela, em até cinco frases, e uma regra que valeria para todas as etapas do mapa.
+:::
+::: solucao
+Uma versão: "Antes de mostrar o mapa ao grupo, estou levando a folha a cada pessoa que aparece nele. O pedido ficou pronto para você na sexta, às 9h, e saiu no domingo, às 9h: 48 das 90 horas. Isso está certo? Do que essa aprovação protege a gente, e em que valor ela deixa de proteger? Quero levar os dados e, se você quiser, a proposta sai em seu nome."
+
+Regra: "todo vão tem causa e responsável escritos; quem aparece confere os fatos antes; ninguém retira um vão".
+
+**Correção, de 0 a 5.** Fala do pedido e das horas, com a conta de 48 em 90 (1). Pergunta o que a aprovação protege (1). Mostra antes, sem pedir licença para mostrar (1). A regra vale para todas as pessoas, inclusive a diretora (1). Não a acusa nem disfarça de quem é a mesa (1).
+:::
+
 ## Uma folha de campo preenchida
 | Etapa | Disponível | Começo | Fim | Espera | Causa | O que liberaria antes |
 |---|---|---|---|---|---|---|

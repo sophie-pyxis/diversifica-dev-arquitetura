@@ -409,6 +409,46 @@ Every improvement a consumer asks for can land there. “We want attendance per 
 
 Add a line to the item template: **who will have to type, measure or tick more, and for how long**. If the answer is “nobody”, check twice.
 
+## The promise that shows who failed
+At half past six, Marcílio, who owns the ice plant, rings Dália. She is the product owner of the fish landings table for a fictional association of five ports. “I sent ice for 9 tonnes to the North port. There were 23. I threw fish away.” The table said 9 because the afternoon count had not gone up.
+
+The table promises to be complete on 95% of days. Dália opens the measure for the last 60.
+
+| Port | Complete days | Rate |
+|---|---|---|
+| South, Bay, Lighthouse and Island | 58, 59, 57 and 60 | from 95% to 100% |
+| North | 37 | 62% |
+| All together | 271 out of 300 | 90% |
+
+The item she wants to put on the backlog looks innocent: publish completeness **by port**, on the page that Marcílio, the co-operatives and the board open every morning. She writes to Eurico, who runs the North port, as a courtesy. He replies within a minute: “if that goes out, you finish me”.
+
+**What Eurico did not say in the message.** The North's scales have been breaking down since March. He asked for new ones twice, and the money went to the pier at Bay. The count is done by hand by one person, after the shift. And there are rumours that a port will be closed. The number is true, and he is right to fear what will be done with it.
+
+**What Dália also knows.** Marcílio loses money every week because of data that carries her signature. The 90% average, which has been on the page for a year, hides the North and casts a faint suspicion on the other four as well. She was the one who chose to show the average, to avoid precisely this conversation.
+
+**Does going public help?** The question has decades of study in health care. In the American state of Wisconsin, Hibbard, Stockard and Tusler compared hospitals whose performance was made public with hospitals that received only a private report. Publishing appeared to stimulate improvement work precisely in the areas with low scores [@hibbard2003]. That is Dália's argument. A 2018 Cochrane review, however, gathered 12 studies and concluded, with low certainty, that publication may make little or no difference to the performance of those being assessed. Some patient outcomes may improve slightly, and the evidence is not enough to guide decisions [@metcalfe2018]. We read the abstracts of both, and a hospital is not a port. Take the doubt to the table: **a number in plain view moves those who have the means to act.** Eurico has no means of buying scales, and shame does not weigh fish.
+
+So the item changed shape before it joined the list. Dália discarded two versions. Publishing the next day would be the quickest and would protect Marcílio. Eurico would start filling in the count by guesswork, and the table would be green and wrong. Showing the rate to Eurico in private, and to nobody else, would preserve the relationship. Marcílio would go on buying ice for fish he knows nothing about.
+
+What went on the backlog was three items, in this order:
+
+1. **Warn today whoever gets hurt.** From tomorrow, the North's line reads “partial count until 6 p.m.”. Marcílio telephones before sending the ice.
+2. **Take the cause to someone who can pay.** One sheet for Socorro, the director: 23 incomplete days, two requests for scales, the ice wasted. Eurico signs it too and speaks first.
+3. **Publish by port in 30 days**, all five, each with a line on the cause written by the port itself. The date stands with or without new scales.
+
+The third item is the one that hurts. Eurico asked for the date to depend on the scales, and Dália said no: another promise with no deadline would hand the loss back to Marcílio. The two did not speak for a week. On the day of publication, the North's line said “71%; scales replaced on the 22nd”. One board member read only the 71%.
+
+::: exercicio The line that exposes a colleague
+A promise made by your data product is failing because of one department alone. Write: (a) the backlog item that protects, tomorrow, whoever uses the data; (b) the message to the person who heads the department, before anything is published; (c) the line on the cause that you would accept from them, and one you would refuse.
+:::
+::: solucao
+(a) “Mark the department's line as partial, with the time at which it closes. Done when the person who decides with it says they have seen it.” (b) “Your department shows 62%, and the average was hiding that, by my choice. I want to publish by department on the 30th. Before that, I need to understand the cause and take up with you whatever does not depend on you. May I come over on Tuesday?” (c) I would accept “counted by hand since March; scales requested on 4 April and 9 June”. I would refuse “mistake by the afternoon staff”, which swaps the cause for people.
+
+**Marking, from 0 to 5.** The first item protects the users without waiting for the agreement (1). The message arrives beforehand, with the number and the date (1). Recognises their own part in the delay (1). Separates what the department controls from what it does not (1). The accepted line can be checked, and the refused one blames people (1).
+:::
+
+**One step up.** A principal notices that choosing the average was already a political decision, taken in silence by the data team. Socorro, the director, has a harder reading available. The two requests for scales stopped on her desk, and she saw them only as an expense, because nobody connected them to the ice. And the rumour about closing a port came out of a question she asked and did not explain. As long as a bad number can decide who closes, every port will have a good reason to send good numbers.
+
 ## The data arrived, and nobody did anything with it
 The saddest defect is not in the table. Maria das Graças Santiago analysed, in a master's dissertation at UFBA, the attendance and follow-up reports of children at a state school in Salvador who did not meet the Bolsa Família condition. The documents recorded reasons, including collective problems that made it hard to get to school. Follow-up with the families was extremely rare [@santiago2017].
 

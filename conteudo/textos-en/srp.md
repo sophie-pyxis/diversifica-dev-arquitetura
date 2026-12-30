@@ -375,6 +375,46 @@ You saw the effect in the theorem of the finest division: one tidy-up joined all
 
 **Splitting before there are two owners.** The imagined second owner is seldom the one who turns up. With $q$ unknown, the fraction in the cost model cannot be estimated, and the split becomes a bet. A study of 222 refactoring commits in 124 Java projects on GitHub asked people why they had changed the shape of the code. The main reason was a change of requirement in progress, and much less often a code smell [@silva2016]. Whoever splits at the time of the second request already knows where to cut.
 
+## When something goes wrong, nobody wants to be the owner
+The principle asks for each piece of code to have an owner. It leaves out that owning has a cost: whoever answers for the rule also answers for the damage. That is why the question "whose function is this?" tends to meet with silence. The hotel chain, the people and the numbers in this story are fictional.
+
+The system has a small function, `nights(booking)`. It serves **billing**, which multiplies the result by the daily rate, and **housekeeping**, the team that cleans the rooms and draws up the day's rota.
+
+In May, Ataíde, from billing, asked for a reasonable change: anyone who leaves after 2 pm pays for one more night. Caetana altered `nights`, tested it against the invoice and released it on Friday. On Sunday, the cleaning list left out 19 rooms. As far as the system knew, they were still occupied. At 3 pm there were guests in the lobby, and Noêmia, who heads housekeeping, called in six people on their day off.
+
+On Monday, the manager asks whose function it is. Ataíde says: "I asked for a billing rule, I didn't touch cleaning". Noêmia says: "I didn't even know that function existed". They both look at Caetana, who did exactly what the request said.
+
+### Three honest versions of the same Sunday
+Ataíde protects the revenue. Late departures were costing a lot, and the board was on his back about it. Noêmia protects the rota, and the people who work it. Six people's Sunday off was the price paid for an invoicing rule. Caetana protects the trust in her own work. She saw that `nights` was used somewhere else and assumed that "a night is a night".
+
+Her assumption has a name in research. Deborah Dougherty studied why large firms stumble when creating products, and found what she called thought worlds: each department interprets the same product in its own way, and the house routines make the separation worse instead of curing it. Those who managed to innovate had found ways across these barriers [@dougherty1992]. We read the abstract, and its subject is new products, not a function in a program. The bridge is this lesson's: `nights` looked like one word shared by the two departments, and it was one word for each.
+
+### One booking on the table
+The argument about blame stops when Caetana writes a single booking on the board. Arrival on Friday at 3 pm, departure on Sunday at 4 pm.
+
+| Question | Who needs the answer | Answer |
+|---|---|---|
+| How many nights to charge? | billing | 3 |
+| How many nights did the person sleep there? | nobody had asked | 2 |
+| From when can the room be cleaned? | housekeeping | Sunday, 4 pm |
+
+Housekeeping never wanted a number of nights. It wanted a **time**, and worked it out from the number because that was what there was. The function splits into `nights_charged` and `room_free_at`, and each gets a name that tells you something.
+
+Now comes the part that code doesn't solve. Noêmia says: "I have no time to approve programs". That is true, and an owner without time is an owner for show. There are two reasonable ways out. In the first, Ataíde approves both functions, because he already approves changes every week. It is quick, and it hands billing back the power to decide about cleaning without noticing. In the second, Noêmia answers for the rule and checks **examples**, and not code: three bookings with the expected time, one sheet per change.
+
+They go with the second. The price is real. In the past year, one change in nine applied to both departments, such as moving the official departure time. That one will need two people to say yes, and will take longer. Noêmia now has one more thing that can go wrong with her name on it. And Ataíde has to notify a department that used not to figure in his path at all.
+
+::: exercicio Ask whose it is
+You have found a function used by two departments, and neither says it owns it. Nothing has gone wrong yet. Write the message to both heads, in up to six sentences.
+:::
+::: solucao
+One version: "Ataíde and Noêmia, the function that counts nights is used by the invoice and by the cleaning list. Today it gives both the same answer, and a request from one changes the other's result without warning. Look at this booking: Friday at 3 pm to Sunday at 4 pm. What answer does each of you need from it? If they differ, I'll split it in two, and each department checks its own examples, some ten minutes per change. If one of you can't take on that check, I'd rather know now and look for someone else in the department."
+
+**Marking, from 0 to 5.** Shows the risk before the damage, without looking for a culprit (1). Uses a concrete case that both people understand without reading code (2). Says how much work owning will be (1). Accepts "I can't" and asks for another name, instead of recording an owner for show (1). A message that asks "who is the owner?" and stops there scores 1 at most.
+:::
+
+**One step up.** A principal looks for functions with innocent names and two departments behind them, and takes an example to each before the next request. Whoever runs the hotels can take a look at that Monday. The manager's first question was "whose is it?", with six lost days off on the table. Asked like that, it teaches departments to own no function at all. If ownership is only remembered for handing out blame, the sensible answer is always "not mine".
+
 ## When the owners do not want the same thing
 The principle assumes that two owners have separable requests. There are cases in which they compete for **the same line**. The treasurer wants the discount from four lessons; publicity promises it from three. No cut resolves that, because the conflict is about the rule, and not about the file.
 

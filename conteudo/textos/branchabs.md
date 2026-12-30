@@ -714,6 +714,40 @@ O passo 2 manda mover todos os usos. Isso supõe que você **enxerga** todos e p
 
 A saída, quando nada disso é possível, é descer o desvio: a biblioteca antiga continua com o mesmo nome e passa a chamar a nova por dentro. Quem usa não muda uma linha. A abstração, nesse caso, já existia. Era a própria biblioteca.
 
+### "Já mandei a mudança pronta", e a porta se fechou
+A dona da peça pode fazer o trabalho pelos outros. O conselho está certo e tem um buraco: ele não diz o que a outra pessoa sente quando abre o computador e encontra a própria pasta mudada. A cena é composta e fictícia, com números inventados.
+
+Um estúdio de jogos troca o motor de som. Nilza criou a abstração, moveu 23 dos 26 usos e ligou o motor novo. Os três que faltam moram nas fases, um repositório que é de Tomé. O lançamento é em sete semanas. Enquanto os dois motores convivem, o time de Nilza gasta 5 horas por semana testando em dobro.
+
+Na segunda-feira, ela envia a mudança completa, com testes, e escreve: "Tá pronto, é só aprovar :)". Trabalhou nisso um domingo. Tomé recusa em quatro minutos: "ninguém mexe nas fases antes do lançamento".
+
+No canal do time, cada um tem a sua plateia. Para Nilza, ele recusou sem ler. Para Tomé, ela decidiu a semana dele sem perguntar. Wanda, a produtora, lê os dois e escreve: "gente, vamos resolver isso logo".
+
+### O estudo que os dois podiam citar
+Christian Bird e colegas olharam quem mexia em quê no Windows Vista e no Windows 7. Componentes com muitas pessoas de passagem, cada uma com menos de 5% das mudanças, tinham mais falhas, mesmo descontando tamanho, complexidade e volume de mudança [@bird2011, p. 3 e 7]. Uma das recomendações vai contra o domingo de Nilza. Em vez de fazer a mudança direto, quem é de fora deve procurar quem conhece a peça e dizer o que precisa, para que ela seja feita por essa pessoa [@bird2011, p. 10]. Ponto para Tomé.
+
+Só que os autores avisam que a regra pode não caber quando muita gente precisa mudar a mesma peça [@bird2011, p. 10]. E Matthieu Foucault e colegas repetiram a análise em sete projetos livres. A relação foi fraca: no melhor caso, menos da metade dos projetos mostrou correlação, e o tamanho do módulo pesava mais [@foucault2014]. Deste lemos o resumo. Ponto para Nilza. Um estúdio pequeno não é a Microsoft nem um projeto aberto. O que os dois estudos autorizam é modesto: **pronto não quer dizer combinado**, e "a pasta é minha" também não é um argumento sobre qualidade.
+
+### Uma hora na mesma tela
+Nilza apaga a mensagem seguinte antes de enviar e escreve outra: "Mandei sem perguntar, na pior época. Desculpa. Você teria uma hora para olhar os três usos comigo? Quero saber o que quebra na sua semana, e não só no código".
+
+Eles abrem os três. Dois são troca de nome, e Tomé aprova na hora. O terceiro é uma cena em que a porta se abre **quando** o rangido termina. O motor novo devolve o fim do som 80 milésimos de segundo antes. A porta atravessaria o personagem. Nenhum teste de Nilza via isso, porque ela não sabia que a imagem dependia do som. Tomé sabia, e a recusa de quatro minutos não dizia.
+
+Havia duas saídas razoáveis. Ajustar a cena agora fecharia a troca e arriscaria o lançamento. Esperar mantém os dois motores por sete semanas, 35 horas do time de Nilza, com uma chave a mais no jogo que vai para as lojas. Eles esperam. A data de saída da chave muda, e a nova ganha **dois** nomes: Nilza apaga, e Tomé ajusta a cena na primeira semana depois do lançamento. Se ele não puder, avisa até a véspera.
+
+**Um degrau acima.** Uma principal escreve, já no passo 2, quais usos moram na casa de outra pessoa, e marca essa conversa antes de escrever a peça nova. Wanda pode reler o próprio "resolver logo". Foi ela que deu a Nilza uma meta de troca encerrada no trimestre e a Tomé uma de zero risco nas fases, sem contar a um a meta do outro. O canal do time só mostrou o encontro das duas.
+
+::: exercicio A mensagem antes do código
+A sua mudança depende de três arquivos de outra equipe, em uma semana ruim para ela. Escreva a primeira mensagem, em até seis frases, **antes** de tocar no código deles. Diga também o que faria se a resposta fosse um não sem explicação.
+:::
+::: solucao
+Uma versão: "Tomé, estamos aposentando o motor de som antigo, e três usos ficam nas fases. Eu posso escrever a mudança, ou você prefere fazer? Nos dois casos preciso de uma hora sua para saber o que depende do som ali. Se antes do lançamento for ruim, dá para esperar: custa 5 horas por semana ao meu time, e a gente aguenta até dezembro. Qual dos três você acha mais arriscado?"
+
+Diante de um não seco: perguntar "o que quebraria?", uma vez, em particular. Se continuar sem motivo, registrar o custo da espera e levar a escolha de data, e não a pessoa, a quem dirige as duas metas.
+
+**Correção, de 0 a 5.** Oferece duas formas de fazer, e as duas são verdadeiras (1). Diz quanto custa esperar, sem ameaça (1). Pergunta algo que só o outro sabe (2). Diante do não, procura o motivo antes de subir o assunto, e sobe com o custo (1).
+:::
+
 ## O lado apagado também precisa de teste
 Com a flag em 80%, os testes da esteira costumam rodar com ela ligada, porque é o futuro. A antiga deixa de ser testada e continua sendo a volta. Três semanas depois, alguém muda uma tabela que só ela usa. No dia em que a volta é chamada, ela não funciona.
 

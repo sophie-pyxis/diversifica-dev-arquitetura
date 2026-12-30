@@ -371,6 +371,46 @@ Você viu o efeito no teorema da divisão mais fina: uma faxina juntou todos os 
 
 **Dividir antes de haver dois donos.** O segundo dono imaginado raramente é o que chega. Com $q$ desconhecido, a fração do modelo de custo não pode ser estimada, e a divisão vira aposta. Um estudo com 222 registros de refatoração em 124 projetos Java do GitHub perguntou às pessoas por que tinham mexido na forma do código. O motivo principal foi uma mudança de requisito em andamento, e muito menos um cheiro de código [@silva2016]. Quem divide na hora do segundo pedido já sabe por onde cortar.
 
+## Na hora do erro, ninguém quer ser o dono
+O princípio pede que cada trecho tenha um dono. Falta dizer que ser dono custa: quem responde pela regra também responde pelo estrago. Por isso a pergunta "de quem é esta função?" costuma receber silêncio. A rede de hotéis, as pessoas e os números desta história são fictícios.
+
+O sistema tem uma função pequena, `noites(reserva)`. Ela serve à **cobrança**, que multiplica o resultado pela diária, e à **governança**, a equipe que limpa os quartos e monta a escala do dia.
+
+Em maio, Ataíde, da cobrança, pediu uma mudança razoável: quem sai depois das 14h paga mais uma noite. Caetana alterou `noites`, testou com a fatura e publicou na sexta. No domingo, a lista de limpeza deixou de fora 19 quartos. Para o sistema, eles ainda estavam ocupados. Às 15h havia hóspedes no saguão, e Noêmia, que chefia a governança, chamou seis pessoas na folga.
+
+Na segunda, a gerente pergunta de quem é a função. Ataíde diz: "eu pedi uma regra de cobrança, não mexi em limpeza". Noêmia diz: "eu nem sabia que essa função existia". Os dois olham para Caetana, que fez exatamente o que o pedido dizia.
+
+### Três versões honestas do mesmo domingo
+Ataíde protege a receita. A saída tardia custava caro, e a diretoria cobrava dele. Noêmia protege a escala, e quem trabalha nela. O domingo de folga das seis pessoas foi o preço pago por uma regra de fatura. Caetana protege a confiança no próprio trabalho. Ela viu que `noites` era usada em outro lugar e supôs que "noite é noite".
+
+A suposição dela tem nome na pesquisa. Deborah Dougherty estudou por que empresas grandes tropeçam ao criar produtos e encontrou o que chamou de mundos de pensamento: cada departamento interpreta o mesmo produto do seu modo, e as rotinas da casa pioram a separação em vez de curá-la. Quem conseguia inovar tinha encontrado meios de atravessar essas barreiras [@dougherty1992]. Lemos o resumo, e o assunto dele é produto novo, não uma função de programa. A ponte é desta aula: `noites` parecia uma palavra comum às duas áreas, e era uma palavra para cada uma.
+
+### Uma reserva em cima da mesa
+A discussão sobre culpa para quando Caetana escreve uma reserva só no quadro. Entrada na sexta às 15h, saída no domingo às 16h.
+
+| Pergunta | Quem precisa da resposta | Resposta |
+|---|---|---|
+| Quantas noites cobrar? | cobrança | 3 |
+| Quantas noites a pessoa dormiu? | ninguém tinha pedido | 2 |
+| A partir de quando o quarto pode ser limpo? | governança | domingo, 16h |
+
+A governança nunca quis um número de noites. Queria um **horário**, e o deduzia do número porque era o que havia. A função se divide em `noites_cobradas` e `quarto_livre_em`, e cada uma ganha um nome que avisa.
+
+Agora vem a parte que o código não resolve. Noêmia diz: "não tenho tempo de aprovar programa". É verdade, e um dono sem tempo é um dono de enfeite. Há duas saídas razoáveis. Na primeira, Ataíde aprova as duas funções, porque já aprova mudanças toda semana. É rápido, e devolve à cobrança o poder de decidir a limpeza sem perceber. Na segunda, Noêmia responde pela regra e confere **exemplos**, e não código: três reservas com o horário esperado, uma folha por mudança.
+
+Eles ficam com a segunda. O preço é real. No último ano, uma de nove mudanças valia para as duas áreas, como a troca do horário oficial de saída. Essa vai precisar de duas pessoas dizendo sim, e vai demorar mais. Noêmia passa a ter mais uma coisa que pode dar errado com o nome dela. E Ataíde precisa avisar uma área que antes nem aparecia no caminho dele.
+
+::: exercicio Pergunte de quem é
+Você achou uma função usada por duas áreas, e nenhuma se diz dona. Ainda não houve erro. Escreva a mensagem às duas chefias, em até seis frases.
+:::
+::: solucao
+Uma versão: "Ataíde e Noêmia, a função que conta noites é usada pela fatura e pela lista de limpeza. Hoje ela dá a mesma resposta às duas, e um pedido de uma muda o resultado da outra sem aviso. Vejam esta reserva: sexta às 15h até domingo às 16h. Que resposta cada um precisa dela? Se forem diferentes, separo em duas, e cada área confere os exemplos da sua, uns dez minutos por mudança. Se um de vocês não puder assumir essa conferência, prefiro saber agora e procurar outra pessoa da área."
+
+**Correção, de 0 a 5.** Mostra o risco antes do estrago, sem procurar culpado (1). Usa um caso concreto que as duas pessoas entendem sem ler código (2). Diz quanto trabalho ser dono vai dar (1). Aceita o "não posso" e pede outro nome, em vez de registrar um dono de enfeite (1). Mensagem que pergunta "quem é o dono?" e para aí recebe no máximo 1.
+:::
+
+**Um degrau acima.** Uma principal procura funções com nome inocente e duas áreas atrás delas, e leva um exemplo a cada uma antes do próximo pedido. Quem dirige os hotéis pode reparar na segunda-feira. A primeira pergunta da gerente foi "de quem é?", com seis folgas perdidas em cima da mesa. Feita assim, ela ensina as áreas a não ter função nenhuma. Se a posse só é lembrada para distribuir culpa, a resposta sensata é sempre "não é minha".
+
 ## Quando os donos não querem a mesma coisa
 O princípio supõe que dois donos têm pedidos separáveis. Há casos em que eles disputam **a mesma linha**. A tesouraria quer o desconto a partir de quatro aulas; a divulgação promete desconto a partir de três. Não existe corte que resolva isso, porque o conflito é sobre a regra, e não sobre o arquivo.
 

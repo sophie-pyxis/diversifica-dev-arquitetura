@@ -543,6 +543,50 @@ The defensible use has the process in the title, the team that runs it as its fi
 **Where each is right.** The classic answer decides **who should not be held to account**. It does not say that nobody should. Inside the limits, the question moves up a level: who can change the process, and when will they decide? A stable, bad chart with nobody in charge of changing it is a request that has been filed away.
 :::
 
+## The half past seven meeting provided more than explanations
+Twenty-two working days, 14 people, 40 minutes: 205 hours of people's time in the month. Every day, at half past seven, the management of a fictional urban rail company goes over the previous day's punctuality, and each line explains its number. Rute, the analyst, put the 22 days on a chart. Twenty fitted in the band. Two were signals.
+
+The conclusion looks ready-made: scrap the meeting. Rute took the chart to Amadeu, the head of operations, expecting an ally. He closed the door. "If you take away half past seven, I will never talk to the president again."
+
+### What each person goes there to get
+**Leonor**, the president, created the meeting two years ago, after a door opened on a moving train. She found out from the television, with a microphone in her face. Since then, the daily question, "what happened yesterday?", has meant something else: "is there anything I am going to hear about from others?".
+
+**Amadeu** gets there, in thirty seconds, what takes three weeks in writing. The money for the brakes came out of one of those mornings. **The line managers** get up at five to put together the excuse of the day. One of them told Rute that she keeps a file of ready-made sentences. **Leonor believes in the meeting**, and has a reason that her eyes confirm: after almost every telling-off, the next day improves. Anyone who read the part about the scare, further up, knows that it would have improved anyway.
+
+A chart that says "twenty of these meetings had no subject" is true, and sounds like "you have wasted two years".
+
+### What Rute proposed
+She did not propose the end. She proposed separating the four things that were mixed together in 40 minutes.
+
+- **Not being caught by surprise.** Every morning, a three-line message: inside or outside the band, whether passengers were at risk or not, what the press may ask. Risk to passengers goes at once, by telephone, chart or no chart.
+- **Understanding a signal.** A meeting only on the day of a signal, with the five people who may know, for an hour.
+- **Changing the usual.** Once a month, 90 minutes with all 14, on a single theme: why the band is so wide, and what it would cost to narrow it.
+- **Talking to the president.** Fifteen minutes a week with each manager, in the diary, for whatever subject the person brings.
+
+In a month like that one, the two middle items add up to 31 hours of people's time, in place of 205. Leonor answered: "and if something happens on the very day I do not ask?". Rute did not promise that it would not. They agreed to try it for two months, with the return of half past seven already booked in case a piece of news reached the president from outside.
+
+**The price.** Amadeu lost his daily window and gained fifteen minutes a week; in the first month, a purchase was delayed because of it. Leonor now knows fewer details and depends on whoever writes the three lines. And Rute answered for the message on the day when a delay inside the band annoyed a member of parliament. "It was inside the band" is not an answer to give him.
+
+### Explaining everything is a way of looking in charge
+Gerald Salancik and James Meindl read 18 years of explanations by company presidents to their shareholders. They compared firms with stable results and firms with unstable ones. The managements of the unstable firms claimed more of the responsibility for everything, good and bad, and were reluctant to put the bad down to something outside their control. The authors read this as a strategy for displaying control where it was lacking [@salancik1984]. We read the abstract.
+
+The same abstract brings something that complicates the story. The firms that did this did better afterwards. There is more than one reading: looking in control may help in earnest, with credit and with the team, or the improvement would have come in any case. Take both seriously. The half past seven meeting did not explain trains. Perhaps it calmed a company that had been frightened, and Rute's proposal needed to put something in that place.
+
+::: exercicio Take away the meeting and keep what it gave
+Your director gathers 10 people for 30 minutes, every day, to comment on the previous day's sales. In 20 days, 19 were inside the band. Work out the hours. Then write three questions you would ask her before proposing any change, and the proposal, in up to six sentences.
+:::
+::: solucao
+It comes to $10 \times 0.5 \times 20 = 100$ hours of people's time.
+
+Questions: "when did this meeting start, and what had happened?"; "what would you not find out if it did not exist?"; "who can only talk to you there?".
+
+Proposal: "I would like to try something for a month. Every morning, you receive two lines: inside or outside the band, and what may become a problem today. On a day outside the band, we call those who know, for an hour. Once a month, we discuss why the band is what it is. Anyone who used the morning to talk to you gets a slot of their own. If something catches you by surprise, we go back to the old format the next day."
+
+**Marking, from 0 to 5.** The sum is right (1). Looks for the origin of the meeting and what it protects (1). Separates signal, process and access to the director (1). Looks after whoever loses the window (1). Gives a way of going back (1).
+:::
+
+**One step up.** A principal asks what scare each ritual is an answer to, before measuring how much it costs. A director asks the harder question: why is the only path to her a meeting in which everyone defends themselves? The file of ready-made sentences was written to please her. And the news about the door did not arrive, two years ago, because somebody worked out what it would cost to take it to her.
+
 ## When stable is unacceptable
 There are processes in which the question "is it chance or a signal?" is wrong from the start. An operating theatre with one swab left behind each quarter is stable. A system that exposes the data of two people a month is stable. No chart should excuse anybody from investigating those cases.
 

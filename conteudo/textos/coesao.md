@@ -150,7 +150,7 @@ for copias in [2, 3, 5]:
 
 Com duas cópias, mais da metade das mudanças precisa ser comum. Com cinco, um quinto já paga. Isso dá um motivo contável para o conselho de esperar a terceira cópia, que [aula:abstracao] discute a fundo.
 
-O modelo é desta aula, não de um estudo, e tem hipóteses fortes. Cada arquivo custa o mesmo. Ninguém esquece cópia. Uma exceção sempre toca o arquivo comum. Se esquecer uma cópia custa caro, o limiar cai, e o exercício 3 pede essa conta.
+O modelo é desta aula, não de um estudo, e tem hipóteses fortes. Cada arquivo custa o mesmo. Ninguém esquece cópia. Uma exceção sempre toca o arquivo comum. Se esquecer uma cópia custa caro, o limiar cai, e o exercício 4 pede essa conta.
 
 ## Uma dependência a mais pode ligar tudo a tudo
 Contar os arquivos que mudaram olha para trás. Dá para olhar para a frente: se eu mexer neste arquivo, até onde o efeito **pode** chegar? MacCormack, Rusnak e Baldwin chamaram a resposta de custo de propagação [@maccormack2006, p. 12].
@@ -536,7 +536,7 @@ Kirbas e colegas olharam sete anos de dois sistemas industriais, um financeiro l
 
 O segundo item pede cuidado. As duas razões usam unidades diferentes, um arquivo e uma pessoa, e não formam um ranking direto. Ainda assim, combinam com o achado de Cataldo e colegas sobre dependências de trabalho [@cataldo2009]. Quem só olha para o código vê uma parte da história. A ligação entre desenho e organização é assunto de [aula:conway].
 
-O mesmo desenho aparece em um projeto aberto. Igor Wiese e colegas, de universidades do Paraná e de São Paulo, seguiram seis versões do Apache Aries. Entre os pares que mais mudavam juntos, de 57% a 100% tinham ao menos um defeito ligado, conforme a versão, e a correlação geral foi moderada, 0,46 [@wiese2015, seção 3.1]. Essa correlação não desconta o tamanho, e o próprio conserto de um defeito cria o par. O exercício 8 pede que você desfaça esse nó.
+O mesmo desenho aparece em um projeto aberto. Igor Wiese e colegas, de universidades do Paraná e de São Paulo, seguiram seis versões do Apache Aries. Entre os pares que mais mudavam juntos, de 57% a 100% tinham ao menos um defeito ligado, conforme a versão, e a correlação geral foi moderada, 0,46 [@wiese2015, seção 3.1]. Essa correlação não desconta o tamanho, e o próprio conserto de um defeito cria o par. O exercício 9 pede que você desfaça esse nó.
 
 ## Copiar é sempre ruim? Dois estudos, duas respostas
 ::: debate Juergens e colegas, de um lado; Kapser e Godfrey, de outro
@@ -548,6 +548,49 @@ Os dois podem ter razão, porque respondem a perguntas diferentes. Um mede o que
 :::
 
 A aula [aula:abstracao] entra nessa disputa com mais estudos. Aqui interessa a ligação com o modelo do limiar, que une os dois. Cópia que nasce para divergir tem $p$ baixo, e reunir custaria mais. Cópia que representa uma regra só tem $p$ perto de 1, e cada uma é um recibo a 55 reais esperando a vez.
+
+## Reunir a regra também decide quem espera
+O limiar $1/k$ conta arquivos. Ele não conta quem precisa pedir licença a quem. Quando três cópias viram uma, alguém ganha o direito de dizer "ainda não", e isso raramente aparece no desenho. A empresa, as pessoas e os números desta cena são fictícios.
+
+Uma rede de estacionamentos dá alguns minutos de tolerância na saída. O número está em três programas: o da **cancela**, o do **caixa** e o do **aplicativo**. Em março, a tolerância passou de 10 para 15 minutos. O caixa ficou para trás e cobrou 12 reais, por engano, de 212 pessoas. O diretor Hermínio devolveu 2.544 reais e escreveu a todos: "essa regra passa a existir em um lugar só".
+
+O histórico do ano parece lhe dar razão. A regra mudou 20 vezes, e 8 mudanças valiam para os três programas. São 40%, acima de um terço.
+
+| Desenho | Arquivos tocados no ano | Quem aprova a mudança |
+|---|---|---|
+| Três cópias | $8 \times 3 + 12 = 36$ | cada equipe, a sua |
+| Uma regra, na cancela | $8 + 12 \times 2 = 32$ | a equipe da cancela, sempre |
+| Regra comum, e exceções em arquivo próprio | $8 + 10 + 2 \times 2 = 22$ | a cancela na regra, o aplicativo nas exceções |
+
+### O que cada equipe está defendendo
+Plínio cuida da cancela. Se o programa dele errar às 23h, há um carro preso, uma fila atrás e um telefone tocando, e o telefone é o dele. Por isso ele publica a cada 14 dias, depois de testar em uma cancela de verdade. Para Plínio, reunir a regra ali é pôr o número onde alguém cuida dele.
+
+Zilda cuida do aplicativo. Das 12 mudanças próprias, 10 foram dela: 30 minutos perto do hospital, 25 em dia de jogo. Ela publica quando precisa. Com a regra na cancela, cada promoção espera a próxima publicação de Plínio, sete dias em média. Somando, são 70 dias de espera por ano que nenhuma contagem de arquivos mostra.
+
+Zilda diz na reunião: "vocês estão centralizando por causa de um erro que não foi meu". Plínio responde: "e quando a sua promoção prender um carro, quem atende?". Os dois estão certos.
+
+### A espera cresce com o número de pessoas
+James Herbsleb e Audris Mockus mediram o atraso em uma organização que desenvolvia em vários lugares. Uma tarefa dividida entre locais levava cerca de duas vezes e meia o tempo de uma tarefa parecida feita em um local só. Os dados apontam para um mecanismo: a tarefa dividida envolve **mais gente**, e o número de pessoas anda junto com o tempo de calendário. O resultado se repetiu em outra organização [@herbsleb2003].
+
+Lemos o resumo. O estudo fala de locais diferentes, e as equipes de Plínio e Zilda dividem um andar. Aplicar a ideia à fronteira entre duas equipes é inferência desta aula. Ela sugere uma pergunta que falta no modelo do limiar: **a cada mudança, quantas pessoas precisam dizer sim?**
+
+### A saída tem preço para os dois
+Eles escolhem a terceira linha da tabela. A tolerância comum mora em um arquivo da cancela. As exceções moram em outro, do aplicativo, e a cancela as lê. Zilda publica sozinha qualquer exceção entre 15 e 30 minutos. Fora dessa faixa, a cancela recusa o valor e usa o comum.
+
+Plínio perde a última palavra sobre o que a cancela faz, dentro da faixa. Zilda perde a liberdade de anunciar uma hora grátis no sábado sem combinar. O projeto ganha um arquivo a mais, e a conferência da faixa é código novo, que alguém terá de testar. Hermínio não recebe o "lugar só" que pediu. Recebe dois lugares, cada um com um dono e um assunto.
+
+A cópia do caixa some, e esse era o defeito de março. Repare que ele se resolvia com a segunda linha também. O que a terceira acrescenta é não cobrar de Zilda o erro do caixa.
+
+::: exercicio Quem pode mudar sem perguntar
+Escreva o trecho do registro desta decisão que responde a quem pode mudar o quê. Use até seis frases e inclua o que acontece quando a regra é violada.
+:::
+::: solucao
+Uma versão: "A tolerância comum é da equipe da cancela, que avisa as outras com cinco dias. Exceções por local e data são da equipe do aplicativo, entre 15 e 30 minutos, sem aprovação. Fora da faixa, a cancela ignora a exceção, usa o valor comum e avisa as duas equipes. Mudar a faixa exige as duas. O caixa lê os dois arquivos e não guarda número nenhum. Revemos em seis meses, com duas contagens: exceções recusadas e dias de espera."
+
+**Correção, de 0 a 5.** Dá um dono a cada parte (1). Diz o que cada um faz **sem pedir** (1). Define o que o programa faz com o valor inválido, e não só o que as pessoas deveriam fazer (1). Diz como se muda a própria fronteira (1). Marca revisão com uma medida que pegue a espera, além dos arquivos (1). Texto que diz "as equipes devem se alinhar" não vale ponto: alinhar é o que elas já não conseguiam.
+:::
+
+**Um degrau acima.** Uma principal lê "um lugar só" e pergunta de quem é o lugar, porque toda reunião de código transfere uma decisão. Um diretor tem algo a notar em si mesmo. A mensagem de Hermínio nasceu de um prejuízo de 2.544 reais, em um dia ruim, e quase pôs dez decisões por ano na fila de outra equipe. Ninguém lhe disse isso, porque a frase já veio como solução. Se ele tivesse escrito o problema, "ninguém mais pode ser cobrado por uma regra velha", o desenho teria chegado antes.
 
 ## O histórico também mente
 A mudança conjunta depende de como as pessoas fazem commits. Se alguém junta dois assuntos no mesmo commit, a medida inventa uma ligação.
@@ -584,7 +627,7 @@ Se coesão e acoplamento medem boa divisão, uma reforma feita por quem conhece 
 
 O resultado contrariou a expectativa. A coesão média dos pacotes **caiu** a cada versão: 0,099, 0,087, 0,081 e 0,076. O acoplamento médio quase não se mexeu. O maior ciclo de dependências entre pacotes cresceu de 16 para 66 pacotes. E nada distinguia as versões reformadas da versão comum [@anquetil2011, tabelas 3 e 5].
 
-Parte da explicação é aritmética, e os autores a apontam. A coesão usada divide as ligações internas pelo quadrado do número de classes. Se cada classe tem em média o mesmo número de ligações, o numerador cresce como $n$ e o denominador como $n^2$. O módulo cresce, a nota cai, e ninguém piorou nada [@anquetil2011, seção V-B]. O exercício 6 refaz essa conta.
+Parte da explicação é aritmética, e os autores a apontam. A coesão usada divide as ligações internas pelo quadrado do número de classes. Se cada classe tem em média o mesmo número de ligações, o numerador cresce como $n$ e o denominador como $n^2$. O módulo cresce, a nota cai, e ninguém piorou nada [@anquetil2011, seção V-B]. O exercício 7 refaz essa conta.
 
 O outro lado é mais incômodo. A contagem simples de classes externas, que não tem esse problema, também piorou. Os autores preferem a hipótese de que quem reforma trabalha com conceitos que essas medidas não enxergam [@anquetil2011, seção VI]. Santos, Valente e Anquetil procuraram esses conceitos no vocabulário do código, em seis reformas de quatro sistemas. Quando um pacote era dividido, os novos costumavam ter palavras mais parecidas entre si do que o pacote original [@santos2014]. A intenção da reforma aparecia nos nomes, e não nas chamadas.
 
@@ -628,7 +671,7 @@ As aulas [aula:chamardireto] e [aula:modular] tratam da decisão de separar ou n
 | menor custo de propagação | acrescentar arquivos soltos que ninguém usa | número de dependências e tamanho do maior ciclo |
 | LCOM baixa | fazer todos os métodos tocarem uma variável qualquer | ler a classe |
 
-Zimmermann e colegas notaram a primeira linha no próprio trabalho: se todo o código coubesse em um arquivo, sugerir esse arquivo acertaria sempre e não serviria para nada [@zimmermann2005, p. 440]. A terceira aparece na dissertação de Matthew LaMantia, no MIT. Um produto passou de 18,7% para 10,3% de propagação depois de uma divisão, e o autor avisa que parte da queda pode vir das classes novas que entraram na conta [@lamantia2006, p. 52 e 53]. O exercício 4 mostra o truque com números.
+Zimmermann e colegas notaram a primeira linha no próprio trabalho: se todo o código coubesse em um arquivo, sugerir esse arquivo acertaria sempre e não serviria para nada [@zimmermann2005, p. 440]. A terceira aparece na dissertação de Matthew LaMantia, no MIT. Um produto passou de 18,7% para 10,3% de propagação depois de uma divisão, e o autor avisa que parte da queda pode vir das classes novas que entraram na conta [@lamantia2006, p. 52 e 53]. O exercício 5 mostra o truque com números.
 
 # agora
 ## Exercícios, do caderno à banca

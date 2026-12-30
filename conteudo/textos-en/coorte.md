@@ -583,6 +583,51 @@ Public health has a real debate about this. Karuna Joag and colleagues examined 
 **A way out.** Use both groups in different roles. Volunteers in the first wave, to hunt for defects. A random draw in the next ones, **with notice beforehand, a direct channel, guaranteed repair and an exit** for those who cannot wait. The notice does not spoil the measurement of technical failures. What it changes is behaviour, and that matters only when behaviour is what you measure.
 :::
 
+## Palmira's hotel is up for it, and Zenaide pays
+The previous table has a row for volunteers: "they consented". It is worth asking **who** consented. A fictional chain of twelve hotels is about to replace the program that shares out rooms among the housekeepers. Valdemar, who runs operations, has already picked the first wave: "start with Palmira. She's up for anything".
+
+It is true. Palmira manages the best-organised hotel in the chain and said yes in ten minutes. The 38 housekeepers found out from a poster.
+
+They are paid a bonus of £4 a room from the fifteenth of the day onwards. The average is 17 rooms, and the bonus comes to £12 a day, or £264 in a month of 22 days. In the trial, with the new app, the average fell to 15 in the first two weeks. Nobody put that in the presentation, because the presentation measured rooms ready by 2 pm, and that number hardly moved.
+
+| Who | What they gain in the first wave | What they pay |
+|---|---|---|
+| Valdemar | Starts on time | Nothing, if it goes well |
+| Palmira | The directors' trust, and a say in the design | Grumbling in the corridor |
+| Project team | A place that cooperates | Too rosy a picture |
+| Zenaide and the other 37 | A better app, one day | £80 each over ten days, 30% of the month's bonus |
+
+It was Zenaide who did the sum, on the back of the poster. She took it to Palmira and heard: "it's only at the beginning, girls". Palmira was not lying. To her, on a fixed salary, beginning is a word without a price.
+
+### The right request costs less than the argument
+Jussara, who leads the project, heard about the poster from reception. She added it up: £3,040 for the 38. The project loses more than that in one week of delay. The amount was never the problem. The problem was that nobody had said it existed.
+
+She considered another hotel. But the next one would have other housekeepers and the same sum. Drawing the hotel by lot would remove the suspicion of favour and would not remove £80 from anyone's loss. So she proposed two things to Valdemar.
+
+**First, a guarantee.** While the pace measured at the hotel stays below what it was, the bonus is paid at the average of the previous four weeks. Over three weeks, or fifteen working days, the worst case is £6,840.
+
+**Second, two hotels with different roles.** Palmira's hunts for defects, because people speak up there. The second is **drawn by lot** from the other eleven and serves to predict. This costs one more week.
+
+Valdemar resisted, and his reason was a serious one: "if I guarantee it in one, all twelve will ask". They will. Jussara did not argue and changed the rule into one he could repeat aloud: the guarantee holds for everybody, and ends by itself in each hotel when the pace returns. In the last ones, with the app corrected, she expects five days at one room fewer, or £20 a person.
+
+One loss was left that nobody compensated. Palmira wanted to be the showcase and became one of two. Jussara told her before the meeting, and not after it.
+
+### An experiment about footballs, and another about energy
+In Sialkot, Pakistan, researchers gave football makers a cutting technique that wasted less material. Fifteen months later, hardly anyone was using it. The cutters were paid by the piece, the technique slowed them down at first, and some misinformed the owners about its value. A single payment, close to a month's earnings, for those who showed they could use it raised adoption [@atkin2017]. The lesson [aula:resistencia] tells the whole case. Zenaide did something better than misinform: she showed the sum. If nobody answers the person who shows the sum, the next one will say that the app freezes.
+
+The second study weighs against starting **only** with those who are up for it. Hunt Allcott examined 111 experiments of an energy-saving programme, with 8.6 million homes. The first ten places led to a forecast well above what the following 101 delivered [@allcott2015]. Those who join early tend to be different. Palmira's hotel will show a better app than the other eleven will see. For this section we read the abstract of both papers, and neither is about hotels.
+
+::: exercicio Rewrite the poster
+Write the text that Jussara reads to the 38 housekeepers before the first wave, in up to eight sentences. They will use the app in any case; do not pretend it is an invitation. Then write the question you would ask Zenaide in private.
+:::
+::: solucao
+One version: "On Monday the room list moves to the app, and this hotel is one of the first two. That is already decided. In the trial, you did two rooms fewer a day, and that would take about £80 off the bonus in two weeks. So, until the pace returns, the bonus will be the average of the last four weeks. It is in writing, and there is a copy in the staff kitchen. Anyone who finds a defect tells Zenaide or me, during working hours, and sees the answer on the board by the next day. If the app sends someone into an occupied room, the paper list comes back for that day. What have I not asked yet?" To Zenaide: "would you agree to collect the others' defects, with an hour a day for it, or would you rather it were someone else?".
+
+**Marking, from 0 to 5.** Says what is decided and what is not (1). Shows the loss in money before anyone asks (1). Brings the guarantee with its rule for ending (1). Gives a route for defects with an answer, and a condition for going back (1). Pays for Zenaide's time and accepts her no (1). "We are counting on everyone's cooperation" is worth zero.
+:::
+
+**One step up.** A principal adds a column to the plan of waves: "who loses in this wave, how much, and who told them". Valdemar has a more uncomfortable mirror. "She's up for anything" describes an incentive he created: whoever says yes earns trust, and whoever asks about the bonus earns a name for being difficult. After a few years of that, his operation hears only yeses, and the sums turn up on the backs of posters.
+
 ## Brazilian law does not know the word "canary"
 When wave 2 charges twice, who answers for it? In consumer relations, Brazil's Consumer Protection Code makes no exception for tests. The service provider answers for damage caused by a defect **regardless of fault** [@cdc1990, art. 14]. Having run a small and careful wave does not change the duty to repair; it changes the number of people to be repaired.
 
@@ -647,7 +692,7 @@ The same credit union is thinking of cutting by branch. There are eight, and the
 :::
 
 ::: solucao
-At most $8 / 0.02 = 400$, however many members each one has. Exercise 2 asked for 2,514 in the new group alone. **No plan by branch, not even with all eight, confirms that the rate did not double.** The cut by branch is still useful for training people and containing damage. The evidence has to come from a random percentage inside the branches.
+At most $8 / 0.02 = 400$, however many members each one has. Exercise 3 asked for 2,514 in the new group alone. **No plan by branch, not even with all eight, confirms that the rate did not double.** The cut by branch is still useful for training people and containing damage. The evidence has to come from a random percentage inside the branches.
 :::
 
 ::: exercicio 4. Where should the money go?

@@ -419,6 +419,44 @@ Enrico Coiera and Vanessa Tombs followed eight doctors and two nurses in a Briti
 
 The parallel with systems is this lesson's. Whoever calls solves their own problem now and leaves the cost with whoever answers. Whoever receives does not see one call: they see the sum of all of them. That is why the choice between calling and notifying should not be left only to those on this side of the telephone. Ask the points team how many calls a minute they answer at the peak, and how many of those needed an answer at that hour.
 
+## Whoever gets called signed nothing
+So far, the comparison has looked at whoever asks and whoever waits. For whoever receives, a new call changes the life of a team that may not even know about it.
+
+In 1983, Moses Kiggundu separated two dependencies that often go by the same name. In the **initiated** kind, other people's work depends on mine. In the **received** kind, mine depends on theirs. He expected the first to motivate, because the person feels responsible for someone, and the second to weigh. The data supported the first half and **not** the second [@kiggundu1983]. Almost forty years later, Marthe Berntzen and Sut Wong surveyed 101 professionals in distributed teams. The team's autonomy went with good coordination when initiated dependence was high and received dependence was low [@berntzen2021]. Of both, we read the abstracts, and neither deals with services that call each other.
+
+The next scene has both ends. The firm that hires out tools and scaffolding, the people and the numbers are fictional.
+
+### Saturday, 9:12
+There are 14 shops. Since April, the counter only releases a tool after the photo service answers "recorded". The photos show the state of the item as it leaves. The service is looked after by Alcides and one other person.
+
+At 9:12, Alcides started the maintenance he does every six months, always on a Saturday. He told the list of interested people, as on the other occasions. The counter was not on it. For 48 minutes, no shop hired out anything: 56 hires, about £7,840.
+
+On Monday, Eunice, who runs the counters, said the photo team had brought the company down. Alcides answered: "nobody told me I was the shop door". Mirtes, the director, proposed Saturday on-call duty for the photo team.
+
+Alcides's sentence is exact. His service had been designed to store images by the end of the day. Somebody wrote a call in another system, and a service that could stop for 48 minutes became one that cannot stop for one. He received the **responsibility** of initiated dependence, without the request, without the people and without the news.
+
+### The call had a good reason
+Before blaming the counter, look at April. Until then, the photo went by notice and sometimes did not arrive. Without it, the shop charged for the scratch on the drill, and the customer swore it was already there. There were 31 disputes a month. With the call, they fell to 6. At £260 each, that is £6,500 a month that customers and shop stopped arguing over. Eunice had solved a real problem, one she heard every day at the counter.
+
+That is why neither of the two quick answers will do. Going back to the notice brings back the disputes. Keeping the call with on-call duty costs two people their Saturdays, for good, because of a decision that was not theirs.
+
+This lesson's question splits the step in two. What cannot wait? That a photo **exists**. What can? Its arrival at Alcides's service.
+
+The counter now saves the photo in the shop itself and releases the tool. The sending became a notice, with a tolerance of 24 hours. The failure line was missing, and it settled the argument: if the photo does not arrive in time, **the shop does not charge for the damage**. Eunice was reluctant. The rule puts on her account the loss that used to fall on the customer or on Alcides's Saturday. She accepted for three months, with a count of how much damage went uncharged.
+
+And the maintenance? Alcides gave way too. It moved to Tuesday night, because now he knows who depends on him, and he was glad to know. The service's sheet has a new line: "who calls me and waits", with the date on which each one said so.
+
+::: exercicio Ask before you depend
+Your system is going to **call**, on every sale, another team's service that today only receives notices. Write the request, in up to six sentences.
+:::
+::: solucao
+One version: "We would like to call the delivery cost service on every sale, with the customer at the screen, from May. Today, if you stop for an hour, nobody notices; with the change, the sale stops. At peak it would be about 40 calls a minute. Before writing any code, I want to know whether that fits your team, including Saturdays and maintenance. If it does not, our alternative is to show the last known table of delivery costs and absorb the difference. You can say no, and I will take the reason to the project."
+
+**Marking, from 0 to 5.** Says what changes for **them** when they fail (2). Gives the volume at peak (1). Offers an alternative whose cost stays with whoever is asking (1). "No" is a truly possible answer (1).
+:::
+
+**One step up.** A principal reviews every new call as a request for work from another team, with written acceptance. A director notices that she demanded on-call duty from whoever received the dependence, because that was where the light went out. She had celebrated the fall in disputes in April and had not asked where it came from. A gain that appears without a cost often has its cost in a team that was not at the meeting.
+
 ## What changes when it goes wrong
 This is the part comparisons tend to leave in one line. The call and the notice fail in such different ways that they change the work of real people.
 

@@ -52,7 +52,7 @@ E esconde a alternativa mais barata, que é mudar a receita: massa preparada de 
 # preveja
 ## A intuição estende a reta
 
-De uma máquina para duas, a vazão foi de 333 para 500. Muita gente espera que de 4 para 8 ela ao menos cresça um pouco. A estimativa estende uma reta a partir dos primeiros pontos, e os primeiros pontos de uma curva de escala são sempre os mais parecidos com uma reta. O exercício 2 mede esse efeito: até quatro máquinas, uma curva com coordenação e uma sem ela diferem em 2%.
+De uma máquina para duas, a vazão foi de 333 para 500. Muita gente espera que de 4 para 8 ela ao menos cresça um pouco. A estimativa estende uma reta a partir dos primeiros pontos, e os primeiros pontos de uma curva de escala são sempre os mais parecidos com uma reta. O exercício 3 mede esse efeito: até quatro máquinas, uma curva com coordenação e uma sem ela diferem em 2%.
 
 ## Até especialistas erram o nome do gargalo
 
@@ -61,6 +61,51 @@ O caso mais instrutivo vem de análise de dados. Em 2015, Kay Ousterhout e coleg
 Eliminar a espera por rede encurtaria os trabalhos em no máximo 2%, na mediana. Eliminar a espera por disco, no máximo 19%. O processador era o limite com mais frequência [@ousterhout2015, p. 293]. Os autores avisam que mediram poucas cargas, em grupos de 5 a 20 máquinas, e que o resultado não representa todos os casos. O que se transfere é o **método**: perguntar quanto o total melhoraria se um recurso fosse infinito. Se a resposta for 2%, a compra está recusada.
 
 A mesma pergunta cabe em uma linha para o Banco Alameda. Com processador infinito, a vazão continua em 500. Com banco infinito, ela passa a 1.333 com quatro máquinas. A conta dá o nome do gargalo sem depender de opinião.
+
+## A compra já foi anunciada, e o gargalo é de outra pessoa
+A pergunta do recurso infinito responde em uma linha o que limita. Ela não diz como contar isso a quem já prometeu outra coisa. A cena é composta e fictícia, com números inventados.
+
+Uma rede de cinemas vende ingressos pela internet. Na última grande estreia, a venda travou por 50 minutos. Evaristo, diretor comercial, anunciou aos donos das salas: "para a próxima, no dia 14 de maio, vamos de 4 para 10 servidores". A plateia aplaudiu. O contrato custa R$ 37.800 por mês.
+
+Lindalva, a engenheira que vai instalar as máquinas, faz a conta antes. Cada venda ocupa 40 ms de processador, e cada servidor tem 8 núcleos: hoje são 800 vendas por segundo, e com 10 servidores seriam 2.000. Depois da aplicação, toda venda passa pelo mapa de assentos, que grava uma poltrona por vez em 2,5 ms: **400 por segundo**. Com 4 servidores ou com 10, saem 400.
+
+O mapa de assentos é da equipe de Dagmar.
+
+### Por que ninguém disse antes
+Lindalva leva a conta ao próprio chefe e ouve: "a verba já saiu, instala". Há razões por trás da frase.
+
+Evaristo deu a palavra em público, diante de quem perdeu dinheiro na estreia. Servidor é algo que se mostra. "Mexer no mapa" não aparece em foto nenhuma, e voltar atrás parece fraqueza.
+
+Dagmar pediu duas pessoas em março para rever o mapa, e o pedido foi negado. Agora alguém quer escrever em um documento que "o gargalo é a equipe dela". Ela lê a frase como sentença. Tem quatro pessoas e uma auditoria em curso.
+
+Repare no que a linguagem técnica faz sem querer. **"Gargalo" nomeia um recurso, e quem ouve costuma entender uma pessoa.** Lindalva troca o título do documento de "O gargalo é o mapa de assentos" para "Quantas vendas por segundo cabem na estreia, e o que muda esse número".
+
+### Por que a solução anunciada quase sempre é uma compra
+Fillon e colegas repetiram experimentos em que pessoas propõem melhorias, com 477 adultos franceses. Elas deram 1.155 ideias de acrescentar alguma coisa e 297 de tirar. Quando a instrução lembrava que também era possível tirar, mais gente teve ao menos uma ideia desse tipo [@fillon2025, p. 1].
+
+São tarefas de laboratório, sem verba nem plateia, e o estudo não diz que tirar é melhor. Muitas vezes o certo é comprar. Para esta aula, ele sugere uma pergunta barata, feita **antes** do anúncio: "o que poderíamos deixar de fazer?". No mapa, havia algo. Cada venda gravava a poltrona duas vezes, uma ao escolher e outra ao pagar. Juntar as duas leva o tempo para 1,25 ms, e o limite sobe para 800.
+
+### Três caminhos até o dia 14
+| Caminho | Vendas por segundo | O que se perde |
+|---|---|---|
+| Instalar os 6 servidores, como anunciado | 400 | R$ 37.800 por mês, e a palavra de Evaristo outra vez, no dia da estreia |
+| Cancelar tudo e só rever o mapa | 800, sem folga nenhuma | se um servidor cair, volta a 600; e Evaristo se desmente sozinho |
+| Rever o mapa e instalar 1 servidor | 800, mesmo com um servidor a menos | cinco semanas da equipe de Dagmar, e a auditoria atrasa |
+
+Lindalva recomenda o terceiro e leva Dagmar junto à reunião, com o combinado de que é ela quem explica o mapa. A promessa muda de forma. Em vez de "10 servidores", Evaristo passa a dizer "o dobro de vendas por segundo". É o que os donos das salas queriam desde o começo, e dá para medir antes da data.
+
+O preço fica escrito. Uma das duas pessoas que Dagmar pediu em março chega agora, paga com parte do que não foi gasto. A auditoria ganha três semanas de prazo, e alguém precisa pedir isso a quem audita. E, se a estreia passar de 800 por segundo, vai haver fila do mesmo jeito. Lindalva diz isso na reunião, e não no dia 15.
+
+::: exercicio Conteste uma compra já anunciada
+Seu diretor anunciou uma compra que, pela sua conta, não aumenta a vazão. O recurso que limita é de outra equipe. Escreva o que diria a ele, em até seis frases, antes de falar com mais alguém.
+:::
+::: solucao
+Uma versão: "Evaristo, o que você prometeu às salas foi que a estreia não vai travar, e eu quero que isso aconteça. Pela medida de hoje, 4 servidores aguentam 800 vendas por segundo, e a gravação das poltronas aguenta 400. Com 10 servidores, continuam saindo 400. Dá para dobrar esse número mudando a gravação, em cinco semanas, com a equipe da Dagmar, que pediu gente para isso em março. Posso mostrar o teste amanhã, em 15 minutos? Se ele der mais de 400, eu estava errada e instalo os seis."
+
+**Correção, de 0 a 5.** Começa pelo objetivo da promessa, e não pelo erro (1). Dá os dois limites com número (1). Não transforma a outra equipe em culpada (1). Oferece um teste que pode provar que você está errada, com data (1). Traz um caminho que ele consiga anunciar (1).
+:::
+
+**Um degrau acima.** Uma principal conversa com a dona do recurso **antes** de escrever o nome dele em um documento. Uma diretora lê a cena de trás para a frente: em março, a empresa recusou duas pessoas para o mapa, e em abril achou R$ 37.800 por mês para servidores. Quem aprovou as duas coisas ensinou às equipes que pedido de gente se nega e pedido de máquina se aplaude.
 
 # rodar
 ## Perto do limite, a mudança não é um degrau

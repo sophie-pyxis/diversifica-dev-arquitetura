@@ -251,6 +251,45 @@ The same lag and the same database give 0.62% or 46.1%, depending on who reads. 
 The result is a curve of stale reads against lag, and it tells you which bound is worth buying. Threat to validity: an hour on a Tuesday doesn't represent payday.
 :::
 
+## The person who reads the old data may be the one who gets blamed
+The program showed that everything depends on who is reading. That has a human consequence: stale reads don't spread evenly, and they fall on whoever has **only now** done something. The water company, the people and the numbers in this scene are fictional.
+
+Osvaldo arrives at 10:31 to cut off the water at a house. The tablet says: "account overdue". Nilce shows him on her phone the receipt from 10:12. He checks again, and the screen repeats the answer, with a line underneath: "queried at 10:31". On the form, the option closest to what is happening is "customer claims to have paid". He ticks it, says sorry and cuts the supply. The word "claims" stays on her file.
+
+The tablet reads from a copy, which that morning was 25 minutes behind the leader. All he knew was the world as of 10:06. The time on the screen was the time of the **question**, and nobody there could tell that it wasn't the time of the **data**.
+
+### 0.02% on the dashboard, 4% at the door
+Tainá looks after the databases and had a calm dashboard: 1.9 million reads a day on the copies, 380 of them stale, 0.02%. But a disconnection notice makes people pay. Of 480 daily visits, 96 are to people who paid in the previous two hours. With 25 minutes of lag, $96 \times 25/120 = 20$ of those homes show up as debtors. That is 4% of the visits, in the very place where the mistake dries up a family's tap.
+
+Everyone had a reason. Gervásio, in collections, wrote the rule "the system is right" because one in every nine receipts shown at the door was fake. Tainá kept the rule "no new screen reads from the leader", because it spends the day at 82% of capacity. Osvaldo had already been given a warning for putting off a disconnection. And Nilce had paid.
+
+### Was it obedience to the computer?
+It looks like a case of blind trust in the machine. Saar Alon-Barkat and Madalina Busuioc tested that idea in three experiments in the Netherlands, the last with 1,345 civil servants. Each person received a score, given by an algorithm or by experts, that contradicted other information in plain view. The great majority **went against the score**, and the algorithm's was followed no more than the human one [@alonbarkat2022, p. 7 and 11 of the PDF].
+
+The second experiment carries a different warning: the advice weighed more when it matched a stereotype about the person being judged. The third, run soon after a scandal over families accused of fraud, didn't repeat that [@alonbarkat2022, p. 1 and 11 of the PDF]. These are questionnaire decisions, about whether to renew an invented teacher's contract, with no boss and no target.
+
+The difference helps to read the scene. Osvaldo **didn't believe** the screen. He had no button, and no authority, to act on what he saw. Training him to "question the system" would demand from him a courage that the rule punishes. And the research leaves Gervásio a question to measure: in which neighbourhoods is the receipt accepted with a smile, and in which does it become "claims"?
+
+### The technical fix solves 20 out of 36
+Tainá proposed an exception: the query at the door reads from the leader. That is 480 reads a day, which don't move the 82%. The rule against new screens had been written for millions of them.
+
+But the crews are shown 36 receipts a day. Reading from the leader gets 20 right. Another 12 are payments the bank hasn't reported yet, and for those the leader is behind too: it is a copy of what happened at the bank. Four are fake.
+
+So a second part went in. With a receipt, the disconnection waits 24 hours. That costs four new visits a day, £152. Cutting off the 32 homes that had paid cost £2,432 a day, between the visit and the reconnection, without counting the day with no water. Gervásio accepted with a fair condition: a review in 60 days, because word of the wait will get around, and fake receipts may increase.
+
+The screen changed in two lines. "Data up to 10:06" took the place of "queried at 10:31". And "customer claims" became "receipt from 10:12, later than the system's data". Tainá also asked for someone to reread the old files and ring the families. It was the most expensive part, in hours and in embarrassment.
+
+::: exercicio The screen and the sentence
+At a gym, the turnstile refuses entry: "membership fee overdue". The member says she paid ten minutes ago. The turnstile reads from a copy, which today is 15 minutes behind. Write the text on the screen and what the person at reception says, in up to four sentences.
+:::
+::: solucao
+One version. Screen: "I haven't found December's payment. My data runs up to 18:05." Reception: "The system is about 15 minutes behind, so your payment may not have reached us here. Do go in; I'll check at seven. If it hasn't turned up, I'll send you a message and we'll look at it together."
+
+**Marking, from 0 to 5.** The screen says how far the data goes, and not the time of the query (2). The words put the doubt on the system, and not on the person (1). Whoever is at reception has authority to act (1). It says what happens if the payment doesn't appear, with no threat (1). "The system says you haven't paid" scores zero for the whole question, even when said kindly.
+:::
+
+**One step up.** A principal adds two columns to the inventory of screens: who suffers if the data is old, and whether that person has a way to contest it. A director looks for her own signature in the scene. The target she approved counts disconnections per day, and the reconnection comes out of another department's budget. Osvaldo met the target at 10:35. The mistake would only ever appear on the neighbour's spreadsheet.
+
 # linhas
 ## A change makes four stops on its way
 In the program, `time + lag <= now` packs into one sum a journey with several stages. In PostgreSQL a change goes through these: the leader writes the line to its own disk; the copy receives the line and writes it to the operating system; the copy forces the line to disk; the copy **applies** the line, and only then can a query see it. The documentation gives each stretch a name and a measure [@pgmedida].
@@ -352,7 +391,7 @@ Every way of hiding lag moves a wait from one place to another. Yang and others 
 
 A sum shows the difference. Suppose $N$ copies with independent, exponential lags of mean $m$. Waiting for **all** of them costs, on average, the largest of the $N$ lags:
 $$ E[\max] = m\left(1 + \tfrac{1}{2} + \dots + \tfrac{1}{N}\right) $$
-Waiting for **the first** costs the smallest, $m/N$. With three copies and a mean of 10 milliseconds, that is 18.3 against 3.3. With ten copies, 29.3 against 1. Waiting for the first protects against loss if the leader vanishes, and says nothing about reads on the other nine. This sum is the lesson's own, and the derivation is in exercise 4.
+Waiting for **the first** costs the smallest, $m/N$. With three copies and a mean of 10 milliseconds, that is 18.3 against 3.3. With ten copies, 29.3 against 1. Waiting for the first protects against loss if the leader vanishes, and says nothing about reads on the other nine. This sum is the lesson's own, and the derivation is in exercise 5.
 
 With read-wait, only readers pay, and only when the copy really is behind. In return, each read puts a question to the leader. Yang and others measured the effect: with that design, going from 1 to 8 copies raised throughput by only 21.05%, because the questions swamped the leader [@yang2023, p. 3764]. Their proposal holds two ideas that are useful beyond the product. One answer from the leader serves every read that reached the copy **before** the question was sent. And the copy needs to wait only if the missing change is in the table or page that the query touches [@yang2023, p. 3757-3758]. It is the distinction between the copy's lag and the key's lag, put to work.
 

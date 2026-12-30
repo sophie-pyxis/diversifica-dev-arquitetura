@@ -585,6 +585,51 @@ A saúde pública tem debate real sobre isso. Karuna Joag e colegas examinaram d
 **Uma saída.** Use os dois grupos com papéis diferentes. Voluntários na primeira onda, para caçar defeito. Sorteio nas seguintes, **com aviso antes, canal direto, conserto garantido e porta de saída** para quem não pode esperar. O aviso não estraga a medida das falhas técnicas. O que ele muda é o comportamento, e isso só importa quando comportamento é o que se mede.
 :::
 
+## O hotel da Palmira topa, e quem paga é a Zenaide
+A tabela anterior tem uma linha para voluntários: "consentiram". Convém perguntar **quem** consentiu. Uma rede fictícia de doze hotéis vai trocar o programa que distribui os quartos entre as camareiras. Valdemar, que dirige a operação, já escolheu a primeira onda: "começa pela Palmira. Ela topa tudo".
+
+É verdade. Palmira gerencia o hotel mais organizado da rede e disse sim em dez minutos. As 38 camareiras souberam por um cartaz.
+
+Elas recebem um prêmio de R\$ 4 por quarto a partir do décimo quinto do dia. A média é de 17 quartos, e o prêmio soma R\$ 12 por dia, ou R\$ 264 em um mês de 22 dias. No ensaio, com o aplicativo novo, a média caiu para 15 nas duas primeiras semanas. Ninguém pôs isso na apresentação, porque a apresentação media quartos prontos às 14h, e esse número quase não mudou.
+
+| Quem | O que ganha na primeira onda | O que paga |
+|---|---|---|
+| Valdemar | Começa na data | Nada, se correr bem |
+| Palmira | Confiança da direção, e influência no desenho | Reclamação no corredor |
+| Equipe do projeto | Um lugar que colabora | Um retrato otimista demais |
+| Zenaide e as outras 37 | Um aplicativo melhor, um dia | R\$ 80 cada em dez dias, 30% do prêmio do mês |
+
+Zenaide foi quem fez a conta, no verso do cartaz. Levou a Palmira e ouviu: "é só no começo, meninas". Palmira não mentia. Para ela, que tem salário fixo, começo é uma palavra sem preço.
+
+### O pedido certo custa menos do que a discussão
+Jussara, que conduz o projeto, soube do cartaz pela recepção. Somou: R\$ 3.040 para as 38. O projeto perde mais do que isso em uma semana de atraso. O problema nunca foi o valor. Foi ninguém ter dito que ele existia.
+
+Ela considerou trocar de hotel. Só que o próximo teria outras camareiras e a mesma conta. Sortear o hotel tiraria a suspeita de favor e não tiraria os R\$ 80 de ninguém. Propôs, então, duas coisas a Valdemar.
+
+**Primeira: uma garantia.** Enquanto o ritmo medido no hotel ficar abaixo do de antes, o prêmio é pago pela média das quatro semanas anteriores. Em três semanas, ou quinze dias úteis, o pior caso é de R\$ 6.840.
+
+**Segunda: dois hotéis, com papéis diferentes.** O da Palmira caça defeitos, porque lá se fala. O segundo é **sorteado** entre os outros onze e serve para prever. Isso custa uma semana a mais.
+
+Valdemar resistiu, e o motivo era sério: "se eu garanto em um, os doze vão pedir". Vão. Jussara não discutiu e mudou a regra para uma que ele pudesse repetir em voz alta: a garantia vale para todos, e acaba sozinha em cada hotel quando o ritmo volta. Nos últimos, com o aplicativo corrigido, ela espera cinco dias com um quarto a menos, ou R\$ 20 por pessoa.
+
+Sobrou uma perda que ninguém compensou. Palmira queria ser a vitrine e virou uma de duas. Jussara contou a ela antes da reunião, e não depois.
+
+### Um experimento sobre bolas, e outro sobre energia
+Em Sialkot, no Paquistão, pesquisadores deram a fabricantes de bolas de futebol uma técnica de corte que desperdiçava menos material. Quinze meses depois, quase ninguém a usava. Os cortadores ganhavam por peça, a técnica os atrasava no começo, e alguns informaram mal os donos sobre o valor dela. Um pagamento único, perto de um mês de ganho, para quem mostrasse que sabia usá-la aumentou a adoção [@atkin2017]. A aula [aula:resistencia] conta o caso inteiro. Zenaide fez algo melhor do que informar mal: mostrou a conta. Se ninguém responde a quem mostra a conta, a próxima pessoa dirá que o aplicativo trava.
+
+O segundo estudo pesa contra começar **só** por quem topa. Hunt Allcott examinou 111 experimentos de um programa de economia de energia, com 8,6 milhões de residências. Os dez primeiros lugares fizeram prever bem mais do que os 101 seguintes entregaram [@allcott2015]. Quem adere cedo costuma ser diferente. O hotel da Palmira vai mostrar um aplicativo melhor do que os outros onze verão. Dos dois trabalhos, lemos aqui o resumo, e nenhum trata de hotéis.
+
+::: exercicio Refaça o cartaz
+Escreva o texto que Jussara lê para as 38 camareiras antes da primeira onda, em até oito frases. Elas vão usar o aplicativo de qualquer modo; não finja que é um convite. Depois, escreva a pergunta que faria a Zenaide em particular.
+:::
+::: solucao
+Uma versão: "Na segunda, a lista de quartos passa para o aplicativo, e este hotel é um dos dois primeiros. Isso já está decidido. No ensaio, vocês fizeram dois quartos a menos por dia, e isso tiraria uns R\$ 80 do prêmio em duas semanas. Por isso, enquanto o ritmo não voltar, o prêmio será o da média das últimas quatro semanas. Está escrito, e a cópia fica na copa. Quem achar defeito fala com a Zenaide ou comigo, no horário de trabalho, e vê a resposta no quadro até o dia seguinte. Se o aplicativo mandar alguém para um quarto ocupado, volta a lista de papel naquele dia. O que eu ainda não perguntei?" A Zenaide: "você aceita receber os defeitos das outras, com uma hora por dia para isso, ou prefere que seja outra pessoa?".
+
+**Correção, de 0 a 5.** Diz o que está decidido e o que não está (1). Mostra a perda em dinheiro antes que perguntem (1). Traz a garantia com a regra de fim (1). Dá um caminho de defeito com resposta e uma condição de volta (1). Paga o tempo de Zenaide e aceita o não dela (1). "Contamos com a colaboração de todas" vale zero.
+:::
+
+**Um degrau acima.** Quem é principal acrescenta uma coluna ao plano de ondas: "quem perde nesta onda, quanto, e quem disse a ela". Valdemar tem um espelho mais incômodo. "Ela topa tudo" descreve um incentivo que ele criou: quem diz sim ganha confiança, e quem pergunta pelo prêmio ganha fama de difícil. Depois de alguns anos assim, a operação dele só ouve sins, e as contas aparecem no verso dos cartazes.
+
 ## A lei brasileira não conhece a palavra "canário"
 Quando a onda 2 cobra em dobro, quem responde? Em relação de consumo, o Código de Defesa do Consumidor não abre exceção para teste. O fornecedor de serviços responde pelo dano causado por defeito **independentemente de culpa** [@cdc1990, art. 14]. Ter feito uma onda pequena e cuidadosa não muda a obrigação de reparar; muda o número de pessoas a reparar.
 
@@ -649,7 +694,7 @@ A mesma cooperativa pensa em cortar por agência. São oito, e a variação hist
 :::
 
 ::: solucao
-No máximo $8 / 0{,}02 = 400$, sejam quantos forem os cooperados de cada uma. O exercício 2 pedia 2.514 só no grupo novo. **Nenhum plano por agência, nem com as oito, comprova que a taxa não dobrou.** O corte por agência continua útil para treinar gente e conter estrago. A prova tem de vir de um percentual sorteado dentro das agências.
+No máximo $8 / 0{,}02 = 400$, sejam quantos forem os cooperados de cada uma. O exercício 3 pedia 2.514 só no grupo novo. **Nenhum plano por agência, nem com as oito, comprova que a taxa não dobrou.** O corte por agência continua útil para treinar gente e conter estrago. A prova tem de vir de um percentual sorteado dentro das agências.
 :::
 
 ::: exercicio 4. Onde gastar o dinheiro?

@@ -493,6 +493,59 @@ In a health centre the scale is different and the mechanism is the same. If the 
 
 Three protections help. First: those who use the system take part in the definition, as Jussara did. Second: every measure of crossing travels with an open question to the people affected, asked by someone who is not judged by the result. Third: going back to the old system, with a reason, is a **right** of those serving the public, and never a fault. Without that, the line "came back this month" stays empty, and empty does not mean good. The lesson [aula:metricaspessoas] deals with the rest.
 
+## The hotel that came last every Friday
+The three protections above fail in a place that looks harmless: the list sent by e-mail. The scene is composite and fictional, with invented numbers.
+
+A chain of 22 hotels is replacing its booking system. Celina coordinates the change. No hotel manager reports to her, and the contract for the old system runs out in five months. Every Friday, at 4 pm, she sends all 22 a list from highest to lowest "use on the new system". The mountain hotel has been last for five weeks, at 31%. The beach hotel leads, at 74%.
+
+Ubirajara, who runs the mountain hotel, has never replied. The following Friday his hotel leaps to 92%. Celina writes "well done, mountain!" and copies everyone in. What had happened was this: two receptionists had spent the week **typing again**, into the new system, bookings that were already in the old one. The record that counts was still in the old one.
+
+### The sum the list was not doing
+Some bookings arrive through travel agencies. The link between the agencies and the new system does not exist yet, and building it is the project's job. No hotel can move those bookings.
+
+| Per week | Mountain | Beach |
+|---|---|---|
+| Bookings in all | 620 | 500 |
+| Arrive through agencies, link not ready | 380 | 40 |
+| Depend on reception | 240 | 460 |
+| Made on the new system | 192 | 368 |
+| Use, as shown in the list | 31% | 74% |
+| Use of what reception controls | **80%** | **80%** |
+
+The two hotels do equally well. The list measured each one's customers and called it effort. To climb to 92%, the mountain hotel retyped the 380 bookings at four minutes each: 25 hours of reception work in one week.
+
+### Why nobody said anything
+Celina did not mean to humiliate anyone. The list is the only lever she has: with no authority over the managers, she is left with visibility. It had worked, too. Two hotels that were standing still began to move in the second week.
+
+Ubirajara had the answer ready and did not give it. The director of operations, Otília, reads the list and signs his appraisal. An explanation sent after five weeks in last place sounds like an excuse. Typing everything twice cost less than explaining.
+
+Otília had asked for "some healthy competition", in one sentence, in a corridor. She does not know about the agencies. She thought 31% was unwillingness.
+
+### What is known about putting the list on the wall
+One field experiment comes close. A US haulage company, with about 300 sites, began to measure how each driver drove. Steven Blader and colleagues randomised what each site did with the numbers: not publish them, post them with names, or post them with codes only. Where the company had not been working on its values, the list with names improved performance by 1% to 5%. Where it had been preaching teamwork, the same list made performance **worse** by 3% to 11%. With codes in place of names, nothing changed [@blader2015, p. 7-8 of the manuscript]. The full article, of which we read the abstract, keeps the conclusion: ranking helps or hurts depending on what management has been saying it values [@blader2019].
+
+These are drivers, one company and a few months. The study is not about migration. It removes the certainty from both sides: whether "ranking motivates" or "ranking does harm" depends on the place. And none of those drivers could improve the number by typing twice. Celina has that problem as well.
+
+### The choice, and what it cost
+Celina found out from the mountain hotel's overtime bill. She could delete the list and apologise. She would lose the lever, and a hotel at 44% of what it controls, with no agencies at all, would go back to sleep. She could keep the list and correct the formula without a word. That would be quick, and the managers would see the numbers change without knowing why.
+
+She publishes a different sheet, in alphabetical order, with two columns: **depends on the hotel** and **depends on the project**. In the second, the name of the person responsible is hers. The message begins: "the mountain hotel has been last because of me. The agencies are my job, and they are six weeks late". It goes to the same 22 people who received the lists.
+
+The price soon showed. The board learned of the agency delay from the sheet, in a difficult meeting. One of the two hotels that had speeded up slowed down again. And the hotel at 44% had nowhere left to hide, which led to a private conversation Celina had been putting off.
+
+::: exercicio The message from the one in last place
+You are Ubirajara, in your second week in last place, before the retyping. Write to Celina in six sentences at most. Decide whether Otília is copied in, and justify it.
+:::
+::: solucao
+One version: "Celina, the mountain hotel is at 31% on the list. Of our 620 bookings, 380 arrive through agencies, and their link to the new system does not exist yet. Of what reception controls, we have moved 192 out of 240, or 80%. Could the list show the two parts? If you would rather keep it as it is, I need to know, because the number goes into my appraisal. The 48 still missing are my problem, and by Thursday I will tell you what is holding them up."
+
+No copy the first time: Celina probably does not know, and deserves to put it right without an audience. If the next Friday's list comes out the same, the same sum goes to Otília, and Celina is told first.
+
+**Marking, from 0 to 5.** Brings the sum, and not only the complaint (2). Owns the part that belongs to the hotel (1). Says what is at stake personally, without accusing (1). Justifies the copy, whichever choice is made (1). Lose one point for running down the beach hotel.
+:::
+
+**One step up.** A principal asks, before publishing any list: "can whoever is in last place get out of it by their own work?". Otília's reading is less comfortable. She asked for competition in one sentence and used the result to appraise people, without asking what the number measured. Those 25 hours of typing were the most sensible answer reception could give to what the director seemed to want.
+
 ## When counting "moved" is the right thing
 It would be unfair to finish without defending Otto's number. It serves, on its own, in three situations.
 

@@ -316,6 +316,51 @@ Two other accounts in the same paper deserve a place in a test list [@meiklejohn
 
 The outcome is in Meiklejohn's thesis, which calls the company Foodly: after incidents with exactly this shape, it decided that breakers would no longer be applied universally across its services [@meiklejohn2024, PDF p. 172]. It is the account of one organisation, told by the person who proposed the solution. It doesn't measure how many outages the breakers prevented before that.
 
+## Whoever installed the breaker cut off another area's service
+A coarse key is a design flaw. It is also a decision about other people's work, taken in a file those people have never seen. The scene is composite and fictional, with made-up numbers.
+
+A hotel chain has a booking system, run by Nivaldo's team, and a guest requests service, run by Cléber's: a parking space, a late arrival, an accessible room. The first calls the second, with a breaker whose key is "guest requests", all together.
+
+One Friday, the car park's number plate reader fails. That is 12 calls a minute out of a total of 30, or 40% errors, and the circuit opens at 30%. It stays open from 7.10 pm to 7.52 pm. In that time, 1,260 calls are refused. Of those, 504 were going to the broken car park. The other **756 were going to something that worked**, and among them were nine requests for an accessible room.
+
+Abigail uses a wheelchair and made one of the nine. The screen said "request sent", because Nivaldo's team thought it better not to alarm the guest. She arrived at 11 pm, and the room had a step into the bathroom.
+
+### Two fair complaints
+**Cléber** found out from the front desk. "My service was up. You switched me off, nobody told me, and I was the one who apologised to the guest." He wants the breaker gone today.
+
+**Nivaldo** remembers last summer. Cléber's service went slow, held on to the booking connections and stopped room sales for three hours. "I was the one who answered for that. Without the breaker, your next slowdown is mine again."
+
+Neither of them made anything up. One defends those who have already booked, and the other, those who still want to. The mistake they share is in a line nobody discussed: the key.
+
+### What a needless cut teaches
+Stephen Dixon, Christopher Wickens and Jason McCarley had 32 students watch over a system with the help of an imperfect alarm, while they did another task. The alarm that went off for nothing hurt performance more than the one that let faults through. It also affected both forms of trust: acting when it sounds and staying calm when it is silent [@dixon2007].
+
+We read the abstract. These are students in a simulator, and there the person decided whether to obey. The breaker doesn't ask. This lesson's reading is that it carries one more cost: the false cut falls on a team that didn't choose the alarm. Cléber asks for its removal after **one** case, and he isn't exaggerating. But granting the request brings last summer back.
+
+### Splitting the key has a price too
+| Path | Gains | Loses |
+|---|---|---|
+| Take the breaker out | no false cuts | protection for bookings in the next slowdown |
+| Leave it as it is and tell Cléber when it opens | he knows at once | 756 needless refusals, now with a notice |
+| One key per operation, with a connection cap for the whole | the car park goes down alone | a slow reaction where volume is low |
+
+The third looks like the clear winner until you do the sum. The breaker needs 20 calls to have an opinion. The car park gathers 20 in 1 minute 40 seconds. The accessible room, with nine requests in 42 minutes, would take **an hour and a half**. For it, the breaker doesn't exist.
+
+So the two of them change the question. An accessible room can have neither a breaker nor a false "request sent". If the call fails, the request goes on a list, and the front desk phones to confirm within 15 minutes. The car park gets its own key. The connection cap, common to all of them, protects bookings while each circuit makes up its mind.
+
+The cost looks like this. The front desk gains a task it never asked for, and its manager has to accept it. Nivaldo loses the freedom to change thresholds alone: the key and the threshold of each operation now carry Cléber's name next to his. Cléber loses the argument that the problem is always someone else's, because he will have to say, operation by operation, what may be refused. And the message on the screen becomes "not confirmed yet", which brings phone calls.
+
+::: exercicio Give notice before you cut
+Your team is going to put a breaker in front of another area's service. Write the message to the person who looks after it, in up to six sentences, before switching it on.
+:::
+::: solucao
+One version: "Cléber, I want to protect bookings when your service goes slow, and that means refusing calls to you. I have in mind one circuit for each operation, and never a single one for everything. I need you to tell me which requests can't be refused and what to do with them if the service goes down. When a circuit opens, your team gets the notice in the same minute, with the operation and the reason. Let's open each one on purpose on Tuesday at 10, so that you can see what the guest sees. If anything there doesn't work for you, we don't switch it on."
+
+**Marking, from 0 to 5.** Says clearly that it will refuse the other team's work (1). Asks what can't be refused (1). Names the key in the words of the business (1). Agrees the notice and the test, with a date (1). Leaves the other side able to change or postpone the decision (1).
+:::
+
+**One step up.** A principal reads every breaker as an agreement between two teams and looks for the second signature. A director asks why the screen lied to Abigail. She holds bookings to a completion rate, and "request sent" raises that rate. Nobody showed her how many requests had been sent nowhere, and she hadn't asked either.
+
 ## The dependency that is ill only for you
 Huang and co-authors, with incidents from Azure, named a kind of failure that defeats breaker logic: **grey failure**. They define it by a difference in observation: at least one application sees the system as unhealthy, while the system's own observer sees it as healthy [@huang2017, p. 3].
 

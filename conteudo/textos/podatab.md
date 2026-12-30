@@ -463,6 +463,44 @@ O achado é antigo, de uma universidade só, e foi lido por esta aula no resumo.
 
 A terceira linha é a mais esquecida. Uma área que perdeu duas vezes para de pedir. A lista fica mais curta, a reunião mais calma, e o silêncio parece consenso.
 
+## A mensagem das 22h
+Uma federação fictícia de basquete combinou os seus critérios em janeiro. A rodada de abril terminou com esta ordem: calendário de viagens das categorias de base, com 370 pontos; súmula eletrônica, com 340; painel de audiência, com 255. Leocádia, que cuida da fila, publicou a conta na quinta. Às 22h de sexta, chega a mensagem de Tadeu, do comercial:
+
+*"Preciso do painel na frente. Reunião com o patrocinador dia 18. Já falei com o presidente. Não precisa abrir isso para o grupo, ok?"*
+
+São três informações, e só a segunda soa como ordem. A primeira é um fato novo, que a conta não conhecia: esse patrocinador paga 40% do orçamento. A terceira pede que Leocádia carregue sozinha a diferença entre a lista publicada e o que vai ser feito.
+
+O presidente disse mesmo sim? Disse, no elevador: "claro, vê com a Leocádia". Ele achou que estava dizendo "pergunte se dá". Tadeu entendeu "está aprovado". Os dois são sinceros.
+
+**Quem está na outra ponta.** Zuleica cuida da base. O calendário é o primeiro pedido dela a ganhar em dois anos, e os times de meninas de 13 anos viajam de ônibus comprado na última hora. Ela não tem o telefone do presidente. Se o painel passar na frente em silêncio, Zuleica vai perceber em duas semanas, quando nada chegar. E concluirá o que qualquer pessoa concluiria: a conta era para quem não conhece ninguém.
+
+Diante disso, "não" e "sim" têm defesa. **Recusar** protege a regra na primeira vez em que ela custa caro, que é quando uma regra se prova. Arrisca 40% da verba, inclusive a dos ônibus, por fidelidade a uma planilha que não sabia do dia 18. **Obedecer calada** salva a reunião e poupa todo mundo de uma briga. Ensina que a rodada de verdade acontece às 22h de sexta.
+
+Leocádia escolheu tratar a exceção como o que ela era, um pedido como outro, com regra escrita. No sábado de manhã, respondeu: "Dá para fazer, Tadeu, se entrar pela porta. Preciso que você ou o presidente escreva no grupo. Mando um rascunho". O registro ficou assim:
+
+| Campo | O que foi escrito |
+|---|---|
+| O que passa na frente | Uma versão do painel com três números, para o dia 18 |
+| Fato novo | A reunião do patrocinador, marcada depois da rodada |
+| O que espera, e quem paga | O calendário da base atrasa 9 dias; duas viagens serão compradas mais caras, com a verba do comercial |
+| Quem decidiu | O presidente |
+| Regra que nasce | Uma exceção por trimestre, para **qualquer** área, pedida às claras. Usada, acabou |
+
+O quinto campo é o que muda o significado dos outros. Lai, Rousseau e Chang estudaram 65 pessoas em 20 grupos de pesquisa e desenvolvimento em que alguém tinha um acordo de trabalho só seu. A aceitação dos colegas crescia quando eles acreditavam que poderiam conseguir algo comparável no futuro. E era maior entre amigos próximos de quem tinha o acordo [@lai2009]. Lemos o resumo; é um estudo pequeno, de associação, sobre acordos individuais, e não sobre filas de pedidos. A leitura que fazemos dele tem dois lados. Uma exceção com porta aberta a todos ofende menos. E quem gosta de Tadeu a achará razoável de qualquer jeito, portanto não é a essas pessoas que se deve perguntar se foi justo.
+
+Tadeu escreveu no grupo, de má vontade, e aceitou pagar as passagens. Zuleica respondeu com um "ok" sem ponto. Em agosto, usou a exceção do trimestre para uma questão de alojamento, e Tadeu reclamou que o critério estava sendo atropelado. Uma regra que nunca incomoda quem a pediu ainda não foi testada.
+
+::: exercicio Escreva a sua resposta de sábado
+Alguém com mais poder pede, em particular, para passar na frente de uma ordem publicada, e tem um motivo que você acha bom. Escreva a resposta, em até cinco frases, e o registro com os cinco campos. Depois escreva o que diria **antes** da publicação à pessoa que vai esperar.
+:::
+::: solucao
+Resposta: "O motivo é bom, e a conta não o conhecia. Para passar na frente, preciso que isso apareça no grupo com o seu nome ou o do presidente. O que sai do lugar é o calendário da base, por 9 dias, e há um custo de passagens. A sua área cobre? Mando o rascunho em dez minutos." À pessoa que espera: "Zuleica, o seu pedido continua em primeiro e atrasa 9 dias. A decisão é do presidente, por causa da reunião do dia 18. Pedi que o comercial pague a diferença das passagens. Se os 9 dias quebrarem algo que eu não sei, me diga hoje, antes de eu publicar".
+
+**Correção, de 0 a 5.** Reconhece o fato novo sem ceder ao segredo (1). Faz quem decidiu aparecer (1). Diz o que sai, por quanto tempo e quem paga (1). Avisa quem perde antes, com chance real de mudar algo (1). A regra vale para qualquer área, e não para o cargo de quem pediu (1).
+:::
+
+**Um degrau acima.** Quem é principal conta as exceções por trimestre e olha de onde vêm: se são todas da mesma sala, falta um critério, ou sobra uma porta. O presidente da federação tem outra conta a fazer. O "claro, vê com ela" custou 9 dias a meninas que ele não vai conhecer, e custaria a rodada inteira se Leocádia tivesse obedecido calada. Quem dirige revoga regras sem perceber, em conversas de elevador. A defesa é uma frase curta: "o motivo é bom; peça pela porta, e eu assino". Escrever o pedido para que se entenda sem a mensagem das 22h é assunto de [aula:ticket].
+
 ## Porto Alegre: a regra continuou, e a promessa parou
 Este é o caso que mais pesa a favor de pôr a promessa na frente. A tese de Azevedo mostra a regra dos pesos funcionando por mais de vinte anos. Mostra também o outro lado.
 

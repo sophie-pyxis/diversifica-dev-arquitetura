@@ -382,6 +382,68 @@ O FlightTracker, o Skybridge, o TAO e o Zanzibar foram descritos por quem os con
 
 Uma pergunta parecida aparece fora das grandes empresas. Costa, em dissertação na Universidade de Fortaleza, trata bancos replicados em redes móveis de conexão intermitente, em que se lê e escreve em qualquer cópia, e propõe um protocolo sem ponto único de falha que deixa a pessoa escolher o nível de isolamento [@costa2010]. É o cenário de 1994 com outro equipamento, e continua atual para quem paga em um ônibus com sinal ruim.
 
+## "Aqui funcionou": o que cinco testes conseguem dizer
+Uma leitura antiga só vira defeito comprovado se alguém acreditar em quem a viu. O hospital veterinário, as pessoas e os números desta cena são fictícios.
+
+O chamado tem três voltas:
+
+**Gislaine, auxiliar da noite:** Registrei o remédio do Bidu às 2h10, abri a ficha na sala ao lado e não estava lá. Registrei de novo. Agora há duas doses na ficha, e eu dei uma.
+
+**Ramiro, suporte:** Testei cinco vezes, gravou e apareceu em todas. Não reproduzido. Orientar a usuária a não clicar duas vezes.
+
+**Gislaine:** Eu não cliquei duas vezes.
+
+
+Ramiro foi cuidadoso. Repetiu cinco vezes, coisa que muita gente não faz. Falta perguntar o que cinco acertos provam. Use a lei de atraso inventada na parte "Veja rodar": 98% das escritas aparecem em 0,1 segundo em média, e 2% demoram 5 segundos em média. Quem testa abre a ficha uns 2 segundos depois de gravar.
+
+```python rodar
+from math import exp
+
+
+def falta(t):
+    return 0.98 * exp(-t / 0.1) + 0.02 * exp(-t / 5)
+
+
+chance = falta(2)
+print(f"uma tentativa ver o defeito: {chance:.1%}")
+print(f"cinco testes sem ver nada:   {(1 - chance) ** 5:.0%}")
+voltas = 400
+print(f"casos por noite em {voltas}:       {voltas * chance:.1f}")
+```
+
+Com o defeito **presente**, cinco testes passam limpos em 93% das vezes. E, em 400 voltas à ficha por noite, ele aparece umas cinco. O teste de Ramiro quase não distingue os dois mundos. Além disso, ele gravou e leu no mesmo computador, e Gislaine trocou de sala. Se a sala ao lado lê de outra cópia, os dois nem fizeram a mesma experiência.
+
+Mona Erfani Joorabchi e colegas juntaram 32 mil relatos marcados como não reproduzidos, em seis repositórios de software. Eram 17% de todos, em média. Dos que acabaram consertados, os autores olharam 120, e 66% tinham sido reproduzidos, sim, em algum momento [@joorabchi2014]. Lemos o resumo, e ele trata de relatos entre quem desenvolve, e não de suporte a uma clínica. Para a cena, fica uma leitura modesta: **"não reproduzido" descreve o teste, e não a pessoa que relatou**.
+
+### Quem precisa provar o quê
+Gislaine responde pela dose. Às 7h, a veterinária da manhã viu duas linhas com o nome dela e perguntou, diante do tutor do cachorro, se tinha dado o dobro. Ela não tinha. A ficha dizia que sim, e a palavra dela valia menos do que a ficha.
+
+Ramiro fecha 40 chamados por dia e é medido por isso. No ano passado, a maioria dos registros dobrados era mesmo clique duplo. A hipótese dele nasceu de casos reais.
+
+Noêmia coordena a clínica. O medo dela é a madrugada em que alguém **não** registra de novo, confia na ficha vazia e aplica outra dose. Há um precedente grave na medicina humana. Nos acidentes com a máquina de radioterapia Therac-25, nos anos 1980, um defeito do programa fazia a tela indicar que a dose não tinha saído. Quem operava repetia, e a dose já tinha saído [@elish2019, p. 51]. A causa era outra, e o dano também. A forma é a desta aula: a tela diz que não aconteceu, e uma pessoa responsável age de acordo.
+
+### O que fazer até a garantia chegar
+A garantia completa, com a versão devolvida no comando e exigida em todas as telas, leva seis semanas. Até lá, há três respostas possíveis.
+
+- **Papel ao lado do computador.** Funciona amanhã. Cobra tempo de quem já está sozinha à noite e cria um terceiro lugar para conferir.
+- **Bloquear a segunda dose igual em menos de quatro horas.** Evita a linha dobrada. E trava a auxiliar no dia em que a segunda dose for mesmo necessária.
+- **Perguntar em vez de bloquear.** A gravação responde na hora com a ficha já atualizada. Uma segunda dose igual, consultada no banco de escrita, abre a pergunta: "você registrou esta dose às 2h10. É outra aplicação?".
+
+Noêmia escolheu a terceira. Ela custa uma leitura a mais na escrita por dose, e um toque a mais para quem aplica de verdade a segunda. E deixa um buraco, que ela mandou escrever no aviso do plantão: quem só **abre** a ficha em outra sala ainda pode vê-la velha por alguns segundos. O chamado foi reaberto, com um campo novo para o suporte: "em que computador gravou, em qual leu, e quanto tempo depois?".
+
+Faltava a ficha do Bidu. A segunda linha foi anulada, com o motivo: "registro repetido por atraso da tela; uma dose aplicada". E Ramiro escreveu a Gislaine.
+
+::: exercicio Reabra um chamado que você fechou errado
+Você respondeu "não reproduzido" e agora sabe que o seu teste não podia ver o defeito. Escreva a mensagem a quem relatou, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Gislaine, reabri o seu chamado. Você relatou certo: a sala ao lado lê de uma cópia que às vezes demora, e eu testei no mesmo computador. Também sugeri que você tinha clicado duas vezes, sem ter como saber, e isso eu retiro. A ficha do Bidu já mostra uma dose só. A partir de hoje, a tela pergunta antes de gravar a segunda; se a ficha aparecer vazia outra vez, me mande a sala e a hora."
+
+**Correção, de 0 a 5.** Diz com clareza que o relato estava certo (1). Explica por que o teste não viu (1). Retira a suposição sobre a pessoa, e não só o diagnóstico (1). Conserta o registro que ficou contra ela (1). Pede o dado que ajuda da próxima vez, sem transferir a ela o trabalho de provar (1). Perde ponto quem escreve "pedimos desculpas por eventuais transtornos".
+:::
+
+**Um degrau acima.** Uma principal conta quantos chamados foram fechados como "não reproduzido" nos últimos três meses e procura neles as palavras "sumiu", "voltou" e "dobrou". É uma medida barata de leitura antiga, e já está paga. Uma diretora percebe que a meta de chamados fechados por dia ensinou a equipe a encerrar a dúvida no ponto em que ela fica cara. O que ela mede no suporte decide em quem a empresa acredita.
+
 # agora
 ## Exercícios, da tela do app à prova
 Tente antes de abrir a solução. Os números são inventados.

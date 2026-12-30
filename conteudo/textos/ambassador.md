@@ -120,6 +120,41 @@ Falhas de rede vêm em grupos. Se a transportadora ficou fora por um minuto, tr�
 
 Daí sai uma regra de operação: o alarme fica na **taxa de primeira tentativa que falha**, medida pelo ajudante, e não na taxa de erro que o programa mostra. A primeira mede o fornecedor. A segunda mede o fornecedor depois da maquiagem.
 
+### A tela limpa que custou um desconto
+Esse testemunho sem leitor também muda quem tem razão em uma reunião. Uma fábrica de papel, fictícia como as pessoas e os números daqui, pesa 640 caminhões de aparas por dia. O programa da balança é de 2007 e consulta o serviço de um fornecedor antes de abrir o portão.
+
+O contrato prevê desconto de 3.800 reais no mês em que mais de 2% das consultas falharem. Quem media era a tela: todo mês, Hélcio, de compras, anotava as falhas e cobrava. Rendia, porque a taxa andava em 3%. Então Marinês, da equipe de redes, instalou um ajudante com três tentativas.
+
+| | Falha por tentativa | Falhas na tela, por dia | Desconto cobrado |
+|---|---|---|---|
+| Antes do ajudante | 3% | 19 | sim |
+| Sete meses depois | 9% | uma a cada dois dias | não |
+
+A última linha usa a conta acima, com falhas independentes. O fornecedor ficou três vezes pior. A tela ficou quarenta vezes melhor. Em sete meses, a fábrica deixou de pedir 26.600 reais e renovou o contrato pelo mesmo preço.
+
+**Quem tinha percebido.** Quirino opera a balança. Na reunião em que Marinês mostrou o gráfico, com aplausos, ele disse: "para mim, piorou. O caminhão fica mais tempo parado". Era verdade: cada nova tentativa segura o portão. Alguém respondeu que os dados mostravam o contrário, e a ata registrou "percepção do operador". Ele não insistiu. Marinês não mentiu. Mostrou o número que todos usavam havia anos, no mês em que ele mudou de significado.
+
+**O que ela perde se contar.** No sétimo mês, ela abre o registro do ajudante para outra coisa e vê os 9%. O gráfico aplaudido era dela. Hélcio assinou a renovação com base nele. Há três caminhos:
+
+- **Acertar o alarme em silêncio.** O fornecedor passa a ser vigiado, e ninguém fica constrangido. A renovação segue cara, e Quirino, na ata, como quem se enganou.
+- **Mostrar as duas taxas a partir de agora, como novidade.** É verdade pela metade. Alguém vai perguntar desde quando, e a resposta chegará pior.
+- **Contar o que o gráfico escondia, às mesmas pessoas.** Marinês perde parte do crédito de março, e Hélcio, a tranquilidade de um assunto encerrado.
+
+Charalambos Iacovou e dois colegas ouviram 561 gerentes de projeto sobre o que contavam a quem os patrocinava. Relatar com otimismo demais piorava a qualidade do relato, e um relato melhor acompanhava projetos com melhor desempenho. O poder de quem recebia a notícia e a confiança que inspirava influíam no quanto se escondia [@iacovou2009]. Lemos o resumo, e ele trata de relatos de projeto. O caso daqui tem algo que o estudo não descreve: o relato saiu errado sem que ninguém quisesse.
+
+Marinês escolhe o terceiro. Hélcio passa uma semana difícil: reabre uma conversa que tinha encerrado, com um contrato assinado na mão da outra parte. O fornecedor encontra um bom argumento, porque o ajudante manda 9,8% de chamadas a mais. No fim, aceita medir a primeira tentativa dali em diante. Os sete meses não voltam.
+
+::: exercicio Conte que o seu número escondia uma piora
+Você apresentou o gráfico da tela em março. Escreva a mensagem a quem estava na reunião, em até seis frases.
+:::
+::: solucao
+Uma versão: "O gráfico que mostrei em março está certo sobre a tela e não serve para avaliar o fornecedor. O ajudante tenta até três vezes; a falha por tentativa subiu de 3% para 9%, e a tela quase não a mostra mais. O Quirino disse naquele dia que tinha piorado, e ele estava certo. Isso afeta a renovação que o Hélcio assinou: por sete meses não cobramos um desconto de 3.800 reais. A partir de hoje o painel traz as duas taxas, e a do fornecedor é a da primeira tentativa. Hélcio, posso levar os registros à sua conversa com eles na quinta."
+
+**Correção, de 0 a 5.** Diz o que o número media e o que deixou de medir (1). Traz as duas taxas (1). Devolve a razão a quem avisou, pelo nome e diante das mesmas pessoas (1). Diz a consequência, inclusive para quem decidiu com base nele (1). Muda a medida e oferece ajuda (1). "Identificamos uma oportunidade de melhoria no indicador" vale zero.
+:::
+
+**Um degrau acima.** Uma principal exige que toda camada que corrige em silêncio publique o que corrigiu, e pergunta que contrato ou meta usava o número antigo. Guiomar, a diretora, tinha pedido "um número só por slide" e puxou os aplausos. O gráfico limpo era o que ela premiava. Quirino precisaria de coragem para insistir, e a ata mostrou a ele quanto isso rendia.
+
 ## O preço do salto depende do que está dos dois lados dele
 Xiangfeng Zhu e colegas decompuseram o custo de um ajudante Envoy em partes. Usaram um servidor de eco, mensagens de 100 bytes, 30 mil pedidos por segundo e máquinas de 2,6 GHz [@zhu2022, p. 7-9]. O programa abaixo refaz as contas com os totais publicados na tabela 2 do estudo.
 

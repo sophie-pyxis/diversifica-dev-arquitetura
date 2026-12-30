@@ -380,6 +380,48 @@ Se o lugar depende de quem decide, vale registrar quem decide. Um repositório n
 
 O exemplo não é executado, e os nomes são fictícios. Repare no efeito colateral útil: **escrever esse arquivo testa o seu desenho**. Se um caminho precisa de três donos, há três assuntos ali. Se a regra da multa está em `/armazenamento/`, a revisão vai para quem não decide o preço.
 
+## "É a regra" não diz o que ela protege
+Um arquivo pode registrar quem aprova. Uma regra de arquitetura vai além: ela decide o lugar antes de o caso existir. Quando o motivo se perde, sobra uma ordem, e quem a aplica já não sabe defendê-la. A rede de supermercados desta cena, com pessoas e números, não existe.
+
+A regra tem uma linha: "regra de negócio só no serviço central". Quitéria revisa os projetos e a faz cumprir. Evaldo cuida dos caixas de 11 lojas.
+
+No último trimestre, a ligação das lojas com o serviço central caiu 27 vezes, somando 14 horas. Nesse tempo o caixa continua vendendo, mas não calcula o "leve 3, pague 2". O cliente paga cheio, reclama e volta. Foram 8.900 reais em devoluções. Evaldo pede para calcular a promoção no próprio caixa quando a ligação cair.
+
+Quitéria recusa: "a regra é essa". Evaldo pergunta por quê. Ela responde: "porque regra de negócio fica no central". Ele ouve que ninguém leu o pedido. Ela, a caminho da reunião seguinte, acha que explicou.
+
+### Uma frase com "porque" e nenhum motivo
+A segunda resposta de Quitéria tem a forma de uma explicação e repete a regra. Isso foi estudado em uma fila de copiadora. Em 1978, Ellen Langer, Arthur Blank e Benzion Chanowitz puseram gente para pedir a vez, às vezes com um motivo que fazia sentido, às vezes com um que não dizia nada. Concluíram que, se o pedido tem a forma costumeira e não exige esforço, as pessoas respondem sem notar que o motivo não diz nada [@langer1978].
+
+O resultado virou lenda de curso de persuasão, e merece a outra metade. Em 1985, Valerie Folkes refez a situação em quatro estudos. Não reproduziu o resultado nos dois que o testavam, e viu as pessoas **pesarem** o motivo: quem dizia não querer esperar conseguia menos do que quem dizia estar passando mal [@folkes1985]. Lemos os resumos dos dois.
+
+Para um projeto, os dois estudos juntos sugerem prudência. Não conte com a frase vazia nem quando ela passa. O próprio trabalho de 1978 previa a exceção: um pedido que custa caro faz a pessoa prestar atenção. Aceitar 27 quedas custa caro a Evaldo.
+
+### A história que faltava
+Quitéria tenta escrever o motivo e descobre que não sabe. Ela herdou a regra. Pergunta a Leonor, a diretora que a assinou, e a história aparece. Há dois anos, cada loja calculava a promoção do seu jeito. Havia quatro versões, e o mesmo carrinho custava valores diferentes em dois bairros.
+
+A regra protegia **uma definição só**. Ela nunca foi sobre a máquina em que a conta roda. A aula separou essas duas coisas: onde a regra está escrita e onde ela é executada. Agora dá para comparar propostas pelo motivo:
+
+| Proposta | Uma definição só? | Funciona sem ligação? | Preço |
+|---|---|---|---|
+| Tudo no central | sim | não | 8.900 reais por trimestre, e o desgaste |
+| Cada caixa com a sua conta | não | sim | a volta das quatro versões |
+| Definição no central, tabela publicada toda noite e aplicada no caixa | sim | sim | promoção cancelada de manhã ainda vale, até a noite, no caixa sem ligação |
+
+Eles recomendam a terceira a Leonor, com o preço à vista. Alguém da área comercial terá de aceitar, por escrito, que uma promoção retirada pode valer mais algumas horas em uma loja sem rede. O caixa ganha uma cópia, e o central confere depois, venda por venda, se a conta foi a mesma. Evaldo recebe o que precisava e também uma obrigação: tabela com mais de 24 horas não é usada.
+
+Quitéria perde algo que não estava na mesa. Ela passou dois anos dizendo não com firmeza, e parte daqueles nãos talvez não tivesse motivo. Em vez de defender o passado, ela reabre três recusas do semestre e avisa quem pediu.
+
+::: exercicio Reescreva a ordem
+Transforme "regra de negócio só no serviço central" em uma regra que alguém possa defender e contestar. Use até cinco frases.
+:::
+::: solucao
+Uma versão: "Cada regra de preço tem uma definição só, no serviço central, com dono na área comercial. Motivo: em 2024, quatro versões da mesma promoção cobraram valores diferentes pelo mesmo carrinho. Outro sistema pode **executar** a regra a partir da tabela publicada, se conferir a versão e recusar tabela vencida. Escrever a conta de novo em outro lugar precisa de registro com motivo, dono e data de fim. Quem achar que a regra atrapalha traz o caso e o custo à revisão de quinta, e a resposta sai em cinco dias."
+
+**Correção, de 0 a 5.** Diz o que protege, com o fato que a originou (2). Distingue o que é proibido do que só parece (1). Abre um caminho de exceção com dono e fim (1). Diz como contestar e em quanto tempo vem a resposta (1). "Salvo exceções justificadas", sem dizer por quem, não vale ponto.
+:::
+
+**Um degrau acima.** Uma principal testa cada regra que aplica com uma pergunta: que caso ela deixaria passar? Se nenhum, virou reflexo. Leonor pode reconhecer a sua parte. Ela assinou a regra no dia seguinte ao problema, com o motivo tão vivo que pareceu desnecessário escrevê-lo. Dois anos depois, a pessoa encarregada de defendê-la só podia repeti-la, e levou a fama de inflexível no lugar de quem assinou.
+
 # quebre
 ## A ferramenta que sugere o lugar conhece vizinhos, e não donos
 Existe pesquisa de verdade sobre mover métodos para a classe certa, e parte dela é brasileira. A ideia comum: uma função pertence ao lugar com que ela mais conversa.

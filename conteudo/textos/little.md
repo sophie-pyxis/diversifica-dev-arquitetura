@@ -531,6 +531,52 @@ O erro da aula, milissegundos no lugar de segundos, sai mil vezes maior e algué
 
 **Antes de multiplicar, escreva a fronteira em uma frase**, e confira se os três números foram medidos nela.
 
+## A fronteira também decide quem leva a culpa
+Trocar a fronteira sem perceber é erro de conta. Escolher a fronteira que favorece a própria equipe é outra coisa, e quase sempre acontece sem má intenção. A cena é composta e fictícia, com números inventados.
+
+Uma seguradora agrícola recebe 60 avisos de granizo por dia. A diretora Hermínia fixou a meta: laudo em até 5 dias. Leônidas, que chefia os vistoriadores, mostra 4,0 dias, com o quadro verde. Cremilda, que atende os produtores, mostra outra coisa: do telefonema ao dinheiro, 15 dias. Na reunião, cada um acha que o outro está inventando.
+
+Peça as lotações e a lei resolve a briga dos números em um minuto.
+
+| Trecho | Quem cuida | Avisos parados ali | Tempo médio |
+|---|---|---|---|
+| Do telefonema ao processo completo | ninguém em especial | 300 | 5 dias |
+| Do processo completo ao laudo | Leônidas | 240 | 4 dias |
+| Do laudo ao pagamento | financeiro | 360 | 6 dias |
+| Do telefonema ao pagamento | Hermínia, no papel | 900 | 15 dias |
+
+Os dois estavam certos, cada um na sua fronteira. **E a fronteira de Leônidas começa quando o último documento chega.** Falta uma foto? O aviso volta ao produtor, e os dias da volta não contam para ninguém.
+
+### Por que a fronteira ficou ali
+Leônidas não a escolheu para se proteger. Ele herdou o quadro, e a regra tem lógica: o vistoriador não pode sair sem a localização da lavoura. Ele teme responder por uma espera que não controla, com 11 pessoas para 60 avisos por dia.
+
+Cremilda ouve o que o quadro não mostra. Damião, que perdeu o milho, liga pela terceira vez: a janela de replantio fecha em nove dias. Ela já parou de citar a meta ao telefone, porque soa como deboche.
+
+Hermínia queria rapidez para o produtor. Escreveu "laudo" porque era a data que o sistema já guardava. A frase dela virou a fronteira de todos.
+
+### O que aconteceu quando o relógio valia nota
+Gwyn Bevan e Richard Hamblin estudaram as ambulâncias inglesas, avaliadas por uma meta: atender 75% dos chamados mais graves em até 8 minutos. A regra dizia que o relógio começava depois de anotados os dados da chamada. Na prática, havia variação preocupante no modo de registrar. A decisão sobre quais chamados eram graves ficava em cada serviço, e a proporção variava cinco vezes entre eles [@bevan2008, seção 3.4].
+
+Uma nova análise achou tempos "corrigidos" à mão em cerca de um terço dos serviços. No serviço em que a prática foi descoberta, a causa principal apontada foi uma cultura em que a equipe se sentia pressionada a registrar a resposta certa. Mas o mesmo artigo contraria quem conclui que meta não presta. As correções mais fortes explicariam no máximo 6%, e a melhora chegou a 20% [@bevan2008, seção 3.5]. O número melhorou, e boa parte da melhora era de verdade. São ambulâncias com nota pública, e não seguros. A pergunta que se transfere é modesta: **quando o relógio começa, quem decide, e o que acontece antes?**
+
+### A escolha, e quem perde com ela
+Cremilda pede uma meta única, do telefonema ao pagamento. Leônidas responde que será punido pelo atraso do financeiro. Os dois têm razão de novo. Uma meta só no total deixa três equipes apontando uma para a outra. Três metas separadas repetem o que já existe.
+
+Hermínia decide por um quadro com o total em cima e as três lotações embaixo, somando 900, sem espaço entre elas. O trecho sem dono passa a ser de Cremilda, com uma pessoa a mais, tirada da equipe de Leônidas. Aviso devolvido por falta de documento continua contando os dias. Por três meses, o total não entra na avaliação de ninguém.
+
+O custo é visível. Leônidas perde uma vistoriadora e o quadro verde, e o laudo sobe para 4,4 dias no primeiro mês. Cremilda passa a responder por uma espera que antes só denunciava. Hermínia terá de mostrar 15 dias ao conselho, onde mostrava 4. Para o produtor, nada melhora ainda: o que mudou é que agora se sabe onde ele espera.
+
+::: exercicio Conteste a fronteira, e não a pessoa
+Uma equipe apresenta um tempo médio ótimo, e quem você atende espera três vezes mais. Escreva o que diria na reunião, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Leônidas, os seus 4 dias estão certos, e eu confiro com os 240 avisos que estão com vocês. O produtor conta desde o telefonema, e nessa conta há 900 avisos abertos, que dão 15 dias. Há 300 parados antes de chegar a você e 360 depois. Proponho mostrar os três trechos juntos, somando o total, e decidir quem cuida do primeiro. O que a sua equipe precisaria para que esse quadro não virasse cobrança por espera dos outros?"
+
+**Correção, de 0 a 5.** Reconhece que o número do outro está certo na fronteira dele (1). Diz as duas fronteiras com início e fim (1). Mostra que as partes somam o total, com as lotações (1). Aponta o trecho sem dono (1). Pergunta pelo risco de quem vai ser medido (1).
+:::
+
+**Um degrau acima.** Uma principal pede, em todo tempo médio, a frase "de quando até quando", e soma as partes antes de discutir a culpa. Uma diretora nota que a fronteira saiu da caneta dela: escreveu na meta a data que dava menos trabalho para extrair, premiou o verde por meses e só soube dos 300 avisos do meio porque alguém insistiu. O que ela mede com nota encolhe até caber na nota.
+
 ## Contar na porta dá outro número
 Uma dissertação de 2023 da UFMG traz um caso honesto e raro de publicar. Caio Moreira escreveu um simulador de filas e comparou o resultado com a lei de Little. Com quatro servidores e chegadas de Poisson, tudo bateu. Com um servidor e chegadas mais regulares, os números deixaram de concordar [@moreira2023, p. 18-19].
 

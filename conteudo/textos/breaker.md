@@ -316,6 +316,51 @@ Dois outros relatos do mesmo artigo merecem lugar em uma lista de testes [@meikl
 
 O desfecho está na tese de Meiklejohn, que chama a empresa de Foodly: depois de incidentes com exatamente essa forma, ela decidiu que disjuntores não seriam mais aplicados de modo universal entre os serviços [@meiklejohn2024, p. 172 do PDF]. É o relato de uma organização, contado por quem propôs a solução. Não mede quantas quedas os disjuntores evitaram antes.
 
+## Quem instalou o disjuntor cortou o serviço de outra área
+A chave grossa é um defeito de desenho. Ela também é uma decisão sobre o trabalho dos outros, tomada em um arquivo que os outros nunca viram. A cena é composta e fictícia, com números inventados.
+
+Uma rede de hotéis tem um sistema de reservas, da equipe de Nivaldo, e um serviço de pedidos do hóspede, da equipe de Cléber: vaga na garagem, chegada tarde, quarto adaptado. O primeiro chama o segundo, com um disjuntor cuja chave é "pedidos do hóspede", tudo junto.
+
+Em uma sexta-feira, a leitura de placas da garagem falha. São 12 chamadas por minuto de um total de 30, ou 40% de erro, e o circuito abre com 30%. Ele fica aberto das 19h10 às 19h52. Nesse tempo, 1.260 chamadas são recusadas. Dessas, 504 iam para a garagem quebrada. As outras **756 iam para algo que funcionava**, e entre elas estavam nove pedidos de quarto adaptado.
+
+Abigail usa cadeira de rodas e fez um dos nove. A tela disse "pedido enviado", porque a equipe de Nivaldo achou melhor não assustar o hóspede. Ela chegou às 23h, e o quarto tinha um degrau no banheiro.
+
+### Duas reclamações justas
+**Cléber** soube pelo balcão. "O meu serviço estava no ar. Vocês me desligaram, ninguém me avisou, e quem pediu desculpas à hóspede fui eu." Ele quer que o disjuntor saia hoje.
+
+**Nivaldo** lembra o verão passado. O serviço de Cléber ficou lento, prendeu as conexões de reservas e parou a venda de quartos por três horas. "Quem respondeu por aquilo fui eu. Sem o disjuntor, a sua próxima lentidão é minha de novo."
+
+Nenhum dos dois inventou nada. Um defende quem já reservou, e o outro, quem ainda quer reservar. O erro comum aos dois está em uma linha que ninguém discutiu: a chave.
+
+### O que um corte à toa ensina
+Stephen Dixon, Christopher Wickens e Jason McCarley puseram 32 estudantes para vigiar um sistema com a ajuda de um alarme imperfeito, enquanto faziam outra tarefa. O alarme que disparava à toa prejudicou o desempenho mais do que o que deixava passar falhas. Também mexeu com as duas formas de confiança: agir quando ele toca e ficar tranquilo quando ele se cala [@dixon2007].
+
+Lemos o resumo. São estudantes em um simulador, e a pessoa ali decidia se obedecia. O disjuntor não pergunta. A leitura desta aula é que ele tem um custo a mais: o corte falso cai sobre uma equipe que não escolheu o alarme. Cléber pede a retirada depois de **um** caso, e ele não está exagerando. Só que atender ao pedido devolve o verão passado.
+
+### Dividir a chave também tem preço
+| Caminho | Ganha | Perde |
+|---|---|---|
+| Tirar o disjuntor | nenhum corte falso | a proteção das reservas na próxima lentidão |
+| Deixar como está e avisar Cléber quando abrir | ele fica sabendo na hora | 756 recusas à toa, agora com aviso |
+| Uma chave por operação, com teto de conexões para o conjunto | a garagem cai sozinha | reação lenta onde há pouco volume |
+
+A terceira parece a melhor até a hora da conta. O disjuntor precisa de 20 chamadas para ter opinião. A garagem junta 20 em 1 minuto e 40 segundos. O quarto adaptado, com nove pedidos em 42 minutos, levaria **uma hora e meia**. Para ele, o disjuntor não existe.
+
+Então os dois mudam a pergunta. Quarto adaptado não pode ter disjuntor nem "pedido enviado" de mentira. Se a chamada falha, o pedido vai para uma lista que a recepção liga para confirmar em até 15 minutos. A garagem ganha a própria chave. O teto de conexões, comum a todas, protege as reservas enquanto cada circuito decide.
+
+O custo fica assim. A recepção ganha uma tarefa que nunca pediu, e o gerente dela precisa aceitar. Nivaldo perde a liberdade de mudar limites sozinho: a chave e o limite de cada operação passam a ter o nome de Cléber ao lado do dele. Cléber perde o argumento de que o problema é sempre dos outros, porque terá de dizer, operação por operação, o que pode ser recusado. E a mensagem na tela passa a ser "ainda não confirmado", que gera telefonemas.
+
+::: exercicio Avise antes de cortar
+A sua equipe vai pôr um disjuntor na frente do serviço de outra área. Escreva a mensagem a quem cuida dele, em até seis frases, antes de ligar.
+:::
+::: solucao
+Uma versão: "Cléber, quero proteger as reservas quando o seu serviço ficar lento, e isso significa recusar chamadas para você. Pensei em um circuito para cada operação, e nunca um só para tudo. Preciso que você me diga quais pedidos não podem ser recusados e o que fazer com eles se o serviço cair. Quando um circuito abrir, a sua equipe recebe o aviso no mesmo minuto, com a operação e o motivo. Vamos abrir cada um de propósito na terça às 10h, para você ver o que o hóspede vê. Se algo ali não servir, não ligamos."
+
+**Correção, de 0 a 5.** Diz com clareza que vai recusar trabalho da outra equipe (1). Pergunta o que não pode ser recusado (1). Nomeia a chave em palavras do negócio (1). Combina o aviso e o teste, com data (1). Deixa a outra parte capaz de mudar ou adiar a decisão (1).
+:::
+
+**Um degrau acima.** Uma principal lê cada disjuntor como um acordo entre duas equipes e procura a segunda assinatura. Uma diretora pergunta por que a tela mentiu para Abigail. Ela cobra taxa de conclusão das reservas, e "pedido enviado" sobe essa taxa. Ninguém mostrou a ela quantos pedidos foram enviados para lugar nenhum, e ela também não tinha perguntado.
+
 ## A dependência que está doente só para você
 Huang e coautores, com incidentes do Azure, deram nome a um tipo de falha que derruba a lógica do disjuntor: a **falha cinzenta**. Eles a definem por observação diferente: ao menos um aplicativo vê o sistema doente, enquanto o observador do próprio sistema o vê saudável [@huang2017, p. 3].
 

@@ -785,6 +785,49 @@ Existe também o erro contrário, contrair cedo demais por confiar em uma contag
 
 Três hábitos ajudam. Abra a tarefa de contrair **no mesmo dia** da de expandir, com data e nome. Marque a coluna velha no próprio banco, com um comentário que diz a substituta e a data. E feche a torneira: um teste que falha quando um código novo cita a coluna velha. A conta de por que a torneira vem antes do balde está em [aula:paralela].
 
+## A festa foi na fase 2
+Falta dizer **por que** a contração não vem. Raramente é esquecimento. Veja uma rede fictícia de bicicletas de aluguel, em que cada pessoa agiu bem.
+
+A tabela `viagem` guardava `minutos`, cortados para baixo. O serviço passou a precisar de `segundos`. Em fevereiro, a equipe de Tarsila expandiu, preencheu, pôs os gatilhos e mudou o aplicativo para a coluna nova. Sem parada nenhuma. A diretora Honória deu à equipe o prêmio do trimestre, e em março todos já estavam no mapa de estacionamentos.
+
+Em outubro, 312 pessoas foram cobradas em R\$ 5 depois de o site dizer que a viagem seria de graça. A gratuidade vai até 30 minutos. Uma viagem de 30 minutos e 40 segundos tem `minutos` igual a 30 e `segundos` igual a 1.840. Eugênio, contratado em agosto, fez a tela do site e usou a coluna de nome mais claro. O programa de cobrança usava a outra. O valor foi de R\$ 1.560. A desconfiança custou mais.
+
+### Três "agora não", todos razoáveis
+Entre março e outubro, a tarefa de contrair foi adiada três vezes. Ninguém escondeu.
+
+Quem pediu para esperar foi Amparo. Ela responde pelo relatório mensal à prefeitura, com catorze consultas que leem `minutos`. Em março havia auditoria. Em junho, o fechamento do semestre. Em setembro, a renovação do contrato. Se o relatório atrasa, a multa e o telefonema chegam a **ela**. A coluna velha não lhe dá trabalho nenhum. A nova lhe daria uma semana.
+
+Tarsila aceitou os três pedidos, com alívio. Contrair não aparece em lugar nenhum da avaliação da equipe. O mapa aparece.
+
+Eugênio achou que a culpa era dele. Na revisão, ninguém lhe disse que havia duas colunas, porque todos na sala já sabiam.
+
+### A conta que faltava na conversa
+Há três caminhos defensáveis.
+
+**Deixar as duas, e escrever isso.** Custa um comentário no banco e um teste que barra código novo com `minutos`. Protege Amparo e o mapa. Mantém os gatilhos para sempre, e a próxima pessoa nova.
+
+**Marcar a data e avisar.** Em 30 de novembro a coluna sai. Tarsila cumpre o plano, e o relatório de dezembro é problema de Amparo. É a saída que mais parece disciplina, e a que transfere a conta inteira para quem não pediu a mudança.
+
+**Pagar a contração.** As catorze consultas levam cerca de 28 horas, ou três dias e meio. Mais dois dias e meio para gatilhos, nome e testes. São **seis dias** de alguém da equipe de Tarsila, sentado ao lado de Amparo, com os dois relatórios comparados por um mês. Preço: o mapa de estacionamentos sai duas semanas depois.
+
+Tarsila escolheu o terceiro e levou a data nova a Honória antes que ela a descobrisse. Amparo pôs uma condição, "a coluna muda de nome no dia 2, e não no dia 28", porque o relatório fecha no fim do mês. A condição entrou no plano. Era a informação que nenhum dos três adiamentos tinha produzido, porque a pergunta feita a ela era sempre "pode ser agora?".
+
+::: exercicio A tarefa que nasce no primeiro dia
+Volte a fevereiro. Escreva a tarefa de contração que Tarsila deveria ter aberto no dia da expansão, em até seis linhas. Ela precisa sobreviver à mudança de equipe.
+:::
+::: solucao
+Uma versão: "Retirar `viagem.minutos`. Dona: Tarsila, mesmo se mudar de projeto; na saída dela, quem herda assina aqui. Quem lê hoje: cobrança, site e as 14 consultas do relatório da prefeitura (Amparo). O que oferecemos a ela: três dias e meio de uma pessoa nossa, em abril, depois da auditoria. Muda de nome na primeira semana do mês, nunca no fechamento; apagada após um semestre fechado. Até lá, código novo com `minutos` falha no teste, e o comentário da coluna diz qual usar. A expansão só conta como entregue quando esta tarefa fechar."
+
+**Correção, de 0 a 5.** Tem dona que sobrevive à troca de projeto (1). Lista quem lê, com nome (1). Oferece trabalho a quem vai perder, em vez de só avisar (1). Escolhe a data pelo ciclo de quem lê (1). Impede leitores novos enquanto espera (1). "Remover coluna antiga quando possível" vale zero.
+:::
+
+### Retirar também precisa ser lembrado
+Adrien Fillon e colegas pediram ideias de melhoria a 477 adultos na França. Vieram 1.155 ideias de acrescentar e 297 de tirar. Um lembrete, "você também pode retirar coisas", aumentou a fatia de quem propôs alguma retirada [@fillon2025]. É um experimento com ideias, e não com bancos. Ele explica por que ninguém propõe a contração. Não explica por que ela, já proposta, foi adiada três vezes. Isso é questão de quem ganha e quem paga.
+
+A Meta levou a retirada para uma máquina. O sistema dela procura dados sem uso, avisa a equipe dona, bloqueia leituras e gravações por um tempo, como ensaio, e só então apaga. **Não espera a equipe confirmar.** Segundo a empresa, foram 12,8 milhões de tipos de dado em um ano [@meta2023]. O relato é de quem construiu a ferramenta. E ela só age quando não há mais uso. Amparo usava. Nenhum robô teria feito a conversa que faltou.
+
+**Um degrau acima.** Uma principal mede migrações pela data em que o antigo saiu, e pergunta por mês quantas colunas estão "quase prontas". Honória olha para o prêmio de fevereiro. Ela festejou a fase 2, e a organização entendeu que o trabalho terminava ali. Nada no pedido dela dizia que alguém pagaria seis dias por uma coisa que os clientes nunca veriam. As 312 cobranças vieram dessa omissão, e não da tela de Eugênio.
+
 ## Quando duas pessoas mudam a mesma tabela
 As três fases supõem uma mudança por vez. Com duas equipes, elas se cruzam. Na segunda-feira, a equipe de contas expande `conta` para ter `centavos`. Na quarta, a equipe de cobrança copia a estrutura da tabela para um arquivo histórico e leva junto as duas colunas e **os gatilhos**. Na outra semana, a equipe de contas contrai. O histórico ficou com uma coluna que ninguém explica e um gatilho que falha.
 

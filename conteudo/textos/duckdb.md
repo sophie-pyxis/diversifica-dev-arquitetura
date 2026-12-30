@@ -313,7 +313,7 @@ $$ \frac{N - s - i}{N - i} = 1 - \frac{s}{N - i} \;\le\; 1 - \frac{s}{N}, $$
 porque $N - i \le N$. São $k$ fatores.
 :::
 
-Com um milhão de linhas e a amostra padrão, uma linha estranha escapa em 98% das vezes, dez escapam em 81% e cinquenta em 36%. Só com 145 linhas estranhas a chance de ver ao menos uma chega a 95%. O exercício 3 refaz a conta.
+Com um milhão de linhas e a amostra padrão, uma linha estranha escapa em 98% das vezes, dez escapam em 81% e cinquenta em 36%. Só com 145 linhas estranhas a chance de ver ao menos uma chega a 95%. O exercício 4 refaz a conta.
 
 A hipótese do sorteio é generosa. O DuckDB lê trechos contíguos, e defeitos de arquivo costumam vir juntos: uma semana com o aparelho quebrado, um mês de outro sistema. Valores agrupados escapam mais do que o teorema diz.
 

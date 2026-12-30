@@ -425,6 +425,49 @@ Os cortes de 80% e 40% são da aula, para começar a conversa. Não vêm de estu
 
 E há um piso. A SoundCloud conta que a falta de um recurso na plataforma empurrava para a criação de mais BFFs: sem um jeito de dizer "este parceiro só acessa estes endereços", ficava tentador criar um servidor inteiro para ele [@soundcloud2021a]. Quando o motivo de um BFF novo é permissão, limite ou registro, falta uma função no gateway. Sobra um servidor.
 
+## Duas telas, um servidor, e a tabela que dá razão às duas
+As quatro medidas acima podem discordar entre si, e aí cada lado cita a sua. É o que acontece em uma rede fictícia de lavanderias, com pessoas e números inventados. O mesmo BFF serve o aplicativo e o painel que fica dentro da loja.
+
+| Medida, em três meses | Resultado | Quem a cita |
+|---|---|---|
+| Campos em comum | 83% | Alzira, do aplicativo: "é um servidor só" |
+| Mudança conjunta | 3 de 46 entregas, ou 7% | Custódio, do painel: "são dois" |
+| Espera para publicar | 1 dia para o aplicativo, 12 para o painel | Ninguém, até a reunião |
+
+O aplicativo tem cinco pessoas e traz 86% dos pedidos. O painel tem duas. O servidor nasceu com o aplicativo, e quem aprova mudança nele é a equipe de Alzira. Ela nunca recusou nada a Custódio. A mudança dele espera a vez, depois das de quem publica todo dia.
+
+### O telefone de Janete
+A mudança parada desta vez é curta: aceitar pedido **sem** número de telefone. O BFF exige o campo, porque no aplicativo ele sempre existe. No painel, há quem não tenha celular, quem o tenha perdido e quem não queira dar o número.
+
+Janete atende no balcão da loja do centro. Para a roupa não ficar parada, ela digita o próprio telefone. No mês passado foram 61 pedidos. Os 61 avisos de "sua roupa está pronta" chegaram a ela, que ligava para quem tinha deixado algum recado e esperava os outros aparecerem.
+
+Nos números do aplicativo, está tudo bem. Nos do painel também: 61 pedidos completos, todos com telefone.
+
+### Três jeitos de ser justo com a mesma fila
+Alzira explica a ordem da fila sem maldade: "a gente atende primeiro o que alcança mais gente". Custódio responde: "quem usa o painel não tem outra porta". Os dois estão falando de justiça.
+
+O psicólogo Morton Deutsch deu nome a essa divergência em 1975. Dividir conforme a contribuição, dividir por igual e dividir conforme a necessidade são critérios diferentes, e as condições do grupo favorecem um ou outro [@deutsch1975]. É um trabalho de teoria, com hipóteses, e dele lemos o resumo. Ele não diz qual critério é o certo aqui. Ajuda a perceber que a discussão sobre campos em comum era, por baixo, outra discussão.
+
+Ponha os três na fila de revisão. Pela **contribuição**, o painel traz 14% dos pedidos e teria um dia de revisão a cada sete, o que já seria melhor do que hoje. Por **igualdade**, as duas equipes se alternam. Por **necessidade**, passa na frente o que impede alguém de ser atendido, venha de que tela vier.
+
+### O que cada um pagou
+Custódio queria um servidor só dele. Fez a conta do plantão e recuou: com duas pessoas, cada uma ficaria de sobreaviso 26 semanas por ano. Alzira queria manter tudo como estava, e não conseguiu explicar os 61 avisos.
+
+Ficou um servidor, com uma pasta do painel. Custódio publica o que está nela sem pedir licença, e a exigência do telefone sai na mesma semana. O que é comum continua com revisão das duas equipes, pela regra da necessidade primeiro. Em troca, o painel entra no plantão. Com sete pessoas na escala, são cerca de sete semanas por ano para cada uma; as cinco do aplicativo faziam dez.
+
+Alzira cede uma garantia: um erro da pasta vizinha pode derrubar o aplicativo dela. Custódio e a colega perdem noites que eram deles, e vão precisar de um mês de treino antes da primeira. Combinam o sinal de que não deu certo: duas quedas do aplicativo causadas pelo painel em um trimestre, e separam os servidores.
+
+::: exercicio Escreva a regra antes do próximo pedido
+Duas equipes dividem uma fila de revisão, e nenhuma sabe o que vai pedir na semana que vem. Escreva a regra de ordem, em até quatro frases, de modo que você a aceitasse nos dois lugares.
+:::
+::: solucao
+Uma versão: "Passa na frente a mudança sem a qual alguém não consegue ser atendido, e quem pede diz quem é essa pessoa e quantas são por semana. Entre as outras, as duas equipes se alternam. Nenhuma mudança espera mais de três dias úteis por revisão; passou disso, quem pediu chama as duas lideranças na mesma tarde. A lista e os dias de espera de cada tela ficam à vista, e a regra é revista em 1º de setembro."
+
+**Correção, de 0 a 5.** Diz qual critério vem primeiro, e não "conforme a prioridade" (2). Exige prova curta de quem alega necessidade, para a exceção não virar atalho (1). Põe um teto de espera e o que acontece quando ele estoura (1). Mede a espera dos dois lados (1). Se a sua regra só funciona quando a outra equipe é menor do que a sua, releia-a trocando os nomes.
+:::
+
+**Um degrau acima.** Uma principal desconfia de medida que cada lado cita pela metade, e pergunta pela linha que ninguém leu. Donato, o diretor, pôs duas telas em um servidor "para economizar" e não disse quem decidiria a ordem. Todo mês ele parabeniza o aplicativo pelos 86%. Parte desse número vem de um painel que recusa quem não tem telefone. O investimento segue o canal que cresce, e o canal cresce porque o investimento o segue.
+
 ## O campo que a tela esconde e a resposta entrega
 Um BFF preguiçoso repassa a resposta inteira do serviço e deixa a tela escolher. Funciona, e entrega à pessoa o que a tela não mostra. A OWASP, a organização que mantém a lista de riscos de segurança em APIs, trata disso no terceiro item da edição de 2023: uma API é vulnerável quando expõe propriedades sensíveis que aquela pessoa não deveria ler, e olhar a resposta costuma ser suficiente para achá-las [@owasp2023].
 

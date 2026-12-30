@@ -609,6 +609,62 @@ In this search we found no controlled experiment comparing the total cost of mai
 
 All three are right about different questions. For the official record, compensate: other people have already acted on what was there. To answer "how much did we overpay because of the defect?", create the alternative branch, compare and throw it away. The difference between the two results becomes the amount of **one** adjustment event in the official record. Retroaction works out the figure, and compensation records it.
 
+## The correction stays, and so does the name of whoever got it wrong
+Compensating preserves the trail. The trail has an author, and almost no design asks what happens to that person. The seed bank, the people and the numbers in this scene are fictional.
+
+A seed bank keeps 11,000 lots in cold storage. Each lot is a stream of events. In March, the history screen was opened to partner institutions, with every field showing. Look at what changed:
+
+| | Before March | After |
+|---|---|---|
+| Label corrections recorded per month | 26 | 9 |
+| Wrong labels with **no** correction, in the yearly check | 5 in 400 lots | 14 in 400 lots |
+
+Clotilde, the director, put the first row on a slide: "errors fall by 65%". The second row arrived in August. Hidden mistakes had gone from 1.25% to 3.5% of the lots checked. It is a small sample from one place, and it points to an uncomfortable explanation. People had not started making fewer mistakes. They had started reporting fewer.
+
+### Lot 3107
+Two years earlier, Nélio swapped the labels of two beans. He noticed the same day and recorded the correction, as the method asks. Forty grams had already gone out to three partners, who were told. The event says: `IdentificationError, responsible: Nélio`.
+
+In April, a visitor opened the lot and joked: "ah, you're the Nélio from 3107". Since then, he has noted swaps in a paper notebook and fixed the label without recording anything. Two colleagues do the same. He also went to Edvaldo, who maintains the system, and asked: "delete that row, I already corrected it".
+
+Edvaldo replied that events are not deleted. That is true, and it does not answer what Nélio said.
+
+- **Nélio** is protecting his own name. The honest correction, made on the day, has become the only thing the partners know about him.
+- **Edvaldo** is protecting the promise of the log. If he rewrites one row on request, what reason will he have to refuse the next?
+- **Eunice**, the curator, is protecting the science. Three partners sowed those seeds. In 2031, somebody will ask why two harvests differ, and the answer is in 3107.
+
+### What a curtain showed in a factory
+Ethan Bernstein followed a mobile phone factory in China where everything was in plain sight, on purpose. The teams hid from their supervisors the improvements they invented. Four lines chosen at random, counting each shift as one, were given a curtain around them. Defect-free output rose by as much as 10% to 15% after the first week and stayed ahead of the other 28 for five months [@bernstein2012, p. 20 to 22 of the manuscript]. Notice what the curtain did **not** remove: each line's output was still measured, hour by hour. The audience went, and the result stayed.
+
+A meta-analysis of 94 samples on electronic monitoring at work points the same way. It found no evidence that monitoring improves performance, and linked it to more stress. Where the monitoring was more transparent and less invasive, attitudes were better [@ravid2022]. We read the abstract of that one.
+
+That is one factory and many kinds of surveillance, and none of them is an event log. Bernstein warns that the single site is his study's largest limitation [@bernstein2012, p. 40 of the manuscript]. The bridge is ours: a history built to explain values becomes the monitoring of people on the day the screen shows the name.
+
+### The fact and the signature are two pieces of data
+| Way out | What is lost |
+|---|---|
+| Delete the event | the explanation of three sowings, and the word of the log |
+| Leave it as it is | the corrections nobody will record any more |
+| Keep in the event the fact and an authorship code; the name lives in another table, opened for a reason | conversion work, and direct contact between partner and technician |
+
+Eunice signed the third. The event is now called `LotReclassified` and states the reason, the date it went out, the date of the correction and the partners who were told. In place of the name goes `author: p17`. The 212 old streams are copied and transformed. By the criterion in the next part, nothing is lost: as long as the table exists, `p17` leads back to the person. For the same reason, `p17` is still personal data about somebody who works there, and [aula:titular] applies to them too.
+
+The price was written down. It is three weeks of Edvaldo's time. A partner's question now goes through Eunice's desk, and takes a day longer. And the rule does not grant anonymity. Whoever is investigating a pattern of swaps asks for the name, says why, and the request also becomes an event. If the pattern belongs to one person, the conversation is with them, in private.
+
+By November, corrections were back to 22 a month. It may have been the code, and it may have been Clotilde, who explained in a meeting why she had withdrawn the slide. The two things changed together, and nobody there can separate them.
+
+::: exercicio Write the correction that will stay for ever
+You recorded 4 °C in a cold room that was at 14 °C, and noticed three days later. Two lots have already gone out. Write the correction event, in up to five fields, and the message to whoever received the lots, in up to four sentences.
+:::
+::: solucao
+The event: `TemperatureCorrected; reading of 6 May; from 4 to 14 °C; reason: read the neighbouring sensor; lots affected: 812 and 840`. Authorship goes in by code, as in any event.
+
+The message: "Lots 812 and 840 spent up to three days at 14 °C, and not at 4 °C as we told you. The mistake was mine, in reading the sensor. We do not yet know whether germination has dropped; the test comes out on the 20th. Until then, I suggest not sowing the whole lot."
+
+**Marking, from 0 to 5.** The event gives the old value, the new one and the reason, with no adjective about the person (2). Connects the mistake to whoever was affected (1). The message owns the mistake in front of those who need to know (1) and separates what is known from what is still unknown (1). Lose a mark for writing "there was an inconsistency".
+:::
+
+**One step up.** When a principal reviews any permanent history, she asks "who appears here, to whom, and until when?". She asks before the first event, because afterwards it costs 212 copies. A director looks at her own slide. She was the one who rewarded the falling number, and for five months those who kept quiet looked better than those who recorded. Before celebrating fewer errors, she now asks for the second row of the table.
+
 ## Immutable up to what point?
 Of the 19 systems studied, 8 never changed an event, 3 allowed cut-offs with a copy kept for ever, and 8 changed events on some occasions [@overeem2021, p. 6-7]. The fact troubles anyone who teaches immutability as a commandment. It isn't a licence either. The authors record that the systems in the last group don't meet the goal of a complete audit trail.
 

@@ -448,6 +448,40 @@ The Apache data gives one more reason to refuse the scoreboard. People linked in
 
 There is an obligation too. The name in the commit is personal data. Using it to understand a change and using it to assess somebody are different purposes, and the second needs a legal basis, transparency and a conversation. The law is the subject of [aula:lgpd]; for your own case, speak to the data protection officer or a lawyer. The rule for living together fits on one line: **the dashboard shows the version, the system and the task, and never a ranked list of people**.
 
+## The person who wrote the right link was the first to be found
+A fictional chain of opticians delivered 212 pairs of glasses with the lens turned a few degrees out of place. Whoever wears them gets a headache and blames the new frame. At ten in the morning, a franchisee threatens to go to the press. At four minutes past ten, the team already has a commit: “LENS-88, rounds the lens axis, requested by the laboratory”. Author: Mirela.
+
+The link did what it promises. In four minutes it led from the defect to the change, the request and the version. Adalgisa, the director, writes to the group: “who is Mirela?”.
+
+The full answer took three days. The rounding on its own bent no lens at all. In the same week, somebody had adjusted the cutting machine, which began to round as well. That second adjustment had no task, no commit and no date. It was found because Josias, head of the laboratory, said on the Thursday: “I think that was me”.
+
+Notice the unfairness built into the method. **The trace lights up those who recorded.** Those who did not record only appear if they speak. Between 10.04 on Monday and Thursday afternoon, one careful person carried alone an error in two parts. The whole team watched, and drew a conclusion about well-written commits.
+
+Adalgisa had a reason too. By 6 p.m. she had to say something to 40 franchisees, and “we are looking into it” sounds like an excuse. A name closes the conversation. And she did not yet know that there was a second cause: nobody did. Josias, for his part, was afraid of losing his post, and it took him three days to overcome the fear. Calling that cowardice is comfortable for anyone who was not in his place.
+
+**The order that came next.** The following week, the director demanded a link on 100% of changes, with a report on Fridays. The rate went from 61% to 98% in a month. Aurélio, the chain's principal, drew 40 changes at random and looked at the time when each link had been written. Twenty-six were from a Friday, between 4 and 6 p.m., days after the work. The number rose, and the memory it was meant to keep had already gone.
+
+An experiment from another field shows how large that gap can be. Arthur Stone and colleagues asked people with chronic pain to note down their pain three times a day, at set times. Forty of them used a paper diary that, without their knowing it, recorded when it was opened. By the dates written in it, 90% of the entries were on time. By the sensor, 11%. On 32% of days the diary was never opened, and yet almost all the entries for those days were reported as made on time. With an electronic diary, which accepted entries only at the set time and prompted with a sound, 94% were on time [@stone2002]. Two cautions: part of the team worked for the company behind the electronic diary, and patients noting pain are not programmers noting tasks. What carries across is Aurélio's question: **was the record made when the thing happened, or when the demand arrived?**
+
+**The decision.** Aurélio saw two defensible ways out.
+
+Keep the report and tighten it: refuse a change with no link at the moment of delivery. Adalgisa gains a true number to show the franchisees. The laboratory, which does not go through that gate, stays invisible.
+
+Drop the report and change the question: the dashboard now shows **defects whose cause was found within a day**, and machine adjustments get a line in a shared logbook. It measures what matters and includes Josias. But the director spends a quarter without the 98% she had already announced.
+
+He recommended the second, with a condition only Adalgisa could meet. She wrote to the chain: “the cause was two adjustments added together. One was recorded, and that is why we found half the answer in four minutes. The other was not, because we never gave the laboratory a place to record it”. One franchisee replied that this was washing their hands of it. A name would have sounded better, for a week.
+
+::: exercicio The message at four minutes past ten
+The link has pointed to someone on your team, the cause is not settled yet, and the director asks “who was it?”. Write the reply to the director, to be read in two minutes, and the message to the person it points to. Then say where, in your company, a change can happen without leaving a trace.
+:::
+::: solucao
+To the director: “At 10.04 we found a change linked to the defect, requested by the laboratory and reviewed by two people. It does not explain everything. At 5 p.m. I will tell you what we have ruled out. For the franchisees, you can already say this: cutting has stopped, and the 212 customers will receive new lenses.” To the person: “Your record saved us days. Your name is on the commit and is not going into the outside message. I'd like your help to find what is missing. How are you?” Places with no trace tend to be a machine's settings, a spreadsheet of parameters and the adjustment made over the phone.
+
+**Marking, from 0 to 5.** Separates the change that was found from a proven cause (1). Gives the director something she can say today (1). Does not send the name outside, nor lie if asked (1). Speaks to the person before they hear it from others (1). Points to a real place with no trace, and who uses it (1).
+:::
+
+**One step up.** A principal designs the trace with the worst day in mind: if it only reaches those who program, the blame will live with those who program. A director rereads her own sentence from ten in the morning. With “who is Mirela?”, she taught the whole company the price of a clear commit, and the Friday links were the answer. The question that would have brought Josias forward on Monday was a different one: “what else changed that week, anywhere?”.
+
 ## In Brazil, the rule speaks of operations, and the research speaks of strategy
 Banks hear that “the Central Bank demands traceability”. It does, of something else. Resolution CMN 4,893 deals with cyber security. Since the amendment of December 2025 it has said that traceability mechanisms must cover **transactions and operations**: audit trails of end-to-end processing, a defined retention period and secure storage of the trails. The same article orders the controls to be applied in the development of systems too [@cmn4893, art. 3]. The text mentions neither commit nor task. Connecting change and request is a good way to support those controls, and presenting it as the letter of the rule is a mistake that the first attentive auditor will take apart. The full treatment is in [aula:rastrear5274].
 

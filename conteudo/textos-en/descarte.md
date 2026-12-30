@@ -312,6 +312,51 @@ The guarantee is the model's. A real system has a delay between moving the dimme
 ## Making everything a priority
 The most common way to lose shedding isn't technical. Each team has a sincere reason to be essential. The condition in the previous part gives an objective defence: the sum of essential demands at the peak must fit the capacity with room to spare. Google writes it as an obligation: services should have capacity for all the expected traffic of the two highest classes [@forero2016]. Whoever wants to join the top class pays the machine bill. The discussion moves from "who is important" to "who has reserved".
 
+## Who the person behind the dropped request is
+Whoever reserved gets in, and whoever has no means to pay for the reservation stays out. That rule works between teams in the same company. When the request comes from people outside it, someone has to say who "the low class" is while looking them in the face. The scene is composite and fictional, with made-up numbers.
+
+A food bank takes orders online on Mondays at 8 am. There are 240 at once, and the system can only process 100 before the lorries leave with the fresh food. The rest wait until Tuesday, with whatever is left. Amaro, who looks after the system, applied this lesson's rule: value divided by cost. Each order costs nearly the same to process, so he sorted by **kilos**. The dashboard improved that same week.
+
+There are 40 large organisations, averaging 700 kg, and 200 small ones, from 30 to 90 kg. The 40 large ones get in, and so do the 60 largest of the small: 32,860 kg, 82% of everything ordered. That leaves out 140 kitchens. Because the order depends on size, they are **always the same 140**.
+
+One of them is Tomásia's, who makes lunch for 45 people in a church hall. She orders 38 kg. For seven Mondays she has been told "try again later", and for seven Mondays she has tried. The program calls her a "low-value request".
+
+### Nobody decided this, and everybody helped
+**Gildo**, in logistics, is measured by kilos delivered. Fresh food that doesn't go out spoils, and one full lorry to one place costs less than ten stops.
+
+**Zoraide**, who visits the kitchens, knew. She said in a meeting that "the small ones are suffering", and the sentence never became a number. She also depends on Gildo for her own deliveries.
+
+**Amaro** solved what he was asked to solve: keeping the system up. He had never heard Tomásia's name. When he does, his first reaction is to defend the sum, which is right. What he chose without noticing was the **value**, when he swapped "lunch" for "kilo".
+
+### When those who receive help to write the rule
+Min Kyung Lee and colleagues worked with a similar organisation, which takes food donations to charities. Twenty-three people, among them donors, volunteers, charities and staff, each built their own model of who should receive, and the models voted. Applied to five months of donations already made, the joint rule shared things out better than the manual work. The half of the charities that received least went from about 5% to about 20% of the donations. The distance travelled didn't increase [@lee2019, p. 10, 24 and 25].
+
+The limit is a serious one. It was a test on the past, not a rule in use, and the people the charities serve didn't take part [@lee2019, p. 29]. The weight of the vote was also unequal, by the participants' own choice: 46% for the organisation and 24% for the charities [@lee2019, p. 16]. Taking part doesn't mean being in charge.
+
+### Three rules, and what each one takes away
+| Rule | Kilos on Monday | Who is left out |
+|---|---|---|
+| By kilo (today) | 32,860 | the same 140, every week |
+| A draw among the small ones | 31,600 on average | 140 different ones; by bad luck, some 48 go four weeks without getting in |
+| Whoever was left out goes first the following week | 31,600 on average | 140 a week, and none for more than four weeks |
+
+The third costs 1,260 kg per Monday, nearly 4%. That is real food, and part of it may spoil. Gildo says so, and he is right to. It also means four more stops per route, with kitchens far from one another.
+
+They choose the third, with three conditions. Gildo's target now has two lines, kilos and kitchens served in the month, because without that he would be punished for following the rule. The refusal now tells the truth: "there was no room today; your kitchen goes in next Monday". And the rule is shown to six kitchens before it takes effect, with Zoraide in the room. One of them points out what nobody had seen: a kitchen that only opens on Wednesdays can't receive on a Monday, and would lose its turn.
+
+One question remains unanswered. A kitchen that makes 45 lunches and one that makes 20 are worth one place each. Someone will find that unfair, and will be partly right.
+
+::: exercicio Give the lowest class a name
+Your system drops one category of requests when it is full. Write to the person who decides, in up to six sentences, saying who those people are and what you propose.
+:::
+::: solucao
+One version: "Gildo, on Mondays we refuse 140 kitchens, and under the current rule they are always the same ones, those that order less than 72 kg. One of them serves 45 lunches and has gone seven weeks without fresh food. The rule does what we asked for, which was more kilos. I propose that whoever was left out goes first the following week. That costs some 1,260 kg a week, about 4%, and more stops on your route. If your target doesn't change with it, I don't think it is fair to start."
+
+**Marking, from 0 to 5.** Says who is refused, in words other than "low priority" (1). Shows whether they are always the same (1). Puts a number on the cost of the change (1). Recognises what the current rule protects (1). Deals with the target of whoever will carry it out (1). Exposing a person's name without having asked them loses a mark.
+:::
+
+**One step up.** Faced with any shedding order, a principal asks "who never gets through?", and wants the list before the chart. A director sees that the 82% she showed the donors last month was made of 140 absences. She was the one who asked for "more kilos with the same team". The system obeyed, and the only warning arrived as a feeling, in a meeting where she was asking for data.
+
 ## Classifying the person or classifying the session
 Two pieces of work disagree on a choice that looks small. Mourão, in a master's dissertation at the University of São Paulo, proposed admission by **session**: a web server accepts a new session only when it estimates that it can carry it to the end, and her results indicate stability and better service to sessions [@mourao2006]. The reasoning is good: a purchase abandoned at the last step wastes all the previous ones.
 

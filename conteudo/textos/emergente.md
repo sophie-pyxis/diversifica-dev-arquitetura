@@ -488,6 +488,42 @@ A pergunta que protege os dois lados é a mesma: "**quem perde se esta escolha e
 **Onde cada um acerta:** dentro de um time que conversa todo dia, com poucos dependentes, a emergência ganha. Entre times, com dados gravados, gente de fora ou norma no meio, ganha a intenção. O engano dos dois lados é escolher **um** modo para o sistema inteiro. A unidade é a decisão, uma por uma.
 :::
 
+## Quatro datas de uma decisão que ninguém quis assinar
+Uma empresa fictícia de armazéns refrigerados guarda peixe, sorvete e vacina de rebanho. Cada palete leva uma etiqueta com o código do lote. Siga a história pelo calendário.
+
+**4 de maio.** Dois clientes grandes pedem formatos diferentes de código. Duílio, diretor comercial, já disse sim aos dois. Saulo, principal de arquitetura, percebe o choque e escreve na ata: "o formato do lote vai emergir do uso". Ele tem um argumento bonito sobre aprender antes de decidir. Tem também um motivo que não escreveu: escolher um formato é desmentir Duílio na frente da diretoria.
+
+**19 de maio, 2h40.** Chegam 60 paletes sem código que o sistema aceite. Wanda, supervisora da noite, telefona para dois números e ninguém atende. O peixe não espera na doca. Ela põe um "-B" no fim do código e manda guardar. Funciona.
+
+**30 de junho.** Há 4.100 paletes com "-B". O faturamento lê o hífen como erro, e três clientes recebem cobrança em dobro.
+
+**2 de julho.** Na reunião, alguém pergunta quem autorizou o "-B". Olham para a escala da noite.
+
+Wanda tomou a decisão que quatro pessoas mais bem pagas tinham evitado. Ela não podia adiar, e por isso é a única com o nome na história. É esse o detalhe a guardar: **a escolha que a ata chama de emergente desce até encontrar alguém que não pode esperar.**
+
+Ninguém ali quis o mal de Wanda. Duílio lutava para não perder um contrato que paga dois armazéns, e nunca soube que "cada um com o seu código" tinha custo. A diretora de operação, Graça, leu "vai emergir" e supôs que havia um plano. Saulo pensou em falar com Duílio na semana seguinte, e a semana seguinte trouxe outro incêndio.
+
+Mary Steffel, Elanor Williams e Jaclyn Perrmann-Graham estudaram o gesto de passar uma escolha adiante. Em uma série de experimentos, as pessoas delegavam mais quando a escolha afetava outra pessoa, e sobretudo quando todas as opções eram ruins. Evitar a culpa explicava uma parte. A outra parte era não querer sentir-se responsável pelo mau resultado de alguém, mesmo sem ninguém saber de quem foi a escolha [@steffel2016]. Uma opção ruim para um dos clientes é exatamente a mesa de Saulo.
+
+O estudo também contraria a nossa história. As participantes evitavam passar a decisão a quem estava **abaixo** delas, porque a culpa voltaria. Saulo não delegou a Wanda, e juraria isso com sinceridade. Ele não delegou a ninguém, e o turno da noite fez o resto. Omitir alcança quem a delegação pouparia. Essa comparação é da aula. Do estudo, lemos o comunicado da universidade da primeira autora, e não o artigo, que não abriu; as situações eram imaginadas, como reservar um hotel.
+
+**O que Saulo podia fazer em 4 de maio.** Decidir ele mesmo e comunicar: resolve em um dia, e ele descobre em seguida que não tinha mandato para contrariar o comercial. Levar o choque aos dois diretores, com data: expõe Duílio, custa uma relação que levou anos, e a decisão pode demorar. Declarar a espera, com uma regra para a madrugada: ninguém perde a face, e fica um provisório que cria raiz.
+
+**O que ele fez em 2 de julho.** Falou antes que a pergunta chegasse a Wanda. "O '-B' foi a resposta certa a uma pergunta que eu deixei aberta em maio. Eu sabia do choque entre os dois formatos e escrevi 'vai emergir' para não levar o assunto a esta mesa. O erro é meu, e o conserto também." Depois pediu uma decisão a Graça e a Duílio, os dois juntos, até sexta: um código interno da empresa, com o código de cada cliente em um campo ao lado.
+
+Custou. Duílio ouviu em público o que deveria ter ouvido em maio, em particular, e passou um mês respondendo a Saulo por e-mail e com cópia. Reetiquetar os 4.100 paletes levou nove noites. E um dos clientes, que tinha a promessa por escrito, ganhou um desconto.
+
+**Um degrau acima.** Quem é principal tem um teste para o próprio "vamos esperar": se a conversa que falta fosse agradável, eu já a teria tido? Se a resposta é sim, não é arquitetura, é medo, e o medo pede ajuda, e não um princípio. Uma diretora no lugar de Graça vai mais fundo. Dois "sim" incompatíveis saíram da empresa porque a comissão de Duílio conta contratos assinados, e ninguém o obriga a perguntar à operação. Fui eu que aprovei essa conta? Então o "-B" também leva a minha assinatura.
+
+::: exercicio Ache o sujeito da frase
+Procure, nas atas do seu projeto, uma frase sem sujeito sobre uma escolha: "vai emergir", "será definido", "vemos depois". Reescreva-a com quem decide, até quando, o que vale enquanto isso e **quem vai esbarrar nela primeiro, a que horas do dia**. Acrescente uma linha que você não poria na ata: o motivo pelo qual ninguém a tinha escrito assim.
+:::
+::: solucao
+Exemplo: "Graça e Duílio escolhem o formato do lote até 11 de maio. Até lá, vale o código do cliente A para todos, e o cliente B recebe um número provisório da lista na doca. Quem esbarra nisto primeiro é o turno da noite, às 2h; o telefone de plantão é o do Saulo." E a linha de fora da ata: "ninguém queria dizer ao comercial que os dois 'sim' não cabem juntos".
+
+**Correção, de 0 a 5.** Põe um nome com autoridade, e não "o time" (1). Tem data (1). Tem uma regra provisória que a pessoa da ponta consiga aplicar sozinha (1). Nomeia quem esbarra primeiro, e lhe dá a quem telefonar (1). A linha privada é honesta e não vira acusação (1).
+:::
+
 # agora
 ## Exercícios, do reconhecimento à decisão
 

@@ -611,6 +611,50 @@ Meiklejohn e colegas levam a ideia a serviços inteiros: a ferramenta deles part
 **A diferença real.** O balde protege a dependência da amplificação, e a primeira chamada continua funcionando como sonda. O disjuntor protege também **quem chama**, que não fica preso esperando. Se a sua espera já é limitada por prazos curtos e por um limite de simultâneas, o disjuntor acrescenta pouco. Se cada chamada presa custa caro e há uma boa alternativa, ele acrescenta muito. A decisão da aula tem alternativa pronta, e por isso o mantém. Sem ela, a segunda opção da tabela, prazo e resposta alternativa, seria a primeira escolha.
 :::
 
+## Cinco camadas, uma palestra e uma frase que não se devia dizer
+O debate anterior fala de técnica. Este começa quando alguém desconfia do motivo de quem propõe. A empresa, as pessoas e os números desta cena são fictícios.
+
+Uma empresa de manutenção de elevadores consulta o catálogo de peças de um fornecedor 3 mil vezes por dia. A consulta falha 15 vezes. Em cada uma, há alguém parado em uma casa de máquinas. Jandir propõe a pilha completa, com malha de serviço, em todas as 14 dependências da empresa. O documento é bom. Na última página, ele conta que uma palestra dele sobre o assunto foi aceita em um congresso, em outubro.
+
+Rosângela, que lidera a área técnica, diz na reunião: "isso resolve o problema do seu currículo, e não o nosso". Faz-se um silêncio. Ninguém discute mais o catálogo de peças.
+
+### O que a frase estragou
+Ela pode até ser verdadeira. E não ajuda, por três razões.
+
+**Não dá para conferir.** Jandir só pode negar, e negar parece confirmar. **Não avalia a proposta.** Um projeto ruim de alguém desinteressado continua ruim, e o contrário também vale. **E serve para os dois lados.** Há três anos, Rosângela trouxe a fila de mensagens que só ela sabe operar. A promoção veio seis meses depois. Ninguém comentou, e todos na sala lembraram.
+
+Jandir tem interesses, como todo mundo ali. Quer aprender algo que o mercado pede. E quem pede é a própria empresa: o anúncio de vaga aberto naquela semana exigia "experiência com malha de serviço", que ela não tem.
+
+Fritzsch e colegas ouviram 591 pessoas da área e deram nome ao fenômeno. Entre quem se candidata, cerca de 82% acreditavam que usar tecnologia em alta as torna mais atraentes. Entre quem contrata, perto de 60% admitiram que a moda influencia as vagas [@fritzsch2021, p. 5]. O mesmo estudo contraria a pressa de Rosângela. Ao dizer o que pesa na escolha, as pessoas deram a maior nota aos requisitos do sistema, 3,54 de 4. A tecnologia em alta ficou em terceiro lugar entre quatro fatores, com 1,72. Cerca de 20% disseram já ter usado algo da moda sabendo que não servia [@fritzsch2021, p. 5]. São respostas de quem quis responder, perto de 90% da Alemanha, e os autores não falam em causa [@fritzsch2021, p. 8]. Um em cinco justifica **perguntar**. Não justifica afirmar.
+
+### A pergunta que trouxe a reunião de volta
+Fabíola, que atende os técnicos de campo, não entende de malha. Ela pergunta: "dessas 15 falhas, quantas cada camada resolve?".
+
+Jandir tinha o dado e não o tinha mostrado. Doze das 15 são passageiras: a segunda chamada responde. As outras três vêm juntas, quando o fornecedor sai do ar.
+
+| | O que resolve | O que passa a existir |
+|---|---|---|
+| Prazo, uma repetição e o catálogo de ontem com a data | as 12, e as três ganham uma resposta útil na maioria dos casos | três números para calibrar, em um lugar |
+| A pilha completa em 14 dependências | as mesmas 15 | seis números por dependência, 84 ao todo, e uma malha que duas pessoas levam três meses para pôr no ar |
+
+A pilha completa tem um argumento que a tabela esconde. Se uma das outras 13 dependências travar em um dia cheio, o limite de simultâneas segura a queda, e a versão pequena não. Jandir disse isso, e estava certo. Só que ninguém tinha medido nenhuma das 13.
+
+### O que ficou combinado
+A versão pequena entra no catálogo em duas semanas. Jandir ganha um mês para medir as 13 dependências, com uma regra escrita antes: a que mostrar falhas em sequência ou chamadas presas recebe disjuntor e limite. A malha fica recusada, com o gatilho anotado: cinco dependências nessa situação.
+
+A escolha tem preço. Ele perde o projeto que queria. A palestra muda de título para "o que medimos antes de dizer não", e talvez renda menos convites. A empresa corre o risco de perdê-lo, e sabe disso. Rosângela falou com ele a sós no mesmo dia: "eu julguei o seu motivo em público, e devia ter perguntado pelos números. Vou dizer isso na próxima reunião". Disse. E pediu que a segunda pessoa a aprender a fila dela fosse ele.
+
+::: exercicio Responda à proposta, e não ao motivo
+Uma colega propõe trocar um sistema que funciona por outro que está na moda. Você desconfia do interesse dela. Escreva o comentário que deixaria no documento, em até seis frases.
+:::
+::: solucao
+Uma versão: "O problema da página 1 é real: 15 consultas por dia falham. Faltou, para eu decidir, saber quantas delas cada peça resolve. Prefiro começar pela versão com prazo, repetição e catálogo de ontem, que você descreve na página 4. O que nós perderíamos com ela? Se a medida mostrar falhas em sequência em outras dependências, eu apoio o passo seguinte. E quero entender o que você gostaria de aprender neste projeto, porque talvez caiba de outro jeito."
+
+**Correção, de 0 a 5.** Reconhece o problema que a proposta resolve (1). Pede um dado que mudaria a sua opinião (1). Oferece uma alternativa e pergunta o que ela perde (1). Diz em que condição apoiaria a proposta inteira (1). Trata a vontade de aprender como assunto legítimo e à parte, sem insinuar (1). Zero para quem escreve "currículo" no documento.
+:::
+
+**Um degrau acima.** Uma principal põe uma pergunta fixa no modelo de proposta: "quem aprende com isto, e quem vai cuidar disto daqui a dois anos?". Feita a todos, inclusive a ela, a pergunta deixa de acusar. Uma diretora lê o anúncio de vaga e a proposta lado a lado. Foi a empresa que disse ao mercado, e aos seus, que malha de serviço vale promoção. Ela também se pergunta quando alguém foi promovido ali por ter deixado de construir algo.
+
 ## O que ainda está em aberto
 ::: aberto Proteção contra falhas que ninguém previu
 **De onde vem.** Bronson e colegas afirmam que as técnicas conhecidas nasceram depois de cada incidente, e que um modo sistemático de construir sistemas resistentes a falhas persistentes **desconhecidas** continua em aberto [@bronson2021, resumo].

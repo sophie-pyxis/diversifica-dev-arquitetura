@@ -485,6 +485,44 @@ A project of this kind tends to divide people into two groups without saying so.
 
 Deal with this in the plan. Rotation between the two sides, a part in designing the new system, recognition for each journey **removed** and a frank conversation about what each person will do next. Larson recommends keeping most of the celebration and recognition for completion, because starting without finishing often creates more debt [@larson2018]. You can go further: celebrate with whoever switched the machine off, and invite whoever switched it on for the first time.
 
+### The night calls the dashboard does not show
+The scene is composite and fictional, with invented numbers. A publisher of school textbooks is moving the schools' orders to a new system, one journey at a time. Murilo leads nine people on the new side. Ismênia, with three colleagues, has kept the old one going for twelve years. The programme's dashboard shows journeys completed. On Friday she asks for her usual conversation with Cássia, the director, and brings two sheets.
+
+The first is the on-call notebook. In six months there were 31 calls in the small hours, all answered by her team. In 22 of them the old system was fine: the failure was in the data copy between the two sides, a piece born with the new project. The second sheet is a job offer.
+
+"I'm not asking for a rise," says Ismênia. "I'm letting you know. In the last two years, three people were promoted on the new side and none on mine. I get woken by the bridge that they built."
+
+Murilo, called in afterwards, is surprised, and the surprise is sincere. He warned in March that the copy was fragile. The answer he got was a deadline. As the failures are fixed before eight in the morning, he concluded they had stopped.
+
+### Three sums, and none of them is free
+Cássia uses the timescale sum from "Watch it run". There are 60 units of work left in the old system. The team migrates 6 a month, and 2 new ones come in.
+
+| Path | What happens | Months to the end |
+|---|---|---|
+| Leave it as it is, if Ismênia stays | $60/(6-2)$ | 15 |
+| Leave it as it is, if she goes and the pace drops to 3 | $60/(3-2)$ | 60 |
+| Rotation: three months at 4 a month, and then the pace returns | $3 + 54/(6-2)$ | 16.5 |
+
+The rotation puts two people from the new side on call, with Ismênia beside them, and two from the old side into designing the next journeys. It costs a month and a half and the date Cássia had announced. The pace of 3 without Ismênia is a guess, and so is the return to 6. The sum does not prove the rotation right. It shows that the scenario nobody had written down is the most expensive one.
+
+There is another reasonable way out: a bonus for Ismênia to stay until the end. It is quicker, delays nothing and recognises her work. But it keeps one person waking up for somebody else's piece, and it buys time instead of spreading what she knows.
+
+### What is known about moving people around
+A team at the Federal University of Pernambuco, in Brazil, listened to 48 people in a large software organisation that used job rotation. Variety and learning improved. Mental load and the risk to performance went up as well, and those who moved a lot received less feedback on their own work. The conclusion asks for balance [@santos2016]. Later, a questionnaire with 126 professionals from 40 companies brought a harsher result: the more intense the rotation, the **lower** the satisfaction and the **higher** the burnout [@santos2019, p. 142 and 143]. This is an association, and not proof of a cause. The authors point out that many other studies found the opposite, and that the sample was not drawn at random [@santos2019, p. 143 and 144].
+
+We read the abstract of the first and the results and limits of the second. Both deal with moves between projects, and not between the old and the new sides of one system. The lesson for Cássia is about the dose: a three-month rotation, with a beginning and an end, chosen by those who go, and with someone to tell each person how they are doing.
+
+**One step up.** A principal adds a fifth number to the programme's board: out-of-hours calls, by piece and by who answered. With it, Murilo would have known in April. Cássia looks at her own signature on the three promotions. She rewarded journeys completed, and those who held the completed journeys up at night did not appear in the criterion. The publisher did not forget Ismênia's team. It told them, twice a year, what they were worth.
+
+::: exercicio Monday's answer
+Write what Cássia says to Ismênia on Monday, in up to eight sentences. She cannot promise a promotion, because the committee only meets in May.
+:::
+::: solucao
+One version: "I read the notebook. Of the 31 calls, 22 came from the data copy, and your team answered every one. I rewarded the journeys and did not look at this; the mistake is mine. From the 1st, two people from Murilo's team join the rota, and the copy becomes his. I want you in the design of the next three journeys, if that interests you. In May I will take your name to the committee, with the notebook, and I cannot guarantee the result. If the offer you have is better for you, I understand, and I ask that we agree the handover. What have I left out?"
+
+**Marking, from 0 to 5.** It uses her numbers, and not a compliment (1). It owns the decision that caused the problem (1). It changes the rota with a date and an owner, without depending on her staying (2). It separates what is decided from what is not (1). Anyone who offers money and leaves the calls where they were loses a point.
+:::
+
 # agora
 ## A journey's contract, on one page
 Fill in one of these sheets **before** diverting the first request. It is filled in for Alameda's statement enquiry, with invented values.

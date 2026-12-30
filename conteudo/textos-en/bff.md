@@ -425,6 +425,49 @@ The 80% and 40% cut-offs belong to this lesson, to start the conversation. They 
 
 And there is a floor. SoundCloud says that a feature missing from the platform pushed people towards creating more BFFs: with no way of saying "this partner may reach only these endpoints", it was tempting to create a whole server for them [@soundcloud2021a]. When the reason for a new BFF is permission, limits or logging, what is missing is a function in the gateway. One server too many.
 
+## Two screens, one server, and a table that proves both right
+The four measures above can disagree with one another, and then each side quotes its own. That is what happens in a fictional chain of launderettes, with made-up people and numbers. The same BFF serves the application and the kiosk inside the shop.
+
+| Measure, over three months | Result | Who quotes it |
+|---|---|---|
+| Shared fields | 83% | Alzira, from the application: "it's a single server" |
+| Joint change | 3 of 46 releases, or 7% | Custódio, from the kiosk: "there are two" |
+| Wait to release | 1 day for the application, 12 for the kiosk | Nobody, until the meeting |
+
+The application has five people and brings in 86% of the orders. The kiosk has two. The server was born with the application, and Alzira's team approves every change to it. She has never refused Custódio anything. His change waits its turn, behind those of people who release every day.
+
+### Janete's phone number
+This time the change that is stuck is a short one: accept an order **without** a phone number. The BFF requires the field, because in the application it always exists. At the kiosk there are people who have no mobile, people who have lost theirs and people who would rather not give the number.
+
+Janete works at the counter of the town-centre shop. So that the clothes don't sit there, she types in her own number. Last month she did it for 61 orders. All 61 "your clothes are ready" messages came to her. She rang the customers who had left some way of being reached, and waited for the others to turn up.
+
+In the application's numbers, all is well. In the kiosk's too: 61 complete orders, every one with a phone number.
+
+### Three ways to be fair with the same queue
+Alzira explains the order of the queue without malice: "we start with whatever reaches most people". Custódio replies: "people who use the kiosk have no other door". Both are talking about fairness.
+
+The psychologist Morton Deutsch gave names to this divergence in 1975. Sharing out by contribution, sharing out equally and sharing out by need are different criteria, and the conditions of a group favour one or another [@deutsch1975]. It is a work of theory, with hypotheses, and we read its abstract. It doesn't say which criterion is right here. It helps you to see that the argument about shared fields was, underneath, a different argument.
+
+Put all three in the review queue. By **contribution**, the kiosk brings in 14% of the orders and would have one day of review in every seven, which would already beat today. By **equality**, the two teams alternate. By **need**, whatever stops someone being served goes first, whichever screen it comes from.
+
+### What each of them paid
+Custódio wanted a server of his own. He worked out the on-call rota and drew back: with two people, each would be on call 26 weeks a year. Alzira wanted to keep everything as it was, and couldn't explain the 61 messages.
+
+One server stayed, with a folder for the kiosk. Custódio releases what is in it without asking permission, and the phone requirement goes that same week. Whatever is shared still gets reviewed by both teams, under the rule of need first. In exchange, the kiosk team joins the on-call rota. With seven people on it, that is about seven weeks a year each; the application's five used to do ten.
+
+Alzira gives up a guarantee: a mistake in the folder next door can bring her application down. Custódio and his colleague lose nights that used to be theirs, and will need a month's training before the first one. They agree on the sign that it has failed: two application outages caused by the kiosk in one quarter, and they split the servers.
+
+::: exercicio Write the rule before the next request
+Two teams share a review queue, and neither knows what it will ask for next week. Write the rule for the order, in up to four sentences, so that you would accept it in either position.
+:::
+::: solucao
+One version: "A change goes first when, without it, someone can't be served, and whoever asks says who that person is and how many there are a week. Among the rest, the two teams alternate. No change waits more than three working days for review; after that, whoever asked calls both leads together that afternoon. The list and the days each screen has waited are open to all, and the rule is reviewed on 1 September."
+
+**Marking, from 0 to 5.** Says which criterion comes first, and not "according to priority" (2). Asks for short proof from whoever claims need, so that the exception doesn't become a shortcut (1). Sets a ceiling on the wait and says what happens when it is passed (1). Measures the wait on both sides (1). If your rule works only when the other team is smaller than yours, read it again with the names swapped.
+:::
+
+**One step up.** A principal is wary of a table that each side quotes by halves, and asks about the row nobody read. Donato, the director, put two screens on one server "to save money" and didn't say who would decide the order. Every month he congratulates the application on its 86%. Part of that number comes from a kiosk that turns away anyone without a phone. The investment follows the channel that grows, and the channel grows because the investment follows it.
+
 ## The field the screen hides and the answer gives away
 A lazy BFF passes on the service's whole answer and lets the screen choose. It works, and it hands the person what the screen does not show. OWASP, the organisation that keeps the list of API security risks, deals with this in the third item of its 2023 edition: an API is vulnerable when it exposes sensitive properties that the person ought not to read, and looking at the response is usually enough to find them [@owasp2023].
 

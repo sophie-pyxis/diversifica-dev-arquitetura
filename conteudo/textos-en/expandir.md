@@ -783,6 +783,49 @@ The opposite mistake also exists, contracting too early by trusting a short coun
 
 Three habits help. Open the task to contract **on the same day** as the one to expand, with a date and a name. Mark the old column in the database itself, with a comment that gives the replacement and the date. And turn off the tap: a test that fails when new code mentions the old column. The sum that shows why the tap comes before the bucket is in [aula:paralela].
 
+## The party was held at phase 2
+What remains is to say **why** the contraction does not come. It is rarely forgetfulness. Take a fictional bicycle-hire network in which every person acted well.
+
+The `trip` table held `minutes`, cut downwards. The service came to need `seconds`. In February, Tarsila's team expanded, backfilled, put in the triggers and moved the app to the new column. No stoppage at all. Honória, the director, gave the team the quarter's prize, and by March they were all on the parking map.
+
+In October, 312 people were charged £5 after the website had told them the trip would be free. Trips are free up to 30 minutes. A trip of 30 minutes and 40 seconds has `minutes` equal to 30 and `seconds` equal to 1,840. Eugênio, hired in August, built the website screen and used the column with the clearer name. The billing program used the other one. The amount was £1,560. The mistrust cost more.
+
+### Three "not now"s, all reasonable
+Between March and October, the contraction task was postponed three times. Nobody hid it.
+
+The person who asked to wait was Amparo. She answers for the monthly report to the city council, with fourteen queries that read `minutes`. In March there was an audit. In June, the half-year close. In September, the contract renewal. If the report is late, the fine and the phone call come to **her**. The old column gives her no work whatever. The new one would give her a week of it.
+
+Tarsila accepted the three requests, with relief. Contracting appears nowhere in the team's appraisal. The map does.
+
+Eugênio thought the fault was his. At the review, nobody told him that there were two columns, because everyone in the room already knew.
+
+### The sum that was missing from the conversation
+There are three defensible paths.
+
+**Leave both, and write that down.** It costs a comment in the database and a test that blocks new code using `minutes`. It protects Amparo and the map. It keeps the triggers for ever, and the next newcomer.
+
+**Set the date and give notice.** On 30 November the column goes. Tarsila keeps to the plan, and the December report is Amparo's problem. It is the option that looks most like discipline, and the one that moves the whole bill to the person who did not ask for the change.
+
+**Pay for the contraction.** The fourteen queries take about 28 hours, or three and a half days. Add two and a half days for triggers, renaming and tests. That is **six days** of someone from Tarsila's team, sitting beside Amparo, with the two reports compared for a month. The price: the parking map comes out two weeks later.
+
+Tarsila chose the third and took the new date to Honória before she could find it out. Amparo set a condition, "the column is renamed on the 2nd, and not on the 28th", because the report closes at the end of the month. The condition went into the plan. It was the information that none of the three postponements had produced, because the question put to her was always "can we do it now?".
+
+::: exercicio The task that is born on day one
+Go back to February. Write the contraction task Tarsila should have opened on the day of the expansion, in up to six lines. It has to survive a change of team.
+:::
+::: solucao
+One version: "Remove `trip.minutes`. Owner: Tarsila, even if she changes project; when she leaves, whoever inherits it signs here. Who reads it today: billing, the website and the 14 queries of the council report (Amparo). What we offer her: three and a half days of one of our people, in April, after the audit. Renamed in the first week of a month, never at the close; dropped after one closed half-year. Until then, new code using `minutes` fails the test, and the column's comment says which one to use. The expansion counts as delivered only when this task closes."
+
+**Marking, from 0 to 5.** Has an owner who survives the change of project (1). Lists who reads it, by name (1). Offers work to the person who will lose, instead of only giving notice (1). Picks the date by the reader's cycle (1). Keeps new readers out while it waits (1). "Remove old column when possible" is worth zero.
+:::
+
+### Taking away has to be remembered too
+Adrien Fillon and colleagues asked 477 adults in France for ideas for improvement. They got 1,155 ideas for adding and 297 for taking away. A reminder, "you can take things away too", raised the share of people who proposed some removal [@fillon2025]. It is an experiment with ideas, and not with databases. It explains why nobody proposes the contraction. It does not explain why, once proposed, it was postponed three times. That is a question of who gains and who pays.
+
+Meta handed removal over to a machine. Its system looks for unused data, notifies the owning team, blocks reads and writes for a while, as a rehearsal, and only then deletes. **It does not wait for the team to confirm.** According to the company, that came to 12.8 million types of data in a year [@meta2023]. The account comes from the people who built the tool. And it acts only when there is no use left. Amparo was using it. No robot would have held the conversation that was missing.
+
+**One step up.** A principal measures migrations by the date on which the old thing left, and asks each month how many columns are "nearly done". Honória looks at the February prize. She celebrated phase 2, and the organisation understood that the work ended there. Nothing in her request said that someone would pay six days for a thing customers would never see. The 312 charges came from that omission, and not from Eugênio's screen.
+
 ## When two people change the same table
 The three phases assume one change at a time. With two teams, they cross. On Monday, the accounts team expands `bill` to have `pence`. On Wednesday, the collections team copies the structure of the table to a history file and takes along both columns and **the triggers**. The following week, the accounts team contracts. The history is left with a column nobody can explain and a trigger that fails.
 

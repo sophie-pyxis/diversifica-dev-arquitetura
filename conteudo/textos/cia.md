@@ -298,6 +298,59 @@ O ponto da prova é que **tirar** execuções de um sistema seguro pode deixá-l
 
 Três consequências para a segunda-feira. O **registro de acessos** mostra quem leu, e não o que se podia deduzir. Um **teste** que roda uma vez não verifica segredo; é preciso rodar pares que só diferem no segredo e comparar. E "não encontramos evidência de acesso" só vale alguma coisa acompanhado de "e teríamos encontrado, porque registramos isto e aquilo".
 
+## O único sensor do segredo pode ser uma pessoa com medo
+O programa mostrou que olhar o dado não revela se ele foi visto. Na vida real, às vezes existe alguém que sabe. A cena é composta e fictícia, com números inventados.
+
+**Terça, 16h22.** Tainá compra madeira e ferragens para uma fábrica de móveis. Trabalha lá há sete meses. Acabou de digitar a senha em uma página que parecia o portal de um fornecedor. A página piscou e voltou ao começo. Ela entendeu na hora.
+
+Atrás dela há um cartaz: "estamos há 19 dias sem cliques perigosos". No mês passado, o contador voltou a zero, e o nome do colega que clicou foi dito na reunião geral. Em tom de brincadeira. Ele riu.
+
+Tainá troca a senha, fecha o computador e vai para casa.
+
+**Quarta, 11h10.** Ela conta a Renan, na fila do café. Ele diz: "vamos lá agora, eu vou com você".
+
+### O que mudou em 18 horas e 48 minutos
+
+| Propriedade | Se ela tivesse contado às 16h30 | Quando contou |
+|---|---|---|
+| Confidencialidade | Encerrar as sessões abertas; talvez nada tivesse saído | A conta dela lê a pasta com documentos de 340 funcionários. O registro detalhado guarda 12 horas. Não dá para afirmar que foi aberta, nem que não foi |
+| Integridade | Nada tinha mudado | Às 19h05, a conta bancária de um fornecedor foi trocada no cadastro. O pagamento sai na sexta: **dá tempo** de desfazer |
+| Disponibilidade | Intacta | Intacta |
+
+Leia a última coluna de cima para baixo. O que era segredo virou uma dúvida que não se resolve mais. O que era verdade ainda se conserta, porque ela falou na quarta, e não na sexta à noite. **Contar tarde ainda valeu muito.** Foi a primeira frase que Edmar, responsável pela segurança, disse a ela.
+
+Trocar a senha foi um bom reflexo e não encerrou as sessões já abertas. Ela não tinha como saber. Quem sabia é quem ela teve medo de chamar.
+
+### O cartaz tinha boa intenção
+Edmar pôs o cartaz em março. Queria que o assunto existisse no galpão, e não só na sala dele. Os números o animavam: os cliques conhecidos caíram de 14 para 1 por mês. Ele os levou à direção.
+
+Na quarta à tarde, ele olha a outra coluna. Os **avisos** de mensagem suspeita caíram de 40 para 6. Os cliques caíram, ou as pessoas pararam de contar? Os dois números não permitem separar. O indicador que ele mostrou à direção melhora quando alguém esconde.
+
+O dono da fábrica tem um interesse legítimo e apressado: quer saber quem foi, porque há 340 pessoas com documentos em jogo. Tainá está a dois meses de ser efetivada. Renan, que a acompanhou, agora também tem o nome no caso.
+
+### O que os estudos sustentam
+**Avisar depressa funciona.** Daniele Lain e colegas acompanharam 14.733 funcionários de uma empresa por 15 meses, com oito mensagens falsas de teste para cada um. Quase um terço, 32%, clicou em ao menos uma. Dos avisos que chegaram, cerca de 10% vieram nos primeiros cinco minutos e de 30% a 40% em meia hora [@lain2022, p. 7, 11 da versão no arXiv]. A detecção pelas pessoas funcionou. O treino opcional oferecido a quem errava **não** ajudou: esse grupo clicou mais depois [@lain2022, p. 9-10]. É uma empresa só, e os cliques eram de teste.
+
+**A vergonha cala.** Karen Renaud e colegas pediram a pessoas que tinham causado um incidente que contassem o que sentiram. Culpa e vergonha eram comuns, e a reação da empresa as aliviava ou piorava. Entre os efeitos descritos no estudo está a pessoa perder a voz para admitir o que fez [@renaud2021, p. 9-12 da versão do repositório]. São 124 participantes com respostas aproveitáveis, recrutados na internet: relatos, e não uma medida de quanto se esconde.
+
+### A decisão de Edmar
+Ele não dá o nome ao dono naquela tarde. Diz o que a empresa precisa para agir: a hora, a conta, o que ela alcança, o cadastro alterado e o que não se sabe. Se o nome for necessário para apurar, irá a quem apura. A pessoa será avisada antes. O dono fica irritado, e Edmar sai da sala com menos crédito do que entrou.
+
+Na quinta, o cartaz desce. No lugar, uma frase: "clicou? Ligue para o ramal 40. Ninguém perde nada por avisar". Isso tem um preço que ele aceita por escrito. Alguém descuidado, pela terceira vez, também estará protegido. O limite que ele traça é outro: errar e avisar não tem punição. Saber e negar, quando perguntam, terá conversa. E a direção perdeu o único número de segurança que entendia de relance.
+
+A comunicação às 340 pessoas e à autoridade tem regra e prazo próprios, que esta aula mostra adiante. O relógio não espera a certeza sobre a pasta.
+
+::: exercicio Os primeiros dois minutos
+Alguém chega à sua mesa, com a voz baixa: "acho que fiz uma besteira ontem". Escreva o que você diz e pergunta nos primeiros dois minutos, na ordem. Diga também uma frase que você teve vontade de dizer e engoliu.
+:::
+::: solucao
+Uma ordem defensável: "Obrigada por vir. Ainda dá para fazer muita coisa. A que horas foi, e o que você digitou ou abriu? Você está com sessão aberta em algum lugar? Vou encerrar tudo agora, na sua frente. Alguém mais sabe? Vou precisar contar o que houve a duas pessoas, e digo a você quem são antes de falar." Frases engolidas: "por que você não veio ontem?" e "tinha treinamento sobre isso".
+
+**Correção, de 0 a 5.** Agradece antes de perguntar (1). Pergunta hora e alcance, que servem para agir (1). Age na frente da pessoa (1). Diz a quem vai contar, sem prometer segredo total (1). Reconhece a frase engolida e por que ela custaria o próximo aviso (1).
+:::
+
+**Um degrau acima.** Quem é principal desenha para o aviso atrasado: registro detalhado de 12 horas supõe que as pessoas contem no mesmo dia. A direção pode reler o mês passado. O nome foi dito na reunião geral, todos riram, e ninguém da diretoria disse nada. Foi ali que a fábrica perdeu as 18 horas.
+
 ## "Um dia volta" não é promessa
 A disponibilidade tem uma armadilha oposta. Bowen Alpern e Fred Schneider separaram dois tipos de exigência. Na de **segurança**, no sentido técnico, algo ruim nunca acontece; se acontecer, há um instante que o mostra, e não tem volta. Na de **vivacidade**, algo bom acaba acontecendo; e nunca se pode dizer, olhando até agora, que ela falhou, porque ainda pode acontecer [@alpern1985, p. 181-182].
 

@@ -398,6 +398,53 @@ The European rule for the financial sector asks for exactly the two ends. The au
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">What haste may and may not cut</text><rect x="40" y="46" width="344" height="38" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="54" y="71" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Second person</text><text x="374" y="71" font-size="15" text-anchor="end" fill="#a9b7c6">5 minutes, never zero</text><circle cx="20" cy="65" r="8" fill="#6aaeff"/><rect x="40" y="94" width="344" height="38" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="54" y="119" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Way back said aloud</text><text x="374" y="119" font-size="15" text-anchor="end" fill="#a9b7c6">before going in</text><circle cx="20" cy="113" r="8" fill="#c084fc"/><rect x="40" y="142" width="344" height="38" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="54" y="167" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Approval</text><text x="374" y="167" font-size="15" text-anchor="end" fill="#a9b7c6">one of three names</text><circle cx="20" cy="161" r="8" fill="#facc15"/><rect x="40" y="190" width="344" height="38" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="54" y="215" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">A few people first</text><text x="374" y="215" font-size="15" text-anchor="end" fill="#a9b7c6">then everyone</text><circle cx="20" cy="209" r="8" fill="#34d399"/><rect x="40" y="238" width="344" height="38" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><text x="54" y="263" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Review afterwards</text><text x="374" y="263" font-size="15" text-anchor="end" fill="#a9b7c6">by the 2nd working day</text><circle cx="20" cy="257" r="8" fill="#f472b6"/><path d="M20 73V249" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"/><circle class="pulso" r="5" fill="#fff"><animateMotion dur="4s" repeatCount="indefinite" path="M20 65V257"/></circle></svg>
 ```
 
+## Two exceptions requested on the same morning
+The narrow route has a door, and somebody stands at it. In a fictional chocolate factory, the peak is Easter, 28 March 2027, and changes stop on the 1st. The door belongs to Marcelino, who looks after operations. The team can release and watch **one** exception a day.
+
+On Tuesday 9 March, two requests arrive.
+
+**8.50 am, by phone message.** Gláucia, the commercial director: "I need *take 3, pay for 2* switched on in the online shop today. It's been tested. It's worth £342,000 between now and Easter". Marcelino answers at 9.10: "leave it with me".
+
+**9.30 am, through the form.** Odete, from quality: "Adjustment to the label template. Priority: medium". The system replies: "your request will be assessed within six working days".
+
+The form had a field for attachments and none for the consequence. What mattered was in the attachment. When the product name is long, the printer cuts off the last line of the label. On four of the 120 labels, the line that is cut reads "contains nuts".
+
+### Nobody there wanted to put a person at risk
+Gláucia is doing her job. An Easter campaign that starts after Easter is worth zero, and she brings the number ready. Odete followed the rule the factory had taught her, wrote "medium" because "high" needed the signature of a manager who was travelling, and assumed someone would open the attachment. Marcelino does not prefer sales to people. He read one message with a value and a deadline, and one form that talked about a label template.
+
+At 11 am, Odete walks to his office with a bar in her hand. He reads the label twice and turns pale.
+
+The first decision is not about software. Production of the four products stops at once, and the regulatory team is called in to decide what to do about what has already gone out. The second is which of the two changes takes up the day. Marcelino has three answers:
+
+- **The label today, for every product.** It settles the matter. And it touches the printing of all 120 in the week when printing cannot stop.
+- **The label today, for four products and one printer**, with a person checking the first boxes. If it fails, four stop, and not 120. The campaign waits until Thursday.
+- **Labels stuck on by hand, with no change at all**, and the campaign today. It does not touch the system. It depends on nobody forgetting a box, over three shifts, for nineteen days.
+
+He chooses the second. The price is two days of campaign, about £36,000 by Gláucia's reckoning. He rings her before writing: "I said it could be today, and I was wrong. It will be Thursday, and this is why". She is annoyed, hears the reason and asks what the shop should say to people who have already bought. It is the best question of the morning.
+
+### The list he had never added up
+On Friday, Marcelino gathers the season's requests for exceptions.
+
+| Origin | Requests | Approved | Wait for an answer |
+|---|---|---|---|
+| Commercial | 6 | 6 | An hour or less |
+| All the other departments | 8 | 3 | Six working days, mostly |
+
+He does not find a single case of favouritism. He finds two doors. The telephone door lets in whoever has his number. The other has a queue, compulsory fields and no question about who gets hurt. The five refusals were refused **without a conversation**, and he cannot say whether any of them was like Odete's.
+
+What is known about exceptions granted by personal judgement pulls both ways. In fifteen companies that began using a test in hiring, the managers who went against its recommendation more often ended up with worse hires, on average [@hoffman2017]. Against that, an experiment gave half of 428 companies that sell on credit a control for adjusting the score calculated by a machine. Risk improved, and **only** among customers about whom there was hardly any public information. Where there was competition for the customer, those who could adjust ended up with higher risk and sold more [@costello2019, p. 2, 5 and 6]. We read the abstract of the first. Hiring and granting credit are not the same as releasing changes. The lesson's reading is a useful suspicion: Marcelino's judgement is worth more when he knows something the calendar does not, and less when the hurry comes from a contest for sales.
+
+::: exercicio A single door
+Rewrite the exception request with four fields at most. It has to serve Gláucia and Odete, and fit into a phone message. Then write the rule that says which of the two goes first.
+:::
+::: solucao
+One version: "1. What happens, and to whom, if we wait until the freeze ends? 2. What breaks if the change goes wrong, and how do we go back? 3. What is the smallest version that solves it? 4. From what time on is it no longer any use?" The rule: "Harm to people goes ahead of money, without comparing amounts. Between two requests of the same kind, the one that loses its point sooner goes first. Everyone gets an answer the same day, with the reason, and the list is visible to every department."
+
+**Marking, from 0 to 5.** The first field asks about the consequence and who suffers it (1). Asks for the way back (1). Asks for the smallest version (1). The rule works without knowing who made the request (1). A no also gets an answer with a reason and a deadline (1). Loses two points for keeping a priority field filled in by the person asking: that is what hid the nuts.
+:::
+
+**One step up.** A principal adds up the exceptions by door of entry before debating the criterion. Gláucia, as a director, has another lesson. She never asked to go to the front. She had Marcelino's number, used it, and he answered in twenty minutes because she is who she is. Each of those short cuts taught the factory that important matters arrive by phone. Odete, thinking of whoever would eat the bar, joined the queue. Someone in charge repairs this by using the common door, in full view, the first time she is in a hurry.
+
 ## Who writes the calendar, and how it becomes an agreement
 A calendar made only by operations has the dates for load and forgets the campaign. Made only by the business, it protects everything. What tends to work is a short sequence, repeated twice a year.
 

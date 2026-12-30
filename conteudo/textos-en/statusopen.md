@@ -617,6 +617,49 @@ Showing the work usually helps. Until it shows that the work is not happening. R
 
 A handsome timeline with one step stuck for three days is an advertisement for your own failure. That is no reason to hide the step. It is a reason for the timeline to show, at each stage, who has the request and until when. And for the team to look at the same screen the person looks at.
 
+## Three versions of one sentence, on a Friday afternoon
+The Boston example says what happens when the screen shows what has stopped. What is missing is who decides to show it. The scene is composite and fictional, with invented numbers.
+
+Vizinhança is about to launch loan portability. One sentence is missing: the one for the fourth working day, when the person's current bank has not yet replied. There are three drafts in the document, each with an author.
+
+1. **"Nearly there! Your request is on the home straight."** That is Petrônio's, who answers for the product.
+2. **"Request in progress, subject to analysis by the institutions involved."** That is Ursulina's, from legal.
+3. **"Your current bank has not replied yet. Its deadline was yesterday."** That is Agenor's, who coordinates support.
+
+Each sentence protects someone. Petrônio's protects the person from anxiety, and his own drop-out dashboard. Ursulina's protects the company from stating what it cannot prove. Agenor's protects whoever is waiting, and the calls from the pilot, which his team answers with nothing to say. **None of the three wants to deceive Zenaide**, who is in the pilot and has already told her husband that the instalment will go down.
+
+### The sum that took one sentence off the table
+Agenor had asked for the times from the pilot. Of 500 requests, 430 got the current bank's reply within three working days, which is the limit in the Brazilian rules for moves through Open Finance [@cmn5057, art. 8, II]. Seventy went over. Of those, 28 were answered in the two days that followed.
+
+So, for someone reading the screen on the fourth day, the chance of "nearly there" being true is 28 in 70, or 40%. It is the same trap as the first prediction in this lesson, that a long wait must be almost over. Petrônio looks at the number and crosses out his own sentence. "On the second day it would be a good one." It would, and it is kept for the second day.
+
+### Ursulina's objection improves Agenor's sentence
+"Its deadline was yesterday" states that another institution broke a rule. What if the reply arrived and our system lost it? Agenor had written like someone who knows. What Vizinhança knows is less: **we have not received it**, up to a certain time.
+
+A real dispute remains. The bank in question is Vizinhança's partner in another product, and Petrônio dreads Monday's phone call. The options are to name the bank or to write "the other institution". Leaving the name out avoids the call and leaves Zenaide not knowing whom to chase. Naming it gives her the next step and costs Petrônio an unpleasant conversation. They name it, on one condition of his: to tell the bank **before** the launch, showing it the screen.
+
+The sentence that went live, as someone would read it on a Thursday: *"As of 9 am today, we have not received a reply from Bank So-and-so, where your loan is. The deadline was yesterday, Wednesday. We have chased it again today. We will write to you by 6 pm on Friday, with or without a reply. Your loan stays as it is, and so does the instalment: please pay it as usual."*
+
+The last part came from support. Two people in the pilot had stopped paying, thinking the move was already in force.
+
+### Whoever brings bad news pays a little for it
+Petrônio had a fear he did not quite put into words: that people would be angry with the app for a delay that was not its own. Research supports him. Leslie John, Hayley Blunden and Heidi Liu ran eleven experiments, and in general whoever brought bad news was seen as less likeable, even when entirely blameless. The effect grew when the news was **unexpected**. And it shrank when the good intentions of the person bringing it were clear [@john2019]. We read the abstract. They were people, and not screens.
+
+If it holds here too, the study does not say to keep quiet. It suggests two things for the text. Warn on the first day that some requests run past the deadline, so that the fourth day is no surprise. And show what the app is doing for the person, "we have chased it again today", as long as the chasing exists. A well-meant sentence with nobody chasing is the worst of the three.
+
+::: exercicio The next day's sentence
+Zenaide read the sentence above on Thursday. It is now Friday, 5.50 pm, and there has been no reply. Write what Zenaide reads, in up to four sentences. Then, in two sentences, what you say to Petrônio, who suggested leaving the message until Monday.
+:::
+::: solucao
+**To Zenaide:** "We promised you news by 6 pm today, and Bank So-and-so has still not replied to us. Your loan is still there, on the same terms: please pay the instalment as usual. You can complain to the bank directly, with this request number, or withdraw from the move here. We will write again by 12 noon on Tuesday."
+
+**To Petrônio:** "I'd have liked better news too. But the one thing we promised, and that depends only on us, is to write today."
+
+**Marking, from 0 to 5.** It keeps the promise to write, even with nothing new (1). It says what is known and up to what time (1). It gives her a step she can take, without pushing (1). It sets a new date that depends on you, and not on the bank (1). It answers Petrônio with the commitment, without accusing him of hiding anything (1).
+:::
+
+**One step up.** A principal takes this argument out of Friday afternoon: every state that can run late is born with its late sentence, an owner for the chasing and the date of the next message. A director notices the contract she herself signed with the partner bank, with a volume target and not one line on reply times. Petrônio feared the phone call because **she had never said which side she would take when it rang**. Saying so, in writing, costs less than any of the three sentences.
+
 ## The result that arrived after the person had left
 A hospital lives with the same problem under another name. The person is discharged, and the test is not ready yet. The result arrives days later. Who reads it?
 

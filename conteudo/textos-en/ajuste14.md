@@ -239,6 +239,53 @@ Stirman and colleagues created a framework for describing changes to health prac
 
 The last row is this lesson's addition. Without it, the adaptation is orphaned: two years from now, someone will find a strange interval and will not know whether they may touch it. The natural place for that record is the decision document, covered in [aula:adr].
 
+## Nine out of nine: the adaptation nobody could mention
+The table above assumes that somebody can fill it in without fear. That is not always so. The dairy group, the people and the numbers in this scene are fictional.
+
+The group bought a cheese factory with 14 people. All seven units follow the same distributed systems standard, with nine items: outbox, key at the destination, daily reconciliation, saga, 24-hour on-call cover and four more. Once a year, each unit ticks **yes** or **no** on each one. The dashboard of the technology director, Clarice, has shown 100% for two years.
+
+In June, the cheese factory paid 38 milk producers twice. Jurandir, an architect at the group, goes to help and opens the code. Of the nine items, five are there.
+
+Ivonete, who looks after the factory's systems on her own, does not pretend: "I ticked yes on everything. A **no** opens a committee, an action plan and a meeting every week. I have 60 hours a month for systems. The 24-hour cover alone needs somebody awake for all 720 hours of the month. And the form has no *not applicable*".
+
+### A small lie with several authors
+Plenty of people would see a dishonest person here. Look at the four missing items before you agree.
+
+| Missing item | By this lesson's question | Was it serious? |
+|---|---|---|
+| Saga | there are two steps, with nothing to coordinate | no |
+| 24-hour cover | nothing runs after 10 pm | no |
+| Key at the destination | the notice can arrive twice | **yes**, it is core |
+| Daily reconciliation | it was the last defence | **yes**, it is core |
+
+Ivonete knew about the first two and was right about them. She did not know about the other two: she thought a "ready-made outbox" already included the key. The false **yes** hid, in a single gesture, a good adaptation and a hole. Had she been able to write what she had changed, somebody would have seen the hole in ten minutes of reading.
+
+This fits a study by Gabriel Szulanski of 122 transfers of best practice inside eight companies. The usual explanation for a practice that does not take hold is lack of will. The larger barriers he found were others: those receiving it do not yet have the knowledge to make use of it, it is unclear what makes the practice work, and the relationship between sender and receiver is a difficult one [@szulanski1996]. Patricia Bromley and Walter Powell use the word decoupling for the gap between rule and practice, and warn of another that gets less notice: complying with everything and not getting the result [@bromley2012]. We read the abstracts of both. Neither is about software, and neither absolves a false form.
+
+### What Jurandir does with what he heard
+Ivonete told him because she trusted him. He has three paths, and none of them is free.
+
+- **Fix it and keep quiet.** The two items go in within two weeks, and she is protected. But the other six units may have the same hole, and he now keeps a secret that somebody will ask about one day.
+- **Report the false form.** It is true, and the next person he asks a question will lie to him as well.
+- **Tell the fact and the reason, with her knowing first.** He cannot promise that there will be no consequence.
+
+He told her, while still at the factory: "I cannot keep this to myself, because people were paid twice. I can explain how it came about, and I want you to read it before I send it. Do you want to write your part?". She did. She asked to change "omitted" to "had nowhere to declare", and left in the text that she had warned nobody about what was missing. Both sentences were fair.
+
+The form gained a third answer, **we meet this another way**, with the questions from the table above and a life of one year. Core items do not accept that answer. The seven units had 30 days to redo the declaration without punishment for what was wrong. Four of the other six changed some row. The dashboard fell from 100% to 71%: 45 of the 63 items met to the letter, 13 met another way and 5 that really were missing.
+
+The price turned up in different places. Clarice took to the board a worse number than the year before. Jurandir gained 13 adaptations to read every year. And the people who had really implemented all nine items, at a large unit, asked why they had done all that. The honest answer is that there was volume there to justify it, and that this too should have been written down.
+
+::: exercicio Ask for an exemption that holds up
+The company standard requires 24-hour on-call cover. Your system runs from 6 am to 10 pm, and the team has two people. Write the request for an adaptation in up to six lines.
+:::
+::: solucao
+One version: "We ask to meet item 7 another way. The item exists so that an outage does not go all night without a response. Nothing of ours runs between 10 pm and 6 am: whatever arrives in that period stays in the queue and is dealt with in the morning, after a wait of up to eight hours. In place of on-call cover, there will be an alarm at 5.30 am if the queue is not moving, and one of us answers it. This does not cover a security failure at night, and for that we need the group's on-call team. Valid for one year, or until the system starts running after 10 pm."
+
+**Marking, from 0 to 5.** Says what the item is for, and not only that it is heavy (1). Shows that the function is still met, with a number (1). States what is **not** covered (2). Gives a time limit and the fact that ends the exemption (1). A request that speaks only of the size of the team gets 1 at most.
+:::
+
+**One step up.** A principal also measures a standard by the exceptions people declare. Zero exceptions across seven units so different from one another was the signal, and it sat on the dashboard for two years, in green. A director recognises what the green cost. She asked for 100%, charged a weekly meeting to anyone who said **no**, and got exactly what she asked for. Ivonete signed the form, and it was Clarice who set the price of telling the truth on it.
+
 ## The Brazilian rules come with a ruler
 The program's third condition, `rule`, is a yes or no. The texts in force are finer than that. They were read on 26 December 2026; confirm with your legal team which of them reach you.
 

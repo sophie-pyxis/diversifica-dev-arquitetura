@@ -28,6 +28,22 @@ Over the past ten years they have mingled. The clearest case is Bornholt and col
 <svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="158" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">real</text><text x="158" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">code</text><text x="222" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">every</text><text x="222" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">order</text><text x="292" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">any</text><text x="292" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">size</text><text x="360" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">in</text><text x="360" y="42" font-size="15" fill="#a9b7c6" text-anchor="middle">operation</text><rect x="8" y="58" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="82" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">crash injected</text><circle cx="158" cy="77" r="10" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><circle cx="222" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 77h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 77h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="77" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 77h12" stroke="#a9b7c6" stroke-width="2"/><rect x="8" y="104" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="128" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">property</text><circle cx="158" cy="123" r="10" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="222" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 123h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 123h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="123" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 123h12" stroke="#a9b7c6" stroke-width="2"/><rect x="8" y="150" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="174" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">history</text><circle cx="158" cy="169" r="10" fill="#facc15" stroke="#facc15" stroke-width="2"/><circle cx="222" cy="169" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M216 169h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="292" cy="169" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M286 169h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="360" cy="169" r="10" fill="#facc15" stroke="#facc15" stroke-width="2"/><rect x="8" y="196" width="384" height="38" rx="4" fill="#17202c" stroke="none" stroke-width="2" /><text x="18" y="220" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">model</text><circle cx="158" cy="215" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M152 215h12" stroke="#a9b7c6" stroke-width="2"/><circle cx="222" cy="215" r="10" fill="#c084fc" stroke="#c084fc" stroke-width="2"/><circle cx="292" cy="215" r="10" fill="#c084fc" stroke="#c084fc" stroke-width="2"/><circle cx="360" cy="215" r="10" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M354 215h12" stroke="#a9b7c6" stroke-width="2"/></svg>
 ```
 
+## Six people read the word "guaranteed"
+The four questions are technical. The people asking them are not. Banco Alameda is fictional, and so are the people. You work beside Iná, who writes the tests.
+
+| Who | What they do | What they take "survives failure" to mean | What they fear |
+|---|---|---|---|
+| **Iná** | tests the payment | every crash on the list has a measured way back | signing something she has not measured |
+| **Valdir** | wrote the publisher | his program does not lose notices | becoming the name of the incident |
+| **Samanta** | looks after the product and promised the date | Monday, 8 am, for everybody | explaining a delay she does not understand |
+| **Otacílio** | is the director of payments | nobody is going to ring me | hearing about the problem from the board |
+| **Zuleica** | does the daily reconciliation | I am the last one to look | letting a row through |
+| **Gisele** | looks after the system at the other institution | if it came twice, the sender is to blame | changing something that has worked for years |
+
+Rosa is not in the table because nobody invited her. She understands one thing only: she paid once, and it must go out once.
+
+Notice that nobody lies when they say "it is guaranteed". Each one guarantees a piece and hears the whole. The word crosses the room without anybody noticing that it changed its meaning on the way. In this project, writing down what was proved is half the work. The other half is getting the sentence to arrive whole at the person who decides.
+
 # imagine
 The bridge gets the essential part right: the engineer chooses the load, measures, and signs only for what she measured. It also gets a quieter detail right: the one who measures is not the one who built. In the lesson's program, the `assert` reads the balance from the database, and not from a variable belonging to the payment itself.
 
@@ -187,6 +203,54 @@ compare()
 Read it by column. **With no crash, the six versions are identical**: the good-day test cannot tell right from wrong. With one crash, four defects appear, each at 2 of the 12 instants. The sixth version passes every single crash and only falls with two. Anyone who stops at the middle column approves a receiver that credits twice on the third delivery.
 
 Notice the change of method too. The lesson chose three points and named them. Here the crash may happen at *any* step, and nobody had to imagine where. When the number of steps is small, enumerating beats good taste.
+
+## Thursday, 4 pm: a defect nobody has proved exists
+The launch is on Monday. The sixth version in the table has now passed every test with a single crash. Iná shows Samanta the screen: "this receiver credits twice on the third delivery, and our tests on Wednesday would have approved it".
+
+Samanta asks the right question: "is the real receiver like that?". Iná does not know. The code belongs to Gisele's institution, and the contract says only that it "handles duplicates".
+
+"Then we have not found a defect", says Samanta. "We have found a doubt."
+
+Both are right. The doubt has a size, and it can be worked out. Suppose 900,000 payments a month, with one repeated delivery in every 2,000. How many reach a third?
+
+```python rodar
+payments, repeats, value = 900_000, 1 / 2000, 180
+for name, again in [("independent crashes", 1 / 2000), ("crashes that come together", 1 / 20)]:
+    cases = payments * repeats * again
+    print(f"{name:<27} {cases:5.1f} a month, {cases * value:6.0f} pounds")
+```
+
+The difference between one case every four months and twenty-two a month lies in one assumption: whether a repetition makes the next more likely. Crashes tend to come together, because the cause is still there, as in [aula:catalogopadroes]. Samanta was hoping to hear "it is rare". She heard "it depends on this, and this we have not measured".
+
+### The message from three weeks ago
+Valdir, who had been quiet, opens the team channel and reads out what he wrote at the start of the month: "I think the partner forgets the key after a while. Does anyone know?". Sixty people in the channel. No reply. He assumed that if it mattered, somebody would say so.
+
+There is a temptation here: to ask why he did not insist. The more useful question is why a doubt about money had nowhere to go except a channel with sixty people in it. Iná writes in the record: "risk raised by Valdir on the 4th". It is credit, and it is true. If she wrote "discovered by the tests", he would think twice next time.
+
+One experiment helps to understand the silence, and to be wary of sudden courage. Park, Im and Keil studied when people report bad news about a technology project. Their willingness changed with whose fault it was, and could **rise** when the fault lay with an outside supplier [@park2008]. We read the abstract. Notice how the conversation was already heading that way: "it is Gisele's problem". It may be. The vague contract was signed by both sides.
+
+### Four ways out for Monday
+| Way out | What it gains | What it costs, and whom |
+|---|---|---|
+| Launch as it is | the date | if the doubt is real, up to about £4,000 a month goes out twice, and part of it does not come back |
+| Postpone for two weeks | time for the answer and the repair | Samanta cancels with the board; the team loses credit over something that may not exist |
+| Launch for everybody, with a catch that holds the third delivery | the date, and no double credit by that route | the catch was written last night, and nobody has yet broken it on purpose |
+| Launch for 5% of accounts, up to £200 a payment, with the catch | the date, on a smaller scale; and whatever goes wrong can be handled | a launch with no party, and somebody to look at every payment held |
+
+The catch deserves a second reading, because it is this lesson's first definition with people inside it. Holding the third delivery protects **safety**: nobody receives twice. And it harms **progress**: that payment stands still until a person checks. With 5% of accounts, the pessimistic sum gives about one case a month. Someone like Rosa will wait, and needs to read on the screen that the payment is being checked, instead of "error".
+
+Iná does not choose. She recommends, and writes to Samanta and Otacílio together, so that neither hears the other's version:
+
+"I recommend launching on Monday for 5% of accounts, up to £200. We have proved every case with one crash on our side. We do not know whether the partner remembers the key after the first repetition. If it does not, the worst sum gives 22 double payments a month with all the accounts, and one with 5%. The catch prevents that and holds the payment until somebody checks. I asked Gisele today. I will widen the launch when the answer comes with a test. I need a yes from both of you by noon tomorrow."
+
+Otacílio replies with one line: "why am I only hearing about this today?". It is a fair question, and the answer was fair too: "because we only ran the test that shows it today. The doubt had existed since the 4th and did not reach anyone who could ask the partner". He signs. So does Samanta, without hiding that she would have preferred the party.
+
+### Luck cannot become a method
+On Tuesday, Gisele replies. Her system remembers the key for good after a repetition. What it forgets is any key more than 24 hours old. **The imagined defect did not exist, and another one, next to it, did.** Valdir had been right almost word for word. The publisher gained a limit: a notice more than 20 hours old is not sent again; it is queried.
+
+Now imagine the other story. They launch for everybody on Monday, and chance helps: in three months, no notice goes past a day. What does the company learn about Iná? That she exaggerates.
+
+Dillon, Tinsley and Rogers tested that judgement. They wrote the case of a space mission manager who skips a review and decides not to investigate an unlikely and serious problem. The decisions were identical, and the ending changed: success, failure, or a fault that only luck kept from being fatal. Among 24 NASA managers and 178 students, his ability to decide got 4.7 for the success, 4.4 for the near miss and 3.8 for the failure, on a scale up to 7. The first two marks could not be told apart with confidence [@dillon2006, p. 12, 13 and 16]. It is a conference paper, with one case on paper. The defence it suggests is cheap: **judge the decision by what was known on Thursday**, and so write down on Thursday what was known.
 
 ## Enumeration stops fitting; drawing at random does not
 With $n$ steps and $k$ crashes there are $\binom{n}{k}$ scenarios. Twelve steps and two crashes give 66. Two hundred steps and four crashes exceed 64 million, and that is without counting the order of messages. At that size, drawing at random looks like giving up. Majumdar and Niksic showed why it is not, with a short argument [@majumdar2018, p. 46:4].
@@ -698,6 +762,15 @@ The texts below were read in the version in force on 26 December 2026, on the ru
 
 **The crash test comes in through the report.** Resolution CMN 4.893, as amended in December 2025, requires the annual report to include the results of the continuity tests, with scenarios of unavailability caused by incidents (article 8, § 1, IV) [@cmn4893]. Resolution BCB 85 carries an equivalent rule for payment institutions and others that it lists [@bcb85]. The text asks for the result and does not say which method to use. Whoever arrives with the crash points, the matrix of planted defects and the assumptions of the proof has something to attach.
 
+### The sentence in the contract that both sides signed
+The duty to repeat the previous answer is written in the regulation. In the contract between the two institutions, it became "handles duplicates". Each side read what suited it, without noticing that it was a reading.
+
+Iná could open the conversation with the article in her hand. She would be right, and Gisele would answer through the legal department, in thirty days. Gisele also has a good reason to close up: her system serves forty institutions, it has worked for years, and the last time somebody "was only asking" it ended in an audit.
+
+The message that went out was a different one: "Gisele, while testing **our** side, we found that the result depends on how long you remember a key. Today we cannot answer that for our director. May we send the same test payment three times, one hour and 25 hours apart? I will send you the results first".
+
+The request is small, begins with their own gap and promises that she will not be caught by surprise. It also has a cost. If the test shows a defect on the other side, Iná will have given the partner a few days to explain itself before warning other institutions. She agreed the time limit beforehand, two days, and told Gisele that the risk would be reported with or without a reply. Courtesy with a deadline is different from an agreed silence.
+
 # quebre
 ## Four tools looked at the same place and did not see it
 TigerBeetle is a database made for accounting: it stores accounts and transfers, and almost nothing else. It is tested with uncommon dedication. A simulator reproduces a whole group of machines, with faulty clock, disk and network, and replays any execution from a number. In 2025, the team paid for an external analysis by Jepsen, Kyle Kingsbury's project.
@@ -737,6 +810,26 @@ The whole proof rests on "the transaction is atomic and durable". Zheng and coll
 Rebello and colleagues looked one step further down: what happens when the request to store for real, `fsync`, *fails*. They studied three file systems and five programs, among them PostgreSQL, SQLite and Redis. None of the strategies found was sufficient, and the outcome could be lost or corrupted data [@rebello2020].
 
 These are studies from 2014 and 2020, on the versions of the time. They do not serve to say that today's database is bad. They serve to calibrate the sentence "the database guarantees it". The guarantee is a software product on top of a disk, and it has a defect rate. The project's daily reconciliation is the piece that does not depend on it, because it compares two records made by different institutions.
+
+## Reconciliation is a component, and Zuleica is the one who runs it
+Every layer in this lesson lets something through, and what gets through arrives on a list. Every day, at 9 am, Zuleica receives the differences between the two banks. There are about 240 rows. On an ordinary day, 238 are payments in transit, which sort themselves out. Two call for action.
+
+In the second month, on the 12th, she marked as "in transit" a repeated credit of 40 to Davi, whom Rosa had paid. The slip came to light nine days later. In the meeting, somebody said: "reconciliation should have caught it".
+
+It should, and the sentence hides the rest of the path. The notice went out twice, with different keys, because a manual correction in the queue had generated a new key. No test covered manual corrections. No alarm looked for the same value and account within the same minute. Zuleica was the fifth layer to fail and the only one with a name.
+
+Jeremy Wolfe and colleagues studied people looking for rare targets in images, as in baggage and medical scans. When the target appears 1% or 2% of the time, people miss it far more than when it appears half the time. Several attempts to lead them to a better criterion failed. What worked was short periods of retraining with many targets and full feedback [@wolfe2007]. We read the abstract, and a list of payments is not an image. But Zuleica's list has 0.8% of real cases. Asking her for more attention is betting on what tends to fail.
+
+The challenge in the first pass already brings half of the way out. A payment pending for less than 10 minutes is not an error. With that rule applied **before** the list, nine rows are left, and two are real. The work changes its nature. The cost is that a true loss takes 10 more minutes to appear, and that somebody has to look after the rule, because a wrong filter hides things without warning. The other half was her idea: every week, Iná plants two false differences, and Zuleica knows they exist, though not which they are. The test is of the list, and not of her. That was agreed in writing.
+
+### The phone call to Davi
+There is a part that no proof in this lesson covers. Davi has already spent the 40. The bank made the mistake, and the money was not his.
+
+Somebody proposes debiting the account and being done with it. Somebody else proposes forgetting it, because the call costs more than 40. The first treats Davi as a person who did something wrong. The second looks generous, and leaves the next case, of 4,000, without an answer. Before either, the legal department says what the bank may do without the person's authorisation. Only then does somebody ring:
+
+"Davi, on the 12th we credited the same payment of 40 twice. The mistake was ours, and Rosa did not pay extra. We need to settle this with you. If paying it back now would be tight, we can agree a date. Nothing leaves your account without your knowing. Did any charge fall on you because of this?"
+
+The last question is the one that teaches the project most. A wrong credit does not end at the balance: people decide on the strength of it, as in [aula:lerescrita]. And whoever makes the call carries an agreed limit, how much they may write off without asking anyone. Without it, the company sends a person to apologise and takes away their power to put things right.
 
 ## The failure scenario that the test environment hides
 Meiklejohn proposed injecting faults into the calls between services during development, inside the functional test, and took the technique to a delivery company with more than 500 services. The first result was odd: *fewer* failures than expected. On a closer look, many tests called dependencies that were not even simulated. They were already answering with an error all the time, and the tests passed anyway [@meiklejohn2024, p. 101]. Injecting a fault into something that is already failing teaches nothing.
@@ -826,6 +919,15 @@ Opening balance 100. A payment of 40 starts at instant 0 and gets no answer. Ano
 There is none. The payment of 30 ended at 7, before the reading that started at 8. That reading has to see it, so 100 is impossible. Without that reading there is an explanation: 30 leaves, 70 is read, the payment of 40 takes effect between 10 and 13, 30 is read. The payment with no answer was only settled well after it began, and that is allowed.
 :::
 
+::: exercicio "Is it guaranteed?"
+Tomorrow, the directors decide whether the payment opens to all accounts. You have proved every case with one crash, with two payments. You have not tested a killed process. The partner answered by message, without a test, that it remembers the key for 24 hours. The director asks: "is it guaranteed?". Write the reply in up to eight sentences, to be read without you in the room.
+:::
+::: solucao
+One version: "I recommend opening to 30% of accounts tomorrow and to all of them in ten days. It is proved that one crash, at any step of our program, neither charges nor credits twice. It is not proved what happens when the machine switches off half-way; that test will be ready on Thursday. We also depend on the partner remembering the key for 24 hours: it says it does, and we have not yet seen the test. For that reason, a notice more than 20 hours old is queried, and not sent again. If anything gets through, reconciliation shows it the next day, and the value per payment is limited to £200. I will stop the opening if there is one double credit or more than five payments held in a day. The person who decides to stop is Iná, at any hour, with no need for a meeting."
+
+**Marking, from 0 to 5.** Recommends, instead of only listing risks (1). Separates what is proved, what is untested and what rests on somebody else's word (2). Gives the size of the possible damage and who sees it first (1). Gives the signal to stop and the name of whoever can stop it (1). A reply that says "yes, it is guaranteed" or "nothing is 100% guaranteed" is worth 2 at most: the first is false, and the second helps nobody to decide.
+:::
+
 ## A research plan for six weeks
 **Question.** In small payment flows, which set of crashes finds more planted defects for the same running time: points chosen by whoever wrote the code, all single crashes, or crashes drawn at random in pairs?
 
@@ -852,6 +954,21 @@ A real project does not do everything. The order below is an opinion of this les
 | Daily reconciliation of the two sides | whatever escaped all of the above | the same error on both sides |
 
 The middle of the table costs less than its reputation. In the S3 node, properties and models make up 13% of the code, and the first version took two specialists nine months and a third one three; after that, the team itself began to maintain and extend the checks [@bornholt2021, p. 11]. It is a single case, from a very large company, on a critical component. For a flow with four steps, the equivalent is an afternoon and the tables in this lesson.
+
+## What each layer of proof asks of somebody
+The table of steps says what each proof delivers. Each one also depends on a way of behaving, and that is where it tends to fail first.
+
+| Layer | The behaviour that holds it up | How it gets lost |
+|---|---|---|
+| The four promises in writing | product and engineering sign the same sentence | each department keeps its own version |
+| Versions broken on purpose | whoever wrote the code agrees to see it broken | the result becomes somebody's score |
+| The model's assumptions | each one has somebody watching it | the doubt goes to a channel of sixty people |
+| A limit at opening | whoever promised the date accepts a smaller launch | the date becomes the only promise that matters |
+| Daily reconciliation | whoever checks can stop the process | she answers for the error without being able to prevent it |
+
+**One step up, as a principal.** You are not going to review the next payment. You are going to leave behind three things that work without you: a template for an opinion that separates proved, untested and promised by others; a rule that every assumption has a name beside it; and a place with a response time for doubts like Valdir's. Look, too, for what gets in the way in your own habits. If people only bring you a risk with the proof ready, it may be because you ask "are you sure?" before "what did you see?".
+
+**As a director.** Read Otacílio's question again: "why am I only hearing about this today?". Part of the answer is his. The date went to the board before the contract with the partner said what handling duplicates meant. Nobody was given money to test the other side. And the sentence "I don't want surprises", spoken in January, taught the team to wait for certainty before speaking. What he can change is not in the code. It is to promise the board an opening in stages, with the criterion for each. It is to ask, at every launch, "what do we not know yet, and who noticed first?". And it is to thank in public whoever made the date shrink, on a day when nothing went wrong, because that is the day on which everybody forgets the reason.
 
 ## Where research is still arguing
 ::: aberto Machines that write the specification

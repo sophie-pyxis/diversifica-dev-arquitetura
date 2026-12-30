@@ -490,6 +490,49 @@ Cheng Zhang's thesis heard from more people: 206 usable responses, mostly from e
 
 This lesson takes the third position and adds the sum: when putting it off costs little, the default choice is direct code. Prechelt's recommendation was born of programs in C++, where turning a `switch` into classes later is expensive. In Python, for strategy, it costs little. That is an inference of this lesson, and none of the experiments tested it.
 
+## Seventeen comments about an `if`
+When experts disagree in a table, the disagreement is data. In a code review it becomes a relationship between two people, and one of them has often been there longer. The lift maintenance company in this story is invented.
+
+Vicente has been on the team for a year. He sends 38 lines for review: a lift tells the control room when there is a problem with the door or the motor, and an `if` chooses the message. Dalila, with twelve years' experience, comments: "this calls for a strategy, with a factory". Vicente asks whether it is needed. She answers: "it's the right way". Other comments follow: a variable name, the order of the methods, quotation marks.
+
+That makes 17 comments in six days. Vicente redoes it all, and the code now has 112 lines. A third colleague joins in: "why so many classes for two cases?". Vicente thinks of dropping the change. A lift with a faulty door still reports by telephone.
+
+### What each brought to the conversation
+Dalila once maintained a C++ program with forty cases in a `switch`. Each new type took a week and broke another. Her comment is a memory, written as a law. Vicente wants to see the change go live, and doesn't know whether disagreeing will look like arrogance. He obeyed what he didn't understand, and the team lost the question he had.
+
+Pavlína Wurzel Gonçalves, Gül Çalıklı and Alberto Bacchelli interviewed 22 people about conflict in review. All but one had been through some [@goncalves2022, p. 12 of the arXiv version]. A significant part was about readability and style, and one person described colleagues who treat their personal taste as if it were the whole company's [@goncalves2022, p. 13 of the arXiv version]. Experience creates hierarchy: beginners tend to accept, and those with more years can become rigid. New knowledge gets lost that way [@goncalves2022, p. 19 and 20 of the arXiv version].
+
+The same study blocks the hasty conclusion that conflict is a defect. Several people described it as useful, and one recalled that a review with no tension at all may also be a review that never happened [@goncalves2022, p. 12 of the arXiv version]. These are interviews, with people the authors reached through their own network. They show what exists, and not how often.
+
+### One question separates taste from reason
+The question is: **which case, today or already scheduled, goes wrong with the code as it is?**
+
+| Comment | Case that goes wrong | Where it goes |
+|---|---|---|
+| use strategy and factory | none: the control room expects no new type this year | noted down, with the trigger "third type" |
+| change quotation marks and method order | none | goes to the automatic formatter, and nobody comments on it again |
+| the `else` treats any other type as motor | a notice of type `cable` calls out the wrong team | fix now |
+
+The third row was among the 17 comments, in the same tone as the rest. It was the only defect, and Dalila saw it. **The taste hid the finding.** Vicente answered the quotation marks and missed the `else`.
+
+The lesson's sum closes the first row. In Python, creating the variation later costs almost the same as now. So waiting is never worse. Dalila wasn't wrong about the past: in the C++ program, changing later was expensive. What changed was $M$.
+
+### The agreement, and what is lost with it
+The team adopts three labels for comments: **blocks**, with the case that goes wrong; **suggestion**, with the reason; **taste**, which nobody has to answer. Only the first keeps the change out.
+
+There is a cost, and Dalila names it: "sometimes I know there'll be trouble and I can't say what". Experience arrives first as unease. If only what comes with a ready case counts, part of that knowledge is left out. So the suggestions need to be read aloud once a week, with her telling the story of the `switch`. And Vicente loses a shelter: he can no longer say he changed it because he was told to.
+
+::: exercicio Answer without giving in or picking a fight
+You received "this calls for a strategy, it's the right way" from someone more experienced. You see no reason for it and you may be wrong. Write the reply, in up to five sentences.
+:::
+::: solucao
+One version: "I want to understand the case you have in mind. Today there are two types, and the control room expects no other this year. By my estimate, swapping later takes two hours, the same as now. If you have seen this grow in a way I can't picture, tell me, because it changes the decision. If not, I'll leave the `if` and note that a third type calls for the swap."
+
+**Marking, from 0 to 5.** Asks for the case before disputing it (1). Brings a fact and an estimate, and not another preference (2). Says what would change their mind (1). Proposes an ending with a trigger, so the subject doesn't come back every week (1). "I prefer it this way" scores nothing, and so does "fine, I'll change it": in both cases nobody learned the reason.
+:::
+
+**One step up.** A principal reads her own comments for the month and counts how many came with a case. It is an uncomfortable number, and hers alone. Mateus, who leads the department, displayed the average number of comments per review as a sign of care. Dalila had the highest average. He asked for volume and got volume, with the only defect lost inside it, while the door notice waited six days.
+
 ## Patterns age too
 Over the years, a well-applied pattern gathers methods and links that are not part of it. Isaac Griffith calls this *design pattern grime* and ran seven experiments with 26 forms of it, on 16 types of pattern, measuring the effect on maintainability and technical debt [@griffith2021, abstract]. In general, the more grime, the higher the estimated debt, with exceptions by type [@griffith2021, p. 279 and 280].
 

@@ -347,6 +347,48 @@ A fórmula é da aula e simplifica muito. Ela serve para ver onde mexer. Com nú
 
 A segunda linha é a que mais se esquece. Um time gentil, sem punição nenhuma, também silencia quando relatar impedimento não leva a nada. "Ninguém é punido aqui" não garante conversa franca. "Quando alguém relata, algo acontece até amanhã" garante muito mais, e está ao alcance de quem conduz.
 
+## A mesma reunião diária, com e sem a diretora
+Uma editora fictícia de livros escolares tem um time de nove pessoas na edição digital. Desde janeiro, Valéria, diretora de operações, assiste à reunião diária. Fica no canto, com o celular, e quase não fala. Eis um trecho de uma terça-feira.
+
+*Joel: "Ontem fechei o capítulo 4. Hoje sigo no 5. Sem impedimento."*
+*Benedita: "Ontem, gabaritos. Hoje, gabaritos. Sem impedimento."*
+*Valéria: "O 5 sai na quinta?"*
+*Joel: "Sai."*
+
+Na semana seguinte, Valéria viaja.
+
+*Benedita: "O gabarito do 4 está errado em duas questões. Preciso de alguém de matemática."*
+*Joel: "Então o 5 não sai na quinta, porque usa a mesma tabela. Largo o 5 e olho isso com você."*
+
+Ícaro, que faz o papel de Scrum Master, contou os impedimentos ditos em voz alta. Em dez reuniões com Valéria, dois. Em dez sem ela, nove. Números inventados, e pequenos: as semanas também eram diferentes. Mesmo assim, ele tinha algo melhor que uma impressão.
+
+A saída que parece evidente está no guia: a reunião é de quem desenvolve. Ícaro poderia pedir que Valéria não fosse mais. Antes, perguntou por que ela ia. "Em outubro, mandamos um livro a 300 escolas sem a última página do gabarito. Todos aqui sabiam, e eu soube por uma professora. Esta reunião é o único lugar em que eu ouço alguma coisa." Ela não ia para vigiar. Ia porque nenhuma outra porta estava aberta, e a presença dela estava fechando aquela.
+
+O time também tinha a sua parte. Em outubro, Benedita contou a Joel sobre a página, e Joel achou que Ícaro tinha avisado. Ninguém mentiu. Cada pessoa supôs que o recado era de outra. Tirar Valéria da sala deixaria essa falha intacta, e agora sem testemunha.
+
+Havia três arranjos possíveis, e todos perdiam alguma coisa.
+
+**Ela sai, e pronto.** O time volta a falar entre si amanhã. Valéria volta a não saber, e na próxima surpresa entra de novo, com menos paciência.
+
+**Ela fica e não pergunta nada.** Custa menos orgulho a todos. Mas Joel não dizia "sai" por causa da pergunta. Dizia porque ela decide a renovação do contrato dele.
+
+**Ela troca a reunião por outra porta.** Duas vezes por semana, dez minutos com quem estiver com o maior risco na mão, e não sempre com Ícaro. Uma regra anda junto: risco que mexe com data ou com escola chega a ela no mesmo dia, por escrito, sem nome de culpado. E, na revisão da sprint, ela é convidada com lugar e voz.
+
+Combinaram a terceira, por seis semanas. Na segunda delas, um atraso com o fornecedor de fontes chegou a Valéria um dia depois do que teria chegado se ela estivesse na sala. Ela reclamou, e estava certa. A regra do mesmo dia passou a valer também para Ícaro, que tinha guardado o recado "para confirmar melhor".
+
+::: exercicio Convidar alguém a sair da sala
+Você conduz a reunião diária, e quem avalia o time assiste a ela todos os dias. Escreva as três primeiras frases da conversa com essa pessoa, em particular. Depois descreva a porta que você abrirá em troca: o que passa por ela, em quanto tempo e o que acontece com quem traz a notícia.
+:::
+::: solucao
+Uma abertura: "Queria entender o que você precisa ouvir e só ouve ali. Contei os impedimentos: aparecem mais quando nenhum de nós está sendo avaliado na hora, e isso vale para mim também. Posso propor outro jeito de você saber antes, para testarmos por seis semanas?" A porta: risco de data ou de cliente, no mesmo dia, em três linhas; a resposta dela começa por "o que você precisa?".
+
+**Correção, de 0 a 5.** Pergunta o que a pessoa procura antes de pedir que saia (1). Traz um fato, e diz o limite dele (1). Não acusa ninguém de vigiar (1). A porta tem prazo e conteúdo definidos (1). Diz como será recebida a má notícia, que é o que decide se a porta será usada (1).
+:::
+
+**O estudo mais próximo desta cena.** Stray, Sjøberg e Dybå acompanharam 12 times de três empresas, na Malásia, na Noruega, na Polônia e no Reino Unido. Entrevistaram 60 pessoas e observaram 79 reuniões diárias. O que mais alimentava a má vontade era relatar a situação à gerência, junto com a frequência e a duração excessivas. O que mais alimentava a boa vontade era partilhar informação com o time e resolver problemas [@stray2016]. Lemos o resumo. O estudo fala de atitudes, e não de resultado: não prova que o time de Ícaro entregaria mais sem Valéria. E cabe um contraponto da aula. Uma gerente que aparece uma vez, pergunta "o que está parado?" e resolve na mesma manhã pode ser a melhor visita do mês. O que muda a reunião é quem fala para quem, e o que se espera ouvir.
+
+**Um degrau acima.** Quem é principal lê a diária como um sintoma do sistema de avisos. Se a direção precisa entrar em uma reunião de quinze minutos para saber de um risco, o canal formal já morreu. Uma diretora no lugar de Valéria se pergunta há quanto tempo só recebe a palavra "sai". Ela ensinou essa resposta em outubro, quando perguntou "por que ninguém me disse?" diante de todos e não perguntou, em particular, o que teria acontecido a quem dissesse. A diferença entre mostrar o trabalho a quem o faz e a quem o avalia continua em [aula:kanban].
+
 ## A teoria mais citada sobre times Scrum, e quanto ela aguenta
 Verwijs e Russo fizeram treze estudos de caso, tiraram deles um modelo e o testaram com questionários de 4.940 pessoas em 1.978 times. Cinco fatores explicariam a eficácia: capacidade de resposta, cuidado com quem tem interesse no produto, melhoria contínua, autonomia e apoio da gestão [@verwijs2023].
 

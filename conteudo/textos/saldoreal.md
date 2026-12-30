@@ -565,6 +565,52 @@ O conserto é barato e raramente está em um plano: o atendimento precisa de um 
 
 A mesma pergunta vale para o caixa eletrônico, o arquivo em PDF e o assistente por voz. Faça a lista de todos os lugares onde o saldo aparece. Escreva, ao lado de cada um, qual dos números ele mostra e com que idade. É comum achar três definições em uma empresa só.
 
+## Dois saldos certos e uma promessa feita no almoço
+Duas mensagens saíram no mesmo minuto, de duas salas vizinhas. A cena é composta e fictícia, com números inventados.
+
+**Virgílio, comercial, para 15 barracas:** "Confirmado! Na sexta cai o adiantamento de R\$ 6 mil para cada uma."
+
+**Adalgisa, financeiro, para Virgílio:** "Vi a mensagem. São 90 mil. Temos 71."
+
+Virgílio abre a tela dele: **R\$ 118 mil**. Responde com uma foto da tela e a frase "o sistema diz outra coisa". Adalgisa lê aquilo como desafio. Ele achava que estava ajudando.
+
+A associação que organiza a feira tem uma conta só. A tela do comercial mostra o saldo. A do financeiro mostra o disponível para adiantamentos. As duas dizem "Saldo", no mesmo tipo de letra.
+
+| Parcela | R\$ mil | Quem enxerga |
+|---|---|---|
+| Saldo da conta | 118 | os dois |
+| Reservado para compras ainda não cobradas | -32 | só o financeiro |
+| Verba da prefeitura, que só paga limpeza | -15 | só o financeiro |
+| **Disponível para adiantar** | **71** | só o financeiro |
+
+A tabela leva dez minutos para ser montada e encerra a discussão sobre **quem está certo**. Sobra a difícil: 15 feirantes já contam com 6 mil na sexta, e dois deles assinaram compra de mercadoria à vista por causa disso.
+
+### O que cada um protege
+Virgílio passou o ano convencendo barracas a não irem para a feira do outro bairro. A palavra dele é o que tem para oferecer. Adalgisa responde se uma compra já autorizada não puder ser paga, e responde à prefeitura se o dinheiro da limpeza virar adiantamento. Nenhum dos dois escondeu nada. O número de 118 estava na tela dele havia dois anos, e o de 71 estava na dela, e ninguém tinha reunido os dois.
+
+Na sala ao lado, alguém sugere: "paga os 90; as reservas raramente vêm inteiras". É o teorema desta aula, virado do avesso. Faltariam 19 mil, tirados de promessas já feitas a outras pessoas. Pode dar certo. Se der, a associação aprende que pode.
+
+### Por que 118 pareceu a resposta certa
+Maurice Schweitzer e Christopher Hsee fizeram quatro experimentos sobre como as pessoas comunicam informação incerta que só elas têm, quando há interesse em jogo. Quanto mais vaga a informação, mais o valor relatado se esticava para o lado conveniente, mesmo com o ganho e o custo de exagerar mantidos iguais. E havia freio: as pessoas iam até onde conseguiam **se justificar** [@schweitzer2002]. Lemos o resumo.
+
+A ponte para a cena é da aula. Os experimentos não tinham saldo nem feira. Mas dois números com o mesmo nome são uma folga pronta: cada área fica com o que lhe serve, com a consciência tranquila. O achado também traz a boa notícia. Se o exagero depende da folga, dar um nome a cada número faz mais do que pedir honestidade a quem já se acha honesto.
+
+### Sexta-feira, com um preço para cada um
+Adalgisa podia recusar tudo e mandar Virgílio se explicar. Ganharia a discussão, e as barracas perderiam a sexta. Os dois montam outra saída: **4 mil por barraca na sexta**, 60 ao todo, e o resto na outra quarta, **se** as reservas se resolverem e o saldo permitir. Ficam 11 mil de folga. A primeira versão dizia "o resto na quarta". Adalgisa riscou: seria a mesma promessa de novo, com outra data.
+
+Os preços são reais. Virgílio volta atrás por escrito, com 15 pessoas lendo. Adalgisa aceita ficar com a folga mais curta do ano. E as duas barracas que já compraram precisam de um telefonema antes da mensagem geral. Uma delas perde o sinal que pagou.
+
+::: exercicio A mensagem que desfaz a outra
+Escreva a mensagem de Virgílio às 15 barracas, em até seis frases. Ela sai hoje, quarta-feira.
+:::
+::: solucao
+Uma versão: "Na segunda eu confirmei R\$ 6 mil para cada barraca na sexta, e errei: olhei o saldo da conta sem descontar o que já estava comprometido. Na sexta caem R\$ 4 mil para cada uma. Os outros 2 mil dependem de compras que ainda vão ser cobradas, e eu aviso até a outra terça se eles saem na quarta. Não contem com eles até lá. Se você já assumiu algum compromisso por causa da minha mensagem, me ligue hoje, que eu quero ver caso a caso. O erro foi meu, e não do financeiro."
+
+**Correção, de 0 a 5.** Diz o valor certo e o dia nas duas primeiras frases (1). Separa o garantido do possível, com data para saber (2). Assume o erro sem culpar a tela nem Adalgisa (1). Procura quem já agiu com base na promessa (1). Tire um ponto de "por motivos operacionais".
+:::
+
+**Um degrau acima.** Quem é principal não unifica as telas em um número só. Dá nome às duas, "na conta" e "livre para adiantar", e põe em cada uma a pergunta que ela responde. Uma diretora volta à reunião de segunda. Foi ela quem perguntou "quanto temos em caixa?", ouviu 118 e disse "ótimo, então avisa o pessoal". Ninguém a enganou. **Ela fez uma pergunta com duas respostas e premiou a mais rápida.** Na semana seguinte, passa a perguntar: "quanto podemos prometer hoje, e o que já está prometido?".
+
 ## A reserva que ninguém enterrou
 Peça a lista das reservas abertas há mais de trinta dias. Em um sistema novo, ela vem vazia. Em um sistema de três anos, traz surpresas: uma barraca que fechou, um teste feito em produção, uma cobrança que falhou no meio.
 

@@ -451,6 +451,50 @@ O ponto em que os dois grupos discordam é o que fazer. Para Propper e colegas, 
 
 Para uma secretaria, o equivalente cabe em uma linha: uma vez por mês, uma pessoa de fora sorteia dez pedidos terminados e reconstrói as datas pelo primeiro contato da família.
 
+## A conta deu noventa e um dias, e o secretário já tinha dito trinta
+Duzentos e trinta e quatro pedidos abertos. Dezoito terminados por semana, dezenove chegando. $234 \div 18 = 13$ semanas, ou 91 dias. Quitéria refez três vezes. O problema não era a divisão. Na véspera, Heitor, o secretário, tinha prometido no rádio: "vistoria em trinta dias".
+
+O serviço, fictício, vistoria a segurança de pequenas pousadas antes da temporada. Os números são inventados. Quitéria cuida do quadro. Valdir coordena os vistoriadores e apresentará os resultados na segunda, com Heitor na mesa. No sábado, ele devolve os slides com um pedido: "tira o dos 91. Põe os 18 por semana, que é recorde".
+
+### O que cada um está segurando
+**Valdir** não quer enganar ninguém. O recorde é verdadeiro, e a equipe trabalhou dois sábados por ele. Na última vez em que mostrou um número ruim, passou quarenta minutos respondendo por que não tinha avisado antes. **Heitor** fez a promessa depois de perguntar no carro "dá para dizer trinta?" e ouvir "vamos trabalhar para isso". Ouviu um sim. **Quitéria** assina a planilha. Se em março alguém perguntar quem sabia, o nome dela está no arquivo.
+
+E há **Neide**, dona de seis quartos na serra. Ela ouviu o rádio e aceitou reservas para o mês que vem.
+
+### A mesma lei, virada para a promessa
+Um número que só diz "não" deixa Heitor sem ter o que fazer. Quitéria vira a conta de três jeitos, para uma promessa de 30 dias.
+
+| Se quisermos 30 dias | O que teria de ser verdade | Hoje |
+|---|---|---|
+| Com a mesma equipe | No máximo 77 pedidos abertos | 234 |
+| Com a mesma fila | Quase 55 vistorias por semana | 18 |
+| Só para uma parte | Até 77 pousadas que abrem primeiro, em fila própria | Não existe essa fila |
+
+A terceira linha é uma saída, e tem preço: enquanto 18 vistorias por semana vão para essas 77, as outras 157 não andam.
+
+### O que mudar é a conversa, e não o número
+Tirar o slide protege Valdir até alguém de fora fazer a mesma divisão. Mostrá-lo de surpresa, com Heitor na mesa, protege Quitéria e encurrala os dois. Ela escolhe um terceiro caminho, que pede coragem de outra pessoa. Diz a Valdir: "o recorde fica no primeiro slide. O 91 também fica, porque eu assino a planilha. Vamos falar com ele no domingo? Eu vou com você".
+
+Valdir não gostou. Ligou mesmo assim. Heitor ficou em silêncio e perguntou: "desde quando vocês sabem?". Na segunda, voltou ao rádio: trinta dias para quem abre antes do feriado, com a lista publicada, e previsão de três meses para os demais. Dois jornais escreveram "recuo".
+
+**O preço da escolha.** Heitor pagou em público por uma frase que ninguém corrigiu a tempo. Valdir passou um mês sem ser chamado para o carro. E Neide, cuja pousada não estava entre as 77, precisou cancelar reservas. Soube em janeiro, e não na véspera. Foi o que a conta pôde dar a ela.
+
+### O risco é medido, e não é só impressão de quem fala
+Ethan Burris perguntou se a reação da chefia depende do modo de falar. Em um estudo de campo e dois experimentos, quem falava para **desafiar** o que existe era visto como pior profissional, e suas ideias recebiam menos apoio, do que quem falava para **apoiar** o que existe. A sensação de ameaça e a de deslealdade ajudavam a explicar o efeito [@burris2012]. Lemos o resumo.
+
+Há um modo errado de usar esse achado: concluir que Quitéria deveria embrulhar o 91 até ele soar bem. O estudo mede como a chefia reage, e não se ela decide melhor. O que se pode mudar com honestidade é o que vem junto do número: a hora, a companhia, as saídas. O número fica.
+
+::: exercicio A promessa que não cabe na fila
+Uma central tem 120 pedidos abertos e termina 8 por semana. A diretora anunciou "quatro semanas" na reunião geral. Escreva a mensagem a ela, em até seis frases, antes que alguém pergunte.
+:::
+::: solucao
+Uma versão: "Antes que o prazo circule, preciso mostrar uma conta. Com 120 abertos e 8 saindo por semana, quem entra hoje espera em média umas 15 semanas. Quatro semanas pediriam 30 por semana, ou no máximo 32 abertos. Podemos cumprir quatro para um grupo pequeno, e eu trouxe um critério para escolhê-lo. O preço é que os outros esperam mais. Você prefere corrigir no canal ainda hoje, ou que eu prepare o texto?"
+
+**Correção, de 0 a 5.** Faz a conta certa, 15 semanas (1). Vira a lei para mostrar o que a promessa exigiria (1). Oferece uma saída e diz quem paga por ela (1). Chega antes da cobrança, sem culpar quem prometeu (1). Mantém o número inteiro, sem suavizar (1).
+:::
+
+**Um degrau acima.** Uma principal deixa a divisão pronta antes do anúncio, porque depois dele a mesma conta vira acusação. Uma diretora revê a pergunta que fez. "Dá para dizer trinta?", em um carro, a quem depende dela, não é consulta. E o slide que Valdir quis tirar foi escrito por aqueles quarenta minutos: ela tinha ensinado o preço de um número ruim.
+
 ## O quadro sabe o que alguém lembrou de mover
 Há uma fonte de erro sem má-fé nenhuma. Os números saem de cartões, e cartões são movidos por gente ocupada. Na dissertação de Angelica Santos, na UFSCar, sobre o uso de quadros em startups brasileiras de software, um dos achados é que os times costumam fazer acordos de boca e não atualizam o quadro. Outro é que há quem se frustre com o esforço de mantê-lo [@santos2022, p. 48-49]. É um estudo qualitativo com poucas empresas, e serve para levantar a suspeita, não para dizer com que frequência acontece.
 

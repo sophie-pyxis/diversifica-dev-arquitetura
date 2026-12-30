@@ -486,6 +486,58 @@ This changes the question from "is the matrix honest?" to "what is this matrix f
 
 A matrix made after the choice can be useful. It forces the price into writing. It only needs one line at the top: *"We already preferred modules. We filled in this sheet to look for reasons against."* And the reason against has to appear. An after-the-fact sheet with no contrary finding is propaganda.
 
+## Three adjustments, all defensible
+A big wheel on a seafront is going to replace the system that controls its cabins. There are two designs on the sheet: **A**, services rented from the group's parent company, and **B**, modules built by the in-house team. Anísio, an analyst on a contract until March, filled in the matrix. The wheel, the people and the numbers in this scene are fictional.
+
+The folder kept the versions.
+
+| Version | What changed, and the reason written down | A | B |
+|---|---|---|---|
+| 1 | first sheet | 20 | 29 |
+| 2 | A's operation, from 1 to 3: "the group provides support" | 28 | 29 |
+| 3 | Weight of cost, from 3 to 2: "the budget is already secured" | 26 | 26 |
+| 4 | B's timing, from 3 to 2: "the team is on holiday in January" | 26 | 24 |
+
+Between one version and the next there was a visit from Humberto, the director, always polite: "Would you take another look at that score?". At the fourth, he said: "now it is coherent".
+
+Read the reasons calmly. All three are true. Nobody lied, and no score is absurd on its own. The test this lesson teaches, a sentence that someone could prove wrong, passes on all three lines.
+
+### What stayed in the notebook
+The defect lies in what was not changed. Anísio had two more doubts in his notebook, as good as the others. B's integration deserved 3, and not 2, because the ticket office already uses the same data. And A's cost deserved 1, and not 2, because the rent rises every year. Both favour B. Nobody asked for them, and he did not offer.
+
+With all five corrections, A scores 24 and B scores 25. By this lesson's criteria, it is a tie. The sheet was not falsified. **The search for errors stopped at the moment the sum arrived where it was wanted.**
+
+That gives a cheap alarm: keep the versions and look at the direction of the adjustments. Three in the same direction prove nothing, because three coins also land alike one time in four. But they call for the question: "what correction would we make if the result had come out the other way?".
+
+### Each in their own chair
+Humberto has a reason he did not mention. The group contract includes maintenance of the motors with a discount of £180 thousand a year, and it depends on A. It is a legitimate reason and a large one. Only it is not a criterion on the sheet, and he was embarrassed to say that the matrix had been requested after the choice.
+
+Cândida, Anísio's manager, noticed at version 3. She kept quiet because she thought Anísio had agreed. Anísio kept quiet because he thought she knew. And Mauro, who leads the in-house team, will receive a sheet according to which his work is worse, with numbers that are not the reason.
+
+There are studies of this in public works. Bent Flyvbjerg brings together two of them, in which professionals described, in interviews, how forecasts were redone until they served. In one account, the estimate for a tram line was two to three thousand passengers a day; an elected official wanted twelve to fifteen thousand and, when refused, asked for someone else to "revise" the sum. In another, a planner adjusted everything against his will. The project disappointed, and the politician blamed the staff who had done the sums [@flyvbjerg2005, p. 14 and 15].
+
+Be careful with the size of the evidence. These are selected accounts from large works, with public money in dispute, and the text itself lists rival explanations: technical error and sincere optimism [@flyvbjerg2005, p. 8 and 9]. Humberto fits optimism better than he fits lying. What matters for Anísio is how the story ends: when the sum fails, the name on the sheet belongs to whoever filled it in.
+
+### What Anísio could do
+He could hand over version 4 and be left in peace until March. He could refuse in public, and be right for an afternoon. Or he could separate the two things the sheet was mixing. He wrote to Cândida and Humberto, together:
+
+"I attach the four versions and a fifth, with two corrections I had not shown. The fifth gives 24 to 25, a tie. If there is a reason outside these criteria to prefer A, I suggest writing it on the first line, signed by whoever decides. The sheet then serves to show what A costs us. I would rather not send version 4 on its own."
+
+Humberto took two days to reply. He wrote the line: "We choose A because of the group contract, worth £180 thousand a year. On the technical criteria, the designs are tied." Mauro did not like the decision, and was able to discuss the real one.
+
+The price is Anísio's. He embarrassed a director, and his contract ends in March. No lesson should call that small. It is why he wrote to both, and not to one, and offered a way out that Humberto could sign. If the request had been to hide a risk to people in the cabins or to alter a tender document, the conversation would be another, and its place is the ethics channel, the safety channel or the legal team.
+
+::: exercicio "Would you take another look at that score?"
+Your manager asks, for the third time, that you review a score, always of the same option. Write the reply, in up to five sentences.
+:::
+::: solucao
+One version: "I have reviewed it: the score goes from 2 to 3, because the support really exists. I took the chance to go through the others with the same care, and two of option B's change as well. The new result is 24 to 25, inside our tie limit. If there is a reason to prefer A that is not on the sheet, I can help to write it, because then it decides in the open. The versions are all in the folder, with the date and the reason for each change."
+
+**Marking, from 0 to 5.** Accepts the correction that is fair (1). Applies the same care to the other options (2). Invites the outside reason, without accusing (1). Leaves the trail in view (1). Zero for changing the score without recording it, even if the change is right.
+:::
+
+**One step up.** A principal asks to see the versions, and not the last sheet. A director, in Humberto's place, discovers that he never asked for a lie: he asked for "another look" three times, and the post did the rest. If the decision is already made, saying so on the first day spares the team from having to prove the opposite of what it thinks.
+
 ## Who is not in the columns
 Graça spoke of the person who is ill in front of the counter. The "speed" criterion came from her, and then became a weight of 2. Three presences tend to disappear in that passage.
 

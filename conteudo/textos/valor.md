@@ -410,6 +410,45 @@ A lição para a definição de valor é direta. Uma medida que melhora para o c
 
 Na área de tecnologia, o equivalente tem nome. Todd Sedano, Paul Ralph e Cécile Péraire acompanharam equipes de uma empresa de software por mais de dois anos e montaram uma lista de nove desperdícios a partir do que viram. Entre eles, ao lado de construir a coisa errada e do retrabalho, estão a sobrecarga mental desnecessária e o sofrimento psicológico [@sedano2017]. A lista clássica da fábrica não teria visto nenhum dos dois.
 
+## Riscar o boletim parecia riscar o Firmino
+Quando alguém escreve "não agrega valor" ao lado de uma tarefa, a pessoa que a faz há onze anos lê outra frase. A oficina desta aula precisa saber lidar com isso, porque sempre haverá alguém atrás do passo riscado.
+
+Uma concessionária fictícia administra uma rodovia de serra. Todo dia, Firmino monta o boletim da estrada: obras, acidentes, tempo, filas no pedágio. São 2 horas por dia e mais 4 às sextas, 14 por semana. Samara conduz a oficina de valor. Ela confere os registros: 37 destinatários e, no último mês, 3 aberturas. A etiqueta vermelha vai para a parede. Firmino chega depois do almoço e a vê antes de ver Samara.
+
+### De onde veio o boletim
+Ele foi pedido por um superintendente que saiu há seis anos. Ninguém cancelou, e ninguém disse a Firmino que o leitor tinha ido embora. Aurélio, o superintendente de hoje, prometeu ao conselho "cortar desperdício até junho" e precisa de exemplos. Samara tem o dado na mão e a obrigação de mostrá-lo. Firmino tem um arquivo com 2.800 edições e a memória de uma enchente em que, segundo ele, "a estrada só reabriu porque a página 4 existia".
+
+Os três estão certos sobre uma parte. Samara faz então o que o segundo passo da oficina pede, olhar casos: telefona às três pessoas que abriram. Duas abrem por hábito. A terceira é Lurdes, que coordena o resgate da madrugada. Ela só lê a página 4, com chuva e obra por quilômetro, e decide por ela onde estacionar a ambulância.
+
+O valor estava lá. Eram 3 das 14 horas.
+
+### Três jeitos de terminar a reunião
+Aurélio podia manter tudo, por respeito. Firmino perceberia em um mês que escreve para ninguém, agora com todos sabendo. Podia cortar tudo e anunciar 672 horas por ano, com a madrugada descobrindo na primeira chuva. Ou ficar com a página 4, passar a entregá-la direto a Lurdes e responder à pergunta que sobra: o que Firmino fará com 11 horas por semana?
+
+Ficou a última, e a ordem foi decisiva. Aurélio foi à mesa dele antes de falar ao conselho. "O boletim foi pedido por esta cadeira, e esta cadeira esqueceu dele. A página 4 fica, com o seu nome. O resto acaba na sexta. Você conhece cada quilômetro: quero que passe a decidir com a Lurdes o que ela recebe. Se preferir outra coisa, eu escuto até quinta."
+
+**O preço.** O conselho ouviu 11 horas, e não 14, em um exemplo menor do que o prometido. Firmino aceitou e ficou calado por semanas. Um trabalho com onze anos de capricho acabou, e uma conversa boa não muda esse fato. Samara não pôde dizer que todos saíram ganhando.
+
+### Quantas pessoas acham o próprio trabalho inútil?
+O antropólogo David Graeber ficou famoso ao dizer que uma parte enorme dos empregos, entre 37% e 60%, não serve para nada, e que quem os ocupa sabe disso. Magdalena Soffia, Alex Wood e Brendan Burchell testaram a afirmação com uma pesquisa representativa europeia. Em 2015, entre quase 30 mil pessoas empregadas, 4,8% disseram ter raramente ou nunca a sensação de fazer um trabalho útil. Dez anos antes, eram 7,8% [@soffia2021, p. 823 a 826].
+
+O que mais acompanhava a sensação de utilidade era ser respeitada pela chefia, com correlação de 0,32. Logo depois vinha poder usar as próprias ideias [@soffia2021, p. 833 e 834]. É uma fotografia, e não prova o que causa o quê. Mesmo assim, ela muda a pergunta diante da etiqueta vermelha. A sensação de inutilidade fala do modo como a pessoa é tratada tanto quanto fala da tarefa. O inverso também vale, e cabe a Samara lembrá-lo: Firmino achar o boletim útil não o torna lido.
+
+::: exercicio A etiqueta tem dono
+Na sua oficina, um relatório mensal de 20 páginas aparece como desperdício. Quem o faz está na sala, e metade da carga dela é isso. Escreva o que você faria antes de colar a etiqueta, a frase que usaria no lugar de "não agrega valor" e o que pediria à direção.
+:::
+::: solucao
+**Antes.** Perguntar quem pediu e quando; ver quem abre; ligar a quem abre e perguntar que decisão toma com aquilo. Falar com a autora antes da oficina e perguntar que parte ela mesma tiraria.
+
+**A frase.** "Não achamos quem decida algo com estas 20 páginas, fora a tabela da página 7. Alguém aqui usa outra parte?" Ela descreve o uso, e admite resposta.
+
+**À direção.** Que diga, antes do corte, o que será feito com metade da carga dela, e que assuma quem encomendou o relatório.
+
+**Correção, de 0 a 5.** Procura o leitor real, e não só a contagem de aberturas (1). Fala com a autora antes (1). A frase trata do uso, e não da pessoa nem do esforço (1). Pede o destino das horas antes do corte (1). Admite que o relatório pode acabar mesmo com tudo bem conversado (1).
+:::
+
+**Um degrau acima.** Quem é principal procura, para cada tarefa sem leitor, quem a encomendou, e pede que essa pessoa a encerre. Uma diretora faz a lista dos relatórios que nasceram de uma pergunta sua feita uma vez, em um corredor. Pedir custa uma frase. Ninguém abaixo dela se sente autorizado a parar, e o desperdício que ela manda caçar em junho leva, em parte, a sua letra.
+
 ## Quando a meta é fazer melhorias, a melhoria vira castigo
 Jaime Campos Junior entrevistou, para o mestrado na Universidade Federal de Minas Gerais, 23 gestores de um grande hospital privado de São Paulo com longa experiência em Lean. A maioria via ganhos e os associava à eliminação de desperdícios [@campos2019, p. 7, 110]. No meio dos elogios, aparece uma queixa precisa. Uma pessoa conta que não gosta quando se define quantos projetos cada setor deve entregar no ano: em vez de escolher um assunto que mereça melhora, o setor precisa cumprir a cota, e o trabalho vira castigo [@campos2019, p. 115].
 

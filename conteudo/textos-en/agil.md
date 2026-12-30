@@ -438,6 +438,40 @@ The three studies do not clash. The effect on people depends on who can say no. 
 - Are the team's data used to compare people?
 - Has anyone ever stopped a practice because it did harm, and what happened to that person?
 
+## When agility arrives by memo
+A fictional lift maintenance company has 14 technology teams. In March, all of them received this message:
+
+*"From 30 June, all 14 teams will work in an agile way. Daily meeting at 9.30, two-week sprints, a board on the single template. Otávio, from transformation, will monitor adoption. There will be no exceptions."*
+
+Rosana's team builds the system that sends engineers to buildings. For three years, at 6.40, she and two colleagues have spent ten minutes talking to those about to go out. That is where they learn that an address is cut off on the screen, or that a part has a new code. At 9.30 the engineers are inside a lift shaft. The memo created a daily meeting and, without knowing it, abolished the one that worked.
+
+Rosana replies the same afternoon: "this is theatre". It is worth pausing before agreeing with her entirely.
+
+**Celina**, the director who signed it, was embarrassed in December. Three teams said all was well until the day before, and the board heard about the delay from a customer. She wants to see all 14 in the same way. **Otávio** has watched "everyone does it their own way" become an excuse for nobody to show anything, and his contract will be judged on adoption. **Edmar**, the newest developer on Rosana's team, does not think the memo is theatre. With it, there would be a list in plain view. Today the order of the work lives in Rosana's head, and he discovers the priorities by getting them wrong. People who defend the team's way are sometimes defending their own place in it too.
+
+The answer that reached Celina was written by Noa, the area's principal. She had two reasonable paths to hand. The first was to comply and repair later: the order spares small teams years of argument, and a common base helps anyone who moves between them. The second was to ask for each team to choose: it preserves what works, and leaves Edmar without the list and Celina without an answer. Noa separated what the memo had mixed together:
+
+- **The same for all, with no exception.** A visible list of work, in order. Every fortnight, something in use shown to those who use it. A delay reported on the day it is known.
+- **Up to each team, in writing.** Which meetings it holds, at what time and with whom. One line says what each of them allows to change.
+- **A date to review.** In 90 days, compare warnings of delay and new things in use. Nobody counts meetings.
+
+The price showed up quickly. Celina lost the sentence "100% of teams are agile", which was already in the draft of her presentation to the board. Five teams asked for arrangements of their own, and two were told no: one wanted to show its work once every six months. And Rosana had to write the list, in order, where Edmar could see it. That was the part she liked least.
+
+**What research says about ordering it.** Riemenschneider, Hardgrave and Davis asked 128 software developers in a large organisation whether they meant to follow the methodology it had deployed. The company's order carried weight. So did perceived usefulness, compatibility with how they worked, and the opinion of colleagues and supervisors [@riemenschneider2002]. In another field article, the same names found the four factors again, and the order had the **weakest** direct influence of them. Their conclusion is that a mandate does not guarantee continued use [@hardgrave2003].
+
+That does not license the sentence "orders do not work". This one worked, in part. We read both abstracts; the studies measure stated intention, predate the spread of agile and each come from a single organisation, perhaps the same one. What they support is more modest: if the practice neither seems useful nor fits the day, the memo buys attendance and little beyond it. That is why Noa's question to the 14 teams was "what does this get in the way of that works today?", and not "do you agree?".
+
+::: exercicio The reply to the memo
+Your team has received a similar order, and one of the practices it demands puts an end to something that works. Write the reply to whoever signed it, in up to eight sentences. Then write one sentence on what you, personally, lose if the order stands.
+:::
+::: solucao
+One version: "Celina, seeing delays early is a good aim, and we support it. At 9.30 the engineers are on a job; our conversation with them is at 6.40 and changed 11 items on the list last quarter. We propose to keep that time. We will adopt the ordered list and the fortnightly demonstration from Monday. If within 90 days you hear about one of our delays from somebody else, we move to the single model without argument. Could you reply by Friday?" And the personal sentence: "I lose the freedom to change the order of the work without explaining".
+
+**Marking, from 0 to 5.** Recognises the real problem of whoever gave the order (1). Shows with a fact what the current practice changes (1). Accepts some part that costs its own team something (1). Offers a criterion that could prove the other side right (1). The personal sentence names a genuine loss, and not a virtue in disguise (1).
+:::
+
+**One step up.** A principal translates the order into two or three non-negotiable results and takes the translation to whoever signed it, before 14 teams invent 14 kinds of obedience. A director recognises the memo's route. In December, three teams hid a delay because the last person to report one had been called into her office. Her answer was to demand meetings, and no meeting repairs what happens to the person who speaks up. The agreement on what counts as finished, which also changes meaning when it comes from above, is in [aula:dod].
+
 ## In Brazil, the data speak of expectations, culture and contracts
 The most cited national survey is that of Melo and co-authors, with 471 responses gathered in 2011. The main reason for adopting agile was to increase productivity, marked as very important or more by 91%. The initiative came above all from teams and technical leads, not from top management [@melo2013, p. 12-13]. It is a convenience sample, gathered from the community's mailing lists and events, which tends to hear those who already like the subject. And the declared reason contrasts with the 2001 text, which speaks of value to the customer and of simplicity, not of producing more.
 

@@ -488,6 +488,58 @@ Isso muda a pergunta de "a matriz é honesta?" para "a que esta matriz serve, e 
 
 Uma matriz feita depois da escolha pode ser útil. Ela força a escrever o preço. Só precisa de uma linha no alto: *"Já preferíamos módulos. Preenchemos esta folha para procurar motivos contra."* E o motivo contra precisa aparecer. Uma folha posterior sem nenhum achado contrário é propaganda.
 
+## Três ajustes, todos defensáveis
+Uma roda-gigante de orla vai trocar o sistema que controla as cabines. Há dois desenhos na folha: **A**, serviços alugados da empresa-mãe do grupo, e **B**, módulos feitos pela equipe da casa. Anísio, analista com contrato até março, preencheu a matriz. A roda-gigante, as pessoas e os números desta cena são fictícios.
+
+A pasta guardou as versões.
+
+| Versão | O que mudou, e o motivo escrito | A | B |
+|---|---|---|---|
+| 1 | primeira folha | 20 | 29 |
+| 2 | Operação de A, de 1 para 3: "o grupo dá suporte" | 28 | 29 |
+| 3 | Peso do custo, de 3 para 2: "o orçamento já está garantido" | 26 | 26 |
+| 4 | Prazo de B, de 3 para 2: "a equipe está em férias em janeiro" | 26 | 24 |
+
+Entre uma versão e outra houve uma visita de Humberto, o diretor, sempre educada: "Dá mais uma olhada naquela nota?". Na quarta, ele disse: "agora está coerente".
+
+Leia os motivos com calma. Os três são verdadeiros. Ninguém mentiu, e nenhuma nota é absurda sozinha. O teste que esta aula ensina, uma frase que alguém possa desmentir, passa nas três linhas.
+
+### O que ficou no caderno
+O defeito está no que não foi mudado. Anísio tinha no caderno mais duas dúvidas, tão boas quanto as outras. A integração de B merecia 3, e não 2, porque a bilheteria já usa os mesmos dados. E o custo de A merecia 1, e não 2, porque o aluguel sobe todo ano. As duas favorecem B. Ninguém as pediu, e ele não ofereceu.
+
+Com as cinco correções, A faz 24 e B faz 25. Pelos critérios desta aula, é empate. A folha não foi falsificada. **A procura por erros parou no instante em que a conta chegou aonde se queria.**
+
+Isso dá um alarme barato: guarde as versões e olhe a direção dos ajustes. Três na mesma direção não provam nada, porque três moedas também caem iguais uma vez em cada quatro. Mas pedem a pergunta: "que correção faríamos se o resultado tivesse saído ao contrário?".
+
+### Cada um na sua cadeira
+Humberto tem uma razão que não contou. O contrato do grupo inclui a manutenção dos motores com desconto de R\$ 180 mil por ano, e ele depende de A. É um motivo legítimo e grande. Só que não é um critério da folha, e ele ficou sem graça de dizer que a matriz tinha sido pedida depois da escolha.
+
+Cândida, chefe de Anísio, percebeu na versão 3. Calou-se porque achou que Anísio tinha concordado. Anísio calou-se porque achou que ela sabia. E Mauro, que lidera a equipe da casa, receberá uma folha segundo a qual o trabalho dele é pior, com números que não são o motivo.
+
+Há estudos sobre isso em obras públicas. Bent Flyvbjerg reúne dois deles, em que profissionais contaram, em entrevista, como previsões foram refeitas até servir. Em um dos relatos, a estimativa para uma linha de bonde era de dois a três mil passageiros por dia; uma autoridade eleita queria de doze a quinze mil e, diante da recusa, pediu que outra pessoa "revisasse" a conta. Em outro, um planejador ajustou tudo a contragosto. A obra decepcionou, e o político culpou a equipe que fez as contas [@flyvbjerg2005, p. 14 e 15].
+
+Cuidado com o tamanho da prova. São relatos escolhidos de obras grandes, com dinheiro público em disputa, e o próprio texto lista explicações rivais: erro técnico e otimismo sincero [@flyvbjerg2005, p. 8 e 9]. Humberto cabe melhor no otimismo do que na mentira. O que vale para Anísio é o final da história: quando a conta falha, o nome na folha é o de quem a preencheu.
+
+### O que Anísio podia fazer
+Podia entregar a versão 4 e ficar em paz até março. Podia recusar em público, e teria razão por uma tarde. Ou podia separar as duas coisas que a folha misturava. Mandou a Cândida e a Humberto, juntos:
+
+"Anexo as quatro versões e uma quinta, com duas correções que eu não tinha mostrado. A quinta dá 24 a 25, um empate. Se existe um motivo fora destes critérios para preferir A, sugiro escrevê-lo na primeira linha, assinado por quem decide. A folha então serve para mostrar o que A nos custa. Prefiro não enviar a versão 4 sozinha."
+
+Humberto levou dois dias para responder. Escreveu a linha: "Escolhemos A pelo contrato do grupo, que vale R\$ 180 mil por ano. Nos critérios técnicos, os desenhos empatam." Mauro não gostou da decisão, e pôde discutir a verdadeira.
+
+O preço é de Anísio. Ele constrangeu um diretor, e o contrato dele vence em março. Nenhuma aula deve chamar isso de pequeno. Foi por isso que ele escreveu aos dois, e não só a um, e ofereceu uma saída que Humberto podia assinar. Se o pedido fosse para esconder um risco às pessoas nas cabines ou alterar documento de uma licitação, a conversa seria outra, e o lugar dela é o canal de ética, o de segurança ou o jurídico.
+
+::: exercicio "Dá mais uma olhada naquela nota"
+Sua gerente pede, pela terceira vez, que você reveja uma nota, sempre da mesma opção. Escreva a resposta, em até cinco frases.
+:::
+::: solucao
+Uma versão: "Revi: a nota sobe de 2 para 3, porque o suporte existe mesmo. Aproveitei para passar pelas outras com o mesmo cuidado, e duas da opção B também mudam. O resultado novo é 24 a 25, dentro do nosso limite de empate. Se há um motivo para preferir A que não está na folha, posso ajudar a escrevê-lo, porque aí ele decide às claras. As versões estão todas na pasta, com a data e a razão de cada mudança."
+
+**Correção, de 0 a 5.** Aceita a correção que é justa (1). Aplica o mesmo cuidado às outras opções (2). Convida a dizer o motivo de fora, sem acusar (1). Deixa o rastro à vista (1). Zero para quem altera a nota sem registrar, mesmo que ela esteja certa.
+:::
+
+**Um degrau acima.** Uma principal pede para ver as versões, e não a última folha. Uma diretora, no lugar de Humberto, descobre que nunca pediu uma mentira: pediu "mais uma olhada" três vezes, e o cargo fez o resto. Se a decisão já está tomada, dizer isso no primeiro dia poupa a equipe de provar o contrário do que pensa.
+
 ## Quem não está nas colunas
 Graça falou da pessoa doente na frente do balcão. O critério "rapidez" veio dela, e depois virou um 2 de peso. Três presenças costumam sumir nessa passagem.
 

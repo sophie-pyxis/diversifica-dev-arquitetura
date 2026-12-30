@@ -522,6 +522,52 @@ There is also the opposite mistake, of sending too much. A format with all the f
 
 Values invented to get past validation are the most common way for a shared format to lie. The field is full, and the quality dashboard turns green.
 
+## "Line: 99": the form that teaches people to lie
+It is six in the evening. Wilma is registering a viola, a ten-string Brazilian guitar, that took 190 hours to make. The shared format asks for the product line, from 01 to 40. None fits, and she types 99, "other". It asks for the model, and she types 0000. It asks for the hours of manufacture per unit, and accepts 8 at most. She types 8. The system says thank you.
+
+The instrument factory, the workshop and the numbers in this scene are fictional. The factory makes 41,000 pieces a year. Last year it bought a workshop of six people who make 52. The "Product" format already existed, with nine systems connected to it, and it was extended to the workshop without changing a field.
+
+### What the report saw
+| In the year | Factory | Workshop, by the format | Workshop, in reality |
+|---|---|---|---|
+| Revenue | 28.7 million reais | 754,000 reais | 754,000 reais |
+| Hours of manufacture | 61,500 | 416 | 9,880 |
+| Revenue per hour | 467 reais | 1,812 reais | 76 reais |
+
+In the second column of numbers, the workshop looks almost four times as productive as the factory. Cleusa, the director, did what the report suggested: she doubled the target to 104 instruments, with the same six people. That would be 3,293 hours per person in the year, twice what each already works.
+
+Nobody set out to lie. Wilma obeyed the field.
+
+### The 8-hour limit had a good reason
+Aderbal looks after the format and belongs to the factory. The limit was born after someone typed 80 instead of 8, and planning stopped a line for a day. Every field that changes costs two days in each of the nine systems, or 18 in all. When he hears "the workshop is different", he remembers that the factory's five shops have all said the same sentence, and that in four of them it wasn't true.
+
+The format committee has six votes: five for the factory and one for the workshop. Wilma proposed changing the limit once. She lost by five to one, in four minutes, and didn't raise it again.
+
+### Not fitting costs, but it depends on who is looking
+Ezra Zuckerman studied American companies on the stock market, from 1985 to 1994. Those not covered by the analysts who specialised in their industries were worth less [@zuckerman1999]. Whoever doesn't fit the evaluator's drawer pays a discount, even without having done anything wrong.
+
+Lionel Paolella and Rodolphe Durand looked at law firms in London, New York and Paris and found the **opposite**: those that spanned categories were better evaluated, and more so when the combination was more inclusive. Their proposed explanation lies in clients who expect sophisticated service and value the mixture [@paolella2016]. We read both abstracts. The stock market and the law are not forms. The pair leaves a useful question: who will read this field, and with what drawer in mind?
+
+### Three repairs, three bills
+**Open line 41, "one-off piece", and remove the limit.** That is 18 days from Aderbal's side, and the mistake of the 80 becomes possible again for all 41,000 pieces.
+
+**A workshop extension, with the right hours.** Three days. The directors' report doesn't read extensions, and the target of 104 would still stand.
+
+**Take the hours out of the format for the workshop.** Sales and stock stay shared, because there the two worlds are alike. For the hours, the workshop sends "not applicable", and the report shows that in words, in place of the 8.
+
+Wilma and Aderbal put forward the third. It has a price that both say out loud. Cleusa loses the single table that compares everything. Wilma starts delivering a report of her own, every month. And the true number is there for all to see: 76 reais an hour, against 467. The false 8 protected the workshop from that conversation, until the day it became a target. Someone may ask whether it is worth keeping six people making violas. Wilma would rather answer that question than go on hiding in "other".
+
+::: exercicio Ninety seconds with one vote in six
+You represent the small area on the format committee, and the last proposal fell in four minutes. **Speak**, without reading, for up to a minute and a half. Record it and listen.
+:::
+::: solucao
+A possible speech: "I've brought a viola. It took 190 hours. In our system it took 8, because the field won't accept more, and that 8 is mine: I'm the one who typed it. With it, the report says we yield almost four times what the factory yields, and our target has doubled to something that doesn't fit in a year. I know why the limit exists, and it protects you from a mistake that once stopped a line. So I'm not asking to change it. I'm asking for the workshop's hours to leave this format and for the report to say 'not applicable'. It costs one person three days. What you lose is the direct comparison, and today it is wrong. Does anyone here use those hours for something I don't know about?"
+
+**Marking, from 0 to 5.** Shows the harm in one concrete case (1). Admits your own part, without grovelling (1). Recognises the reason for the rule (1). Asks for something of known size and says what the others lose (1). Ends with a question that could change the proposal (1). Going over time costs a point, and "you never listen to us" costs another.
+:::
+
+**One step up.** A principal looks for the 99s and the 0000s in every format. They are the places where someone gave up on warning you. Cleusa had a quality target: "100% of fields filled in". She got it. She also accepted that weight on the committee should follow volume, which looks fair and guarantees that the exception always loses. The workshop's impossible target was written with a number that she herself had ordered into existence.
+
 # agora
 ## A plan for Monday
 Choose **one** subject that several systems exchange. A week is enough for the first five steps.

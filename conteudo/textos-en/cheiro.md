@@ -425,6 +425,47 @@ The 2024 study adds a shape. The relationship between score and defects is not a
 
 The honest way to use the study in a meeting is this: "in 39 systems, the files with the worst score concentrated more defects and more delay; part of that may be size; let us see whether it holds for ours".
 
+## The file on the list has someone sitting next to it
+Nearly every smell has an author, and often the person is still on the team. The measurement can be right and the conversation, lost. The animation studio in this scene does not exist, and the numbers were invented.
+
+Jacira has recently become the studio's technical lead. In her second week she puts up, on the wall of the virtual room, a board with the ten worst files. In first place, `editing.py`: 640 lines and 26 changes in the year. Beside it, a column the tool fills in by itself, "most changes by": Crispim.
+
+Crispim wrote nearly all of it over five years. He doesn't comment on the board. In the following three weeks he rejects two changes to `editing.py`, always for technical reasons. Jacira opens a third, which deletes 210 "unused" lines. He replies: "that is used".
+
+### What each of them read on the board
+To Jacira, the list was a map, and she followed what this lesson teaches: lines times changes. She wanted to show results with a number, and not with an opinion.
+
+To Crispim, it was the first time in five years that his name had appeared on a wall. Of the 26 changes, 19 were customer requests due the same day. The file is ugly because he said yes. And he knows something about the 210 lines: 60 of them deal with frames that one customer delivers out of order, twice a year.
+
+### Adding gets in, taking away hurts
+Markus Baer and Graham Brown ran two experiments on what happens when someone feels that an idea is theirs. The person doesn't close the door on every suggestion. They **accept those that expand** what is theirs and **reject those that shrink it**. In the second study, the path ran through a sense of loss, followed by bad feeling [@baer2012]. We read the abstract. These were ideas in a laboratory, and the step to code is this lesson's inference.
+
+The study is uncomfortable for anyone who repairs smells, because most good repairs **take away**: lines, branches, parameters. It also brings a temptation, which is to wrap the cut up as an addition. Don't. Crispim would find out at the first `git diff`, and the next conversation would cost twice as much. The honest use is another: knowing that the cut will be felt as a loss, saying that it is a cut and giving him time to show what would be lost.
+
+And the refusal may be right. The research this lesson has already cited saw authors who knew why a parameter list was long, and saw insiders who had stopped feeling the weight. Both things live in the same person.
+
+### Three paths
+| Path | Gains | Loses |
+|---|---|---|
+| Jacira rewrites it alone | a week, and a clean file | the 60 lines nobody explained, and Crispim |
+| Leave it as it is | peace | the next change still takes three days |
+| The two of them, starting from the next real change | the reason for each branch, in writing | four weeks, and a file that still isn't pretty |
+
+They do the third. The starting point is a request that has already come in, a new sound file format. Crispim says aloud what each block does. Of the 210 lines, 150 go, and the 60 get a name and a test. It was slower than Jacira had promised the director, and she had to tell him so. Crispim gave up being the only one who understands the file. In exchange, he stopped being called the same day by any customer, and that was agreed, not assumed.
+
+The board changes too. The column of names goes. Another comes in: "what gets cheaper if this improves".
+
+::: exercicio Repair the board in public
+The board with names stayed up for three weeks. Write Jacira's message to the team, in up to six sentences.
+:::
+::: solucao
+One version: "I've taken the 'most changes by' column off the board. It showed who had worked on the file, and I let it look as if it showed who had spoiled it. The choice was mine, and I've already spoken to the people who appeared there. The list stays, because we need to decide where to start: it multiplies lines by changes, and that doesn't measure quality. In `editing.py`, 19 of the 26 changes were same-day requests, and that part is for us to take up with customer service, not with the file. If you know a reason the sum can't see, write it next to the row."
+
+**Marking, from 0 to 5.** Says what was wrong without "if anyone was offended" (1). Owns the choice, instead of blaming the tool (1). Keeps what was useful and explains what the number measures (1). Brings in the cause that lies outside the code (1). Spoke first to those who were exposed, and doesn't expose them again (1). A message that praises Crispim by name to make up for it loses a mark: he didn't ask to go back on the wall.
+:::
+
+**One step up.** A principal keeps two lists apart: the one of files that cost a lot, which is public, and the one of reasons, which is gathered in conversation. The studio's director had asked for "a picture of quality" to show the partners within a fortnight. A quick picture could only come from a tool, with names. And it was he who sold same-day delivery, 19 times. The file at the top of the list is, in good part, the record of his promises.
+
 ## Four ways to ruin a good sign
 **Turning the sign into a target.** If the rule says "three parameters at most", an object called `options` appears with eleven fields. The number improves and callers still have to memorise everything.
 

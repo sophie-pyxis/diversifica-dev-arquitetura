@@ -407,6 +407,52 @@ O critério é testado em uma conversa, e não em uma planilha. Estas são frase
 
 Repare no que nenhuma delas faz: discutir a competência de quem pede. O critério existe para que a discordância seja com a folha.
 
+## A correção estava certa, e chegou na véspera
+As frases acima servem contra uma pressão visível. Há um caso mais difícil: a medida estava **mesmo** errada, quem descobriu é honesta, e o conserto faz a onda passar.
+
+Uma cooperativa fictícia de pescadores está trocando o leilão da madrugada por um sistema novo. Na segunda onda, a folha diz: avança se até 0,8% dos lotes forem contestados. A reunião é na quinta-feira. Na quarta, às 16h, a conta fecha em 99 contestações em 9.000 lotes: **1,1%**. Não passa.
+
+Quirina, que mede, não acredita no número e vai ler as 99, uma por uma. Trinta e seis são repetidas: o mesmo comprador, o mesmo lote, segundos depois. Sem elas, são 63, ou **0,7%**. Passa.
+
+### O que cada pessoa tinha a perder
+**Quirina** achou um defeito real na contagem. Calar seria esconder um fato. Falar parecia truque, e ela sabia disso: a correção chegou dezoito horas antes da reunião, e no sentido que o chefe queria.
+
+**Leandro**, o chefe do projeto, prometeu a onda antes da Semana Santa, a de maior venda. Quarenta barcos ainda leiloam no papel e esperam na fila com o peixe no gelo. Para eles, a cautela também estraga mercadoria.
+
+**Dona Isolda**, que representa os compradores, assinou o 0,8% em janeiro. Ela não discute estatística. Quer saber se a regra que assinou ainda é a regra.
+
+### A pergunta que Quirina fez a si mesma
+Se a conta tivesse dado 0,7% de primeira, ela leria as contestações uma por uma? Não leria. A resposta não faz dela desonesta. Peter Ditto e David Lopez mostraram, em três experimentos, que as pessoas examinam com menos rigor a informação que confirma o que preferem, e pedem menos dela para concluir [@ditto1992]. O resultado ruim recebe uma auditoria. O bom, um aperto de mão.
+
+O remédio é auditar os dois. Quirina aplicou a mesma limpeza à primeira onda, que tinha passado sem ninguém olhar.
+
+| | Repetidas | Contestações | Lotes | Taxa assinada | Taxa limpa |
+|---|---|---|---|---|---|
+| Onda 1 | 2 | 24 | 3.000 | 0,8% | 0,73% |
+| Onda 2 | 36 | 99 | 9.000 | 1,1% | 0,7% |
+
+A taxa limpa quase não se mexeu, e isso favorece o avanço. A coluna das repetidas conta outra história. Elas foram de 2 em 24 para 36 em 99. Em cada mil lotes, multiplicaram-se por seis. **Por que alguém aperta duas vezes?** Porque a tela não respondeu. Na segunda onda, a confirmação demorava, e os compradores tentavam de novo. A sujeira da medida era o rastro de um defeito.
+
+### Três respostas, e o peixe esperando
+Leandro queria usar a taxa limpa: ela é a verdadeira, e a folha errou. Isolda queria a taxa assinada, sem conversa. Os dois tinham um bom argumento. Se a regra muda sempre que alguém acha um motivo justo na véspera, ela não protege ninguém, porque motivos justos sempre aparecem. E se ela nunca muda, a cooperativa passa a obedecer a um erro de contagem.
+
+A saída usou a frase que já estava na folha do banco, linhas acima: mudança vale para a onda **seguinte** à próxima. Quirina levou os dois números, com a data em que cada um foi feito. Pela regra assinada, a onda de quinta não avança. A partir da outra, repetidas saem da taxa e ganham **linha própria, com limite próprio**. A lentidão da confirmação entra na fila de consertos de hoje; sem ela, ninguém aperta duas vezes, e até a regra antiga volta a medir direito.
+
+O custo não é retórico. Os quarenta barcos passam a Semana Santa no papel, e Leandro liga para os mestres um por um. Se fosse o sistema antigo a cair, e não uma data, o caminho seria o da próxima seção: exceção assinada.
+
+::: exercicio Uma regra para corrigir a régua
+Escreva a cláusula que a folha da cooperativa não tinha: como corrigir uma medida que se descobre errada. Até cinco linhas. Ela precisa servir para uma correção que ajuda a passar e para uma que atrapalha.
+:::
+::: solucao
+Uma versão: "Quem achar erro na medida avisa no mesmo dia, passe ou não passe a onda. A correção é aplicada a todas as ondas já medidas, e a folha mostra o número antigo e o novo lado a lado. Ela vale a partir da onda seguinte à próxima. O que a correção retira da conta ganha linha própria. Se a medida errada escondia dano a alguém, a onda para já, e esta espera não se aplica."
+
+**Correção, de 0 a 5.** Vale nos dois sentidos (1). Reaplica ao passado (1). Mostra os dois números (1). Define a partir de quando vale, sem beneficiar a onda em curso (1). Trata como informação o que foi retirado, ou abre a porta para o dano escondido (1). "Correções serão avaliadas caso a caso" vale zero: é o que já havia.
+:::
+
+A medicina conhece o vício oposto, o de corrigir calado. Ben Goldacre e colegas compararam 67 ensaios clínicos de cinco revistas importantes com o que cada um tinha registrado antes. Em 58 havia diferença que merecia carta de correção, e cada artigo trazia, em média, 5,4 resultados que não avisava serem novos [@goldacre2019]. O estudo não diz que toda mudança é ruim. O que ele procura é a mudança **não declarada**. Dele e do anterior, lemos o resumo; nenhum trata de ondas.
+
+**Um degrau acima.** Uma principal lê primeiro o que foi tirado da conta. E pergunta quantas correções do último ano ajudaram a passar e quantas atrapalharam; se todas ajudaram, o problema está em quem procura, e quando. A diretora da cooperativa anunciou a data da Semana Santa em assembleia, em dezembro, um mês antes de existir critério. A partir dali, a equipe só tinha motivo para auditar o número ruim. Foi ela quem escolheu, sem saber, o que seria examinado.
+
 ## A exceção existe, tem dono e deixa rastro
 Uma regra sem saída nenhuma será desobedecida em segredo. O sistema antigo pode estar prestes a parar, e esperar ser mais perigoso que subir. A exceção legítima precisa de quatro coisas: quem pede assina; o motivo é um **risco maior**, e não uma data; ela vale para uma onda e tem prazo; e alguém de fora do projeto fica sabendo.
 

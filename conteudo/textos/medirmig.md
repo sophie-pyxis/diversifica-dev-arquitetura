@@ -493,6 +493,59 @@ Em um posto de saúde a escala é outra, e o mecanismo é o mesmo. Se o painel c
 
 Três proteções ajudam. A primeira: quem usa participa da definição, como Jussara fez. A segunda: toda medida de passagem anda com uma pergunta aberta às pessoas afetadas, feita por alguém que não é cobrado pelo resultado. A terceira: voltar ao antigo, com motivo, é um **direito** de quem está atendendo, e nunca uma falta. Sem isso, a linha "voltou este mês" fica vazia, e vazia não quer dizer boa. A aula [aula:metricaspessoas] trata do resto.
 
+## O hotel que aparecia em último toda sexta-feira
+As três proteções acima falham em um lugar que parece inofensivo: a lista enviada por e-mail. A cena é composta e fictícia, com números inventados.
+
+Uma rede de 22 hotéis troca o sistema de reservas. Celina coordena a troca. Nenhum gerente de hotel responde a ela, e o contrato do antigo vence em cinco meses. Toda sexta, às 16h, ela manda aos 22 uma lista do maior para o menor "uso no novo". O hotel da serra está em último há cinco semanas, com 31%. O da praia lidera, com 74%.
+
+Ubirajara, gerente da serra, nunca respondeu. Na sexta seguinte, o hotel dele salta para 92%. Celina escreve "parabéns, serra!" com cópia para todos. O que houve foi isto: duas recepcionistas passaram a semana **digitando de novo** no sistema novo as reservas que já estavam no antigo. O registro que vale continuou no antigo.
+
+### A conta que a lista não fazia
+Parte das reservas chega por agências de viagem. A ligação das agências com o sistema novo ainda não existe, e construí-la é tarefa do projeto. Nenhum hotel pode passar essas reservas.
+
+| Por semana | Serra | Praia |
+|---|---|---|
+| Reservas ao todo | 620 | 500 |
+| Chegam por agência, sem ligação pronta | 380 | 40 |
+| Dependem da recepção | 240 | 460 |
+| Feitas no novo | 192 | 368 |
+| Uso, como na lista | 31% | 74% |
+| Uso do que a recepção controla | **80%** | **80%** |
+
+Os dois hotéis trabalham igual. A lista media a clientela de cada um e chamava de esforço. Para subir a 92%, a serra redigitou as 380 reservas, a quatro minutos cada: 25 horas de recepção em uma semana.
+
+### Por que ninguém disse nada
+Celina não quis humilhar. A lista é a única alavanca que ela tem: sem cargo sobre os gerentes, resta-lhe a visibilidade. Funcionou, aliás. Dois hotéis parados se mexeram na segunda semana.
+
+Ubirajara tinha a resposta pronta e não a deu. A diretora de operações, Otília, lê a lista e assina a avaliação dele. Uma explicação enviada depois de cinco semanas em último soa como desculpa. Digitar em dobro custava menos do que explicar.
+
+Otília tinha pedido "uma competição saudável", em uma frase, no corredor. Não sabe das agências. Achava que 31% era má vontade.
+
+### O que se sabe sobre expor a lista
+Há um experimento de campo perto disso. Uma transportadora americana, com cerca de 300 unidades, passou a medir como cada motorista dirigia. Steven Blader e colegas sortearam o que cada unidade fazia com os números: não divulgar, afixar com os nomes ou afixar só com códigos. Onde a empresa não tinha mexido nos seus valores, a lista com nomes melhorou o desempenho entre 1% e 5%. Onde ela vinha pregando trabalho em equipe, a mesma lista o **piorou** entre 3% e 11%. Com códigos no lugar dos nomes, nada mudou [@blader2015, p. 7-8 do manuscrito]. O artigo completo, de que lemos o resumo, mantém a conclusão: o ranking ajuda ou atrapalha conforme o que a direção vinha dizendo que valoriza [@blader2019].
+
+São motoristas, uma empresa e poucos meses. O estudo não trata de migração. Ele tira a certeza dos dois lados: "ranking motiva" e "ranking faz mal" dependem do lugar. E nenhum dos motoristas podia melhorar o número digitando duas vezes. Celina tem esse problema a mais.
+
+### A escolha, e o que ela custou
+Celina soube pela conta de horas extras da serra. Ela podia apagar a lista e pedir desculpas. Perderia a alavanca, e um hotel com 44% do que controla, sem agência nenhuma, voltaria a dormir. Podia manter a lista e corrigir a fórmula sem dizer nada. Seria rápido, e os gerentes veriam os números mudar sem saber por quê.
+
+Ela publica outra folha, em ordem alfabética, com duas colunas: **depende do hotel** e **depende do projeto**. Na segunda, o nome responsável é o dela. A mensagem começa assim: "o hotel da serra esteve em último por minha causa. As agências são tarefa minha, e estão seis semanas atrasadas". Vai para as mesmas 22 pessoas que receberam as listas.
+
+O preço apareceu depressa. A diretoria descobriu o atraso das agências pela folha, em uma reunião difícil. Um dos dois hotéis que tinham acelerado voltou a andar devagar. E o hotel dos 44% ficou sem ter onde se esconder, o que levou a uma conversa a dois que Celina vinha adiando.
+
+::: exercicio A mensagem de quem está em último
+Você é Ubirajara, na segunda semana em último lugar, antes da redigitação. Escreva a Celina, em até seis frases. Decida se Otília recebe cópia e justifique.
+:::
+::: solucao
+Uma versão: "Celina, a serra está com 31% na lista. Das nossas 620 reservas, 380 chegam por agência, e a ligação delas com o novo ainda não existe. Do que a recepção controla, passamos 192 de 240, ou 80%. A lista pode mostrar as duas partes? Se você preferir manter como está, preciso saber, porque o número entra na minha avaliação. Os 48 que faltam são problema meu, e digo até quinta o que os segura."
+
+Sem cópia na primeira vez: Celina provavelmente não sabe, e merece corrigir sem plateia. Se a lista da sexta seguinte sair igual, a mesma conta vai a Otília, com aviso a Celina antes.
+
+**Correção, de 0 a 5.** Traz a conta, e não só a queixa (2). Assume a parte que é do hotel (1). Diz o que está em jogo para si, sem acusar (1). Justifica a cópia, em qualquer das escolhas (1). Perde um ponto quem fala mal do hotel da praia.
+:::
+
+**Um degrau acima.** Quem é principal pergunta, antes de publicar qualquer lista: "o último lugar consegue sair daqui com o próprio trabalho?". Otília tem uma leitura menos cômoda. Ela pediu competição em uma frase e usou o resultado para avaliar pessoas, sem perguntar o que o número media. As 25 horas de digitação foram a resposta mais sensata que a recepção podia dar ao que a diretora parecia querer.
+
 ## Quando contar "movido" é a coisa certa
 Seria injusto terminar sem defender o número de Otto. Ele serve, sozinho, em três situações.
 

@@ -594,6 +594,43 @@ Alguns controles que cabem no módulo:
 
 É proibido assediar ou pressionar para contratar crédito, e o Código cita de forma expressa a pessoa idosa, a analfabeta e a doente [@cdc, art. 54-C, IV]. Antes de 180 dias da concessão do benefício, também é vedado fazer oferta ativa. A exceção que a norma abre é para o primeiro banco que paga o benefício [@in138, art. 35, II e § 2º].
 
+## "Pagar depois do prazo de desistência", visto do balcão
+O terceiro controle da lista acima cabe em uma linha. Antes de ler o que ele faz do outro lado, responda por escrito.
+
+::: exercicio Quem paga pelo seu controle?
+O banco vai pagar a comissão só depois que o prazo de desistência passar. Escolha um parceiro pequeno e honesto. Escreva: o que muda no mês dele, o que ele passará a temer, e uma mudança no plano que você aceitaria sem perder a proteção de quem contrata.
+:::
+::: solucao
+A cena a seguir traz uma resposta possível.
+
+**Correção, de 0 a 5.** Faz a conta do dinheiro que fica parado, com valores e dias (2). Diz o que o parceiro perde quando alguém desiste, e o que isso o convida a fazer (1). Mantém o prazo da pessoa intacto (1). A mudança proposta tem custo para o banco, e a resposta o declara (1). Quem escreve "o parceiro honesto não tem com que se preocupar" não fez a conta.
+:::
+
+A cena é composta e fictícia, e todos os valores são inventados. Dalva tem uma papelaria e atende como correspondente do Alameda. Fecha 40 contratos por mês, com comissão de R\$ 90. São R\$ 3.600, e o aluguel sai daí.
+
+Yara desenha o módulo e quer a comissão paga nove dias depois de o dinheiro cair: sete para a pessoa desistir, dois para conferir. Nestor, que cuida dos parceiros, avisa que Dalva ligou. "Ela perguntou se está sendo punida pelo que os outros fazem."
+
+Yara faz a conta que faltava. Nove dias de comissão são R\$ 1.080 parados. Não é dinheiro perdido. É dinheiro que chega mais tarde uma vez, no mês em que a regra muda, e o aluguel não muda de data. Há uma perda de verdade, e menor: dois contratos desfeitos por mês, R\$ 180.
+
+Cada um olha para um risco real. Yara pensa na pessoa que assinou sem querer. Nestor sabe que uma rede de 60 parceiros parecidos com Dalva levou dois anos para se formar. Dalva não empurra crédito a ninguém, e ouve de um sistema que podia empurrar.
+
+### O botão que custa R\$ 90 a quem o aperta
+Faltava o ponto mais delicado, e quem o levantou foi Dalva. O plano dizia que a pessoa poderia desistir "no aplicativo ou no parceiro". "Então ela volta aqui, eu desfaço, e perco os noventa. Eu vou fazer. Agora, pense em quem está com a conta de luz atrasada."
+
+Santosh Anagol, Shawn Cole e Shayak Sarkar fizeram experimentos de campo com agentes de seguro de vida na Índia. Na grande maioria das vezes, a recomendação foi um produto inadequado que pagava comissão alta. E, quando uma regra obrigou a revelar a comissão de um produto, os agentes passaram a recomendar **outros**, com comissão alta e sem essa obrigação [@anagol2017]. Lemos o resumo. É outro país e outro produto, e parte do mau conselho vinha de os próprios agentes conhecerem pouco o que vendiam. Serve de aviso contra duas ilusões: a de que o problema são as pessoas ruins, e a de que um controle encerra o assunto.
+
+Adiar o pagamento também não é uma cura garantida. Florian Hoffmann, Roman Inderst e Marcus Opp modelaram regras que obrigam a adiar a remuneração de quem assume riscos em bancos. O adiamento moderado pode ajudar, conforme as alternativas da pessoa e o ritmo com que a informação aparece. O adiamento rigoroso sai pela culatra [@hoffmann2022]. É teoria, lida no resumo, sobre gestores de banco, e não sobre uma papelaria. O que ela tira da mesa é a frase "quanto mais tarde pagar, mais seguro".
+
+### O que ficou decidido
+1. A comissão sai nove dias depois do depósito, para todos os parceiros, com o motivo escrito.
+2. No mês da mudança, cada parceiro pode pedir o adiantamento dos nove dias, descontado em seis parcelas. Para Dalva, R\$ 1.080 em seis vezes de R\$ 180.
+3. **Desistir não passa por quem perde com a desistência.** A pessoa desfaz no aplicativo ou por telefone, direto com o banco. O parceiro mostra o caminho e recebe R\$ 15 pelo atendimento, com qualquer resultado.
+4. Parceiro com desistência acima do dobro da média recebe uma visita antes de um bloqueio.
+
+O banco paga por isso. Se os 60 parceiros pedirem o adiantamento, são R\$ 64.800, e quem fechar as portas leva a sua parte. Os R\$ 15 também podem ser fraudados, com atendimentos inventados. E Dalva continua com R\$ 180 a menos por mês, em média, por contratos que ela não tinha como adivinhar que seriam desfeitos. Yara disse isso a ela, em vez de prometer que ninguém perderia. Pode haver norma sobre o valor e o momento dessa comissão: o jurídico confere antes de publicar.
+
+**Um degrau acima.** Quem é principal desenha a comissão junto com a tela, porque as duas dizem às pessoas o que fazer. A diretoria do Alameda tem uma frase própria para reler. Foi ela que pediu a Nestor "40% mais contratos no ano" e a Yara "metade das reclamações", em reuniões separadas. As duas metas se encontraram no balcão de Dalva, e ninguém da diretoria estava lá para escolher entre elas.
+
 ## Atrito bom e atrito ruim
 Times de produto aprendem a tirar passos. Nesta jornada, alguns passos são a proteção.
 

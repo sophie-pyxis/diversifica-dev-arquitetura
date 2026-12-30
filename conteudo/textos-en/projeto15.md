@@ -324,6 +324,24 @@ Notice, too, what is not in the table. The library that generates the request ke
 
 Does signing change the decision? In a forecasting tournament with over a thousand people assigned to groups at random, those who were held to account did better [@chang2017, p. 610]. It was not architecture. And someone who answers only for the process may shelter behind custom [@chang2017, p. 612]. That is why the record asks for the name **and** the reason.
 
+## The people the dossier touches, on a sheet they may read
+The drawing starts with the people who **use** the system. There is another list, shorter and harder: the people whose work changes because of it. The project asks for one page about them. It stays outside the panel's folder and follows a rule from the author's practice: **write only what you would show to the person concerned**.
+
+| Who | What they protect | What they may lose | What the project owes them |
+|---|---|---|---|
+| Zuleica, the chair | the trust of those who elected her | the date she has already mentioned around | the bad news before the meeting, and not in it |
+| Dona Lurdes, the counter | eight jobs and the people who pay in cash | the way of serving she worked out over years | an answer about the counter's future |
+| Davi, the drivers | whoever is at the stop at 5 am | time in the garage testing readers | paid hours, and the credit for ADR 3 |
+| Rogério, the app | the screen he promised to improve | the freedom to write directly | hearing what the rule took from him |
+| Caíque, operations | the team's Sundays | sleep, for nine months | a written rota and time off after each rehearsal |
+| The accountant | a day that closes | the detail of each top-up | the power to say no to ADR 4 |
+
+Fill in the second column before the third. Whoever starts with what the person will lose tends to write "resists change", and that sentence would not belong on a sheet the person could read.
+
+One row is missing, and it is the hardest to write: **Nair**. She protects the design. She may lose the image of someone who thought of everything. What she owes the others is to say early where she did not.
+
+The last column becomes work. Two debts in that table fit in no architecture at all, the counter's and Zuleica's. Two later parts deal with them.
+
 ## The rules: what each one watches, where it runs and who wakes up
 | Rule | Where it runs | When it fails |
 |---|---|---|
@@ -370,7 +388,7 @@ Three consequences, to use on Monday.
 
 **There is no need to assume independence.** The sum holds even if the same tired team wrote all the tests, which is when multiplying chances deceives.
 
-**The best day's work goes to the largest cheap doubt.** Exercise 7 shows the sum with six parts.
+**The best day's work goes to the largest cheap doubt.** Exercise 10 shows the sum with six parts.
 
 ::: debate Does putting a number on doubt help or hinder?
 **It hinders.** Patrick Graydon and Michael Holloway examined twelve techniques that calculate the confidence in an argument. Hardly any had been tested: the authors showed an example that worked. And the pair found cases in which the result made no sense. In one of them, twenty well-controlled hazards became **very low** confidence in the system, because the technique multiplied small doubts [@graydon2016, abstract and p. 45].
@@ -491,6 +509,42 @@ There is another loss. Writing down who decided, on which day and on what eviden
 
 Hence this lesson's rule for panels: the person who brought a gap is not the one who gets the task of closing it. If they are, nobody brings a second.
 
+## Dona Lurdes's question was not about the screen
+ADR 2 spent a week open to comments from the counter. The new screen got eleven suggestions. On the Friday, Dona Lurdes stays behind after her shift and asks something else: "when everyone tops up on their phone, does the counter close?".
+
+Nair has three answers ready, and all of them are bad. "Nobody has mentioned closing" is true and dodges the question. "That isn't an architecture matter" is also true, and she is the one who brought the change. "Of course not" is kind, and she has no way of knowing.
+
+**The question has a sum in it.** There are 2 thousand top-ups a day, 600 at the counter, 75 for each of the eight people. If the cash share falls from three in ten to one and a half, that will be 37 or 38 each. The project does not foresee this on any sheet. It does not foresee the opposite either. A decision of that size was hidden in a silence.
+
+And there is a trade that nobody has said aloud. The project needs the counter to train, to test, to check the cash until it matches for two weeks and to say where the screen fails. It is asking eight people to help build something that may do without four of them. **They have already done that sum.** The architect was the last to know.
+
+### Three routes, and the price of each
+**Carry on and leave the subject alone.** The deadline holds. The suggestions stop, without anyone saying why, and the next hole in the design turns up in the street.
+
+**Ask Zuleica for a job guarantee.** It is what calms people most. If she gives it in a hurry and cannot keep it, the loss will be greater than the silence's.
+
+**Take the question to whoever decides, before gate 0, and write it on sheet 6.** It costs two weeks, because the board meets only at the end of the month. The answer may be one nobody likes. And the change gains an opponent with good reason, if the answer is yes.
+
+Nair chooses the third. The new row on sheet 6 says: "What happens to the eight people at the counter if cash falls by half? It may cost us their help, and the trust of those with no phone. Zuleica, with the eight in the room, before gate 0." She shows the text to Dona Lurdes before showing it to the chair. (The sheet 6 you will read in "Your turn" is the one from the week before, and does not have this row yet.)
+
+The answer came, and it was not a whole one. Nobody will be let go before the migration ends. After that, the co-operative **makes no promise**. Two people asked to learn the 5 am check. One looked for another job. Dona Lurdes went on pointing out faults, and began to say "I think" with less caution.
+
+### What is known about calling in the people who use it
+Jun He and William King brought together 82 studies on user participation in systems development. The benefit exists, and is minimal to moderate. It shows more in attitudes, such as accepting the system, than in productivity. Their recommendation separates two reasons for calling someone in: if you want acceptance, the person has to be truly involved; if you want a better system, they have to bring what they know about the work [@he2008]. We read the abstract. Linha Verde wanted the second and almost paid for it with only the appearance of the first.
+
+There is a more uncomfortable result. Allan Lind, Ruth Kanfer and Christopher Earley showed that having a say before a decision makes the process seem fairer. Having a say **afterwards**, with no chance of changing anything, does so too, to a lesser degree [@lind1990]. We read the abstract. That can be read as a recipe: listen at the end, and people leave satisfied. It is the use this lesson refuses. If the decision has been taken, say that it has been taken, and ask only about what can still change.
+
+::: exercicio Answer Dona Lurdes today
+She asked whether the counter closes. You do not know, and those who decide will not meet for two weeks. Write what you would say, in up to six sentences.
+:::
+::: solucao
+One version: "I don't know, and I should have asked that question before you did. This project may reduce the counter's work, and today nobody has decided what happens to you all if it does. I have no power to promise anything about jobs. What I can do is put the question on the sheet Zuleica has to read before we start, and this is how I've written it: may I show you? The meeting is on the 26th, and I've asked for the eight of you to be in the room. Until then, if you'd rather not help with the screen, I understand."
+
+**Marking, from 0 to 5.** It admits not knowing, and that the question is a fair one (1). It says what lies outside your own power (1). It takes a concrete step with a date (1). It shows her the text before taking it upstairs (1). It leaves her free not to help, without punishment (1). Zero overall for promising that nobody will lose their job.
+:::
+
+**One step up.** A principal includes in every dossier the question "whose work shrinks if this goes well?", and asks it before asking that person for help. A director looks at the document in which she approved the project. The justification spoke of "efficiency gains in customer service". **The counter read that phrase months before Nair did.** Whoever signs for a saving without saying where it comes from leaves the architect, on a Friday night, with a conversation that was the director's own.
+
 ## When not to make a dossier like this
 **If the change can be undone in a day**, one ADR and one test will do. [aula:reversivel] helps to tell them apart.
 
@@ -606,6 +660,8 @@ There are 20 points. Use it for yours and for someone else's.
 
 Above the total there are two vetoes. A dossier **fails** if it says the way back works without showing that the data goes back. And it fails if it has no sheet 6. The weights are this lesson's choice. If you change yours, change them before reading.
 
+**Separately, five marks about the people.** They stay out of the total of 20, so that nobody makes up for an unproven way back with a good conversation. Give one mark per item: someone who loses by the change was heard **before** the decision, and a page changed because of it; the sheet about the people could be read by each of them; whoever signs knew the worst news before the panel; it is written down whose work shrinks if this goes well, and who answers for that; whoever brought an idea appears with their name beside it. **From 0 to 2**, put the panel off by a week and go and talk.
+
 A master's class in the Netherlands uses tables like this one, in a course in which four people study and document a real open source system. The teaching team published theirs, row by row [@vandeursen2017, p. 7-9 of the report]. Two results from the class survey matter to you. A quarter did not find the review they **received** useful. Nobody said that **writing** one was useless [@vandeursen2017, p. 4 of the report]. There were 48 answers out of 104, and it is opinion, not a measure of learning. Even so: mark someone else's dossier before handing in yours.
 
 ## Forty minutes with the panel
@@ -630,6 +686,30 @@ The third step is the one panels remember. A green screen asks for trust. A scre
 | Who removes the temporary part? | A person, a date and a rule that demands it |
 | What does the ERP see of this? | The three numbers that have to match |
 | What would you do with twice the money? | A gap that would leave the list. "Nothing" will do too, if it is true |
+
+## Before the panel, with someone who has already promised
+Sheet 1 says four chances in ten of finishing in three months. A week before the panel, Nair finds a line from Zuleica in the local paper: "in three months, credit will land at once". She spoke in good faith. The first sheet, months ago, said three months, and it was Nair who wrote it.
+
+Taking the new number straight to the panel would be correct and cruel. Zuleica would hear it in front of six people, with the interview in everyone's memory, and would defend the date. Softening the number on the sheet would be kind and false. That leaves a conversation between the two of them, which carries a risk of its own: **looking like a private deal**. So Nair decides beforehand what is not for sale. How to tell it is open to discussion. The 40% is not.
+
+"Zuleica, the three-month date came from my first sheet, and I was wrong: I counted the perfect plan. I've redone the sum. We have four chances in ten of making it. With nine months, it's nine in ten. That will be on the first page on Monday, and I didn't want you to read it there."
+
+Zuleica is silent. Then she says: "do you know how many times I've repeated that?". And, a little later: "what if we take that box off the page and I explain it in person?".
+
+It is a human request, and the answer is no. Those who sign with Zuleica, and those who will hold both of them to account a year from now, read the page. Nair offers what she can give: to put beside the deadline what the co-operative **can** announce now. "Before the first wave, the whole counter will be on the new screen, and not one credit will have changed place." It is smaller than the promise in the paper. It is true.
+
+**What it cost.** Zuleica corrected the date in public, and a board member used that against her. For some weeks, Nair lost the quick access she had to the chair. Architecture did not win the panel with that gesture. It won the right to be believed in the third month, when it comes back with the real figures.
+
+::: exercicio Ninety seconds with someone who promised
+Choose a promise that someone above you has already made and that your sums do not support. Speak aloud, for up to ninety seconds, and record it. Then listen once, counting only the sentences in which **you** appear as part of the mistake.
+:::
+::: solucao
+**Marking, from 0 to 5.** The news comes in the first twenty seconds (1). It gives the number and what it assumes (1). It owns your part, if there is one, and does not invent one if there is not (1). It says what will not change on the page (1). It offers something true that the person can say in public (1).
+
+Take a mark off if you used "unfortunately" to put off the number. Take two off if you asked the other person for secrecy: the private conversation is there to give time, and not to decide in the panel's place.
+:::
+
+**One step up.** A principal never hands over a date without the odds written beside it, because she knows that the date travels alone. "Three months" fits in a headline. "Four chances in ten" does not. A director, in Zuleica's place, notices what she did with the first sheet: she thought the deadline was splendid, did not ask how it had been worked out, and went to tell people. **If good news gets no questions and bad news gets twenty, the team learns which of the two to bring.**
 
 ## A written answer: "architecture blocked it"
 The panel wants to see the rule that fails something. The team wants to see what you do with the person whose work failed. This part of the hand-in is a message.

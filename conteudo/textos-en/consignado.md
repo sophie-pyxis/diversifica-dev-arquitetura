@@ -594,6 +594,43 @@ Some controls that fit in the module:
 
 It is forbidden to harass or pressure anyone into taking credit, and the Code expressly mentions people who are older, cannot read or are ill [@cdc, art. 54-C, IV]. For 180 days after the benefit is granted, active offers are banned as well. The exception the rule opens is for the first bank to pay the benefit [@in138, art. 35, II and § 2º].
 
+## "Pay after the withdrawal period", seen from the counter
+The third control in the list above fits on one line. Before reading what it does on the other side, answer in writing.
+
+::: exercicio Who pays for your control?
+The bank is going to pay the commission only after the withdrawal period has passed. Pick a small, honest partner. Write down: what changes in their month, what they will start to fear, and one change to the plan that you would accept without losing the protection of the person who signs.
+:::
+::: solucao
+The scene that follows brings one possible answer.
+
+**Marking, from 0 to 5.** It does the sum for the money standing still, with amounts and days (2). It says what the partner loses when someone withdraws, and what that invites them to do (1). It keeps the person's period intact (1). The proposed change has a cost for the bank, and the answer states it (1). Whoever writes "an honest partner has nothing to worry about" has not done the sum.
+:::
+
+The scene is composite and fictional, and every amount is invented. Dalva runs a stationery shop and serves as an agent for Alameda. She closes 40 contracts a month, with a commission of R\$ 90. That is R\$ 3,600, and the rent comes out of it.
+
+Yara designs the module and wants the commission paid nine days after the money lands: seven for the person to withdraw, two to check. Nestor, who looks after partners, tells her that Dalva rang. "She asked whether she's being punished for what other people do."
+
+Yara does the sum that was missing. Nine days of commission are R\$ 1,080 standing still. It is not money lost. It is money that arrives later once, in the month the rule changes, and the rent does not change its date. There is a real loss, and it is smaller: two contracts undone a month, R\$ 180.
+
+Each of them is looking at a real risk. Yara thinks of the person who signed without meaning to. Nestor knows that a network of 60 partners like Dalva took two years to form. Dalva pushes credit on nobody, and hears from a system that she might.
+
+### The button that costs R\$ 90 to whoever presses it
+The most delicate point was missing, and Dalva was the one who raised it. The plan said the person could withdraw "in the app or at the partner's". "So they come back here, I undo it, and I lose the ninety. I'll do it. Now think of someone whose electricity bill is overdue."
+
+Santosh Anagol, Shawn Cole and Shayak Sarkar ran field experiments with life insurance agents in India. In the great majority of cases, the recommendation was an unsuitable product that paid a high commission. And, when a rule made them disclose the commission on one product, the agents began to recommend **others**, with a high commission and without that duty [@anagol2017]. We read the abstract. It is another country and another product, and part of the poor advice came from the agents themselves knowing little about what they sold. It serves as a warning against two illusions: that the problem is bad people, and that one control closes the subject.
+
+Deferring payment is not a guaranteed cure either. Florian Hoffmann, Roman Inderst and Marcus Opp modelled rules that force banks to defer the pay of those who take risks. Moderate deferral can help, depending on the person's alternatives and on the pace at which information appears. Stringent deferral backfires [@hoffmann2022]. It is theory, read in the abstract, about bank managers, and not about a stationery shop. What it takes off the table is the sentence "the later we pay, the safer".
+
+### What was decided
+1. The commission is paid nine days after the deposit, to every partner, with the reason in writing.
+2. In the month of the change, each partner may ask for the nine days in advance, deducted in six instalments. For Dalva, R\$ 1,080 in six lots of R\$ 180.
+3. **Withdrawing does not go through whoever loses by the withdrawal.** The person undoes it in the app or by telephone, directly with the bank. The partner shows the way and receives R\$ 15 for the service, whatever the result.
+4. A partner whose withdrawals exceed twice the average gets a visit before a block.
+
+The bank pays for this. If all 60 partners ask for the advance, that is R\$ 64,800, and anyone who shuts up shop takes their share along. The R\$ 15 can be defrauded too, with invented visits. And Dalva is still R\$ 180 a month worse off, on average, for contracts she had no way of guessing would be undone. Yara told her so, instead of promising that nobody would lose. There may be a rule about the amount and the timing of this commission: the legal team checks before anything is published.
+
+**One step up.** A principal designs the commission together with the screen, because both tell people what to do. Alameda's directors have a sentence of their own to read again. They were the ones who asked Nestor for "40% more contracts this year" and Yara for "half the complaints", in separate meetings. The two targets met at Dalva's counter, and nobody from the board was there to choose between them.
+
 ## Good friction and bad friction
 Product teams learn to remove steps. On this journey, some steps are the protection.
 

@@ -258,6 +258,51 @@ The proof exposes two cautions that the number 10% hides:
 
 Brooker defends this solution at Amazon and prefers the token balance to the circuit breaker, because the breaker introduces a second mode of operation, hard to test and able to delay recovery [@brooker2019]. The next lesson examines the breaker with the attention it deserves.
 
+## Three careful teams produce twenty-seven calls
+The budget and the rule of retrying in a single layer settle the sum. What is left is to decide **which** layer, and there the sum turns into a conversation: whoever gives up their own retries is exposed first. The scene is composite and fictional, with made-up numbers.
+
+At an airport, a bag's tag goes through three systems in a line. The airline's app is Januário's. The terminal's tag service is Florinda's. The gateway that talks to baggage sorting is Edmundo's. Each makes up to 3 attempts. One Thursday, sorting stopped for 4 minutes and stayed down for 50. At the worst moment, each tap by a passenger became 27 calls.
+
+At Monday's meeting, the three show their own configuration. All three are right, seen from close up.
+
+### Why nobody wants to go first
+**Januário** answers for the app's rating. There are 40,000 tags a day, and the network between the phone and the terminal fails on 0.5% of them. Without retries, 200 people a day would see an error and have to tap again, some with a child in their arms and a queue behind them.
+
+**Florinda** was called to account last year because her service "brought boarding down". The retries went in the following week. Taking them out looks like undoing the lesson, and with her signature on it.
+
+**Edmundo** is at the end of the line and receives everything. He asks the others to stop, and the others hear someone asking for his problem to be solved with their errors.
+
+By the sum, there is plenty to spare. If an attempt fails 2% of the time on an ordinary day, 3 attempts in **one** place let through 8 in every million. The other 24 are no use on a good day, and on a bad day they are the damage. Even so, for each team alone, taking theirs out is a risk with a name on it, and keeping them is a risk with no owner.
+
+### Does talking change the sum?
+This shape, in which each person's careful choice makes everyone worse off, has been studied for decades under the name of social dilemma. Daniel Balliet put together 45 measurements from experiments in which people could or couldn't talk before deciding. Talking raised cooperation a good deal. The effect was large face to face (1.21) and much smaller through written messages (0.46) [@balliet2009].
+
+We read the abstract. These are dilemmas set up for research, not teams who answer to a manager afterwards. Talking doesn't oblige anyone to comply, either. What we can use is the order: **first the conversation, with all three in the same room, and then the document.** Edmundo had been doing the opposite. He had sent three long messages, with correct charts.
+
+### The agreement, and who is left with the loss
+| Who retries | Worst case per tap | Who is exposed |
+|---|---|---|
+| All three, 3 times (today) | 27 | the passengers of every airline, for nearly an hour |
+| Only the app, 3 times | 3 | sorting, if many phones retry together |
+| Only the tag service, 3 times, with a 10% budget | 3, and 1.1 in a long failure | Januário: 200 people a day tap again |
+
+The three choose the last row, because Florinda is right above whoever refuses and can see every airline. The loss falls on Januário, and the meeting says so out loud. That is why the agreement has something in return. His screen now says "the tag wasn't printed, tap again" instead of "unexpected error". The figure of 200 goes on the dashboard of **all three**. And, if it passes 400 a day for a week, the rule is reviewed, without him having to ask.
+
+Florinda wants one assurance: that the next incident won't be pinned on whoever took retries out because the group agreed to. The minutes carry three signatures. Edmundo accepts a cost he wasn't expecting: refusing early and answering clearly, instead of letting the request expire in the queue. That is three weeks' work for the team that had arrived as the victim.
+
+The agreement is fragile at one point. If a fourth airline arrives with its own retries, nobody there will notice. They add a test, every month, that takes down a pretend sorting system and counts the calls.
+
+::: exercicio Ask someone to give up their own defence
+You need another team to remove its retries. For them, ordinary days get a little worse, and the gain shows up on a bad day that may never come. Write the opening of the conversation, in up to six sentences.
+:::
+::: solucao
+One version: "Januário, your three attempts make sense on their own, and so do mine. Together with Florinda's, they become 27 on the day sorting stops. I propose that only one layer retries, and that it isn't yours. That costs you some 200 people a day tapping again, and I want that number on my dashboard too. On my side, I'll start refusing early, with an answer your app can explain. What else would break for you that I'm not seeing?"
+
+**Marking, from 0 to 5.** Recognises that the other person's defence is reasonable (1). Shows the joint effect, with a number (1). States the price that falls on them, without leaving them to find out (1). Brings what you will change too (1). Asks something that may alter the proposal (1).
+:::
+
+**One step up.** A principal multiplies the attempts of every layer and takes the people, not the chart, into the same room. A director notices what each area reaps: she holds each manager to account for the error of **their** stage, and so each defended themselves with what was at hand. The 27 calls are the exact product of what she asked for. The number missing from all three appraisals is the same one: how many bags left with a tag.
+
 ## A queue that fits the deadline never works for someone who has left
 The simulation showed that dropping what has expired saves the system. There is a way to get almost the same effect without checking the clock of each request.
 

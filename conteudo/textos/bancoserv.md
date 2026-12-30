@@ -602,6 +602,44 @@ Quem leu a tabela do outro tinha pressa e um motivo. Se a conversa começar pela
 
 A credencial fecha a porta. Ela só é justa quando já existe outra porta aberta. Tirar a permissão primeiro e discutir depois ensina às equipes que a fronteira é um castigo.
 
+### A planilha das 6h40
+Às vezes o atalho tem três anos, e o que depende dele ninguém sabe dizer. As duas mensagens abaixo chegaram a Bertolina na mesma terça-feira, 10 de novembro. A fábrica de uniformes escolares, as pessoas e os números são fictícios.
+
+**De Severino, da equipe de pedidos:** "Na semana passada, fechamos o acesso direto às nossas tabelas. Em setembro, trocar o nome de uma coluna levou três semanas, porque não sabíamos quem lia. Avisamos no canal técnico há um mês. Faz parte do plano que você aprovou."
+
+**De Delfina, de compras:** "A minha planilha das 6h40 veio com zero pedidos novos, sem erro nenhum. Comprei tecido com base nela e faltaram 3.400 metros. A compra de urgência saiu 18% mais cara. Ninguém me avisou."
+
+As duas dizem a verdade. O canal técnico existe, e Delfina não está nele. A planilha recebeu uma recusa do banco e a mostrou como zero. A cerca é boa, e fechou com alguém do lado de dentro. A 22 reais o metro, os 18% custaram 13.464 reais.
+
+**O que nenhuma das duas mensagens conta.** Há dois anos, Delfina pediu à equipe de pedidos uma consulta para as compras. O pedido foi encerrado com "fora do escopo". Ela abriu a planilha, achou o endereço do banco com um colega e resolveu em uma tarde. O e-mail que ela manda às 7h, com o tecido da semana, é lido pela diretoria. É por ele que a conhecem. Se a equipe de pedidos publicar o mesmo número, ele deixa de ser dela.
+
+Severino também tem algo a proteger. A fronteira fechada é a entrega que ele vai mostrar na avaliação do ano. Reabrir parece recuo.
+
+Os dois defendem um território, e isso é comum. Graham Brown, Craig Crossley e Sandra Robinson pediram a pessoas empregadas que falassem de algo importante no trabalho delas, e a um colega de cada uma que as avaliasse. Onde havia confiança, sentir-se dona da coisa levava menos a cercá-la. Mas, quando alguém a cercava assim mesmo, o colega via essa pessoa como **bem menos** colaborativa [@brown2013]. Lemos o resumo, e tabela de banco não estava na lista. Leve daí uma cautela para a fronteira desta aula. Ter um dono só é uma regra técnica. O jeito de fechar a porta diz às outras áreas o que o dono pensa delas.
+
+**A escolha, em novembro.** O pico das escolas vai até o começo de fevereiro, e a pressa atrapalha os dois lados.
+
+| Caminho | A favor | O preço |
+|---|---|---|
+| Manter fechado e montar um arquivo diário nesta semana | A fronteira fica de pé | Número novo, sem conferência, no mês em que errar custa mais |
+| Reabrir tudo até fevereiro | Delfina volta a trabalhar amanhã | O "só por enquanto" que ninguém encerra |
+| Reabrir três colunas, em uma visão só de leitura, com credencial no nome de Delfina e fim em 2 de fevereiro | Pouco exposto, com nome e data | 12 semanas sem poder mudar essas colunas; a equipe de pedidos passa a cuidar delas às 6h40 |
+
+Severino escolhe a terceira linha, contrariado. Das 19 colunas que a planilha lia, só três entram na conta do tecido. Ele assume algo que não queria: se a visão falhar de madrugada, quem levanta é a equipe dele. Delfina refaz as fórmulas em dezembro, o pior mês, e aceita que o número passe a sair com o nome da equipe de pedidos. O e-mail das 7h continua sendo dela, com a parte que nenhuma tabela traz: que fornecedor atrasa e que escola sempre muda de ideia.
+
+::: exercicio Escreva o aviso que alcança quem você não conhece
+Você vai fechar um acesso direto e desconfia que existem leitores fora da sua lista. Escreva o aviso, em até cinco frases, e diga por onde ele vai.
+:::
+::: solucao
+Uma versão: "Em 2 de fevereiro, as tabelas de pedidos deixam de aceitar leitura direta. Se você tem planilha, painel ou rotina que mostra pedidos, provavelmente é o seu caso, mesmo que nunca tenha falado conosco. Responda com o nome do arquivo e a decisão que depende dele, e montamos a consulta antes da data. No dia 12 de janeiro, das 9h às 11h, vamos fechar por duas horas, para ver o que para. Depois do fechamento, quem tentar ler recebe um **erro com este texto**, e nunca uma lista vazia."
+
+**Por onde vai:** aos endereços que o registro de acesso do banco mostrou nas últimas quatro semanas, às chefias das áreas e ao canal técnico, nessa ordem.
+
+**Correção, de 0 a 5.** Descreve o leitor pela situação dele, e não pelo nome da tabela (1). Oferece a porta nova antes de fechar a velha (1). Ensaia o corte (1). Garante que a falha faça barulho (1). Procura os leitores no registro, e não só em quem já está no canal (1).
+:::
+
+**Um degrau acima.** Uma principal lê o registro de acessos antes do plano e trata cada leitor escondido como um pedido que alguém recusou. Bertolina leu o e-mail das 7h durante três anos e elogiou a rapidez, sem perguntar de onde vinha. Também aprovou a fronteira sem perguntar quem estava do outro lado. E o "fora do escopo" de dois anos atrás respondia a uma meta que ela escreveu: a equipe de pedidos era medida por funções de venda. Atender compras não contava.
+
 ## Separar em etapas que têm volta
 O GitLab dividiu a mudança em sete fases, e em seis delas voltar atrás era trivial [@gitlab2022a]. A ideia serve para qualquer tamanho. A tabela adapta as fases a uma equipe pequena.
 

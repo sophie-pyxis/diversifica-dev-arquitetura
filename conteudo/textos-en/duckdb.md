@@ -313,7 +313,7 @@ $$ \frac{N - s - i}{N - i} = 1 - \frac{s}{N - i} \;\le\; 1 - \frac{s}{N}, $$
 because $N - i \le N$. There are $k$ factors.
 :::
 
-With a million rows and the default sample, one odd row slips through 98% of the time, ten slip through 81% of the time and fifty, 36%. It takes 145 odd rows for the chance of seeing at least one to reach 95%. Exercise 3 redoes the sum.
+With a million rows and the default sample, one odd row slips through 98% of the time, ten slip through 81% of the time and fifty, 36%. It takes 145 odd rows for the chance of seeing at least one to reach 95%. Exercise 4 redoes the sum.
 
 The assumption of a random draw is generous. DuckDB reads contiguous stretches, and defects in files tend to come together: a week with a broken device, a month from another system. Clustered values slip through more often than the theorem says.
 

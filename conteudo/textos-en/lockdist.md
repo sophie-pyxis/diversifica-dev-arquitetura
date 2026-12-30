@@ -396,6 +396,42 @@ Chubby chose **advisory** locks: the lock only conflicts with whoever asks for t
 
 That is a design reason for preferring the rule at the destination. A unique key or a `where version = ...` holds for every path, including the one that hasn't been written yet. The lock holds for those who remembered it.
 
+## "The lock never failed" and "I saved it"
+The two sentences were said in the same meeting, about the same defect, and both were true. The foundation, the people and the numbers in this scene are fictional.
+
+The foundation pays grants to 2,300 athletes. At 23:00, the robot belonging to Lorena's team takes the lock `payroll`, reads all the grants, calculates and writes until nearly one in the morning. Zuleide, in the office, corrects amounts on a screen that another team built two years later. The screen doesn't know that the lock exists.
+
+At 23:40, Zuleide raises Miro's grant from £900 to £1,400. The screen says "saved". At 00:50, the robot writes the amount it had read at 23:05. Miro receives 900. On Monday, someone writes on the ticket: "office forgot to update". In eight months, that happened 17 times in 1,040 corrections. Zuleide took to photographing the screen.
+
+### How the protection left without anyone noticing
+Until March, the robot wrote only if the row's version was the same one it had read. A code review took the check out, with a comment from Caetano: "redundant, the lock already guarantees it". The documentation said "exclusive access to the payroll during closing". He read it, believed it and tidied up. The reviewer approved it in four minutes.
+
+It is the story from the start of the lesson: the lock was born so that two robots wouldn't repeat work, and one day someone rested a larger promise on it. Looking for who was wrong leads to Caetano, who followed the text, or to Zuleide, who did her own job.
+
+There is an experiment that helps to understand the slackening. Dietlind Cymek, Anna Truckenbrodt and Linda Onnasch asked 42 people to look for defects in images of circuit boards. Half received boards already checked by a robot. On the five defects the robot let through, those working alone found 4.2, on average, and those coming after it, 3.3 [@cymek2023, p. 7 and 8]. The detail that matters: people in both groups looked at nearly the whole board, for the same time, and said they felt equally responsible. **Nobody noticed that they were seeing less.**
+
+It is a small study, with students, in a laboratory, and the authors ask for a repeat with more people [@cymek2023, p. 8]. A code reviewer isn't a board inspector. It stands as this lesson's hypothesis: "there's already a lock" may lower the attention of whoever is reviewing, without the person feeling it.
+
+### Who pays for each repair
+Lorena first proposed what was closest to her: the screen starts asking for the same lock. Zuleide asked what that meant. It meant spending from 23:00 to 01:00 unable to correct anything, on the very five days of the month when the office works until midnight. And the next screen, built by a third team, wouldn't know about the lock either.
+
+Someone else suggested a notice: "do not correct after 23:00". It is free, and it moves the defect into Zuleide's memory.
+
+What won was the check, back at the destination. The robot writes only if the version is the one it read, and it **counts the refusals**. The price fell on Lorena: three days of work and a list, at 07:00, of the rows the robot couldn't write. Someone has to recalculate them before 09:00, when the file goes to the bank. She asked, successfully, for a person from the office to help on those five days. The lock stayed where it was, with its sentence corrected: "prevents two robots at the same time; does not protect against the screen or any other program".
+
+One message was missing. Lorena wrote to the same group that had received the 17 tickets: "The corrections had been saved. Our robot wrote over them. Zuleide told us in May, and we replied that the lock never failed."
+
+::: exercicio The line that seems redundant
+In a review, you see a version check being removed, with the reason "redundant, we already have the lock". The person proposing it has been on the team for two weeks. Write your comment, in up to six sentences.
+:::
+::: solucao
+One version: "Good question, because the documentation really does suggest it's spare. The lock stops two robots at once, but it expires in 30 seconds and doesn't hold for the office screen, which writes to the same table. The check covers those two cases. Could you write a test in which the screen writes in the middle of the calculation? If it passes without this line, I'll approve the removal. Either way, let's correct the sentence in the documentation that led to this, and do put your name on the change."
+
+**Marking, from 0 to 5.** Says **which** execution the line protects, and not only "it's safer" (2). Points out who else writes in the same place (1). Proposes a test that could prove the other person right (1). Repairs the source of the misunderstanding, without exposing whoever asked (1).
+:::
+
+**One step up.** A principal asks that every lock carry, on the same line, what it does **not** protect and who else writes to that data; and that removing a check require saying what takes its place. A director notices that the screen and the robot were born in two teams, paid for by two projects, on a table with no owner. She was the one who approved both budgets, a year apart, and neither form asked "who else writes here?".
+
 ## Replacing the lock with a fixed owner doesn't remove the lock
 
 A common way out is not to compete: all the messages of account 17 go to the same consumer, which processes one at a time. No contention, no lock. It is a good design, and it reduces coordination a great deal.

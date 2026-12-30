@@ -486,6 +486,47 @@ O `_v1` no nome não é enfeite. `create or replace view` aceita acrescentar col
 
 Um cuidado: mover a tabela de esquema quebra quem a chama por `public.quartos`. Faça a mudança do lugar **depois** que a medição mostrar todos os leitores na visão. Ou deixe no lugar antigo uma visão com o nome antigo, como no primeiro exemplo desta parte.
 
+## Quem vira dono de uma coluna que duas áreas gravam
+O `alter table` acima leva um segundo. Antes dele, alguém precisa decidir **quem** é `dono_reservas`. Quando há dois candidatos, a permissão vira uma decisão sobre pessoas. O caso é composto e fictício, com números inventados.
+
+Uma fábrica de móveis sob medida guarda os pedidos em uma tabela. Este é o histórico de uma linha, a do armário do pedido 1.187:
+
+| Quem gravou em `entrega` | Valor | O que queria dizer |
+|---|---|---|
+| Dia 3, Comercial | dia 30 | "foi o que prometi à cliente" |
+| Dia 9, Produção | dia 41 | "é o que a fila permite" |
+| Dia 10, Comercial | dia 30 | "a cliente ligou, e o combinado é 30" |
+| Dia 16, Produção | dia 41 | "a madeira só chega no dia 35" |
+
+A coluna guardava duas informações verdadeiras, uma apagando a outra. Em trinta dias foram 312 gravações, 118 do Comercial e 194 da Produção. Kenji, que cuida do banco, propôs o que esta aula ensina: um dono. E os dois quiseram ser.
+
+Evandro, do Comercial, argumenta que a data é uma promessa, e quem promete é ele. Marli, da Produção, argumenta que a data é um cálculo, e quem conhece a fila é ela. Cada um já teve de explicar a uma cliente uma data que o outro tinha escrito. Nenhum dos dois inventou o problema.
+
+### A separação mostra o que a coluna escondia
+Kenji troca a disputa por duas colunas: `prometida`, gravada só pelo Comercial, e `prevista`, gravada só pela Produção. Na véspera de publicar, ele compara as duas. Dos 240 pedidos abertos, 38 têm promessa anterior à previsão, 16% do total. O atraso sempre existiu. Enquanto havia uma coluna, ele aparecia por alguns dias e sumia na gravação seguinte.
+
+A tela nova iria para o painel de Ivete, dona da fábrica. Evandro pede a Kenji que espere. "Isso vai parecer que eu minto para cliente." Marli quer publicar já. "Faz dois anos que eu aviso."
+
+Os dois pedidos são razoáveis. Publicar na hora protege as 38 clientes e põe uma pessoa no banco dos réus por um defeito que era da tabela. Esperar dá a Evandro a chance de arrumar o que é dele e faz de Kenji alguém que sabe de um atraso e não conta. Ele escolhe um meio, e o diz aos três na mesma mensagem: Ivete fica sabendo hoje que há 38 casos e que a lista completa sai em quatro semanas; até lá, Evandro e Marli passam pedido por pedido, juntos, às terças.
+
+No fim do prazo, 11 pedidos couberam na data com uma troca na fila. Treze clientes foram avisadas e aceitaram outra. E **14 atrasaram sem aviso**, porque a vez deles na conversa chegou tarde. Esse foi o preço da espera, e quem pagou não estava na mensagem.
+
+### O que a pesquisa diz sobre defender o que se sente seu
+Graham Brown, Craig Crossley e Sandra Robinson perguntaram a pessoas sobre algo do trabalho que sentiam como seu e, em separado, ouviram um colega de cada uma. Onde o ambiente era de confiança, sentir-se dono vinha com **menos** defesa de território. E, nesse mesmo ambiente, quem defendia assim mesmo era visto como alguém que contribui menos para o time [@brown2013]. Lemos o resumo. É um questionário, com pessoas e objetos de trabalho variados, e não tabelas.
+
+O achado corta para os dois lados. Ele sugere cuidar da confiança antes de distribuir donos. E avisa que o rótulo de "territorial" pesa sobre a pessoa, às vezes injustamente. Evandro defendia a coluna. Defendia também uma cliente que tinha recebido uma data.
+
+**Um degrau acima.** Uma principal não pergunta "de quem é a tabela?". Pergunta quantos sentidos a coluna carrega e o que ficará visível no dia em que eles se separarem, e conversa com quem vai aparecer. Ivete tem uma conta mais incômoda. Ela paga o Comercial por pedido fechado e cobra da Produção o prazo cumprido. Ninguém na fábrica respondia pela distância entre os dois números, e a coluna em disputa era o único lugar em que eles se encontravam.
+
+::: exercicio Escreva o aviso antes da tela
+Você separou uma coluna em duas, e a diferença entre elas expõe uma área. A tela sai em uma semana. Escreva a mensagem para as duas áreas e para quem as dirige, em até oito frases.
+:::
+::: solucao
+Uma versão: "A coluna `entrega` guardava duas coisas: a data prometida e a prevista. Separadas, elas mostram 38 pedidos, de 240, com promessa antes da previsão. A diferença já existia, e a tabela a apagava a cada gravação. Peço que Evandro e Marli comecem amanhã pelos pedidos que vencem nesta semana. As clientes desses pedidos serão avisadas pelo Comercial até sexta. A lista inteira entra no painel no dia 20, com o que foi resolvido ao lado. Não sei ainda por que as promessas saem curtas. Se alguém souber, quero ouvir antes do dia 20."
+
+**Correção, de 0 a 5.** Conta a todos a mesma coisa, no mesmo dia (1). Atribui o defeito ao que a tabela permitia, sem esconder o efeito (1). Põe primeiro quem está de fora e pode ser prejudicado agora (2). Dá data para a publicação completa e diz o que não sabe (1). Mensagem que só chega a uma das áreas perde o primeiro ponto.
+:::
+
 ## O contrato tem mais do que colunas
 Publicar a visão responde "quais campos". Os leitores dependem de outras coisas, e nenhuma aparece no `create view`. Escreva-as em uma página, ao lado da visão. Esta é a da Maré Mansa.
 
