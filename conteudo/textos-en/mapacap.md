@@ -337,7 +337,18 @@ Lúcia had given it a 4. With these answers, the score that can be defended is 3
 
 Do teams tend to raise their own score? That is what the author sees at work, and research asks for a more careful sentence. In 2026, a survey of 110 English local councils compared the data maturity score each gave itself with another, worked out from answers to concrete questions. Within the same theme, those doing worse generally gave themselves a lower score. Between themes, the order was inverted: the one they judged strongest was the weakest in the sum [@lga2026, p. 48, 50-52]. A capability map compares precisely different subjects. The study does not show that every team inflates its score, and the second measure also depended on the council's own answers [@lga2026, p. 47]. The lesson [aula:maturdados] examines this case.
 
-The evidence comes out in individual conversations, 30 to 45 minutes long, with those who do the work. One question opens well: "what does your team do that, if it stopped, would break something important?". Settle the list and the level of detail beforehand, because changing them midway invalidates the scores already given. And tie each score to something outside the map: a line in the roadmap, a risk, a decision record, a budget. A map that appears only in the presentation is already dead.
+Not everything that is missing is a gap. In the same conversation, someone from technology points to another absence: "we have no model to predict discharges, and other hospitals already do". The author's practice separates the two cases with one question: **without this, what happens, to whom, how often?** Without a night target, people who arrive in the small hours wait longer for a bed, and nobody is alerted. Without the prediction model, nobody in the room could complete the sentence. The first absence counts towards the score. The second goes on a list of ideas, with no colour, and comes back when someone completes the sentence. Measuring what is missing by what the neighbour bought fills the map with red and says nothing about this hospital.
+
+The evidence comes out in individual conversations, 30 to 45 minutes long, with those who do the work. One question opens well: "what does your team do that, if it stopped, would break something important?". Settle the list and the level of detail beforehand, because changing them midway invalidates the scores already given. And tie each score to something outside the map. The 3 given to "Free up beds" becomes four lines:
+
+| Where | What is now in writing |
+|---|---|
+| Roadmap | A target in hours for the night, next quarter |
+| Risks | System down and discharge with no procedure; the head of inpatients answers for it |
+| Decision record | The wait accepted at night, and who signed ([aula:adr]) |
+| Budget | The hours to test the outage |
+
+A map that appears only in the presentation is already dead.
 
 ## A scoring session that leaves a trail
 The agreement studies gathered by El Emam followed a protocol: groups with the minimum competence, the same evidence for everyone, scores given separately, no conversation about judgements beforehand and only then the search for consensus [@elemam1998, p. 10]. It was made for research and adapts well to a workshop.

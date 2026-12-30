@@ -146,6 +146,51 @@ The second confusion is the most stubborn, because both jobs often belong to the
 
 In a smaller organisation, one person does both. It works if she says which one is speaking: "as solutions, I want the pharmacy ready in March; as enterprise, I ask who will translate its number afterwards". The name of the post matters less than agreeing what the person does.
 
+## One Tuesday in both jobs, hour by hour
+The table states the difference. A day shows it. At Santa Aurora, Jussara looks after enterprise architecture: she prepares the table, keeps the decisions and writes down what applies to all four areas. Caetano is the solution architect for the pharmacy's new system. The story is fictional, and the shape of the day comes from the author's practice.
+
+| Time | Jussara, enterprise | Caetano, solutions |
+|---|---|---|
+| 8.30 | Reads the week's purchase requests. A label reader for the pharmacy will store a patient number of its own, and nobody has brought that to the table | Spends half an hour at the pharmacy counter, watching the queue |
+| 9.30 | Rings Noa: "who else will read that number?". Noa does not know. Neither does Jussara | Agrees with Noa what "delivered" means: set aside on the shelf or in the person's hand |
+| 10.30 | Protected time. Finishes the page that explains how to use the shared identifier, with an example filled in | Draws three options for the reader, with cost and time |
+| 13.30 | Listens to Lúcia, from the wards, who retypes the number at every discharge | Talks to the supplier and to whoever looks after security. One of the options falls |
+| 15.00 | Meets Caetano for twenty minutes | Meets Jussara for twenty minutes |
+| 16.00 | Sends out the agenda for the next table, a week ahead, and updates the risk list | Writes the record of the choice and asks the team to read it |
+
+At three o'clock, the two jobs touch.
+
+"The supplier wants an extra week to use the shared identifier", says Caetano. "For my project, a number of its own is better."
+
+"For your project, it is", Jussara replies. "And Lúcia starts typing one more number at each discharge. Who tells Noa that, you or me?"
+
+Caetano takes both sums to the pharmacy. Jussara puts a question on the agenda: will the common budget pay for that week? She gave nobody an order. She made a cost visible before the purchase, when it would otherwise have surfaced later in another area. Which decisions go up, and who signs them with her, belongs to the five levels in [aula:adr].
+
+A good day is different for each of them too. Caetano's ends with the team knowing what to build and why. Jussara's ends with a message from the laboratory: they used the identifier page in a new form, and nobody had asked them to.
+
+Notice how much of the day was listening, writing and going back to a conversation. The studies we read find the same kind of work. In 18 interviews with people who do or manage enterprise architecture, Sherah Kurnia and colleagues found eight areas of activity, from the capability map to project review. Three did not depend on any particular document: coordinating people, advising, and examining a company before buying it. Coordination rested more on speech than on paper [@kurnia2020, p. 5587-5590]. In Brazil, Mayara Figueiredo and colleagues interviewed 22 people from nine companies. Each type of architect did technical and non-technical work, and the second was mostly communication and coordination [@figueiredo2014, p. 1244]. What changed was who sat at the other end of the conversation. As one interviewee described it, the enterprise architect talks to the chief executive and the head of technology, the solution architect to the client's directors and architects, and the technical architect to developers [@figueiredo2014, p. 1241].
+
+::: limite How many hours go to each thing?
+These studies asked what people do. None measured hours. We looked for a field study that followed an architect's week with a clock or a diary, and did not find one in this search. The abstract of a Swedish paper from 2015, covering ten large organisations, already warned that few studies look at this profession in its everyday work [@besker2015]. Be wary of anyone who brings you an exact percentage.
+:::
+
+### The week has a rhythm, and emergencies break it
+Jussara's week follows one of the author's models.
+
+| Day | What she protects | What comes out of it |
+|---|---|---|
+| Monday | The stalled drafts, before the meetings | A text that starts circulating again |
+| Tuesday | A conversation with one area | The draft that grew out of the conversation |
+| Wednesday | Map, roadmap and risks; one open hour for anyone who wants to drop in | A dependency nobody had written down |
+| Thursday | The table, every fortnight; in the other week, a ready-made path for the areas to use | Decisions with a name and a date |
+| Friday | Three lines to the director: what I saw, the risk, the next step | The agenda for the following week |
+
+Cost and risks come back every month, the roadmap and the map every quarter, the principles once a year. On Friday she asks herself one question: "what did I do in reaction that I could have seen coming?".
+
+The author aims for about 60% of her time on her own agenda and 40% on conversations and requests for advice. It is a rule of thumb, with no study behind it. It works as an alarm: two weeks in a row with less than 40% on her own agenda call for a conversation about priorities. A system failure knocks the whole table over, and that is fine. What matters is going back to it the following Monday.
+
+And Caetano? His week obeys the project. Close to delivery, the protected time disappears. Once the pharmacy is up and running, he starts another project, and Jussara stays with the same identifier.
+
 # imagine
 ## Where the building helps and where it misleads
 The picture of the building is right on three points. The wall that holds everyone up exists before any discussion about it. Whoever touches it alone harms people who were not in the conversation. And most choices still belong to each household.

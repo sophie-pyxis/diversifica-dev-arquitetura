@@ -447,6 +447,41 @@ Por isso o combinado do acesso precisa de um segundo número, ao lado da lista: 
 
 Conte os contornos. Uma vez por semestre, pergunte sem punição: "alguém precisou dar um jeito para trabalhar?". Cada jeito é um pedido de mudança que não chegou à reunião.
 
+### O caminho pronto no lugar do formulário
+Do que as pessoas contam sai o conserto. Breno sugeriu um formulário de pedido, com nome, finalidade, prazo e assinatura. Sônia perguntou o que a professora de piano ganharia ao preenchê-lo. Nada. Ela só queria avisar três famílias de uma mudança de horário.
+
+A prática da autora troca o formulário por um **caminho pronto**: um jeito de fazer que já traz a regra dentro e poupa trabalho de quem o usa.
+
+| O que a equipe precisa | O formulário pediria | O caminho pronto entrega |
+|---|---|---|
+| Avisar famílias | Acesso aos telefones, com motivo | A professora escreve o recado e escolhe a turma; a secretaria envia |
+| Começar o semestre | Autorização para ver a planilha | A lista da turma, com nome e horário, chega no primeiro dia e termina em 31 de julho |
+
+Na primeira linha, ninguém pede o telefone, porque ninguém precisa dele. A regra é a mesma de antes, e deixou de ser um obstáculo. Um teste separa os dois: a pessoa escolheria este caminho se a regra não existisse? Se não, é um formulário com outro nome. O caminho também tem dono e custo, e sai das mesmas 6 horas. Comece pelo pedido que mais se repete.
+
+### A IA que a equipe já usa sem contar
+Quando Sônia fez a pergunta sem punição, Tiago contou o jeito dele. Ele cola a lista da turma em um assistente de IA gratuito e pede um recado para cada família. Ganha uma hora por semana. A lista leva nome e horário de crianças e, naquela semana, um comentário sobre a família de um aluno.
+
+Tiago tem companhia. A Universidade de Melbourne, em parceria com a KPMG, que ajudou a pagar o trabalho, ouviu 48.340 pessoas em 47 países entre o fim de 2024 e janeiro de 2025. Entre quem usa IA no trabalho, 48% disseram já ter posto informação da empresa em ferramenta pública, e 56% usaram sem saber se podiam [@gillespie2025, p. 75].
+
+O mesmo estudo enfraquece a saída mais rápida, que é proibir. Pôr informação sensível em ferramenta pública foi mais relatado onde a organização **proíbe** a IA, 67%, do que onde há regra de uso, 56%, e onde não há regra nenhuma, 33% [@gillespie2025, p. 75]. Isso não prova que a proibição causa o vazamento. Quem já tinha o problema pode ter proibido por causa dele, e quem conhece a regra reconhece melhor a própria falta. O que se pode dizer é que nem a proibição nem a regra escrita seguram sozinhas.
+
+::: exemplo IA, primeira versão da folha
+**Pode:** recado, convite de recital, plano de aula.
+
+**Não entra:** nome, contato, foto ou comentário sobre aluno.
+
+**Caminho pronto:** um modelo de recado com [aluno] e [horário] no lugar dos dados. A IA ajuda no texto, e Breno preenche os campos dentro da escola.
+
+**Quem responde:** Sônia, em um dia útil. Uma pessoa lê tudo antes de enviar.
+
+**Rever:** a cada seis meses, porque a ferramenta muda as regras dela.
+:::
+
+A terceira linha faz a maior parte do trabalho: Tiago continua com a hora que ganhou, e o dado da criança não sai. As outras cobrem o que o modelo não previu. E a folha tem um limite que nenhum caminho pronto dispensa: se a saída da IA pesar em uma decisão sobre a saúde ou um direito de alguém, uma pessoa a revê e responde por ela.
+
+Tiago contou porque a pergunta veio sem bronca. Se tivesse levado uma, a próxima ferramenta não apareceria na conversa. Quem decide isso em uma organização com vários times está em [aula:papeis]. O que o fornecedor guarda está em [aula:fornia].
+
 ## Regra ruim não é a mesma coisa que regra demais
 Existe um medo legítimo de que o mínimo seja o primeiro degrau de uma escada sem fim. A pesquisa sobre regras em organizações ajuda a separar o que é medo do que é mecanismo.
 

@@ -303,6 +303,34 @@ That cost did not enter the sum in the previous part, and it is a human one. Thr
 
 For a team of eight, the translation is modest. One person per sprint looks after the window, in rotation, with a few protected hours. Rotation teaches everybody to look ahead and stops the task from becoming somebody's punishment.
 
+### Lia's sprint, from the first day to the last
+It remains to see how this work fits into a solution architect's diary. Lia, at the council, works alongside the pruning team. The map sprint has ten working days, and she has not created a single meeting. The shape of the days is this lesson's model, drawn from the author's practice.
+
+| Day | The team | Lia | What stays |
+|---|---|---|---|
+| 1 | Plans the map delivery | Listens and asks one question: “which of these parts touches another area?” | A constraint with a name and a date |
+| 2 and 3 | Starts building | Sits with Ivo for an hour, and they draw the point with no address together | A photo of the board |
+| 4 | Builds | Spends the morning in the street with Nilza's crew | A case nobody had: the tree between two squares |
+| 5 | Decides how to store the point | Helps to write the record, in ten lines. The team signs it | The reason, for six months from now |
+| 6 and 7 | Builds and tests | Looks two sprints ahead with Samuel and sends off the request for authorisation | Other people's queue starts to move |
+| 8 | Joins the parts | Asks Ivo what turned out different from what was agreed | A correction to the drawing |
+| 9 | Shows the map | Watches and writes down only what surprised her | An assumption knocked down |
+| 10 | Talks about the sprint | Asks which part held someone up and which part nobody used | The horizon for the next one |
+
+On day 5, Ivo turns up with a doubt. “Do you approve this new field?”
+
+“Will anyone outside the team read that field?”, asks Lia.
+
+“No.”
+
+“Then it is yours. On day 8 you can tell me whether it worked.”
+
+The small decision did not wait for her, and the short record keeps the reason. Which decisions stay with the team and which go up is in the levels of [aula:adr].
+
+Day 8 is the first to be cut in a rush, and the one that teaches most. Rahul Premraj and colleagues looked, in a case with agile methods, at the tasks that came back to the architects, and wanted to know why they existed. Many could have been avoided, with better conversation between the architect and everyone else and small adjustments to the process [@premraj2011]. We read the abstract, which gives no figures. Lia's question on day 8 is a cheap way of finding those returns before they become tasks.
+
+With five teams, the table fits nobody. Lia would have to choose: days 1 and 8 with everyone, and days 2 to 4 only with the team that is touching something shared. Writing that choice down spares the other four from finding out alone that they are without her.
+
 ## In what order to make the parts
 When there is more than one part to prepare, the order matters. Three rules settle most cases, in this sequence.
 

@@ -406,6 +406,35 @@ Com as peças desta aula, o mesmo encontro muda de forma.
 
 Como montar o comitê e dar a ele a autoridade certa está em [aula:board]. O que esta aula acrescenta é um termômetro. Se quase todos os desenhos saem iguais ao que entraram, uma destas coisas é verdade: as equipes já acertam sozinhas, a pergunta chega tarde ou ninguém se sente à vontade para dizer não. As três pedem remédios diferentes, e nenhuma se resolve com mais uma reunião.
 
+## A primeira reunião com cada área tem outra pergunta
+A escola de Dora faz parte de uma rede, também fictícia. A rede contrata Rafaela para cuidar da arquitetura dos sistemas das oito escolas. Na segunda semana, ela marca a primeira conversa com cada área. Nada será decidido ali. Pela regra de Dora, seria uma mensagem. O que justifica o encontro é uma pergunta que só a outra pessoa sabe responder: **o que dói aqui, e o que já tentaram?**
+
+O preparo vem da prática da autora, que é experiência, e não pesquisa. São três pontos, enviados na véspera. Quem recebe escolhe a ordem.
+
+::: exemplo Mensagem da véspera, para Caio (caso fictício)
+"Caio, amanhã às 10h, 30 minutos. Trago três pontos, e você escolhe por onde começar.
+
+**1.** O que mais atrasa uma compra hoje? **2.** Que sistema você não pode perder na semana do fechamento? **3.** O que já prometeram consertar e não consertaram?
+
+Não levo proposta. Se outro assunto for mais urgente, troque um dos três."
+:::
+
+Quem escreve a ordem do dia escolhe um pouco do resultado, como você viu no caso do clube de aviação. Aqui Rafaela entrega esse poder a quem conhece o terreno. E o ponto que a pessoa escolhe primeiro já é uma resposta.
+
+Caio começa pelo terceiro. "Há dois anos pediram a nossa lista de fornecedores em uma planilha nova. Ninguém voltou." A tentação é dizer "isso eu resolvo". Rafaela promete uma resposta, e não a solução: "Ainda não sei se consigo. Até sexta eu mando o que entendi e o que dá para fazer".
+
+Perto do fim, ele conta que a secretaria "manda tudo errado". Ela pergunta pelo último caso e anota o fato: os pedidos chegam sem o código da escola. O fato pode ser levado a Dora. A reclamação fica ali.
+
+| Área | A dor que abriu a conversa | Como Rafaela explica o próprio trabalho |
+|---|---|---|
+| Cozinha | A lista de alergias chega tarde | "Cuido para que a informação certa chegue a você a tempo" |
+| Compras | Pedidos sem o código da escola | "Cuido para que você não precise completar o dado dos outros" |
+| Secretaria | A mesma família em três sistemas | "Cuido para que um dado mudado em um lugar mude nos outros" |
+
+A primeira frase muda, e o papel é o mesmo. As três poderiam ler a tabela inteira sem surpresa. Se uma delas se sentisse enganada, Rafaela teria feito três promessas em vez de uma apresentação.
+
+Avraham Kluger e Guy Itzchakov revisaram a pesquisa sobre escuta no trabalho. Ser ouvido anda junto com confiança, conhecimento do trabalho e desempenho, e eles consideram provável que seja uma das causas [@kluger2022]. Lemos o resumo. A revisão não testou três pontos na véspera. O que fazer no mesmo dia com o que se ouviu está em [aula:noventastaff].
+
 ## A saída tem três frases
 A ata que Ivone leu em voz alta cabe em três frases, e cada uma impede um desentendimento conhecido.
 

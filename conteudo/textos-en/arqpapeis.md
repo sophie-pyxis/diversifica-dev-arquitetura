@@ -229,6 +229,35 @@ The examples have invented numbers. The routine works for any architect who serv
 5. **Look for the role that does not appear.** Four weeks without talking to whoever looks after the dates is a fact, and not a relief.
 6. **Ask for the mark.** Once a quarter, one person from each team gives your availability a mark from 1 to 10. Write down your own before you look.
 
+## The same problem in five working days
+At the clinic, Teca is the only architect and changes hats during the day. To see the hats, imagine a larger network, with one person under each. The problem is the one Keila described on Wednesday: the internet drops in the afternoon, and the animal's record vanishes from the screen. The division below is the author's model, and the names change from company to company.
+
+| Role | The question | The day | Sign of a good day |
+|---|---|---|---|
+| Solutions, with Teca | How does booking work with no internet? | Listens to the front desk at North, draws two options, talks to project, supplier and security, writes the record | The team knows what to build and why |
+| Enterprise, with Moema | Which other branches have this, and who has already solved it alone? | Finds two different solutions for the same outage in the purchase list, rings both branches, prepares the forum's conversation | A branch uses the shared rule without being told to |
+| Domain, with Jonas | Which part of the record can be out of date for an afternoon? | Sits with two vets, separates what is record from what is visit, writes the rule in their words | Two branches say “record” and mean the same thing |
+| Technical, with Keila | How do we save here and merge later, losing nothing? | Builds a trial with Bia, switches the network off on purpose, reviews what broke | The team settles the next similar case alone |
+| Cloud, with Otto | Why does the connection drop, and what does it cost to stop it? | Reads the network measurements, compares the price of a backup line, adjusts access rights | A new branch opens with the backup already on |
+
+At the end of the afternoon, the five talk for fifteen minutes.
+
+“Allergies and doses cannot be out of date”, says Jonas. “The rest of the record can.”
+
+“Then the local copy holds very little”, Keila replies. “It drops from three weeks to one.”
+
+“The backup line covers the short outages”, says Otto. “Not the long ones.”
+
+“South has already bought one”, Moema tells them. “Nobody knew.”
+
+Teca rubs the second option off the drawing. She was right given what she knew that morning. None of the five had the answer, and each brought the part the others lacked. Take Jonas out of the conversation, and the clinic treats an animal with an old dose. Take Moema out, and the network pays twice.
+
+Few people work with five chairs. In the nine Brazilian companies that Mayara Figueiredo and colleagues studied, the solution and software roles appeared in all of them, under various names, and the enterprise role did not always. In three, whoever did solutions also carried the enterprise work [@figueiredo2014, p. 1239-1240]. The study also warns that this is not a staircase, where one role ends and the next begins: people work in parallel and meet many times [@figueiredo2014, p. 1243]. Domain and cloud are not in that division. They come in here through the author's practice.
+
+In another survey, of 105 professionals from 24 Brazilian states, 59% said their company has nobody hired as a software architect, and 68% that someone without the title does that work [@gracianoneto2025, p. 5]. Asked what these people do, the answers given most often were developing, with 27 mentions, designing the architecture, with 25, and defining solutions, with 20. Guiding teams came with 15 [@gracianoneto2025, p. 5]. These are mentions, not hours. In this search we did not find a study that measured an architect's week with a clock or a diary.
+
+That is why the exercise is worth more than the organisation chart. Take your last Tuesday and write down, hour by hour, what you did and under which hat. If a hat does not appear in two weeks, someone is waiting for an answer to its question. If all five appear, agree which one can wait. The comparison between solutions and enterprise, with a whole day of each, is in [aula:ea].
+
 # linhas
 ## With whoever looks after the product: options she can refuse
 The product person decides what comes first. Teca helps when she changes the **set** of choices, and gets in the way when she brings a single one, gift-wrapped.

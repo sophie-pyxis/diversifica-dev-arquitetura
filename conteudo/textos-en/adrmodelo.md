@@ -330,7 +330,7 @@ The test is the list. Read only the titles of the last twenty records. If you ca
 ## Line 2: status, date and people
 "Accepted on 10 March 2026, by Dandara and Ivo." That is three pieces of information with different jobs. The status says whether you can still disagree. The date says which world the text is talking about. The names say whom to ask and who answers for it.
 
-A person's name ages badly: in two years they move to another department. Add the role, "Dandara (operations)". The MADR format also separates who was consulted from who was only informed [@madr4]. It is worth doing when the decision reaches people who do not decide. In this case the counter team was consulted, and the record should say so.
+A person's name ages badly: in two years they move to another department. Add the role, "Dandara (operations)". The MADR format also separates who was consulted from who was only informed [@madr4]. It is worth doing when the decision reaches people who do not decide. In this case the counter team was consulted, and the record should say so. The line still lacks the **level** of the decision, which says who had to sign. It changes the names on ADR 12, as you will see below.
 
 ## Line 3: a fact with a size
 "Disagreed 14 times this year" can be checked. The full context adds what makes the number large or small: 120 orders per mismatch, £18 per correction, £30,240 in the year.
@@ -428,10 +428,29 @@ The eight seams check what is written. It remains to look for what nobody wrote.
 
 Nobody had been careless. Ivo was looking at the mismatches, and Dandara at the phone. The first two answers fit into one sentence of the consequences, and it is in the record below.
 
+### Who signs ADR 12
+The three questions come from the level. In the author's five-level model, explained in [aula:adr], the question that chooses it is "who changes together?". The app, the website and the counter have different teams. It is level 3, platform.
+
+On the afternoon of 9 March, Dandara read the draft aloud: "by Dandara and Ivo". Then she asked: "Ivo, you proposed it. Do you approve it as well?". Ivo thought it was a formality. "If I were against it, would your signature be enough to get it through?", she insisted. It would not, and neither would hers alone. At level 3, architecture approves. The co-operative has no department with that name. It has Jorge, who looks after the links between the three channels, and the role is his. He read the page in twenty minutes and asked one question: who else can call this service?
+
+| what level 3 asks for | where it is in ADR 12 |
+|---|---|
+| comments open to the neighbours | from 5 to 9 March; the price table for the day was born there, at the counter |
+| basic cost | £900 a month to run and £4,800 a year for the build |
+| attack surface | only the three channels may call the service |
+| personal data, already asked at level 2 | only the neighbourhood leaves the channel |
+| approval by architecture | Jorge, with Dandara for operations |
+
+The level also says what **not** to write. Total cost over three years and a privacy analysis are demands of level 4. Putting them here would add two pages about a service that costs £900 a month. ADR 12 would move up to 4 if the co-operative handed the fee calculation to a supplier, on a long contract: going back would then be costly, and business management would have to sign.
+
+In [adr_hub](https://github.com/sophie-pyxis/adr_hub), the author's published project, Dandara's question is a rule: the program refuses acceptance by whoever proposed, at any level. It does not know, though, that level 3 calls for architecture. That stays with whoever reads.
+
 ## The whole record
 **ADR 12: work out the delivery fee in a single service**
 
-**Status.** Accepted on 10 March 2026 by Dandara (operations) and Ivo (technology). Consulted: the counter team and the support team.
+**Level.** 3, platform: three channels change together.
+
+**Status.** Proposed by Ivo (technology). Accepted on 10 March 2026 by Jorge (architecture) and Dandara (operations). Comments open from 5 to 9 March; the counter team and the support team replied.
 
 **Context.** The app, the website and the counter work out the fee with copies of the same rule. Over the last year, the amounts disagreed 14 times. Each episode affected about 120 orders, at £18 of correction per order: £30,240 in the year. The price changes within the afternoon when it rains, on about 70 days a year. Outside this record: riders' commission.
 
@@ -449,14 +468,14 @@ Nobody had been careless. Ivo was looking at the mismatches, and Dandara at the 
 
 **We will know it was worth it** if, six months after the service goes live, fee corrections fall from about 840 per half-year to fewer than 40. Dandara counts them in the refund notes.
 
-That is about 340 words. The numbers are invented.
+That is about 360 words. The numbers are invented.
 
 ## And when the best decision is not to do it
 ADR templates nearly always show someone building something. The most useful record for a team may be the opposite. Here is another, from the same co-operative and equally fictional, in which the current situation wins.
 
 **ADR 13: keep the delivery rota in a spreadsheet**
 
-**Status.** Accepted on 2 June 2026 by Dandara (operations) and Ivo (technology). Consulted: the group that draws up the rota.
+**Status.** Level 1, operational: only one group uses the spreadsheet, and changing later costs little. Accepted on 2 June 2026 by Dandara (operations), who answers for the rota. Heard: Ivo (technology) and the group that draws it up.
 
 **Context.** Six people draw up the weekly rota for 48 riders in a shared spreadsheet. It takes three hours a week. In five months there were 4 uncovered shifts, none of them caused by a spreadsheet error: they were absences reported late.
 
@@ -605,7 +624,8 @@ Copy it and fill it in. Each line carries the question it answers.
 | part | complete the sentence |
 |---|---|
 | title | verb or choice + object: "work out ... in ..." |
-| status | proposed or accepted, date, names with roles, who was consulted |
+| level | "from 1 to 5, because ... changes together and going back costs ..." |
+| status | who proposed, who accepted, with role and date; who was consulted |
 | context | "... happens, on this scale, measured here" |
 | question | "where, when, how or who ...?" |
 | option A | the current situation, from now on |

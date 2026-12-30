@@ -334,6 +334,17 @@ Three choices in that table come from the theory. The "who ratifies" column has 
 
 What is missing from the table is information as well. There is no row for "choosing the technology for patient records". The board does not ratify a supplier; it ratifies the class of risk and the conditions. If somebody asks for that row, ask which specific knowledge the board has to decide better than management.
 
+A choice about architecture seldom arrives with a price and a risk score. Which row does it fall in? The five levels of decision help. They are an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project and explained in [aula:adr]. The level measures the reach of the choice. The decision right says who may make it. The level finds the row, and the row finds the person.
+
+| Level | Example at Santa Aurora | Who ratifies |
+|---|---|---|
+| 1 operational and 2 component | The format of the "result ready" notice, inside the laboratory system | Technical lead, by written delegation |
+| 3 platform | Every system exchanges data through the same bus | Technology management |
+| 4 strategic | Changing how the whole outpatient clinic books appointments | Technology management and the clinical lead; in a deadlock, the executive committee |
+| 5 principle | Patient data does not leave the country without approval | Board, after hearing clinical, technology and legal |
+
+The limits still hold: a level 3 choice with a risk of 3 goes up to the board all the same. What the level adds is a reason to go up that somebody else can check. "How serious does it look?" asks for an opinion. "Who changes together?" asks for a list of names. The case of the British bank, further on, shows the price of relying on the first question alone.
+
 A bridge is missing too. The charter says who ratifies, and a project already under contract may never have heard of it. Jeanne Ross, Peter Weill and David Robertson deal with this through three parts: the company's governance, the management of each project and the **linking mechanisms** between the two, which carry the decision to the project and bring back what it found out [@ross2006, p. 119-121]. The four steps at the start of the lesson separate governing from managing. Separating does not connect.
 
 At Santa Aurora, imagine that the laboratory signed for a system in March and the shared bus rule came out in April. Three questions show whether a link exists: who tells the project, at what stage it can still change, and who can pause it. The book offers a sign in favour. In the 25 companies that declared the most gain from architecture, 80% of projects went through a compliance review, against 60% in the other 78 [@ross2006, p. 110]. These are answers from heads of technology about their own house, at a single moment.

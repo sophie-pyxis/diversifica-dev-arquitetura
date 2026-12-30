@@ -229,6 +229,35 @@ Os exemplos têm números inventados. O roteiro serve para qualquer arquiteta qu
 5. **Procure o papel que não aparece.** Quatro semanas sem falar com quem cuida das datas é um dado, e não um alívio.
 6. **Peça a nota.** Uma vez por trimestre, uma pessoa de cada time dá de 1 a 10 para a sua disponibilidade. Escreva a sua antes de olhar.
 
+## O mesmo problema em cinco dias de trabalho
+Na clínica, Teca é a única arquiteta e muda de chapéu durante o dia. Para enxergar os chapéus, imagine uma rede maior, com uma pessoa em cada um. O problema é o que Keila contou na quarta-feira: a internet cai à tarde, e a ficha do animal some da tela. A divisão abaixo é modelo da autora, e os nomes mudam de empresa para empresa.
+
+| Papel | A pergunta | O dia | Sinal de um bom dia |
+|---|---|---|---|
+| Soluções, com Teca | Como o agendamento atende sem internet? | Ouve a recepção da Norte, desenha duas opções, fala com projeto, fornecedor e segurança, escreve o registro | O time sabe o que construir e por quê |
+| Corporativa, com Moema | Que outras unidades têm isto, e quem já resolveu sozinha? | Acha na lista de compras duas soluções diferentes para a mesma queda, liga para as duas unidades, prepara a conversa do fórum | Uma unidade usa a regra comum sem ninguém mandar |
+| De domínio, com Jonas | Que parte da ficha pode ficar velha por uma tarde? | Senta com duas veterinárias, separa o que é ficha do que é consulta, escreve a regra com as palavras delas | Duas unidades dizem "ficha" e falam da mesma coisa |
+| Técnica, com Keila | Como gravar aqui e juntar depois, sem perder nada? | Constrói um teste com Bia, desliga a rede de propósito, revisa o que quebrou | O time decide sozinho a próxima parecida |
+| De nuvem, com Otto | Por que a conexão cai, e quanto custa não cair? | Lê as medidas da rede, compara o preço de uma linha reserva, ajusta os acessos | Uma unidade nova abre com a reserva já ligada |
+
+No fim da tarde, as cinco pessoas conversam por quinze minutos.
+
+"Alergia e dose não podem ficar velhas", diz Jonas. "O resto da ficha pode."
+
+"Então a cópia local guarda pouca coisa", responde Keila. "Cai de três semanas para uma."
+
+"A linha reserva resolve as quedas curtas", diz Otto. "As longas, não."
+
+"A Sul já comprou uma", conta Moema. "Ninguém sabia."
+
+Teca apaga a segunda opção do desenho. Ela estava certa com o que sabia de manhã. Nenhuma das cinco pessoas tinha a resposta, e cada uma trouxe a parte que faltava às outras. Tire Jonas da conversa, e a clínica atende com uma dose antiga. Tire Moema, e a rede paga duas vezes.
+
+Pouca gente trabalha com cinco cadeiras. Nas nove empresas brasileiras que Mayara Figueiredo e colegas estudaram, os papéis de soluções e de software apareciam em todas, com nomes variados, e o corporativo nem sempre. Em três delas, quem fazia soluções acumulava o corporativo [@figueiredo2014, p. 1239-1240]. O estudo também avisa que não se trata de uma escada, em que um papel termina e o outro começa: as pessoas trabalham em paralelo e se encontram muitas vezes [@figueiredo2014, p. 1243]. Domínio e nuvem não estão nessa divisão. Entram aqui pela prática da autora.
+
+Em outra pesquisa, com 105 profissionais de 24 estados, 59% disseram que a empresa não tem uma pessoa contratada como arquiteta de software, e 68% que alguém sem o título faz esse trabalho [@gracianoneto2025, p. 5]. Quando se perguntou o que essas pessoas fazem, as respostas mais citadas foram desenvolver, com 27 menções, desenhar a arquitetura, com 25, e definir soluções, com 20. Orientar times veio com 15 [@gracianoneto2025, p. 5]. São menções, e não horas. Não encontramos nesta busca um estudo que tenha medido a semana de quem faz arquitetura com relógio ou diário.
+
+Por isso o exercício vale mais que o organograma. Pegue a sua última terça-feira e escreva, hora por hora, o que você fez e com que chapéu. Se um chapéu não aparece em duas semanas, alguém está sem resposta para a pergunta dele. Se aparecem os cinco, combine qual fica para depois. A comparação entre soluções e corporativa, com um dia inteiro de cada uma, está em [aula:ea].
+
 # linhas
 ## Com quem cuida do produto: opções que ela possa recusar
 A pessoa de produto decide o que vem primeiro. Teca ajuda quando muda o **conjunto** de escolhas, e atrapalha quando leva uma só embrulhada para presente.

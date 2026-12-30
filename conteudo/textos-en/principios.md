@@ -561,6 +561,27 @@ That half-year, enrolment, vaccination and pruning each needed a test environmen
 
 The record is short where the choice has already been made and long where there is still a choice. How to write it is the subject of [aula:adr].
 
+### Why the principle is level 5
+The course sorts decisions into five levels, by reach. It is an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project, and the table is in [aula:adr]. The last level carries this lesson's name: **principle**. Three reasons put it there, and "being important" is not one of them.
+
+**Who changes together.** A testing rule for pruning would change one service. "Test without real people" changes all of them, including those that do not exist yet.
+
+**What it costs to go back.** A wrong record gets replaced. A wrong principle has already been quoted. If the council gives this one up in two years, somebody reopens each record that wrote "follows" and stopped arguing there. What it saves on the way out, it charges on the way back.
+
+**Who pays.** The cost falls on people who were not in the meeting. That is why three areas sign, and each answers for one field of the sheet:
+
+| Who signs | Field they answer for | At the council |
+|---|---|---|
+| Architecture | Implication: can we comply? | The integration team creates and maintains the invented people |
+| Business | Becomes more expensive: do we accept the cost? | The departments accept a three-week wait for the invented register |
+| Legal | Statement: does the law ask for this, or for more? | Says what counts as protection when there is an exception |
+
+The business signature has one more reason. In the case studied by Kotusev and colleagues, principles circulated almost only among architecture professionals [@kotusev2023, p. 7]. Whoever signs for the cost has cause to remember the sentence. It is this lesson's bet, with no study testing it.
+
+The level also says what a smaller record may **not** do. Enrolment asks for an exception, with an end date. It does not write, in its own record, that the principle has fallen. In the published project, the program refuses to let a record at a lower level replace one at a higher level. Whoever wants to change the sentence brings the case, and the conversation goes back to the three signatures. With nobody asking, it goes back once a year.
+
+All this takes time, and level 5 should have few residents. "The pruning report fits on two pages" may be a good rule, written in a solemn tone. It changes one team, and it is level 1.
+
 ::: exercicio Repair the sentences
 Say what type of defect each sentence has and rewrite it as a principle, a rule or an objective: (a) "Data is a strategic asset"; (b) "Use the messaging service of brand Z"; (c) "Reduce incidents by 30%"; (d) "The committee meets on Tuesdays"; (e) "Prefer buying to building".
 :::

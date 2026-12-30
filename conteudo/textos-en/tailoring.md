@@ -267,6 +267,20 @@ The drawers serve the first meeting, when nobody wants to discuss eleven rows. T
 
 The choice assumes a small organisation, with people who meet each other. Where a supplier carries out the implementation, or the audit asks for signed proof, the formal contract may have to stay. At Alameda, Celina would move implementation governance into the core, and that is what she did. The table of three drawers opens the conversation. The owner of the requirement closes it.
 
+### What takes the contract's place, and where it is kept
+Replacing the formal contract with a record gives equal protection only if the record says who made the commitment. At Alameda, the exchange holds with two more lines: the level of the decision and who signs, as in [aula:adr]. An implementation that changes the work of several teams is level 3, platform, and architecture signs. One that changes a business unit is level 4, strategic, and its management signs too. Without those lines, the contract went out and nothing came in.
+
+A smaller method produces paper too, and paper needs a place. The author's practice uses four shelves:
+
+| Shelf | At Alameda | Who looks after it | When it is reviewed |
+|---|---|---|---|
+| **Principles** | One page, with the reason and what each one makes more expensive | The board and Tainá | Once a year |
+| **Decisions** | The records, with the control evidence linked to them | Whoever proposed each one | Never deleted; the superseded one is marked |
+| **Models and maps** | Capability map and the stretch of the journey | One person per drawing, with a date | Six months without review, and the drawing gets a "do not trust" notice |
+| **Ready-made standards** | What a team copies and uses | The team that maintains it | A quarter without use, and someone asks why |
+
+The third shelf is the most deceptive. Someone who finds no drawing asks. Someone who finds an old one believes it. Rui, who updated a catalogue for three years, proposed the test: once a month, open a drawing at random and look for a difference from what is live.
+
 ## When the standard changes, your version falls behind
 Whoever tailors creates a branch. The standard goes its own way, with editions and corrections, and the branch goes its own. After a few years, the team no longer knows whether a difference is its own choice or a change in the original. It is the same confusion between withdrawal and omission that [aula:lacuna] describes.
 

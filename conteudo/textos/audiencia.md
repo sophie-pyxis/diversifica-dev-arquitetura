@@ -471,6 +471,25 @@ Antes do prazo de validade há outra pergunta: este documento muda a decisão de
 
 Se a segunda coluna ficar vazia, ainda não escreva. Se ninguém da terceira abriu o documento desde a última revisão, pergunte o que a pessoa usou no lugar dele. Como escrever cada um está em [aula:docdesenho], [aula:adr] e [aula:riscoarq].
 
+## Todo documento técnico tem um par na língua do negócio
+O registro da mudança de região ficou pronto, com quatro páginas corretas. Helena abriu, leu o título e perguntou: "isso muda alguma coisa para mim?". Mudava 90 mil. O texto dizia isso na terceira página, com outras palavras.
+
+Na prática da autora, um documento técnico que atravessa a equipe não sai sozinho. Ele tem um **par**: poucas linhas que contam a mesma decisão em custo, prazo e risco. Os fatos são os da folha; os que não estavam nela são inventados para o quadro.
+
+| Documento | Na língua da técnica | O par |
+|---|---|---|
+| Registro da decisão | O cadastro passa a gravar em outra região | Custa 90 mil e seis semanas. Se não fizermos, os dados continuam em um lugar onde não podem ficar |
+| Desenho da solução | As gravações param enquanto a base muda de lugar | A recarga fica fora do ar em duas noites. Os cartões continuam funcionando |
+| Lista de riscos | A volta à versão anterior foi testada com metade dos cadastros | Se der errado, duas noites podem virar quatro. Testar tudo custa mais três dias |
+| Padrão para outros times | Repetir uma gravação não muda o resultado | Uma falha na recarga não cobra o passageiro duas vezes |
+| Painel de custo | O armazenamento cresceu 12% no mês | Neste ritmo, os 90 mil acabam antes da última semana. Apagar cópias antigas resolve |
+
+O par não traduz linha por linha. Ele passa pelo teste da omissão: fica o que mudaria a decisão de Helena. Três cuidados o mantêm honesto. Ele nasce da folha de fatos, e não da memória de quem escreveu o original. Ele aponta para o original. E ele leva a dúvida junto: "testado com metade" não pode virar "testado".
+
+Às vezes o par não sai. Há duas explicações, e as duas ajudam. A decisão pode não ter efeito fora da equipe, e então o documento técnico é suficiente. Ou tem efeito, e ninguém perguntou ainda. Marta descobre qual das duas com uma pergunta a Helena: "o que doeria mais, gastar, atrasar ou parar?".
+
+A resposta também volta para o lado técnico. "Posso gastar. Não posso parar na semana da volta às aulas." Essa frase entra no registro como restrição, com o nome de quem a disse, e muda a data das duas noites. Um par bem feito é uma conversa nos dois sentidos.
+
 ## Quem fica fora da lista
 Toda ficha de público tem colunas que faltam. As pessoas esquecidas costumam ser as mesmas: quem trabalha à noite, quem é contratada por outra empresa, quem não usa e-mail, quem lê em outra língua, quem usa leitor de tela.
 

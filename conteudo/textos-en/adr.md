@@ -303,19 +303,49 @@ The test of a good process is a curious one: **every so often, an ADR needs to b
 ## Who approves depends on the reach
 The British framework uses a ladder of four steps: one team; several teams in a programme; a department; the whole of government. The guidance is to decide on the lowest possible step and to go up when the decision affects people outside it. The framework is recommended at every level and mandatory only for decisions that cut across organisations [@govuk2025].
 
-The author's own practice uses five levels and ties each one to what the page has to contain. It is professional experience, with no study comparing it with another scheme. Filled in for Banco Alameda:
+The course uses a ladder of five. It is an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project. It comes from her professional experience, and we found no study comparing it with another scheme. Two questions give the level. **Who changes together?** Reach chooses the step. **What does it cost to go back?** If the answer is a lot, the decision goes up one.
+
+```svg alt="Five stacked bars. From the smallest, at the bottom, to the largest, at the top: 1 operational, one team; 2 component, parts of one system; 3 platform, several teams; 4 strategic, one business unit; 5 principle, the whole organisation" legenda="The width of the bar is the reach. Each dot is an area that signs: one up to level 3, two at level 4, three at level 5. The arrow is a reminder that a costly undoing moves the decision up one step."
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="14" y="14" width="372" height="50" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="26" y="35" font-size="16" font-weight="700" fill="#c084fc">5 principle</text><text x="26" y="54" font-size="15" fill="#e6edf3">the whole organisation</text><circle cx="368" cy="39" r="7" fill="#c084fc"/><circle cx="348" cy="39" r="7" fill="#c084fc"/><circle cx="328" cy="39" r="7" fill="#c084fc"/><rect x="14" y="72" width="320" height="50" rx="8" fill="#40243a" stroke="#f472b6" stroke-width="2"/><text x="26" y="93" font-size="16" font-weight="700" fill="#f472b6">4 strategic</text><text x="26" y="112" font-size="15" fill="#e6edf3">one business unit</text><circle cx="316" cy="97" r="7" fill="#f472b6"/><circle cx="296" cy="97" r="7" fill="#f472b6"/><rect x="14" y="130" width="264" height="50" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="26" y="151" font-size="16" font-weight="700" fill="#6aaeff">3 platform</text><text x="26" y="170" font-size="15" fill="#e6edf3">several teams</text><circle cx="260" cy="155" r="7" fill="#6aaeff"/><rect x="14" y="188" width="212" height="50" rx="8" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="26" y="209" font-size="16" font-weight="700" fill="#34d399">2 component</text><text x="26" y="228" font-size="15" fill="#e6edf3">parts of one system</text><circle cx="208" cy="213" r="7" fill="#34d399"/><rect x="14" y="246" width="170" height="50" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="26" y="267" font-size="16" font-weight="700" fill="#facc15">1 operational</text><text x="26" y="286" font-size="15" fill="#e6edf3">one team</text><circle cx="166" cy="271" r="7" fill="#facc15"/><path d="M318 250V206" stroke="#facc15" stroke-width="2.5"/><path d="M318 196l-6 11h12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M318 250V206"/></circle><text x="318" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">Costly to undo?</text><text x="318" y="290" font-size="15" font-weight="700" text-anchor="middle" fill="#facc15">Go up one step.</text></svg>
+```
+
+Each step says who approves and what the page has to contain. The demands add up: level 3 also asks for what level 2 asks. Filled in for Banco Alameda:
 
 | level and reach | example at the bank | who approves | what the page requires |
 |---|---|---|---|
-| 1, one team, reversible | replacing the date library on the screen | the team's technical lead | a short record |
-| 2, several components of one system | ADR 7: the screen, the activation and the notice to customer service | the system's technical lead | comments from the neighbours, preferably; is there personal data? |
-| 3, several teams | a single notification service for every channel | architecture | mandatory comments, basic cost, attack surface (the new doors through which someone could get in) |
-| 4, one business unit | changing the supplier of the account register | architecture and business management | total cost over 3 years, privacy analysis |
-| 5, the whole organisation | "personal data does not enter testing without protection" | architecture, business and legal | every field, impact assessment, audit trail, yearly review |
+| **1 operational**: one team, reversible | replacing the date library on the screen | the team's technical lead | a short record |
+| **2 component**: several components of one system | ADR 7: the screen, the activation and the notice to customer service | the system's technical lead | comments from the neighbours, preferably; is there personal data? |
+| **3 platform**: several teams | a single notification service for every channel | architecture | mandatory comments, basic cost, attack surface (the new doors through which someone could get in) |
+| **4 strategic**: one business unit | changing the supplier of the account register | architecture and business management | total cost over 3 years, privacy analysis |
+| **5 principle**: the whole organisation | "personal data does not enter testing without protection" | architecture, business and legal | every field, impact assessment, audit trail, yearly review |
+
+The level is often discovered in a conversation. Tomás opened ADR 7 as level 1: "it's our screen". Yara asked who would take the calls from people who saw "pending". The screen, the activation and the notice to customer service changed together, and the record moved to level 2. Nothing on the screen had changed. What changed was who had to be heard.
+
+The second question shows up in small things too. The date library is level 1 while all it does is draw the screen. If it starts writing dates into millions of accounts, changing your mind means converting all of them, and the same choice becomes level 2.
 
 Two rules hold the table up. **Level 1 does not go through architecture.** If it does, architecture becomes a queue, and teams learn to decide first and record later. **Whoever approves signs too.** "Architecture would not let us" gives way to "this was the decision, these people signed it, for this reason".
 
-The ladder can turn into bureaucracy as well. Every quarter, count how many decisions fell on each level and how many days they waited. If nearly everything climbs to 3, the levels are badly described. If nobody uses 4, merge it with a neighbour. The forum that receives the ones that go up is the subject of [aula:board]; the deadline for each level, of [aula:relogiodecisao].
+### What a program checks, and what stays with people
+`adr_hub` turns part of the model into rules a program enforces. We read the code of version 3, the one in use, on 30 December 2026. It is not a copy of the table, and the differences are instructive:
+
+| subject | in the model | in the published project |
+|---|---|---|
+| who approves | changes with the level | the same at every level: another person, with permission to approve; nobody accepts their own record |
+| options compared | the table does not say from which level | a mandatory field from level 3 |
+| cost | basic at 3, over three years at 4 | a mandatory field from level 4 |
+| privacy | a question at 2, an analysis at 4 | a mandatory field from level 4 |
+| linked evidence | not a row in the table | without it, levels 4 and 5 are not accepted |
+| request for comments | mandatory from level 3 | exists as a kind of record, and the program does not demand it |
+| level 5 | legal, impact assessment, yearly review | asks for the same as level 4 |
+
+The project adds a rule worth copying: **a record at a lower level cannot replace one at a higher level**. A team does not overturn, on its own, a principle of the organisation. And the project's own record 0002 warns that the approval rule should change when some level needs two people or a named board. Until then, the legal team's signature depends on people who know the table. The program sees whether the field has text. Whether the level is right, only a person can say.
+
+### Where the ladder stops helping
+Other answers to the same problem use fewer steps. The British government uses four, all of them by reach. Amazon's letter to shareholders separates only two kinds of decision, by the way back: the one with no return calls for method and consultation, and the one that can be reopened stays with one person or a small group [@bezos2016, p. 5]. This lesson's model joins the two criteria, and pays for it with more rules. In one company studied through fifteen interviews, the ladder that existed in practice had two steps: the team decided about its own components, and whatever went beyond it moved up to architecture groups or a technical committee [@dasanayake2017, p. 5].
+
+Too many rules have a measured cost. Bert George and colleagues brought together 25 studies of rules that burden without helping, 20 of them in the public sector. The relationship with the organisation's performance is negative and small, −0.11 on a scale from −1 to 1. With the satisfaction and motivation of those who work there, it is −0.15. And the burden is heavier when the rule was created **by the organisation itself**, and not imposed from outside [@george2021, p. 17, 21 and 22 of the manuscript]. Most of the data are answers to questionnaires, which show association. None of the studies was about decision records. The message fits here all the same: this ladder is a house rule, and each step has to earn its place.
+
+Every quarter, count how many decisions fell on each level and how many days they waited. If nearly everything climbs to 3, the levels are badly described. If nobody uses 4, merge it with a neighbour. A company of three teams can start with three steps: one team, several teams, everyone. The flaws of a badly used ladder are in [aula:antiadr]. The forum that receives the ones that go up is the subject of [aula:board]; the deadline for each level, of [aula:relogiodecisao].
 
 ## Administrative law solved this problem first
 One field has discussed for more than a century what a well-justified decision is: public law. The state decides about people's lives, and they need to be able to challenge it. Brazil's federal administrative procedure act requires certain acts to be **reasoned**, stating the facts and the legal grounds. The reasoning must be explicit, clear and consistent [@lei9784, art. 50].
@@ -468,7 +498,7 @@ When **not** to write: the choice can be undone in a day and will not look stran
 ## ADR 7, complete
 **ADR 7: show the account as pending until it is confirmed**
 
-**Status.** Accepted on 7 May 2026 by Lia (product), Tomás (engineering) and Yara (customer service). Rests on: ADR 2, activation carried out by the core system.
+**Status.** Level 2, component. Proposed on 4 May 2026 by Lia (product) and Tomás (engineering). Accepted on 7 May by Nair, technical lead of the accounts system, after hearing Yara (customer service). Rests on: ADR 2, activation carried out by the core system.
 
 **Context.** Facts: activation takes up to a day, according to the April dashboard; 3 in every 100 failed that month. Assumption: the core system will not change this year, to be confirmed with the area that owns it. Pressure: the new screen goes live on 20 May.
 
@@ -480,16 +510,16 @@ When **not** to write: the choice can be undone in a day and will not look stran
 
 **Review if** activation comes to take less than a minute, if failures fall below 1 in every 1,000 or if contacts exceed 80 a week.
 
-That is about 200 words. The numbers are invented. The lesson [aula:adrmodelo] builds another record from beginning to end.
+That is about 250 words. The numbers are invented. The lesson [aula:adrmodelo] builds another record from beginning to end.
 
 ## ADR 1: how this bank decides
 The first record in a folder should be about the process itself. Without it, every ADR reopens the discussion of who may approve. This one is fictional too.
 
-**Status.** Accepted on 2 March 2026 by Lia (product), Tomás (engineering) and the head of architecture.
+**Status.** Level 5, principle: it holds for the whole bank. Proposed by Lia (product) and Tomás (engineering). Accepted on 2 March 2026 by the head of architecture, the products director and the legal team.
 
 **Context.** In February, 11 decisions waited for the same meeting, 9 days on average. Seven involved a single team.
 
-**Decision.** We use the five levels, and the team approves level 1 alone. A record goes through proposed, in comment and accepted or rejected; later, it may be superseded or retired. It lives in the system's folder, and those on levels 3 to 5 also go into the common index. Mandatory parts: facts, options with the reason for each rejection, what gets worse and who signs.
+**Decision.** We use the five levels: operational, component, platform, strategic and principle. The team approves level 1 alone. Whoever proposes states the level, and whoever approves confirms it. A record goes through proposed, in comment and accepted or rejected; later, it may be superseded or retired. It lives in the system's folder, and those on levels 3 to 5 also go into the common index. Mandatory parts: facts, options with the reason for each rejection, what gets worse and who signs.
 
 **Alternatives.** *Everything goes through architecture.* It gives a single view. Rejected: 7 out of 11 would wait for nothing. *Each team decides everything.* It ends the waiting. Rejected: 4 out of 11 affected other teams.
 

@@ -267,6 +267,20 @@ As gavetas servem para a primeira reunião, quando ninguém quer discutir onze l
 
 A escolha supõe uma organização pequena, com gente que se encontra. Onde a implantação é feita por fornecedor, ou a auditoria pede prova assinada, o contrato formal pode ter de ficar. No Alameda, Celina moveria a governança da implantação para o núcleo, e foi o que fez. A tabela de três gavetas começa a conversa. A dona da exigência a termina.
 
+### O que entra no lugar do contrato, e onde fica guardado
+Trocar o contrato formal por um registro só protege igual se o registro disser quem se comprometeu. No Alameda, a troca vale com duas linhas a mais: o nível da decisão e quem assina, como em [aula:adr]. A implantação que muda o trabalho de várias equipes é de nível 3, plataforma, e a arquitetura assina. A que muda uma unidade do negócio é de nível 4, estratégico, e a gerência assina junto. Sem essas linhas, o contrato saiu e nada entrou.
+
+Um método menor também produz papel, e o papel precisa de lugar. A prática da autora usa quatro prateleiras:
+
+| Prateleira | No Alameda | Quem cuida | Quando é revista |
+|---|---|---|---|
+| **Princípios** | Uma página, com o motivo e o que cada um encarece | Diretoria e Tainá | Uma vez por ano |
+| **Decisões** | Os registros, com a evidência de controle ligada a eles | Quem propôs cada um | Nunca se apaga; marca-se a substituída |
+| **Modelos e mapas** | Mapa de capacidades e trecho da jornada | Uma pessoa por desenho, com data | Seis meses sem revisão, e o desenho ganha o aviso "não confie" |
+| **Padrões prontos** | O que uma equipe copia e usa | A equipe que o mantém | Um trimestre sem uso, e alguém pergunta por quê |
+
+A terceira prateleira é a que mais engana. Quem não acha um desenho pergunta. Quem acha um desenho velho acredita nele. Rui, que atualizou um catálogo por três anos, propôs o teste: uma vez por mês, abrir um desenho ao acaso e procurar uma diferença com o que está no ar.
+
 ## Quando o padrão muda, a sua versão fica para trás
 Quem adapta cria um ramo. O padrão segue o caminho dele, com edições e correções, e o ramo segue o seu. Depois de alguns anos, a equipe já não sabe se uma diferença é escolha dela ou mudança do original. É a mesma confusão entre retirada e omissão que [aula:lacuna] descreve.
 

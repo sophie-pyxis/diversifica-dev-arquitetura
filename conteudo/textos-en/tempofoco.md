@@ -255,6 +255,32 @@ Five choices deserve an explanation.
 4. **The windows are public.** Whoever is waiting knows until when.
 5. **Friday ends with a question, not a score.** "Which rule got in someone's way?"
 
+## The week of someone who looks after architecture has a rhythm
+The grid above says **when** Jaci thinks. Six months later, she takes on the architecture of all the laboratories, and the problem changes. There is no longer a single drawing to finish. There are questions from five teams, and they fill the week without anyone's help. What is missing is **whose** agenda each hour serves.
+
+**Her own agenda** is what she proposes: standards, the map of systems, the roadmap, risks. **Other people's agenda** is what arrives: queries, conversations, reviews. Both are work. Someone with only the second becomes a help desk. Someone with only the first writes standards for teams she doesn't know.
+
+| Day | Her own agenda | Other people's agenda |
+|---|---|---|
+| Monday | Stalled drafts: finish one or discard it | Windows |
+| Tuesday | In the afternoon, the draft that came out of the conversation | In the morning, a conversation with one area |
+| Wednesday | Protected block: map, roadmap and risks | One hour open to any team |
+| Thursday | A ready-made path for a problem that keeps coming back | Forum, every two weeks; chase what is under review |
+| Friday | Next week's agenda | Three-line report |
+
+It is a model from the author. Tuesday shows its logic: the conversation becomes text that same afternoon, while the area's own words are fresh. The forum is in [aula:board], and the report in [aula:resumoreuniao]. What doesn't fit in a week follows another clock: cost and risks, every month; map and roadmap, every quarter; technologies in use and on trial, every six months; principles, once a year.
+
+How much for each side? The author aims for about 60% on her own agenda and 40% on conversations and queries. It is a rule of thumb. We did not find, in this search, a study that measures how people who do architecture divide their week. The closest is a survey of 484 people who write software at Microsoft. The wider the gap between the week they lived and the one they called ideal, the lower the productivity and satisfaction they reported [@kumar2025, p. 1]. Only 8% of those invited answered, and it is a correlation [@kumar2025, p. 2]. The study supports looking at the gap. It does not support the number 60.
+
+### When the week breaks
+On Wednesday, at 9:20, test results stop at two sites. Jaci drops the map and helps. Nobody argues about their own agenda with patients waiting. At the end of the day, she does three short things: she gives the map a new slot in the diary, tells whoever was expecting it and writes down what the break taught her. The two sites were using a path that was not on the map.
+
+The most common break has no siren. It is a polite request. Rafael, from support, wants an opinion on a tool by Friday. Jaci replies: "I can look at it. My delivery right now is the roadmap, due on Friday. Would you rather swap it for that, or have it afterwards?". Rafael didn't know about the roadmap, and Monday will do. Had he preferred to swap, the choice would have gone to Lúcio, who is waiting for both.
+
+On Friday, she adds up the hours. The numbers are invented: 58% on her own agenda in the first week, 35% in the second, 31% in the third. One low week is life. Two in a row below 40% call, in the author's practice, for a conversation about priorities. Jaci takes Lúcio a choice, not a complaint: "Over the last two weeks, two thirds of my time went on requests, and the map stopped. Which of the two do you want to wait?".
+
+The week will break again. What sustains the rhythm is going back to it the following Monday, without paying the difference at night.
+
 ## The conversation with Nair, step by step
 The 17:00 meeting existed for a reason: samples arrive in the morning. Moving a meeting redistributes a cost, and the person proposing it is often the one who gains. The script below is this lesson's, and it tries to keep the swap clean.
 
@@ -385,14 +411,17 @@ Lúcio replaced "how many free hours?" with "how many blocks reached the end?". 
 
 This lesson recommends **two**, always together: blocks completed and requests that waited too long. One pulls against the other. If the first goes up and so does the second, someone is paying for your focus. The numbers stay with the team and don't go into anyone's appraisal.
 
-The review fits in fifteen minutes, with four questions:
+The review fits in fifteen minutes, with five questions:
 
 1. Which blocks reached the end? What stopped the others?
 2. What came through the filter and could have waited?
 3. What waited and couldn't?
 4. Which request turned up for the third time?
+5. What did I do in reaction that I could have foreseen?
 
 The fourth is the most profitable. A request that repeats itself is a dependency with an appointment. If the same permission arrives 3 times a week and costs 20 minutes to stop, respond and return, that is 1 hour a week and about 45 hours a year, with 45 working weeks. Teaching another person takes perhaps 4 hours. The investment pays for itself in a month, and whoever was asking stops waiting. No rearranging of diaries comes close.
+
+The fifth comes from the author's practice and looks ahead. If three areas asked for the same list in closing week, next month's list already has a date on which to be made.
 
 ## Which meetings to move, shorten or delete
 The ceiling theorem said that, once you have grouped, only fewer meetings increase focus. Where do you start?

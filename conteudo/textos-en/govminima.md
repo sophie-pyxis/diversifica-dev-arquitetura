@@ -447,6 +447,41 @@ That is why the access agreement needs a second number beside the list: **how so
 
 Count the ways round. Once a term, ask without punishment: "did anyone have to find a way round in order to work?". Each one is a request for change that never reached the meeting.
 
+### A ready-made path instead of the form
+The repair comes from what people tell you. Breno suggested a request form, with name, purpose, deadline and signature. Sônia asked what the piano teacher would gain by filling it in. Nothing. She only wanted to tell three families about a change of time.
+
+The author's practice swaps the form for a **ready-made path**: a way of doing the job that already carries the rule inside it and saves work for whoever uses it.
+
+| What the team needs | The form would ask for | The ready-made path delivers |
+|---|---|---|
+| To tell families something | Access to the phone numbers, with a reason | The teacher writes the message and picks the class; the office sends it |
+| To start the term | Permission to see the spreadsheet | The class list, with names and times, arrives on the first day and ends on 31 July |
+
+In the first row nobody asks for the phone number, because nobody needs it. The rule is the same as before, and it has stopped being an obstacle. One test tells the two apart: would the person choose this path if the rule did not exist? If not, it is a form under another name. The path has an owner and a cost too, and it comes out of the same 6 hours. Start with the request that repeats most.
+
+### The AI the team already uses without saying so
+When Sônia asked her question without punishment, Tiago told her about his own way round. He pastes the class list into a free AI assistant and asks for a message to each family. It saves him an hour a week. The list carries children's names and times and, that week, a comment about one pupil's family.
+
+Tiago has company. The University of Melbourne, in partnership with KPMG, which helped to fund the work, surveyed 48,340 people in 47 countries between late 2024 and January 2025. Among those who use AI at work, 48% said they had put company information into a public tool, and 56% had used it without knowing whether they were allowed to [@gillespie2025, p. 75].
+
+The same study weakens the quickest answer, which is to ban it. Putting sensitive information into a public tool was reported more often where the organisation **bans** AI, 67%, than where there is a policy on its use, 56%, and where there is no policy at all, 33% [@gillespie2025, p. 75]. This does not prove that the ban causes the leak. An organisation that already had the problem may have banned AI because of it, and people who know the rule are better at recognising their own lapses. What can be said is that neither the ban nor the written rule holds on its own.
+
+::: exemplo AI, first version of the sheet
+**Allowed:** messages, recital invitations, lesson plans.
+
+**Stays out:** a pupil's name, contact details, photo or any comment about them.
+
+**Ready-made path:** a message template with [pupil] and [time] in place of the data. AI helps with the wording, and Breno fills in the fields inside the school.
+
+**Who answers:** Sônia, within one working day. A person reads everything before it is sent.
+
+**Review:** every six months, because the tool changes its own rules.
+:::
+
+The third line does most of the work: Tiago keeps the hour he gained, and the child's data stays in. The others cover what the template did not foresee. And the sheet has a limit that no ready-made path removes: if the AI's output weighs in a decision about someone's health or rights, a person reviews it and answers for it.
+
+Tiago spoke up because the question came without a telling-off. Had he been given one, the next tool would not have come up in conversation. Who decides this in an organisation with several teams is in [aula:papeis]. What the supplier keeps is in [aula:fornia].
+
 ## A bad rule is not the same as too many rules
 There is a legitimate fear that the minimum is the first step of an endless staircase. Research on rules in organisations helps to separate fear from mechanism.
 

@@ -255,6 +255,32 @@ Cinco escolhas merecem explicação.
 4. **As janelas são públicas.** Quem espera sabe até quando.
 5. **A sexta termina com uma pergunta, e não com uma nota.** "Que regra atrapalhou alguém?"
 
+## A semana de quem cuida da arquitetura tem um ritmo
+A grade acima diz **quando** Jaci pensa. Seis meses depois, ela passa a cuidar da arquitetura de todos os laboratórios, e o problema muda. Já não existe um desenho só para terminar. Existem perguntas de cinco times, e elas enchem a semana sem ajuda de ninguém. Falta dizer **de quem** é a pauta de cada hora.
+
+**Pauta própria** é o que ela propõe: padrões, mapa dos sistemas, roteiro, riscos. **Pauta dos outros** é o que chega: consultas, conversas, revisões. As duas são trabalho. Quem só tem a segunda vira balcão de atendimento. Quem só tem a primeira escreve padrões para times que não conhece.
+
+| Dia | Pauta própria | Pauta dos outros |
+|---|---|---|
+| Segunda | Rascunhos parados: terminar um ou descartar | Janelas |
+| Terça | À tarde, o rascunho que nasceu da conversa | De manhã, conversa com uma área |
+| Quarta | Bloco protegido: mapa, roteiro e riscos | Uma hora aberta a qualquer time |
+| Quinta | Caminho pronto para um problema que se repete | Fórum, a cada duas semanas; cobrar o que está em revisão |
+| Sexta | Pauta da semana seguinte | Relato de três linhas |
+
+É um modelo da autora. A terça mostra a lógica dele: a conversa vira texto na mesma tarde, enquanto as palavras da área estão frescas. O fórum está em [aula:board], e o relato, em [aula:resumoreuniao]. O que não cabe na semana segue outro relógio: custo e riscos, todo mês; mapa e roteiro, a cada trimestre; tecnologias em uso e em teste, a cada semestre; princípios, uma vez por ano.
+
+Quanto para cada lado? A mira da autora é perto de 60% em pauta própria e 40% em conversas e consultas. É regra de bolso. Não encontramos, nesta busca, um estudo que meça como quem faz arquitetura divide a semana. O mais próximo é um questionário com 484 pessoas que programam na Microsoft. Quanto maior a distância entre a semana vivida e a que elas chamavam de ideal, menores a produtividade e a satisfação que relatavam [@kumar2025, p. 1]. Só 8% das convidadas responderam, e é correlação [@kumar2025, p. 2]. O estudo apoia olhar para a distância. Não apoia o número 60.
+
+### Quando a semana quebra
+Na quarta, às 9h20, os exames param em duas unidades. Jaci larga o mapa e ajuda. Ninguém discute pauta própria com pacientes esperando. No fim do dia, ela faz três coisas curtas: dá ao mapa uma nova hora na agenda, avisa quem o esperava e anota o que a quebra ensinou. As duas unidades usavam um caminho que não estava no mapa.
+
+A quebra mais comum não tem sirene. É um pedido educado. Rafael, do suporte, quer um parecer sobre uma ferramenta até sexta. Jaci responde: "Consigo olhar. Minha entrega agora é o roteiro, para sexta. Prefere trocar por ele ou fazer depois?". Rafael não sabia do roteiro, e segunda-feira serve. Se ele preferisse trocar, a escolha iria para Lúcio, que espera pelos dois.
+
+Na sexta, ela soma as horas. Os números são inventados: 58% de pauta própria na primeira semana, 35% na segunda, 31% na terceira. Uma semana baixa é a vida. Duas seguidas abaixo de 40% pedem, na prática da autora, uma conversa sobre prioridade. Jaci leva a Lúcio uma escolha, e não uma queixa: "Nas duas últimas semanas, dois terços do meu tempo foram de pedidos, e o mapa parou. Qual dos dois você quer que espere?".
+
+A semana vai quebrar outras vezes. O que sustenta o ritmo é voltar a ele na segunda seguinte, sem pagar a diferença à noite.
+
 ## A conversa com Nair, passo a passo
 A reunião das 17h existia por uma razão: de manhã os exames chegam. Mover uma reunião é redistribuir um custo, e quem propõe costuma ser quem ganha. O roteiro abaixo é da aula, e tenta deixar a troca limpa.
 
@@ -385,14 +411,17 @@ Lúcio trocou "quantas horas livres?" por "quantos blocos chegaram ao fim?". Foi
 
 A aula recomenda **duas**, sempre juntas: blocos concluídos e pedidos que esperaram demais. Uma puxa contra a outra. Se a primeira sobe e a segunda também, alguém está pagando pelo seu foco. Os números ficam com o time e não vão para a avaliação de ninguém.
 
-A revisão cabe em quinze minutos, com quatro perguntas:
+A revisão cabe em quinze minutos, com cinco perguntas:
 
 1. Quais blocos chegaram ao fim? O que parou os outros?
 2. O que passou pelo filtro e podia esperar?
 3. O que esperou e não podia?
 4. Que pedido apareceu pela terceira vez?
+5. O que fiz por reação e poderia ter previsto?
 
 A quarta é a mais lucrativa. Um pedido que se repete é uma dependência com hora marcada. Se a mesma permissão chega 3 vezes por semana e custa 20 minutos entre parar, atender e voltar, são 1 hora por semana e perto de 45 horas por ano, com 45 semanas trabalhadas. Ensinar outra pessoa leva talvez 4 horas. O investimento se paga em um mês, e quem pedia deixa de esperar. Nenhuma arrumação de agenda chega perto disso.
+
+A quinta vem da prática da autora e olha para a frente. Se três áreas pediram a mesma lista na semana do fechamento, a lista do mês que vem já tem data para ser feita.
 
 ## Quais reuniões mover, encurtar ou apagar
 O teorema do teto disse que, depois de agrupar, só menos reunião aumenta o foco. Por onde começar?

@@ -146,6 +146,51 @@ A segunda confusão é a mais persistente, porque muitas vezes as duas funções
 
 Em uma organização menor, uma pessoa só faz as duas. Funciona se ela disser de qual está falando: "como soluções, quero a farmácia pronta em março; como corporativa, pergunto quem vai traduzir o número dela depois". O nome do cargo importa menos do que combinar o que a pessoa faz.
 
+## Uma terça-feira das duas funções, hora por hora
+O quadro diz a diferença. Um dia mostra. No Santa Aurora, Jussara cuida da arquitetura corporativa: prepara a mesa, guarda as decisões e escreve o que vale para as quatro áreas. Caetano faz a arquitetura de soluções do sistema novo da farmácia. A história é fictícia, e o desenho do dia vem da prática da autora.
+
+| Hora | Jussara, corporativa | Caetano, de soluções |
+|---|---|---|
+| 8h30 | Lê os pedidos de compra da semana. Um leitor de etiquetas da farmácia vai gravar um número próprio de paciente, e ninguém levou isso à mesa | Fica meia hora no balcão da farmácia, olhando a fila |
+| 9h30 | Liga para Noa: "quem mais vai ler esse número?". Noa não sabe. Jussara também não | Acerta com Noa o que "entregue" quer dizer: separado na prateleira ou na mão da pessoa |
+| 10h30 | Tempo protegido. Termina a página que explica como usar o identificador comum, com um exemplo preenchido | Desenha três opções para o leitor, com custo e prazo |
+| 13h30 | Ouve Lúcia, da internação, que redigita o número em toda alta | Fala com o fornecedor e com quem cuida da segurança. Uma das opções cai |
+| 15h | Encontra Caetano por vinte minutos | Encontra Jussara por vinte minutos |
+| 16h | Envia a pauta da próxima mesa, com uma semana de antecedência, e atualiza a lista de riscos | Escreve o registro da escolha e pede que o time leia |
+
+Às 15h, as duas funções se tocam.
+
+"O fornecedor cobra uma semana a mais para usar o identificador comum", diz Caetano. "Para o meu projeto, o número próprio é melhor."
+
+"Para o seu projeto, é", responde Jussara. "E a Lúcia passa a digitar mais um número em cada alta. Quem conta isso para a Noa, você ou eu?"
+
+Caetano leva as duas contas à farmácia. Jussara põe na pauta uma pergunta: o orçamento comum paga essa semana? Ela não mandou em ninguém. Tornou visível, antes da compra, um custo que apareceria depois em outra área. Que decisão sobe, e quem assina com ela, é assunto dos cinco níveis de [aula:adr].
+
+O bom dia de cada um também é diferente. O de Caetano termina com o time sabendo o que construir e por quê. O de Jussara termina com uma mensagem do laboratório: usaram a página do identificador em um formulário novo, e ninguém tinha pedido.
+
+Repare em quanto do dia foi ouvir, escrever e voltar a uma conversa. Os estudos que lemos encontram o mesmo tipo de trabalho. Em 18 entrevistas com pessoas que fazem ou dirigem arquitetura corporativa, Sherah Kurnia e colegas acharam oito áreas de atividade, do mapa de capacidades à revisão de projetos. Três não dependiam de nenhum documento em especial: coordenar pessoas, aconselhar e examinar uma empresa antes de comprá-la. A coordenação se apoiava mais na fala que no papel [@kurnia2020, p. 5587-5590]. No Brasil, Mayara Figueiredo e colegas entrevistaram 22 pessoas de nove empresas. Cada tipo de arquitetura fazia trabalho técnico e não técnico, e o segundo era sobretudo comunicar e coordenar [@figueiredo2014, p. 1244]. O que mudava era a outra ponta da conversa. Na descrição de uma das pessoas ouvidas, a corporativa fala com a presidência e a chefia de tecnologia, a de soluções com a direção e a arquitetura do cliente, e a técnica com quem desenvolve [@figueiredo2014, p. 1241].
+
+::: limite Quantas horas vão para cada coisa?
+Esses estudos perguntaram o que as pessoas fazem. Nenhum mediu horas. Procuramos um estudo de campo que acompanhasse a semana de quem faz arquitetura com relógio ou diário, e não encontramos nesta busca. O resumo de um trabalho sueco de 2015, com dez grandes organizações, já avisava que há poucos estudos dessa profissão no dia a dia [@besker2015]. Desconfie de quem trouxer uma porcentagem exata.
+:::
+
+### A semana tem um ritmo, e as emergências o quebram
+A semana de Jussara segue um modelo da autora.
+
+| Dia | O que ela protege | O que sai dali |
+|---|---|---|
+| Segunda | Os rascunhos parados, antes das reuniões | Um texto que volta a circular |
+| Terça | Uma conversa com uma área | O rascunho que nasceu da conversa |
+| Quarta | Mapa, roteiro e riscos; uma hora aberta para quem quiser aparecer | Uma dependência que ninguém tinha escrito |
+| Quinta | A mesa, a cada quinze dias; na outra semana, um caminho pronto para as áreas usarem | Decisões com nome e data |
+| Sexta | Três linhas para a diretora: observei, risco, próximo passo | A pauta da semana seguinte |
+
+Custo e riscos voltam todo mês, o roteiro e o mapa a cada trimestre, os princípios uma vez por ano. Na sexta, ela se faz uma pergunta: "o que fiz por reação e poderia ter previsto?".
+
+A meta da autora é perto de 60% do tempo em pauta própria e 40% em conversas e consultas. É regra de bolso, sem estudo. Serve como alarme: duas semanas seguidas com menos de 40% de pauta própria pedem uma conversa sobre prioridade. Uma queda de sistema derruba o quadro inteiro, e tudo bem. O que importa é voltar a ele na segunda-feira seguinte.
+
+E Caetano? A semana dele obedece ao projeto. Perto da entrega, some o tempo protegido. Quando a farmácia estiver em uso, ele começa outro projeto, e Jussara continua com o mesmo identificador.
+
 # imagine
 ## Onde o prédio ajuda e onde ele engana
 A imagem do prédio acerta em três pontos. A parede que sustenta todos existe antes da discussão sobre ela. Quem mexe sozinho causa dano a quem não estava na conversa. E a maior parte das escolhas continua sendo de cada família.

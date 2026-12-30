@@ -491,6 +491,19 @@ Há um resultado do outro lado, e convém citá-lo. Em uma simulação com 43 du
 
 A tradução para um quadro de projeto pede cuidado, porque remédio não é cronograma. Três usos parecem seguros. Se quer dois pares de olhos, dê a cada par uma pergunta **diferente**. Peça a segunda opinião **antes** de mostrar a primeira. E não chame de A quem só confere: a segunda pessoa tem um C obrigatório, com prazo, ou tem uma linha própria.
 
+### Assinar junto não é dividir o A
+Em uma decisão de alcance grande, mais de uma pessoa assina de propósito. É o que pedem os níveis 4, estratégico, e 5, princípio, da escada de cinco níveis de decisão, **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub) e explicado em [aula:adr]. Isso combina com o A único quando cada assinatura responde a uma pergunta só dela. Na escola, "por quanto tempo guardar os documentos das famílias" vale para todas as turmas:
+
+| Quem assina | O que a assinatura diz | Se disser não |
+|---|---|---|
+| Tomás, com o A | "Este prazo funciona, e respondo por ele" | Não há decisão |
+| Jurídico | "A lei permite este prazo" | O prazo muda; ninguém da casa decide por cima |
+| Direção | "Aceitamos o custo de guardar e de apagar" | Muda o prazo ou o custo |
+
+Tomás continua sendo o nome que se procura. Os outros dois têm mais do que um C: sem a assinatura deles, a linha não vale. Por isso a data da resposta fica escrita ao lado. Sem ela, a assinatura vira uma espera sem fim.
+
+A frase do corredor muda. "O jurídico não deixou" vira "a decisão foi esta, estas pessoas a assinaram, cada uma por este motivo". Antes de pedir mais uma assinatura, pergunte o que só ela responde. Se repetir a pergunta de outra pessoa, é a segunda conferência das doses, com a resposta já na cabeça.
+
 ## No código, o dono ajuda em uma empresa e quase some em outra comunidade
 Programas permitem medir a posse de um modo que projetos comuns não permitem: dá para contar quem mudou cada arquivo. Christian Bird e colegas fizeram isso no Windows Vista e no Windows 7. Chamaram de colaboradora menor quem tinha menos de 5% das mudanças de um componente [@bird2011, p. 3]. Componentes com muitas colaboradoras menores falhavam mais, mesmo depois de descontar tamanho, complexidade e quantidade de mudanças. Ter uma dona principal forte também ajudava, com efeito mais fraco [@bird2011, p. 7].
 

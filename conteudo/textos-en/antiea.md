@@ -286,6 +286,35 @@ A working synthesis, not a research result. In this search we did not find a stu
 
 The ivory tower deserves an extra line, because the phrase has become an insult. Kotusev and Kurnia describe it precisely: architects who exist apart from the rest of the organisation and produce idealised architectures, far from real problems, that end up on a shelf [@kotusev2019eng, p. 3]. In the department they studied, an earlier team of three or four people had ended exactly like that and been disbanded. Yet the new team, which lived in no tower at all, still faced the mistrust left by the old one [@kotusev2019eng, p. 7 and 11]. An anti-pattern leaves an inheritance.
 
+## The function falls ill too: Bia's year in five scenes
+The eight anti-patterns are about things: a catalogue, a rule, a committee. The architecture function has its own. The model is the author's, with five ways of failing, and the table with the cures is in [aula:arqpapeis]. Here they appear as Bia lived them in her first year, each with its sensible sentence. Nobody behaved badly in any of the scenes.
+
+**March: invisible.** Bia has been mapping capabilities for three months. "I will show it when it is complete." In the corridor, the head of the academic registry asks whether the architecture area still exists. The next day, Bia publishes one page: the three systems that hold enrolment, and where they disagree. It is ugly and unfinished. It receives two corrections before lunch, and that is how the capability map starts to be used.
+
+**May: blocking.** The data exchange standard now requires a review of every project. "It is there to guarantee quality." The library, with a three-week project, waits for two. The next time, it does not say anything. Bia goes over and asks: "which part held you up?". It was filling in ten pages. She puts together a ready-made example that can be copied in an hour.
+
+**July: a side taken.** The vice-chancellor's office asks Bia to present to the faculties the system that the office has already chosen. "It is only a presentation." After that, two faculties stop calling her. To find her way back, Bia writes the criteria before the next choice, publishes them and applies the same ones to the vice-chancellor's project, which loses points on one. The low mark, said out loud, does more for trust than any speech.
+
+**September: the wrong language.** Bia warns the council that there is "coupling between registers". Everybody agrees, and nobody changes anything. In October she returns with the same warning: "Every semester, two people spend three weeks correcting enrolments. With the change, that ends in March. Without it, the next correction falls in exam week". The council's next question is about the date.
+
+**November: only reacting.** There were 41 requests in the month, all of them answered. "I am helping everyone." Rui asks what has happened to the roadmap, and she has not opened it since August. Bia looks at the list: 12 of the 41 were the same question. She writes the answer once, in the place where people ask, and closes two mornings a week for her own agenda.
+
+Some of these scenes have an echo in research. In the 18 interviews by Sherah Kurnia and colleagues, enterprise architects named as obstacles a reputation for blocking, difficulty in finding a language for talking to senior leaders and too much focus on the technical side [@kurnia2020, p. 5588-5589]. The answer that comes too late is in the Australian study seen earlier, in the sum about those who go around. For the side taken and for the week spent only reacting, we rely on the author's experience.
+
+### Propose or react, be seen or vanish
+Bia draws a table with the months of her year. It too is the author's model.
+
+| | Hardly visible | Visible |
+|---|---|---|
+| **Proposes** | March: good intentions nobody saw | October: a reference, with an agenda of her own |
+| **Only reacts** | Rui, at ten at night, mending enrolment without telling anyone | November: a capable firefighter, tired and with no roadmap |
+
+The table describes a month, not a person. Bia passed through three quadrants in a year. To move up from reacting to proposing, she looked for the request that kept repeating and dealt with the cause. To stop being hardly visible, she let the result be told by whoever used it: "the registry closed enrolment with no corrections".
+
+Rui's corner calls for another reading. His work exists, it holds the university up, and hardly anyone recognises it. That is the organisation's problem before it is his. Bia takes the night repair to the meeting, with Rui's name and the hours, and asks two things: why the fault keeps coming back, and who will share the on-call duty. The lesson [aula:arquetipos] deals with this work that holds everything up and does not promote.
+
+There are two limits. Being seen is not advertising: it means letting the people affected know in time to disagree. And there are weeks when reacting is right. In enrolment week, the best architect in the university answers the telephone.
+
 ## Triage with five questions
 Two questions were enough for four items. For a real repository, the order has to protect what is rare and what is compulsory. Each question below has a way out.
 

@@ -561,6 +561,27 @@ No semestre, a matrícula, a vacina e a poda precisaram de um ambiente de teste.
 
 O registro fica curto onde a escolha já foi feita e longo onde ainda há escolha. Como escrevê-lo é assunto de [aula:adr].
 
+### Por que o princípio é o nível 5
+O curso separa as decisões em cinco níveis, pelo alcance. É um **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub), e a tabela está em [aula:adr]. O último nível tem o nome desta aula: **princípio**. Três motivos o põem ali, e "ser importante" não é um deles.
+
+**Quem muda junto.** A regra de teste da poda mudaria um serviço. "Teste sem gente de verdade" muda todos, inclusive os que ainda não existem.
+
+**Quanto custa voltar.** Um registro errado se substitui. Um princípio errado já foi citado. Se a prefeitura desistir deste em dois anos, alguém reabre cada registro que escreveu "segue" e parou de discutir ali. O que ele poupa na ida, cobra na volta.
+
+**Quem paga.** O custo cai em gente que não estava na reunião. Por isso três áreas assinam, e cada uma responde por um campo da ficha:
+
+| Quem assina | Campo pelo qual responde | Na prefeitura |
+|---|---|---|
+| Arquitetura | Implicação: dá para cumprir? | A equipe de integração cria e mantém as pessoas inventadas |
+| Negócio | Fica mais caro: aceitamos pagar? | As secretarias aceitam esperar três semanas pelo cadastro inventado |
+| Jurídico | Enunciado: a lei pede isto, ou mais? | Diz o que conta como proteção quando houver exceção |
+
+A assinatura do negócio tem um motivo a mais. No caso de Kotusev e colegas, os princípios circulavam quase só entre profissionais de arquitetura [@kotusev2023, p. 7]. Quem assina o custo tem razão para lembrar da frase. É uma aposta desta aula, sem estudo que a teste.
+
+O nível também diz o que um registro menor **não** pode fazer. A matrícula pede uma exceção, com prazo. Ela não escreve, no próprio registro, que o princípio caiu. No projeto publicado, o programa recusa que um registro de nível menor substitua um de nível maior. Quem quer mudar a frase traz o caso, e a conversa volta às três assinaturas. Sem ninguém pedir, volta uma vez por ano.
+
+Tudo isso custa tempo, e o nível 5 deve ter poucos moradores. "Relatório da poda sai em duas páginas" pode ser uma boa regra, escrita em tom solene. Ela muda um time, e é nível 1.
+
 ::: exercicio Conserte as frases
 Diga que tipo de defeito cada frase tem e reescreva-a como princípio, regra ou objetivo: (a) "Dados são um ativo estratégico"; (b) "Usar o serviço de mensagens da marca Z"; (c) "Reduzir incidentes em 30%"; (d) "O comitê se reúne às terças"; (e) "Preferir comprar a construir".
 :::

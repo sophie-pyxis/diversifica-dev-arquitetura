@@ -487,6 +487,20 @@ The sorting is done by someone, in a room, and it changes who decides. According
 
 **The return never comes.** "We will revisit it later" is a polite way of ending disagreement. A choice that was declared reversible and never had a review date should be treated as final, with matching rigour. The disagreement of whoever lost the vote deserves that, and the lesson [aula:discordar] shows how to record it.
 
+### A cheap way back shortens the study, and not the list of who needs to know
+The 2016 letter gives the two-way door to one person or a small group. It does not ask how many teams walk through the door. The author's five-level model, set out in [aula:adr], answers that first: reach chooses the level, and difficulty in going back moves it up one. Ease of going back **moves it down none**.
+
+| | clean, cheap way back | costly way back, or one that leaves a mark |
+|---|---|---|
+| one team | level 1: the team decides today | level 2: the technical lead joins in, with a trial |
+| several teams | level 3: decided quickly, with comments and architecture | level 4: three options, cost over three years, management signs too |
+
+The row separates who takes part. The column separates how much to study. At Banco Alameda, the text of the message sits in the first box, and Bento picks the word. Suppose now that the sending time comes to apply to every channel. It still goes back in one day, and the rigour stays light. But four teams organise themselves around nine in the morning, and calling the choice reversible does not tell them.
+
+The format of the history is the hard case. Data and customer service read those records: several teams, level 3. Forty-five days to go back: up to 4. Management would have to sign a record format, and Lia thought that was too much. Noemi did not argue with the rule. She asked: "what would make this a 3 again?". The answer was on the table: store the version in each record and rehearse the way back. With a shorter way back, management's signature was no longer needed. **Whoever makes going back cheaper also gains one approval fewer**, and for a legitimate reason.
+
+The wrong path reaches the same place without the work: write "it is reversible" and stay at level 3. That is why the record should carry the proof beside the level: "goes back in 6 days, rehearsed on 12 March". In [adr_hub](https://github.com/sophie-pyxis/adr_hub), the author's published project, the level is a number the person chooses, and no field asks about the way back. Add the sentence to the context. Moving up a step because of the way back is a rule of experience; we found no study that tests it.
+
 ::: debate Sort, or make cheaper?
 **In favour of sorting.** It is quick, anyone understands it, and it attacks a real ill: committees to choose the word in an alert.
 

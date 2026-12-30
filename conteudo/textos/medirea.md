@@ -309,6 +309,36 @@ Esta lista não é para copiar inteira. Escolha até três que toquem uma dúvid
 
 A linha das exceções por padrão merece uma palavra. Quinze exceções ao mesmo padrão raramente são quinze times indisciplinados. São quinze votos contra o padrão. Lido por time, o número vira bronca. Lido por padrão, vira decisão de arquitetura.
 
+## Leram, citaram, adotaram: o que mostra que o trabalho é usado
+Os dez candidatos medem decisões e exceções. Falta medir o que a própria arquitetura escreve. Davi publicou três páginas sobre como as estações devem enviar as leituras dos medidores. Seis semanas depois, serviram para alguém? Na prática da autora, o uso é a medida de um documento, e ele aparece em quatro sinais.
+
+| Sinal | Como perceber sem vigiar ninguém | O que pode enganar |
+|---|---|---|
+| Leram | A página conta aberturas, sem nomes | Quem abriu pode ter desistido na primeira linha |
+| Perguntaram | Chegaram dúvidas que só tem quem tentou usar | A mesma dúvida toda semana é defeito do texto |
+| Citaram | Alguém usou o texto em uma reunião sem Davi | Citação que serve de escudo para o que já estava decidido |
+| Adotaram | Uma estação fez daquele jeito sem ordem | Adoção obrigatória mede a força da ordem |
+
+Na terceira semana, a página tem 31 aberturas e nenhuma pergunta. Davi quer escrever mais.
+
+"Eu abri", diz Rita. "Parei na segunda página. Onde está o que eu faço?"
+
+Está na terceira. Davi muda o **formato** e deixa o conteúdo igual. A página agora começa com um envio preenchido, e o motivo vem depois. Para a diretora, ele escreve um par na língua dela: quanto custa corrigir leituras à mão, quando isso acaba e o que pode dar errado.
+
+Na sexta semana, as aberturas caíram para 19. Mas chegaram quatro perguntas, duas das cinco estações adotaram, e Ana conta que a estação sul citou a página em uma reunião de turno. O primeiro sinal piorou, e o trabalho passou a ser usado. Quem olhasse só as leituras teria voltado à versão antiga. Os números são inventados.
+
+A ficha completa evita que isso vire coleção de elogios. *Decisão:* manter, mudar o formato ou parar de atualizar a página. *Limite:* em seis semanas, pelo menos um uso por alguém a quem ninguém pediu. *Ação:* abaixo disso, conversar com duas pessoas que abriram, mudar o formato uma vez e esperar mais seis. Sem uso de novo, encerrar. *Quem age:* Davi. *Revisão:* no fim do semestre.
+
+Há cinco cuidados.
+
+- **Conte aberturas, e nunca quem abriu.** Uma lista de nomes transforma leitura em fiscalização, e as pessoas passam a abrir para constar.
+- **Não ponha meta em citação.** Citar é barato. Com prêmio, todo mundo cita.
+- **Não some registros escritos.** Isso premia volume, o defeito dos 48 desenhos.
+- **Zero uso tem mais de uma causa.** Um plano para desastres fica anos parado e continua necessário. A aula [aula:antiea] mostra por quanto tempo observar.
+- **Parte do trabalho não deixa rastro.** A conversa que evitou uma compra ruim não gera página. Registre em uma linha, com a voz de quem evitou o prejuízo.
+
+A medida mais barata vem antes de escrever. Davi agora se faz três perguntas: quem vai usar isto, quando, e que decisão vai tomar com ele? Sem resposta, a página não começa.
+
 ## Uma ficha que cabe em meia página
 | Campo | Exemplo da Nascente |
 |---|---|

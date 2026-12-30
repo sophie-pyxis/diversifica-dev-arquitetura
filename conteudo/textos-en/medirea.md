@@ -309,6 +309,36 @@ This list is not to be copied whole. Choose up to three that touch a real doubt 
 
 The row on exceptions per standard deserves a word. Fifteen exceptions to the same standard are seldom fifteen undisciplined teams. They are fifteen votes against the standard. Read by team, the number becomes a telling-off. Read by standard, it becomes an architecture decision.
 
+## Read, quoted, adopted: what shows that the work is used
+The ten candidates measure decisions and exceptions. What is missing is a measure of what architecture itself writes. Davi published three pages on how the stations should send in meter readings. Six weeks later, were they any use to anyone? In the author's practice, use is the measure of a document, and it shows in four signals.
+
+| Signal | How to notice without watching anyone | What can mislead |
+|---|---|---|
+| They read it | The page counts openings, with no names | Whoever opened it may have given up on the first line |
+| They asked | Questions came that only someone who tried it would have | The same question every week is a fault in the text |
+| They quoted it | Someone used the text in a meeting without Davi | A quotation that shields what had already been decided |
+| They adopted it | A station did it that way without an order | Compulsory adoption measures the strength of the order |
+
+In the third week, the page has 31 openings and no questions. Davi wants to write more.
+
+"I opened it", says Rita. "I stopped on the second page. Where is the part I do?"
+
+It is on the third. Davi changes the **format** and leaves the content alone. The page now begins with a submission already filled in, and the reason comes afterwards. For the director, he writes a counterpart in her language: what it costs to correct readings by hand, when that ends and what may go wrong.
+
+In the sixth week, openings have fallen to 19. But four questions have come in, two of the five stations have adopted it, and Ana reports that the southern station quoted the page in a shift meeting. The first signal got worse, and the work came into use. Anyone looking only at openings would have gone back to the old version. The numbers are invented.
+
+The full sheet stops this from becoming a collection of compliments. *Decision:* keep the page, change its format or stop updating it. *Limit:* in six weeks, at least one use by someone nobody asked. *Action:* below that, talk to two people who opened it, change the format once and wait another six. Still no use, close it. *Who acts:* Davi. *Review:* at the end of the half-year.
+
+Five precautions apply.
+
+- **Count openings, and never who opened.** A list of names turns reading into inspection, and people start opening pages for show.
+- **Do not set a target for quotations.** Quoting is cheap. With a reward, everybody quotes.
+- **Do not add up records written.** That rewards volume, the fault of the 48 drawings.
+- **Zero use has more than one cause.** A disaster plan sits still for years and is still needed. The lesson [aula:antiea] shows how long to observe.
+- **Part of the work leaves no trace.** The conversation that prevented a bad purchase produces no page. Record it in one line, in the voice of whoever was spared the loss.
+
+The cheapest measure comes before writing. Davi now asks himself three questions: who will use this, when, and what decision will they make with it? With no answer, the page does not begin.
+
 ## A sheet that fits on half a page
 | Field | Nascente's example |
 |---|---|

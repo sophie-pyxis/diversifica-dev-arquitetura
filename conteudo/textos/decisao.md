@@ -490,6 +490,24 @@ Esta é a régua completa, com as perguntas que as partes anteriores acrescentar
 
 Use as duas primeiras em toda escolha que alguém trouxer. As outras cinco, só nas que ficarem perto do limite ou tocarem em dados, dinheiro, acesso ou identificadores. A folha inteira para tudo é o processo pesado que a parte anterior criticou.
 
+### Da régua ao nível: quem decide cada uma
+A régua diz o que registrar. Falta dizer **quem decide**. O curso usa para isso o modelo em cinco níveis da autora, que [aula:adr] apresenta inteiro: 1 operacional, 2 componente, 3 plataforma, 4 estratégico, 5 princípio. Os dois números que a equipe já tem bastam para um primeiro palpite. Os times que mudam junto dão o degrau. Os dias para voltar atrás, quando passam do limite combinado, sobem um.
+
+| escolha | pelo alcance | pela volta | nível | quem decide |
+|---|---|---|---|---|
+| cor do botão | um time: 1 | 1 dia: fica | 1 | Tainá, hoje |
+| banco de dados | um time: 1 | 60 dias: sobe | 2 | a liderança técnica do sistema de pedidos, com Bento |
+| formato da data | três times: 3 | 2 dias: fica | 3 | quem cuida da arquitetura, depois de ouvir estoque e pagamento |
+| número do pedido | quatro times: 3 | 40 dias: sobe | 4 | arquitetura e a gerência da cooperativa |
+
+Na reunião, Bento estranhou a última linha. "Gerência, para escolher um número?" Lúcia, do pagamento, respondeu: "ele sai na nota. Se mudar em dezembro, quem explica aos clientes não é você". A gerência não escolhe o formato. Ela aceita o custo de conviver com ele.
+
+A data mostra outra coisa. A folha pergunta se dá para diminuir o alcance antes de escolher. Com uma função comum que esconde o formato, só uma equipe muda quando ele mudar. A decisão desce do nível 3 para o 1 ou o 2, e a próxima troca não precisa de reunião. **Desenhar melhor também é um jeito de precisar de menos assinaturas.**
+
+Isso acontece na prática? Em uma empresa estudada por Sandun Dasanayake e colegas, com quinze entrevistas, os times decidiam sobre os próprios componentes, e o que tinha efeito fora do time subia para grupos de arquitetura ou para um comitê técnico [@dasanayake2017, p. 5]. É a mesma ideia com dois degraus, em um caso só.
+
+Três cuidados. O nível não mede importância nem o cargo de ninguém: Tainá decide a cor porque ela para na tela de Tainá. Em equipe pequena, uma pessoa pode ter dois papéis, e mesmo assim quem propõe pede a outra que aprove. E os dois números não veem quem se machuca. Se a escolha expõe dados de alguém, suba, ainda que ela caiba em um time e em um dia.
+
 ## Exercícios
 ::: exercicio 1. Quatro réguas, uma escolha
 A Biblioteca Girassol, fictícia, vai decidir se guarda o nome completo ou só as iniciais de quem pega livros. Mudar depois custa 3 dias e envolve um time. Classifique pela régua da aula, pela do assunto, pela da mudança e pela do dinheiro. Qual delas acerta, e por quê?

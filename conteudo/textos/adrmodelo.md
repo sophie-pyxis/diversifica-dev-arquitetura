@@ -330,7 +330,7 @@ O teste é a lista. Leia só os títulos dos últimos vinte registros. Se dá pa
 ## Linha 2: situação, data e gente
 "Aceito em 10 de março de 2026, por Dandara e Ivo." São três informações com funções diferentes. A situação diz se ainda dá para discordar. A data diz de que mundo o texto fala. Os nomes dizem a quem perguntar e quem responde.
 
-Nome de pessoa envelhece mal: em dois anos ela muda de área. Acrescente o papel, "Dandara (operação)". O formato MADR separa ainda quem foi consultado e quem foi só informado [@madr4]. Vale a pena quando a decisão atinge gente que não decide. No caso, a equipe do balcão foi consultada, e o registro deve dizer isso.
+Nome de pessoa envelhece mal: em dois anos ela muda de área. Acrescente o papel, "Dandara (operação)". O formato MADR separa ainda quem foi consultado e quem foi só informado [@madr4]. Vale a pena quando a decisão atinge gente que não decide. No caso, a equipe do balcão foi consultada, e o registro deve dizer isso. Falta à linha o **nível** da decisão, que diz quem precisava assinar. Ele muda os nomes do ADR 12, como se verá adiante.
 
 ## Linha 3: um fato que tem tamanho
 "Divergiram 14 vezes no ano" pode ser conferido. O contexto completo acrescenta o que torna o número grande ou pequeno: 120 pedidos por divergência, R\$ 18 por correção, R\$ 30.240 no ano.
@@ -428,10 +428,29 @@ As oito costuras conferem o que está escrito. Falta procurar o que ninguém esc
 
 Ninguém tinha sido descuidado. Ivo olhava a divergência, e Dandara, o telefone. As duas primeiras respostas cabem em uma frase das consequências, e ela está no registro abaixo.
 
+### Quem assina o ADR 12
+As três perguntas vêm do nível. No modelo em cinco níveis da autora, explicado em [aula:adr], a pergunta que o escolhe é "quem muda junto?". Aplicativo, site e balcão têm times diferentes. É nível 3, plataforma.
+
+Na tarde de 9 de março, Dandara leu o rascunho em voz alta: "por Dandara e Ivo". Depois perguntou: "Ivo, você propôs. Você também aprova?". Ivo achou que era formalidade. "Se eu fosse contra, bastaria a minha assinatura para passar?", ela insistiu. Não bastaria, e o contrário também não. No nível 3, quem aprova é a arquitetura. A cooperativa não tem um setor com esse nome. Tem Jorge, que cuida da ligação entre os três canais, e o papel é dele. Ele leu a página em vinte minutos e fez uma pergunta só: quem mais pode chamar esse serviço?
+
+| o que o nível 3 pede | onde está no ADR 12 |
+|---|---|
+| comentários abertos aos vizinhos | de 5 a 9 de março; a tabela do dia nasceu ali, no balcão |
+| custo básico | R\$ 900 por mês para operar e R\$ 4.800 por ano da construção |
+| superfície de ataque | só os três canais podem chamar o serviço |
+| dado pessoal, que já vem do nível 2 | só o bairro sai do canal |
+| aprovação da arquitetura | Jorge, com Dandara pela operação |
+
+O nível também diz o que **não** escrever. Custo total em três anos e análise de privacidade são exigências do 4. Colocá-los aqui daria duas páginas a mais sobre um serviço de R\$ 900 por mês. O ADR 12 subiria ao 4 se a cooperativa entregasse o cálculo do frete a um fornecedor, com contrato longo: aí a volta ficaria cara, e a gerência do negócio teria de assinar.
+
+No [adr_hub](https://github.com/sophie-pyxis/adr_hub), o projeto publicado da autora, a pergunta de Dandara é regra: o programa recusa o aceite de quem propôs, em qualquer nível. Ele não sabe, porém, que o nível 3 pede a arquitetura. Isso continua com quem lê.
+
 ## O registro inteiro
 **ADR 12: calcular o frete em um serviço único**
 
-**Situação.** Aceito em 10 de março de 2026 por Dandara (operação) e Ivo (tecnologia). Consultadas: a equipe do balcão e a do atendimento.
+**Nível.** 3, plataforma: três canais mudam juntos.
+
+**Situação.** Proposto por Ivo (tecnologia). Aceito em 10 de março de 2026 por Jorge (arquitetura) e Dandara (operação). Comentários abertos de 5 a 9 de março; responderam a equipe do balcão e a do atendimento.
 
 **Contexto.** Aplicativo, site e balcão calculam o frete com cópias da mesma regra. No último ano, os valores divergiram 14 vezes. Cada episódio afetou cerca de 120 pedidos, com R\$ 18 de correção por pedido: R\$ 30.240 no ano. O preço muda na mesma tarde quando chove, em cerca de 70 dias por ano. Fora deste registro: comissão das entregadoras e dos entregadores.
 
@@ -449,14 +468,14 @@ Ninguém tinha sido descuidado. Ivo olhava a divergência, e Dandara, o telefone
 
 **Saberemos que valeu** se, seis meses depois de o serviço entrar no ar, as correções de frete caírem de cerca de 840 por semestre para menos de 40. Dandara conta nas notas de devolução.
 
-São cerca de 340 palavras. Os números são inventados.
+São cerca de 360 palavras. Os números são inventados.
 
 ## E quando a melhor decisão é não fazer
 Modelos de ADR quase sempre mostram alguém construindo algo. O registro mais útil para uma equipe pode ser o oposto. Veja outro, da mesma cooperativa, também fictício, em que a situação atual vence.
 
 **ADR 13: continuar com a escala de entregas em planilha**
 
-**Situação.** Aceito em 2 de junho de 2026 por Dandara (operação) e Ivo (tecnologia). Consultado: o grupo que monta a escala.
+**Situação.** Nível 1, operacional: só um grupo usa a planilha, e trocar depois custa pouco. Aceito em 2 de junho de 2026 por Dandara (operação), que responde pela escala. Ouvidos: Ivo (tecnologia) e o grupo que a monta.
 
 **Contexto.** Seis pessoas montam a escala semanal de 48 entregadoras e entregadores em uma planilha compartilhada. Leva três horas por semana. Em cinco meses houve 4 turnos descobertos, e nenhum deles por erro da planilha: foram faltas avisadas tarde.
 
@@ -605,7 +624,8 @@ Copie e preencha. Cada linha tem a pergunta que ela responde.
 | parte | complete a frase |
 |---|---|
 | título | verbo ou escolha + objeto: "calcular ... em ..." |
-| situação | proposto ou aceito, data, nomes com papel, quem foi consultado |
+| nível | "de 1 a 5, porque ... muda junto e voltar custa ..." |
+| situação | quem propôs, quem aceitou, com papel e data; quem foi consultado |
 | contexto | "acontece ..., com que tamanho, medido onde" |
 | pergunta | "onde, quando, como ou quem ...?" |
 | opção A | a situação atual, daqui para a frente |

@@ -223,6 +223,23 @@ Duas consequências práticas. Decisões baratas podem esperar anos sem culpa. E
 
 A conta supõe risco constante, a moeda. Para o que envelhece como pneu, comece tarde e aperte depois: nada no primeiro ano, olhar a cada seis meses a partir do terceiro. O próprio grupo de Shekelle recomendou reavaliar diretrizes a cada três anos, porque antes disso quase todas ainda valiam [@shekelle2001].
 
+### O nível da decisão dá o ritmo da revisão
+O modelo em cinco níveis da autora, apresentado em [aula:adr], marca revisão anual só para o nível 5, o dos princípios. A conta acima ajuda a ver por quê. No nível 1, rever custa uma hora, seguir com a decisão vencida custa outra hora por mês, e a chance de a premissa cair é de 2% ao mês. O melhor intervalo sai em 10 meses, e o gasto total, em 12 minutos por mês. Marcar reunião para isso custa mais do que o problema. No nível 5, dez pessoas gastam 40 horas para rever, a decisão vencida custa 100 horas por mês, e a chance de cair é de 0,5%. O intervalo sai em quase 13 meses. Os números são inventados. O que eles mostram é que **o nível alto custa mais para errar e também para rever**, e uma coisa compensa parte da outra.
+
+A tabela completa o modelo. Só a linha do 5 vem dele; as outras são proposta desta aula.
+
+| nível | o que faz rever | quem precisa estar na revisão |
+|---|---|---|
+| 1 operacional | alguém se incomodou | o time |
+| 2 componente | o gatilho escrito | a liderança técnica do sistema |
+| 3 plataforma | o gatilho, e a ronda mensal da pasta | arquitetura e um time que usa |
+| 4 estratégico | o gatilho, e o custo real contra o previsto, a cada seis meses | arquitetura e gerência do negócio |
+| 5 princípio | data marcada, uma vez por ano, com ou sem gatilho | arquitetura, negócio e jurídico |
+
+Quem assinou para a decisão entrar precisa assinar para ela sair. O [adr_hub](https://github.com/sophie-pyxis/adr_hub), projeto publicado da autora, cobra uma parte disso: um registro de nível menor não substitui um de nível maior, e quem escreveu o novo não aposenta o antigo sozinho. Ele guarda as datas em que cada decisão valeu. Ainda não avisa que o ano do nível 5 passou, então alguém precisa pôr a data na agenda.
+
+**O próprio nível também vence.** Na escola, uma professora decidiu sozinha dar aos vídeos o nome da turma e a data. Nível 1. Um ano depois, a secretaria acha os vídeos por esse nome, e a cópia de segurança também. Ninguém tomou decisão nenhuma, e ela virou nível 3. Se a professora trocar o nome na segunda-feira, dois grupos param. A pergunta cabe na ronda: *quem usa isto hoje, e não usava quando foi decidido?* Se a lista cresceu, escreva um registro novo, no nível certo, com as assinaturas que faltaram.
+
 ## Duas datas para a pergunta da família
 A família quer saber onde estava o vídeo de março de 2025. O conserto da parte curta responde com uma data por decisão. Falta um caso, e ele aparece em toda auditoria.
 
@@ -468,7 +485,7 @@ A mensagem não pede desculpas nem procura quem deixou passar. Ela diz o número
 ## O ADR 11, completo
 **ADR 11: guardar os vídeos das aulas em um serviço de nuvem**
 
-**Situação.** Aceito em 12 de agosto de 2026 por Iara (secretaria), Caetano (direção) e Dora (professoras). Vale desde 15 de agosto. Escrito em 12 de agosto. **Substitui o ADR 4**, por inteiro.
+**Situação.** Nível 3, plataforma: secretaria, direção e professoras mudam junto. Aceito em 12 de agosto de 2026 por Iara (secretaria), Caetano (direção) e Dora (professoras). Vale desde 15 de agosto. Escrito em 12 de agosto. **Substitui o ADR 4**, por inteiro.
 
 **O que caiu.** O ADR 4 supunha que o acervo caberia com folga no disco de 700 gigabytes. O gatilho era 500. A medida passou dele em maio, segundo o painel do computador. Zélia avisou em abril que o disco estava enchendo. A revisão só aconteceu em agosto: ninguém tinha a tarefa de medir.
 

@@ -456,7 +456,44 @@ Este roteiro vem da prática da autora, adaptado à Tamborim. É experiência, s
 | 15 | Riscos, exceções perto de vencer e custo do que já foi aprovado | O que rever, e quem revê |
 | 10 | Leitura em voz alta: aprovado, parado e por quê, próximo | A ata, enviada em 24 horas |
 
-Se os 20 minutos acabam sem acordo, vale a regra da carta: quem preside decide e escreve por quê, salvo em contrato acima de um ano, que pede 5 votos de 6. Se falta um fato, o item sai com o critério de desempate e uma data. Quem conduz não defende proposta própria; nesse item, passa a condução a outra pessoa. Jurídico e produto vêm quando a pauta toca o trabalho deles, e não toda semana. O primeiro bloco é o mais fácil de cortar, e é o único que mostra se o fórum muda alguma coisa.
+Se os 20 minutos acabam sem acordo, vale a regra da carta: quem preside decide e escreve por quê, salvo em contrato acima de um ano, que pede 5 votos de 6. Se falta um fato, o item sai com o critério de desempate e uma data. O primeiro bloco é o mais fácil de cortar, e é o único que mostra se o fórum muda alguma coisa.
+
+::: exemplo O item de Lia, por dentro
+**Minuto 0.** Lia costuma conduzir. O pedido do meio de pagamento é dela, então ela passa a condução a Noor: "neste, eu sou parte".
+
+**Minuto 5.** Noor encerra os fatos e começa por quem sente o efeito: "quem não consegue conviver com a opção 2?". O atendimento já tinha escrito a resposta: não enxergaria um estorno.
+
+**Minuto 14.** Lia tenta voltar à opção 1. "Há fato novo?", pergunta Noor. Não há.
+
+**Minuto 15.** Noor dita, e Davi escreve: aprovado, com uma tela de estorno para o atendimento antes da virada. Responsável: Lia. Revisão: 1º de junho de 2027. O atendimento confirma em voz alta que a condição resolve.
+:::
+
+### Quem convidar, e quem conduz
+As seis cadeiras são fixas. O resto muda com a pauta, e o convite diz que pergunta a pessoa vem responder. Quem é convidada fica para o item dela e sai depois.
+
+| Se a pauta traz | Convide | Para responder |
+|---|---|---|
+| Dado pessoal ou contrato | Jurídico | A lei permite? Com que condição? |
+| Mudança que o cliente vai notar | Produto | O que se perde esperando um mês? |
+| Custo que cresce com o uso | Finanças | Quem paga quando dobrar? |
+| Exceção para renovar | Quem convive com ela | O que mudou desde a última vez? |
+
+Quem conduz não defende a própria proposta. A pesquisa ajuda a dizer por quê, e põe um freio na regra. Randall Peterson separou duas coisas que cabem na palavra "conduzir": defender a solução preferida e cuidar do caminho até a decisão. Cuidar do caminho previu bem a qualidade do processo e do resultado. Defender a solução se ligou a bem menos resultados, e de modo menos coerente. O autor acha que se exagera o mal que isso pode fazer [@peterson1997]. Lemos o resumo. A regra da Tamborim se apoia, então, mais em um conflito do que em um dano medido. Quem conduz controla o tempo e a ordem, e a parte "Linha a linha" mostrou que a ordem pode escolher o resultado.
+
+### O que nunca chega à sala
+A carta diz o que entra. Para dizer o que fica fora, o curso usa os cinco níveis de decisão, **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub). O alcance dá o nível, e um desfazer caro o sobe um degrau. A tabela inteira está em [aula:adr]. Vista da porta da sala, ela fica assim:
+
+| Nível | Exemplo na Tamborim | O que o fórum faz |
+|---|---|---|
+| 1 operacional | A cor do botão; a fila de avisos | Nada: o time decide e registra |
+| 2 componente | O formato da mensagem entre o carrinho e a vitrine da loja virtual | Nada: decide a liderança técnica do sistema |
+| 3 plataforma | O cadastro único, usado por cinco áreas | Decide |
+| 4 estratégico | Trocar o sistema de caixa de todas as lojas | Prepara as opções; assina com a gerência do negócio |
+| 5 princípio | Por quanto tempo guardar dados de clientes | Prepara; assina com o negócio e o jurídico |
+
+Rui levou o formato da mensagem à triagem, por cautela. "Quem mais muda junto?", perguntou Noor. Só o sistema dele. O item saiu em um minuto, e a liderança técnica decidiu naquela tarde. Subir por cautela parece prudência, e gasta os 20 minutos que faltariam ao cadastro. O caminho contrário também existe. No dia em que a contabilidade passar a ler aquela mensagem, a mesma escolha vira nível 3 e entra.
+
+Anote o nível de cada pedido na triagem. Se os de nível 1 e 2 aparecem toda semana, ou a regra não foi entendida, ou os times têm medo de decidir. São problemas diferentes. Pergunte antes de reescrever a carta.
 
 **Quando não ter um fórum.** Com um ou dois times que se falam todo dia, uma conversa registrada decide melhor. Se ninguém puder fazer valer as decisões, comece por conseguir esse apoio; um fórum sem ele vira teatro. Se quase todos os pedidos repetem a mesma pergunta, escreva a regra e teste-a de forma automática, como em [aula:fitness]. E se o assunto é ouvir opiniões, uma consulta por escrito resolve: veja [aula:assincrono].
 

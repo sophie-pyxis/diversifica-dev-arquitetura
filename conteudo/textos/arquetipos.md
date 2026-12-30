@@ -306,6 +306,16 @@ A carta avisa, e os pedidos de fora continuam chegando: consertar o erro de um t
 
 A frase dela cabe em uma mensagem: "Neste trimestre cuido da integração. Se o erro vier de uma falta de padrão, escrevo um registro para os outros times não passarem por isso. Se não vier, apresento você a quem cuida disso". O limite é a emergência. Com a loja parada, ajude primeiro e fale de papel depois.
 
+Às vezes o pedido chega disfarçado de apelido. Em setembro, as lojas começam a dizer "manda para a aprovação" quando falam de Dandara. Ninguém combinou isso, e três mudanças esperam por ela. Na prática da autora, apelido que pega é papel mudando sem conversa, e a hora de falar é cedo.
+
+"Ivo, queria alinhar como você vê o que eu faço", diz ela. "Eu conserto a integração. Quem publica continua decidindo."
+
+"É que ninguém aqui quer derrubar a loja de novo", responde Ivo.
+
+O apelido escondia um medo, e o medo tinha remédio. Os dois escrevem cinco conferências para fazer antes de publicar. Na semana seguinte, as lojas publicam sem ela.
+
+Dandara também herdou um sistema. Dizer "quem fez isto não pensou" fecharia a porta de quem ainda sabe como ele funciona. Ela escolhe outra frase: "Esta integração foi feita antes de eu chegar. Posso mostrar o risco de hoje e o caminho para melhorar". A frase assume o futuro e não procura culpado no passado. Quem construiu tinha outro prazo e outras lojas.
+
 ## O que se sabe sobre deixar o papel no ar
 A carta parece burocracia até se olhar o que a falta dela custa. A psicologia do trabalho estuda isso há décadas com o nome de **ambiguidade de papel**: não saber o que se espera de você. Ela é diferente de **conflito de papel**, em que você sabe, e as expectativas brigam.
 
@@ -425,6 +435,20 @@ Os dois resultados cabem juntos, porque medem coisas diferentes. O primeiro mede
 Uma ressalva protege contra a pressa. Projeto aberto abandonado nem sempre é tragédia: alguns podem ter ficado prontos, e o artigo levanta essa possibilidade [@avelino2019, p. 6]. Em uma empresa, com contrato e salário, a sobrevivência depende de outras coisas.
 
 A pergunta para quem tem o título é pessoal: nos últimos três meses, o que você fez que diminuiu o número de coisas que só você sabe?
+
+A pergunta assusta quem pensa: "se tudo anda sem mim, por que me manteriam?". A prática da autora responde pelo outro lado. Prender o conhecimento torna a empresa refém e a pessoa também, porque ela não consegue sair de férias nem mudar de assunto. O objetivo é deixar valor que dura. Um ano depois do conserto, Dandara confere o que ficou.
+
+| O que dura | O que ela encontra na rede de supermercados | O que confirma |
+|---|---|---|
+| Decisão escrita com o motivo | A meia página sobre qual sistema manda no preço | Um time novo a usou sem perguntar a ela |
+| Padrão que os times escolhem | As cinco conferências antes de publicar | As lojas acrescentaram uma sexta |
+| Gente que aprendeu | Rosa e Tiago fizeram os três últimos consertos | Dandara soube depois |
+| Relação com várias áreas | Ivo, Nair e o fornecedor ligam para ela | Continuaram ligando quando Wanda mudou de diretoria |
+| Resultado com número | De uma queda por semana para uma no trimestre | A conta é das lojas, e não dela |
+
+Os números são inventados. A quarta linha protege de um risco comum: quem contratou você muda de cargo, e isso é vida de empresa, e não traição. A última pede cuidado, porque outras pessoas também trabalharam naquela queda. Diga o nome delas.
+
+Um teste cabe nas férias. Fique três semanas fora e, na volta, pergunte o que parou. O que parou é a lista do próximo trimestre. O que andou é o seu trabalho mais durável, e pode ser que ninguém o mencione. Reconhecer isso também é tarefa da organização, e a seção sobre o trabalho que não promove mostra como ela falha.
 
 ## Tipos de gente: o que aconteceu com uma lista parecida
 Quando uma lista de papéis faz sucesso, alguém cria um questionário para dizer qual é o seu. O destino da lista mais famosa, a dos papéis de equipe de Meredith Belbin, serve de aviso.

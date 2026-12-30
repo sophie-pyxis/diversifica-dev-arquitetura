@@ -308,7 +308,7 @@ Um pacote de sessenta páginas não protege ninguém. Este é o que a aula pede.
 |---|---|---|
 | 1. Primeira página | 1 página | O que você quer que a banca decida hoje, por quanto e com que volta |
 | 2. Problema em números | 1 página | Que medida piora, quanto, até quando, e quem mediu |
-| 3. Decisão | 1 página | O que foi escolhido, três recusas com motivo e o que faria mudar |
+| 3. Decisão | 1 página | O que foi escolhido, três recusas com motivo, o que faria mudar, o nível e quem assina |
 | 4. Desenho | 2 desenhos | Hoje e no meio do caminho. O destino é opcional |
 | 5. Dinheiro | 1 tabela | Todas as parcelas, a reserva e o que vence depois da verba |
 | 6. Dúvidas | 1 tabela | Os derrubadores e o estado de cada um |
@@ -529,9 +529,9 @@ Você pode começar do zero, e a tarefa funciona inteira assim. Se prefere parti
 Três avisos sobre a segunda base. O próprio projeto diz que nada ali foi implantado em uma nuvem: os laboratórios provam regras, e não o comportamento de um serviço. Ele também não traz preços. E os resultados dele, como as 3.000 requisições que falham quando o banco de dados fica em uma zona só, são de uma simulação. Se você levar esse número à sua banca como se fosse do Quixabeira, reprovou no critério 1.
 
 ::: exercicio Uma entrega de duas horas com a base
-Escreva **um** registro de decisão para a cópia de leitura, com as duas datas, duas opções recusadas e o sinal de que é hora de mudar. Depois escreva o cenário "a fila para no dia de pagamento, às 11h" e responda o que a cliente vê, quem é avisado e em quanto tempo.
+Escreva **um** registro de decisão para a cópia de leitura, com as duas datas, duas opções recusadas, o sinal de que é hora de mudar, o nível, quem assina e os campos que esse nível pede. Depois escreva o cenário "a fila para no dia de pagamento, às 11h" e responda o que a cliente vê, quem é avisado e em quanto tempo.
 
-**Pronto quando** outra pessoa lê o registro e sabe dizer o que valia no dia entre a aprovação e o começo do efeito. E quando o cenário tem um número que você mediu ou marcou como hipótese.
+**Pronto quando** outra pessoa lê o registro e sabe dizer o que valia no dia entre a aprovação e o começo do efeito, e por que o nível é aquele. E quando o cenário tem um número que você mediu ou marcou como hipótese.
 :::
 
 ## Um registro de decisão preenchido, com as duas datas
@@ -541,6 +541,10 @@ Se nunca escreveu um registro que sobrevive a uma banca, siga este. É da peça 
 **Aprovado em** 12 de janeiro de 2027. **Vale a partir de** 1º de março de 2027, para 5% de quem usa o aplicativo.
 
 **Entre as duas datas** continua valendo o de hoje: toda consulta vai ao sistema central.
+
+**Nível.** 4, estratégico. Pelo alcance seria 3, plataforma: três times mudam juntos. Sobe um porque, pela contagem alta, depois do mês 16 o sistema central não aguentaria receber as consultas de volta.
+
+**O que o nível pede.** *Custo em três anos:* 7,5 milhões, sem a reserva: 4,2 para construir e 1,1 por ano para operar. *Privacidade:* a cópia guarda saldo e extrato, com o mesmo acesso e o mesmo prazo de guarda do sistema central; Raí conferiu em 8 de janeiro.
 
 **Contexto.** O pico do dia de pagamento usa entre 69% e 83% do limite medido, conforme a contagem.
 
@@ -552,12 +556,14 @@ Se nunca escreveu um registro que sobrevive a uma banca, siga este. É da peça 
 
 **Sinal de que é hora de mudar.** Atraso acima de cinco minutos por uma semana, ou menos de 30% das consultas na cópia depois de dois pagamentos.
 
-**Quem aprovou:** Iolanda. **Quem escreveu:** outra pessoa.
+**Quem aprovou:** a arquitetura do banco e Iolanda, por operações. **Quem escreveu:** outra pessoa.
 :::
 
 As frases que mais trabalham são a segunda e a última. A segunda responde ao que uma investigação vai perguntar daqui a dois anos: **qual regra valia naquele dia?** Entre a aprovação e o começo do efeito existe um intervalo, e quem abre a lista e lê o registro mais novo erra. No banco inventado do adr_hub, o registro aprovado mais novo ainda não valia em 76 dos 365 dias do ano de exemplo.
 
 A última impede que a mesma pessoa proponha e aprove. Parece burocracia até o dia em que alguém pergunta quem conferiu.
+
+A linha do nível responde a uma terceira pergunta: por que a arquitetura não podia aprovar sozinha. Ela também entrega à banca dois campos para cobrar, o custo em três anos e a privacidade. Os cinco níveis são um modelo original de Sophie Pyxis, autora do curso, e estão em [aula:adr]. Preencha assim **cada** registro do pacote. Se um campo estiver vazio, escreva "falta", com nome e data. A decisão espera, e a banca não descobre sozinha.
 
 ## Doze perguntas da banca, e respostas que se defendem
 Responda em voz alta antes de abrir. As respostas supõem o caminho **cópia e boletos**. Se o seu for outro, o formato continua: número, motivo, limite. Onde há duas respostas boas, as duas aparecem.
@@ -606,6 +612,35 @@ Responda em voz alta antes de abrir. As respostas supõem o caminho **cópia e b
 "Três sinais, com limite escrito hoje. A cópia leva menos de 30% das consultas depois de dois pagamentos. O atraso passa de cinco minutos por uma semana. Ou o ensaio de recuperação de março não baixa de quatro horas. Em qualquer um deles, eu paro de avançar e volto aqui em dez dias."
 
 Os números das respostas 7, 9 e 12 são escolhas de quem defende, e não estão no dossiê. Por isso as respostas dizem "eu conto", "eu paro". **Nunca apresente uma escolha sua como se fosse uma medida.**
+
+## A véspera do envio: um pedido para tirar o número
+A reunião de 2004 falhou pelo silêncio. Às vezes o silêncio é pedido antes, em uma mensagem educada, por alguém que quer ajudar. Esta parte da tarefa se responde por escrito.
+
+::: exercicio Quarta-feira, 17h40
+O pacote vai para a banca amanhã cedo. Norberto, diretor que defende o projeto desde o começo, escreve a você:
+
+"Zuleide vai se assustar com as 5h40. Ponha as 2 horas, que estão no plano oficial, e a gente explica depois de aprovado. Se não passar, a verba vai para outra área, e eu não consigo defender de novo."
+
+O que você sabe:
+
+1. O plano de 2024 diz mesmo 2 horas.
+2. Iolanda estava no ensaio de agosto e não sabe deste pedido.
+3. A primeira liberação de dinheiro inclui 1,8 milhão para baixar esse tempo.
+4. Além de Norberto, ninguém da diretoria leu a proposta.
+
+Escreva a resposta a Norberto, em até oito linhas. Depois diga o que muda na primeira página e com quem mais você fala hoje.
+:::
+::: solucao
+**Uma resposta que se defende.** "Norberto, obrigada por me avisar do receio de Zuleide. Não posso pôr 2 horas. O ensaio levou 5h40, e a banca decidiria contando com um tempo que não temos. Recomendo mostrar os dois números na mesma linha, com o que faremos a respeito: 1,8 milhão, já na primeira liberação, para ficar abaixo de 4 horas em março. Assim o número vira o motivo do pedido. Podemos ligar para Zuleide hoje, às 18h30, você e eu? Prefiro que ela não ouça isso pela primeira vez na sala."
+
+**Na primeira página,** as 5h40 ficam, e a linha ganha a ação, o valor e a data. **Com quem falar:** com Zuleide, junto de Norberto, e com Iolanda, para conferir o número. Se ele insistir, a frase é curta: "o número vai no pacote; se você preferir que outra pessoa apresente, eu entendo".
+
+**O que há por trás.** Norberto tem medo de perder a verba, e o medo é razoável. Ele é o único apoio do projeto na diretoria, e apoio de uma pessoa só é frágil: ela muda de cargo ou se cansa. O conserto era de semanas antes, com mais duas áreas que tivessem motivo para querer isto. [aula:patrocinio] trata do assunto.
+
+**O que a pesquisa acrescenta.** Park, Im e Keil estudaram em laboratório a relutância em dar más notícias sobre projetos de tecnologia. O resultado sugere que lembrar o prazo curto para corrigir pode aumentar a disposição de contar [@park2008]. Li só o resumo. A resposta usa essa ideia: hoje o número custa um ensaio; depois de aprovado, custa a confiança.
+
+**Critérios, 10 pontos.** Manteve as 5h40, sem rodeio: 3. Acolheu o receio sem acusar Norberto: 2. Mostrou o número com ação, valor e data: 2. Tirou a surpresa de Zuleide: 1. Disse o que faz se ele insistir: 1. Notou que o apoio depende de uma pessoa: 1. Quem aceita "explicar depois" fica com zero. Quem denuncia Norberto à diretoria inteira no primeiro pedido perde 2.
+:::
 
 ## Exercícios
 ::: exercicio 1. Ache os quatro defeitos

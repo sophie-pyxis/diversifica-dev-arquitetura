@@ -72,6 +72,10 @@ A pesquisa mostra que a segunda pergunta é respondida quase sempre por gente **
 
 Um detalhe do estudo descreve melhor um papel do que muita definição. Uma pessoa entrevistada conta que se assume o papel durante o desenho do sistema e, quando ele acaba, volta-se a ser uma pessoa desenvolvedora comum [@borowa2026arq, p. 11]. É um chapéu, com hora de pôr e de tirar.
 
+O título engana também de uma empresa para outra. Mayara Figueiredo e colegas entrevistaram 22 pessoas de nove empresas no Brasil. Em cinco delas, quem tinha o título de arquitetura de software fazia o trabalho que o estudo classifica como arquitetura de soluções. Em duas dessas cinco, o mesmo título cobria ainda quem ficava perto do código [@figueiredo2014, p. 1240]. Outra pesquisa, com 105 profissionais, mostra o avesso: 59% disseram que a empresa não tem ninguém contratado como arquiteta ou arquiteto de software, e 68%, que alguém sem o título faz o trabalho [@gracianoneto2025, p. 5].
+
+Por isso, quando Íris chega à rede de cinemas com o mesmo título de Nara, a primeira conversa não é sobre o título. "Me conta a sua última terça-feira", pede Nara. Íris passou a manhã com quem escreve o aplicativo e a tarde testando uma ideia. A terça de Nara foi quase toda fora do time: a portaria, o fornecedor do leitor, a diretoria. São dois trabalhos com um nome só. Elas escrevem duas linhas e mandam ao time: "o que fica dentro do aplicativo, fale com Íris; o que a portaria e o fornecedor também sentem, fale com Nara". O nome no crachá continua igual. O que cada uma faz passou a ser sabido por quem precisa perguntar. A aula [aula:arqpapeis] mostra cinco desses dias lado a lado.
+
 ## Cinco vizinhos que parecem papel
 | Palavra | O que descreve | Como se confunde com papel |
 |---|---|---|

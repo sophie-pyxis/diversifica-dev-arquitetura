@@ -327,6 +327,31 @@ Três perguntas trocam muita engenharia por uma conversa.
 
 Uma resposta "sim" a qualquer uma delas retira uma peça do desenho. Anote a resposta com data, porque ela vence. O domingo da Ipê acaba no dia em que o aplicativo oferecer propostas às dez da noite.
 
+## Quantos níveis de decisão cabem em cinco pessoas?
+A aula [aula:adr] apresenta uma escada de cinco níveis para os registros, modelo original de Sophie Pyxis, autora do curso: operacional, componente, plataforma, estratégico e princípio. Breno a poria inteira no quadro dele. Faça a pergunta das outras práticas: qual é a função? Um nível existe para mudar **quem assina** ou **o que a página precisa trazer**. Se dois níveis têm as mesmas pessoas e a mesma página, são um só com dois nomes.
+
+Téo conta as decisões do semestre. Os números são inventados.
+
+| Nível | Decisões | Na Ipê, quem assina | O que a página traz |
+|---|---|---|---|
+| **1 operacional** | 18 | quem fez | uma linha ao lado da mudança |
+| **2 componente** | 5 | outra pessoa, que não propôs | uma página |
+| **3 plataforma** | 0 | ninguém: há um time só | dorme, até haver um segundo time |
+| **4 estratégico** | 3 | Téo e Jandira | custo em 3 anos e dado pessoal, com Wilma lendo |
+| **5 princípio** | 0 | a direção, ao aderir à política única | a adesão, registrada em reunião |
+
+São três níveis acordados. O terceiro dorme, porque o vizinho que ele protege não existe. O quinto existe e quase não dá trabalho: a Ipê o divide com as outras cooperativas do sistema.
+
+O ganho está na primeira linha. Se as 26 decisões passassem pela reunião de segunda, cada uma das 18 operacionais esperaria três dias e meio em média, 63 dias somados, para ouvir "pode". O risco está na segunda. Em cinco pessoas, a tentação é assinar a própria ideia. Assinar é mais uma tarefa **do pedido**, como na prova das cinco pessoas: quem propõe não assina, e qualquer uma das outras quatro serve.
+
+**Quando acordar o terceiro?** Quando a decisão de um time surpreender outro pela segunda vez. A Ipê que incorpora a Jatobá, no exercício final, terá treze pessoas e duas casas. Ali o nível 3 volta no primeiro dia.
+
+A pesquisa dá um apoio modesto a escadas curtas. Em uma empresa com quinze times entrevistados, cada time decidia o que era seu, e só o que passava dele subia a um grupo de arquitetura ou a um comitê [@dasanayake2017, p. 5]. São dois degraus, em uma casa bem maior que a Ipê. O estudo descreve o costume e não testa se outro número seria melhor.
+
+::: limite O que uma escada curta esconde
+Com menos degraus, uma decisão cara pode descer para não esperar. "É operacional" vira a frase a vigiar. Uma vez por trimestre, leia dez decisões de nível 1 e pergunte quais seriam caras de desfazer. Se aparecer uma, suba-a. Se aparecerem três, a regra do nível não está clara.
+:::
+
 ## O nível inteiro em uma folha: a menor forma que ainda funciona
 Este nível tem quase cem aulas. Ninguém aplica todas. A tabela dá, para cada bloco, a menor forma que mantém a função em uma casa pequena, o sinal de que ela ficou pequena demais e o sinal de que já pode sair. É um julgamento desta aula, feito a partir do que cada uma ensina, e não o resultado de um estudo.
 
@@ -557,7 +582,7 @@ Escreva o plano, com horas, e diga o que ainda não sabe.
 
 **As exigências, primeiro.** Teste de intrusão da Jatobá: o que foi feito pela equipe pode ser útil, e não atende à condição de independência do art. 22-A. Contratar já, 4 horas, mais 4 da Ipê. Revisão de acessos nas duas casas, 4 e 6 horas. A ata da política única: procurar por uma semana e, se não aparecer, levar o assunto ao conselho e formalizar; cerca de 3 horas, uma vez. Subtotal: 21.
 
-**O que a incorporação cria.** Um desenho de contexto comum, com os dois sistemas e quem depende deles, 4 horas. Registros de decisão, 4. Conferência diária entre os sistemas durante a convivência, 16. Ela é a prática mais cara e a única que nenhuma das duas tinha. Subtotal: 24.
+**O que a incorporação cria.** Um desenho de contexto comum, com os dois sistemas e quem depende deles, 4 horas. Registros de decisão, 4, agora com o nível 3 acordado, porque há dois times. Conferência diária entre os sistemas durante a convivência, 16. Ela é a prática mais cara e a única que nenhuma das duas tinha. Subtotal: 24.
 
 **As 40 regras.** Manter as 3 que geraram conserto. As 6 sempre dispensadas têm duas explicações: a regra está errada, ou a dispensa está. Olhar os seis últimos casos de cada. As 31 silenciosas podem estar protegendo ou podem estar desligadas; introduzir de propósito um erro em um ambiente de ensaio e ver quais reagem. Três horas por mês.
 

@@ -281,6 +281,43 @@ History, mission and organisation chart can come later, when she has somewhere t
 
 The page is kept by **the last person who joined**, until the next one arrives. It is the only maintenance rule that pays for itself: she corrects what has recently got in her way, and the document is never older than the last arrival.
 
+## Someone joining architecture needs the why, and the diagram does not tell it
+Months later, the same company takes on Ivo. He will look after architecture: how the systems talk to each other. Olavo is the support once again. The access came through beforehand, and Ivo is given a handsome diagram with fourteen boxes.
+
+The diagram shows that the district register is copied every night. It does not show that copying it at once was tried and brought customer service down. Without that story, Ivo's first proposal will be the one that has already failed. What keeps the story is the **decision record**: what was chosen, what was turned down and why. The template is in [aula:adr]. The plan below is this lesson's proposal.
+
+| When | What Ivo does | How Olavo checks |
+|---|---|---|
+| Day 1 | Reads three records: one that everyone follows, one that went wrong and one still under discussion | "Which of them would you have decided differently?" |
+| Week 1 | Looks for one of those decisions in the real system, with whoever looks after it | Ivo shows where it appears and where it no longer holds |
+| Week 2 | Writes the record that was missing, for an old decision, after hearing two people who were there | Both read it and correct it |
+| Day 30 | Proposes reviewing one record, with the fact that changed | The team answers in writing |
+
+It is three records, and not the whole folder. The week 2 row makes a good first delivery: it is small, it goes through conversation and checking, and somebody will use it. A record written afterwards has to say that it was written afterwards.
+
+The second row exists because of an experiment. Neil Ernst and Martin Robillard gave 65 students the architecture documentation of one program, in prose or in a structured format. The format made no relevant difference. What weighed most in the answers was having already had contact with the code [@ernst2023, p. 1]. The study did not test decision records. The warning is useful all the same: reading does not replace seeing the system at work.
+
+And if there are no records at all? Then Olavo tells three stories out loud, and Ivo writes them down. The next person arrives to a folder that already has three.
+
+## Inheriting a system without blaming those who came before
+In the third week, Ivo is given the system that reads the water meters. It was built in 2014, by people who have since left. At the first meeting, someone from the field team asks: "who made this mess?".
+
+There are three tempting answers. Blaming those who left, defending what he does not know or promising to rebuild everything. Ivo uses a sentence from the author's practice: "This system was designed before I arrived. I can show you today's risk and the way to improve it". He does not take on the blame for the past, and he does take on the work from here. The sentence protects listening too. Adaeze helped on that project and is in the room. If the conversation starts with blame, she will not tell what she knows.
+
+::: exemplo The inheritance page, on day 30 (fictional case)
+**What we know of the reason.** Readings are kept in two places because the network at the stations used to fail often. Told by Adaeze; there was no record.
+
+**Today's risk.** Only one person knows how to restart the nightly copy.
+
+**What we do not know.** Whether anyone still uses the second place.
+
+**First step.** Write down how to restart it. Someone else tests the text, without help, by the end of the month. Owner: Ivo.
+
+**Decision still missing.** Keep or retire the second place. Who decides: Márcio, after hearing the field team.
+:::
+
+Notice the order. The first step lowers the risk whatever the next decision is, so it does not have to wait for it. Rebuilding the system is not on the page. It may be the right thing one day. On day 30, Ivo does not yet know what problem the strange part solves, and [aula:noventastaff] shows how to ask.
+
 ## What Olavo's hour costs
 Olavo asked where the hour would come from, and the question deserves a number. An hour a day for two weeks is 10 hours. Kátia, in the first version of the story, waited 10 days of 8 hours: 80 hours.
 

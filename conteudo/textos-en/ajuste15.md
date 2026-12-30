@@ -327,6 +327,31 @@ Three questions trade a lot of engineering for a conversation.
 
 A "yes" to any of them takes one part out of the design. Write the answer down with a date, because it expires. Ipê's Sunday ends on the day the app offers loan proposals at ten at night.
 
+## How many decision levels fit into five people?
+The lesson [aula:adr] presents a ladder of five levels for the records, an original model by Sophie Pyxis, the author of the course: operational, component, platform, strategic and principle. Breno would put the whole of it on his chart. Ask what was asked of the other practices: what is its function? A level exists to change **who signs** or **what the page has to contain**. If two levels have the same people and the same page, they are one level with two names.
+
+Téo counts the half-year's decisions. The figures are invented.
+
+| Level | Decisions | At Ipê, who signs | What the page contains |
+|---|---|---|---|
+| **1 operational** | 18 | whoever did it | one line beside the change |
+| **2 component** | 5 | another person, who did not propose it | one page |
+| **3 platform** | 0 | nobody: there is only one team | asleep, until there is a second team |
+| **4 strategic** | 3 | Téo and Jandira | cost over 3 years and personal data, with Wilma reading |
+| **5 principle** | 0 | the board, by joining the single policy | the decision to join, minuted at a meeting |
+
+Three levels are awake. The third is asleep, because the neighbour it protects does not exist. The fifth exists and takes almost no work: Ipê shares it with the other credit unions in the system.
+
+The gain is in the first row. If all 26 decisions went through Monday's meeting, each of the 18 operational ones would wait three and a half days on average, 63 days added together, to hear "go ahead". The risk is in the second. Among five people, the temptation is to sign your own idea. Signing is one more task **within the request**, as in the proof of the five people: whoever proposes does not sign, and any of the other four will do.
+
+**When should the third wake up?** When one team's decision surprises another for the second time. The Ipê that takes over Jatobá, in the final exercise, will have thirteen people and two sites. There, level 3 comes back on the first day.
+
+Research gives short ladders modest support. In a company where fifteen teams were interviewed, each team decided what was its own, and only what went beyond it moved up to an architecture group or a committee [@dasanayake2017, p. 5]. That makes two steps, in an organisation much larger than Ipê. The study describes the custom and does not test whether another number would be better.
+
+::: limite What a short ladder hides
+With fewer steps, an expensive decision may slip down so as not to wait. "It is operational" becomes the sentence to watch. Once a quarter, read ten level 1 decisions and ask which would be expensive to undo. If one turns up, move it up. If three do, the rule for the level is not clear.
+:::
+
 ## The whole level on one sheet: the smallest form that still works
 This level has almost a hundred lessons. Nobody applies them all. The table gives, for each block, the smallest form that keeps the function in a small organisation, the sign that it has become too small and the sign that it can go. It is a judgement by this lesson, made from what each one teaches, and not the result of a study.
 
@@ -557,7 +582,7 @@ Write the plan, with hours, and say what you still do not know.
 
 **The requirements, first.** Jatobá's penetration test: what the team did may be useful, and it does not meet the condition of independence in article 22-A. Hire now, 4 hours, plus 4 for Ipê. Access review in both, 4 and 6 hours. The minutes for the single policy: search for a week and, if they do not turn up, take the matter to the board of directors and make it formal; about 3 hours, once. Subtotal: 21.
 
-**What the takeover creates.** A shared context diagram, with both systems and whoever depends on them, 4 hours. Decision records, 4. A daily check between the systems while they coexist, 16. It is the most expensive practice and the only one neither of them had. Subtotal: 24.
+**What the takeover creates.** A shared context diagram, with both systems and whoever depends on them, 4 hours. Decision records, 4, now with level 3 awake, because there are two teams. A daily check between the systems while they coexist, 16. It is the most expensive practice and the only one neither of them had. Subtotal: 24.
 
 **The 40 rules.** Keep the 3 that led to a fix. The 6 always waived have two explanations: the rule is wrong, or the waiver is. Look at the last six cases of each. The 31 silent ones may be protecting something or may be switched off; introduce an error on purpose in a rehearsal environment and see which react. Three hours a month.
 

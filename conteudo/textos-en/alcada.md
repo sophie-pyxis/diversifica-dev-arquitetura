@@ -76,6 +76,23 @@ Both documents apply to bodies of the United States government. They serve here 
 
 The costliest confusion is between the last one and the second. Whoever may **spend** £200 thousand knows how much will go out: £200 thousand. Whoever may **accept a risk** of £200 thousand is betting on something that may never happen and that, if it does, may cost more than the estimate. Copying the purchasing table for risks is the most common shortcut, and it swaps a certainty for a guess without telling anyone.
 
+### The ladder of decisions is a table of approval levels too
+One neighbour is missing, and it turns up when the choice is about architecture. The course uses five levels of decision, an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project. The full table is in [aula:adr]. By this lesson's definition, it is a table of approval levels with another **measure**: reach, that is, who changes together, with one step more when undoing is costly. The **role** is whoever approves, the **limit** is the step, and the **validity** is the review date. The **exclusion** is a familiar one: whoever proposes does not approve.
+
+| Level | Example at the haulage company | Who signs | What each signature answers |
+|---|---|---|---|
+| 1 operational | The logging library of the routes system | The team's technical lead | It works here, and it can be undone |
+| 2 component | The format of the notice between routes and yard, in the same system | The system's technical lead | The neighbouring parts can take it |
+| 3 platform | One way of signing in to the systems of all ten teams | Architecture | It serves them all, and we know which doors it opens |
+| 4 strategic | Changing the tracking supplier for the whole operation | Architecture and Marta, for the business | We can leave it; the three-year cost is worth paying |
+| 5 principle | How long to keep drivers' locations | Architecture, business and legal | We can comply; we accept the cost; the law allows it |
+
+The gain lies in what money does not see. Rui wanted to switch on continuous location on the drivers' phones. The worst case, by his own sums, was £15 thousand, and it fitted his level. Olívia asked: "who changes together?". Every driver, in all ten teams, and the rule would hold for the whole company. By money, it was Rui's. By reach, it was level 5. **When the two tables disagree, the one that sends it higher wins.** The rule is this lesson's. And the question about the law still comes before both.
+
+Signing together seems to contradict the section above, where nine signatures divide the memory by nine. The difference is in the last column: each person signs **one answer**, under their own name. If the doubt a year from now is about the law, you look for Olívia. Two signatures for the same question are worth little, and the section on two pairs of eyes shows how little. Whatever risk is left over from the decision still needs an acceptance, by one person and with an end date.
+
+The higher the level, the less the decision depends on one person, and the longer it takes. So whoever proposes has a reason to declare a low level, much as they declare a small worst case. Whoever approves confirms the level **before** reading the proposal.
+
 What appetite is, what tolerance is and how an exception is born are in [aula:apetite]. Who recommends, who advises and who carries out, in [aula:quemdecide]. Here we keep the acceptance: how much, for how long, added up how, and what no signature solves.
 
 # imagine

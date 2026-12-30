@@ -406,6 +406,35 @@ With the parts of this lesson, the same meeting changes shape.
 
 How to set up the committee and give it the right authority is in [aula:board]. What this lesson adds is a thermometer. If nearly every design leaves as it came in, one of these things is true: the teams already get it right on their own, the question arrives late, or no one feels able to say no. The three call for different remedies, and none is solved by one more meeting.
 
+## The first meeting with each area has a different question
+Dora's school belongs to a network, also fictional. The network hires Rafaela to look after the architecture of the systems in its eight schools. In her second week, she books the first conversation with each area. Nothing will be decided there. By Dora's rule, it would be a message. What justifies the meeting is a question that only the other person can answer: **what hurts here, and what has already been tried?**
+
+The preparation comes from the author's practice, which is experience, not research. It is three points, sent the day before. Whoever receives them chooses the order.
+
+::: exemplo Message sent the day before, to Caio (fictional case)
+"Caio, tomorrow at 10, for 30 minutes. I am bringing three points, and you choose where to start.
+
+**1.** What delays a purchase most today? **2.** Which system can you not afford to lose in closing week? **3.** What have people promised to fix and never fixed?
+
+I am not bringing a proposal. If something else is more urgent, swap one of the three."
+:::
+
+Whoever writes the order of business chooses a little of the result, as you saw in the case of the flying club. Here Rafaela hands that power to the person who knows the ground. And the point someone chooses first is already an answer.
+
+Caio starts with the third. "Two years ago they asked for our supplier list in a new spreadsheet. No one ever came back." The temptation is to say "I'll sort that out". Rafaela promises a reply, not the solution: "I don't know yet whether I can. By Friday I'll send you what I understood and what can be done".
+
+Near the end, he says that the school office "sends everything wrong". She asks about the last time it happened and writes down the fact: orders arrive without the school's code. The fact can be taken to Dora. The complaint stays there.
+
+| Area | The pain that opened the conversation | How Rafaela explains her own work |
+|---|---|---|
+| Kitchen | The allergy list arrives late | "I make sure the right information reaches you in time" |
+| Purchasing | Orders without the school's code | "I make sure you do not have to complete other people's data" |
+| School office | The same family in three systems | "I make sure that a detail changed in one place changes in the others" |
+
+The first sentence changes, and the role is the same. All three could read the whole table without surprise. If one of them felt misled, Rafaela would have made three promises instead of one introduction.
+
+Avraham Kluger and Guy Itzchakov reviewed the research on listening at work. Being listened to goes along with trust, job knowledge and performance, and they think it is probably one of the causes [@kluger2022]. We read the abstract. The review did not test three points sent the day before. What to do that same day with what you heard is in [aula:noventastaff].
+
 ## The output has three sentences
 The minutes Ivone read aloud fit into three sentences, and each one prevents a familiar misunderstanding.
 

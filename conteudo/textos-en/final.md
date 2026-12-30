@@ -308,7 +308,7 @@ A sixty-page package protects nobody. This is what the lesson asks for. The size
 |---|---|---|
 | 1. First page | 1 page | What you want the panel to decide today, for how much and with what way back |
 | 2. Problem in numbers | 1 page | Which measurement gets worse, by how much, by when, and who measured it |
-| 3. Decision | 1 page | What was chosen, three refusals with reasons and what would change it |
+| 3. Decision | 1 page | What was chosen, three refusals with reasons, what would change it, the level and who signs |
 | 4. Drawing | 2 drawings | Today and halfway. The destination is optional |
 | 5. Money | 1 table | Every item, the reserve and what falls due after the budget |
 | 6. Doubts | 1 table | The defeaters and the state of each |
@@ -529,9 +529,9 @@ You can start from nothing, and the whole task works that way. If you prefer to 
 Three warnings about the second base. The project itself says that nothing in it was deployed to a cloud: the labs prove rules, and not the behaviour of a service. It also carries no prices. And its results, such as the 3,000 requests that fail when the database sits in a single zone, come from a simulation. If you take that number to your panel as if it were Quixabeira's, you have failed criterion 1.
 
 ::: exercicio A two-hour piece of work with the base
-Write **one** decision record for the read copy, with the two dates, two refused options and the sign that it is time to change. Then write the scenario "the queue stops on payday, at 11 in the morning" and answer what the customer sees, who is alerted and how quickly.
+Write **one** decision record for the read copy, with the two dates, two refused options, the sign that it is time to change, the level, who signs and the fields that level asks for. Then write the scenario "the queue stops on payday, at 11 in the morning" and answer what the customer sees, who is alerted and how quickly.
 
-**Done when** another person reads the record and can say what was in force on the day between approval and the start of effect. And when the scenario has a number that you measured or marked as a hypothesis.
+**Done when** another person reads the record and can say what was in force on the day between approval and the start of effect, and why the level is what it is. And when the scenario has a number that you measured or marked as a hypothesis.
 :::
 
 ## A decision record filled in, with the two dates
@@ -541,6 +541,10 @@ If you have never written a record that survives a panel, follow this one. It be
 **Approved on** 12 January 2027. **In force from** 1 March 2027, for 5% of the people who use the app.
 
 **Between the two dates**, today's rule still holds: every query goes to the core system.
+
+**Level.** 4, strategic. By reach it would be 3, platform: three teams change together. It goes up one because, by the higher count, after month 16 the core system could not take the queries back.
+
+**What the level asks for.** *Cost over three years:* 7.5 million, without the reserve: 4.2 to build and 1.1 a year to run. *Privacy:* the copy holds balance and statement, with the same access and the same retention period as the core system; Raí checked it on 8 January.
 
 **Context.** The payday peak uses between 69% and 83% of the measured ceiling, depending on the count.
 
@@ -552,12 +556,14 @@ If you have never written a record that survives a panel, follow this one. It be
 
 **Sign that it is time to change.** A delay above five minutes for a week, or less than 30% of queries on the copy after two paydays.
 
-**Approved by:** Iolanda. **Written by:** another person.
+**Approved by:** the bank's architecture team and Iolanda, for operations. **Written by:** another person.
 :::
 
 The hardest-working sentences are the second and the last. The second answers what an investigation will ask two years from now: **which rule was in force on that day?** Between approval and the start of effect there is a gap, and anyone who opens the list and reads the newest record gets it wrong. In the invented bank of adr_hub, the newest approved record was not yet in force on 76 of the 365 days of the sample year.
 
 The last one stops the same person from proposing and approving. It looks like bureaucracy until the day somebody asks who checked.
+
+The level line answers a third question: why architecture could not approve this alone. It also hands the panel two fields to ask about, the cost over three years and privacy. The five levels are an original model by Sophie Pyxis, the author of the course, and are in [aula:adr]. Fill in **every** record in the package this way. If a field is empty, write "missing", with a name and a date. The decision waits, and the panel does not find out on its own.
 
 ## Twelve questions from the panel, and answers that hold up
 Answer aloud before you read on. The answers assume the **copy and slips** path. If yours is another, the form stays: number, reason, limit. Where there are two good answers, both appear.
@@ -606,6 +612,35 @@ Answer aloud before you read on. The answers assume the **copy and slips** path.
 "Three signs, with limits written today. The copy takes less than 30% of queries after two paydays. The delay goes above five minutes for a week. Or the March recovery rehearsal does not come down to four hours. In any of them, I stop advancing and come back here in ten days."
 
 The numbers in answers 7, 9 and 12 are choices made by the defender, and they are not in the dossier. That is why the answers say "I count on", "I stop". **Never present a choice of yours as if it were a measurement.**
+
+## The day before sending: a request to remove the number
+The 2004 meeting failed through silence. Sometimes the silence is requested beforehand, in a polite message, by someone who wants to help. This part of the task is answered in writing.
+
+::: exercicio Wednesday, 5.40 pm
+The package goes to the panel first thing tomorrow. Norberto, a director who has backed the project from the start, writes to you:
+
+"Zuleide will be alarmed by the 5h40. Put the 2 hours, which are in the official plan, and we explain after it is approved. If it does not go through, the money goes to another department, and I cannot make the case again."
+
+What you know:
+
+1. The 2024 plan does say 2 hours.
+2. Iolanda was at the August rehearsal and does not know about this request.
+3. The first release of money includes 1.8 million to bring that time down.
+4. Apart from Norberto, nobody on the board has read the proposal.
+
+Write the answer to Norberto, in up to eight lines. Then say what changes on the first page and who else you talk to today.
+:::
+::: solucao
+**An answer that holds up.** "Norberto, thank you for telling me about Zuleide's worry. I cannot put 2 hours. The rehearsal took 5h40, and the panel would be deciding on a time we do not have. I recommend showing both numbers on the same line, with what we will do about it: 1.8 million, in the first release, to get below 4 hours in March. That way the number becomes the reason for the request. Could we ring Zuleide today, at 6.30 pm, you and I? I would rather she did not hear this for the first time in the room."
+
+**On the first page,** the 5h40 stays, and the line gains the action, the amount and the date. **Who to talk to:** Zuleide, together with Norberto, and Iolanda, to check the number. If he insists, the sentence is short: "the number goes in the package; if you would prefer someone else to present, I understand".
+
+**What lies behind it.** Norberto is afraid of losing the money, and the fear is reasonable. He is the project's only support on the board, and support from one person is fragile: they change jobs, or grow tired. The repair belonged weeks earlier, with two more departments that had a reason to want this. [aula:patrocinio] deals with the subject.
+
+**What research adds.** Park, Im and Keil studied, in a laboratory, the reluctance to give bad news about technology projects. The result suggests that pointing to the short time left for correction may make people more willing to report [@park2008]. I read only the abstract. The answer uses that idea: today the number costs a rehearsal; after approval, it costs trust.
+
+**Marking, 10 points.** Kept the 5h40, plainly: 3. Took the worry in without accusing Norberto: 2. Showed the number with an action, an amount and a date: 2. Spared Zuleide the surprise: 1. Said what you do if he insists: 1. Noticed that the support depends on one person: 1. Accepting "explain later" scores zero. Reporting Norberto to the whole board at the first request loses 2.
+:::
 
 ## Exercises
 ::: exercicio 1. Find the four defects

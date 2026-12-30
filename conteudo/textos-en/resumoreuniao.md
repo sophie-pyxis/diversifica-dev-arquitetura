@@ -359,7 +359,7 @@ In a video call, the same sequence works with the text on screen, typed in full 
 ## Three moments for correcting, at different prices
 **In the room.** Correcting costs seconds, and the person named is present. It is the only moment at which acceptance can be seen.
 
-**On the same day.** Memory is still fresh, and those who were absent can react. A review of research on meetings recommends sending the minutes and actions straight after the meeting [@mroz2018, p. 4, 6]. The recommendation rests mostly on studies in which people rate their own meeting, and the rating of those who took part is not a task done.
+**On the same day.** Memory is still fresh, and those who were absent can react. A review of research on meetings recommends sending the minutes and actions straight after the meeting [@mroz2018, p. 4, 6]. The recommendation rests mostly on studies in which people rate their own meeting, and the rating of those who took part is not a task done. In the author's practice, 24 hours is the ceiling, for the minutes of an architecture forum too. If the whole text is not ready, the decisions and the owners go out, and the rest follows later.
 
 **At the start of the next meeting.** Strine regards this as the best moment to approve board minutes: the memory is recent, and going over what was decided prepares what comes next [@strine2024, p. 580]. For an action summary, three minutes will do: what was done, what changed, what still has no owner.
 
@@ -371,6 +371,25 @@ The sentence "is anything missing or wrong? Please correct it by tomorrow" combi
 ```
 
 The meeting took place on 3 May, in this extended version of the case. What changed from the first pass were the reason, the condition for reopening and the sign of acceptance. They add three lines. If the text still fits on one phone screen, it is the right size.
+
+## The weekly report has three lines
+The summary serves those who were at the meeting and will act. The head of the school was at none of them. She needs to know about the fair without reading five summaries, and Caio needs her help before it is too late. In the author's practice, that job fits in three lines, every Friday: **I noticed, risk, next step**.
+
+::: exemplo Friday, 14 May (fictional case)
+**I noticed:** the tables have been ordered. The map will be two days late, because the plan of the courtyard changed.
+
+**Risk:** if the plan changes again after the 20th, we redo the posters, for 300 reais.
+
+**Next step:** Lena finishes the map on Monday. I need an answer from you by Wednesday: will the work on the courtyard end on the 28th?
+:::
+
+Notice what was left out. "We held two meetings and made many calls" shows effort and helps nobody decide. The third line has what almost every report forgets: a request, with a date, to the person reading.
+
+People who look after architecture use the same three lines, because much of their work does not show up in any delivery. "**I noticed:** three teams have each built their own address records. **Risk:** in six months, correcting one address will take three requests. **Next step:** a short record, open to comments until Thursday." Whoever receives it understands in a minute what was seen, why it matters and what comes next.
+
+The risk line is the first to be softened. Charalambos Iacovou, Ronald Thompson and Jeff Smith heard from 561 project managers. An optimistic gloss worsened the quality of the report. The power of the recipient, the trust placed in that person and the quality of their communication influenced the decision to tell only part of the story [@iacovou2009]. We read the abstract. Two defences follow, and they are this lesson's inference. The writer never skips the line: it says "no new risk", if that is true. The recipient gives thanks for the bad news before asking whose fault it is.
+
+At the end of the month, read the four reports together. A risk that appears in all four, with the same next step, is a decision nobody took. And what is urgent does not wait for Friday. For many fronts at once, with colours and criteria, the way is [aula:status].
 
 # quebre
 ## The official minutes left out the conversation that mattered

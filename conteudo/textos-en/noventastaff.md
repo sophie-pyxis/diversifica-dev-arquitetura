@@ -428,6 +428,10 @@ The second row avoids half the quarter's conflicts. A role without line manageme
 
 The row "what is not mine" protects the person from herself. Someone who arrives wanting to help accepts everything that turns up, and by day 60 finds she has become the permanent reinforcement of the noisiest team.
 
+The agreement also gives a warning when the role starts to change without anyone having agreed to it. In the sixth week, the tills write "send it to Aruana for approval", and delivery asks for "half a day of Aruana", as if booking a machine. To one team she has become an approval. To the other, a resource. Neither is on the page. In the author's practice, this conversation happens early and starts with a question: "I would like to check how you see what I do". Aruana takes the page along and asks what the team needed that day. Sometimes the answer corrects the agreement, and not the team.
+
+There is one more risk in the table's heading: only two people agreed to it. If Estela changes jobs in August, the person who knows why the role exists is gone. That is common in companies, and it is not betrayal. So the page lives where all four teams can read it, and Aruana looks after her relationship with each of them before she needs it. What to do when a sponsor's support cools is in [aula:patrocinio].
+
 ## Choosing the first delivery: reach, reversal and audience
 The first pass used two tests, reach and time. The section on the expensive error adds a third, **reversal**. A fourth is missing, and it serves to distrust yourself.
 

@@ -308,6 +308,22 @@ O quarto vem do que se aprendeu em ERP e CRM. Com 2 mil recargas por dia, um doc
 
 Há uma pergunta contábil escondida, e ela não é de arquitetura: dinheiro recebido por uma viagem que ainda não aconteceu é receita? Leve à contadora antes de escolher a conta. O desenho só garante que ela tenha os dois números, o recebido e o já viajado.
 
+### O nível diz quem assina e mostra o que falta na página
+Cada registro da entrega leva mais três linhas: o nível, quem propôs e quem assina. A escada de cinco níveis é um modelo original de Sophie Pyxis, autora do curso, e está explicada em [aula:adr]. O alcance escolhe o degrau, e um desfazer caro sobe um. Aplicada à Linha Verde:
+
+| Registro | Nível, e por quê | Quem assina | O que o nível pede e ainda falta |
+|---|---|---|---|
+| 1. Ondas e fachada | **4 estratégico**: alcança a cooperativa inteira e o dinheiro dela | Zuleica, pela presidência, e Nair, pela arquitetura | custo total em 3 anos e análise de privacidade |
+| 2. Guichê primeiro | **3 plataforma**: muda o trabalho de três times | Nair, depois dos comentários do guichê | nada |
+| 3. Uma viagem sem sinal | **4 estratégico**: é uma regra de cobrança, e não um detalhe do leitor | Zuleica e Nair, depois de ouvir motoristas | análise de privacidade: a dívida fica ligada ao cartão |
+| 4. Um lançamento por dia | **3 plataforma**: seria 2, e refazer meses fechados no ERP custa caro | Nair, com a contadora nos comentários | nada |
+
+A última coluna é a que trabalha. A pergunta sobre dado pessoal estava na folha 6 com data de 30 de março, quatro semanas **depois** da assinatura. O nível 4 a pede antes. A saída honesta é pedir menos: em 2 de março, Zuleica assina só até a porta 0, que não move crédito de lugar. As outras portas esperam os campos que faltam.
+
+Repare também no que não está na tabela. A biblioteca que gera a chave do pedido é nível 1, operacional. O time decide e anota em poucas linhas. Pedir isso à presidente a ensina a assinar sem ler.
+
+Assinar muda a decisão? Em um torneio de previsões com mais de mil pessoas sorteadas em grupos, quem prestava contas acertou mais [@chang2017, p. 610]. Não era arquitetura. E quem responde só pelo processo pode se abrigar no costume [@chang2017, p. 612]. Por isso o registro pede o nome **e** o motivo.
+
 ## As regras: o que cada uma vigia, onde roda e quem acorda
 | Regra | Onde roda | Quando reprova |
 |---|---|---|
@@ -491,6 +507,8 @@ As seis folhas abaixo são o projeto do nível, pronto para a sala. Tudo é fict
 ::: exemplo Folha 1. A frase
 **Pedimos** autorização para trocar a recarga do cartão, em portas, e 162 mil para manter dois sistemas por até nove meses (18 mil por mês). Quem decide: a presidência, em 2 de março.
 
+**O que a assinatura de 2 de março libera.** Só a porta 0. As outras esperam o custo em três anos e a análise de privacidade, que o ADR 1 ainda não tem.
+
 **Afirmamos** que ninguém perde crédito e que nenhum ônibus para por causa da troca. Prova mais fraca de que essa frase depende: **C**, a cópia para o legado, testada em modelo e ainda não em produção.
 
 **Prazo.** Quatro chances em dez de terminar em três meses; nove em dez, em nove. Voltamos aqui no terceiro mês com os números reais.
@@ -513,13 +531,13 @@ As seis folhas abaixo são o projeto do nível, pronto para a sala. Tudo é fict
 :::
 
 ::: exemplo Folha 3. As decisões
-**ADR 1. Ondas atrás de uma fachada.** *Contexto:* 40 mil cartões, ônibus que não param. *Decisão:* desviar 5%, 25% e 100%. *Preço:* dois sistemas e uma peça no caminho de todos. *Recusadas:* virada única; API sobre o legado. *Rever se:* a conferência achar diferença sem explicação, ou passar o nono mês.
+**ADR 1. Ondas atrás de uma fachada.** *Contexto:* 40 mil cartões, ônibus que não param. *Decisão:* desviar 5%, 25% e 100%. *Preço:* dois sistemas e uma peça no caminho de todos. *Recusadas:* virada única; API sobre o legado. *Rever se:* a conferência achar diferença sem explicação, ou passar o nono mês. *Nível:* 4, estratégico. *Propôs:* Caíque. *Assinam:* Zuleica e Nair, por enquanto até a porta 0.
 
-**ADR 2. O guichê entra pela fachada antes da primeira onda.** *Contexto:* três em cada dez recargas são em dinheiro e gravam direto no legado. *Decisão:* trocar a tela do guichê primeiro, com a onda em 0%. *Preço:* quatro semanas a mais e treino para oito pessoas. *Recusadas:* copiar nos dois sentidos, porque cria dois donos ([aula:bidirecional]); deixar o guichê para o fim, porque o cartão da onda ficaria com dois saldos. *Rever se:* a fila do guichê passar de dez minutos.
+**ADR 2. O guichê entra pela fachada antes da primeira onda.** *Contexto:* três em cada dez recargas são em dinheiro e gravam direto no legado. *Decisão:* trocar a tela do guichê primeiro, com a onda em 0%. *Preço:* quatro semanas a mais e treino para oito pessoas. *Recusadas:* copiar nos dois sentidos, porque cria dois donos ([aula:bidirecional]); deixar o guichê para o fim, porque o cartão da onda ficaria com dois saldos. *Rever se:* a fila do guichê passar de dez minutos. *Nível:* 3, plataforma. *Propôs:* Caíque. *Assina:* Nair, depois de uma semana de comentários com o guichê. *Porta nova para quem ataca:* a tela do guichê, com um acesso por pessoa.
 
-**ADR 3. Sem sinal, o ônibus aceita uma viagem.** *Decisão:* o leitor usa a lista da madrugada; se o saldo não cobrir, libera uma viagem e cobra depois. *Preço:* até 900 reais por mês de viagens não pagas, estimativa. *Recusada:* negar a viagem, porque deixa alguém no ponto por falha nossa. *Quem decidiu:* presidência e motoristas, e não a tecnologia. *Rever se:* passar de 2 mil reais em um mês.
+**ADR 3. Sem sinal, o ônibus aceita uma viagem.** *Decisão:* o leitor usa a lista da madrugada; se o saldo não cobrir, libera uma viagem e cobra depois. *Preço:* até 900 reais por mês de viagens não pagas, estimativa. *Recusada:* negar a viagem, porque deixa alguém no ponto por falha nossa. *Rever se:* passar de 2 mil reais em um mês. *Nível:* 4, estratégico. *Propôs:* Davi, pelos motoristas. *Assinam:* Zuleica e Nair. *Em três anos:* até 32.400 reais.
 
-**ADR 4. Um lançamento por dia no ERP.** *Decisão:* total por forma de pagamento, com contagem e identificador do dia. *Preço:* o ERP não responde de quem era cada recarga. *Recusada:* um documento por recarga, 60 mil por mês. *Rever se:* a contabilidade precisar do detalhe mais de duas vezes por mês.
+**ADR 4. Um lançamento por dia no ERP.** *Decisão:* total por forma de pagamento, com contagem e identificador do dia. *Preço:* o ERP não responde de quem era cada recarga. *Recusada:* um documento por recarga, 60 mil por mês. *Rever se:* a contabilidade precisar do detalhe mais de duas vezes por mês. *Nível:* 3, plataforma. *Propôs:* Rogério, que lidera o aplicativo. *Assina:* Nair, com a contadora nos comentários.
 :::
 
 ::: exemplo Folha 4. Ameaças e regras
@@ -551,7 +569,8 @@ As seis folhas abaixo são o projeto do nível, pronto para a sala. Tudo é fict
 | A fachada aguenta o quinto dia útil? | Fila no aplicativo na hora do salário | Nair, antes da porta 2 |
 | As duas cópias da fachada dividem a mesma energia | Todos sem recarga | Caíque, até 20 de março |
 | O leitor de 14 ônibus antigos entende a lista nova? | 14 ônibus sem cobrar | Davi, na garagem, até 9 de março |
-| Por quanto tempo guardamos onde cada pessoa andou? | Dado pessoal sem motivo | Zuleica com o jurídico, até 30 de março |
+| Por quanto tempo guardamos onde cada pessoa andou? | Dado pessoal sem motivo | Zuleica com o jurídico, até 30 de março, antes da porta 1 |
+| Quanto o ADR 1 custa em três anos? | Assinar o preço de nove meses como se fosse o inteiro | Contabilidade e Caíque, até 20 de março |
 | O fornecedor do ERP cobra pelo lançamento diário? | Conta inesperada | Contabilidade, antes da porta 0 |
 
 **O que esta folha não consegue listar:** aquilo em que ninguém pensou. Três pessoas de fora da equipe a leram: uma motorista, uma atendente e a contadora. A segunda acrescentou a linha dos ônibus antigos.
@@ -577,7 +596,7 @@ São 20 pontos. Use para o seu e para o de outra pessoa.
 |---|---|---|---|---|
 | **A frase** | Tema ou adjetivo | Afirmação que pode ser falsa | Também diz quem decide, quando, e o que faria parar | 1 |
 | **O desenho** | Caixas sem verbo | Contexto e contêineres coerentes | Todas as pessoas e todas as setas, com o que acontece na falha | 2 |
-| **As decisões** | Só o que foi escolhido | Alternativas, preço e revisão | As decisões caras estão todas ali, e uma foi tomada por quem não é da tecnologia | 1 |
+| **As decisões** | Só o que foi escolhido | Alternativas, preço e revisão | As decisões caras estão todas ali, cada uma com nível, quem propôs, quem assina e os campos que o nível pede. Quem não é da tecnologia tomou ao menos uma | 1 |
 | **As regras** | "Vamos testar" | Uma roda e já reprovou uma vez | Cada ameaça tem regra, lugar e pessoa, ou uma lacuna declarada | 2 |
 | **A migração** | Uma data | Portas com critério | O último dia da volta, a prova de que os dados voltam e o prazo com chance | 2 |
 | **As provas** | "Testado" | Tipo de prova ao lado da afirmação | A frase de cima não passa da prova mais fraca | 1 |
@@ -611,6 +630,31 @@ O terceiro passo é o que as bancas lembram. Uma tela verde pede confiança. Uma
 | Quem apaga a peça provisória? | Uma pessoa, uma data e uma regra que cobra |
 | O que o ERP enxerga disso? | Os três números que precisam bater |
 | O que vocês fariam com o dobro do dinheiro? | Uma lacuna que sairia da lista. "Nada" também serve, se for verdade |
+
+## Uma resposta por escrito: "a arquitetura bloqueou"
+A banca quer ver a regra que reprova. O time quer ver como você trata quem foi reprovado. Esta parte da entrega é uma mensagem.
+
+::: exercicio Segunda-feira, 8h10
+O atalho que ligava a fachada aos saldos foi reprovado na sexta. Rogério, que lidera o aplicativo, escreve a Zuleica, com cópia para Nair:
+
+"Na nossa versão, o crédito aparecia na hora. A arquitetura bloqueou. Davi me cobra todo dia no terminal, e, sinceramente, essa fachada não serve."
+
+O que Nair sabe:
+
+1. A mensagem automática dizia só "regra 1 reprovada".
+2. O ADR 1, assinado por Zuleica e por ela, diz que os saldos têm um dono.
+3. O conserto, a fachada perguntar em vez de gravar, foi sugerido em um comentário às 19h de sexta. Ninguém avisou Rogério.
+4. Rogério mediu 40 recargas no fim da tarde. Seis passaram dos 3 segundos que o desenho promete.
+
+Escreva a resposta de Nair, em até dez linhas, com Zuleica em cópia. Depois, em duas linhas, diga que hipótese você faz sobre o que há por trás da mensagem e como a conferiria.
+:::
+::: solucao
+**Uma resposta que se defende.** "Rogério, você tem razão em dois pontos. O aviso de sexta citou a regra sem dizer o motivo, e a nossa sugestão ficou em um comentário que ninguém mostrou a você. A regra existe porque, com duas peças gravando, a mesma recarga pode somar duas vezes. Está no ADR 1, que Zuleica e eu assinamos. Davi precisa ver o crédito cedo, e isso continua de pé: proponho que a fachada pergunte à recarga nova. Olhamos juntos hoje, às 14h? As suas seis recargas lentas são um problema do desenho, e não do seu time. Trago a medição da fachada na quarta. Se ela não couber nos 3 segundos, o ADR volta à mesa."
+
+**A hipótese.** A fachada tirou do time do aplicativo uma escolha que era dele, e talvez seja isso que incomoda. Confira perguntando, às 14h: "o que vocês deixaram de decidir por causa dela?". Com qualquer resposta, 6 em 40 continuam lentas. **Uma objeção pode vir com um receio junto e estar certa.**
+
+**Critérios, 10 pontos.** Reconheceu as duas falhas da arquitetura: 2. Deu o motivo da regra em uma frase que Davi entenderia: 2. Levou as seis recargas a sério, com nome e data: 2. Ofereceu um caminho que atende Davi: 1. Disse o que reabriria a decisão: 1. Tratou o motivo de Rogério como pergunta: 2. Perde 3 quem pede a Zuleica que imponha a regra, e 3 quem fala a ela do caráter de Rogério.
+:::
 
 ## Exercícios
 As empresas, as pessoas e os números são fictícios.
@@ -757,7 +801,7 @@ Faça em dupla, se puder. Cada encontro leva hora e meia.
 
 1. **A frase e as pessoas.** Escreva a afirmação. Liste quem usa, quem opera, quem paga e quem perde. Converse com uma dessas pessoas antes do segundo encontro.
 2. **O desenho e as setas.** Contexto, contêineres e a tabela com a coluna "se falhar". Conte as setas sem ameaça.
-3. **Decisões e regras.** De três a cinco ADRs. Ponha **uma** regra para rodar, e faça-a reprovar na frente da sua dupla.
+3. **Decisões e regras.** De três a cinco ADRs, com nível e assinatura. Ponha **uma** regra para rodar, e faça-a reprovar na frente da sua dupla.
 4. **Migração e lacunas.** Portas, último dia da volta, prazo com chance. Escreva a folha 6 e entregue-a a alguém de fora, com uma pergunta: "quem usa isto e não está aqui?".
 
 Depois, troque com outra dupla e corrija com a tabela. O seu dossiê melhora na hora em que você lê o alheio.

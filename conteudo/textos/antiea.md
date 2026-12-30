@@ -286,6 +286,35 @@ Uma síntese de trabalho, e não um resultado de pesquisa. Não encontramos, nes
 
 A torre de marfim merece uma linha a mais, porque a expressão virou insulto. Kotusev e Kurnia a descrevem com precisão: arquitetos que existem à parte do resto da organização e produzem arquiteturas idealizadas, distantes dos problemas reais, que acabam na prateleira [@kotusev2019eng, p. 3]. No departamento que eles estudaram, uma equipe anterior de três ou quatro pessoas tinha acabado exatamente assim, e foi desfeita. Só que a equipe nova, que não morava em torre nenhuma, ainda enfrentava a desconfiança deixada pela antiga [@kotusev2019eng, p. 7 e 11]. O anti-padrão deixa herança.
 
+## A função também adoece: o ano de Bia em cinco cenas
+Os oito anti-padrões falam de coisas: catálogo, regra, comitê. A própria função de arquitetura tem os seus. O modelo é da autora, com cinco modos de fracassar, e o quadro com as curas está em [aula:arqpapeis]. Aqui eles aparecem como Bia os viveu no primeiro ano, cada um com a sua frase sensata. Ninguém agiu mal em nenhuma das cenas.
+
+**Março: invisível.** Bia mapeia capacidades há três meses. "Mostro quando estiver completo." No corredor, a coordenadora da secretaria pergunta se a área de arquitetura ainda existe. No dia seguinte, Bia publica uma página: os três sistemas que guardam a matrícula, e onde eles discordam. É feia e está incompleta. Recebe duas correções antes do almoço, e é assim que o mapa de capacidades começa a ser usado.
+
+**Maio: bloqueio.** O padrão de troca de dados passa a exigir revisão em todo projeto. "É para garantir qualidade." A biblioteca, com um projeto de três semanas, espera duas. Na vez seguinte, não avisa. Bia vai até lá e pergunta: "qual parte atrasou vocês?". Era o preenchimento de dez páginas. Ela monta um exemplo pronto, que se copia em uma hora.
+
+**Julho: lado escolhido.** A reitoria pede que Bia apresente às faculdades o sistema que ela, a reitoria, já escolheu. "É só uma apresentação." Depois disso, duas faculdades param de chamá-la. Para voltar, Bia escreve os critérios antes da próxima escolha, publica e aplica os mesmos ao projeto da reitoria, que perde pontos em um deles. A nota baixa, dita em voz alta, faz mais pela confiança do que qualquer discurso.
+
+**Setembro: linguagem errada.** Bia avisa o conselho de que há "acoplamento entre cadastros". Todos concordam, e ninguém muda nada. Em outubro ela volta com o mesmo aviso: "Todo semestre, duas pessoas passam três semanas corrigindo matrículas. Com a mudança, isso acaba em março. Sem ela, a próxima correção cai na semana das provas". A pergunta seguinte do conselho é sobre a data.
+
+**Novembro: só reage.** Foram 41 pedidos no mês, todos atendidos. "Estou ajudando todo mundo." Rui pergunta o que aconteceu com o roteiro, e ela não o abre desde agosto. Bia olha a lista: 12 dos 41 eram a mesma dúvida. Ela escreve a resposta uma vez, no lugar em que as pessoas perguntam, e fecha duas manhãs por semana para a própria pauta.
+
+Parte dessas cenas tem eco em pesquisa. Nas 18 entrevistas de Sherah Kurnia e colegas, quem faz arquitetura corporativa citou como obstáculos a fama de quem bloqueia, a dificuldade de achar uma linguagem para falar com a direção e o foco excessivo no lado técnico [@kurnia2020, p. 5588-5589]. A resposta que chega tarde está no estudo australiano que veio antes, na conta de quem contorna. Para o lado escolhido e para a semana só de reação, ficamos com a experiência da autora.
+
+### Propor ou reagir, aparecer ou sumir
+Bia desenha um quadro com os meses do ano dela. Ele também é modelo da autora.
+
+| | Pouco visível | Visível |
+|---|---|---|
+| **Propõe** | Março: boa intenção que ninguém viu | Outubro: referência, com pauta própria |
+| **Só reage** | Rui, às dez da noite, consertando a matrícula sem contar a ninguém | Novembro: bombeira competente, cansada e sem roteiro |
+
+O quadro descreve um mês, e não uma pessoa. Bia passou por três quadrantes em um ano. Para subir de reagir a propor, ela procurou o pedido que se repetia e resolveu a causa. Para sair do pouco visível, contou o resultado pela boca de quem usou: "a secretaria fechou a matrícula sem correção".
+
+O canto de Rui pede outra leitura. O trabalho dele existe, segura a universidade, e quase ninguém o reconhece. Isso é problema da organização antes de ser dele. Bia leva o conserto noturno à reunião, com o nome de Rui e as horas, e pergunta duas coisas: por que a falha se repete e quem divide o plantão. A aula [aula:arquetipos] trata desse trabalho que segura tudo e não promove.
+
+Dois limites. Aparecer não é fazer propaganda: é deixar que as pessoas afetadas saibam a tempo de discordar. E há semanas em que reagir é o certo. Na semana da matrícula, a melhor arquiteta da universidade atende o telefone.
+
 ## A triagem com cinco perguntas
 Duas perguntas bastavam para quatro itens. Para um repositório de verdade, a ordem precisa proteger o que é raro e o que é obrigatório. Cada pergunta abaixo tem uma saída.
 

@@ -456,7 +456,44 @@ This script comes from the author's own practice, adapted to Tamborim. It is exp
 | 15 | Risks, exceptions about to expire and the cost of what was already approved | What to review, and who reviews it |
 | 10 | Reading aloud: approved, stopped and why, next | The minutes, sent within 24 hours |
 
-If the 20 minutes end without agreement, the charter's rule applies: the chair decides and writes down why, except for a contract longer than a year, which needs 5 votes out of 6. If a fact is missing, the item leaves with the tie-breaking criterion and a date. Whoever chairs does not defend a proposal of their own; for that item, someone else takes the chair. Legal and product come when the agenda touches their work, and not every week. The first block is the most tempting to cut, and it is the only one that shows whether the forum changes anything.
+If the 20 minutes end without agreement, the charter's rule applies: the chair decides and writes down why, except for a contract longer than a year, which needs 5 votes out of 6. If a fact is missing, the item leaves with the tie-breaking criterion and a date. The first block is the most tempting to cut, and it is the only one that shows whether the forum changes anything.
+
+::: exemplo Lia's item, from the inside
+**Minute 0.** Lia usually chairs. The payment method request is hers, so she hands the chair to Noor: "on this one, I am a party".
+
+**Minute 5.** Noor closes the facts and starts with those who feel the effect: "who cannot live with option 2?". Customer service had already written its answer: it would not be able to see a refund.
+
+**Minute 14.** Lia tries to go back to option 1. "Is there a new fact?" asks Noor. There is none.
+
+**Minute 15.** Noor dictates and Davi writes: approved, with a refunds screen for customer service before the switch. Responsible: Lia. Review: 1 June 2027. Customer service confirms aloud that the condition solves it.
+:::
+
+### Whom to invite, and who chairs
+The six seats are fixed. The rest changes with the agenda, and the invitation says which question the person is coming to answer. A guest stays for their own item and then leaves.
+
+| If the agenda brings | Invite | To answer |
+|---|---|---|
+| Personal data or a contract | Legal | Does the law allow it? On what condition? |
+| A change customers will notice | Product | What is lost by waiting a month? |
+| A cost that grows with use | Finance | Who pays when it doubles? |
+| An exception to renew | Whoever lives with it | What has changed since last time? |
+
+Whoever chairs does not defend their own proposal. Research helps to say why, and puts a brake on the rule. Randall Peterson separated two things that fit inside the word "directing": arguing for a favourite solution, and looking after the path to the decision. Looking after the path was a strong predictor of the quality of the process and of the outcome. Arguing for the solution was linked to far fewer outcomes, and less coherently. The author thinks the harm it may do is overstated [@peterson1997]. We read the abstract. So Tamborim's rule rests more on a conflict than on a measured harm. Whoever chairs controls the time and the order, and the "Line by line" part showed that the order can choose the result.
+
+### What never reaches the room
+The charter says what comes in. To say what stays out, the course uses the five levels of decision, an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project. Reach gives the level, and a costly undoing moves it up one step. The whole table is in [aula:adr]. Seen from the door of the room, it looks like this:
+
+| Level | Example at Tamborim | What the forum does |
+|---|---|---|
+| 1 operational | The button colour; the alerts queue | Nothing: the team decides and records |
+| 2 component | The format of the message between the basket and the shop window of the online shop | Nothing: the system's technical lead decides |
+| 3 platform | The single customer record, used by five areas | Decides |
+| 4 strategic | Changing the till system in every shop | Prepares the options; signs with business management |
+| 5 principle | How long to keep customers' data | Prepares; signs with the business and legal |
+
+Rui took the message format to triage, to be on the safe side. "Who else changes together?" asked Noor. Only his own system. The item left within a minute, and the technical lead decided that afternoon. Sending things up to be safe looks prudent, and it spends the 20 minutes the customer record would need. The opposite path exists too. On the day accounting starts to read that message, the same choice becomes level 3 and comes in.
+
+Note the level of each request at triage. If levels 1 and 2 turn up every week, either the rule has not been understood or the teams are afraid to decide. Those are different problems. Ask before you rewrite the charter.
 
 **When not to have a forum.** With one or two teams that talk every day, a recorded conversation decides better. If nobody can make the decisions stick, start by getting that support; a forum without it becomes theatre. If almost every request repeats the same question, write the rule and test it automatically, as in [aula:fitness]. And if the point is to hear opinions, a written consultation will do: see [aula:assincrono].
 

@@ -359,7 +359,7 @@ Em uma videochamada, a mesma sequência funciona com o texto na tela, sendo digi
 ## Três momentos para corrigir, com preços diferentes
 **Na sala.** Corrigir custa segundos, e a pessoa citada está presente. É o único momento em que o aceite pode ser visto.
 
-**No mesmo dia.** A memória ainda está fresca, e quem faltou pode reagir. Uma revisão da pesquisa sobre reuniões recomenda enviar a ata e as ações logo depois do encontro [@mroz2018, p. 4, 6]. A recomendação se apoia sobretudo em pesquisas nas quais as pessoas avaliam a própria reunião, e a nota de quem participou não é tarefa cumprida.
+**No mesmo dia.** A memória ainda está fresca, e quem faltou pode reagir. Uma revisão da pesquisa sobre reuniões recomenda enviar a ata e as ações logo depois do encontro [@mroz2018, p. 4, 6]. A recomendação se apoia sobretudo em pesquisas nas quais as pessoas avaliam a própria reunião, e a nota de quem participou não é tarefa cumprida. Na prática da autora, 24 horas são o teto, também para a ata de um fórum de arquitetura. Se o texto inteiro não ficou pronto, saem as decisões e os donos, e o resto segue depois.
 
 **No começo da próxima reunião.** Strine considera este o melhor momento para aprovar uma ata de conselho: a lembrança é recente, e rever o que se decidiu prepara o que vem [@strine2024, p. 580]. Para o resumo de ação, três minutos servem: o que foi feito, o que mudou, o que ainda não tem dono.
 
@@ -371,6 +371,25 @@ A frase "faltou algo ou entendi errado? Corrijam até amanhã" combina os dois �
 ```
 
 A reunião aconteceu em 3 de maio, nesta versão ampliada do caso. O que mudou em relação à primeira passada foram o motivo, a condição de reabertura e o sinal de aceite. Eles somam três linhas. Se o texto ainda couber em uma tela de celular, está do tamanho certo.
+
+## O relato da semana tem três linhas
+O resumo serve a quem esteve na reunião e vai agir. A diretora da escola não esteve em nenhuma. Ela precisa saber da feira sem ler cinco resumos, e Caio precisa da ajuda dela antes que seja tarde. Na prática da autora, esse trabalho cabe em três linhas, toda sexta: **observei, risco, próximo passo**.
+
+::: exemplo Sexta, 14 de maio (caso fictício)
+**Observei:** as mesas estão pedidas. O mapa vai atrasar dois dias, porque a planta do pátio mudou.
+
+**Risco:** se a planta mudar de novo depois do dia 20, refazemos os cartazes, por 300 reais.
+
+**Próximo passo:** Lena fecha o mapa na segunda. Preciso de uma resposta sua até quarta: a reforma do pátio termina no dia 28?
+:::
+
+Repare no que ficou de fora. "Fizemos duas reuniões e muitas ligações" mostra esforço e não ajuda ninguém a decidir. A terceira linha tem o que quase todo relato esquece: um pedido, com data, a quem lê.
+
+Quem cuida de arquitetura usa as mesmas três linhas, porque boa parte do seu trabalho não aparece em entrega nenhuma. "**Observei:** três times criaram, cada um, o seu cadastro de endereços. **Risco:** em seis meses, corrigir um endereço vai exigir três pedidos. **Próximo passo:** um registro curto, aberto a comentários até quinta." Quem recebe entende em um minuto o que foi visto, por que importa e o que vem.
+
+A linha do risco é a primeira a ser amaciada. Charalambos Iacovou, Ronald Thompson e Jeff Smith ouviram 561 gerentes de projeto. O enfeite otimista piorava a qualidade do relato. O poder de quem recebia, a confiança nessa pessoa e a qualidade da comunicação dela influíam na decisão de contar só uma parte [@iacovou2009]. Lemos o resumo. Daí saem duas defesas, que são inferência da aula. Quem escreve nunca pula a linha: põe "nenhum risco novo", se for verdade. Quem recebe agradece a notícia ruim antes de perguntar de quem é a culpa.
+
+No fim do mês, leia os quatro relatos juntos. Um risco que aparece nos quatro, com o mesmo próximo passo, é uma decisão que ninguém tomou. E o que é urgente não espera a sexta. Para muitas frentes ao mesmo tempo, com cor e critério, o caminho é [aula:status].
 
 # quebre
 ## A ata oficial não trouxe a conversa que importava

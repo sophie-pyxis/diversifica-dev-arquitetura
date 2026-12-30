@@ -490,6 +490,24 @@ This is the complete yardstick, with the questions the earlier parts added. It f
 
 Use the first two on every choice someone brings. Use the other five only on those that come close to the limit or touch data, money, access or identifiers. The whole sheet for everything is the heavy process that the previous part criticised.
 
+### From the yardstick to the level: who decides each one
+The yardstick says what to record. It remains to say **who decides**. For that the course uses the author's five-level model, presented in full in [aula:adr]: 1 operational, 2 component, 3 platform, 4 strategic, 5 principle. The two numbers the team already has are enough for a first guess. The teams that change together give the step. The days to go back, when they pass the agreed limit, move it up one.
+
+| choice | by reach | by the way back | level | who decides |
+|---|---|---|---|---|
+| button colour | one team: 1 | 1 day: stays | 1 | Tainá, today |
+| database | one team: 1 | 60 days: up | 2 | the technical lead of the orders system, with Bento |
+| date format | three teams: 3 | 2 days: stays | 3 | whoever looks after architecture, after hearing the stockroom and payments |
+| order number | four teams: 3 | 40 days: up | 4 | architecture and the co-operative's management |
+
+At the meeting, Bento found the last row odd. "Management, to choose a number?" Lúcia, from payments, replied: "it's printed on the invoice. If it changes in December, you're not the one explaining it to customers". Management does not choose the format. It accepts the cost of living with it.
+
+The date shows something else. The sheet asks whether the reach can be lowered before choosing. With a shared function that hides the format, only one team changes when the format does. The decision comes down from level 3 to 1 or 2, and the next change needs no meeting. **Better design is also a way of needing fewer signatures.**
+
+Does this happen in practice? In a company studied by Sandun Dasanayake and colleagues, through fifteen interviews, the teams decided about their own components, and whatever had an effect outside the team moved up to architecture groups or a technical committee [@dasanayake2017, p. 5]. It is the same idea with two steps, in a single case.
+
+Three cautions. The level does not measure importance or anybody's rank: Tainá decides the colour because it stops at Tainá's screen. In a small team one person may hold two roles, and even so whoever proposes asks someone else to approve. And the two numbers do not see who gets hurt. If the choice exposes someone's data, move it up, even if it fits into one team and one day.
+
 ## Exercises
 ::: exercicio 1. Four yardsticks, one choice
 Sunflower Library, fictional, has to decide whether to store the full name or only the initials of people who borrow books. Changing later takes 3 days and involves one team. Classify it by the lesson's yardstick, by the one of subject, by the one of change and by the one of money. Which gets it right, and why?

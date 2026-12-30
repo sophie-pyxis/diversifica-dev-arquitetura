@@ -334,6 +334,17 @@ Três escolhas nessa tabela vêm da teoria. A coluna "quem ratifica" tem **um** 
 
 O que falta na tabela também é informação. Não há linha para "escolher a tecnologia do prontuário". O conselho não ratifica fornecedor; ratifica a classe de risco e as condições. Se alguém pedir essa linha, pergunte que conhecimento específico o conselho tem para decidir melhor que a gestão.
 
+Uma escolha de arquitetura raramente chega com preço e nota de risco. Em que linha ela cai? Os cinco níveis de decisão ajudam. São um **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub) e explicado em [aula:adr]. O nível mede o alcance da escolha. O direito de decisão diz quem pode fazê-la. O nível acha a linha, e a linha acha a pessoa.
+
+| Nível | Exemplo no Santa Aurora | Quem ratifica |
+|---|---|---|
+| 1 operacional e 2 componente | O formato do aviso de exame pronto, dentro do sistema do laboratório | Liderança técnica, por delegação escrita |
+| 3 plataforma | Todo sistema troca dados pelo mesmo barramento | Diretoria de tecnologia |
+| 4 estratégico | Mudar a marcação de consultas de todo o ambulatório | Diretoria de tecnologia e chefia clínica; no impasse, o comitê executivo |
+| 5 princípio | Dado de paciente não sai do país sem aprovação | Conselho, depois de ouvir clínica, tecnologia e jurídico |
+
+As balizas continuam valendo: uma escolha de nível 3 com risco 3 sobe ao conselho do mesmo jeito. O que o nível acrescenta é um motivo para subir que outra pessoa consegue conferir. "Quão grave parece?" pede uma opinião. "Quem muda junto?" pede uma lista de nomes. O caso do banco britânico, logo adiante, mostra o preço de depender só da primeira pergunta.
+
 Falta ainda uma ponte. A carta diz quem ratifica, e o projeto já contratado pode nunca ter ouvido falar dela. Jeanne Ross, Peter Weill e David Robertson tratam disso com três peças: a governança da empresa, a gestão de cada projeto e os **mecanismos de ligação** entre as duas, que levam a decisão até o projeto e trazem de volta o que ele descobriu [@ross2006, p. 119-121]. Os quatro passos do começo da aula separam governar de gerir. Separar não conecta.
 
 No Santa Aurora, imagine que o laboratório assinou um sistema em março e a regra do barramento saiu em abril. Três perguntas mostram se existe ligação: quem avisa o projeto, em que etapa ele ainda pode mudar e quem pode pausá-lo. O livro traz um indício a favor. Nas 25 empresas que declararam mais ganho com a arquitetura, 80% dos projetos passavam por uma revisão de conformidade, contra 60% nas outras 78 [@ross2006, p. 110]. São respostas de chefias de tecnologia sobre a própria casa, em um só momento.

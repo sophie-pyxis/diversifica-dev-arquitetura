@@ -281,6 +281,43 @@ História, missão e organograma podem vir depois, quando ela tiver onde pendur�
 
 Quem mantém a página é **a última pessoa que chegou**, até chegar a próxima. É a única regra de manutenção que se paga sozinha: ela corrige o que acabou de atrapalhá-la, e o documento nunca fica mais velho do que a última chegada.
 
+## Quem chega à arquitetura precisa do porquê, e o desenho não conta
+Meses depois, a mesma empresa recebe Ivo. Ele vai cuidar da arquitetura: de como os sistemas conversam entre si. Olavo é o apoio outra vez. Os acessos saíram antes, e Ivo recebe um desenho bonito, com catorze caixas.
+
+O desenho mostra que o cadastro de bairros é copiado toda noite. Não mostra que a cópia na hora foi tentada e derrubou o atendimento. Sem essa história, a primeira proposta de Ivo será a que já falhou. Quem guarda a história é o **registro de decisão**: o que se escolheu, o que se recusou e por quê. O modelo está em [aula:adr]. O roteiro abaixo é proposta da aula.
+
+| Quando | O que Ivo faz | Como Olavo confere |
+|---|---|---|
+| Dia 1 | Lê três registros: um que todos seguem, um que deu errado e um ainda em discussão | "Qual deles você teria decidido de outro jeito?" |
+| Semana 1 | Procura uma dessas decisões no sistema real, com quem cuida dele | Ivo mostra onde ela aparece e onde já não vale |
+| Semana 2 | Escreve o registro que faltou, de uma decisão antiga, depois de ouvir duas pessoas que estavam lá | As duas leem e corrigem |
+| Dia 30 | Propõe rever um registro, com o fato que mudou | O time responde por escrito |
+
+São três registros, e não a pasta inteira. A linha da semana 2 é uma boa primeira entrega: é pequena, passa por conversa e conferência, e alguém vai usar. O registro escrito depois precisa dizer que foi escrito depois.
+
+A segunda linha existe por causa de um experimento. Neil Ernst e Martin Robillard deram a 65 estudantes a documentação da arquitetura de um programa, em prosa ou em formato estruturado. O formato não fez diferença relevante. O que mais pesou nas respostas foi já ter tido contato com o código [@ernst2023, p. 1]. O estudo não testou registros de decisão. O aviso serve mesmo assim: ler não substitui ver o sistema funcionando.
+
+E se não houver registro nenhum? Então Olavo conta três histórias em voz alta, e Ivo as escreve. A próxima pessoa já chega a uma pasta com três.
+
+## Herdar um sistema sem culpar quem veio antes
+Na terceira semana, Ivo recebe o sistema de leitura dos hidrômetros. Foi feito em 2014, por gente que já saiu. Na primeira reunião, alguém da área de campo pergunta: "quem fez essa bagunça?".
+
+Há três respostas tentadoras. Culpar quem saiu, defender o que não conhece ou prometer refazer tudo. Ivo usa uma frase da prática da autora: "Este sistema foi desenhado antes de eu chegar. Posso mostrar o risco de hoje e o caminho para melhorar". Ele não assume a culpa do passado e assume o trabalho daqui em diante. A frase também protege a escuta. Adaeze ajudou naquele projeto e está na sala. Se a conversa começar por culpa, ela não contará o que sabe.
+
+::: exemplo A página da herança, no dia 30 (caso fictício)
+**O que sabemos do motivo.** As leituras são guardadas em dois lugares porque a rede das estações caía muito. Contado por Adaeze; não havia registro.
+
+**Risco de hoje.** Só uma pessoa sabe religar a cópia da noite.
+
+**O que não sabemos.** Se alguém ainda usa o segundo lugar.
+
+**Primeiro passo.** Escrever como se religa. Outra pessoa testa o texto, sem ajuda, até o fim do mês. Dono: Ivo.
+
+**Decisão que falta.** Manter ou aposentar o segundo lugar. Quem decide: Márcio, depois de ouvir a área de campo.
+:::
+
+Repare na ordem. O primeiro passo diminui o risco qualquer que seja a decisão seguinte, e por isso não precisa esperar por ela. Refazer o sistema não aparece na página. Pode ser o certo um dia. No dia 30, Ivo ainda não sabe que problema a parte estranha resolve, e [aula:noventastaff] mostra como perguntar.
+
 ## Quanto custa a hora de Olavo
 Olavo perguntou de onde sairia a hora, e a pergunta merece número. Uma hora por dia em duas semanas são 10 horas. Kátia, na primeira versão da história, esperou 10 dias de 8 horas: 80 horas.
 

@@ -76,6 +76,23 @@ Os dois documentos valem para órgãos do governo dos Estados Unidos. Servem aqu
 
 A confusão mais cara é entre as duas últimas e a segunda. Quem pode **gastar** 200 mil sabe quanto vai sair: 200 mil. Quem pode **aceitar um risco** de 200 mil está apostando sobre algo que talvez nunca aconteça, e que, se acontecer, pode custar mais do que a estimativa. Copiar a tabela de compras para os riscos é o atalho mais comum, e troca uma certeza por um palpite sem avisar ninguém.
 
+### A escada de decisões também é uma tabela de alçadas
+Falta um vizinho, e ele aparece quando a escolha é de arquitetura. O curso usa cinco níveis de decisão, **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub). A tabela completa está em [aula:adr]. Pela definição desta aula, é uma alçada com outra **medida**: o alcance, isto é, quem muda junto, com um degrau a mais quando desfazer custa caro. O **papel** é quem aprova, o **limite** é o degrau, e a **validade** é a data de rever. A **exclusão** é conhecida: quem propõe não aprova.
+
+| Nível | Exemplo na transportadora | Quem assina | O que cada assinatura responde |
+|---|---|---|---|
+| 1 operacional | A biblioteca de registros do sistema de rotas | Liderança técnica do time | Funciona aqui, e dá para desfazer |
+| 2 componente | O formato do aviso entre rotas e pátio, no mesmo sistema | Liderança técnica do sistema | As partes vizinhas aguentam |
+| 3 plataforma | Um só jeito de entrar nos sistemas das dez equipes | Arquitetura | Serve a todas, e sabemos que portas abre |
+| 4 estratégico | Trocar o fornecedor de rastreamento de toda a operação | Arquitetura e Marta, pelo negócio | Dá para sair dele; o custo de três anos vale |
+| 5 princípio | Por quanto tempo guardar a localização de quem dirige | Arquitetura, negócio e jurídico | Dá para cumprir; aceitamos o custo; a lei permite |
+
+O ganho está no que o dinheiro não vê. Rui quis ligar a localização contínua no celular de quem dirige. O pior caso, nas contas dele, era de 15 mil, e cabia na alçada dele. Olívia perguntou: "quem muda junto?". Todas as pessoas que dirigem, nas dez equipes, e a regra valeria para a empresa inteira. Pelo dinheiro, era de Rui. Pelo alcance, era nível 5. **Quando as duas tabelas discordam, vale a que manda mais para cima.** A regra é da aula. E a pergunta sobre a lei continua antes das duas.
+
+Assinar junto parece contrariar a seção anterior, em que nove assinaturas dividem a lembrança por nove. A diferença está na última coluna: cada pessoa assina **uma resposta**, com o próprio nome. Se daqui a um ano a dúvida for sobre a lei, procura-se Olívia. Duas assinaturas para a mesma pergunta valem pouco, e a seção sobre os dois pares de olhos mostra quanto. O risco que sobrar da decisão ainda precisa de um aceite, de uma pessoa só e com prazo.
+
+Quanto mais alto o nível, menos a decisão depende de uma pessoa, e mais ela demora. Por isso quem propõe tem motivo para declarar um nível baixo, do mesmo jeito que declara um pior caso pequeno. Quem aprova confirma o nível **antes** de ler a proposta.
+
 O que é apetite, o que é tolerância e como uma exceção nasce estão em [aula:apetite]. Quem recomenda, quem opina e quem executa, em [aula:quemdecide]. Aqui fica o aceite: até quanto, por quanto tempo, somado como, e o que nenhuma assinatura resolve.
 
 # imagine

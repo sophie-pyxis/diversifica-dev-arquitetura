@@ -223,6 +223,23 @@ Two practical consequences. Cheap decisions can wait for years with no guilt. An
 
 The sum assumes constant risk, the coin. For what ages like a tyre, start late and tighten afterwards: nothing in the first year, a look every six months from the third. Shekelle's own group recommended reassessing guidelines every three years, because before then almost all of them still held [@shekelle2001].
 
+### The level of the decision sets the pace of the review
+The author's five-level model, presented in [aula:adr], sets a yearly review only for level 5, the one for principles. The sum above helps to see why. At level 1, a review costs one hour, carrying on with the expired decision costs another hour a month, and the chance of the premise falling is 2% a month. The best interval comes to 10 months, and the total spend to 12 minutes a month. Calling a meeting for that costs more than the problem. At level 5, ten people spend 40 hours on a review, the expired decision costs 100 hours a month, and the chance of falling is 0.5%. The interval comes to almost 13 months. The numbers are invented. What they show is that **a high level costs more to get wrong and also more to review**, and one offsets part of the other.
+
+The table completes the model. Only the row for level 5 comes from it; the others are this lesson's proposal.
+
+| level | what prompts the review | who has to be in the review |
+|---|---|---|
+| 1 operational | someone was bothered by it | the team |
+| 2 component | the written trigger | the system's technical lead |
+| 3 platform | the trigger, and the monthly round of the folder | architecture and one team that uses it |
+| 4 strategic | the trigger, and the real cost against the forecast, every six months | architecture and business management |
+| 5 principle | a set date, once a year, with or without a trigger | architecture, business and legal |
+
+Whoever signed for the decision to come in has to sign for it to go out. [adr_hub](https://github.com/sophie-pyxis/adr_hub), the author's published project, enforces part of this: a record at a lower level cannot replace one at a higher level, and whoever wrote the new one cannot retire the old one alone. It keeps the dates on which each decision was in force. It does not yet warn that the year of a level 5 has passed, so someone has to put the date in the calendar.
+
+**The level itself expires too.** At the school, one teacher decided alone to name the videos after the class and the date. Level 1. A year later, the office finds the videos by that name, and so does the backup. Nobody took any decision, and it became level 3. If the teacher changes the name on Monday, two groups stop. The question fits into the round: *who uses this today, and did not when it was decided?* If the list has grown, write a new record, at the right level, with the signatures that were missing.
+
 ## Two dates for the family's question
 The family wants to know where the video of March 2025 was. The remedy in the short part answers with one date per decision. One case is missing, and it turns up in every audit.
 
@@ -468,7 +485,7 @@ The message neither apologises nor looks for whoever let it slip. It gives the n
 ## ADR 11, complete
 **ADR 11: keep the lesson videos in a cloud service**
 
-**Status.** Accepted on 12 August 2026 by Irene (office), Caleb (director) and Dora (teachers). In force since 15 August. Written on 12 August. **Supersedes ADR 4**, in full.
+**Status.** Level 3, platform: the office, the director and the teachers change together. Accepted on 12 August 2026 by Irene (office), Caleb (director) and Dora (teachers). In force since 15 August. Written on 12 August. **Supersedes ADR 4**, in full.
 
 **What fell.** ADR 4 assumed that the archive would fit comfortably on the 700-gigabyte disk. The trigger was 500. The reading passed it in May, according to the computer's dashboard. Zelia warned in April that the disk was filling up. The review happened only in August: nobody had the task of measuring.
 

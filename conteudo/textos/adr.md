@@ -303,19 +303,49 @@ O teste de um bom processo é curioso: **de vez em quando, um ADR precisa ser re
 ## Quem aprova depende do alcance
 O modelo britânico usa uma escada de quatro degraus: um time; vários times de um programa; um departamento; o governo inteiro. A orientação é decidir no degrau mais baixo possível e subir quando a decisão afeta quem está fora dele. A estrutura é recomendada em todos os níveis e obrigatória só para as decisões que atravessam órgãos [@govuk2025].
 
-A prática da autora usa cinco níveis e liga cada um ao que a página precisa trazer. É experiência profissional, sem estudo que a compare com outra. Preenchida para o Banco Alameda:
+O curso usa uma escada de cinco. Ela é um **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub). Vem da experiência profissional dela, e não encontramos estudo que a compare com outra. Duas perguntas dão o nível. **Quem muda junto?** O alcance escolhe o degrau. **Quanto custa voltar?** Se for caro, a decisão sobe um.
+
+```svg alt="Cinco faixas empilhadas. Da menor, embaixo, à maior, em cima: 1 operacional, um time; 2 componente, partes de um sistema; 3 plataforma, vários times; 4 estratégico, uma unidade de negócio; 5 princípio, a organização toda" legenda="A largura da faixa é o alcance. Cada bolinha é uma área que assina: uma até o nível 3, duas no 4, três no 5. A seta lembra que um desfazer caro sobe a decisão um degrau."
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="14" y="14" width="372" height="50" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="26" y="35" font-size="16" font-weight="700" fill="#c084fc">5 princípio</text><text x="26" y="54" font-size="15" fill="#e6edf3">a organização toda</text><circle cx="368" cy="39" r="7" fill="#c084fc"/><circle cx="348" cy="39" r="7" fill="#c084fc"/><circle cx="328" cy="39" r="7" fill="#c084fc"/><rect x="14" y="72" width="320" height="50" rx="8" fill="#40243a" stroke="#f472b6" stroke-width="2"/><text x="26" y="93" font-size="16" font-weight="700" fill="#f472b6">4 estratégico</text><text x="26" y="112" font-size="15" fill="#e6edf3">uma unidade de negócio</text><circle cx="316" cy="97" r="7" fill="#f472b6"/><circle cx="296" cy="97" r="7" fill="#f472b6"/><rect x="14" y="130" width="264" height="50" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="26" y="151" font-size="16" font-weight="700" fill="#6aaeff">3 plataforma</text><text x="26" y="170" font-size="15" fill="#e6edf3">vários times</text><circle cx="260" cy="155" r="7" fill="#6aaeff"/><rect x="14" y="188" width="212" height="50" rx="8" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="26" y="209" font-size="16" font-weight="700" fill="#34d399">2 componente</text><text x="26" y="228" font-size="15" fill="#e6edf3">partes de um sistema</text><circle cx="208" cy="213" r="7" fill="#34d399"/><rect x="14" y="246" width="170" height="50" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="26" y="267" font-size="16" font-weight="700" fill="#facc15">1 operacional</text><text x="26" y="286" font-size="15" fill="#e6edf3">um time</text><circle cx="166" cy="271" r="7" fill="#facc15"/><path d="M318 250V206" stroke="#facc15" stroke-width="2.5"/><path d="M318 196l-6 11h12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M318 250V206"/></circle><text x="318" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">Voltar é caro?</text><text x="318" y="290" font-size="15" font-weight="700" text-anchor="middle" fill="#facc15">Sobe um degrau.</text></svg>
+```
+
+Cada degrau tem quem aprova e o que a página precisa trazer. As exigências se somam: o nível 3 pede também o que o 2 pede. Preenchida para o Banco Alameda:
 
 | nível e alcance | exemplo no banco | quem aprova | o que a página exige |
 |---|---|---|---|
-| 1, um time, reversível | trocar a biblioteca de datas da tela | liderança técnica do time | registro curto |
-| 2, vários componentes de um sistema | o ADR 7: a tela, a ativação e o aviso ao atendimento | liderança técnica do sistema | comentários de quem é vizinho, de preferência; há dado pessoal? |
-| 3, vários times | um serviço único de avisos para todos os canais | arquitetura | comentários obrigatórios, custo básico, superfície de ataque (as portas novas por onde alguém pode entrar) |
-| 4, uma unidade de negócio | trocar o fornecedor do cadastro de contas | arquitetura e gerência do negócio | custo total em 3 anos, análise de privacidade |
-| 5, a organização toda | "dado pessoal não entra em teste sem proteção" | arquitetura, negócio e jurídico | todos os campos, avaliação de impacto, trilha de auditoria, revisão anual |
+| **1 operacional**: um time, reversível | trocar a biblioteca de datas da tela | liderança técnica do time | registro curto |
+| **2 componente**: vários componentes de um sistema | o ADR 7: a tela, a ativação e o aviso ao atendimento | liderança técnica do sistema | comentários de quem é vizinho, de preferência; há dado pessoal? |
+| **3 plataforma**: vários times | um serviço único de avisos para todos os canais | arquitetura | comentários obrigatórios, custo básico, superfície de ataque (as portas novas por onde alguém pode entrar) |
+| **4 estratégico**: uma unidade de negócio | trocar o fornecedor do cadastro de contas | arquitetura e gerência do negócio | custo total em 3 anos, análise de privacidade |
+| **5 princípio**: a organização toda | "dado pessoal não entra em teste sem proteção" | arquitetura, negócio e jurídico | todos os campos, avaliação de impacto, trilha de auditoria, revisão anual |
+
+O nível costuma ser descoberto em uma conversa. Tomás abriu o ADR 7 como nível 1: "é a nossa tela". Yara perguntou quem atenderia as ligações de quem visse "pendente". A tela, a ativação e o aviso ao atendimento mudavam juntos, e o registro passou ao nível 2. Nada na tela tinha mudado. Mudou quem precisava ser ouvido.
+
+O segundo critério também aparece em coisa pequena. A biblioteca de datas é nível 1 enquanto só desenha a tela. Se ela passar a gravar datas em milhões de contas, trocar de ideia exige converter tudo, e a mesma escolha vira nível 2.
 
 Duas regras sustentam a tabela. **O nível 1 não passa pela arquitetura.** Se passar, ela vira fila, e os times aprendem a decidir antes e registrar depois. **Quem aprova assina junto.** "A arquitetura não deixou" dá lugar a "a decisão foi esta, estas pessoas a assinaram, por este motivo".
 
-A escada também pode virar burocracia. A cada trimestre, conte quantas decisões caíram em cada nível e quantos dias esperaram. Se quase tudo sobe para o 3, a descrição dos níveis está errada. Se ninguém usa o 4, junte-o a um vizinho. O fórum que recebe as que sobem é assunto de [aula:board]; o prazo de cada nível, de [aula:relogiodecisao].
+### O que um programa confere, e o que fica com as pessoas
+O `adr_hub` transforma parte do modelo em regra que o programa cobra. Lemos o código da versão 3, a que está em uso, em 30 de dezembro de 2026. Ele não é uma cópia da tabela, e as diferenças ensinam:
+
+| assunto | no modelo | no projeto publicado |
+|---|---|---|
+| quem aprova | muda com o nível | igual em todos: outra pessoa, com permissão para aprovar; ninguém aceita o próprio registro |
+| opções comparadas | a tabela não diz a partir de que nível | campo obrigatório a partir do 3 |
+| custo | básico no 3, de três anos no 4 | campo obrigatório a partir do 4 |
+| privacidade | pergunta no 2, análise no 4 | campo obrigatório a partir do 4 |
+| evidência ligada | não é uma linha da tabela | sem ela, os níveis 4 e 5 não são aceitos |
+| pedido de comentários | obrigatório a partir do 3 | existe como tipo de registro, e o programa não o exige |
+| nível 5 | jurídico, avaliação de impacto, revisão anual | pede o mesmo que o 4 |
+
+O projeto acrescenta uma regra que vale copiar: **um registro de nível menor não substitui um de nível maior**. Um time não derruba, sozinho, um princípio da organização. E o registro 0002 do próprio projeto avisa que a regra de aprovação deve mudar quando algum nível pedir duas pessoas ou um grupo com nome. Até lá, a assinatura do jurídico depende de gente que conhece a tabela. O programa vê se o campo tem texto. Se o nível está certo, só uma pessoa diz.
+
+### Onde a escada para de ajudar
+Outras respostas ao mesmo problema usam menos degraus. O governo britânico usa quatro, todos por alcance. A carta da Amazon aos acionistas separa só dois tipos de decisão, pela volta: a que não tem retorno pede método e consulta, e a que se reabre fica com uma pessoa ou um grupo pequeno [@bezos2016, p. 5]. O modelo desta aula junta os dois critérios, e paga por isso com mais regras. Em uma empresa estudada com quinze entrevistas, a escada que existia na prática tinha dois degraus: o time decidia sobre os seus componentes, e o que passava dele subia para grupos de arquitetura ou para um comitê técnico [@dasanayake2017, p. 5].
+
+Regra demais tem custo medido. Bert George e colegas reuniram 25 estudos sobre regras que pesam sem ajudar, 20 deles no setor público. A relação com o desempenho da organização é negativa e pequena, −0,11 em uma escala que vai de −1 a 1. Com a satisfação e a motivação de quem trabalha, é de −0,15. E o peso é maior quando a regra foi criada **pela própria organização**, e não imposta de fora [@george2021, p. 17, 21 e 22 do manuscrito]. São, na maioria, respostas a questionários, que mostram associação. Nenhum estudo tratou de registros de decisão. O recado cabe aqui mesmo assim: esta escada é regra da casa, e cada degrau precisa merecer o lugar.
+
+A cada trimestre, conte quantas decisões caíram em cada nível e quantos dias esperaram. Se quase tudo sobe para o 3, a descrição dos níveis está errada. Se ninguém usa o 4, junte-o a um vizinho. Uma empresa de três times pode começar com três degraus: um time, vários times, todo mundo. Os defeitos de quem usa mal a escada estão em [aula:antiadr]. O fórum que recebe as que sobem é assunto de [aula:board]; o prazo de cada nível, de [aula:relogiodecisao].
 
 ## O direito administrativo resolveu este problema antes
 Há uma área que discute há mais de um século o que é uma decisão bem justificada: o direito público. O Estado decide sobre a vida das pessoas, e elas precisam poder contestar. A lei brasileira do processo administrativo federal exige que certos atos sejam **motivados**, com indicação dos fatos e dos fundamentos jurídicos. A motivação deve ser explícita, clara e congruente [@lei9784, art. 50].
@@ -468,7 +498,7 @@ Quando **não** escrever: a escolha se desfaz em um dia e não vai parecer estra
 ## O ADR 7, completo
 **ADR 7: mostrar a conta como pendente até a confirmação**
 
-**Situação.** Aceito em 7 de maio de 2026 por Lia (produto), Tomás (engenharia) e Yara (atendimento). Apoia-se em: ADR 2, ativação feita pelo sistema central.
+**Situação.** Nível 2, componente. Proposto em 4 de maio de 2026 por Lia (produto) e Tomás (engenharia). Aceito em 7 de maio por Nair, liderança técnica do sistema de contas, depois de ouvir Yara (atendimento). Apoia-se em: ADR 2, ativação feita pelo sistema central.
 
 **Contexto.** Fatos: a ativação leva até um dia, conforme o painel de abril; 3 de cada 100 falharam no mês. Suposição: o sistema central não muda neste ano, a confirmar com a área dona dele. Pressão: a tela nova estreia em 20 de maio.
 
@@ -480,16 +510,16 @@ Quando **não** escrever: a escolha se desfaz em um dia e não vai parecer estra
 
 **Rever se** a ativação passar a levar menos de um minuto, se as falhas caírem abaixo de 1 em cada 1.000 ou se os contatos passarem de 80 por semana.
 
-São cerca de 200 palavras. Os números são inventados. A aula [aula:adrmodelo] constrói outro registro, do começo ao fim.
+São cerca de 250 palavras. Os números são inventados. A aula [aula:adrmodelo] constrói outro registro, do começo ao fim.
 
 ## O ADR 1: como este banco decide
 O primeiro registro de uma pasta deveria ser sobre o próprio processo. Sem ele, cada ADR reabre a discussão sobre quem pode aprovar. Este também é fictício.
 
-**Situação.** Aceito em 2 de março de 2026 por Lia (produto), Tomás (engenharia) e a gerência de arquitetura.
+**Situação.** Nível 5, princípio: vale para o banco inteiro. Proposto por Lia (produto) e Tomás (engenharia). Aceito em 2 de março de 2026 pela gerência de arquitetura, pela diretoria de produtos e pelo jurídico.
 
 **Contexto.** Em fevereiro, 11 decisões esperaram a mesma reunião, 9 dias em média. Sete envolviam um time só.
 
-**Decisão.** Usamos os cinco níveis, e o time aprova o nível 1 sozinho. Um registro passa por proposto, em comentário e aceito ou recusado; depois, pode ser substituído ou aposentado. Ele fica na pasta do sistema, e os de nível 3 a 5 entram também no índice comum. Partes obrigatórias: fatos, opções com o motivo da recusa, o que piora e quem assina.
+**Decisão.** Usamos os cinco níveis: operacional, componente, plataforma, estratégico e princípio. O time aprova o nível 1 sozinho. Quem propõe indica o nível, e quem aprova confirma. Um registro passa por proposto, em comentário e aceito ou recusado; depois, pode ser substituído ou aposentado. Ele fica na pasta do sistema, e os de nível 3 a 5 entram também no índice comum. Partes obrigatórias: fatos, opções com o motivo da recusa, o que piora e quem assina.
 
 **Alternativas.** *Tudo passa pela arquitetura.* Dá uma visão única. Recusada: 7 de 11 esperariam sem precisar. *Cada time decide tudo.* Acaba com a espera. Recusada: 4 de 11 atingiam outros times.
 

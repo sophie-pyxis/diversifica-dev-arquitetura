@@ -617,6 +617,23 @@ The **standards** model bets on repetition. Its strong point comes from Garicano
 
 This lesson's position is that the three answer different questions and combine: a standard for what repeats, advice for what someone outside feels, a level for what creates a common obligation, and triggers based on facts for what people do not notice. It is an opinion, supported by argument and by cases, and not by an experiment that compared the four.
 
+### If the question leaves the team, the level says which desk it goes to
+"Ask" leaves a gap: ask whom? The five-level model by the course's author, presented in [aula:adr], helps to choose the desk. It runs from level 1, operational, where the team decides, to level 5, principle, where architecture, business and legal sign. The use that suits this lesson differs a little from the original, and the adaptation is ours: **the level of a question is that of the rule it touches, and not that of the team asking**.
+
+| question | which rule it touches | level | what the team does |
+|---|---|---|---|
+| log format, queue name | a standard for every team | 3, already decided | follows it |
+| sending time | none; customer service feels it | 1 | listens to customer service, decides and records it in one line |
+| tax number in the message | the bank's personal data policy | 5 | asks the privacy team |
+
+The tax number shows why this matters. Rui said: "the message is ours, so it's level 1". The message does belong to the team. The rule about where a tax number may appear does not. A team can apply one of the bank's principles. Making an exception to it, or deciding a case it did not foresee, belongs to those who sign it. It is an answer to the weak point of levels, the reach that misleads: Aline did not have to work out how many people would see the locked screen. She had to notice which rule was on the table.
+
+The author's published project, [adr_hub](https://github.com/sophie-pyxis/adr_hub), has a similar rule for records already accepted: one at a lower level cannot replace one at a higher level.
+
+The level also measures the rigour of the question. For level 2, a message with two options will do. For level 5, take the complete question, with what happens if nobody answers.
+
+There is a limit, and it lies in Garicano's sum: each step charges time to those who climb and to those who answer. If three teams have taken the same question about tax numbers to level 5, the fourth should not need to. The answer becomes a standard, and the question is now settled. **A healthy ladder empties its own upper steps.** If the privacy queue only grows, a published standard is missing, and telling teams to ask less will not solve it.
+
 ## When the one with the question is a program
 Agents based on language models write code, open change requests and make choices. The question "when should I stop and ask?" has become an engineering problem, and recent results look a good deal like the human case.
 
@@ -641,6 +658,7 @@ For use in your team today, without waiting for the research to end: give the ag
 - The limit for asking depends on the size of the damage, and changes when the reach grows.
 - The feeling of certainty is worth little where feedback does not arrive.
 - Swap "is it risky?" for facts that can be checked: personal data, money, deletion, growth, another team, regulation.
+- To know whom to ask, look at the level of the rule the question touches, and not at the size of the team.
 - Say what happens if nobody answers, and make silence lead to the safe option.
 - Waiving the question does not waive the check.
 - Every good answer should become a standard, with a reason, a date and the field "does not apply to".

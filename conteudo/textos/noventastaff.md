@@ -428,6 +428,10 @@ A segunda linha evita metade dos conflitos do trimestre. Um papel sem chefia viv
 
 A linha "o que não é meu" protege a pessoa de si mesma. Quem chega querendo ajudar aceita tudo o que aparece, e no dia 60 descobre que virou o reforço permanente da equipe mais barulhenta.
 
+O acordo também avisa quando o papel começa a mudar sem ninguém ter combinado. Na sexta semana, o caixa escreve "manda para a Aruana aprovar", e a entrega pede "meio dia de Aruana", como quem reserva uma máquina. Para uma equipe, ela virou aprovação. Para a outra, um recurso. Nenhuma das duas coisas está na página. Na prática da autora, essa conversa acontece cedo e começa por uma pergunta: "queria alinhar como vocês veem o que eu faço". Aruana leva a página e pergunta o que a equipe precisava naquele dia. Às vezes a resposta corrige o acordo, e não a equipe.
+
+Há ainda um risco no cabeçalho da tabela: só duas pessoas combinaram aquilo. Se Estela mudar de cargo em agosto, some quem sabe por que o papel existe. Isso é comum em empresas, e não é traição. Por isso a página fica onde as quatro equipes a leem, e Aruana cuida da relação com cada uma antes de precisar dela. O que fazer quando o apoio de quem patrocina esfria está em [aula:patrocinio].
+
 ## Escolher a primeira entrega: alcance, reversão e plateia
 A primeira passada usou dois critérios, alcance e tempo. A seção sobre o erro caro acrescenta um terceiro, a **reversão**. Falta um quarto, que serve para desconfiar de si mesma.
 

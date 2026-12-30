@@ -240,6 +240,17 @@ It is a portrait of Wagner. He wrote a lot about **how** he measured and almost 
 For your page, there is one more uncomfortable lesson. If you write "cuts failures by 90%", the number will do the work alone, and hardly anyone will ask where it came from. The origin has to come attached to it, in the same sentence: "cuts failures by 90%, according to the supplier; we have not tested it". In a note in the annex, nobody will look for it.
 
 # linhas
+## Before the first line: who uses it, when and to decide what
+Wagner wrote twelve pages because he started from what he had. In the author's practice, a document starts only after three answers.
+
+1. **Who will use it?** A name. "The directors" do not open files. Teresa does.
+2. **When?** Between two meetings, before 20 March. That already settles the size.
+3. **What decision will they take with it?** Rent, repair or replace.
+
+Without an answer, do not start. Ask. Weeks later, a coordinator in the network asks Wagner for "a survey of all the systems". It would be three weeks of work. He asks: "who will use it, and to decide what?". She thinks for a moment. "Me, on Thursday. I want to know whether we can cancel one of the licences." The survey became four lines, delivered that same afternoon.
+
+After delivery, the measure is use. Did they read it? Did they ask a question that only a reader would ask? Did they quote it in a meeting where you were not present? If the answer is no, change the **format** first, and the content only afterwards. A correct page that nobody opened may need another title, another moment or a conversation. Before you touch it, check that the decision still exists. Sometimes it has already been taken, and the text arrived late. These are rules from experience, and no study cited here has tested them.
+
 ## Request: a sentence that can come back with "yes" written beside it
 In December 1968, Henry Kissinger wrote a memo to the president-elect of the United States about how to organise foreign policy decisions. It is long, and it starts by apologising for its length. But it carries an attachment that matters to this lesson: a summary of each part, with the **recommended action** beside it, to be approved one by one [@frus1968, p. 1-2].
 
@@ -250,6 +261,14 @@ That small "no" is what a good request makes possible. If the text had carried a
 1. **Can someone write "yes" or "no" beside it?** "We ask for support for the project" does not pass.
 2. **Does it join two decisions?** "Approve the rental and hire one person" is two lines.
 3. **Does the reader have the power to say yes?** If the decision belongs to the board, the request to Teresa is "take this to the board on the 12th".
+
+The author uses a sentence in four parts to recommend. With the library case: "**I recommend** renting the system for twelve months. **The main reason** is the nine outages of the quarter. **The risk of not doing it now** is another quarter with a queue out on the pavement. **I need your approval** by 20 March". Compare it with "might the rental perhaps be suitable?". The second sounds polite and hands back to Teresa work that Wagner has already done.
+
+Firmness is not pretending to be certain. The recommendation grows stronger when it says how much is known and what would bring it down: "The outages are in the front desk's log. I have not tested the supplier's promise. If a two-week trial shows more than one outage, I withdraw the recommendation".
+
+Does stating a doubt cost trust? It depends on the form. Anne Marthe van der Bles and colleagues showed 1,122 people a short text with a number, such as how many people were unemployed in the United Kingdom. Some also read a vague sentence, saying it could be somewhat higher or lower, and they trusted the number and its publisher less. Others read the range in figures, and trust did not fall detectably [@vanderbles2020]. These are public facts, and not workplace recommendations. The clue that remains is to swap "perhaps" for a size.
+
+Give the recommendation and open the debate. The exception is when your position could silence those who disagree. In that case, listen first and speak last.
 
 ## Reason: the fact that hurts, with its source in the same sentence
 The lesson's list asks for one reason. The temptation is to give four. The lesson on the pyramid shows why the weak ones get in the way of the strong. Here another condition comes in, that of checking. The reason is the only part of the page in which Teresa can compare the text with what she saw herself. If she was there on the day the queue reached the pavement, "it went down nine times in the quarter" gains the weight of a witness.

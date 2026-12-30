@@ -72,6 +72,10 @@ Research shows that the second question is nearly always answered by people **wi
 
 One detail in the study describes a role better than many definitions. An interviewee says that you take on the role while the system is being designed and, when that is over, you go back to being an ordinary developer [@borowa2026arq, p. 11]. It is a hat, with a time to put it on and a time to take it off.
 
+The title also misleads from one company to another. Mayara Figueiredo and colleagues interviewed 22 people from nine companies in Brazil. In five of them, whoever held the title of software architect did the work that the study classes as solution architecture. In two of those five, the same title also covered the people close to the code [@figueiredo2014, p. 1240]. Another survey, of 105 professionals, shows the reverse: 59% said their company has nobody hired as a software architect, and 68% that someone without the title does the work [@gracianoneto2025, p. 5].
+
+So when Íris joins the cinema chain with the same title as Nara, the first conversation is not about the title. “Tell me about your last Tuesday”, says Nara. Íris spent the morning with the people who write the app and the afternoon trying out an idea. Nara's Tuesday was almost all outside the team: the door staff, the supplier of the reader, the directors. These are two jobs with one name. They write two lines and send them to the team: “for what stays inside the app, talk to Íris; for what the door staff and the supplier also feel, talk to Nara”. The name on the badge stays the same. What each of them does is now known to whoever needs to ask. The lesson [aula:arqpapeis] shows five of these days side by side.
+
 ## Five neighbours that look like a role
 | Word | What it describes | How it gets confused with a role |
 |---|---|---|

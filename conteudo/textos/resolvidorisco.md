@@ -617,6 +617,23 @@ O modelo de **padrões** aposta na repetição. O ponto forte vem da conta de Ga
 
 A posição desta aula é que os três respondem a perguntas diferentes e se combinam: padrão para o que se repete, conselho para o que alguém de fora sente, nível para o que cria obrigação comum, e gatilhos de fato para o que as pessoas não percebem. É uma opinião, apoiada em argumento e em casos, e não em um experimento que tenha comparado os quatro.
 
+### Se a dúvida sai da equipe, o nível diz para qual mesa
+"Pergunte" deixa uma lacuna: a quem? O modelo em cinco níveis da autora do curso, apresentado em [aula:adr], ajuda a escolher a mesa. Ele vai do nível 1, operacional, em que o time decide, ao 5, princípio, em que arquitetura, negócio e jurídico assinam. O uso que cabe nesta aula é um pouco diferente do original, e a adaptação é nossa: **o nível da dúvida é o da regra em que ela toca, e não o da equipe que pergunta**.
+
+| dúvida | em que regra toca | nível | o que a equipe faz |
+|---|---|---|---|
+| formato do log, nome da fila | padrão de todos os times | 3, já decidido | segue |
+| horário do envio | nenhuma; o atendimento sente | 1 | ouve o atendimento, decide e registra em uma linha |
+| CPF no texto do aviso | política de dados pessoais do banco | 5 | pergunta à área de privacidade |
+
+O CPF mostra por que isso importa. Rui dizia: "o aviso é nosso, então é nível 1". O aviso é mesmo da equipe. A regra sobre onde um CPF pode aparecer não é. Uma equipe pode aplicar um princípio do banco. Abrir exceção a ele, ou decidir um caso que ele não previu, cabe a quem o assina. É uma resposta ao ponto fraco dos níveis, o alcance que engana: Aline não precisou calcular quantas pessoas veriam a tela bloqueada. Precisou notar qual regra estava na mesa.
+
+O projeto publicado da autora, o [adr_hub](https://github.com/sophie-pyxis/adr_hub), tem uma regra parecida para registros já aceitos: o de nível menor não substitui o de nível maior.
+
+O nível também mede o rigor da pergunta. Para o nível 2, uma mensagem com duas opções resolve. Para o 5, leve a pergunta completa, com o que acontece se ninguém responder.
+
+Há um limite, e ele está na conta de Garicano: cada degrau cobra tempo de quem sobe e de quem atende. Se três equipes levaram ao nível 5 a mesma dúvida sobre CPF, a quarta não deveria precisar. A resposta vira padrão, e a dúvida passa a estar resolvida. **Uma escada saudável esvazia os próprios degraus de cima.** Se a fila da privacidade só cresce, falta padrão publicado, e pedir às equipes que perguntem menos não resolve.
+
 ## Quando quem tem a dúvida é um programa
 Agentes baseados em modelos de linguagem escrevem código, abrem pedidos de mudança e escolhem. A pergunta "quando parar e perguntar?" virou um problema de engenharia, e os resultados recentes lembram muito o caso humano.
 
@@ -641,6 +658,7 @@ Para usar na sua equipe hoje, sem esperar o fim da pesquisa: dê ao agente a mes
 - O limite para perguntar depende do tamanho do estrago, e muda quando o alcance cresce.
 - A sensação de certeza vale pouco onde o retorno não chega.
 - Troque "é arriscado?" por fatos que se conferem: dado pessoal, dinheiro, apagar, crescer, outra equipe, norma.
+- Para saber a quem perguntar, olhe o nível da regra em que a dúvida toca, e não o tamanho da equipe.
 - Diga o que acontece se ninguém responder, e faça o silêncio levar à opção segura.
 - Dispensar a pergunta não dispensa a conferência.
 - Toda boa resposta deveria virar padrão, com motivo, data e o campo "não vale para".

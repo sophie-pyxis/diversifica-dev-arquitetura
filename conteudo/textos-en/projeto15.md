@@ -308,6 +308,22 @@ The fourth comes from what was learned in ERP and CRM. With 2,000 top-ups a day,
 
 There is an accounting question hidden here, and it is not one for architecture: is money received for a ride that has not happened yet revenue? Take it to the accountant before choosing the account. The design only guarantees that she has both numbers, what was received and what has already been travelled.
 
+### The level says who signs and shows what is missing from the page
+Each record handed in carries three more lines: the level, who proposed it and who signs it. The ladder of five levels is an original model by Sophie Pyxis, the author of the course, and is explained in [aula:adr]. Reach chooses the step, and a costly undoing moves it up one. Applied to Linha Verde:
+
+| Record | Level, and why | Who signs | What the level asks for and is still missing |
+|---|---|---|---|
+| 1. Waves and facade | **4 strategic**: it reaches the whole co-operative and its money | Zuleica, as chair, and Nair, for architecture | total cost over 3 years and a privacy analysis |
+| 2. Counter first | **3 platform**: it changes the work of three teams | Nair, after comments from the counter | nothing |
+| 3. One ride with no signal | **4 strategic**: it is a rule about charging, and not a detail of the reader | Zuleica and Nair, after hearing the drivers | a privacy analysis: the debt stays tied to the card |
+| 4. One posting a day | **3 platform**: it would be 2, and redoing closed months in the ERP is expensive | Nair, with the accountant among the comments | nothing |
+
+The last column is the one that does the work. The question about personal data was on sheet 6 with a date of 30 March, four weeks **after** the signature. Level 4 asks for it before. The honest way out is to ask for less: on 2 March, Zuleica signs only as far as gate 0, which moves no credit anywhere. The other gates wait for the missing fields.
+
+Notice, too, what is not in the table. The library that generates the request key is level 1, operational. The team decides and writes a few lines. Asking the chair for that teaches her to sign without reading.
+
+Does signing change the decision? In a forecasting tournament with over a thousand people assigned to groups at random, those who were held to account did better [@chang2017, p. 610]. It was not architecture. And someone who answers only for the process may shelter behind custom [@chang2017, p. 612]. That is why the record asks for the name **and** the reason.
+
 ## The rules: what each one watches, where it runs and who wakes up
 | Rule | Where it runs | When it fails |
 |---|---|---|
@@ -491,6 +507,8 @@ The six sheets below are the level's project, ready for the room. All of it is f
 ::: exemplo Sheet 1. The sentence
 **We ask for** authorisation to switch the card top-up, gate by gate, and 162,000 to keep two systems for up to nine months (18,000 a month). Who decides: the chair, on 2 March.
 
+**What the signature on 2 March releases.** Gate 0 only. The others wait for the cost over three years and the privacy analysis, which ADR 1 does not have yet.
+
 **We claim** that nobody loses credit and that no bus stops because of the switch. Weakest evidence this sentence depends on: **C**, the copy to the legacy system, tested in a model and not yet in production.
 
 **Deadline.** Four chances in ten of finishing in three months; nine in ten, in nine. We come back here in the third month with the real figures.
@@ -513,13 +531,13 @@ The six sheets below are the level's project, ready for the room. All of it is f
 :::
 
 ::: exemplo Sheet 3. The decisions
-**ADR 1. Waves behind a facade.** *Context:* 40 thousand cards, buses that do not stop. *Decision:* divert 5%, 25% and 100%. *Price:* two systems and one part in everyone's path. *Turned down:* single switch; API over the legacy system. *Review if:* the check finds an unexplained difference, or the ninth month goes by.
+**ADR 1. Waves behind a facade.** *Context:* 40 thousand cards, buses that do not stop. *Decision:* divert 5%, 25% and 100%. *Price:* two systems and one part in everyone's path. *Turned down:* single switch; API over the legacy system. *Review if:* the check finds an unexplained difference, or the ninth month goes by. *Level:* 4, strategic. *Proposed by:* Caíque. *Signed by:* Zuleica and Nair, for now as far as gate 0.
 
-**ADR 2. The counter joins the facade before the first wave.** *Context:* three in every ten top-ups are in cash and are written straight to the legacy system. *Decision:* replace the counter screen first, with the wave at 0%. *Price:* four more weeks and training for eight people. *Turned down:* copying in both directions, because it creates two owners ([aula:bidirecional]); leaving the counter to the end, because a card in the wave would have two balances. *Review if:* the counter queue goes above ten minutes.
+**ADR 2. The counter joins the facade before the first wave.** *Context:* three in every ten top-ups are in cash and are written straight to the legacy system. *Decision:* replace the counter screen first, with the wave at 0%. *Price:* four more weeks and training for eight people. *Turned down:* copying in both directions, because it creates two owners ([aula:bidirecional]); leaving the counter to the end, because a card in the wave would have two balances. *Review if:* the counter queue goes above ten minutes. *Level:* 3, platform. *Proposed by:* Caíque. *Signed by:* Nair, after a week of comments with the counter. *New door for an attacker:* the counter screen, with one login per person.
 
-**ADR 3. With no signal, the bus accepts one ride.** *Decision:* the reader uses the overnight list; if the balance does not cover it, it allows one ride and charges later. *Price:* up to 900 a month in unpaid rides, an estimate. *Turned down:* refusing the ride, because it leaves someone at the stop through our own failure. *Who decided:* the chair and the drivers, and not technology. *Review if:* it goes above 2,000 in a month.
+**ADR 3. With no signal, the bus accepts one ride.** *Decision:* the reader uses the overnight list; if the balance does not cover it, it allows one ride and charges later. *Price:* up to 900 a month in unpaid rides, an estimate. *Turned down:* refusing the ride, because it leaves someone at the stop through our own failure. *Review if:* it goes above 2,000 in a month. *Level:* 4, strategic. *Proposed by:* Davi, for the drivers. *Signed by:* Zuleica and Nair. *Over three years:* up to 32,400.
 
-**ADR 4. One posting a day in the ERP.** *Decision:* a total by means of payment, with a count and an identifier for the day. *Price:* the ERP cannot answer whose top-up each one was. *Turned down:* one document per top-up, 60,000 a month. *Review if:* accounts need the detail more than twice a month.
+**ADR 4. One posting a day in the ERP.** *Decision:* a total by means of payment, with a count and an identifier for the day. *Price:* the ERP cannot answer whose top-up each one was. *Turned down:* one document per top-up, 60,000 a month. *Review if:* accounts need the detail more than twice a month. *Level:* 3, platform. *Proposed by:* Rogério, who leads the app. *Signed by:* Nair, with the accountant among the comments.
 :::
 
 ::: exemplo Sheet 4. Threats and rules
@@ -551,7 +569,8 @@ The six sheets below are the level's project, ready for the room. All of it is f
 | Can the facade take the fifth working day? | A queue in the app when wages come in | Nair, before gate 2 |
 | The facade's two copies share the same power supply | Everyone without top-ups | Caíque, by 20 March |
 | Does the reader on 14 old buses understand the new list? | 14 buses not charging | Davi, at the garage, by 9 March |
-| How long do we keep where each person has been? | Personal data without a reason | Zuleica with the legal office, by 30 March |
+| How long do we keep where each person has been? | Personal data without a reason | Zuleica with the legal office, by 30 March, before gate 1 |
+| What does ADR 1 cost over three years? | Signing the price of nine months as if it were the whole | Accounts and Caíque, by 20 March |
 | Does the ERP supplier charge for the daily posting? | An unexpected bill | Accounts, before gate 0 |
 
 **What this sheet cannot list:** what nobody thought of. Three people from outside the team read it: a driver, a counter clerk and the accountant. The second added the line about the old buses.
@@ -577,7 +596,7 @@ There are 20 points. Use it for yours and for someone else's.
 |---|---|---|---|---|
 | **The sentence** | A topic or an adjective | A claim that can be false | Also says who decides, when, and what would make you stop | 1 |
 | **The drawing** | Boxes with no verbs | Coherent context and containers | All the people and all the arrows, with what happens on failure | 2 |
-| **The decisions** | Only what was chosen | Alternatives, price and review | The expensive decisions are all there, and one was taken by someone outside technology | 1 |
+| **The decisions** | Only what was chosen | Alternatives, price and review | The expensive decisions are all there, each with its level, who proposed it, who signs it and the fields the level asks for. Someone outside technology took at least one | 1 |
 | **The rules** | "We will test it" | One runs and has already failed once | Every threat has a rule, a place and a person, or a declared gap | 2 |
 | **The migration** | A date | Gates with criteria | The last day of the way back, evidence that the data goes back and a deadline with its chance | 2 |
 | **The evidence** | "Tested" | The kind of evidence beside the claim | The sentence at the top does not exceed the weakest evidence | 1 |
@@ -611,6 +630,31 @@ The third step is the one panels remember. A green screen asks for trust. A scre
 | Who removes the temporary part? | A person, a date and a rule that demands it |
 | What does the ERP see of this? | The three numbers that have to match |
 | What would you do with twice the money? | A gap that would leave the list. "Nothing" will do too, if it is true |
+
+## A written answer: "architecture blocked it"
+The panel wants to see the rule that fails something. The team wants to see what you do with the person whose work failed. This part of the hand-in is a message.
+
+::: exercicio Monday, 8.10 am
+The shortcut that linked the facade to the balances was failed on Friday. Rogério, who leads the app, writes to Zuleica, copying Nair:
+
+"In our version, the credit showed up at once. Architecture blocked it. Davi asks me about it every day at the terminal, and, frankly, this facade is no good."
+
+What Nair knows:
+
+1. The automatic message said only "rule 1 failed".
+2. ADR 1, signed by Zuleica and by her, says that the balances have one owner.
+3. The repair, having the facade ask instead of write, was suggested in a comment at 7 pm on Friday. Nobody told Rogério.
+4. Rogério measured 40 top-ups in the late afternoon. Six went over the 3 seconds the design promises.
+
+Write Nair's answer, in up to ten lines, copying Zuleica. Then, in two lines, say what hypothesis you form about what lies behind the message and how you would check it.
+:::
+::: solucao
+**An answer that holds up.** "Rogério, you are right on two points. Friday's notice quoted the rule without giving the reason, and our suggestion sat in a comment that nobody showed you. The rule exists because, with two parts writing, the same top-up can be added twice. It is in ADR 1, which Zuleica and I signed. Davi needs to see the credit early, and that still stands: I propose that the facade ask the new top-up service. Shall we look at it together today, at 2 pm? Your six slow top-ups are a problem with the design, and not with your team. I will bring the facade's measurements on Wednesday. If it does not fit within the 3 seconds, the ADR goes back to the table."
+
+**The hypothesis.** The facade took away a choice that used to belong to the app team, and perhaps that is what bothers them. Check by asking, at 2 pm: "what did you stop deciding because of it?". Whatever the answer, 6 in 40 are still slow. **An objection can arrive with a fear beside it and be right.**
+
+**Marking, 10 points.** Acknowledged architecture's two failures: 2. Gave the reason for the rule in a sentence Davi would understand: 2. Took the six top-ups seriously, with a name and a date: 2. Offered a path that serves Davi: 1. Said what would reopen the decision: 1. Treated Rogério's motive as a question: 2. Lose 3 for asking Zuleica to impose the rule, and 3 for talking to her about Rogério's character.
+:::
 
 ## Exercises
 Companies, people and figures are fictional.
@@ -757,7 +801,7 @@ Work in a pair, if you can. Each meeting takes an hour and a half.
 
 1. **The sentence and the people.** Write the claim. List who uses, who operates, who pays and who loses. Talk to one of those people before the second meeting.
 2. **The drawing and the arrows.** Context, containers and the table with the "if it fails" column. Count the arrows with no threat.
-3. **Decisions and rules.** Three to five ADRs. Get **one** rule running, and make it fail in front of your partner.
+3. **Decisions and rules.** Three to five ADRs, with level and signature. Get **one** rule running, and make it fail in front of your partner.
 4. **Migration and gaps.** Gates, last day of the way back, deadline with its chance. Write sheet 6 and hand it to someone from outside, with one question: "who uses this and is not here?".
 
 Then swap with another pair and mark with the table. Your dossier improves the moment you read someone else's.

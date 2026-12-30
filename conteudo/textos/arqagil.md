@@ -303,6 +303,34 @@ Esse custo não entrou na conta da parte anterior, e é humano. Três tempos na 
 
 Para um time de oito pessoas, a tradução é modesta. Uma pessoa por sprint cuida da janela, em rodízio, com algumas horas protegidas. O rodízio ensina todo mundo a olhar à frente e impede que a tarefa vire castigo de alguém.
 
+### A sprint de Lia, do primeiro ao último dia
+Falta ver como esse trabalho cabe na agenda de quem faz arquitetura de soluções. Lia, da prefeitura, acompanha o time da poda. A sprint do mapa tem dez dias úteis, e ela não criou nenhuma reunião. O desenho dos dias é modelo desta aula, a partir da prática da autora.
+
+| Dia | O time | Lia | O que fica |
+|---|---|---|---|
+| 1 | Planeja a entrega do mapa | Ouve e faz uma pergunta: "qual destas partes encosta em outra área?" | Uma restrição com nome e data |
+| 2 e 3 | Começa a construir | Senta uma hora com Ivo e desenha junto o ponto sem endereço | Uma foto do quadro |
+| 4 | Constrói | Passa a manhã na rua com a equipe de Nilza | Um caso que ninguém tinha: a árvore entre duas praças |
+| 5 | Decide como guardar o ponto | Ajuda a escrever o registro, em dez linhas. Quem assina é o time | O motivo, para daqui a seis meses |
+| 6 e 7 | Constrói e testa | Olha duas sprints à frente com Samuel e manda o pedido de autorização | A fila dos outros começa a andar |
+| 8 | Junta as partes | Pergunta a Ivo o que ficou diferente do combinado | Uma correção no desenho |
+| 9 | Mostra o mapa | Assiste e anota só o que surpreendeu | Uma suposição derrubada |
+| 10 | Conversa sobre a sprint | Pergunta que peça atrasou alguém e que peça ninguém usou | O horizonte da próxima |
+
+No dia 5, Ivo aparece com uma dúvida. "Você aprova este campo novo?"
+
+"Alguém de fora do time vai ler esse campo?", pergunta Lia.
+
+"Não."
+
+"Então é seu. No dia 8 você me conta se ficou bom."
+
+A decisão pequena não esperou por ela, e o registro curto guarda o motivo. Que decisão fica com o time e qual sobe está nos níveis de [aula:adr].
+
+O dia 8 é o primeiro que se corta na pressa, e o que mais ensina. Rahul Premraj e colegas olharam, em um caso com métodos ágeis, as tarefas que voltavam para quem fazia arquitetura, e quiseram saber por que elas existiam. Muitas eram evitáveis, com conversa melhor entre a arquitetura e as outras pessoas e pequenos ajustes no processo [@premraj2011]. Lemos o resumo, que não traz os números. A pergunta de Lia no dia 8 é um jeito barato de encontrar essas voltas antes que virem tarefa.
+
+Com cinco times, a tabela não cabe em ninguém. Lia teria de escolher: os dias 1 e 8 com todos, e os dias 2 a 4 só com o time que mexe em algo comum. Escrever essa escolha evita que os outros quatro descubram sozinhos que ficaram sem ela.
+
 ## Em que ordem fazer as peças
 Quando há mais de uma peça a preparar, a ordem importa. Três regras resolvem a maioria dos casos, nesta sequência.
 

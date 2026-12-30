@@ -240,6 +240,17 @@ O mesmo grupo comparou essa procura com a oferta. Um programa de linguagem class
 Para a sua página, há ainda uma lição incômoda. Se você escrever "reduz as quedas em 90%", o número fará o trabalho sozinho, e quase ninguém perguntará de onde ele veio. A origem precisa vir colada nele, na mesma frase: "reduz as quedas em 90%, segundo o fornecedor; não testamos". Em uma nota no anexo, ela não será procurada.
 
 # linhas
+## Antes da primeira linha: quem usa, quando e para decidir o quê
+Wagner escreveu doze páginas porque começou pelo que tinha. Na prática da autora, um documento só começa depois de três respostas.
+
+1. **Quem vai usar?** Um nome. "A diretoria" não abre arquivo. Teresa abre.
+2. **Quando?** Entre duas reuniões, antes de 20 de março. Isso já decide o tamanho.
+3. **Que decisão vai tomar com isto?** Alugar, consertar ou trocar.
+
+Sem resposta, não comece. Pergunte. Semanas depois, uma coordenadora da rede pede a Wagner "um levantamento de todos os sistemas". Seriam três semanas de trabalho. Ele pergunta: "quem vai usar, e para decidir o quê?". Ela pensa um pouco. "Eu, na quinta. Quero saber se dá para cancelar uma das licenças." O levantamento virou quatro linhas, entregues na mesma tarde.
+
+Depois da entrega, a medida é o uso. Leram? Fizeram uma pergunta que só quem leu faria? Citaram o texto em uma reunião em que você não estava? Se a resposta for não, mude primeiro o **formato**, e só depois o conteúdo. Uma página certa que ninguém abriu pode precisar de outro título, de outra hora ou de uma conversa. Antes de mexer, confira se a decisão ainda existe. Às vezes ela já foi tomada, e o texto chegou tarde. São regras de experiência, e nenhum estudo citado aqui as testou.
+
 ## Pedido: uma frase que pode voltar com "sim" escrito ao lado
 Em dezembro de 1968, Henry Kissinger escreveu ao presidente eleito dos Estados Unidos um memorando sobre como organizar as decisões de política externa. Ele é longo, e começa pedindo desculpas pelo tamanho. Mas traz um anexo que interessa a esta aula: um resumo de cada parte, com a **ação recomendada** ao lado, para aprovar uma a uma [@frus1968, p. 1-2].
 
@@ -250,6 +261,14 @@ Esse "não" pequeno é o que um bom pedido permite. Se o texto trouxesse uma rec
 1. **Dá para escrever "sim" ou "não" ao lado dela?** "Solicitamos apoio ao projeto" não passa.
 2. **Ela junta duas decisões?** "Aprovar o aluguel e contratar uma pessoa" são duas linhas.
 3. **Quem lê tem poder para dizer sim?** Se a decisão é do conselho, o pedido a Teresa é "leve ao conselho no dia 12".
+
+A autora usa uma frase de quatro peças para recomendar. Com o caso da biblioteca: "**Recomendo** alugar o sistema por doze meses. **O motivo principal** são as nove quedas do trimestre. **O risco de não fazer agora** é passar mais um trimestre com fila na calçada. **Preciso da sua aprovação** até 20 de março". Compare com "será que o aluguel estaria adequado?". A segunda soa educada e devolve a Teresa um trabalho que Wagner já fez.
+
+Firmeza não é fingir certeza. A recomendação fica mais forte quando diz quanto se sabe e o que a derrubaria: "As quedas estão no registro do balcão. A promessa do fornecedor eu não testei. Se um teste de duas semanas mostrar mais de uma queda, retiro a recomendação".
+
+Dizer a dúvida custa confiança? Depende da forma. Anne Marthe van der Bles e colegas mostraram a 1.122 pessoas um texto curto com um número, como o de desempregados no Reino Unido. Uma parte leu também uma frase vaga, de que ele podia ser um pouco maior ou menor, e confiou menos no número e em quem o publicou. Outra parte leu a faixa em números, e a confiança não caiu de modo detectável [@vanderbles2020]. São fatos públicos, e não recomendações de trabalho. A pista que fica é trocar "talvez" por um tamanho.
+
+Dê a recomendação e abra o debate. A exceção é quando o seu cargo pode calar quem discorda. Aí ouça primeiro e fale por último.
 
 ## Motivo: o fato que dói, com a fonte na mesma frase
 A lista da aula pede um motivo. A tentação é pôr quatro. A aula da pirâmide mostra por que os fracos atrapalham os fortes. Aqui entra outro critério, o da conferência. O motivo é a única parte da página em que Teresa pode comparar o texto com o que ela mesma viu. Se ela estava lá no dia da fila na calçada, "caiu nove vezes no trimestre" ganha peso de testemunha.

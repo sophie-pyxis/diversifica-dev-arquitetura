@@ -471,6 +471,25 @@ Before the expiry date there is another question: whose decision does this docum
 
 If the second column is empty, do not write it yet. If nobody in the third has opened the document since the last review, ask what they used instead. How to write each one is in [aula:docdesenho], [aula:adr] and [aula:riscoarq].
 
+## Every technical document has a counterpart in the language of the business
+The record of the change of region was ready, with four correct pages. Helena opened it, read the title and asked: "does this change anything for me?". It changed 90 thousand. The text said so on the third page, in other words.
+
+In the author's practice, a technical document that travels beyond the team does not go out alone. It has a **counterpart**: a few lines that tell the same decision in cost, time and risk. The facts are those on the sheet; the ones that were not on it are invented for the table.
+
+| Document | In technical language | The counterpart |
+|---|---|---|
+| Decision record | Customer records will be stored in another region | It costs 90 thousand and six weeks. If we do not do it, the data stay in a place where they cannot be |
+| Solution design | Writing stops while the database moves | Top-ups are down for two nights. Cards keep working |
+| Risk list | Going back to the previous version was tested with half of the records | If it goes wrong, two nights could become four. Testing everything takes three more days |
+| Standard for other teams | Repeating a write does not change the result | A failed top-up does not charge the passenger twice |
+| Cost dashboard | Storage grew by 12% this month | At this pace, the 90 thousand run out before the last week. Deleting old copies solves it |
+
+The counterpart does not translate line by line. It goes through the omission test: what stays is what would change Helena's decision. Three precautions keep it honest. It comes from the fact sheet, and not from the memory of whoever wrote the original. It points to the original. And it carries the doubt along: "tested with half" cannot become "tested".
+
+Sometimes the counterpart will not come. There are two explanations, and both help. The decision may have no effect outside the team, and then the technical document is enough. Or it has an effect, and nobody has asked yet. Marta finds out which with one question to Helena: "which would hurt most, spending, being late or stopping?".
+
+The answer travels back to the technical side too. "I can spend. I cannot stop in the week schools go back." That sentence goes into the record as a constraint, with the name of the person who said it, and changes the date of the two nights. A counterpart done well is a conversation in both directions.
+
 ## Who is left off the list
 Every audience card has columns missing. The people forgotten tend to be the same: those who work at night, those employed by another company, those who do not use email, those who read in another language, those who use a screen reader.
 

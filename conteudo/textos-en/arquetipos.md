@@ -306,6 +306,16 @@ The letter gives notice, and requests from outside it keep coming: mending a tea
 
 Her sentence fits in one message: "This quarter I look after the integration. If the mistake comes from a missing standard, I will write a record so that other teams do not go through this. If it does not, I will introduce you to whoever looks after it". The limit is an emergency. With the shop at a standstill, help first and talk about roles later.
 
+Sometimes the request arrives disguised as a nickname. In September, the shops start saying "send it to approvals" when they mean Dandara. Nobody agreed to that, and three changes are waiting for her. In the author's practice, a nickname that sticks is a role changing without a conversation, and the time to talk is early.
+
+"Ivo, I would like to check how you see what I do", she says. "I mend the integration. Whoever publishes still decides."
+
+"It's that nobody here wants to bring the shop down again", Ivo replies.
+
+The nickname was hiding a fear, and the fear had a remedy. Together they write five checks to run before publishing. The following week, the shops publish without her.
+
+Dandara also inherited a system. Saying "whoever made this did not think" would shut the door on the people who still know how it works. She chooses another sentence: "This integration was built before I arrived. I can show you today's risk and the way to improve it". The sentence takes on the future and does not look for someone to blame in the past. Whoever built it had another deadline and other shops.
+
 ## What is known about leaving the role up in the air
 The letter looks like bureaucracy until you see what its absence costs. Work psychology has studied this for decades under the name of **role ambiguity**: not knowing what is expected of you. It differs from **role conflict**, in which you do know, and the expectations fight each other.
 
@@ -425,6 +435,20 @@ The two results fit together, because they measure different things. The first m
 One caveat guards against haste. An abandoned open project is not always a tragedy: some may have been finished, and the article raises that possibility [@avelino2019, p. 6]. In a company, with contracts and salaries, survival depends on other things.
 
 The question for anyone who holds the title is personal: in the last three months, what did you do that reduced the number of things only you know?
+
+The question frightens anyone who thinks: "if everything runs without me, why would they keep me?". The author's practice answers from the other side. Holding on to knowledge makes the company a hostage, and the person too, because she cannot take a holiday or change subject. The aim is to leave value that lasts. A year after the repair, Dandara checks what has stayed.
+
+| What lasts | What she finds at the supermarket chain | What confirms it |
+|---|---|---|
+| A decision written with its reason | The half page on which system rules on prices | A new team used it without asking her |
+| A standard that teams choose | The five checks before publishing | The shops added a sixth |
+| People who learned | Rosa and Tiago made the last three repairs | Dandara heard afterwards |
+| Ties with several areas | Ivo, Nair and the supplier ring her | They went on ringing when Wanda moved to another post |
+| A result with a number | From one failure a week to one in the quarter | The count belongs to the shops, not to her |
+
+The numbers are invented. The fourth row protects against a common risk: whoever hired you changes post, and that is company life, not betrayal. The last one needs care, because other people worked on those failures too. Say their names.
+
+A holiday makes a good test. Stay away for three weeks and, when you return, ask what stopped. What stopped is the list for next quarter. What carried on is your most lasting work, and perhaps nobody will mention it. Recognising it is the organisation's job as well, and the section on work that does not promote shows how it fails at that.
 
 ## Kinds of people: what became of a similar list
 When a list of roles succeeds, someone creates a questionnaire to tell you which one is yours. The fate of the most famous list, Meredith Belbin's team roles, serves as a warning.

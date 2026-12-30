@@ -491,6 +491,19 @@ There is a result on the other side, and it should be cited. In a simulation wit
 
 Translating this to a project chart calls for care, because medicine is not a schedule. Three uses seem safe. If you want two pairs of eyes, give each pair a **different** question. Ask for the second opinion **before** showing the first. And do not call somebody an A if all they do is check: the second person has a mandatory C, with a deadline, or has a row of their own.
 
+### Signing together is not sharing the A
+In a decision with a wide reach, more than one person signs on purpose. That is what levels 4, strategic, and 5, principle, ask for on the ladder of five levels of decision, an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project and explained in [aula:adr]. It fits with the single A when each signature answers a question of its own. At the school, "how long to keep families' documents" holds for every class:
+
+| Who signs | What the signature says | If they say no |
+|---|---|---|
+| Tomás, with the A | "This period works, and I answer for it" | There is no decision |
+| Legal | "The law allows this period" | The period changes; nobody in the house overrules it |
+| Head teacher | "We accept the cost of keeping and of deleting" | The period or the cost changes |
+
+Tomás is still the name people look for. The other two have more than a C: without their signature, the row does not hold. That is why the date for an answer is written beside it. Without one, the signature becomes an endless wait.
+
+The corridor sentence changes. "Legal wouldn't let us" becomes "this was the decision, these people signed it, each for this reason". Before asking for one more signature, ask what only that person can answer. If it repeats somebody else's question, it is the second check on the doses, with the answer already in mind.
+
 ## In code, the owner helps in one company and almost vanishes in another community
 Programs let you measure ownership in a way that ordinary projects do not: you can count who changed each file. Christian Bird and colleagues did this for Windows Vista and Windows 7. They called a minor contributor anyone with less than 5% of the changes to a component [@bird2011, p. 3]. Components with many minor contributors failed more, even after allowing for size, complexity and the number of changes. Having one strong main owner also helped, with a weaker effect [@bird2011, p. 7].
 

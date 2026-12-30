@@ -487,6 +487,20 @@ A classificação é feita por alguém, em uma sala, e muda quem decide. Pela ca
 
 **A volta nunca vem.** "Depois a gente revê" é uma forma educada de encerrar a discordância. Uma escolha que foi declarada reversível e nunca teve data de revisão deve ser tratada como definitiva, com o rigor correspondente. A discordância de quem perdeu a votação merece isso, e a aula [aula:discordar] mostra como registrá-la.
 
+### Voltar barato diminui o estudo, e não a lista de quem precisa saber
+A carta de 2016 entrega a porta de dois lados a uma pessoa ou a um grupo pequeno. Ela não pergunta quantos times passam pela porta. O modelo em cinco níveis da autora, que está em [aula:adr], responde primeiro a isso: o alcance escolhe o nível, e a dificuldade de voltar sobe um. A facilidade de voltar **não desce nenhum**.
+
+| | volta limpa e barata | volta cara, ou que deixa marca |
+|---|---|---|
+| um time | nível 1: o time decide hoje | nível 2: a liderança técnica entra, com teste |
+| vários times | nível 3: decide-se depressa, com comentários e a arquitetura | nível 4: três opções, custo de três anos, a gerência assina junto |
+
+A linha separa quem participa. A coluna separa quanto estudar. No Banco Alameda, o texto do aviso fica no primeiro quadro, e Bento escolhe a palavra. Suponha agora que o horário do envio passe a valer para todos os canais. Ainda volta em um dia, e o rigor continua leve. Só que quatro equipes se organizam em torno das nove da manhã, e chamar a escolha de reversível não as avisa.
+
+O formato do histórico é o caso difícil. Dados e atendimento leem esses registros: vários times, nível 3. Quarenta e cinco dias para voltar: sobe ao 4. A gerência teria de assinar um formato de registro, e Lia achou demais. Noemi não discutiu a regra. Perguntou: "o que faria isto voltar a ser 3?". A resposta estava na mesa: guardar a versão em cada registro e ensaiar a volta. Com a volta mais curta, a assinatura da gerência deixou de ser necessária. **Quem barateia a volta ganha também uma aprovação a menos**, e por um motivo legítimo.
+
+O caminho errado chega ao mesmo lugar sem trabalho: escrever "é reversível" e ficar no nível 3. Por isso o registro deve trazer a prova junto do nível: "volta em 6 dias, ensaiada em 12 de março". No [adr_hub](https://github.com/sophie-pyxis/adr_hub), projeto publicado da autora, o nível é um número que a pessoa escolhe, e nenhum campo pergunta pela volta. Acrescente a frase no contexto. Subir um degrau por causa da volta é regra de experiência; não encontramos estudo que a teste.
+
 ::: debate Classificar ou baratear?
 **A favor de classificar.** É rápido, qualquer pessoa entende, e ataca um mal real: comitês para escolher a palavra de um aviso.
 
