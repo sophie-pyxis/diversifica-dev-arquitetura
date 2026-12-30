@@ -392,6 +392,61 @@ Fictícia, na prefeitura de Otávio. Bia mudou o horário da carga na quarta. É
 
 Se Otávio tivesse aberto com "você precisa se comunicar melhor", a conversa teria sido sobre Bia. O defeito, três canais e uma reunião na hora errada, continuaria escondido. A informação que resolvia o caso estava com ela, e a primeira frase decidiria se ia aparecer.
 
+## Metade da semana não é metade do trabalho
+Algumas pessoas do time não estão inteiras nele. Na prefeitura de Otávio, Quitéria divide a semana entre o cadastro de vacinas e o sistema de matrículas. Ela demora a responder e some por dois dias. A leitura que aparece primeiro é "está me ignorando". A autora chama isso de estar em meio período, um arquétipo em situação: descreve a semana de Quitéria, e não Quitéria. O quadro está em [aula:stake].
+
+Faça a conta antes da conversa. Suponha que cada frente cobre 5 horas semanais de encontros, avisos e retomadas, qualquer que seja a dedicação. Os números são inventados.
+
+| Frentes | Horas por frente | Menos o custo fixo | Trabalho que sobra em cada uma |
+|---|---|---|---|
+| 1 | 40 | 5 | 35 |
+| 2 | 20 | 5 | 15 |
+| 3 | 13,3 | 5 | 8,3 |
+
+Com duas frentes, cada uma recebe 43% do que receberia de Quitéria inteira, e não 50%. Com três, 24%, e não um terço. Quem alocou contou metades. Quem espera por ela sente a diferença e procura a explicação na pessoa.
+
+A pesquisa apoia a forma da conta e complica a conclusão. Michael O'Leary, Mark Mortensen e Anita Woolley propuseram que estar em vários times pressiona a atenção de um lado e a informação do outro. O **número** de times e a **variedade** entre eles agem por caminhos diferentes, e um pouco dos dois pode ajudar a produzir e a aprender [@oleary2011]. É teoria. Em uma empresa italiana, times cujas pessoas estavam em poucos ou em muitos times iam pior do que os do meio [@bertolotti2015]. Quitéria traz para as vacinas algo que aprendeu nas matrículas. O defeito está na divisão que ninguém calculou. Dos dois trabalhos, lemos o resumo.
+
+Na conversa individual, três coisas mudam.
+
+1. **A pergunta de abertura é sobre a outra metade.** "O que as matrículas pedem de você nesta semana?" Sem isso, Otávio planeja uma pessoa que não existe.
+2. **O pedido fica pequeno.** Duas perguntas que se respondem com sim ou não, com data e com o que cada resposta destrava: "O campo de lote pode ficar vazio? Preciso até quarta, porque o posto abre na quinta".
+3. **O conflito de agenda sai dos ombros dela.** Se as duas frentes pedem a mesma quarta-feira, quem resolve é Otávio com a outra coordenação. Dizer "veja lá com eles" transforma um problema de alocação em um teste de lealdade.
+
+Há uma armadilha para quem dirige. Duas coordenações atentas marcam, cada uma, a sua conversa semanal, e Quitéria ganha o dobro de cuidado e perde mais uma hora. Combinem quem conduz a conversa de carreira e de carga, e o outro lado manda um fato por mês.
+
+## Quem faz a ponte precisa de uma pergunta que ninguém faz
+Bia, além do cadastro, é quem junta o posto, a informática e a secretaria. Ela resume, cobra data, avisa. De longe, parece que "só cobra". É o arquétipo de quem **faz a ponte**: segura um trabalho que só se vê quando falta.
+
+Jennifer Marrone, Paul Tesluk e Jay Carson encontraram um paradoxo nesse trabalho. Para a pessoa, fazer mais pontes vinha com mais sobrecarga. Para o time, somadas as pontes de todo mundo, vinha com menos [@marrone2007]. **O alívio é do grupo, e a conta é de alguém.** Lemos o resumo. A média do time, que é o que chega à diretoria, mostra a parte boa.
+
+A conversa individual é um dos poucos lugares em que a conta aparece, e só se alguém perguntar. "Em que você avançou?" não alcança a ponte, porque ela não avança: ela evita. Pergunte: **"o que deixou de dar errado nesta semana por sua causa?"**. Bia conta que ligou para o posto antes da mudança de horário. Ninguém ficou sabendo, porque nada aconteceu.
+
+Com a resposta, há quatro providências, e as duas últimas pedem cargo.
+
+- **Aliviar já:** mande a ela o texto pronto para colar, e avise cedo do que vai atrasar.
+- **Proteger:** não a use para levar recado de briga. Quem discorda do posto fala com o posto.
+- **Escrever:** ponha a ponte na descrição do trabalho e na avaliação, com horas e com o efeito. Quem costuma ficar com tarefas assim, e por quê, está em [aula:raciprojeto].
+- **Perguntar por que a ponte existe.** Se três áreas só se falam por Bia, ela está cobrindo uma falha do desenho. Rodízio resolve a carga. Um contato direto entre as áreas resolve a falha.
+
+::: debate Tirar a ponte ou premiar a ponte?
+**Premiar.** O trabalho é real e o time se beneficia. Reconhecer, pagar e promover por ele corrige uma injustiça.
+
+**Tirar.** Premiar quem segura um defeito dá motivo para o defeito continuar, inclusive a quem o segura. E deixa o serviço a uma pessoa de distância de parar.
+
+**O que esta aula propõe.** As duas coisas, em ordem. Primeiro o reconhecimento, porque a dívida é de hoje. Depois a mudança, com Bia desenhando, e com a pergunta sobre o que ela quer fazer com as horas que vão voltar. Inverter a ordem parece, para ela, perder o lugar. É opinião da aula, sem estudo que a teste.
+:::
+
+::: exercicio Vinte minutos com quem faz a ponte
+Uma pessoa do seu time resume reuniões de três áreas e está cansada. Ela diz: "deixa, eu gosto de ajudar". Escreva três perguntas para a conversa e um pedido que **você** fará a outra pessoa, e não a ela.
+:::
+
+::: solucao Uma versão e o critério
+Perguntas: "Se você parasse por duas semanas, o que quebraria primeiro?" "Que parte disso você quer manter?" "Quanto tempo levou na semana passada?" O pedido, às três coordenações: "a partir de março, cada área manda as suas três linhas até quinta; o resumo passa a ser em rodízio, começando por mim".
+
+O critério: as perguntas buscam fato e vontade, sem elogiar a resistência dela. O pedido muda o trabalho de quem recebia de graça. Uma resposta que só recomenda "aprender a dizer não" devolve o problema a quem já o carrega.
+:::
+
 # quebre
 ## Cinco modos de estragar um encontro que está na agenda
 O caso curto mostra o cancelamento. Há outros quatro, e o primeiro deles costuma ser elogiado.

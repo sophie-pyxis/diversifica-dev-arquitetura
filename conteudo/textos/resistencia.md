@@ -331,6 +331,38 @@ Rita teme errar com a fila olhando. Repare no que ela **não** disse: não disse
 
 Três erros são comuns aqui. Contar o motivo de Rita na reunião seguinte, para mostrar que Célio escuta. Transformar o pedido dela em avaliação de capacidade. E oferecer ajuda só a ela, o que a marca. A versão que protege oferece a todo mundo uma semana de treino sem público e deixa cada pessoa escolher. Quem não precisa não usa.
 
+## Quatro situações que parecem resistência, e o teste que separa cada uma
+Dois anos depois, Noemi dirige quatro clínicas. A cena é fictícia, como a primeira. Chega a ela um relatório de uma linha: "resistência nas unidades". No tempo de Célio, dava para perguntar a cinco pessoas. No lugar dela, a frase já vem pronta, escrita por quem tem interesse em que ela seja aceita. **Quanto mais alto o cargo, mais a palavra chega sem a cena.**
+
+Noemi pede as cenas e recebe quatro. A leitura delas usa os arquétipos em situação da autora, que são prática, e não pesquisa. O quadro completo está em [aula:stake], com a regra que o governa: ele descreve o que alguém faz em uma situação, e não quem a pessoa é.
+
+| O que se viu | Arquétipo em situação | Se for isso, acontece | Se for recusa ao plano, acontece |
+|---|---|---|---|
+| Dirce corrige cada detalhe e lembra a troca de 2021 | Conhece o sistema há anos | Convidada a escrever o que falta, escreve em dois dias | O texto não vem, ou a lista muda a cada resposta |
+| Valmir responde "não dá" e volta ao servidor antigo | Sustenta o que é antigo | Com duas manhãs livres, ele diz o que dá | A folga aparece e nada muda |
+| Selma exige que tudo passe por ela | Guarda o território | Aceita quando a unidade mantém uma decisão que era dela | Recusa também a versão que preserva a unidade |
+| Caíque some por dias e atrasa os testes | Está em meio período | Responde a duas perguntas de sim ou não, com data | As respostas curtas também não vêm |
+
+As duas últimas colunas são o centro do método. Uma explicação sobre uma pessoa só vale se **proibir alguma coisa**. "É resistente" não proíbe nada: serve se ela fala, se cala, se concorda tarde. "Falta tempo a Valmir" proíbe que ele continue parado com duas manhãs livres. Noemi testa a hipótese generosa primeiro por um motivo prático, além do ético: é a mais barata de derrubar.
+
+**O que não foi dito não foi, por isso, escondido.** Catherine Connelly e colegas estudaram, com três métodos, quem esconde conhecimento de um colega que pediu. Separaram isso de acumular e de não ter compartilhado, e encontraram três formas: desviar, justificar a recusa e fingir que não sabe. A desconfiança previa as três [@connelly2011]. Dirce não fez nenhuma. Ninguém tinha perguntado. O teste, então, é pedir de forma específica. Se vier um desvio, a pergunta seguinte é sobre a confiança, e não sobre o caráter. Lemos o resumo.
+
+**O território reage ao ambiente.** Graham Brown, Craig Crossley e Sandra Robinson mediram sentimento de posse, defesa de território e a avaliação feita por um colega. Onde havia mais confiança, sentir-se dona levava a menos defesa. Mas, nesses mesmos lugares, quem defendia o território era visto como alguém que contribuía bem menos [@brown2013]. Para Noemi, isso é um aviso contra a própria leitura: na unidade mais harmoniosa, o gesto de Selma vai parecer pior do que é. Lemos o resumo.
+
+**Quem conduz também produz o que chama de resistência.** Jeffrey Ford, Laurie Ford e Angelo D'Amelio defendem que a história costuma ser contada por um lado só. Quem propõe a mudança quebra acordos, comunica mal, e depois encontra a reação e lhe dá um nome [@ford2008]. É um artigo de teoria. Ele acrescenta uma linha ao pedido de Noemi: "que promessa nossa eles podem estar cobrando?". Na unidade de Dirce, havia uma. Em 2021, disseram que a recepção participaria do próximo teste.
+
+E às vezes **é** resistência, e ela tem razão de ser. David Courpasson, Françoise Dany e Stewart Clegg analisaram duas situações em que pessoas contrárias se organizaram, produziram algo concreto que a cúpula precisou considerar e mudaram a decisão [@courpasson2012]. São dois casos. Eles corrigem um risco desta seção: transformar toda oposição em mal-entendido é outra forma de não ouvir. Se Selma diz "sou contra, e este é o motivo", ela não precisa de um arquétipo. Precisa de uma resposta.
+
+::: exercicio O relatório de uma linha
+Escreva o que Noemi devolve a quem mandou "resistência nas unidades". Até cinco frases. O texto precisa pedir fatos, não desautorizar quem escreveu e dizer o que ela fará com a resposta.
+:::
+
+::: solucao Uma versão, e como corrigir
+"Obrigada por avisar cedo. Para eu ajudar, preciso de uma linha por unidade: o que foi dito ou feito, por quem conhece o quê, e em que dia. Se alguma coisa que prometemos ficou pelo caminho, ponha também. Na quinta eu decido se muda a data, o plano ou o apoio. Não vou levar nomes a nenhuma reunião."
+
+Vale ponto: pedir cena, e não adjetivo; incluir a própria falta; dar data; proteger quem é citado. Perde ponto quem pergunta "quem são os resistentes?". A pergunta produz uma lista de pessoas, e a lista sobrevive ao projeto.
+:::
+
 ## Quem conduz tem quatro respostas, e uma delas é não fazer nada
 Rivard e Lapointe reuniram depois 89 casos publicados, com 137 episódios de resistência, e classificaram o que as equipes de implantação fizeram em quatro categorias [@rivard2012]. Os exemplos da clínica são desta aula.
 

@@ -340,6 +340,93 @@ Repare em Wesley. Não decide, não dá parecer, resiste, e detém o único conh
 
 A data na coluna da posição serve também para notar quando um apoio some. Se Dalva apoiava em 3/3 e em abril deixa de responder, a equipe não preenche o silêncio com uma teoria. Neide a procura na mesma semana, sem intermediário: "em março você apoiava a troca; algo mudou?". Pode ser a agenda, a verba ou um defeito que ela viu primeiro. A linha só muda depois da resposta, com as palavras dela.
 
+### Cinco perguntas antes de cada conversa
+O registro diz com quem falar. Falta preparar **como** falar. O modelo da autora faz cinco perguntas sobre cada pessoa. É experiência, e não um método validado. Preenchido por Neide para Otávio, na véspera de 5 de março:
+
+| Pergunta | Otávio, de Finanças | O que muda na conversa |
+|---|---|---|
+| Quanto ela influi na decisão, no papel e de fato? | Libera o gasto. E Dalva costuma ouvi-lo antes de assinar | Falar com ele antes de Dalva assinar, e contar isso a ela |
+| Quanto a decisão mexe com o trabalho dela? | Pouco: um contrato novo por ano | Meia hora, sem demonstração do sistema |
+| Qual a profundidade técnica dela **neste assunto**? | Domina orçamento, não o catálogo | Falar em meses e valores, sem siglas |
+| Que espaço ela tem para mudar o jeito de trabalhar? | Pequeno em março, mês de fechamento | Pedir uma coisa só, e trazer o formulário preenchido |
+| O que ela precisa de você? | Saber em que mês o gasto cai | Abrir a conversa com esse mês |
+
+A terceira pergunta muda a **linguagem**, e nunca o respeito. Jussara não sabe o que é uma integração, e sabe do balcão mais do que toda a equipe. Explicar devagar a ela o que é uma fila seria a mesma falta de respeito que despejar siglas em Otávio.
+
+A quarta é a mais perigosa de anotar. "Resistente a mudança" é um julgamento e gruda. Escreva a circunstância: "fecha o mês até o dia 8", "já trocou de sistema duas vezes sem treinamento". Quando o espaço é pequeno, comece por algo que **tira** trabalho da pessoa. A quinta não se adivinha: pergunte.
+
+### O mapa envelhece, mesmo sem ninguém errar
+No modelo da autora, o mapa é relido todo mês. O que se relê é a pessoa inteira, e não só a nota. Veja o que quatro semanas fizeram com o registro da biblioteca.
+
+::: exemplo A releitura de 2 de abril (dados inventados)
+**Wesley:** resistia em 4/3. Em 7/3, soube que cuidaria da passagem e do histórico no sistema novo. Hoje ajuda. *O que mudou foi o futuro dele, e não a opinião sobre o sistema.*
+
+**Otávio:** a posição era desconhecida. Aprovou o gasto para maio. Em abril ele sai de licença, e quem assina é a substituta, Helena. *Conversa nova, do começo: o sim dele não passa para ela.*
+
+**Ícaro:** não tinha sido perguntado. Pediu uma mudança no contrato. *Agora precisa de nós: a resposta vence em 9/4.*
+
+**Dalva:** apoiava em 3/3 e não responde há duas semanas. *Não sabemos. Neide a procura amanhã.*
+:::
+
+Nenhuma linha estava errada em março. Kirsi Aaltonen e colegas acompanharam as mudanças de importância e de posição das partes interessadas em dois projetos de depósito de lixo nuclear. Pelo resumo, elas se explicam pela interação de três coisas: o que as pessoas fazem para influir, o que a gestão do projeto faz e o contexto [@aaltonen2015]. A segunda é a que interessa a Neide. Wesley mudou depois de uma conversa que ela marcou. **O mapa muda também por causa de quem o faz.**
+
+A releitura leva quinze minutos com três perguntas: quem trocou de cargo, quem mudou de posição e como sabemos, e a quem devemos uma resposta? Apague o que venceu. Um registro antigo sobre uma pessoa ocupa espaço, engana quem lê e já não tem finalidade.
+
+## Arquétipos em situação: o que alguém está fazendo hoje
+O registro guarda fatos, e as cinco perguntas preparam a conversa. Falta o momento em que alguém reage de um jeito que você não esperava e a cabeça inventa um motivo. Para essa hora, a autora usa uma lista de **arquétipos em situação**. São prática dela, misturam muitos episódios e não retratam ninguém.
+
+Uma regra vem antes do quadro: **o arquétipo diz o que uma pessoa faz em uma situação, e não quem ela é.** Otávio pode guardar o território na segunda e fazer a ponte na quinta. Muda a pauta, o prazo ou a carga, e muda o lugar.
+
+| Em situação | Pode estar em jogo | Movimento e limite |
+|---|---|---|
+| **Guarda o território**, lido como "é contra mim" | Autonomia, e metas cobradas dela | Mostrar o que sai do caminho dela. Às vezes a objeção está certa |
+| **Patrocina e acabou de chegar**, lido como "vai me defender sempre" | Mostrar que o cargo tem valor | Entregas que ela possa mostrar. Apoio de uma só é frágil |
+| **Decide por data e escopo**, lido como "não valoriza o meu trabalho" | Responde pelo prazo | Uma decisão, duas opções, o efeito na data. Não esconda o risco |
+| **Conhece o sistema há anos**, lido como "resiste ao novo" | O que sabe nunca foi escrito | Perguntar o que falta e dar crédito. Memória também envelhece |
+| **Sustenta o que é antigo**, lido como "não coopera" | Falta de gente e de verba | Ouvir a sós, sem levar queixas. Risco real precisa subir |
+| **Puxa você para dentro**, lido como "sou indispensável" | Falta braço na equipe dela | Oferecer a sua parte e mostrar a troca. Em emergência, ajude antes |
+| **Corrige ao vivo**, lido como "quis me humilhar" | Cuidado com a qualidade, costume da casa | Agradecer, corrigir e avisar. Repetido e pessoal, é outra conversa |
+| **Faz a ponte**, lido como "é só cobrança" | Carrega trabalho que ninguém vê | Mandar pronto, avisar cedo. Não a use para levar recado de briga |
+| **Está em meio período**, lido como "está me ignorando" | Duas frentes disputam o tempo dela | Duas perguntas de sim ou não, com data. Se trava, fale com quem aloca |
+| **Discorda de frente**, lido como "faz oposição" | Lealdade ao resultado | Responder por escrito. Fechado o prazo, a decisão vale |
+| **Só vê o número**, lido como "não entende" | Presta contas a quem está acima | Custo, prazo e risco. Diga o que o número não mostra |
+| **Testa de que lado você está**, lido como "confia em mim" | Busca aliança, ou alívio | Levar o problema, e não a pessoa. Queixa séria vai ao canal certo |
+
+Leia da esquerda para a direita e pare na segunda coluna. Ela traz hipóteses, começando pela mais generosa. A frase entre aspas é a leitura errada mais comum, e a primeira que aparece.
+
+### O que a pesquisa apoia, e o que ela desmonta
+**A favor da situação.** William Fleeson acompanhou pessoas várias vezes ao longo de duas a três semanas. A pessoa típica passou por quase todos os níveis de quase todos os traços medidos [@fleeson2001]. Quem hoje corta o seu texto pode, amanhã, pedir detalhes.
+
+**A favor de haver algo por trás.** Graham Brown, Thomas Lawrence e Sandra Robinson tratam o território no trabalho como comportamento: marcar e defender o que se sente como seu, seja um espaço, um papel ou uma ideia [@brown2005]. É teoria, e ajuda a perguntar o que está sendo defendido.
+
+**Contra o exagero.** O mesmo estudo de Fleeson achou que a *média* de cada pessoa quase não muda. As pessoas diferem de verdade, e "é só a situação" também erra. E há um lugar-comum que não resistiu: a ideia de que explicamos os outros pelo caráter e a nós pela situação. Bertram Malle reuniu 173 estudos, e na média a diferença quase some. Ela aparece quando o fato é **negativo** [@malle2006], que é justamente quando esta tabela é aberta.
+
+**Contra os tipos fixos.** Testes que entregam quatro letras ou uma cor prometem dizer quem a pessoa é. David Pittenger examinou o mais conhecido deles, o MBTI, e concluiu que ele talvez não sustente o que os seus promotores afirmam [@pittenger2005]. O quadro acima tem **menos** apoio do que isso: ninguém o testou. Por isso ele serve para fazer perguntas e nunca para avaliar, escalar ou contratar alguém.
+
+### Um caso, e a sua própria linha
+Mudemos de cenário. Em uma rede fictícia de laboratórios de análise de água, Ramiro cuida do sistema de laudos. Na reunião, corrige um número de Noemi na frente de todos, lembra que "isso já foi tentado" e vai embora antes do fim. Ela anota: "quer me derrubar".
+
+À tarde, ela troca a frase por três linhas. *O que vi:* corrigiu, citou uma tentativa anterior, saiu cedo. *O que pode ser:* conhece o sistema há anos; está em meio período entre duas frentes. *O que mostraria que errei:* ele corrigir só a mim, e mais de uma vez. Ela pergunta: "o que faltou no desenho da outra vez?". Ramiro responde em dez minutos, com um defeito que não estava em documento nenhum. O defeito entra no registro com o nome dele. A pressa era outra reunião.
+
+O final podia ser outro. Se a correção virar costume e só atingir Noemi, o quadro deixa de servir, e o caminho é [aula:conversadificil].
+
+Falta uma linha, e só você pode escrevê-la.
+
+::: exemplo A linha de Noemi: "eu, sob pressão"
+**O que se vê:** respondo na hora, explico demais e pego tarefa que não é minha.
+
+**O que pode estar em jogo:** medo de parecer que não dou conta.
+
+**Leitura errada que os outros fazem:** "ela quer mandar em tudo".
+
+**O que me ajuda:** esperar uma hora, responder em três frases, perguntar "isto é meu?".
+:::
+
+Preencha a sua antes de usar o quadro com alguém. Depois faça o teste do mapa: você mostraria a linha à pessoa? O arquétipo fica na sua cabeça por uma tarde. No registro entra só o fato, e na semana seguinte a leitura recomeça do zero.
+
+### O mapa visto de cima
+Em cargo de principal ou de diretoria, o quadro ganha uma linha que ninguém lhe mostra: a sua, na cabeça dos outros. "Decide por data e escopo" pode ser você. As pessoas já chegam com a resposta que acham que você quer, e a coluna "posição, e como sabemos" fica menos confiável justamente para quem mais precisa dela. Troque a pergunta "você apoia?" por "o que você contaria a uma colega depois que eu sair?". E releia as pessoas de aulas antigas, como quem usava os seus dados em [aula:contrato] ou quem respondeu ao incidente em [aula:incidente], com esta dúvida: em que situação cada uma estava?
+
 ## "Ouvir e informar" são promessas diferentes, e a pessoa precisa saber qual recebeu
 O quadrante de baixo, à direita, junta em uma etiqueta duas coisas que se confundem. Sherry Arnstein publicou em 1969 uma escada com oito degraus de participação, ordenados pelo poder que as pessoas de fato ganham sobre o resultado. Uma revisão de 69 trabalhos que usam a escada, em planejamento urbano, habitação, saúde e educação, conclui que ela continua útil e registra as críticas [@varwell2022, p. 108, 112]. As principais: ela é linear demais, faz da participação um fim em si, e ignora que mais poder para um grupo pode custar a outro [@varwell2022, p. 119, 122].
 

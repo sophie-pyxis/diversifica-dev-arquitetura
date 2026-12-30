@@ -328,6 +328,56 @@ You can use this before the next committee. For each proposed standard, ask for 
 
 The price of skipping this sum is familiar to most teams: the "mandatory" standard that everyone accepts in the meeting and no one adopts. The central area reports a rule approved. The teams report deliveries on time. Both reports are right, like Nara's and Dalva's.
 
+### "The architects blocked it"
+Sooner or later, someone in the central area hears that sentence. In the platform case, the person who hears it is Iara, who looks after the table standard. In Thursday's meeting, a team lead says in front of the directors: "we did not deliver because the architects blocked it". The story is fictional.
+
+The first impulse is to answer on the spot, with details. The room would see two people quarrelling and remember the accusation. The author's sentence has two parts: "The record shows the options, the risk and who decided. We can look at it again if something has changed." It works when the record exists and is true. Before using it, Iara opens the page and sees which of three situations she is in.
+
+| What the record shows | What Iara says | What she does next |
+|---|---|---|
+| The team took part and signed the choice | "The decision of 3 March is here, with the options and the signatures. What has changed since then?" | If there is a new fact, she reopens the decision. If there is none, the team's date is a conversation for the team |
+| The request waited, and nobody replied | "That is true. The request went 18 days without an answer from us. I will answer today by 5 pm." | Agrees a time limit for answers and what applies if it runs out |
+| There is no record | "I could not find the decision in writing, so I cannot say who decided. Let us write it now." | Writes it with the team, that same week, without backdating it |
+
+The second row is the one most people skip. Sometimes the accusation is fair, and the ready-made sentence would become a shield. A record protects against shifting memories only if it also tells what went badly for its writer. Who signs each decision, and why most should never reach Iara at all, is in [aula:adr].
+
+One archetype hears this accusation more often than architects do: the person who **keeps the old thing running**, described in [aula:stake]. They speak little and are the usual culprit. In a fictional haulage firm, three teams said that "the routing system blocks everything". Lívia went alone to see Amaro, who looked after it, and did not take the list of complaints. She asked: "what would make this system stop in December?". He answered without thinking: the disk fills up on the 20th, and the request for money has been waiting for seven months. She took the risk to the directors, with the date, and with Amaro named as the one who had given warning. "Does not cooperate" was a shortage of people and money. It might not have been: that is why she asked before defending him.
+
+If the same complaint comes back from different teams, it is no longer about one request. The role has acquired a nickname. When people call the architects "approval", they expect a rubber stamp. When they call them "a resource", they expect pairs of hands. Nobody agreed to either. In the author's practice, this conversation happens early and in private, with whoever uses the nickname: "I have noticed that you come to me when a signature is missing. I would like to check how you see what I do, and where I save you time." Then listen. The nickname tends to be a good description of the last experience that person had.
+
+### The mistake that shows and the mistake nobody sees
+Why does "the architects blocked it" stick so well, even when it is unfair? Part of the answer lies in what each side is able to show.
+
+| | The change was good | The change was going to go wrong |
+|---|---|---|
+| **Iara asked for a wait** | visible loss, with a date and a name | invisible success: nothing happened |
+| **Iara let it through** | the team's success | visible incident, and the question "who approved it?" |
+
+Only two boxes become a topic of conversation, and both accuse Iara. The box of her success stays empty. Nelson Repenning and John Sterman heard this from someone in industry: nobody gets credit for fixing a problem that never happened [@repenning2001, p. 81].
+
+There is a consequence for anyone who wants to defend themselves with data. The record shows what happened to the changes that went through. Of those that were held back it shows nothing, because they did not exist. So **the record proves who decided, and does not prove that the decision was good**. Iara cannot say "we prevented seven failures" without inventing. Nor can her accuser say how much was lost.
+
+One honest way out is to produce the missing evidence. Among requests that can be undone in minutes, the forum lets through, for one quarter, some that it would normally hold, drawn at random and monitored. If almost nothing breaks, the rule was too expensive, and it goes. If things break, the rule gains the first proof it has ever had. This serves only what has a way back. Personal data, customers' money and security stay out of the draw.
+
+### Ask about the method or about the result?
+On Monday, the director has to decide what Iara answers for. Research separates two demands: about the **process**, "did you think it through?", and about the **outcome**, "did it work?".
+
+Welton Chang and colleagues assigned more than a thousand people at random in a ten-month tournament of political forecasts. Those who answered for the outcome were more accurate than those who answered for the process. Those who answered for the process taught better: their explanations helped other people to be right. Asking for both gave nearly the best of the two [@chang2017]. A small meta-analysis, with nine experiments and 1,080 participants, found no difference on average. The outcome helped in complex tasks, and the process in routine ones [@sharon2022]. The tournament had a right answer months later. A decision about architecture sometimes never does.
+
+| If the director asks about | Iara learns to | And the team learns to |
+|---|---|---|
+| failures only | hold everything | go around her |
+| delay only | approve everything | keep quiet about risks |
+| the form only | fill it in well | fill it in well |
+| both ends: waiting **and** failure, with the reason written down | hold little, and explain | come early |
+
+The table is this lesson's reading. The last row has a requirement: **both measures have to belong to both departments**. If failure is Iara's alone and delay is the team's alone, the director wrote the accusation before anyone said it. It is Nara and Dalva's quarrel all over again.
+
+### What the director does on the spot
+The sentence was said in front of her, and her silence speaks too. If she asks "why did you block it?", she has accepted one side's story. If she defends Iara, she has chosen the other. A third sentence costs five seconds: "Let us open the record together on Thursday. Today I want to know what gets the delivery moving." And, in private, one question for each. To the team: "on which day did you find out?". To Iara: "if it were today, would you hold it again?".
+
+Once the deadline has gone, everyone thinks that the risk was plain to see. Read the record with the date on which it was written, as in [aula:posmortem], where the course has already taught you to look at a failure without searching for a culprit.
+
 ## Four designs that take the quarrel off the road
 Targets and meetings treat the quarrel. Design can avoid it. Pondy already gave the clue when he wrote about slack and dependence. The list below joins his with the cases in this lesson; the examples are ours.
 
@@ -355,6 +405,10 @@ Adding up the columns is arithmetic. Reaching columns that both accept is a conv
 **When someone says "your process slows us down".** Nara complains about the check the warehouse makes on every delivery. Dalva's reflex is to defend the check. It pays more to ask: "which part slows you down?". The two follow one delivery from start to finish. Counting the boxes takes 40 minutes. The second signature waits until the next day. (Invented numbers.) Before cutting, one question is missing: what error has that part ever caught? The count has already avoided paying for rice that never arrived. The second signature, in a year, repeated the first. The signature goes, and the count stays. If the slow part were the one that protects, it would stay, and Nara would hear why.
 
 **When the conversation is about someone who is not in the room.** Nara tells Cícero: "Dalva does not cooperate". Agreeing picks one side, and defending Dalva picks the other. He can say: "This tension appears because you both depend on the same corridor. May I take the problem to Monday's sheet, with the two of you?". The sentence swaps character for dependence and asks permission. If Nara says no, what she said goes no further. The limit is a serious one: if the account is of humiliation or threats, calling it "tension" erases what happened. The path is the one in [aula:assedio].
+
+Nara may insist: "but you know what she is like". Cícero does not need a speech. "I would rather not talk about what she is like without her here. The late delivery, yes: which day was it?" If the complaint really is about Dalva, he offers a conversation between the three of them and does not become a messenger. Nor does he tell Dalva that "people are complaining": with no fact and no name, the message only spreads fear.
+
+Talking about absent people is not always malice. Huiwen Lian and colleagues, in an experiment and two surveys of people in work, saw two effects of negative comments at the same time: colleagues understand the rules of the house better, and think that the speaker has broken them. In a supplementary study, the second effect disappeared when the intention was to serve the group [@lian2023]. That fits the advice: use the information about the rule, "a delivery needs notice", and take it to where Dalva can answer.
 
 There are also things **not** to say. "Let us think of the good of the company" sounds like an accusation to someone defending the target the company gave them. And "everyone needs to give a little" announces that the choice will be the compromise, and invites each area to ask for more next time.
 

@@ -80,6 +80,39 @@ Thomas acrescenta uma segunda pergunta, que quase nunca aparece no cartaz: **bom
 
 **Concordar.** Quem já estava de acordo não acomodou. Só existe modo onde existe diferença.
 
+## Arquétipo em situação não é modo de conflito
+Há uma confusão mais recente, e ela nasce dentro deste curso. A aula [aula:stake] traz um quadro de arquétipos em situação: quem guarda o território, quem discorda de frente, quem faz a ponte. É prática da autora. Quem lê os dois quadros na mesma semana tende a juntá-los: "Evaristo guarda o território, logo compete". A frase soa técnica e está errada em dois lugares.
+
+| | Modo de conflito | Arquétipo em situação |
+|---|---|---|
+| Responde a | O que estou tentando conseguir, para mim e para o outro? | O que esta pessoa está fazendo, visto de fora, e o que pode estar em jogo? |
+| Quem sabe | Quem age | Quem observa, por hipótese |
+| Existe sem conflito? | Não: só há modo onde há diferença | Sim: faz-se a ponte em paz |
+| Base | Teoria antiga e um teste com limites conhecidos | Experiência, sem medida |
+| Serve para | Escolher a **minha** próxima jogada | Lembrar perguntas antes de escolher |
+| Erra quando | Vira estilo da pessoa | Vira estilo da pessoa |
+
+A última linha é a única em que os dois coincidem.
+
+Veja Evaristo, da portaria do posto de Teresa. Em três semanas, ele guardou o território três vezes. Na primeira, recusou a catraca nova na frente de todos: **competiu**. Na segunda, deixou o pedido sem resposta por seis dias: **evitou**. Na terceira, propôs que a catraca entrasse se a portaria continuasse a decidir sobre visitas fora de hora: **colaborou**. O que estava em jogo era o mesmo, a decisão sobre quem entra. Mudaram a plateia, o prazo e quem tinha ido conversar com ele.
+
+O contrário também acontece. Quatro pessoas evitam a mesma reunião: uma está em meio período, outra guarda o território, a terceira já discordou e foi ignorada, a quarta não recebeu o convite. Um modo, quatro situações. **Nenhuma das duas listas se deduz da outra.** Vinte combinações são possíveis com quatro arquétipos e cinco modos, e o par que você imaginou é uma delas.
+
+### O que há no meio: "se acontece isto, faço aquilo"
+A psicologia da personalidade viveu uma versão grande dessa briga. De um lado, os traços. Do outro, a situação. Walter Mischel e Yuichi Shoda propuseram uma saída: o que é estável em alguém pode ser o **padrão da variação**, do tipo "se A, ela faz X; se B, ela faz Y". A pessoa muda de uma situação a outra, e muda sempre do mesmo jeito [@mischel1995].
+
+Lara Kammrath, Rodolfo Mendoza-Denton e Walter Mischel perguntaram se nós percebemos isso nos outros. Em três estudos, sim: diante do padrão "se, então" de alguém, os participantes inferiam os motivos da pessoa, e desses motivos tiravam a impressão sobre ela [@kammrath2005]. Lemos os resumos dos dois trabalhos.
+
+Isso dá um uso honesto aos dois quadros. O arquétipo ajuda a escrever o "se", e o modo, o "então": "se a decisão sobre visitas parece ameaçada **e** há plateia, Evaristo compete; se alguém vai antes à portaria, ele negocia". A frase pode ser desmentida na semana seguinte. "Evaristo é competidor" não pode.
+
+Quantas vezes é preciso ver? Suponha que você não saiba nada e use a regra de Laplace, que soma um acerto e um erro imaginários. Depois de ver o padrão uma vez em uma, a chance de ele se repetir é de $2/3$, ou 67%. Depois de quatro em quatro, $5/6$, ou 83%. Três cenas ainda deixam 20% de chance de surpresa. É uma conta de humildade, que supõe cenas parecidas e independentes.
+
+::: limite A objeção justa
+Quem estuda traços pode responder que a média de cada pessoa é estável, e que Evaristo talvez compita mais do que Leila ao longo de um ano. É verdade, e a parte sobre previsão volta a isso. O erro não está em achar que as pessoas diferem. Está em usar o nome de uma cena como se fosse a média de cem.
+:::
+
+No lugar de principal ou de diretoria, a ordem de uso é esta. Primeiro o arquétipo, como hipótese, para achar o que pode estar em jogo. Depois uma pergunta à pessoa, porque a hipótese costuma falhar. Só então o **seu** modo, pela situação: o risco, o tempo, o que se repete. Quem começa pelo modo dela ("é competidora, vou competir") entra em uma briga que talvez ninguém tenha proposto.
+
 # imagine
 ## A bicicleta acerta na troca e engana sobre o terreno
 A marcha ensina o principal: a pergunta boa é "que trecho é este?", e não "que ciclista eu sou?". Ela engana em quatro pontos.

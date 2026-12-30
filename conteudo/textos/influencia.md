@@ -117,6 +117,17 @@ O caminho até lá tem duas fases. No começo, conta a contribuição técnica. 
 
 Isso corrige um engano de carreira. Quem quer mais influência técnica costuma produzir mais técnica. A partir de certo ponto, o que falta é fazer o trabalho que ninguém quer: escrever a ata, juntar as três versões, responder à dúvida de Matrícula. As formas de liderar sem chefiar são assunto de [aula:arquetipos].
 
+Quem faz arquitetura vive nesse meio-termo todos os dias: responde pelo desenho e não chefia quem o constrói. Na prática da autora, que é experiência e não pesquisa, a autoridade desse papel vem de quatro lugares. Cada um se confere com uma pergunta.
+
+| De onde vem | Pergunta que Lia se faz | O que gasta essa autoridade |
+|---|---|---|
+| qualidade | "o que eu recomendei continuou certo depois de pronto?" | errar e corrigir em silêncio |
+| circulação | "alguém citou o meu texto em uma reunião em que eu não estava?" | guardar o rascunho até ele ficar perfeito |
+| confiança | "os times me contam o problema antes de ele virar crise?" | passar adiante o que ouviu em particular |
+| utilidade | "que trabalho saiu da mesa deles por minha causa?" | pedir adesão e não tirar nada do caminho |
+
+Nenhuma das quatro autoriza a decidir pelos outros. Quando a escolha atinge vários times, alguém precisa assinar. Quem assina o quê, em cinco níveis, está em [aula:adr].
+
 ## Uma teoria brasileira: o apoio matricial
 O problema de Lia foi estudado no SUS com outro vocabulário. Uma equipe de atenção básica precisa de saúde mental, nutrição ou reabilitação. A especialista não chefia a equipe, e a equipe não chefia a especialista. O caminho tradicional é o encaminhamento: preenche-se um papel, a pessoa vai para outra fila, e a responsabilidade vai junto.
 
@@ -387,6 +398,46 @@ Três dessas linhas costumam faltar, e são as que mais trabalham: **quem perde,
 
 Um pedido bem escrito tem regras próprias, tratadas em [aula:pedido] e em [aula:umapagina]. Aqui o que importa é a função de cada linha na influência.
 
+## Recomendar com firmeza, e dizer o quanto se sabe
+O pedido vai aos times. À coordenação, Lia deve outra coisa: uma recomendação. O primeiro rascunho dela saiu assim: "Desculpem incomodar. Será que faria sentido avaliarmos um modelo único?". Quem lê não descobre o que ela acha. A coordenação responde "vamos avaliar", e nada acontece.
+
+Ela reescreve. A desculpa sai, a pergunta vira afirmação, e entram duas linhas que a versão firme costuma esquecer.
+
+::: exemplo A recomendação de Lia
+"Recomendo o modelo pronto, começando por Merenda. O motivo principal é que ele pede 1 hora de cada time, e o manual pede 5.
+
+**O quanto eu sei:** as horas são estimativas feitas com os times. A de Transporte é a mais fraca.
+
+**O que me faria mudar:** se Merenda não poupar tempo em um mês, retiro a recomendação e digo por quê."
+:::
+
+Firmeza é dizer o que você faria. Honestidade é dizer com que base. As duas cabem juntas, e há evidência disso. Em 11 estudos com 4.806 participantes, Celia Gaertig e Joseph Simmons viram que conselheiros confiantes eram mais bem avaliados do que os que diziam "não tenho certeza". O conselho *incerto*, porém, não foi punido quando a incerteza vinha com forma: uma faixa, uma probabilidade, "isto é mais provável do que aquilo" [@gaertig2018]. Eram previsões em experimentos, e não reuniões de trabalho. A troca serve mesmo assim: em vez de "não sei bem", escreva "entre 1 e 3 horas".
+
+Falta escolher a hora de falar. O costume da autora é recomendar primeiro e abrir o debate depois, porque uma proposta clara dá aos outros algo para corrigir. A exceção é quando a sua posição pode calar a sala. Andreas Mojzisch e Stefan Schulz-Hardt mostraram o risco em quatro experimentos: grupos que conheciam a preferência dos colegas logo no começo prestavam menos atenção às informações trocadas e achavam menos vezes a melhor opção, quando ela dependia de juntar o que cada pessoa sabia [@mojzisch2010].
+
+Lia usa as duas ordens. Para a coordenação, a recomendação abre a página. Na conversa com Célio, que sabe do Transporte o que ela não sabe, ela ouve primeiro e fala por último. O molde de quatro frases para pedir uma aprovação está em [aula:escalar2].
+
+## Três perguntas antes de abrir o documento
+O manual de 40 páginas estava correto e não serviu. O erro aconteceu antes da primeira linha. Na prática da autora, nenhum documento começa sem três respostas: **quem vai usar, quando, e que decisão vai tomar com isto?**
+
+| Pergunta | Se fosse feita ao manual | O que Lia escreve no lugar |
+|---|---|---|
+| Quem vai usar? | "os times" | Inês, que preenche a matrícula |
+| Quando? | "quando precisarem" | na sexta, com a tela aberta e fila no balcão |
+| Que decisão? | nenhuma | que campo preencher quando a data não bate |
+
+Depois da entrega, a medida é o uso. Leram? Perguntaram algo? Citaram em uma conversa em que você não estava? Se a resposta for não, mude primeiro o **formato**. O conteúdo pode estar bom e ter chegado como manual a quem precisava de um cartão.
+
+Todo texto técnico ganha ainda um par na língua de quem paga: custo, prazo e risco. Os dois contam a mesma decisão.
+
+| Para quem constrói | O par, para a coordenação |
+|---|---|
+| "O campo de data passa a ter um formato só, com validação na entrada." | "Custo: 1 hora por time. Prazo: três times em dois meses. Risco de não fazer: a mesma criança continua com duas fichas, e o erro aparece no ônibus." |
+
+O par responde a outra pergunta. Lia aprendeu isso com Aurora, do orçamento, que interrompeu a explicação do formato: "quanto e quando?". Lia pensou "ela não entende". Aurora entendia muito bem: naquela tarde, tinha de defender doze pedidos diante do prefeito. É o arquétipo de quem **só vê o número**, um dos que [aula:stake] apresenta como situação, e não como pessoa. Lia deu custo, prazo e risco em três linhas e acrescentou o que o número esconde: "a hora de Transporte quase não se paga no primeiro mês".
+
+Escolher a versão de cada público é assunto de [aula:audiencia].
+
 ## Consultar só funciona quando ainda dá para mudar alguma coisa
 Consulta aparece entre as táticas mais ligadas ao compromisso. Uma origem dessa ideia é um estudo em fábrica. Lester Coch e John French, na Harwood Manufacturing, compararam grupos de trabalho que teriam o método alterado. Raven, que trabalhou com French, resume o resultado: a produção se ajustou melhor quando as próprias pessoas participaram da discussão e da decisão, e pior quando a direção só deu explicações e razões completas [@raven1992, p. 3].
 
@@ -542,12 +593,45 @@ Lemphane Mokhobo entrevistou 12 pessoas de arquitetura corporativa em um grupo d
 
 Mikkel Brahm, arquiteto corporativo, foi mais longe em sua tese de doutorado, escrita a partir da própria prática. Ele rejeita a ideia de que se conduz uma organização até um estado planejado. O que existe são pessoas se ajustando umas às outras o tempo todo [@brahm2016, p. 4]. Em um dos episódios, ele decide *não* pressionar uma responsável de produto a aceitar a funcionalidade que trazia. Forçar lhe pareceu antiético, e ele temia que um trabalho aceito a contragosto saísse malfeito [@brahm2016, p. 98]. Desistir de influenciar também é uma jogada de quem pensa em prazo longo.
 
+## Quando quem influencia sem cargo passa a ter peso
+Dois anos depois, Lia é a principal da prefeitura. Continua sem chefiar ninguém. Em uma reunião sobre a tela de Transporte, ela comenta: "eu talvez guardasse a data em outro campo". Na semana seguinte descobre que o time refez a tela. Ninguém discordou. Célio conta, sem mágoa: "você falou, a gente fez". A cena é fictícia.
+
+O *talvez* de Lia mudou de sentido sem ela mudar de palavra. Na linguagem de Barnard, a zona do que se aceita sem discutir ficou mais larga. Ela não pediu essa largura, e responde por ela.
+
+Connson Locke e Cameron Anderson mediram o mecanismo em três estudos de laboratório com duplas de estudantes, um no papel de chefia e outro no de subordinado. No segundo, a "chefia" era um ator que sempre defendia a pior candidata a uma vaga. Quando ele se mostrava confiante, 69% das pessoas o seguiam no erro. Quando se mostrava inseguro, 42% [@locke2015, p. 16]. A explicação que os dados sustentaram foi a competência percebida, e não o medo [@locke2015, p. 16]. **As pessoas calam porque acham que você sabe.**
+
+O terceiro estudo desmonta um conselho comum. O ator passou a perguntar "o que você acha?", a se virar para a pessoa e a ouvir com atenção. Ela falou mais. E continuou cedendo à escolha ruim: 94% com a chefia confiante e aberta, 90% com a confiante e fechada [@locke2015, p. 19 e 20]. Abrir espaço trouxe voz, e a voz não mudou a decisão. Eram estudantes que não se conheciam, em laboratório. Um time de anos pode reagir de outro modo.
+
+Junte isso ao estudo de Gaertig e Simmons, na parte linha a linha, e aparece um dilema sem solução limpa. A confiança que faz o seu conselho ser ouvido é a mesma que faz o conselho dos outros sumir. No começo da carreira, falta a primeira metade. Em posição de principal ou de diretoria, sobra.
+
+| O que Lia muda | Por quê | O que isso custa |
+|---|---|---|
+| Diz o tipo da frase: "é curiosidade", "é recomendação", "é decisão" | Sem o rótulo, tudo vira ordem | Parece formal, e cansa |
+| Pede a escolha dos outros por escrito antes de dar a sua | A opinião registrada é mais difícil de engolir | Um dia a mais |
+| Dá a alguém a tarefa de achar o erro dela | A discordância passa a ser trabalho, e não coragem | Pode virar teatro, se nunca mudar nada |
+| Conta em público quando mudou de ideia, e por causa de quem | Mostra que ceder a ela não é obrigatório | Expõe um erro seu |
+
+Os motivos e os custos são leitura da aula. O teste é um número: **das últimas dez recomendações, quantas saíram diferentes por causa de alguém?** Zero pode ser acerto. É mais provável que seja silêncio.
+
+Existe habilidade nisso, e ela foi medida. Uma metanálise de Timothy Munyon e colegas encontrou associação entre *habilidade política*, desempenho e sucesso na carreira, mesmo descontados traços de personalidade e capacidade mental. Parte do caminho passava pela reputação [@munyon2015]. A leitura otimista é que dá para aprender a trabalhar com pessoas. A crítica está na mesma frase: se a reputação carrega parte do efeito, a organização pode estar premiando quem é bem falado. Quem está na diretoria precisa das duas leituras na hora de promover.
+
+Volte às situações que o curso já trouxe. Em [aula:pr], você pediu e deu opinião sobre o trabalho de uma colega. Em [aula:contrato], combinou regras com quem usa os seus dados. Ali o não da outra pessoa custava pouco. Pergunte agora quanto custaria dizê-lo a você.
+
 ## Quem paga a conta
 **Influenciar custa mais para algumas pessoas.** A revisão de Linda Carli reuniu décadas de estudos e concluiu que homens, em média, influenciam mais do que mulheres, com grande variação. Mulheres perdem influência sobretudo quando usam formas dominantes de falar. Homens resistem mais a elas quando demonstram muita competência [@carli2001]. O texto é de 2001, com estudos em boa parte norte-americanos. Ele descreve a reação de quem ouve, e não uma falha de quem fala. Aconselhar uma mulher a "ser mais calorosa" para compensar aceita o problema como dado. Quem coordena a reunião pode agir na outra ponta: atribuir a ideia a quem a trouxe, pedir a evidência a todo mundo com a mesma régua e receber propostas por escrito antes da conversa.
 
 **Quem tem menos poder se expõe a mais gente.** Summer Jackson, em dissertação no MIT, comparou dois escritórios de defensoria pública que precisavam influenciar promotores, um grupo mais poderoso. Os defensores de um deles conseguiam mais. A diferença estava em mostrar antes, à própria comunidade, de que lado estavam, para que a aproximação com o outro grupo não fosse lida como traição [@jackson2018]. Antes de negociar com a área rival, avise o seu time do que vai fazer e por quê.
 
 **Alguém faz o trabalho invisível.** Modelo pronto, plantão de dúvidas e ata não aparecem em plano nenhum. Se são sempre as mesmas pessoas, e sem reconhecimento, a organização está comprando mudança com o tempo de quem não consegue dizer não. Registre essas horas como custo do projeto.
+
+Há também quem trabalhe bem e não apareça porque nunca contou o que propôs. Este quadro, da prática da autora, ajuda a dizer onde o seu mês ficou.
+
+| | Pouca gente viu | Quem decide viu |
+|---|---|---|
+| **Propôs** | boa intenção sem efeito: ponha uma página para circular | referência com pauta própria |
+| **Só atendeu** | apoio sem crédito: registre horas e resultado | bombeira competente, cansada e sem roteiro: reserve tempo para propor |
+
+O quadro descreve um mês, e não uma pessoa. E quem ficou sem crédito pode já ter contado tudo: se a organização não olha, o conserto é dela.
 
 # agora
 ## Exercícios

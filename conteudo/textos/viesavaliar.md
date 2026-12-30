@@ -442,6 +442,57 @@ A revisão mais ampla sobre redução de preconceito leu 418 experimentos. Três
 
 Então, o que comprar? Se o objetivo é dar vocabulário comum e abrir a conversa, um curso serve, de preferência voluntário e com prática. Se o objetivo é mudar as notas, mude a ficha, a ordem em que se fala, o prazo e quem confere. Vinkenburg, que desenhou intervenções para comitês de promoção, defende essa direção: agir com as pessoas que decidem, sobre a decisão que tomam, no momento em que a tomam [@vinkenburg2017].
 
+## Por que ler colegas dá errado: quatro descontos
+Fora da ficha, a avaliação continua. "Ele trava as reuniões." "Ela não joga com o time." Frases assim decidem mais do que a nota quando a pessoa que decide está longe do trabalho, e é esse o lugar de principal e de diretoria. Quem usa os arquétipos em situação de [aula:stake] corre o mesmo risco, porque um arquétipo também é uma leitura. Quatro erros têm pesquisa, e cada um pede um desconto.
+
+| Erro | O que acontece | Desconto a aplicar |
+|---|---|---|
+| Atribuição | O fato ruim vira o jeito da pessoa | Escrever a circunstância ao lado do fato |
+| Confirmação | Só se guarda o que combina | Procurar um caso contrário, com data |
+| Relato de segunda mão | As circunstâncias somem no caminho | Dizer "soube por" e pedir o episódio |
+| Um caso | Uma cena responde pela pessoa inteira | Dizer quantas cenas são |
+
+**Atribuição, sem o exagero dos manuais.** A versão famosa diz que explicamos os outros pelo caráter e a nós pela situação. Bertram Malle juntou 173 estudos, e na média a diferença quase some. Ela aparece quando o fato é **negativo** [@malle2006]. Ora, ninguém abre uma conversa de corredor sobre um colega para contar que ele chegou na hora. O viés é fraco em geral e está de pé onde a leitura costuma ser feita.
+
+**Confirmação.** Raymond Nickerson revisou as muitas formas de um mesmo hábito: buscar e interpretar a evidência a favor do que já se acredita [@nickerson1998]. Depois de "ele trava as reuniões", uma pergunta difícil vira trava, e um silêncio vira birra. As duas entram na conta. O remédio não é ser imparcial por esforço. É ter uma tarefa: achar **uma** reunião em que ele destravou algo.
+
+**Segunda mão.** Thomas Gilovich pediu a um grupo que conhecesse alguém por informação direta e contasse a outro grupo. Quem só ouviu fez julgamentos mais extremos. Ao analisar os relatos, viu que as circunstâncias eram pouco mencionadas. E pessoas de quem se ouve falar por uma amiga pareciam mais extremas a quem ouvia do que à própria amiga [@gilovich1987]. Ninguém mentiu. **A frase viaja, e o contexto fica.** Uma diretora recebe quase tudo assim, muitas vezes de terceira mão, e a versão que chega é a mais nítida e a menos fiel. A gravação ou o registro vale mais. Diga qual dos dois você tem.
+
+**Um caso é um dado.** William Fleeson e Patrick Gallagher juntaram 15 estudos em que as pessoas anotavam, várias vezes ao dia, como estavam agindo: mais de 20 mil registros. O questionário de personalidade previa mal **um** momento sorteado, com correlações de 0,18 a 0,37. Previa bem melhor a **média** de muitos momentos, com 0,42 a 0,56 [@fleeson2009]. Os autores fazem a conta: 0,30 corresponde a 9% da variação, e 0,50, a 25%.
+
+O resultado serve aos dois lados. As pessoas diferem de verdade, e quem diz "é só a situação" também erra. Mas a diferença mora na média, e você viu uma quinta-feira. Se um traço medido com cuidado diz pouco sobre um momento, um momento diz pouco sobre a pessoa. Este último passo é inferência da aula.
+
+::: exemplo Os quatro descontos em uma frase
+Em um comitê de promoção de uma rede fictícia de hotéis, a diretora ouve: "Anselmo trava as reuniões". Ela pergunta, nesta ordem:
+
+"Você estava lá?" Não; soube pelo gerente da lavanderia. "Em qual reunião?" A da troca de fornecedor. "O que mais acontecia naquele dia?" A proposta tinha chegado na véspera. "Há uma em que ele ajudou a fechar?" Duas, em março.
+
+A frase que entra na ata muda: "Em uma reunião, Anselmo pediu mais prazo para uma proposta recebida na véspera. Fonte: relato do gerente." Ela é menos útil para decidir, e isso é a informação: o comitê não sabia tanto quanto parecia.
+:::
+
+Os descontos têm preço. Perguntar quatro vezes parece defesa de Anselmo, e quem trouxe a queixa pode achar que não foi ouvido. Se o assunto é assédio, fraude ou risco, a ordem se inverte: um só relato é suficiente para **acionar o canal**, sem interrogar quem falou. O desconto vale para formar opinião sobre alguém. Não vale para adiar proteção.
+
+## Quatro letras ou uma cor: o que se sabe dos testes de tipo
+Diante de tanto erro, um teste parece a saída limpa. Ele entrega quatro letras, uma cor ou um animal, e a equipe se reconhece. O que a pesquisa diz?
+
+**Contra o mais famoso, a crítica séria não é "as respostas mudam sempre".** Robert e Mary Margaret Capraro reuniram estudos que relataram a confiabilidade do MBTI. Em geral, as escalas deram resultados consistentes, com variação de um estudo para outro [@capraro2002]. Quem repete que o teste é puro acaso está errado, e perde a discussão para quem leu o manual.
+
+**O problema está na palavra "tipo".** Robert McCrae e Paul Costa aplicaram o MBTI e um questionário próprio a 468 pessoas. Não acharam apoio para a ideia de que o teste separe escolhas de dois lados ou tipos diferentes de gente. Ele media quatro dimensões contínuas, e elas se ligavam a quatro dos cinco grandes traços [@mccrae1989]. Um aviso: os dois são autores do questionário rival. David Pittenger, em outra revisão, pediu cautela com qualquer conclusão tirada das quatro letras [@pittenger2005]. A escala pode medir algo com regularidade, e o corte no meio ainda assim inventar duas espécies de gente. Quem está a um ponto da linha se parece com o vizinho do outro lado, e o relatório diz o contrário.
+
+**Mesmo a medida mais respeitada prevê pouco sobre uma pessoa.** Os cinco grandes traços são graus, e não tipos. Ethan Zell e Tara Lesick juntaram 54 metanálises, com mais de 550 mil participantes. O traço mais ligado a desempenho foi a conscienciosidade, com 0,19. Os outros ficaram entre 0,10 e 0,13, em valor absoluto [@zell2021]. Ao quadrado, 0,19 dá menos de 4% da variação. Em uma política para milhares de pessoas, isso pode contar. Na promoção de Anselmo, quase nada.
+
+Sobre os testes de quatro cores e de quatro temperamentos vendidos a empresas, não encontramos, nesta busca, um estudo independente e aberto que mostrasse que preveem desempenho. Não achar não prova que não exista. Inverte, porém, o ônus: quem vende é que deve mostrar, com a amostra e o autor à vista. Dessas quatro obras sobre testes, lemos os resumos.
+
+::: debate "Mas a equipe adorou"
+**A favor.** Um vocabulário comum abre conversas que não aconteceriam. Alguém descobre que a colega prefere receber o texto antes.
+
+**Contra.** A conversa veio da pausa e da pergunta, e o rótulo pegou carona. Ele fica depois que a oficina acaba, e aparece na escala, na vaga e na desculpa.
+
+**O que separaria as posições.** Sortear equipes para uma oficina com o teste ou para a mesma oficina com perguntas abertas sobre como cada um trabalha, e medir combinados cumpridos três meses depois. Não encontramos esse estudo nesta busca.
+:::
+
+Para quem dirige, a regra é curta. Nenhum tipo, cor **ou arquétipo** entra em seleção, avaliação, promoção ou escala. Os arquétipos da autora têm ainda menos apoio do que os testes: ninguém os mediu. Eles servem para lembrar perguntas, por uma tarde. O que vai para o papel é fato, com data e fonte.
+
 ## Quem paga pela correção
 Todo controle custa a alguém, e nem sempre a quem tem poder.
 

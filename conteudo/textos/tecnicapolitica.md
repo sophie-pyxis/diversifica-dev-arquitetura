@@ -316,6 +316,62 @@ Na última linha, a crítica pode ser justa. Então o movimento começa por reco
 **Regra:** a troca passa pelo comitê ou é da área de Dados? Consultar a alçada escrita.
 :::
 
+### As quatro frases em uma tarde só
+A tabela parece arrumada porque cada frase está sozinha. No comitê de Lia, as quatro chegam na mesma reunião. A cena é fictícia.
+
+**14h10. "A opção A não serve para nós."** Quem fala é Bruna, do Atendimento. Lia já viu Samuel usar uma frase parecida para falar de verba, e poderia supor o mesmo. Ela pergunta pelo fato: "o que vocês viram?". Bruna responde sem pausa: "a tela não abre em dois dos cinco computadores do balcão". Lia faz a pergunta de sempre: "se abrir, vocês aceitam?". "Na hora." A objeção era técnica do começo ao fim, e estava certa. Uma tarde de teste confirma o defeito. Ele entra na página como condição, com o nome de Bruna.
+
+**14h25. "O nosso projeto vem primeiro."** Yara quer a equipe de testes em abril. Samuel também. Lia não diz sim nem não. Escreve no quadro o critério que o comitê já tinha aprovado, "primeiro o que para o atendimento ao público", e pede que cada um diga o que fica para trás se perder a vez. Yara lê o critério e recua duas semanas. Ela não mudou de opinião sobre o valor do projeto. Viu a fila.
+
+**14h40. "O comitê nos atrasa."** O reflexo de Lia é explicar para que o comitê serve. Ela pergunta: "qual parte?". Samuel mostra três mudanças pequenas, que se desfazem em minutos e esperaram três semanas pela reunião. O atraso é real. Lia propõe que mudança de um time só, com volta, não passe mais por ali. É o primeiro dos cinco níveis de decisão, explicados em [aula:adr].
+
+**14h55. "Isso é culpa da arquitetura."** O relatório de março saiu errado, e o desenho era de Lia. Ela sente vontade de contar a história toda. Diz: "o risco hoje é abril repetir o erro. O próximo passo é conferir a regra de soma, e eu faço isso até quinta. Falta alguém que responda pela regra depois. Quem?". O silêncio mostra o que faltava: a regra nunca teve dono.
+
+| Frase | O que era, naquela tarde | O que saiu da sala |
+|---|---|---|
+| "não serve" | um defeito na tela | uma condição na página |
+| "vem primeiro" | disputa de prioridade | uma ordem, com critério |
+| "nos atrasa" | custo real do processo | uma etapa a menos |
+| "é culpa da arquitetura" | uma regra sem dono, e uma parte que era de Lia mesmo | uma correção e um nome a definir |
+
+Repare que o medo de perder autonomia, a primeira hipótese da tabela anterior, não apareceu. Se Lia tivesse respondido a ele, Bruna sairia da sala com um defeito verdadeiro e a fama de resistente. Jeffrey Ford, Laurie Ford e Angelo D'Amelio fazem essa crítica em um artigo teórico: chamar a reação dos outros de resistência favorece quem propõe a mudança, esconde o que essa pessoa fez para provocá-la e desperdiça um recurso [@ford2008].
+
+Três sinais sugerem que a objeção é só técnica. A pessoa **aponta algo que outra pode ver**. Ela **diz o que a faria aceitar**. E, consertado o defeito, a objeção **acaba**, em vez de trocar de assunto. O terceiro só se conhece depois. Por isso a ordem é consertar primeiro e, se for o caso, desconfiar depois. Quando a objeção estava certa, diga isso na frente de quem a ouviu e escreva quem a trouxe.
+
+### Discordar de frente e guardar o território soam iguais
+Dois arquétipos de [aula:stake] costumam ser confundidos aqui. Quem **discorda de frente** questiona o desenho por lealdade ao resultado. Quem **guarda o território** defende o que a mudança tira da sua área. A frase pode ser a mesma, e a mesma pessoa faz as duas coisas em semanas diferentes.
+
+Um caso fictício, em uma editora de mapas. Dora abriu comentários sobre um formato de arquivo até sexta, e publicou a decisão na quarta. Na reunião, Elias diz: "isto já nasceu errado". Ela quase responde que ele protege a equipe dele. Antes disso, olha a data. O erro era dela. Dora avisa todo mundo: "publiquei antes do prazo que eu mesma dei. Está reaberto por dois dias". Elias escreve quatro linhas. Duas são defeitos do formato, e entram. Uma pede que a equipe dele aprove cada mudança futura: é território, e vai para quem decide as alçadas. A última era irritação com a pressa. Fechado o segundo prazo, a decisão vale, e a resposta a cada linha fica escrita.
+
+### Por que as duas coisas vêm coladas
+Até aqui, "técnico" e "de interesse" foram duas caixas. A pesquisa sobre conhecimento dá um motivo para elas chegarem grudadas na mesma pessoa. Paul Carlile acompanhou por dentro quatro áreas que criavam juntas um produto de grande volume. Descreveu o saber de cada uma como *localizado*, *embutido* na prática e *investido* nela [@carlile2002]. O terceiro termo é o que interessa. Quem passou oito anos aprendendo um sistema pôs ali um patrimônio. Trocar o sistema desvaloriza o que a pessoa sabe.
+
+Por isso Elias, da editora de mapas, podia ter razão sobre o defeito **e** estar defendendo o que sabe fazer. Perguntar "é técnica ou é política?" obriga a escolher uma. A pergunta que cabe é outra: "o que você sabe que deixa de valer se a gente mudar, e o que fazemos com isso?". Carlile propõe usar um objeto comum, em que as áreas consigam representar as diferenças e mexer nelas [@carlile2002]. No comitê, pode ser o desenho com a coluna "quem precisa reaprender".
+
+### Até quando tratar a objeção como técnica
+"Consertar primeiro, desconfiar depois" precisa de um ponto de parada. Senão, vira o quarto teste desta aula. A conta é da aula, com números inventados.
+
+Lia acha que há 50% de chance de existir um defeito real. Um teste custa 4 horas e acha o defeito, se ele existir, em 80% das vezes. Um defeito que escapa custa 120 horas. Testar vale a pena enquanto a chance $q$ de haver defeito satisfaz
+
+$$ q \times 0{,}8 \times 120 > 4 \quad\Longleftrightarrow\quad q > 4{,}2\% $$
+
+A cada teste limpo, a chance cai pela regra de Bayes, $q' = 0{,}2\,q/(1-0{,}8\,q)$, supondo testes independentes.
+
+| Testes limpos até agora | Chance de ainda haver defeito | Testar de novo? |
+|---|---|---|
+| nenhum | 50% | sim |
+| um | 16,7% | sim |
+| dois | 3,8% | não |
+
+Leia nas duas direções. **Mesmo com 90% de certeza de que a briga é por verba, o primeiro teste se paga**, porque 10% está acima do limite. E depois de dois testes limpos, a conversa precisa mudar de assunto, mesmo que a pessoa seja sincera. Se um segundo teste repete o ponto cego do primeiro, ele não é independente, e a tabela engana.
+
+A conta deixa de fora um custo. Ethan Burris observou que gestores avaliam pior quem desafia do que quem apoia, e dão menos apoio às ideias dessa pessoa [@burris2012]. Tratar como política uma objeção técnica cobra esse preço de quem estava certa. Na próxima vez, ela cala.
+
+### No lugar da diretora
+Quem dirige não assiste à briga. Recebe um resumo que diz "resistência da área". A primeira providência é recusar a palavra e pedir três coisas: o que foi apontado, o que foi testado, o que a pessoa disse que a faria aceitar. A segunda é olhar o conjunto. Uma objeção de Redes é um caso. Seis objeções técnicas de áreas diferentes, todas sobre o mesmo comitê, provavelmente falam do comitê.
+
+A terceira é a mais cara: reparar quem perde patrimônio. Se a decisão é boa para a casa e desvaloriza oito anos de alguém, há uma conta a pagar em tempo de aprendizado, papel novo e crédito. Escondê-la compra uma objeção técnica por mês. Você já viu a mesma cola em ponto pequeno, em [aula:conflito], quando duas pessoas mudaram a mesma linha, e em [aula:divida], quando alguém chamou de dívida o que outra pessoa construiu.
+
 ## Denver: a briga era sobre um objeto, e a saída foi perguntar o que ele deveria fazer
 O caso clássico desta separação é duro, porque trata de armas de fogo. Ele é contado aqui pelo método.
 

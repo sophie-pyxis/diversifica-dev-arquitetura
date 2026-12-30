@@ -396,6 +396,58 @@ If the cause lies outside, remake the agreement with whoever was missing from th
 
 By the third time, the problem no longer fits into a conversation. It may be a matter of performance, with support, a deadline and a criterion, and the path is in [aula:melhoria]. It may be that the task is with the wrong person, or that it does not fit into anybody's week. What does not work is a fourth identical conversation. It teaches both of them that talking changes nothing, and that lesson applies to every conversation that follows.
 
+## The criticism arrived, and you were not in the room
+So far, both people are sitting down. Those in a principal's or director's seat receive a lot of criticism another way: someone tells them it was made. The scene is a composite, set in a fictional taxi cooperative. Zuleica designs the systems for all the ranks. On Tuesday, Murilo writes: "yesterday, at the ranks meeting, they said you decide everything alone. I thought you should know".
+
+Three questions come before any answer: what was said, what it does to me and what I give back.
+
+**What was said.** Zuleica does not know. She has a summary from Murilo. Thomas Gilovich showed that people who know someone through an account form a more extreme judgement than those who saw for themselves, because the account tends to lose the circumstances [@gilovich1987]. "Decides everything alone" may have been "when the map changed, nobody asked the small ranks". It is worth asking Murilo for **one** thing: "which decision were they talking about?". It is not worth asking who said it. The answer helps to mend nothing, and it burns Murilo.
+
+**What it does to me.** Elena Martinescu, Onne Janssen and Bernard Nijstad studied what people feel when they find out that others have talked about their performance. Bad news brought two emotions at once. One turns inwards, like guilt, and came with the wish to **repair**. The other turns against the speaker, like anger, and came with the wish to **hit back**. In the second study, the same information was presented either as direct feedback or as a comment heard from outside. The comment stirred more emotion against the speaker [@martinescu2019]. Two of the studies used imagined scenarios and the third used memories, and what they measured was intention.
+
+The consequence is practical. In the first hour, the two wishes fight over the keyboard. The message written then usually has a paragraph from each.
+
+**What I give back.** One message, within a day, to the group that met. It gives thanks, owns what is yours, says what you will stop doing and mentions nobody.
+
+::: exemplo Zuleica's message
+"I have heard that the map change weighed on the smaller ranks. Thank you to whoever raised it. It is true that I set the date without asking them, and that is on me. From this week, any change that alters a rank's shifts stays open for comment for five days before it takes effect. The change of supplier stays with me, and I will explain why on Thursday."
+:::
+
+The last sentence keeps the message from turning into surrender. Owning everything, including what was right, ends the discomfort and misinforms the group.
+
+There were other reasonable answers. Zuleica could **say nothing** and mend the process quietly: that avoids feeding a stray sentence, and leaves the group not knowing it was heard. She could **ask for fifteen minutes** at the next meeting: she would hear more, and would force the critics to expose themselves in front of someone with a higher post. The message gives up the chance to hear details. It wins by being short and by not hunting for an author. Five messages, one to each person who "might have been the one", would do the opposite.
+
+**And when you are the one hearing criticism of someone absent?** Whoever leads decides what the room does with it. "Have you told her this? Would you like help to say it?" returns the sentence to the place where it can be answered. There is one exception, and it is not negotiable: a report of harassment, fear or fraud goes to the right channel, and nobody tells the person to "speak to her first". The starting point is in [aula:assedio].
+
+## The same request, drier each time
+The other difficult conversation that arrives unannounced comes in three messages. Another composite scene: a publishing house is moving its warehouse to another town, and the director, Benedita, writes to Marluce, who designed the move.
+
+| When | What she writes | What Marluce understands | What it was |
+|---|---|---|---|
+| Monday | "And the warehouse move?" | A curious question | The request |
+| Wednesday | "I read it, and I do not know what happens tomorrow" | A criticism of the text | The same request |
+| Friday | "I need to know who does what." | A telling-off | The same request, unwrapped |
+
+Marluce answered all three. On Monday, with a paragraph of context. On Wednesday, with a six-page document. Each answer was longer, and none had a name and a date. **The answer grew, the tone shrank, and the request stayed the same.** In the author's practice, that is the clue: when the same person comes back with fewer words, she has not changed the subject. Answer the first request.
+
+Friday's answer would have fitted on Monday: "Three steps. Lia packs the school books by the 9th. I check on the 10th. You decide the date for the rest on the 12th." After it, one short sentence: "it took me a while to see that this was what you were asking for".
+
+Why do people in charge repeat, instead of explaining? Paul Leonardi, Tsedal Neeley and Elizabeth Gerber followed project managers in six companies who sent the same message twice, through different media. Those who **had** formal authority over the team tended to repeat after noticing that the first message had not produced understanding. Those who **had none** planned both from the start [@leonardi2012]. I read the abstract.
+
+Read that from both sides of the table. If your director has written again, the most likely explanation is that the first message failed, and not that she has lost patience with you. And, if you influence without a post, count on repetition: say it in the conversation and send it in writing. The paper also describes managers who led the team to think the idea had been its own. This lesson does not teach that. Repeat in the open, and with credit.
+
+What is missing is the side of the person who asks. "And the warehouse move?" is a weak request, and Benedita's post is high enough for nobody to tell her so. The second time you have to write, change the **form** rather than the tone: what I want, to decide what, by when. "I need three lines, with a name and a date, to release the money on Friday." A director who only gets drier teaches the team to read her mood, and people start answering the mood.
+
+::: exercicio Answer the first request
+A director writes: "How is the migration going?". Two days later: "This does not help me". You had sent a dashboard with 14 indicators. Write the second answer in up to four lines, without a long apology. Then write the question you would ask if you really did not know what he wants.
+:::
+
+::: solucao One version and the criterion
+"The migration ends on the 20th if we decide today between two options. A: stop the registry for one night. B: run both for a month, at twice the cost. I recommend A. Can you approve by 5 pm?" The question, if you do not know: "do you need to decide something with this, or do you need to tell someone?".
+
+A good answer brings status, choice and deadline, in that order, and does not defend itself. A good question offers two concrete uses. "What exactly do you want?" hands the work back to someone who has already asked twice.
+:::
+
 # quebre
 ## The fact was stated, and nobody heard the request
 On 25 January 1990, Avianca flight 052, from Bogotá and Medellín to New York, waited in the air for about an hour and 17 minutes because of bad weather and traffic. It ran out of fuel and crashed some 25 kilometres from the airport. Of the 158 people on board, 73 died [@ntsb1991, p. v]. The report carries the conversations second by second, and they are a hard lesson on the step of describing.

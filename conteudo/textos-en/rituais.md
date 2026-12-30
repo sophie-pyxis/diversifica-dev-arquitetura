@@ -286,6 +286,55 @@ The last row is the one missing almost everywhere. Without a set time for taking
 
 The table is a suggested starting point, and not a standard. A team of four that talks all day does not need the daily session. One that works three shifts may need it in writing.
 
+## The table of rites: what each meeting takes in, gives back and dies of
+The card looks after one ritual. Someone in a principal's or director's seat inherits something else: a whole diary, put together by people who have since left. To read that diary, the author uses a table. It is her practice, and not research.
+
+| Rite | What it exists for | What goes in, and what comes out | Sign that it has died | How to end it |
+|---|---|---|---|---|
+| Technical meeting, two or three times a week | Unblocking | Three sentences: status, question, request. **Out:** decision, owner, date | It became a report to one person | Two weeks in writing only, with an open slot for whatever gets stuck |
+| Leadership meeting, weekly | Deciding priority and risk | One page, the day before. **Out:** decisions and requests | People only talk about the past | Move the report to text; meet when there is a choice |
+| Design review | Improving before building | Design and numbered decisions. **Out:** yes, no, or yes with a condition | It only approves | Give back to the team what affects only the team |
+| Architecture forum | Deciding what crosses teams | Agenda, a week before. **Out:** signed record | Everything comes up, or nothing does | Review who may decide what before closing the room: [aula:board] |
+| One-to-one | Hearing what is not said in a group | One open question. **Out:** one agreement | It is always cancelled | Change the rhythm, together with the person: [aula:umaum] |
+| Weekly report | Giving sight to those who support you | What I saw, risk, next step. **Out:** a question in return | Nobody comments | Give notice, stop for two weeks and see who asks |
+
+Look at the fourth column with the idea of the two halves in hand. None of these rites died for lack of meetings. The name stayed in the diary, and the performance began to do something else. The technical meeting that became a report **works very well**: it informs one person. It has only stopped unblocking anything.
+
+That is why ending one hurts more than the sum of hours predicts. Aaron Smith and Bob Stewart reviewed the research on rituals in organisations and listed nine functions. Among them are giving meaning, reducing anxiety, reinforcing the social order, showing commitment, and including or excluding people [@smith2010]. I read the abstract, and the list is theory gathered together, not a measured effect. It does supply the question the table lacks: **which of these functions will leave with it, and who was living off it?**
+
+The scene below is a composite, set in a fictional chain of theatres. Iolanda, principal architect, kept a wall board at the entrance with the open items of the four houses. It helped for six months. Little by little, the teams began to tell her about the delays, and not Breno, who answers for delivery. Nobody decided this. The rite gave Iolanda a role that was not hers, and took from Breno one that was.
+
+There are two reasonable ways out, and both cost something. If she carries on, news arrives early, and people keep walking round Breno. If she stops, the role goes back to its place, and for some weeks the delays show up later. Iolanda chooses to stop.
+
+::: exemplo The closing notice
+"The board of open items leaves the entrance on the 28th. It was born because four teams could not see one another, and now they can. Delays will live on Breno's board; I have agreed the handover with him and left him the template. On the 28th of next month I will ask you what you missed. Thank you to everyone who sent bad news early: that is what made the board useful."
+:::
+
+The notice gives the reason, what takes its place, the end date and the date of the question. It also gives something that only a person with a title can give: it says in public whose responsibility this is. A director who ends a rite without saying so leaves a gap, and somebody will fill it.
+
+::: limite Not every ending is a death
+A software programme with 12 teams dropped several meetings once people had found out who knew what. The case is in [aula:interacao]. The rite ended because it had done its work. By the table, it would have looked ill. Before you mourn or celebrate an ending, ask whether the function **moved somewhere else** or vanished.
+:::
+
+## The room read in three lines, and with how much certainty
+After a tense meeting, the mind writes a story. "The director does not want the change." The author's practice is to write three lines in its place, on the same day.
+
+| Line | What Iolanda wrote |
+|---|---|
+| What was said | Sílvio asked twice "who pays for the new box office?" and left before the end |
+| What I think it means, and how sure I am | He fears the bill will land on his department. 60% |
+| What would show that I am wrong | He approves the money without comment, or his doubt is about the date |
+
+The first line would fit in a recording. The second admits to being a guess. The third makes you imagine the world in which you are wrong, and almost nobody does that unprompted. If you were not in the room, also write "I heard this from someone else": it is worth less, and [aula:viesavaliar] shows how much.
+
+The percentage looks excessive. It is there for learning. Gather ten readings on which you wrote 70%. If your certainty is well calibrated, about seven will be confirmed. If only four or fewer are, the chance of that being bad luck is about 5%. More likely, you read rooms with too much confidence. The sum is the lesson's and assumes independent readings.
+
+**Who spoke how much** belongs in the reading too, with care. In 33 groups, speaking time and leadership votes went together, with a correlation of 0.67 [@maclaren2021, p. 18]. In another piece of research, with 699 people in groups of two to five, a more equal sharing of the talk was linked to better performance on varied tasks [@woolley2010]. Put the two side by side. Those who talk a lot seem to lead, and the group may do better when nobody talks a lot. These are associations. Neither allows you to grade anyone by minutes at the microphone.
+
+The best use is to look at yourself. In a meeting you run, measure **your own** share. It grows when the agenda is yours, and that is normal. If it is always the largest, even on other people's agendas, the rite has already changed function, and you are the last to notice.
+
+The limit is ethical. A folder of readings about colleagues becomes a dossier, however careful each sentence may be. Write about the situation, keep it for a week, check it and delete it. And, when you can, trade the reading for a question: "I understood that the doubt is who pays; is that it?".
+
 ## The decision record, in five lines
 This is the cheapest ritual in the lesson and the one that most people begin and abandon. The format below is filled in with an invented case from the publisher.
 

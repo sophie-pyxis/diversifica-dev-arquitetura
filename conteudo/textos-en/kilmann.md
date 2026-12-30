@@ -80,6 +80,39 @@ Thomas adds a second question, which almost never appears on the poster: **good 
 
 **Agreeing.** Someone who already agreed did not accommodate. A mode exists only where there is a difference.
 
+## An archetype in a situation is not a conflict mode
+There is a more recent confusion, and it was born inside this course. The lesson [aula:stake] has a table of archetypes in a situation: the one who guards the territory, the one who disagrees to your face, the one who is the bridge. It is the author's practice. Anyone who reads both tables in the same week tends to join them: "Evaristo guards the territory, so he competes". The sentence sounds technical and is wrong in two places.
+
+| | Conflict mode | Archetype in a situation |
+|---|---|---|
+| Answers | What am I trying to get, for me and for the other person? | What is this person doing, seen from outside, and what may be at stake? |
+| Who knows | The one who acts | The one who watches, as a hypothesis |
+| Exists without conflict? | No: there is a mode only where there is a difference | Yes: one can be the bridge in peacetime |
+| Basis | An old theory and a test with known limits | Experience, with no measurement |
+| Good for | Choosing **my** next move | Remembering questions before I choose |
+| Goes wrong when | It becomes the person's style | It becomes the person's style |
+
+The last row is the only one in which the two agree.
+
+Look at Evaristo, from the front gate of Teresa's health centre. In three weeks, he guarded the territory three times. The first time, he refused the new turnstile in front of everyone: he **competed**. The second, he left the request unanswered for six days: he **avoided**. The third, he proposed that the turnstile could come in if the gate went on deciding about visits outside hours: he **collaborated**. What was at stake was the same, the decision about who comes in. What changed was the audience, the deadline and who had gone to talk to him.
+
+The opposite happens too. Four people avoid the same meeting: one is here only part of the time, another guards the territory, the third has already disagreed and been ignored, the fourth never got the invitation. One mode, four situations. **Neither list can be deduced from the other.** Twenty combinations are possible with four archetypes and five modes, and the pair you imagined is one of them.
+
+### What lies in between: "if this happens, I do that"
+Personality psychology lived through a large version of this quarrel. On one side, traits. On the other, the situation. Walter Mischel and Yuichi Shoda proposed a way out: what is stable in someone may be the **pattern of the variation**, of the kind "if A, she does X; if B, she does Y". The person changes from one situation to another, and always changes in the same way [@mischel1995].
+
+Lara Kammrath, Rodolfo Mendoza-Denton and Walter Mischel asked whether we notice this in others. In three studies, we do: given someone's "if, then" pattern, participants inferred the person's motives, and from those motives they drew their impression of her [@kammrath2005]. We read the abstracts of both papers.
+
+This gives both tables an honest use. The archetype helps to write the "if", and the mode the "then": "if the decision about visits seems threatened **and** there is an audience, Evaristo competes; if someone goes to the gate beforehand, he negotiates". The sentence can be proved wrong the following week. "Evaristo is a competitor" cannot.
+
+How many times do you need to see it? Suppose you know nothing and use Laplace's rule, which adds one imaginary hit and one imaginary miss. After seeing the pattern once out of once, the chance of it repeating is $2/3$, or 67%. After four out of four, $5/6$, or 83%. Three scenes still leave a 20% chance of surprise. It is a sum for humility, and it assumes scenes that are alike and independent.
+
+::: limite The fair objection
+Those who study traits can answer that each person's average is stable, and that Evaristo may well compete more than Leila over a year. That is true, and the part on prediction comes back to it. The error does not lie in thinking that people differ. It lies in using the name of one scene as if it were the average of a hundred.
+:::
+
+In a principal's or director's seat, the order of use is this. First the archetype, as a hypothesis, to find what may be at stake. Then a question to the person, because the hypothesis often fails. Only then **your** mode, chosen by the situation: the risk, the time, what will repeat. Whoever starts from the other person's mode ("she is a competitor, so I will compete") walks into a fight that perhaps nobody had proposed.
+
 # imagine
 ## The bicycle is right about changing gear and misleads about the terrain
 The gear teaches the main thing: the good question is "what stretch of road is this?", not "what kind of cyclist am I?". It misleads on four points.

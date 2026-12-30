@@ -116,6 +116,17 @@ The road there has two stages. At first, technical contribution counts. Later, t
 
 That corrects a career mistake. People who want more technical influence tend to produce more technical work. Beyond a certain point, what is missing is the work nobody wants: writing the minutes, reconciling the three versions, answering Enrolment's question. Ways of leading without being in charge are the subject of [aula:arquetipos].
 
+Architects live on this middle ground every day: they answer for the design and are not in charge of those who build it. In the author's practice, which is experience and not research, the authority of the role comes from four places. Each can be checked with a question.
+
+| Where it comes from | The question Lia asks herself | What spends that authority |
+|---|---|---|
+| quality | "was what I recommended still right once it was built?" | being wrong and correcting it in silence |
+| circulation | "did anyone quote my text in a meeting I was not in?" | keeping the draft until it is perfect |
+| trust | "do the teams tell me about a problem before it becomes a crisis?" | passing on what she heard in private |
+| usefulness | "what work left their desks because of me?" | asking for adoption and clearing nothing out of the way |
+
+None of the four entitles her to decide for other people. When a choice affects several teams, someone has to sign. Who signs what, on five levels, is in [aula:adr].
+
 ## A Brazilian theory: matrix support
 Lia's problem has been studied in Brazil's public health system, the SUS, under another vocabulary. A primary care team needs mental health, nutrition or rehabilitation. The specialist is not the team's boss, and the team is not the specialist's boss. The traditional road is the referral: a form is filled in, the patient goes to another queue, and the responsibility goes too.
 
@@ -386,6 +397,46 @@ Three of these lines are usually missing, and they are the ones that work hardes
 
 A well-written request has rules of its own, covered in [aula:pedido] and [aula:umapagina]. What matters here is the function of each line in influencing.
 
+## Recommending firmly, and saying how much you know
+The request goes to the teams. To the coordinators, Lia owes something else: a recommendation. Her first draft read: "Sorry to bother you. I wonder whether it might make sense to consider a single template?". The reader cannot tell what she thinks. The coordinators reply "we will consider it", and nothing happens.
+
+She rewrites it. The apology goes, the question becomes a statement, and in come two lines that the firm version tends to forget.
+
+::: exemplo Lia's recommendation
+"I recommend the ready-made template, starting with Meals. The main reason is that it asks 1 hour of each team, and the manual asks 5.
+
+**How much I know:** the hours are estimates made with the teams. The one for Transport is the weakest.
+
+**What would change my mind:** if Meals saves no time in a month, I withdraw the recommendation and say why."
+:::
+
+Being firm is saying what you would do. Being honest is saying on what basis. The two fit together, and there is evidence for it. In 11 studies with 4,806 participants, Celia Gaertig and Joseph Simmons saw that confident advisers were rated more highly than those who said "I am not sure". Yet *uncertain* advice was not punished when the uncertainty had a shape: a range, a probability, "this is more likely than that" [@gaertig2018]. These were forecasts in experiments, and not meetings at work. The swap is still useful: instead of "I don't really know", write "between 1 and 3 hours".
+
+That leaves the moment to speak. The author's habit is to recommend first and open the debate afterwards, because a clear proposal gives others something to correct. The exception is when your position may silence the room. Andreas Mojzisch and Stefan Schulz-Hardt showed the risk in four experiments: groups who knew their colleagues' preferences at the start paid less attention to the information exchanged, and found the best option less often when it depended on putting together what each person knew [@mojzisch2010].
+
+Lia uses both orders. For the coordinators, the recommendation opens the page. In the conversation with Célio, who knows things about Transport that she does not, she listens first and speaks last. The four-sentence mould for asking for approval is in [aula:escalar2].
+
+## Three questions before you open the document
+The 40-page manual was correct, and it did not help. The mistake came before the first line. In the author's practice, no document begins without three answers: **who will use it, when, and what decision will they take with it?**
+
+| Question | If asked of the manual | What Lia writes instead |
+|---|---|---|
+| Who will use it? | "the teams" | Inês, who fills in the enrolment form |
+| When? | "when they need it" | on Friday, with the screen open and a queue at the counter |
+| What decision? | none | which field to fill in when the date does not match |
+
+After delivery, the measure is use. Did they read it? Did they ask anything? Did they quote it in a conversation you were not in? If the answer is no, change the **format** first. The content may be good and have arrived as a manual for someone who needed a card.
+
+Every technical text also gets a partner in the language of those who pay: cost, time and risk. Both tell the same decision.
+
+| For those who build | Its partner, for the coordinators |
+|---|---|
+| "The date field now has a single format, validated on entry." | "Cost: 1 hour per team. Time: three teams in two months. Risk of not doing it: the same child still has two records, and the error shows up on the bus." |
+
+The partner answers a different question. Lia learned this from Aurora, in budgets, who cut short the explanation of the format: "how much, and when?". Lia thought "she does not understand". Aurora understood very well: that afternoon she had to defend twelve requests before the mayor. This is the archetype of someone who **sees only the number**, one of those that [aula:stake] presents as a situation, and not as a person. Lia gave cost, time and risk in three lines, and added what the number hides: "Transport's hour hardly pays for itself in the first month".
+
+Choosing the version for each audience is the subject of [aula:audiencia].
+
 ## Consulting only works while something can still change
 Consultation appears among the tactics most linked to commitment. One origin of the idea is a factory study. Lester Coch and John French, at Harwood Manufacturing, compared groups of workers whose method was going to be changed. Raven, who worked with French, sums up the result: production adjusted better when the people themselves took part in the discussion and the decision, and worse when management only gave full explanations and reasons [@raven1992, p. 3].
 
@@ -541,12 +592,45 @@ It is a small study, of one company, with people talking about themselves. The p
 
 Mikkel Brahm, an enterprise architect, went further in his doctoral thesis, written from his own practice. He rejects the idea that an organisation can be steered to a planned state. What exists is people adjusting to each other all the time [@brahm2016, p. 4]. In one episode he decides *not* to press a product owner to accept the feature he had brought. Forcing it seemed unethical to him, and he feared that work accepted unwillingly would be done badly [@brahm2016, p. 98]. Giving up on influencing is also a move by someone who thinks long term.
 
+## When the person who influences without a title starts to carry weight
+Two years later, Lia is the city council's principal. She is still in charge of nobody. In a meeting about the Transport screen, she remarks: "I might perhaps keep the date in another field". The following week she finds out that the team has rebuilt the screen. Nobody disagreed. Célio tells her, without resentment: "you said it, we did it". The scene is fictional.
+
+Lia's *perhaps* changed its meaning without her changing the word. In Barnard's language, the zone of what people accept without discussion has widened. She did not ask for that width, and she answers for it.
+
+Connson Locke and Cameron Anderson measured the mechanism in three laboratory studies with pairs of students, one in the role of supervisor and the other of subordinate. In the second, the "supervisor" was an actor who always argued for the worst candidate for a job. When he appeared confident, 69% of people followed him into the mistake. When he appeared unsure, 42% did [@locke2015, p. 16]. The explanation the data supported was perceived competence, and not fear [@locke2015, p. 16]. **People go quiet because they think you know.**
+
+The third study takes a common piece of advice apart. The actor now asked "what do you think?", turned towards the person and listened with attention. They spoke more. And they went on yielding to the poor choice: 94% with a supervisor who was confident and open, 90% with one who was confident and closed [@locke2015, p. 19 and 20]. Making room brought voice, and the voice did not change the decision. These were students who did not know each other, in a laboratory. A team of many years may react differently.
+
+Put this next to the study by Gaertig and Simmons, in the line-by-line part, and a dilemma with no clean solution appears. The confidence that gets your advice heard is the same confidence that makes other people's advice disappear. Early in a career, the first half is missing. In the position of principal or director, there is too much of it.
+
+| What Lia changes | Why | What it costs |
+|---|---|---|
+| She names the kind of sentence: "this is curiosity", "this is a recommendation", "this is a decision" | Without the label, everything becomes an order | It sounds formal, and it is tiring |
+| She asks for other people's choice in writing before giving hers | A recorded opinion is harder to swallow | One more day |
+| She gives someone the task of finding her mistake | Disagreement becomes work, and not courage | It may turn into theatre, if it never changes anything |
+| She says in public when she has changed her mind, and because of whom | It shows that yielding to her is not compulsory | It exposes a mistake of hers |
+
+The reasons and the costs are this lesson's reading. The test is a number: **of your last ten recommendations, how many came out different because of someone?** Zero may mean you were right. It is more likely to mean silence.
+
+There is skill in this, and it has been measured. A meta-analysis by Timothy Munyon and colleagues found an association between *political skill*, performance and career success, even after allowing for personality traits and mental ability. Part of the route went through reputation [@munyon2015]. The hopeful reading is that working with people can be learned. The criticism is in the same sentence: if reputation carries part of the effect, the organisation may be rewarding those who are well spoken of. Directors need both readings when they promote someone.
+
+Go back to situations the course has already brought. In [aula:pr], you asked for and gave an opinion on a colleague's work. In [aula:contrato], you agreed rules with those who use your data. There, the other person's no cost little. Ask now what it would cost to say it to you.
+
 ## Who pays the bill
 **Influencing costs some people more.** Linda Carli's review gathered decades of studies and concluded that men, on average, influence more than women, with a great deal of variation. Women lose influence above all when they use dominant ways of speaking. Men resist them more when they show great competence [@carli2001]. The text is from 2001, with a good share of North American studies. It describes the reaction of those who listen, and not a fault in those who speak. Advising a woman to "be warmer" to compensate accepts the problem as given. Whoever chairs the meeting can act at the other end: credit the idea to the person who brought it, ask everyone for evidence by the same yardstick and receive proposals in writing before the conversation.
 
 **Those with less power are exposed to more people.** Summer Jackson, in a master's dissertation at MIT, compared two public defenders' offices that needed to influence prosecutors, a more powerful group. The defenders in one of them succeeded more often. The difference lay in showing their own community, beforehand, which side they were on, so that approaching the other group would not be read as betrayal [@jackson2018]. Before negotiating with the rival department, tell your own team what you are going to do and why.
 
 **Someone does the invisible work.** The ready-made template, the hours of answering questions and the minutes appear in no plan. If it is always the same people, and without recognition, the organisation is buying change with the time of those who cannot say no. Record those hours as a cost of the project.
+
+Some people also work well and go unseen because they never told anyone what they proposed. This table, from the author's practice, helps you say where your month ended up.
+
+| | Few people saw it | Those who decide saw it |
+|---|---|---|
+| **Proposed** | good intentions with no effect: put one page into circulation | a reference with an agenda of her own |
+| **Only responded** | support without credit: record hours and results | a capable firefighter, tired and with no plan: set time aside to propose |
+
+The table describes a month, and not a person. And whoever went without credit may already have told everyone: if the organisation does not look, the repair is the organisation's.
 
 # agora
 ## Exercises

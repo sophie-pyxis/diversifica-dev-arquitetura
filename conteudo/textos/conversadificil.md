@@ -396,6 +396,58 @@ Se a causa é de fora, refaçam o acordo com quem faltou na sala. Se é um combi
 
 Na terceira vez, o problema deixou de caber em uma conversa. Pode ser uma questão de desempenho, com apoio, prazo e critério, e o caminho está em [aula:melhoria]. Pode ser que a tarefa esteja com a pessoa errada, ou que não caiba na semana de ninguém. O que não funciona é a quarta conversa igual. Ela ensina aos dois que conversar não muda nada, e essa lição vale para todas as conversas seguintes.
 
+## A crítica chegou, e você não estava na sala
+Até aqui, as duas pessoas estão sentadas. Quem ocupa um lugar de principal ou de diretoria recebe muita crítica de outro jeito: alguém conta que ela foi feita. A cena é composta, em uma cooperativa fictícia de táxis. Zuleica desenha os sistemas de todas as praças. Na terça, Murilo escreve: "ontem, na reunião das praças, falaram que você decide tudo sozinha. Achei que devia saber".
+
+Três perguntas vêm antes de qualquer resposta: o que foi dito, o que isso faz comigo e o que eu devolvo.
+
+**O que foi dito.** Zuleica não sabe. Ela tem um resumo de Murilo. Thomas Gilovich mostrou que quem conhece alguém por relato faz um juízo mais extremo do que quem viu, porque o relato costuma perder as circunstâncias [@gilovich1987]. "Decide tudo sozinha" pode ter sido "na troca do mapa, ninguém perguntou às praças pequenas". Vale pedir a Murilo **uma** coisa: "de que decisão falavam?". Não vale perguntar quem falou. A resposta não ajuda a consertar nada, e queima Murilo.
+
+**O que isso faz comigo.** Elena Martinescu, Onne Janssen e Bernard Nijstad estudaram o que sente quem descobre que falaram de seu desempenho. A notícia ruim trazia duas emoções ao mesmo tempo. Uma se volta para si, como a culpa, e vinha junto com a vontade de **reparar**. A outra se volta contra quem falou, como a raiva, e vinha junto com a vontade de **revidar**. No segundo estudo, a mesma informação foi apresentada como retorno direto ou como comentário ouvido de fora. O comentário despertou mais emoção contra quem falou [@martinescu2019]. São cenários imaginados em dois estudos e lembranças no terceiro, e o que se mediu foi intenção.
+
+A consequência é prática. Na primeira hora, as duas vontades disputam o teclado. A mensagem que se escreve ali costuma ter um parágrafo de cada.
+
+**O que eu devolvo.** Uma mensagem, em até um dia, ao grupo que se reuniu. Ela agradece, assume o que é seu, diz o que você deixa de fazer e não cita ninguém.
+
+::: exemplo A mensagem de Zuleica
+"Soube que a troca do mapa pesou para as praças menores. Obrigada a quem levantou. É verdade que decidi a data sem perguntar a elas, e isso é meu. A partir desta semana, mudança que altera o turno de uma praça fica cinco dias em comentário antes de valer. A troca de fornecedor continua comigo, e explico o motivo na quinta."
+:::
+
+A última frase protege a mensagem de virar rendição. Assumir tudo, inclusive o que estava certo, encerra o desconforto e desinforma o grupo.
+
+Havia outras respostas razoáveis. Zuleica podia **não responder** e consertar o processo em silêncio: evita alimentar uma frase solta, e deixa o grupo sem saber que foi ouvido. Podia **pedir quinze minutos** na próxima reunião: ouve melhor, e obriga quem criticou a se expor diante de quem tem mais cargo. A mensagem perde a chance de ouvir detalhes. Ela ganha por ser curta e por não caçar autor. Cinco mensagens, uma a cada pessoa que "talvez tenha sido", fariam o contrário.
+
+**E quando é você quem ouve a crítica a uma ausente?** Quem lidera decide o que a sala faz com isso. "Você já disse isso a ela? Quer ajuda para dizer?" devolve a frase ao lugar em que ela pode ser respondida. Há uma exceção, que não é negociável: relato de assédio, medo ou fraude vai ao canal certo, e ninguém manda a pessoa "falar primeiro com ela". O começo está em [aula:assedio].
+
+## O mesmo pedido, cada vez mais seco
+A outra conversa difícil que chega sem avisar vem em três mensagens. Outra cena composta: uma editora vai trocar o depósito de cidade, e a diretora Benedita escreve a Marluce, que desenhou a mudança.
+
+| Quando | O que ela escreve | O que Marluce entende | O que era |
+|---|---|---|---|
+| Segunda | "E a mudança do depósito?" | Uma pergunta de curiosidade | O pedido |
+| Quarta | "Li, e não sei o que acontece amanhã" | Uma crítica ao texto | O mesmo pedido |
+| Sexta | "Preciso saber quem faz o quê." | Uma bronca | O mesmo pedido, sem embrulho |
+
+Marluce respondeu às três. Na segunda, com um parágrafo de contexto. Na quarta, com um documento de seis páginas. Cada resposta foi maior, e nenhuma trazia nome e data. **A resposta cresceu, o tom encolheu, e o pedido continuou igual.** Na prática da autora, essa é a pista: quando a mesma pessoa volta com menos palavras, ela não mudou de assunto. Responda ao primeiro pedido.
+
+A resposta de sexta cabia na segunda: "Três passos. Lia embala os livros escolares até o dia 9. Eu confiro no dia 10. Você decide a data do resto no dia 12." Depois dela, uma frase curta: "demorei a entender que era isto que você pedia".
+
+Por que quem dirige repete, em vez de explicar? Paul Leonardi, Tsedal Neeley e Elizabeth Gerber acompanharam gerentes de projeto em seis empresas que mandavam a mesma mensagem duas vezes, por meios diferentes. Quem **tinha** autoridade formal sobre a equipe costumava repetir depois de notar que a primeira não tinha produzido entendimento. Quem **não tinha** já planejava as duas desde o começo [@leonardi2012]. Lemos o resumo.
+
+Leia isso dos dois lados da mesa. Se a sua diretora escreveu de novo, a explicação mais provável é que a primeira falhou, e não que ela perdeu a paciência com você. E, se você influencia sem cargo, conte com a repetição: diga na conversa e mande por escrito. O artigo descreve também gerentes que levavam a equipe a achar que a ideia tinha sido dela. Isso esta aula não ensina. Repita às claras, e com crédito.
+
+Falta a parte de quem pede. "E a mudança do depósito?" é um pedido fraco, e Benedita tem cargo suficiente para que ninguém lhe diga isso. Na segunda vez em que precisar escrever, troque o tom pela **forma**: o que quero, para decidir o quê, até quando. "Preciso de três linhas, com nome e data, para liberar a verba na sexta." Uma diretora que só fica mais seca ensina a equipe a ler o humor dela, e as pessoas passam a responder ao humor.
+
+::: exercicio Responda ao primeiro pedido
+Um diretor escreve: "Como está a migração?". Dois dias depois: "Isso não me ajuda". Você tinha mandado um painel com 14 indicadores. Escreva a segunda resposta em até quatro linhas, sem pedir desculpas longas. Depois, escreva a pergunta que você faria se não soubesse mesmo o que ele quer.
+:::
+
+::: solucao Uma versão e o critério
+"A migração termina no dia 20 se decidirmos hoje entre duas opções. A: parar o cadastro por uma noite. B: rodar os dois por um mês, com o dobro do custo. Recomendo A. Você aprova até as 17h?" A pergunta, se não souber: "você precisa decidir algo com isso, ou precisa contar a alguém?".
+
+A resposta boa traz estado, escolha e prazo, nesta ordem, e não se defende. A pergunta boa oferece dois usos concretos. "O que você quer exatamente?" devolve o trabalho a quem já pediu duas vezes.
+:::
+
 # quebre
 ## O fato foi dito, e ninguém ouviu o pedido
 Em 25 de janeiro de 1990, o voo 052 da Avianca, de Bogotá e Medellín para Nova York, esperou no ar por cerca de uma hora e 17 minutos, por mau tempo e tráfego. Ficou sem combustível e caiu a uns 25 quilômetros do aeroporto. Das 158 pessoas a bordo, 73 morreram [@ntsb1991, p. v]. O relatório traz as conversas segundo a segundo, e elas são uma aula dura sobre o passo de descrever.

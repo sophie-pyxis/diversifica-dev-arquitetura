@@ -392,6 +392,61 @@ Fictional, in Otávio's council. Bia changed the time of the load on Wednesday. 
 
 Had Otávio opened with "you need to communicate better", the conversation would have been about Bia. The defect, three channels and a meeting at the wrong time, would have stayed hidden. The information that solved the case was with her, and the first sentence would decide whether it appeared.
 
+## Half the week is not half the work
+Some people in a team are not wholly in it. In Otávio's city council, Quitéria splits her week between the vaccine records and the school enrolment system. She is slow to answer and vanishes for two days. The reading that turns up first is "she is ignoring me". The author calls this being here part of the time, an archetype in a situation: it describes Quitéria's week, and not Quitéria. The table is in [aula:stake].
+
+Do the sum before the conversation. Suppose each front costs 5 hours a week in meetings, notices and picking things up again, whatever the time allotted. The numbers are invented.
+
+| Fronts | Hours per front | Minus the fixed cost | Work left in each |
+|---|---|---|---|
+| 1 | 40 | 5 | 35 |
+| 2 | 20 | 5 | 15 |
+| 3 | 13.3 | 5 | 8.3 |
+
+With two fronts, each gets 43% of what it would get from a full-time Quitéria, and not 50%. With three, 24%, and not a third. Whoever allocated her counted halves. Whoever waits for her feels the difference and looks for the explanation in the person.
+
+Research supports the shape of the sum and complicates the conclusion. Michael O'Leary, Mark Mortensen and Anita Woolley proposed that being in several teams puts pressure on attention on one side and on information on the other. The **number** of teams and the **variety** among them work through different paths, and some of both can help people to produce and to learn [@oleary2011]. It is theory. In an Italian company, teams whose members sat on few or on many teams did worse than those in the middle [@bertolotti2015]. Quitéria brings to vaccines something she learned in enrolment. The fault lies in the split that nobody worked out. I read the abstract of both.
+
+In the one-to-one, three things change.
+
+1. **The opening question is about the other half.** "What does enrolment need from you this week?" Without that, Otávio is planning a person who does not exist.
+2. **The request gets small.** Two questions that can be answered yes or no, with a date and what each answer unblocks: "Can the batch field stay empty? I need it by Wednesday, because the clinic opens on Thursday".
+3. **The clash of diaries comes off her shoulders.** If both fronts want the same Wednesday, Otávio settles it with the other coordinator. Saying "sort it out with them" turns an allocation problem into a loyalty test.
+
+There is a trap for directors. Two attentive coordinators each book their weekly conversation, and Quitéria gets twice the care and loses another hour. Agree on who holds the conversation about career and workload, and let the other side send one fact a month.
+
+## The one who is the bridge needs a question nobody asks
+Bia, besides the vaccine records, is the one who joins up the clinic, IT and the health department. She summarises, chases dates, gives warnings. From a distance, it looks as if she "only chases people". It is the archetype of the one who **is the bridge**: she holds up work that is seen only when it is missing.
+
+Jennifer Marrone, Paul Tesluk and Jay Carson found a paradox in this work. For the person, building more bridges came with more overload. For the team, once everyone's bridges were added up, it came with less [@marrone2007]. **The relief belongs to the group, and the bill belongs to someone.** I read the abstract. The team average, which is what reaches the board, shows the good part.
+
+The one-to-one is one of the few places where the bill comes to light, and only if someone asks. "What did you move forward?" does not reach the bridge, because the bridge moves nothing forward: it prevents. Ask: **"what did not go wrong this week because of you?"**. Bia says she rang the clinic before the timetable changed. Nobody found out, because nothing happened.
+
+With the answer, there are four things to do, and the last two need a post.
+
+- **Relieve now:** send her text that is ready to paste, and warn early about what will be late.
+- **Protect:** do not use her to carry messages in a quarrel. Whoever disagrees with the clinic talks to the clinic.
+- **Write it down:** put the bridge in the job description and in the appraisal, with hours and with its effect. Who tends to end up with tasks like this, and why, is in [aula:raciprojeto].
+- **Ask why the bridge exists.** If three departments talk only through Bia, she is covering a flaw in the design. Rotation solves the load. A direct contact between the departments solves the flaw.
+
+::: debate Remove the bridge or reward the bridge?
+**Reward it.** The work is real and the team benefits. Recognising it, paying for it and promoting for it corrects an injustice.
+
+**Remove it.** Rewarding the person who holds up a flaw gives the flaw a reason to continue, even for the one holding it. And it leaves the service one person away from stopping.
+
+**What this lesson proposes.** Both, in order. First the recognition, because the debt is owed today. Then the change, with Bia designing it, and with the question of what she wants to do with the hours that will come back. Reversing the order looks, to her, like losing her place. It is the lesson's opinion, with no study to test it.
+:::
+
+::: exercicio Twenty minutes with the one who is the bridge
+Someone in your team summarises meetings for three departments and is tired. She says: "leave it, I like helping". Write three questions for the conversation and one request that **you** will make to somebody else, and not to her.
+:::
+
+::: solucao One version and the criterion
+Questions: "If you stopped for two weeks, what would break first?" "Which part of this do you want to keep?" "How long did it take last week?" The request, to the three coordinators: "from March, each department sends its three lines by Thursday; the summary will rotate, starting with me".
+
+The criterion: the questions look for facts and for what she wants, without praising her endurance. The request changes the work of those who were getting it for free. An answer that only recommends "learning to say no" hands the problem back to the person already carrying it.
+:::
+
 # quebre
 ## Five ways to spoil a meeting that is in the calendar
 The short case shows cancelling. There are four others, and the first of them is often praised.

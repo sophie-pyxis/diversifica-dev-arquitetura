@@ -331,6 +331,38 @@ Rita is afraid of making mistakes with the queue watching. Notice what she did *
 
 Three mistakes are common here. Telling the next meeting about Rita's reason, to show that Célio listens. Turning her request into an assessment of ability. And offering help only to her, which marks her out. The version that protects offers everyone a week of practice without an audience and lets each person choose. Those who do not need it do not use it.
 
+## Four situations that look like resistance, and the test that separates each one
+Two years later, Noemi runs four clinics. The scene is fictional, like the first one. A one-line report reaches her: "resistance in the units". In Célio's day, it was possible to ask five people. From her seat, the phrase arrives ready-made, written by someone with an interest in having it accepted. **The higher the post, the more the word arrives without the scene.**
+
+Noemi asks for the scenes and gets four. Reading them uses the author's archetypes in a situation, which are practice, and not research. The full table is in [aula:stake], with the rule that governs it: it describes what someone does in a situation, and not who the person is.
+
+| What was seen | Archetype in a situation | If that is it, this happens | If it is a refusal of the plan, this happens |
+|---|---|---|---|
+| Dirce corrects every detail and recalls the 2021 change | Has known the system for years | Invited to write down what is missing, she does it in two days | The text never comes, or the list changes with every answer |
+| Valmir answers "can't be done" and goes back to the old server | Keeps the old thing running | With two free mornings, he says what can be done | The free time appears and nothing changes |
+| Selma demands that everything go through her | Guards the territory | She accepts once the unit keeps a decision that was hers | She also refuses the version that protects the unit |
+| Caíque vanishes for days and delays the tests | Is here part of the time | He answers two yes-or-no questions, with a date | The short answers do not come either |
+
+The last two columns are the heart of the method. An explanation about a person is worth something only if it **forbids something**. "She is resistant" forbids nothing: it fits if she speaks, if she is silent, if she agrees late. "Valmir is short of time" forbids him from staying still with two free mornings. Noemi tests the generous hypothesis first for a practical reason as well as an ethical one: it is the cheapest to knock down.
+
+**What was not said was not, for that reason, hidden.** Catherine Connelly and colleagues used three methods to study people who hide knowledge from a colleague who asked for it. They separated this from hoarding and from not having shared, and found three forms: evading, justifying the refusal and playing dumb. Distrust predicted all three [@connelly2011]. Dirce did none of them. Nobody had asked. The test, then, is to ask specifically. If an evasion comes back, the next question is about trust, and not about character. I read the abstract.
+
+**Territory responds to its surroundings.** Graham Brown, Craig Crossley and Sandra Robinson measured the feeling of ownership, the defence of territory and a colleague's assessment. Where there was more trust, feeling like an owner led to less defending. Yet in those same places, anyone who did defend territory was seen as contributing far less [@brown2013]. For Noemi, this is a warning against her own reading: in the most harmonious unit, Selma's gesture will look worse than it is. I read the abstract.
+
+**Those in charge also produce what they call resistance.** Jeffrey Ford, Laurie Ford and Angelo D'Amelio argue that the story is usually told by one side alone. Those who propose the change break agreements and communicate badly, and then they meet the reaction and give it a name [@ford2008]. It is a theoretical paper. It adds a line to Noemi's request: "what promise of ours might they be holding us to?". In Dirce's unit, there was one. In 2021, they were told that reception would take part in the next test.
+
+And sometimes it **is** resistance, and it has its reasons. David Courpasson, Françoise Dany and Stewart Clegg analysed two situations in which people who were against something organised themselves, produced something concrete that top management had to consider, and changed the decision [@courpasson2012]. They are two cases. They correct a risk in this section: turning all opposition into a misunderstanding is another way of not listening. If Selma says "I am against it, and this is why", she does not need an archetype. She needs an answer.
+
+::: exercicio The one-line report
+Write what Noemi sends back to whoever wrote "resistance in the units". Up to five sentences. The text has to ask for facts, avoid undermining the person who wrote, and say what she will do with the answer.
+:::
+
+::: solucao One version, and how to mark it
+"Thank you for the early warning. For me to help, I need one line per unit: what was said or done, by someone who knows what, and on which day. If something we promised got lost along the way, put that in too. On Thursday I will decide whether the date, the plan or the support changes. I will not take names to any meeting."
+
+It earns marks for asking for a scene, and not an adjective; for including our own failing; for giving a date; for protecting the people mentioned. It loses marks for asking "who are the resisters?". That question produces a list of people, and the list outlives the project.
+:::
+
 ## Those in charge have four answers, and one of them is doing nothing
 Rivard and Lapointe later gathered 89 published cases, with 137 episodes of resistance, and sorted what the implementation teams did into four categories [@rivard2012]. The clinic examples are this lesson's.
 

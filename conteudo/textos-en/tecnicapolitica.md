@@ -316,6 +316,62 @@ In the last row, the criticism may be fair. Then the move begins by acknowledgin
 **Rule:** does the change go through the committee, or does it belong to the Data department? Check the written limits of authority.
 :::
 
+### All four sentences in one afternoon
+The table looks tidy because each sentence stands alone. In Lia's committee, all four arrive in the same meeting. The scene is fictional.
+
+**2.10 pm. "Option A is no good for us."** The speaker is Bruna, from Customer Service. Lia has already seen Samuel use a similar sentence to talk about budget, and could assume the same. She asks about the fact: "what have you seen?". Bruna answers without a pause: "the screen does not open on two of the five computers at the counter". Lia asks her usual question: "if it opens, will you accept?". "On the spot." The objection was technical from start to finish, and it was right. An afternoon of testing confirms the fault. It goes on the page as a condition, with Bruna's name.
+
+**2.25 pm. "Our project comes first."** Yara wants the testing team in April. So does Samuel. Lia says neither yes nor no. She writes on the board the criterion the committee had already approved, "first, whatever stops service to the public", and asks each of them to say what gets left behind if they lose their turn. Yara reads the criterion and moves back two weeks. She has not changed her mind about the value of the project. She has seen the queue.
+
+**2.40 pm. "The committee slows us down."** Lia's reflex is to explain what the committee is for. She asks: "which part?". Samuel shows three small changes that can be undone in minutes and waited three weeks for the meeting. The delay is real. Lia proposes that a change within one team, with a way back, should no longer come through here. It is the first of the five decision levels explained in [aula:adr].
+
+**2.55 pm. "This is the architects' fault."** The March report came out wrong, and the design was Lia's. She feels the urge to tell the whole story. She says: "today's risk is that April repeats the error. The next step is to check the adding-up rule, and I will do that by Thursday. We still need someone to answer for the rule afterwards. Who?". The silence shows what was missing: the rule had never had an owner.
+
+| Sentence | What it was, that afternoon | What left the room |
+|---|---|---|
+| "no good for us" | a fault on the screen | a condition on the page |
+| "comes first" | a dispute over priority | an order, with a criterion |
+| "slows us down" | a real cost of the process | one step fewer |
+| "the architects' fault" | a rule with no owner, and a part that really was Lia's | a correction and a name to be settled |
+
+Notice that fear of losing autonomy, the first hypothesis in the earlier table, did not appear. Had Lia answered that fear, Bruna would have left the room with a genuine fault and a reputation for resisting. Jeffrey Ford, Laurie Ford and Angelo D'Amelio make this criticism in a theoretical paper: calling other people's reaction resistance favours whoever proposes the change, hides what that person did to provoke it and wastes a resource [@ford2008].
+
+Three signs suggest that the objection is only technical. The person **points to something others can see**. They **say what would make them accept**. And once the fault is mended the objection **ends**, instead of changing subject. The third is known only afterwards. So the order is to mend first and, if need be, to doubt later. When the objection was right, say so in front of those who heard it, and write down who brought it.
+
+### Disagreeing to your face and guarding territory sound alike
+Two archetypes from [aula:stake] are often confused here. Someone who **disagrees to your face** questions the design out of loyalty to the result. Someone who **guards the territory** defends what the change takes from their area. The sentence may be the same, and the same person does both in different weeks.
+
+A fictional case, at a map publisher. Dora opened comments on a file format until Friday, and published the decision on Wednesday. In the meeting, Elias says: "this was wrong from birth". She almost replies that he is protecting his team. Before that, she looks at the date. The mistake was hers. Dora tells everyone: "I published before the deadline I set myself. It is open again for two days". Elias writes four lines. Two are faults in the format, and they go in. One asks for his team to approve every future change: that is territory, and it goes to whoever sets the limits of authority. The last was irritation at the haste. Once the second deadline closes, the decision stands, and the answer to each line is kept in writing.
+
+### Why the two arrive stuck together
+So far, "technical" and "interest" have been two boxes. Research on knowledge gives a reason for their arriving stuck together in the same person. Paul Carlile followed from the inside four departments that were creating a high-volume product together. He described what each of them knew as *localised*, *embedded* in practice and *invested* in it [@carlile2002]. The third term is the one that matters here. Someone who spent eight years learning a system has put wealth into it. Replacing the system lowers the value of what that person knows.
+
+So Elias, at the map publisher, could be right about the fault **and** be defending what he knows how to do. Asking "is it technical or political?" forces a choice of one. The question that fits is another: "what do you know that stops counting if we change, and what do we do about that?". Carlile proposes using a shared object, in which departments can represent the differences and work on them [@carlile2002]. In the committee, it may be the design with a column headed "who has to learn again".
+
+### How long to treat the objection as technical
+"Mend first, doubt later" needs a stopping point. Otherwise it becomes the fourth test of this lesson. The calculation is the lesson's, with invented numbers.
+
+Lia thinks there is a 50% chance that a real fault exists. A test costs 4 hours and finds the fault, if there is one, 80% of the time. A fault that escapes costs 120 hours. Testing is worth it while the chance $q$ of a fault satisfies
+
+$$ q \times 0.8 \times 120 > 4 \quad\Longleftrightarrow\quad q > 4.2\% $$
+
+With each clean test, the chance falls by Bayes' rule, $q' = 0.2\,q/(1-0.8\,q)$, assuming independent tests.
+
+| Clean tests so far | Chance that a fault remains | Test again? |
+|---|---|---|
+| none | 50% | yes |
+| one | 16.7% | yes |
+| two | 3.8% | no |
+
+Read it in both directions. **Even when you are 90% sure that the fight is about budget, the first test pays for itself**, because 10% is above the limit. And after two clean tests the conversation has to change subject, even if the person is sincere. If a second test repeats the blind spot of the first, it is not independent, and the table misleads.
+
+The calculation leaves out one cost. Ethan Burris observed that managers rate people who challenge worse than people who support, and give less backing to their ideas [@burris2012]. Treating a technical objection as politics charges that price to someone who was right. Next time, she stays quiet.
+
+### In the director's place
+Directors do not watch the fight. They receive a summary that says "resistance from the department". The first step is to refuse the word and ask for three things: what was pointed out, what was tested, what the person said would make them accept. The second is to look at the whole set. One objection from Networks is a case. Six technical objections from different departments, all about the same committee, are probably about the committee.
+
+The third is the most expensive: noticing who loses wealth. If the decision is good for the house and lowers the value of someone's eight years, there is a bill to pay in learning time, a new role and credit. Hiding it buys one technical objection a month. You have already seen the same glue on a small scale, in [aula:conflito], when two people changed the same line, and in [aula:divida], when someone gave the name of debt to what another person had built.
+
 ## Denver: the fight was about an object, and the way out was to ask what it should do
 The classic case of this separation is a hard one, because it deals with firearms. It is told here for the sake of the method.
 

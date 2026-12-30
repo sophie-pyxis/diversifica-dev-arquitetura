@@ -286,6 +286,55 @@ A última linha é a que falta em quase todo lugar. Sem uma hora marcada para ti
 
 A tabela é uma sugestão de partida, e não um padrão. Uma equipe de quatro pessoas que se fala o dia inteiro não precisa do encontro diário. Uma que trabalha em três turnos talvez precise dele por escrito.
 
+## O quadro dos ritos: o que cada encontro engole, devolve e de que morre
+O cartão cuida de um ritual. Quem ocupa um lugar de principal ou de diretoria herda outra coisa: uma agenda inteira, montada por gente que já saiu. Para ler essa agenda, a autora usa um quadro. É prática dela, e não pesquisa.
+
+| Rito | Para que existe | O que entra, e o que sai | Sinal de que morreu | Como encerrar |
+|---|---|---|---|---|
+| Encontro técnico, duas ou três vezes por semana | Destravar | Três frases: estado, pergunta, pedido. **Sai:** decisão, dono, data | Virou relato para uma pessoa | Duas semanas só por escrito, com um horário livre para o que travar |
+| Encontro de liderança, semanal | Decidir prioridade e risco | Uma página, na véspera. **Sai:** decisões e pedidos | Só se fala do passado | Levar o relato para o texto; reunir quando houver escolha |
+| Revisão de desenho | Melhorar antes de construir | Desenho e decisões numeradas. **Sai:** sim, não, ou sim com condição | Só aprova | Devolver ao time o que só afeta o time |
+| Fórum de arquitetura | Decidir o que atravessa times | Pauta, uma semana antes. **Sai:** registro assinado | Tudo sobe, ou nada sobe | Rever a alçada antes de fechar a sala: [aula:board] |
+| Conversa individual | Ouvir o que não se diz em grupo | Uma pergunta aberta. **Sai:** um combinado | É cancelada sempre | Mudar o ritmo, com a pessoa: [aula:umaum] |
+| Relato semanal | Dar visão a quem apoia | Observei, risco, próximo passo. **Sai:** uma pergunta de volta | Ninguém comenta | Avisar, parar por duas semanas e ver quem pergunta |
+
+Olhe a quarta coluna com a ideia das duas metades na mão. Nenhum desses ritos morreu por falta de encontro. O nome continuou na agenda, e a execução passou a fazer outra coisa. O encontro técnico que virou relato **funciona muito bem**: ele informa uma pessoa. Só deixou de destravar.
+
+É por isso que encerrar dói mais do que a conta de horas prevê. Aaron Smith e Bob Stewart revisaram a pesquisa sobre rituais em organizações e listaram nove funções. Entre elas estão dar sentido, reduzir a ansiedade, reforçar a ordem social, mostrar compromisso, e incluir ou excluir pessoas [@smith2010]. Lemos o resumo, e a lista é teoria reunida, não medida de efeito. Ela dá, porém, a pergunta que falta ao quadro: **qual dessas funções vai embora junto, e quem vivia dela?**
+
+A cena abaixo é composta, em uma rede fictícia de teatros. Iolanda, arquiteta principal, mantinha na entrada um mural com as pendências das quatro casas. Ajudou por seis meses. Aos poucos, as equipes passaram a contar os atrasos a ela, e não a Breno, que responde pela execução. Ninguém decidiu isso. O rito deu a Iolanda um papel que não era dela, e tirou de Breno um que era.
+
+Há duas saídas razoáveis, e as duas custam. Se ela continua, a informação chega cedo, e Breno vai sendo contornado. Se ela para, o papel volta ao lugar, e por algumas semanas os atrasos aparecem mais tarde. Iolanda escolhe parar.
+
+::: exemplo O aviso de encerramento
+"O mural de pendências sai da entrada no dia 28. Ele nasceu porque quatro equipes não se viam, e agora elas se veem. Os atrasos passam a ficar no quadro do Breno, com quem combinei a passagem e deixei o modelo. No dia 28 do mês que vem pergunto a vocês o que fez falta. Obrigada a quem mandou notícia ruim cedo: foi isso que fez o mural servir."
+:::
+
+O aviso traz o motivo, o que fica no lugar, a data do fim e a data da pergunta. Traz também algo que só quem tem cargo pode dar: diz em público de quem é a responsabilidade. Uma diretora que encerra um rito sem dizer isso deixa um vazio, e alguém vai preenchê-lo.
+
+::: limite Nem todo fim é uma morte
+Um programa de software com 12 times abandonou várias reuniões depois que as pessoas descobriram quem sabia o quê. O caso está em [aula:interacao]. O rito acabou porque tinha feito o seu trabalho. Pelo quadro, ele pareceria doente. Antes de lamentar ou festejar o fim, pergunte se a função **passou para outro lugar** ou sumiu.
+:::
+
+## A sala lida em três linhas, e com quanta certeza
+Depois de um encontro tenso, a cabeça escreve uma história. "O diretor não quer a mudança." A prática da autora é escrever três linhas no lugar dela, no mesmo dia.
+
+| Linha | O que Iolanda escreveu |
+|---|---|
+| O que foi dito | Sílvio perguntou duas vezes "quem paga a bilheteria nova?" e saiu antes do fim |
+| O que acho que quer dizer, e com quanta certeza | Ele teme que a conta caia na área dele. 60% |
+| O que mostraria que errei | Ele aprovar a verba sem comentar, ou a dúvida ser sobre a data |
+
+A primeira linha cabe em uma gravação. A segunda assume que é palpite. A terceira obriga a imaginar o mundo em que você está errada, e quase ninguém faz isso sozinho. Se você não estava na sala, escreva também "soube por outra pessoa": vale menos, e [aula:viesavaliar] mostra quanto.
+
+A porcentagem parece exagero. Ela serve para aprender. Junte dez leituras em que você escreveu 70%. Se a sua certeza for bem calibrada, umas sete se confirmam. Se só quatro ou menos se confirmarem, a chance de isso ser azar é de cerca de 5%. O provável é que você leia a sala com confiança demais. A conta é da aula e supõe leituras independentes.
+
+**Quem falou quanto** também entra na leitura, com cuidado. Em 33 grupos, tempo de fala e votos de liderança andaram juntos, com correlação de 0,67 [@maclaren2021, p. 18]. Em outra pesquisa, com 699 pessoas em grupos de duas a cinco, a repartição mais igual da fala apareceu ligada a um desempenho melhor em tarefas variadas [@woolley2010]. Ponha as duas lado a lado. Quem fala muito parece liderar, e o grupo pode ir melhor quando ninguém fala muito. São associações. Nenhuma autoriza dar nota a alguém por minutos de microfone.
+
+O melhor uso é olhar para si. Em um encontro que você conduz, meça a **sua** fatia. Ela cresce quando a pauta é sua, e isso é normal. Se é sempre a maior, inclusive na pauta dos outros, o rito já mudou de função, e você é a última pessoa a perceber.
+
+O limite é ético. Uma pasta de leituras sobre colegas vira um dossiê, por mais cuidadosa que seja cada frase. Escreva sobre a situação, guarde por uma semana, confira e apague. E, quando der, troque a leitura por uma pergunta: "entendi que a dúvida é quem paga; é isso?".
+
 ## O registro de decisão, em cinco linhas
 É o ritual mais barato desta aula e o que mais gente começa e abandona. O formato abaixo está preenchido com um caso inventado da editora.
 

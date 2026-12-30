@@ -318,6 +318,52 @@ A primeira coluna atravessa fronteiras com facilidade. A segunda é o que precis
 
 O anonimato merece uma nota, porque costuma ser a primeira receita para "culturas hierárquicas". Theresa Wöllner, Tim Schweisfurth e Alexander Brem testaram três formas de coletar ideias escritas individualmente: anônima, com nome e mista, em que só as autoras das melhores ideias são reveladas no fim. No primeiro experimento, com 216 pessoas, não houve diferença clara em quantidade, novidade nem valor. No segundo, com 192, a forma mista rendeu ideias mais novas [@wollner2026]. Em todas as três formas as pessoas escreviam sozinhas. Uma leitura possível, e nossa: escrever antes de falar já faz boa parte do trabalho, e o anonimato por cima acrescenta pouco, a não ser quando há medo de consequência.
 
+## Há um rito que o Brasil escreveu em norma, e ele ensina mais do que um traço
+Quem procura "o jeito brasileiro de fazer reunião" costuma achar adjetivos. Existe, porém, um rito de trabalho que é brasileiro em um sentido que se confere: está em uma norma do país. É a reunião da Cipa, a comissão em que representantes de quem emprega e de quem trabalha cuidam da prevenção de acidentes e de assédio. Ponha a norma no quadro de ritos de [aula:rituais], e ela preenche quase todas as colunas [@nr5].
+
+| Coluna | O que a NR-5 manda | Item |
+|---|---|---|
+| Quando | Reunião ordinária por mês, com calendário. Em pequenas empresas de risco baixo, pode ser a cada dois meses | 5.6.1 |
+| Gatilho extra | Acidente grave ou fatal, ou pedido de uma das representações | 5.6.4 |
+| Horário | Combinado entre os membros, respeitando turnos e jornadas | 5.6.2.1 |
+| O que sai | Ata assinada; decisões à vista de todos os empregados | 5.6.3 |
+| Quem não vai | Mais de quatro faltas sem justificativa, e o titular perde o mandato | 5.6.6 |
+| Quem vem de fora | A contratante deve convidar a contratada que atua no mesmo lugar | 5.8.7 |
+
+A última linha merece releitura. Uma pessoa terceirizada pode calar por medo de perder o contrato, assunto a que esta aula volta adiante. A norma resolve o primeiro degrau, o convite. Poucos ritos de tecnologia fazem isso. Quando foi a última vez que a sua revisão de métrica convidou, por regra, quem opera o sistema por outra empresa?
+
+### O rito cumprido e o assunto ausente
+Uma norma bem escrita garante o rito? Irevan Marcellino acompanhou por dois anos a Cipa de uma empresa de Ribeirão Preto, com 308 trabalhadores. Leu as atas, assistiu a reuniões e aplicou questionários [@marcellino2004, p. 8, 89].
+
+A comissão existia desde 1997. As reuniões periódicas com ata só começaram em 2000 [@marcellino2004, p. 108]. Depois disso, o rito existia, e o trabalho dele, menos. Em maio de 2001, a pauta tinha três pontos: a comemoração de um recorde de horas sem acidente, o sorteio de prêmios da festa e pendências gerais [@marcellino2004, p. 192]. Na fábrica, a pesquisadora via ruído, calor, poeira, excesso de peso, trabalho repetitivo e pressão das chefias. **Esses temas não apareciam nas atas** [@marcellino2004, p. 118]. Quem queria participar nem sempre era liberado do posto [@marcellino2004, p. 87, 111]. Ela chamou aquela participação de simbólica [@marcellino2004, p. 111].
+
+É tentador escrever "no Brasil, regra não pega". O caso mostra outra coisa, e com nome: a chefia imediata não liberava, e a pauta não tinha onde pôr o calor. É a distância entre norma e prática que Prestes Motta e Alcadipani chamam de formalismo, e que eles mesmos dizem existir, em graus diferentes, nas mais diversas sociedades [@motta1999, p. 6, 9]. Um conselho municipal de saúde que aprovava o que já vinha pronto está em [aula:reuniao].
+
+::: limite O que uma Cipa de mais de vinte anos atrás permite dizer
+É uma empresa, no começo dos anos 2000, com a norma de então. A autora era a médica do trabalho da casa [@marcellino2004, p. 87], o que abriu portas e pode ter calado gente. Ela procurava educação em saúde, e não ritos: a leitura pelo quadro é desta aula. O estudo não mede acidentes nem diz como são as outras comissões.
+:::
+
+### O que muda quando o rito não pode ser encerrado
+O quadro de [aula:rituais] termina em "como encerrar". Aqui essa coluna não está disponível: a obrigação é legal, e não cabe à diretoria acabar com a reunião porque ela ficou vazia. Sobra o caminho mais trabalhoso, que é **trocar o que entra**. Para quem ocupa um lugar de direção, isso vira três decisões.
+
+1. **Liberar é decidir.** Se a produção sempre vence a reunião, a diretoria já escolheu, e a chefia imediata leva a culpa. Ponha a hora na escala, com substituição.
+2. **Trocar a comemoração pela pergunta.** "O que nesta área machuca e ainda não virou acidente?" O recorde de dias sem acidente vai para o mural, e não para a pauta.
+3. **Ler a ata pelo que falta.** Ande pela área antes de abrir o documento, anote cinco coisas que viu e procure-as no texto.
+
+O terceiro gesto funciona em qualquer rito, com lei ou sem lei, e em qualquer país. O silêncio de uma ata é um dado sobre o rito, e não sobre o povo.
+
+::: exercicio A ata e o corredor
+Escolha um rito obrigatório do seu trabalho: Cipa, comitê de privacidade, auditoria, conselho. Antes de ler, escreva cinco problemas que as pessoas comentam no corredor. Depois leia as três últimas atas. Quantos aparecem? Escreva, em quatro frases, o que você diria a quem conduz.
+:::
+
+::: solucao O que uma boa resposta traz
+Uma contagem honesta ("dois de cinco"). Uma explicação que começa pelo desenho: a pauta tem lugar para isso? quem viu o problema foi convidado, e liberado? Um pedido pequeno, como um item fixo de abertura. E a dúvida sobre a própria lista, porque o corredor também exagera e também esquece.
+
+Perde ponto quem conclui que "ninguém leva a sério" e quem leva à reunião o nome de quem comentou. Se um dos cinco for risco grave ou assédio, ele não espera a próxima ata: vai hoje ao canal certo.
+:::
+
+Procuramos também pesquisa brasileira aberta sobre dois costumes de que muita gente fala, a conversa que decide antes da reunião e o café que resolve depois. Nesta busca, não encontramos um estudo que os medisse. Fica como hipótese a conferir na sua casa: anote, por um mês, em que lugar cada decisão importante foi de fato tomada. A frase "aqui se decide no café" passa a ter um número, e alguém sem café pode mostrar que ficou de fora.
+
 ## O canal de exceção é a peça mais brasileira da aula, e não pelo motivo que parece
 O canal que a rede criou responde a uma lei. Desde 2018, a Lei 13.726 manda os órgãos públicos suprimir formalidades cujo custo, para o cidadão ou para o erário, seja maior do que o risco de fraude. E proíbe exigir prova de um fato já comprovado por outro documento válido [@lei13726, arts. 1º e 3º, § 1º]. Vale para a relação do poder público com o cidadão. Uma clínica privada pode usá-la como critério: **esta exigência custa mais do que o risco que evita?**
 

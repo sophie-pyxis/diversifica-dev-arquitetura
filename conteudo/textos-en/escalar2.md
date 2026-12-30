@@ -501,6 +501,70 @@ Three cautions when building yours. Write the **time**, because "if it takes too
 
 The last row is the one that most protects the decision-maker. A director who receives arguments about the name of a variable learns to skim everything.
 
+## The signs that arrive before the case
+The ladder by severity begins when the problem already has a name. Before that, it appears as unease. Terry Williams and colleagues studied early warning signs in complex projects and concluded that professionals are poor at noticing them and at acting on them. Formal assessments find what is formal. The more complex the project, the more noticing depends on informal signs, on experience and on conversation [@williams2012]. We read the abstract.
+
+The list below is the author's practice, told through Rute, and serves anyone who works between departments without being in charge of any. What separates the rows is **time**.
+
+| Speed | What Rute notices | The first move | When it goes up |
+|---|---|---|---|
+| Watch for two weeks | The same question about access arrives every Monday | Write the answer where the question is born | If the answer depends on a rule that nobody below can change |
+| Watch for two weeks | Her diary holds nothing but other people's meetings | Decline one, with an alternative, and block out two hours | If the second week is the same: take the list of what has stalled to her boss |
+| Watch for two weeks | Nobody quotes what she wrote | Ask two readers what they used instead | It does not go up: the repair is hers |
+| Act today | Someone repeats in her name what she did not say | Correct it in writing, kindly, to those who heard it | If a decision has already been based on it: tell the decision-maker, the same day |
+| Settle this week | The boss who supported the work has stopped supporting it | A direct conversation, in private | If she can no longer decide: ask her who does |
+| Settle this week | Two teams set up access of their own, without telling anyone | Visit, hear the pain and solve a part of it | If data may be exposed: it goes up at once, by the ladder |
+
+The fourth sign is the only one that gets worse by the hour. On Tuesday, a colleague writes to three coordinators: "Rute said the permanent access comes out in April". She had said she would *ask for* the access. One coordinator has already moved appointments.
+
+::: exemplo The correction, on the same day and in the same channel
+"Hello, everyone. A correction, so that nobody plans around a date that does not exist: I am going to *ask for* the permanent access in April. The decision is Sílvia's, and it has not been made yet. Until then we have the temporary one, which ends on 18 April. If anyone has already changed their bookings because of this, ring me today and we will look at it together. The confusion may have come from the way I put it."
+:::
+
+The message tells what is true, says whose decision it is and looks after those who have already acted. It does not point at the colleague. Rute rings him before sending it, by the same rule as the notice to Hélio.
+
+The last sign asks for the opposite of the usual reflex. Faced with a shortcut, the urge is to enforce the rule. Rute asks what the official route was costing. If the answer is "eleven days", the two teams were not running from her: they were running from the wait. Escalating the detour without mending the wait would bring an order and a better-hidden shortcut.
+
+One silence looks like a sign and almost never is: that of someone who **is here part of the time**, one of the archetypes in [aula:stake]. In a fictional botanical garden, Caetano left three of Ilma's messages unanswered. She was already writing to his boss. First, she swapped the long text for two questions: "can the irrigation use the new network, yes or no? I need it by Thursday, because the works close on Friday". A "yes" came out loud, in the corridor. Ilma wrote at once: "noting what we agreed: new network, approved by you today". Spoken approval vanishes, and asking for the record as routine accuses nobody. Had Thursday gone by in silence, then she would have gone up, to whoever divides his time, with a question about **allocation**: "this week, which of the two fronts comes first?".
+
+One sign alone is a hypothesis. Two in the same week, from different people, deserve a conversation. Lia's table, in [aula:influencia], shows the signs of someone running out of time; here the question is another: **can this be settled where it is, or does it need someone above?**
+
+## The clock the group sets beforehand
+A sign depends on someone noticing. The ladder by severity depends on someone deciding that "enough is enough". What is missing is the piece that needs neither, and it is the author's practice: on a calm day, the group agrees **how long a stalled request waits before it goes up on its own, and to which role**. In Rute's team, it came out like this.
+
+::: exemplo The clock between Data and Networks
+**What counts:** an access request, from the hour it was recorded.
+
+**When it rings:** one working day without an answer. "I have seen it, I will reply on Thursday" is an answer and resets the clock, once.
+
+**Whom it goes to:** the Networks lead on duty that week. It is a role with a deputy, and not a name.
+
+**What arrives:** one standard line, with the request, the date after which it is no use and the question "do it, refuse it or pass it on?".
+
+**When to review:** in three months, or after the fifth ring.
+:::
+
+Compare the two messages that Hélio may receive. "Rute escalated your request" talks about Rute. "The clock rang on request 41" talks about the request. The fact is the same. **Because the rule existed before the case, going up is no longer an opinion about someone.** And whoever receives it already knows what is expected, having helped to write it.
+
+### What changes when nobody needs courage
+Medicine has compared the two situations, with the usual caveats. In a hospital in Seoul, the emergency team was called by telephone, by someone's decision. From 2016, the system began to call it on its own when the score of the patient's signs reached 7. The median time between deterioration and the call fell from 60 to 34 minutes, and adjusted mortality was lower. Visits that ended in advice alone rose from 13.4% to 37.5% [@na2021]. The study compares before and after, without random assignment, and a great deal changes in a hospital over six years.
+
+One figure in the abstract is worth more than the others for this lesson. After the system arrived, calls prompted by a staff member's worry became **more** common [@na2021]. The clock did not silence judgement. One hypothesis, which is ours: when calling becomes routine, calling on intuition stops looking like an overreaction.
+
+The price is in the 37.5%. A clock rings for nothing, by definition. Remember the threshold $p^*$ in this lesson: ringing for nothing is cheap where missing the case is expensive. For a preference about variable names, set no clock at all.
+
+### Three ways for the clock to break
+- **It becomes a target.** People reply "received" in the last hour, and the number looks splendid. So an answer resets it only once, and has to carry a date.
+- **It hides the repair.** If it rings five times in the same month, Networks is short of people, or the request is badly made. The fifth ring opens a conversation about the rule, and not about Hélio.
+- **It licenses silence.** "If it were serious, the clock would have rung." Danger does not wait a working day. The first row of the ladder by severity still holds.
+
+### The clock over those at the top
+A principal designs clocks between departments. A director has to accept that there is one **over her**. This is the part that tends to be missing: the rule says how long the case takes to reach Sílvia, and nothing about what happens if she does not answer. Write the next line with her: "with no choice in five working days, the deputy's decision stands". Whoever signs that loses a little control and gains a house that does not stop when she travels.
+
+The rings, added up by month, are also a map. They show where two targets always collide at the same point. There the directors' work is different: to change the target, the team or the limits of authority, as in [aula:conflitoareas] and [aula:alcada]. Settling the fifth identical case quickly looks like efficiency and postpones that conversation.
+
+You have already agreed a clock like this without giving it the name, when you set out roles and communication for an incident in [aula:incidente]. What is new is using the same idea when nothing is on fire. Why a rule of the form "if X happens, I do Y" works better than good intentions is in [aula:adkar].
+
 ## The copy that goes up without saying so
 There is a way of escalating that nobody calls by its name: adding the boss in copy in the middle of a conversation. Rute answers Hélio's fifth e-mail, and Sílvia appears in the copy field.
 

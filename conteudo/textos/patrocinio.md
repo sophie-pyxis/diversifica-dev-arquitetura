@@ -395,6 +395,71 @@ O contraste está na mesma história. O diretor do programa, que cuidava da exec
 Olívia avisou que muda de função em abril. A folha que ela entrega à sucessora tem: a decisão que o trabalho serve e a data; os três conflitos já decididos, com o motivo de cada um; quem perdeu em cada um; o conflito que ainda está aberto; o critério de parada; o que ela prometeu e ainda não entregou. A sucessora lê, faz perguntas e **assina que aceita ou diz o que muda**. A assinatura é o ponto. Patrocínio herdado sem aceite é o cargo da primeira maneira de ver do hospital inglês: um sim que ninguém deu.
 :::
 
+## O apoio de uma pessoa só some sem que ninguém traia ninguém
+A folha de passagem funciona quando a saída tem aviso. Muitas vezes não tem. Olívia é promovida em uma sexta, ou continua no cargo e passa a ser cobrada por outra coisa. Um dia, na reunião de verba, ela não defende o piloto. Cauê pode ler isso como traição. Quase sempre é o cargo dela mudando de lugar.
+
+Janice Sipior contou um caso assim. Na Ciba-Geigy, um sistema que ajudava vendedores a escolher produtos parou quando a pessoa que o empurrava foi promovida e transferida [@sipior2002]. O sistema era o mesmo da semana anterior. É uma empresa, lida no resumo.
+
+O outro lado incomoda mais. Hannah Stark e Jane Page ouviram 25 pessoas em três organizações australianas que mantinham um programa educacional havia dez anos ou mais. O que tornava eficaz a pessoa que puxava o programa também o fragilizava: o conhecimento se juntava nela, a organização passava a depender dela, e o bom resultado escondia essa falta [@stark2026]. O estudo trata de quem defende a ideia, e não de quem tem a autoridade. A extensão ao patrocínio é nossa: **quanto melhor a patrocinadora, mais tarde se nota que só existe ela.**
+
+### O que combinar por escrito, enquanto está tudo bem
+O pedido a Olívia dizia o que ela faria. Na prática da autora, o combinado tem dois lados e cabe em uma mensagem.
+
+| Olívia pode contar com | Cauê pode contar com |
+|---|---|
+| ouvir o problema de Cauê antes de ouvi-lo na diretoria | uma decisão em cinco dias, ou o nome de quem decide |
+| um conflito por página, com a posição de quem perde | a defesa da verba até março |
+| saber com que outras áreas ele conversa sobre o piloto | aviso, assim que ela puder dar, se a prioridade mudar |
+| a recomendação de parar, se o número não servir | uma conversa de passagem com quem vier depois |
+
+A terceira linha da esquerda sustenta o resto. Cauê precisa de relação com Vendas, Produção e Finanças, e não só com Olívia. Feito em silêncio, isso parece procurar outra chefe. Dito em voz alta, é cuidado com o trabalho: "vou mostrar a lista de março a Finanças na quinta; quer que eu leve alguma pergunta sua?".
+
+Um teste para hoje: **se Olívia saísse na sexta, quem mais saberia dizer, com as próprias palavras, para que o piloto serve?** Se a resposta for ninguém, a próxima conversa não é com ela.
+
+### Quando o apoio já sumiu: as duas primeiras semanas
+1. **No mesmo dia, separe o fato da história.** "Ela não falou na reunião" é fato. "Ela desistiu de nós" é história.
+2. **Em até três dias, pergunte a ela, a sós.** "Na quinta a verba do piloto foi cortada pela metade, e você não comentou. Mudou alguma coisa que eu precise saber?" Ouça sem cobrar.
+3. **Escreva o que ficou sem dono.** Que decisão, que verba e que prazo dependiam dela? Os três podem ir para pessoas diferentes.
+4. **Até o fim da primeira semana, leve a decisão a quem agora a toma.** Leve a escolha de março, e não o pedido de apoio. Quem chega não herda a promessa de Olívia, e pode dizer não.
+5. **Na segunda semana, encolha ou pare.** Sem quem decida, entregue o que já serve, registre o que ficou aberto e avise as áreas. Continuar em silêncio até alguém notar gasta o tempo das pessoas e a sua palavra.
+
+E não fale mal de quem saiu. A sucessora vai ouvir, e vai supor que um dia será a vez dela.
+
+### Quem patrocina e acabou de chegar
+Um arquétipo de [aula:stake] engana mais do que os outros nesta aula: quem **patrocina e acabou de chegar** ao cargo. Apoia muito e pede provas rápidas. Pode estar precisando mostrar que o próprio cargo vale. A leitura errada é "vai me defender sempre".
+
+Um caso fictício, em uma companhia de balsas. Tarsila, recém-nomeada, apresenta Otto a todos como "o dono dos dados" e quer um resultado em um mês. Ele poderia aproveitar o embalo. Faz outra coisa: entrega em três semanas uma tabela pequena, que ela leva à diretoria, e pede que o alcance do papel dele fique em cinco linhas. Depois procura Manutenção e Bilheteria, cada uma com algo útil para **elas**. Quando a verba aperta em outubro, Tarsila hesita. Quem fala é a Bilheteria: "essa tabela nos poupa um dia por semana". Otto não trocou de aliada. Ele tinha três.
+
+### Dependência é uma medida, e dá para diminuí-la
+"Ter três aliadas" soa como conselho de carreira. Há uma teoria por baixo. A tradição da *dependência de recursos* pergunta do que alguém precisa, quem fornece e o que acontece se a fonte secar. Tiziana Casciaro e Mikołaj Piskorski mostraram que ela misturava duas coisas de efeito contrário: o **desequilíbrio de poder**, quando um lado precisa mais do que o outro, e a **dependência mútua**, quando os dois precisam muito. Em fusões entre empresas americanas, de 1985 a 2000, a dependência mútua aproximava as partes, e o desequilíbrio atrapalhava [@casciaro2005]. São empresas, e não pessoas. O passo seguinte é nosso.
+
+| | Olívia precisa pouco do piloto | Olívia precisa muito do piloto |
+|---|---|---|
+| **Cauê precisa muito de Olívia** | desequilíbrio: ela pode sair sem perder nada | dependência mútua: os dois têm motivo para ficar |
+| **Cauê tem outros apoios** | cada um segue o seu caminho | ele pode dizer não a um pedido ruim |
+
+Isso corrige a reação mais comum. Quem se sente frágil tenta agradar mais, e agradar aumenta o desequilíbrio. Há duas saídas honestas: tornar o trabalho útil para uma decisão que Olívia já tem de tomar, ou ter outros apoios. A segunda também protege Olívia. Ela deixa de ser a única que pode ser culpada.
+
+### Três apoios valem três? Depende de quem manda neles
+Volte ao modelo da meia-vida, em que a patrocinadora fica 18 meses, em média. Em 12 meses, a chance de perdê-la é de 49%. Se os apoios saem de forma independente, a chance de perder todos é $0{,}49^k$. Agora ponha uma reestruturação que troca todos de uma vez, com 20% de chance no ano. Os números são inventados.
+
+| Apoios | Perder todos, se as saídas são independentes | Com 20% de chance de reestruturação |
+|---|---|---|
+| 1 | 49% | 59% |
+| 2 | 24% | 39% |
+| 3 | 12% | 29% |
+
+A segunda coluna anima, e a terceira esfria. Com qualquer número de apoios, ela nunca desce abaixo de 20%. **Três pessoas da mesma diretoria valem perto de uma.** Conte apoios por origem do orçamento, e não por cabeça. E distinga apoiar de decidir: três pessoas que decidem voltam a ser uma discussão sem dono.
+
+### Quando a patrocinadora é você
+Em cargo de diretoria, a página muda de lado. Você apoia oito trabalhos, tem agenda para três, e as equipes não sabem quais. Quem apoia em silêncio e retira em silêncio fabrica o susto que Cauê levou. A teoria sugere três deveres, e a escolha deles é da aula.
+
+- **Diga em que posição da fila cada trabalho está.** "Você é o quinto, e em aperto de verba eu defendo quatro." É duro, e permite buscar outro apoio a tempo.
+- **Procure quem depende só de você.** Pergunte a cada equipe quem mais contaria a história dela. Se a resposta for ninguém, o seu apoio virou risco.
+- **Treine a sua ausência.** Falte de propósito a uma revisão e mande a substituta com poder de decidir. O que travar mostra o que só existe em você.
+
+O último dói, porque ser necessária é agradável. É a mesma armadilha de [aula:pessoachave], com um cargo mais alto.
+
 ## Sete anos depois do prazo, dois bancos em trinta e um
 Os maiores bancos do mundo receberam, em 2013, princípios internacionais para juntar e relatar seus dados de risco. O prazo do primeiro grupo terminou no começo de 2016. O comitê que os escreveu publicou um balanço em 2023, com avaliações de meados de 2022: de 31 bancos, **dois** cumpriam todos os princípios, e nenhum princípio estava cumprido por todos [@bcbs2023, p. 1].
 

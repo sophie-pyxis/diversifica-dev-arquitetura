@@ -340,6 +340,93 @@ Notice Wesley. He does not decide, gives no opinion, resists, and holds the only
 
 The date in the position column also helps you notice when support fades. If Dalva was in favour on 3 March and stops replying in April, the team does not fill the silence with a theory. Neide goes to her that same week, with no go-between: "in March you supported the change; has something shifted?". It may be her diary, the budget or a flaw she saw first. The row changes only after the answer, in her words.
 
+### Five questions before each conversation
+The register says whom to talk to. What is missing is **how**. The author's model asks five questions about each person. It is experience, and not a validated method. Filled in by Neide for Otávio, on the eve of 5 March:
+
+| Question | Otávio, from Finance | What changes in the conversation |
+|---|---|---|
+| How much do they influence the decision, on paper and in fact? | Releases the spending. And Dalva tends to hear him before she signs | Talk to him before Dalva signs, and tell her so |
+| How much does the decision affect their work? | Little: one new contract a year | Half an hour, with no demonstration of the system |
+| How deep is their technical knowledge **of this subject**? | Masters budgets, not the catalogue | Speak in months and amounts, without acronyms |
+| How much room do they have to change the way they work? | Little in March, when the accounts close | Ask for one thing only, and bring the form filled in |
+| What do they need from you? | To know in which month the spending falls | Open the conversation with that month |
+
+The third question changes the **language**, and never the respect. Jussara does not know what an integration is, and knows more about the front desk than the whole team. Explaining slowly to her what a queue is would be as disrespectful as pouring acronyms over Otávio.
+
+The fourth is the most dangerous to write down. "Resistant to change" is a judgement, and it sticks. Write the circumstance: "closes the month by the 8th", "has changed systems twice without training". When there is little room, start with something that **takes work away** from the person. The fifth is not for guessing: ask.
+
+### The map ages, even when nobody makes a mistake
+In the author's model, the map is reread every month. What is reread is the whole person, and not only the score. See what four weeks did to the library's register.
+
+::: exemplo The rereading of 2 April (invented data)
+**Wesley:** was resisting on 4 March. On 7 March he learned that he would look after the handover and the history in the new system. Today he helps. *What changed was his future, and not his opinion of the system.*
+
+**Otávio:** his position was unknown. He approved the spending for May. In April he goes on leave, and his deputy, Helena, signs. *A new conversation, from the start: his yes does not pass to her.*
+
+**Ícaro:** had not been asked. He requested a change to the contract. *Now he needs something from us: the answer is due on 9 April.*
+
+**Dalva:** was in favour on 3 March and has not replied for two weeks. *We do not know. Neide goes to her tomorrow.*
+:::
+
+No row was wrong in March. Kirsi Aaltonen and colleagues followed the changes in stakeholders' importance and position in two nuclear waste repository projects. According to the abstract, they are explained by the interaction of three things: what people do to exert influence, what the project's management does and the context [@aaltonen2015]. The second is the one that concerns Neide. Wesley changed after a conversation she arranged. **The map also changes because of whoever makes it.**
+
+The rereading takes fifteen minutes and three questions: who has changed post, who has changed position and how do we know, and to whom do we owe an answer? Delete what has expired. An old record about a person takes up space, misleads the reader and no longer has a purpose.
+
+## Archetypes in a situation: what someone is doing today
+The register keeps facts, and the five questions prepare the conversation. What remains is the moment when someone reacts in a way you did not expect and your mind invents a motive. For that hour the author uses a list of **archetypes in a situation**. They are her practice, they mix many episodes and they portray nobody.
+
+One rule comes before the table: **the archetype says what a person does in a situation, and not who they are.** Otávio may guard his territory on Monday and be the bridge on Thursday. Change the agenda, the deadline or the workload, and the place changes.
+
+| In a situation | May be at stake | Move and limit |
+|---|---|---|
+| **Guards the territory**, read as "they are against me" | Autonomy, and targets they answer for | Show what leaves their path. Sometimes the objection is right |
+| **Sponsors, and has only recently arrived**, read as "they will always defend me" | Showing that the post has value | Results they can show. Support from one person is fragile |
+| **Decides by date and scope**, read as "they do not value my work" | Answers for the deadline | One decision, two options, the effect on the date. Do not hide the risk |
+| **Has known the system for years**, read as "they resist anything new" | What they know was never written down | Ask what is missing and give credit. Memory ages too |
+| **Keeps the old thing running**, read as "they do not cooperate" | Too few people, too little money | Listen in private, carrying no complaints. A real risk must go up |
+| **Pulls you in**, read as "I am indispensable" | Their team is short of hands | Offer your part and show the trade. In an emergency, help first |
+| **Corrects you live**, read as "they meant to humiliate me" | Care for quality, the custom of the house | Thank, correct and report back. Repeated and personal, it is another conversation |
+| **Is the bridge**, read as "it is only chasing" | Carries work that nobody sees | Send things ready, warn early. Do not use them to carry messages in a quarrel |
+| **Is here part of the time**, read as "they are ignoring me" | Two fronts compete for their hours | Two yes-or-no questions, with a date. If it blocks you, talk to whoever allocates them |
+| **Disagrees to your face**, read as "they are the opposition" | Loyalty to the result | Answer in writing. Once the deadline closes, the decision stands |
+| **Sees only the number**, read as "they do not understand" | Answers to those above | Cost, time and risk. Say what the number does not show |
+| **Tests whose side you are on**, read as "they trust me" | Looks for an alliance, or relief | Carry the problem, and not the person. A serious complaint goes to the right channel |
+
+Read from left to right and stop at the second column. It holds hypotheses, starting with the most generous. The sentence in quotation marks is the most common misreading, and the first to come to mind.
+
+### What research supports, and what it takes apart
+**In favour of the situation.** William Fleeson followed people many times over two to three weeks. The typical person passed through nearly every level of nearly every trait measured [@fleeson2001]. Whoever cuts your text today may ask for detail tomorrow.
+
+**In favour of something lying behind it.** Graham Brown, Thomas Lawrence and Sandra Robinson treat territory at work as behaviour: marking and defending what feels like your own, whether a space, a role or an idea [@brown2005]. It is theory, and it helps you ask what is being defended.
+
+**Against overdoing it.** The same study by Fleeson found that each person's *average* hardly changes. People do differ, and "it is only the situation" is also wrong. And one commonplace did not survive: the idea that we explain others by character and ourselves by the situation. Bertram Malle gathered 173 studies, and on average the difference almost vanishes. It appears when the event is **negative** [@malle2006], which is exactly when this table gets opened.
+
+**Against fixed types.** Tests that hand over four letters or a colour promise to say who a person is. David Pittenger examined the best known of them, the MBTI, and concluded that it may not support what its promoters claim [@pittenger2005]. The table above has **less** support than that: nobody has tested it. So it is for asking questions, and never for appraising, assigning or hiring anyone.
+
+### A case, and your own row
+Let us change the setting. In a fictional network of water-testing laboratories, Ramiro looks after the reporting system. In the meeting he corrects one of Noemi's figures in front of everyone, recalls that "this has been tried before" and leaves before the end. She writes: "he wants to bring me down".
+
+In the afternoon she swaps the sentence for three lines. *What I saw:* he corrected me, mentioned an earlier attempt, left early. *What it may be:* he has known the system for years; he is split between two fronts. *What would show I am wrong:* his correcting only me, and more than once. She asks: "what was missing from the design last time?". Ramiro replies in ten minutes, with a fault that was in no document at all. The fault goes into the record with his name. The hurry was another meeting.
+
+It could have ended differently. If the corrections become a habit and reach only Noemi, the table stops being useful, and the way is [aula:conversadificil].
+
+One row is missing, and only you can write it.
+
+::: exemplo Noemi's row: "me, under pressure"
+**What people see:** I answer at once, explain too much and pick up tasks that are not mine.
+
+**What may be at stake:** fear of looking as if I cannot cope.
+
+**The misreading others make:** "she wants to run everything".
+
+**What helps me:** waiting an hour, answering in three sentences, asking "is this mine?".
+:::
+
+Fill in your own before you use the table on anyone. Then take the map's test: would you show the person their row? The archetype stays in your head for an afternoon. Only the fact goes into the register, and next week the reading starts again from nothing.
+
+### The map seen from above
+In the post of principal or director, the table gains a row that nobody shows you: your own, in other people's heads. "Decides by date and scope" may be you. People arrive with the answer they think you want, and the column "position, and how we know" becomes less reliable for the very person who needs it most. Swap the question "are you in favour?" for "what would you tell a colleague once I have left the room?". And reread the people of earlier lessons, such as those who used your data in [aula:contrato] or whoever responded to the incident in [aula:incidente], with this doubt: what situation was each of them in?
+
 ## "Listen and inform" are different promises, and people need to know which one they got
 The bottom right quadrant puts under one label two things that are often confused. In 1969 Sherry Arnstein published a ladder with eight rungs of participation, ordered by the power people actually gain over the result. A review of 69 works that use the ladder, in urban planning, housing, health and education, concludes that it is still useful and records the criticisms [@varwell2022, p. 108, 112]. The main ones: it is too linear, it makes participation an end in itself, and it ignores that more power for one group can cost another [@varwell2022, p. 119, 122].
 

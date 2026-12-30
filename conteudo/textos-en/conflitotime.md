@@ -388,6 +388,45 @@ Two requests, one from each side, and both can be checked. "Be kinder" cannot be
 
 There is also the option of not talking. When the annoyance does not get in the way of the work and nobody asks for help, insisting can increase what you wanted to reduce. The study behind this, and the care it needs, are in [aula:kilmann].
 
+## The one who corrects you live and the one who disagrees to your face
+Two scenes confuse those who lead, because they happen in front of everyone and at the same volume. In one, somebody says: "that number is wrong". In the other: "I would not do it that way". The author treats both as archetypes in a situation, a way of naming what is being done at that moment, and not the person. It is her practice. The whole table is in [aula:stake].
+
+| | Corrects you live | Disagrees to your face |
+|---|---|---|
+| Speaks about | A fact | A choice |
+| What may be at stake | Care for quality; the custom of the house | Loyalty to the result |
+| Common wrong reading | "They wanted to humiliate me" | "They are the opposition" |
+| A good answer on the spot | "Thank you, I will check today" | "Write down the reason; I will answer in writing by Thursday" |
+| When it ends | With the notice that it has been corrected | When the deadline closes and the decision stands |
+| When it becomes something else | It repeats, is personal and has a fixed target | It goes on after the decision, by other means |
+
+The types of conflict in this lesson say what the quarrel is about. What is missing is **how** it is expressed. Laurie Weingart and colleagues propose two measures for that: how direct the words are and how strongly they oppose, that is, whether they dig into a position or try to undermine the other person. One does not follow from the other, and both change how the listener reacts [@weingart2015]. It is a theoretical model, and I read the abstract. With it, you can see that both scenes are **direct** and may carry little opposition. The remark made later, in the corridor, to a third person, has the lowest volume and may be the most hostile of the three.
+
+### Why the same sentence is worth less with an audience
+Sofya Isaakyan, Elad Sherf, Subrahmaniam Tangirala and Hannes Guenter ran five studies on what happens when someone takes an idea or a problem to their manager. When it was said in front of others, managers were more defensive and gave less support than when they heard it one to one. The effect was stronger when the relationship between the two was weak. The authors' explanation is the threat to the image of the person who leads [@isaakyan2021]. I read the abstract.
+
+Notice whom the research describes. It is not the one who corrects. It is **the one who was corrected and holds the post**. The problem the room tends to pin on Rute, "she does not know when to speak", may be sitting in Wanda's chair.
+
+The hasty conclusion would be to take everything into private. That has a price. Eight people heard the wrong number, and only one finds out that it changed. And what is said only in private tends not to be written down anywhere. In Canada, 50 doctors who supervise trainees gave examples of information about performance that they could not put on paper. Part of it, they said, belongs in a conversation, and not in a record [@gingerich2024]. It is another field, and I read the abstract. The mechanism is familiar: privacy protects the person and erases the information.
+
+One division serves both sides, and it is this lesson's proposal. **A fact is corrected where it was said, in one sentence, without an adjective.** A judgement about someone's work waits for the private conversation. A technical choice goes to the round of comments, with a deadline. Write this into the team agreement before the next scene, for the reason in line 5: right now nobody is angry.
+
+### Repeated and personal: how much is a lot?
+The word "always" turns up fast. Suppose six people present numbers equally often, and a colleague made eight corrections in the quarter. If he corrected without looking at who it was, the chance of five or more landing on the **same** person, any one of the six, would be about 3%. With only five corrections in all, three or more on the same person would happen by chance in 21% of quarters. The sum is the lesson's.
+
+Three in five proves nothing. Five in eight calls for a question, and is not yet a verdict: perhaps that person presents the hardest numbers. If there is a single target and the sentence is about her, and not about the number, leave this section. The path is [aula:conversadificil] and, if there is humiliation, [aula:assedio].
+
+### When the person corrected is you
+In a principal's or director's post, your reaction to the first correction becomes the rule of the place. Compare two answers from Wanda to Noah, who points out a mistake in her presentation to the board.
+
+::: exemplo Two answers, in the same minute
+"We'll look at that later." The meeting moves on. Noah understands that he spoke at the wrong time. Next time, he sees the mistake and looks down at his notebook.
+
+"Right, the total is 412, and not 421. That does not change the recommendation; it changes the second page. I will send the corrected version today, with credit to Noah." It costs twenty seconds and a little embarrassment.
+:::
+
+The second answer separates three things: the fact, its effect on the decision and the credit. The one who disagrees to your face deserves the same care, with a set end. "I have read your two arguments. The first changed the plan. The second did not, and this is why. The decision stands from today, and reopens if the cost goes above X." Disagreeing after that is still possible, with a new fact. It is in [aula:discordar].
+
 ## The form's question decides which conflict exists
 If your company measures conflict with a questionnaire, read the questions before you read the score. The most widely used scale in the world measures task with sentences such as "how often do people disagree about the work being done" and relationship with sentences about friction, personality clashes and anger [@dedreu2003, p. 743].
 

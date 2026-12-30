@@ -501,6 +501,70 @@ Três cuidados ao montar a sua. Escreva o **tempo**, porque "se demorar" não to
 
 A última linha é a que mais protege quem decide. Uma diretora que recebe discussões sobre nome de variável aprende a ler tudo por cima.
 
+## Os sinais que chegam antes do caso
+A escada por gravidade começa quando o problema já tem nome. Antes disso, ele aparece como incômodo. Terry Williams e colegas estudaram sinais precoces em projetos complexos e concluíram que profissionais são ruins em percebê-los e em agir sobre eles. As avaliações formais acham o que é formal. Quanto mais complexo o projeto, mais a percepção depende de sinais informais, de experiência e de conversa [@williams2012]. Lemos o resumo.
+
+A lista abaixo é prática da autora, contada com Rute, e serve a quem trabalha entre áreas sem chefiar nenhuma. A diferença entre as linhas é o **tempo**.
+
+| Velocidade | O que Rute nota | O primeiro movimento | Quando isto sobe |
+|---|---|---|---|
+| Observar por duas semanas | A mesma pergunta sobre acesso chega toda segunda | Escrever a resposta onde a pergunta nasce | Se a resposta depende de uma regra que ninguém pode mudar embaixo |
+| Observar por duas semanas | A agenda dela só tem convocações dos outros | Recusar uma, com alternativa, e bloquear duas horas | Se a segunda semana for igual: levar à chefia a lista do que ficou parado |
+| Observar por duas semanas | Ninguém cita o que ela escreveu | Perguntar a dois leitores o que usaram no lugar | Não sobe: o conserto é dela |
+| Agir hoje | Alguém repete em nome dela o que ela não disse | Corrigir por escrito, com gentileza, a quem ouviu | Se já houve decisão com base na frase: avisar quem decidiu, no mesmo dia |
+| Resolver nesta semana | A chefia que apoiava o trabalho deixou de apoiar | Conversa direta, a sós | Se ela não puder mais decidir: perguntar a ela quem decide |
+| Resolver nesta semana | Duas equipes criaram um acesso por fora, sem avisar | Visitar, ouvir a dor e resolver uma parte | Se há risco de dado exposto: sobe na hora, pela escada |
+
+O quarto sinal é o único que piora a cada hora. Na terça, um colega escreve a três coordenações: "a Rute disse que o acesso definitivo sai em abril". Ela tinha dito que *pediria* o acesso. Uma coordenadora já remarcou consultas.
+
+::: exemplo A correção, no mesmo dia e no mesmo canal
+"Oi, pessoal. Uma correção, para ninguém planejar em cima de uma data que não existe: eu vou *pedir* o acesso definitivo em abril. A decisão é da Sílvia, e ainda não foi tomada. Até lá, vale o provisório, que termina em 18 de abril. Se alguém já mudou a agenda por causa disso, me liga hoje e a gente vê junto. A confusão pode ter vindo do meu jeito de falar."
+:::
+
+A mensagem conta o que é verdade, diz de quem é a decisão e cuida de quem já agiu. Não aponta o colega. Rute liga para ele antes de enviar, pela mesma regra do aviso a Hélio.
+
+O último sinal pede o reflexo contrário ao de sempre. Diante de um atalho, a vontade é cobrar a regra. Rute pergunta o que o caminho oficial custava. Se a resposta é "onze dias", as duas equipes não fugiram dela: fugiram da espera. Escalar o desvio, sem consertar a espera, traria uma ordem e um atalho mais escondido.
+
+Há um silêncio que parece sinal e quase nunca é: o de quem **está em meio período**, um dos arquétipos de [aula:stake]. Em um jardim botânico fictício, Caetano deixou três mensagens de Ilma sem resposta. Ela já escrevia à chefia dele. Antes, trocou o texto longo por duas perguntas: "a irrigação pode usar a rede nova, sim ou não? Preciso até quinta, porque a obra fecha na sexta". Veio um "sim" em voz alta, no corredor. Ilma escreveu na mesma hora: "registrando o que combinamos: rede nova, aprovada por você hoje". Aprovação falada some, e pedir o registro como rotina não acusa ninguém. Se a quinta passasse em branco, aí sim ela subiria, a quem divide o tempo dele, com uma pergunta de **alocação**: "nesta semana, qual das duas frentes vem primeiro?".
+
+Um sinal sozinho é uma hipótese. Dois da mesma semana, vindos de pessoas diferentes, merecem uma conversa. O quadro de Lia, em [aula:influencia], mostra os sinais de quem está ficando sem tempo; aqui a pergunta é outra: **isto se resolve onde está, ou precisa de alguém acima?**
+
+## O relógio que o grupo acerta antes
+Sinal depende de alguém notar. A escada por gravidade depende de alguém decidir que "já deu". Falta a peça que dispensa os dois, e ela é prática da autora: o grupo combina, em um dia calmo, **em quanto tempo um pedido parado sobe sozinho, e para qual papel**. No time de Rute, ficou assim.
+
+::: exemplo O relógio de Dados e Redes
+**O que conta:** pedido de acesso, desde a hora em que foi registrado.
+
+**Quando toca:** um dia útil sem resposta. "Estou vendo, respondo na quinta" é resposta e zera o relógio, uma vez.
+
+**Para quem vai:** a liderança de Redes de plantão na semana. É um papel com substituto, e não um nome.
+
+**O que chega:** uma linha padrão, com o pedido, a data em que deixa de servir e a pergunta "faz, recusa ou passa?".
+
+**Quando rever:** em três meses, ou depois do quinto toque.
+:::
+
+Compare as duas mensagens que Hélio pode receber. "Rute escalou o seu pedido" fala de Rute. "O relógio tocou no pedido 41" fala do pedido. O fato é o mesmo. **Como a regra existia antes do caso, subir deixou de ser uma opinião sobre alguém.** E quem recebe já sabe o que se espera, porque ajudou a escrever.
+
+### O que muda quando ninguém precisa ter coragem
+A medicina comparou as duas situações, com as ressalvas de sempre. Em um hospital de Seul, a equipe de emergência era chamada por telefone, por decisão de alguém. A partir de 2016, o sistema passou a chamá-la sozinho quando a soma dos sinais do paciente chegava a 7. O tempo entre a piora e a chamada caiu de 60 para 34 minutos, na mediana, e a mortalidade ajustada foi menor. As visitas que terminaram só em um conselho subiram de 13,4% para 37,5% [@na2021]. O estudo compara antes e depois, sem sorteio, e muita coisa muda em um hospital em seis anos.
+
+Um dado do resumo vale mais do que os outros para esta aula. Depois do sistema, ficaram **mais** comuns as chamadas motivadas pela preocupação de alguém da equipe [@na2021]. O relógio não calou o julgamento. Uma hipótese, que é nossa: quando chamar vira rotina, chamar por intuição deixa de parecer exagero.
+
+O preço está no 37,5%. Um relógio toca à toa, por definição. Lembre o limiar $p^*$ desta aula: tocar à toa é barato onde perder o caso é caro. Para preferência de nome de variável, não ponha relógio nenhum.
+
+### Três jeitos de o relógio quebrar
+- **Ele vira meta.** As pessoas respondem "recebido" na última hora, e o número fica ótimo. Por isso a resposta só zera uma vez, e precisa trazer uma data.
+- **Ele esconde o conserto.** Se toca cinco vezes no mesmo mês, Redes está sem gente, ou o pedido é ruim. O quinto toque abre uma conversa sobre a regra, e não sobre Hélio.
+- **Ele autoriza o silêncio.** "Se fosse grave, o relógio tocava." Perigo não espera um dia útil. A primeira linha da escada por gravidade continua valendo.
+
+### O relógio de quem está em cima
+Uma principal desenha relógios entre áreas. Uma diretora precisa aceitar que haja um **sobre ela**. É a parte que costuma faltar: a regra diz em quanto tempo o caso sobe até Sílvia, e nada sobre o que acontece se ela não responder. Escreva a linha seguinte com ela: "sem escolha em cinco dias úteis, vale a decisão da substituta". Quem assina isso perde um pouco de controle e ganha uma casa que não para quando ela viaja.
+
+Os toques, somados por mês, também são um mapa. Mostram onde duas metas se chocam sempre no mesmo ponto. Aí o trabalho da diretoria é outro: mudar a meta, a equipe ou a alçada, como em [aula:conflitoareas] e [aula:alcada]. Resolver o quinto caso igual com rapidez parece eficiência e adia essa conversa.
+
+Você já combinou um relógio desses sem dar esse nome, ao definir papéis e comunicação de um incidente em [aula:incidente]. A novidade é usar a mesma ideia quando nada está pegando fogo. Por que uma regra "se acontecer X, faço Y" funciona melhor do que uma boa intenção está em [aula:adkar].
+
 ## A cópia que sobe sem dizer que subiu
 Existe uma forma de escalar que ninguém chama pelo nome: incluir a chefia em cópia no meio de uma conversa. Rute responde ao quinto e-mail de Hélio, e Sílvia aparece no campo de cópia.
 

@@ -395,6 +395,71 @@ The contrast is in the same story. The programme's director, who looked after de
 Olívia has said she is changing jobs in April. The sheet she hands to her successor has: the decision the work serves and its date; the three conflicts already settled, with the reason for each; who lost in each; the conflict still open; the stopping criterion; what she promised and has not yet delivered. The successor reads it, asks questions and **signs that they accept it or says what they would change**. The signature is the point. Sponsorship inherited without acceptance is the first way of seeing in the English hospital: a yes that nobody gave.
 :::
 
+## One person's support can vanish without anyone betraying anyone
+The handover sheet works when there is notice of the departure. Often there is none. Olívia is promoted on a Friday, or stays in her post and starts being held to account for something else. One day, in the budget meeting, she does not defend the pilot. Cauê may read that as betrayal. It is almost always her job shifting its place.
+
+Janice Sipior told a case like this. At Ciba-Geigy, a system that helped salespeople to choose products stalled when the person driving it was promoted and transferred [@sipior2002]. The system was the same as the week before. It is one company, read in the abstract.
+
+The other side is more uncomfortable. Hannah Stark and Jane Page listened to 25 people in three Australian organisations that had kept an educational programme going for ten years or more. What made the person driving the programme effective also weakened it: knowledge gathered in her, the organisation came to depend on her, and good results hid the gap [@stark2026]. The study deals with those who champion an idea, and not with those who hold the authority. Extending it to sponsorship is our step: **the better the sponsor, the later anyone notices that there is only her.**
+
+### What to agree in writing, while all is well
+The request to Olívia said what she would do. In the author's practice, the agreement has two sides and fits in one message.
+
+| Olívia can count on | Cauê can count on |
+|---|---|
+| hearing the problem from Cauê before she hears it from the board | a decision in five days, or the name of whoever decides |
+| one conflict per page, with the position of those who lose | the budget being defended until March |
+| knowing which other departments he talks to about the pilot | notice, as soon as she can give it, if the priority changes |
+| a recommendation to stop, if the number is no use | a handover conversation with whoever comes next |
+
+The third line on the left holds up the rest. Cauê needs relationships with Sales, Production and Finance, and not only with Olívia. Done in silence, that looks like shopping for another boss. Said out loud, it is care for the work: "I am showing the March list to Finance on Thursday; is there a question of yours you would like me to take?".
+
+A test for today: **if Olívia left on Friday, who else could say, in their own words, what the pilot is for?** If the answer is nobody, the next conversation is not with her.
+
+### When support has already gone: the first two weeks
+1. **On the same day, separate the fact from the story.** "She did not speak in the meeting" is a fact. "She has given up on us" is a story.
+2. **Within three days, ask her, in private.** "On Thursday the pilot's budget was cut by half, and you did not comment. Has something changed that I should know about?" Listen without making demands.
+3. **Write down what was left without an owner.** Which decision, which budget and which deadline depended on her? The three may go to different people.
+4. **By the end of the first week, take the decision to whoever now makes it.** Take the March choice, and not a request for support. The newcomer does not inherit Olívia's promise, and may say no.
+5. **In the second week, shrink or stop.** With nobody to decide, hand over what is already useful, record what remained open and tell the departments. Carrying on in silence until someone notices spends other people's time and your word.
+
+And do not speak ill of the one who left. Her successor will hear it, and will assume that her own turn will come.
+
+### The sponsor who has only recently arrived
+One archetype from [aula:stake] misleads more than the others in this lesson: the person who **sponsors, and has only recently arrived** in the post. They support a great deal and ask for quick proof. They may need to show that their own post is worth having. The misreading is "they will always defend me".
+
+A fictional case, at a ferry company. Tarsila, newly appointed, introduces Otto to everyone as "the owner of the data" and wants a result in a month. He could ride the wave. He does something else: in three weeks he delivers a small table, which she takes to the board, and he asks for the reach of his role to be set down in five lines. Then he goes to Maintenance and Ticketing, each time with something useful to **them**. When money tightens in October, Tarsila hesitates. It is Ticketing that speaks: "that table saves us a day a week". Otto had not changed allies. He had three.
+
+### Dependence is a measure, and it can be reduced
+"Have three allies" sounds like career advice. There is a theory beneath it. The *resource dependence* tradition asks what someone needs, who supplies it and what happens if the source dries up. Tiziana Casciaro and Mikołaj Piskorski showed that it was mixing two things with opposite effects: **power imbalance**, when one side needs the other more, and **mutual dependence**, when both need each other a great deal. In mergers between American companies, from 1985 to 2000, mutual dependence brought the parties together, and imbalance got in the way [@casciaro2005]. These are companies, and not people. The next step is ours.
+
+| | Olívia needs the pilot little | Olívia needs the pilot a great deal |
+|---|---|---|
+| **Cauê needs Olívia a great deal** | imbalance: she can leave and lose nothing | mutual dependence: both have a reason to stay |
+| **Cauê has other support** | each goes their own way | he can say no to a poor request |
+
+This corrects the most common reaction. Someone who feels fragile tries to please more, and pleasing increases the imbalance. There are two honest ways out: making the work useful for a decision Olívia already has to take, or having other support. The second protects Olívia too. She stops being the only person who can be blamed.
+
+### Are three supporters worth three? It depends on who is above them
+Go back to the half-life model, in which the sponsor stays 18 months on average. Over 12 months, the chance of losing her is 49%. If supporters leave independently, the chance of losing them all is $0.49^k$. Now add a restructuring that replaces everyone at once, with a 20% chance in the year. The numbers are invented.
+
+| Supporters | Losing them all, if departures are independent | With a 20% chance of restructuring |
+|---|---|---|
+| 1 | 49% | 59% |
+| 2 | 24% | 39% |
+| 3 | 12% | 29% |
+
+The second column cheers you up, and the third cools you down. With any number of supporters, it never goes below 20%. **Three people under the same director are worth close to one.** Count supporters by where their budget comes from, and not by head. And tell supporting from deciding: three people who decide are once again a discussion with no owner.
+
+### When the sponsor is you
+In a director's post, the page changes sides. You support eight pieces of work, have a diary for three, and the teams do not know which. Someone who supports in silence and withdraws in silence manufactures the shock Cauê had. The theory suggests three duties, and choosing them is this lesson's step.
+
+- **Say where in the queue each piece of work stands.** "You are fifth, and when money is tight I defend four." It is hard, and it lets people look for other support in time.
+- **Look for those who depend on you alone.** Ask each team who else would tell its story. If the answer is nobody, your support has become a risk.
+- **Rehearse your absence.** Miss a review on purpose and send your deputy with power to decide. Whatever gets stuck shows what exists only in you.
+
+The last one hurts, because being needed is pleasant. It is the same trap as in [aula:pessoachave], in a higher post.
+
 ## Seven years after the deadline, two banks out of thirty-one
 In 2013, the world's largest banks were given international principles for bringing together and reporting their risk data. The deadline for the first group fell at the start of 2016. The committee that wrote them published a progress report in 2023, with assessments from mid-2022: of 31 banks, **two** complied with all the principles, and no principle was met by all of them [@bcbs2023, p. 1].
 

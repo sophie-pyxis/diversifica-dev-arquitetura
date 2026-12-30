@@ -318,6 +318,52 @@ The first column crosses borders with little trouble. The second is what needs c
 
 Anonymity deserves a note, because it is usually the first prescription for "hierarchical cultures". Theresa Wöllner, Tim Schweisfurth and Alexander Brem tested three ways of collecting ideas written individually: anonymous, named and mixed, in which only the authors of the best ideas are revealed at the end. In the first experiment, with 216 people, there was no clear difference in quantity, novelty or value. In the second, with 192, the mixed form yielded more novel ideas [@wollner2026]. In all three forms, people wrote alone. A possible reading, and ours: writing before speaking already does much of the work, and anonymity on top adds little, except where there is fear of consequence.
 
+## There is a rite that Brazil wrote into regulation, and it teaches more than a trait does
+Those who look for "the Brazilian way of holding meetings" usually find adjectives. There is, however, a workplace rite that is Brazilian in a sense that can be checked: it is in one of the country's regulations. It is the meeting of the Cipa, the committee in which representatives of the employer and of the workers look after the prevention of accidents and harassment. Put the regulation, NR-5, into the table of rites from [aula:rituais], and it fills almost every column [@nr5].
+
+| Column | What NR-5 requires | Item |
+|---|---|---|
+| When | One ordinary meeting a month, with a calendar. In small low-risk companies, it can be every two months | 5.6.1 |
+| Extra trigger | A serious or fatal accident, or a request from either side | 5.6.4 |
+| Time | Agreed among the members, respecting shifts and working hours | 5.6.2.1 |
+| What comes out | Signed minutes; decisions in view of all employees | 5.6.3 |
+| Those who do not attend | More than four absences without a reason, and a full member loses the seat | 5.6.6 |
+| Those from outside | The client company must invite the contractor working in the same place | 5.8.7 |
+
+The last row deserves a second reading. An outsourced worker may keep quiet for fear of losing the contract, a subject this lesson returns to later. The regulation settles the first step, the invitation. Few technology rites do that. When did your metric review last invite, by rule, the people who run the system for another company?
+
+### The rite was kept and the subject was missing
+Does a well-written regulation guarantee the rite? Irevan Marcellino followed the Cipa of a company in Ribeirão Preto, with 308 workers, for two years. She read the minutes, attended meetings and handed out questionnaires [@marcellino2004, p. 8, 89].
+
+The committee had existed since 1997. Regular meetings with minutes began only in 2000 [@marcellino2004, p. 108]. After that, the rite existed, and its work less so. In May 2001, the agenda had three points: celebrating a record number of hours without an accident, the prize draw for the party and general pending matters [@marcellino2004, p. 192]. On the factory floor, the researcher saw noise, heat, dust, excessive weights, repetitive work and pressure from managers. **Those subjects did not appear in the minutes** [@marcellino2004, p. 118]. People who wanted to take part were not always released from their posts [@marcellino2004, p. 87, 111]. She called that participation symbolic [@marcellino2004, p. 111].
+
+It is tempting to write "in Brazil, rules do not stick". The case shows something else, and it has a name: line managers did not release people, and the agenda had nowhere to put the heat. It is the distance between rule and practice that Prestes Motta and Alcadipani call formalism, and which they themselves say exists, to different degrees, in the most varied societies [@motta1999, p. 6, 9]. A municipal health council that approved what arrived ready-made is in [aula:reuniao].
+
+::: limite What a Cipa from more than twenty years ago allows us to say
+It is one company, in the early 2000s, under the regulation of the time. The author was the company's own occupational physician [@marcellino2004, p. 87], which opened doors and may have kept some people quiet. She was looking for health education, and not for rites: reading it through the table is this lesson's doing. The study does not measure accidents, nor does it say what other committees are like.
+:::
+
+### What changes when the rite cannot be ended
+The table in [aula:rituais] finishes with "how to end it". Here that column is not available: the duty is legal, and it is not for the board to abolish the meeting because it has gone hollow. What remains is the more laborious path, which is to **change what goes in**. For someone in a director's seat, that becomes three decisions.
+
+1. **Releasing people is a decision.** If production always beats the meeting, the board has already chosen, and the line manager takes the blame. Put the hour on the rota, with cover.
+2. **Swap the celebration for the question.** "What in this area hurts people and has not yet become an accident?" The record of days without an accident goes on the noticeboard, and not on the agenda.
+3. **Read the minutes for what is missing.** Walk round the area before opening the document, note five things you saw and look for them in the text.
+
+The third gesture works for any rite, with or without a law, and in any country. The silence of a set of minutes is a fact about the rite, and not about the people of a country.
+
+::: exercicio The minutes and the corridor
+Choose a compulsory rite from your work: a safety committee, a privacy committee, an audit, a council. Before reading, write down five problems people talk about in the corridor. Then read the last three sets of minutes. How many appear? Write, in four sentences, what you would say to whoever runs it.
+:::
+
+::: solucao What a good answer brings
+An honest count ("two out of five"). An explanation that starts from the design: does the agenda have a place for this? were those who saw the problem invited, and released? A small request, such as a fixed opening item. And doubt about your own list, because the corridor also exaggerates and also forgets.
+
+It loses marks to conclude that "nobody takes it seriously", and to take to the meeting the name of whoever talked. If one of the five is a serious risk or harassment, it does not wait for the next minutes: it goes to the right channel today.
+:::
+
+We also looked for open Brazilian research on two customs that many people talk about, the conversation that decides before the meeting and the coffee that settles things afterwards. In this search, we did not find a study that measured them. It stands as a hypothesis to check in your own house: for a month, note where each important decision was in fact taken. The sentence "here we decide over coffee" gains a number, and someone who was never at the coffee can show that they were left out.
+
 ## The exception channel is the most Brazilian part of the lesson, and not for the apparent reason
 The channel the network created has a parallel in law. Since 2018, Brazil's Law 13,726 has told public bodies to remove formalities whose cost, to the citizen or to the public purse, is greater than the risk of fraud. And it forbids demanding proof of a fact already proven by another valid document [@lei13726, arts. 1º and 3º, § 1º]. It applies to dealings between public authorities and citizens. A private clinic can use it as a criterion: **does this requirement cost more than the risk it avoids?**
 

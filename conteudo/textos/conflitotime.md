@@ -388,6 +388,45 @@ Dois pedidos, um de cada lado, e os dois se verificam. "Ser mais gentil" não se
 
 Existe também a opção de não conversar. Quando o incômodo não atrapalha o trabalho e ninguém pede ajuda, insistir pode aumentar o que se queria diminuir. O estudo que sustenta isso, e os cuidados com ele, estão em [aula:kilmann].
 
+## Quem corrige ao vivo e quem discorda de frente
+Duas cenas confundem quem lidera, porque acontecem diante de todos e têm o mesmo volume. Em uma, alguém diz: "esse número está errado". Na outra: "eu não faria assim". A autora trata as duas como arquétipos em situação, um modo de nomear o que se faz naquela hora, e não a pessoa. É prática dela. O quadro inteiro está em [aula:stake].
+
+| | Corrige ao vivo | Discorda de frente |
+|---|---|---|
+| Fala de | Um fato | Uma escolha |
+| O que pode estar em jogo | Cuidado com a qualidade; costume da casa | Lealdade ao resultado |
+| Leitura errada comum | "Quis me humilhar" | "É da oposição" |
+| Boa resposta na hora | "Obrigada, vou conferir hoje" | "Escreva o motivo; respondo por escrito até quinta" |
+| Quando termina | No aviso de que foi corrigido | Quando o prazo fecha e a decisão vale |
+| Quando vira outra coisa | Repete, é pessoal e tem alvo certo | Continua depois da decisão, por outros meios |
+
+Os tipos de conflito desta aula dizem sobre o que é a briga. Falta dizer **como** ela é expressa. Laurie Weingart e colegas propõem duas medidas para isso: o quanto a fala é direta e o quanto ela se opõe com força, isto é, se entrincheira na posição ou tenta minar o outro. Uma não acompanha a outra, e as duas mudam a reação de quem ouve [@weingart2015]. É um modelo teórico, e lemos o resumo. Com ele, dá para ver que as duas cenas são **diretas** e podem ter pouca oposição. O comentário feito depois, no corredor, para uma terceira pessoa, tem o volume mais baixo e pode ser o mais hostil dos três.
+
+### Por que a mesma frase vale menos com plateia
+Sofya Isaakyan, Elad Sherf, Subrahmaniam Tangirala e Hannes Guenter fizeram cinco estudos sobre o que acontece quando alguém leva uma ideia ou um problema à chefia. Dito diante dos outros, a chefia se defendia mais e apoiava menos do que se ouvisse a sós. O efeito era mais forte quando a relação entre as duas pessoas era fraca. A explicação dos autores é a ameaça à imagem de quem lidera [@isaakyan2021]. Lemos o resumo.
+
+Repare em quem a pesquisa descreve. Não é quem corrige. É **quem foi corrigido e tem o cargo**. O problema que a sala costuma atribuir a Rute, "ela não sabe a hora", pode estar na cadeira de Wanda.
+
+A conclusão apressada seria levar tudo para o particular. Ela tem um preço. Oito pessoas ouviram o número errado, e só uma fica sabendo que ele mudou. E o que só se diz a sós tende a não ficar escrito em lugar nenhum. No Canadá, 50 médicos que supervisionam residentes contaram exemplos de informação sobre desempenho que não conseguiam pôr no papel. Parte dela, diziam, pertence a uma conversa, e não a um registro [@gingerich2024]. É outra área, e lemos o resumo. O mecanismo é reconhecível: o particular protege a pessoa e apaga a informação.
+
+Uma divisão atende aos dois lados, e é proposta desta aula. **Fato se corrige onde foi dito, em uma frase, sem adjetivo.** Julgamento sobre o trabalho de alguém espera a conversa a sós. Escolha técnica vai para a rodada de comentários, com prazo. Escreva isso no acordo do time antes da próxima cena, pelo motivo da linha 5: agora ninguém está bravo.
+
+### Repetido e pessoal: quanto é muito?
+A palavra "sempre" aparece rápido. Suponha seis pessoas que apresentam números com a mesma frequência, e um colega que fez oito correções no trimestre. Se ele corrigisse sem olhar quem é, a chance de cinco ou mais caírem na **mesma** pessoa, qualquer uma das seis, seria de cerca de 3%. Com só cinco correções no total, três ou mais na mesma pessoa aconteceriam por acaso em 21% dos trimestres. A conta é da aula.
+
+Três em cinco não prova nada. Cinco em oito pede uma pergunta, e ainda não é uma sentença: talvez essa pessoa apresente os números mais difíceis. Se o alvo é um só e a frase fala dela, e não do número, saia desta seção. O caminho é [aula:conversadificil] e, se houver humilhação, [aula:assedio].
+
+### Quando quem foi corrigida é você
+Em um cargo de principal ou de diretoria, a sua reação à primeira correção vira a regra do lugar. Compare duas respostas de Wanda a Noah, que aponta um erro na apresentação dela para a diretoria.
+
+::: exemplo Duas respostas, no mesmo minuto
+"Depois a gente vê isso." A reunião segue. Noah entende que falou na hora errada. Na próxima, ele vê o erro e olha para o caderno.
+
+"Certo, o total é 412, e não 421. Isso não muda a recomendação; muda a segunda página. Mando corrigido hoje, com o crédito ao Noah." Custa vinte segundos e um pouco de vergonha.
+:::
+
+A segunda resposta separa três coisas: o fato, o efeito na decisão e o crédito. Quem discorda de frente merece o mesmo cuidado, com um fim marcado. "Li os seus dois argumentos. O primeiro mudou o plano. O segundo, não, e este é o motivo. A decisão vale a partir de hoje, e reabre se o custo passar de X." Discordar depois disso ainda é possível, com fato novo. Está em [aula:discordar].
+
 ## A pergunta do formulário decide que conflito existe
 Se a sua empresa mede conflito com um questionário, leia as perguntas antes de ler a nota. A escala mais usada no mundo mede tarefa com frases como "com que frequência as pessoas discordam sobre o trabalho que está sendo feito" e relação com frases sobre atrito, choque de personalidade e raiva [@dedreu2003, p. 743].
 

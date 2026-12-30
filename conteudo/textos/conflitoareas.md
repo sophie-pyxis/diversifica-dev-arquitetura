@@ -328,6 +328,56 @@ Dá para usar isso antes do próximo comitê. Para cada padrão proposto, peça 
 
 O preço de pular essa conta tem nome conhecido nas equipes: o padrão "obrigatório" que todos aceitam na reunião e ninguém adota. A área central relata a norma aprovada. Os times relatam entregas no prazo. Os dois relatórios estão certos, como os de Nara e Dalva.
 
+### "A arquitetura bloqueou"
+Mais cedo ou mais tarde, alguém da área central ouve essa frase. No caso da plataforma, quem ouve é Iara, que cuida do padrão de tabelas. Na reunião de quinta, o líder de um time diz, diante da diretoria: "não entregamos porque a arquitetura bloqueou". A história é fictícia.
+
+O primeiro impulso é responder na hora, com detalhes. A sala veria duas pessoas brigando e guardaria a acusação. A frase da autora tem duas partes: "O registro mostra as opções, o risco e quem decidiu. Podemos rever se algo mudou." Ela serve quando o registro existe e é verdadeiro. Antes de usá-la, Iara abre a página e vê em qual das três situações está.
+
+| O que o registro mostra | O que Iara diz | O que ela faz depois |
+|---|---|---|
+| O time participou e assinou a escolha | "A decisão de 3 de março está aqui, com as opções e as assinaturas. O que mudou desde então?" | Se há fato novo, reabre a decisão. Se não há, a data do time é conversa do time |
+| O pedido esperou, e ninguém respondeu | "É verdade. O pedido ficou 18 dias sem resposta nossa. Respondo hoje até as 17h." | Combina prazo de resposta e o que vale se ele estourar |
+| Não existe registro | "Não achei a decisão escrita, então não sei dizer quem decidiu. Vamos escrevê-la agora." | Escreve com o time, na mesma semana, sem data retroativa |
+
+A segunda linha é a que mais gente pula. Às vezes a acusação é justa, e a frase pronta viraria escudo. Um registro só protege da memória que muda se contar também o que saiu mal para quem o escreveu. Quem assina cada decisão, e por que a maioria nem deveria chegar a Iara, está em [aula:adr].
+
+Há um arquétipo que ouve essa acusação mais do que a arquitetura: quem **sustenta o que é antigo**, descrito em [aula:stake]. Fala pouco e é o culpado de costume. Em uma transportadora fictícia, três times diziam que "o sistema de rotas trava tudo". Lívia foi sozinha ver Amaro, que cuidava dele, e não levou a lista de queixas. Perguntou: "o que faria este sistema parar em dezembro?". Ele respondeu sem pensar: o disco enche no dia 20, e o pedido de verba espera há sete meses. Ela levou à diretoria o risco, com a data, e o nome de Amaro como quem avisou. "Não coopera" era falta de gente e de dinheiro. Podia não ser: por isso ela perguntou antes de defender.
+
+Se a mesma queixa volta de times diferentes, o assunto deixou de ser um pedido. O papel ganhou um apelido. Quando chamam a arquitetura de "aprovação", esperam dela um carimbo. Quando chamam de "recurso", esperam mãos. Ninguém combinou nenhuma das duas coisas. Na prática da autora, essa conversa acontece cedo e a sós, com quem usa o apelido: "Notei que vocês me procuram quando falta uma assinatura. Queria alinhar como vocês veem o que eu faço, e onde eu poupo tempo a vocês." Depois, escute. O apelido costuma descrever bem a última experiência que a pessoa teve.
+
+### O erro que aparece e o erro que ninguém vê
+Por que "a arquitetura bloqueou" cola tão bem, mesmo quando é injusta? Uma parte da resposta está no que cada lado consegue mostrar.
+
+| | A mudança era boa | A mudança ia dar errado |
+|---|---|---|
+| **Iara pediu para esperar** | prejuízo visível, com data e com nome | acerto invisível: nada aconteceu |
+| **Iara deixou passar** | acerto do time | incidente visível, e a pergunta "quem aprovou?" |
+
+Só duas casas viram assunto, e as duas acusam Iara. A casa do acerto dela fica vazia. Nelson Repenning e John Sterman ouviram isso de uma pessoa da indústria: ninguém ganha crédito por consertar um problema que nunca aconteceu [@repenning2001, p. 81].
+
+Há consequência para quem quer se defender com dados. O registro mostra o que aconteceu com as mudanças que passaram. Das que foram barradas, não mostra nada, porque elas não existiram. Então **o registro prova quem decidiu, e não prova que a decisão foi boa**. Iara não consegue dizer "evitamos sete falhas" sem inventar. Quem a acusa também não consegue dizer quanto se perdeu.
+
+Uma saída honesta é produzir a evidência que falta. Entre os pedidos que podem ser desfeitos em minutos, o fórum deixa passar, por um trimestre, alguns que normalmente seguraria, sorteados, com acompanhamento. Se quase nada quebra, a regra era cara demais, e cai. Se quebra, a regra ganha a primeira prova que já teve. Isso só serve para o que tem volta. Dado de pessoas, dinheiro de cliente e segurança ficam fora do sorteio.
+
+### Cobrar o jeito ou cobrar o resultado?
+Na segunda-feira, a diretora precisa decidir pelo que Iara responde. A pesquisa separa duas cobranças: pelo **processo**, "você pensou direito?", e pelo **resultado**, "deu certo?".
+
+Welton Chang e colegas sortearam mais de mil pessoas em um torneio de previsões políticas de dez meses. Quem prestava contas do resultado acertou mais do que quem prestava contas do processo. Quem respondia pelo processo ensinava melhor: as suas explicações ajudavam outras pessoas a acertar. Cobrar as duas coisas deu quase o melhor dos dois [@chang2017]. Uma metanálise pequena, com nove experimentos e 1.080 participantes, não achou diferença na média. O resultado ajudou em tarefas complexas, e o processo, nas de rotina [@sharon2022]. O torneio tinha resposta certa meses depois. Uma decisão de arquitetura às vezes nunca tem.
+
+| Se a diretora cobra | Iara aprende a | E o time aprende a |
+|---|---|---|
+| só falhas | segurar tudo | contornar |
+| só atraso | aprovar tudo | não avisar dos riscos |
+| só o formulário | preencher bem | preencher bem |
+| as duas pontas: espera **e** falha, com o motivo escrito | segurar pouco e explicar | trazer cedo |
+
+A tabela é leitura da aula. A última linha tem uma exigência: **as duas medidas precisam ser das duas áreas**. Se a falha é só de Iara e o atraso é só do time, a diretora escreveu a acusação antes de ela ser dita. É a briga de Nara e Dalva outra vez.
+
+### O que a diretora faz na hora
+A frase foi dita na frente dela, e o silêncio dela também fala. Se perguntar "por que bloqueou?", aceitou a história de um lado. Se defender Iara, escolheu o outro. Uma terceira frase custa cinco segundos: "Vamos abrir o registro juntos na quinta. Hoje eu quero saber o que destrava a entrega." E, em particular, uma pergunta para cada um. Ao time: "em que dia vocês souberam?". A Iara: "se fosse hoje, você seguraria de novo?".
+
+Depois do prazo estourado, todos acham que o risco era óbvio. Leia o registro com a data em que foi escrito, como em [aula:posmortem], onde o curso já ensinou a olhar para uma falha sem procurar um culpado.
+
 ## Quatro desenhos para tirar a briga do caminho
 Meta e reunião tratam a briga. O desenho pode evitá-la. Pondy já dava a pista ao falar de folga e dependência. A lista abaixo junta a dele com os casos desta aula; os exemplos são nossos.
 
@@ -355,6 +405,10 @@ Somar as colunas é uma conta. Chegar a colunas que as duas aceitem é uma conve
 **Quando alguém diz "o processo de vocês nos atrasa".** Nara reclama da conferência que o depósito faz a cada entrega. O reflexo de Dalva é defender a conferência. Rende mais perguntar: "qual parte atrasa?". As duas seguem uma entrega do começo ao fim. Contar as caixas leva 40 minutos. A segunda assinatura espera até o dia seguinte. (Números inventados.) Antes de cortar, falta uma pergunta: que erro essa parte já pegou? A contagem já evitou pagar por arroz que não chegou. A segunda assinatura, em um ano, repetiu a primeira. Sai a assinatura, e fica a contagem. Se a parte lenta fosse a que protege, ela ficaria, e Nara ouviria o motivo.
 
 **Quando a conversa é sobre quem não está na sala.** Nara diz a Cícero: "a Dalva não colabora". Concordar escolhe um lado, e defender Dalva escolhe o outro. Ele pode dizer: "Essa tensão aparece porque as duas dependem do mesmo corredor. Posso levar o problema para a folha de segunda, com as duas?". A frase troca o caráter pela dependência e pede licença. Se Nara disser não, a fala dela não vai adiante. O limite é sério: se o relato é de humilhação ou ameaça, chamar de "tensão" apaga o que aconteceu. O caminho é o de [aula:assedio].
+
+Pode ser que Nara insista: "mas você sabe como ela é". Cícero não precisa de um discurso. "Do jeito dela eu prefiro não falar sem ela aqui. Da entrega que atrasou, sim: em que dia foi?" Se a queixa é sobre Dalva mesmo, ele oferece a conversa a três e não vira mensageiro. E não conta a Dalva que "andam reclamando": sem fato e sem nome, o recado só espalha medo.
+
+Falar de ausentes não é sempre maldade. Huiwen Lian e colegas, em um experimento e duas pesquisas com pessoas empregadas, viram dois efeitos do comentário negativo ao mesmo tempo: os colegas entendem melhor quais são as regras da casa, e acham que quem fala as quebrou. Em um estudo complementar, o segundo efeito sumiu quando a intenção era servir ao grupo [@lian2023]. Isso combina com o conselho: aproveite a informação sobre a regra, "a entrega precisa de aviso", e leve-a para onde Dalva possa responder.
 
 Há também o que **não** dizer. "Vamos pensar no bem da empresa" soa como acusação a quem está defendendo a meta que a empresa lhe deu. E "todo mundo precisa ceder um pouco" anuncia que a escolha será o meio-termo, e convida cada área a pedir mais na próxima vez.
 

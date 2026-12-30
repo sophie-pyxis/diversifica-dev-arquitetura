@@ -442,6 +442,57 @@ The broadest review on reducing prejudice read 418 experiments. Three in every f
 
 So what should you buy? If the aim is to give people a common vocabulary and open the conversation, a course serves, preferably voluntary and with practice. If the aim is to change the marks, change the form, the order in which people speak, the deadline and who checks. Vinkenburg, who designed interventions for promotion committees, argues for that direction: act with the people who decide, on the decision they make, at the moment they make it [@vinkenburg2017].
 
+## Why reading colleagues goes wrong: four discounts
+Outside the form, the appraisal carries on. "He blocks meetings." "She does not play for the team." Sentences like these decide more than the mark when the person deciding is far from the work, and that is a principal's and a director's seat. Anyone using the archetypes in a situation from [aula:stake] runs the same risk, because an archetype is a reading too. Four errors have research behind them, and each calls for a discount.
+
+| Error | What happens | Discount to apply |
+|---|---|---|
+| Attribution | The bad event becomes the person's nature | Write the circumstance beside the fact |
+| Confirmation | Only what fits is kept | Look for a contrary case, with a date |
+| Second-hand account | The circumstances vanish on the way | Say "I heard it from" and ask for the episode |
+| One case | One scene answers for the whole person | Say how many scenes there are |
+
+**Attribution, without the textbooks' exaggeration.** The famous version says that we explain others by character and ourselves by situation. Bertram Malle gathered 173 studies, and on average the difference almost vanishes. It appears when the event is **negative** [@malle2006]. Now, nobody starts a corridor conversation about a colleague to report that he arrived on time. The bias is weak in general and still standing where the reading is usually done.
+
+**Confirmation.** Raymond Nickerson reviewed the many forms of a single habit: seeking and interpreting evidence in favour of what one already believes [@nickerson1998]. After "he blocks meetings", a hard question becomes a block, and a silence becomes a sulk. Both go on the bill. The remedy is not being impartial by effort. It is having a task: find **one** meeting in which he unblocked something.
+
+**Second hand.** Thomas Gilovich asked one group to get to know someone from direct information and to tell another group. Those who only listened made more extreme judgements. When he analysed the accounts, he saw that circumstances were little mentioned. And people heard about through a friend seemed more extreme to the listener than to the friend herself [@gilovich1987]. Nobody lied. **The sentence travels, and the context stays behind.** A director receives almost everything this way, often at third hand, and the version that arrives is the sharpest and the least faithful. The recording or the written record is worth more. Say which of the two you have.
+
+**One case is one data point.** William Fleeson and Patrick Gallagher brought together 15 studies in which people noted, several times a day, how they were acting: more than 20,000 reports. The personality questionnaire was a poor predictor of **one** moment drawn at random, with correlations from 0.18 to 0.37. It was a much better predictor of the **average** of many moments, with 0.42 to 0.56 [@fleeson2009]. The authors do the sum: 0.30 corresponds to 9% of the variation, and 0.50 to 25%.
+
+The result serves both sides. People really do differ, and whoever says "it is only the situation" is wrong too. But the difference lives in the average, and you saw one Thursday. If a carefully measured trait says little about a moment, a moment says little about the person. That last step is the lesson's inference.
+
+::: exemplo The four discounts in one sentence
+On the promotion committee of a fictional hotel chain, the director hears: "Anselmo blocks meetings". She asks, in this order:
+
+"Were you there?" No; I heard it from the laundry manager. "Which meeting?" The one about changing supplier. "What else was happening that day?" The proposal had arrived the day before. "Is there one he helped to close?" Two, in March.
+
+The sentence that goes into the minutes changes: "In one meeting, Anselmo asked for more time on a proposal received the day before. Source: the manager's account." It is less useful for deciding, and that is the information: the committee did not know as much as it seemed to.
+:::
+
+The discounts have a price. Asking four times looks like defending Anselmo, and whoever brought the complaint may feel unheard. If the subject is harassment, fraud or risk, the order is reversed: a single report is enough to **set the channel in motion**, without questioning the person who spoke. The discount is for forming an opinion about someone. It is not for delaying protection.
+
+## Four letters or a colour: what is known about type tests
+Faced with so much error, a test looks like the clean way out. It hands over four letters, a colour or an animal, and the team recognises itself. What does the research say?
+
+**Against the most famous one, the serious criticism is not "the answers always change".** Robert and Mary Margaret Capraro gathered studies that reported the reliability of the MBTI. In general, the scales gave consistent results, with variation from one study to another [@capraro2002]. Anyone who repeats that the test is pure chance is wrong, and loses the argument to someone who has read the manual.
+
+**The problem is in the word "type".** Robert McCrae and Paul Costa gave the MBTI and a questionnaire of their own to 468 people. They found no support for the idea that the test separates two-sided choices or different types of people. It measured four continuous dimensions, and these were linked to four of the Big Five traits [@mccrae1989]. A warning: the two are the authors of the rival questionnaire. David Pittenger, in another review, called for caution with any conclusion drawn from the four letters [@pittenger2005]. The scale may measure something with regularity, and the cut in the middle may still invent two species of people. Someone one point from the line resembles the neighbour on the other side, and the report says the opposite.
+
+**Even the most respected measure predicts little about one person.** The Big Five traits are degrees, and not types. Ethan Zell and Tara Lesick brought together 54 meta-analyses, with more than 550,000 participants. The trait most linked to performance was conscientiousness, at 0.19. The others were between 0.10 and 0.13, in absolute value [@zell2021]. Squared, 0.19 gives less than 4% of the variation. In a policy for thousands of people, that may count. In Anselmo's promotion, it is next to nothing.
+
+On the four-colour and four-temperament tests sold to companies, we did not find, in this search, an open, independent study showing that they predict performance. Not finding one does not prove there is none. It does reverse the burden: the seller has to show it, with the sample and the author in plain sight. Of these four works on tests, we read the abstracts.
+
+::: debate "But the team loved it"
+**For.** A shared vocabulary opens conversations that would not have happened. Someone finds out that a colleague prefers to get the text beforehand.
+
+**Against.** The conversation came from the pause and the question, and the label got a free ride. It stays after the workshop ends, and turns up in the rota, in the vacancy and in the excuse.
+
+**What would separate the positions.** Assign teams at random to a workshop with the test or to the same workshop with open questions about how each person works, and measure agreements kept three months later. We did not find that study in this search.
+:::
+
+For those who run things, the rule is short. No type, colour **or archetype** goes into selection, appraisal, promotion or rota. The author's archetypes have even less support than the tests: nobody has measured them. They serve to remind you of questions, for one afternoon. What goes on paper is a fact, with a date and a source.
+
 ## Who pays for the correction
 Every control costs somebody something, and not always those with power.
 

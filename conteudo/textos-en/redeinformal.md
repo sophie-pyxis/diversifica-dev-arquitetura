@@ -512,6 +512,67 @@ Adapting the emphasis is legitimate. Workshop 1 wants to hear about the old orde
 
 There is a second test, a more demanding one. Tell the person how you came to them: "I have come to talk to you because three colleagues said they go to you". If that sentence cannot be said, something on the way was wrong.
 
+## The invitation that comes from one side only
+In the week of the purchase, Nilza receives a message from Selma, who coordinates workshop 1: "coming for a coffee? We can settle it between ourselves before the meeting. Workshop 2 complicates everything". People who work between departments, as architects do, receive invitations like this all the time. Refusing seems cold. Accepting and saying nothing picks a side.
+
+There is research on conversations with one side only, in a trade that depends on impartiality. Roderick Swaab and Jeanne Brett gathered mediators' questionnaires on 1,381 labour and family mediations in the Netherlands. A separate conversation before the meeting went along with more agreements and less personal conflict. What was done in it mattered: used to build trust, it helped; used to push a proposal, it increased conflict afterwards and brought no more agreements [@swaab2008]. The people answering were the mediators themselves, and we read a specialist library's summary. The reading for this case is ours: **the coffee can happen. The settling cannot.**
+
+In the author's practice, the invitation goes through four moves.
+
+| Moment | What Nilza does | The sentence |
+|---|---|---|
+| before accepting | checks whether there is a work matter for her | "I'll come, to understand what worries workshop 1. I can't close anything without workshop 2." |
+| the same day | tells the person she answers to | "Tomorrow I am talking to Selma about the change. I will offer workshop 2 the same conversation." |
+| over coffee | listens to the problem and leaves complaints about people where they are | "What happens to the order when the measurement changes?" |
+| afterwards | writes what she heard about the work, and Selma checks it | "I noted: the piece comes back when the correction does not arrive. May I take that to the meeting?" |
+
+The third is the hardest. Selma wants Nilza to tell the other workshop that "nobody over there tells us anything". Carrying the sentence makes her the messenger of a quarrel. Nilza carries the problem, which has a date and a piece of clothing, and hands back the complaint: "that is better said by you. Would you like me to be there?". If it is harassment or danger, the rule falls, and the way is the proper channel.
+
+This week, Selma is in the archetype of someone who **tests whose side you are on**, introduced in [aula:stake]. It may be a search for an alliance, or the relief of someone with nobody to complain to. "She trusts me" is the reading that flatters, and the one that traps. The test tends to come from both sides. In a fictional music school, the office and the teachers both wanted Breno as a witness in the same quarrel over timetables. He listened to each group in private, with the same three questions, and took the head a single line, which both signed: "in March, eleven pupils had no room". Neither side gained a witness. Both gained a room set aside for each shift.
+
+### Being neutral is not having no opinion
+Days later, Nilza recommends the system that Selma preferred. Has she betrayed her neutrality? It depends on what existed before. If the criterion was born together with the recommendation, nobody in workshop 2 has a reason to believe her. So she wrote it in the first week, before seeing any system, and sent the same text to both:
+
+::: exemplo Nilza's criterion, the same for both workshops
+**1.** The corrected measurement is recorded, and both workshops can see it. Without that, the system leaves the list.
+
+**2.** Among those that remain, the winner is the one that asks fewest steps of the person sewing.
+
+**3.** If there is a tie, the meeting of the two coordinators decides, and not me.
+
+**What I think today:** I have no favourite yet. When I do, I will say which it is and on which line it won.
+:::
+
+This is neutrality at work: she recommends, and anyone can retrace the path. The criterion may still take sides. If only workshop 1 had helped to write it, it would be equal for all on paper and crooked at the source. Both read the draft.
+
+One habit is missing, for before any invitation. Nilza introduces herself to each department through **its own** pain. To workshop 1: "I want old orders to stay quick to find". To workshop 2: "I want the corrected measurement not to get lost". Both sentences are true, and they pass the test of people comparing what they heard.
+
+### Is there a neutral place? Two answers from research
+Everything above assumes that Nilza can stay in the middle. Sara Cobb and Janet Rifkin put that in doubt. They recorded more than 30 community mediation sessions in the United States and listened to 15 mediators. For them, neutrality is not a quality a person has. It is something that gets *done* in the conversation, in the way the parties' stories are handled [@cobb1991]. We read the abstract and the notes, which the journal leaves open.
+
+Applying it to Nilza's week is our step. Selma is first to say that "the order comes back". The other coordinator, heard afterwards, is already answering that story. The criterion was the same, the questions were the same, and one workshop spent the conversation defending itself. The correction costs little: **ask each of them what the problem is before saying what the other one said**, and swap the order in the next round.
+
+The second answer comes from the shape of the network. Georg Simmel noticed that a relationship changes its nature when a third person comes in. David Krackhardt took up the idea: in a trio where everyone talks to everyone, each has less bargaining power, self-interest weighs less and conflict is settled better. With Marco Tortoriello, he examined 245 researchers in 16 laboratories of one company. Having ties to other laboratories did not, by itself, go along with more patents. The ones that counted were bridges inside a group where everyone knew everyone [@tortoriello2010, p. 170, 171 and 177]. It is an association, in a single place, and people who invent more may be more sought after.
+
+The lesson for Nilza goes against the instinct of anyone who enjoys being a bridge. While she is the only road between Selma and the other workshop, she has power, and both have a reason to compete for her. **The best use of the place in the middle is to close it:** to get the two talking without her.
+
+| Stage | Conversation | What for |
+|---|---|---|
+| first | separate, with each | trust, as in the mediations of Swaab and Brett |
+| then | all three together | settling, with everyone seeing the same thing |
+| finally | the two of them, without Nilza | the relationship that goes on when the project ends |
+
+### When the middle has a budget
+A principal or a director loses the right to call herself neutral. She decides on money, and everyone knows it. What is left to her is more demanding, and it comes down to three habits, in this lesson's reading.
+
+**Declare the interest.** "I want a single system, because I pay for two." Said beforehand, it becomes a fact. Discovered afterwards, it becomes betrayal.
+
+**Be wary of equal time.** Half an hour for each workshop seems fair. If one has a manager who talks to the directors every week and the other works the night shift, the equal half hour preserves the difference. It may be fair to go to the second, at a time that suits its people, and to tell both that you did so and why.
+
+**Read your own diary as evidence.** Count, over the last month, how many informal conversations you had with each department. If the score is nine to one, the written criterion does not save the decision: one side helped it to be born.
+
+You have already been in this middle on a small scale, when you agreed a contract between those who produce a piece of data and those who use it, in [aula:contrato]. There, the document played the part of the third person. It is the same trick, and still the cheapest.
+
 ## Who pays for being sought out
 Rute receives three of the seven questions. Lia, another three. On the map it looks like prestige. In the diary, it is interruptions.
 

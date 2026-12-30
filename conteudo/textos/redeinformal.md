@@ -512,6 +512,67 @@ Adaptar a ênfase é legítimo. A oficina 1 quer saber dos pedidos antigos, e a 
 
 Há um segundo teste, mais exigente. Conte à pessoa como chegou até ela: "vim falar com você porque três colegas disseram que te procuram". Se essa frase não puder ser dita, algo no caminho estava errado.
 
+## O convite que vem de um lado só
+Na semana da compra, Nilza recebe uma mensagem de Selma, que coordena a oficina 1: "vem tomar um café? A gente acerta entre nós antes da reunião. A oficina 2 complica tudo". Quem trabalha entre áreas, como quem faz arquitetura, recebe convites assim o tempo todo. Recusar parece frio. Aceitar sem dizer nada escolhe um lado.
+
+Há pesquisa sobre conversas com um lado só, em um ofício que depende de imparcialidade. Roderick Swaab e Jeanne Brett reuniram questionários de mediadores sobre 1.381 mediações de trabalho e de família nos Países Baixos. A conversa separada, antes do encontro, veio junto com mais acordos e menos conflito pessoal. O que se fazia nela contava: usada para criar confiança, ajudava; usada para empurrar uma proposta, aumentava o conflito depois e não rendia mais acordos [@swaab2008]. Quem respondeu foi quem mediou, e nós lemos o resumo de uma biblioteca especializada. A leitura para o caso é nossa: **o café pode acontecer. O acerto, não.**
+
+Na prática da autora, o convite passa por quatro movimentos.
+
+| Momento | O que Nilza faz | A frase |
+|---|---|---|
+| antes de aceitar | vê se há assunto de trabalho para ela | "Vou, para entender o que preocupa a oficina 1. Não consigo fechar nada sem a oficina 2." |
+| no mesmo dia | avisa a quem ela responde | "Amanhã falo com a Selma sobre a troca. Vou oferecer a mesma conversa à oficina 2." |
+| no café | ouve o problema e deixa a queixa sobre as pessoas onde está | "O que acontece com o pedido quando a medida muda?" |
+| depois | escreve o que ouviu sobre o trabalho, e Selma confere | "Anotei: a peça volta quando a correção não chega. Posso levar isso à reunião?" |
+
+O terceiro é o mais difícil. Selma quer que Nilza conte à outra oficina que "lá ninguém avisa nada". Levar a frase faz dela mensageira de uma briga. Nilza leva o problema, que tem data e peça, e devolve a queixa: "isso é melhor dito por você. Quer que eu esteja junto?". Se for assédio ou perigo, a regra cai, e o caminho é o canal próprio.
+
+Selma, nesta semana, está no arquétipo de quem **testa de que lado você está**, apresentado em [aula:stake]. Pode ser busca de aliança, ou alívio de quem não tem com quem reclamar. "Ela confia em mim" é a leitura que envaidece, e a que prende. O teste costuma vir dos dois lados. Em uma escola de música fictícia, a secretaria e os professores queriam Breno como testemunha da mesma briga de horários. Ele ouviu cada grupo a sós, com as mesmas três perguntas, e levou à direção uma linha só, que os dois assinaram: "em março, onze alunos ficaram sem sala". Nenhum lado ganhou uma testemunha. Os dois ganharam uma sala reservada por turno.
+
+### Neutra não é quem fica sem opinião
+Dias depois, Nilza recomenda o sistema que Selma preferia. Ela traiu a neutralidade? Depende do que existia antes. Se o critério nasceu junto com a recomendação, ninguém da oficina 2 tem motivo para acreditar nela. Por isso ela o escreveu na primeira semana, antes de ver qualquer sistema, e mandou o mesmo texto às duas:
+
+::: exemplo O critério de Nilza, igual para as duas oficinas
+**1.** A correção de medida fica registrada, e as duas oficinas a veem. Sem isso, o sistema sai da lista.
+
+**2.** Entre os que ficarem, vence o que pedir menos passos a quem está costurando.
+
+**3.** Se empatar, decide a reunião das duas coordenações, e não eu.
+
+**O que eu penso hoje:** ainda não tenho preferida. Quando tiver, digo qual é e em que linha ela ganhou.
+:::
+
+Assim a neutralidade trabalha: ela recomenda, e qualquer pessoa pode refazer o caminho. O critério ainda pode ter lado. Se só a oficina 1 tivesse ajudado a escrevê-lo, ele seria igual para todos no papel e torto na origem. As duas leem o rascunho.
+
+Falta um hábito, para antes de qualquer convite. Nilza se apresenta a cada área pela dor **dela**. À oficina 1: "quero que o pedido antigo continue fácil de achar". À oficina 2: "quero que a correção de medida não se perca". As duas frases são verdadeiras, e passam no teste das pessoas que comparam o que ouviram.
+
+### Existe um lugar neutro? Duas respostas da pesquisa
+Tudo acima supõe que Nilza pode ficar no meio. Sara Cobb e Janet Rifkin puseram isso em dúvida. Gravaram mais de 30 sessões de mediação comunitária nos Estados Unidos e ouviram 15 mediadores. Para elas, neutralidade não é uma qualidade que a pessoa tem. É algo que se *faz* na conversa, no modo de conduzir as histórias que as partes contam [@cobb1991]. Lemos o resumo e as notas, que a revista deixa abertos.
+
+A aplicação à semana de Nilza é nossa. Selma conta primeiro que "o pedido volta". A outra coordenadora, ouvida depois, já responde a essa história. O critério era igual, as perguntas eram as mesmas, e uma oficina passou a conversa se defendendo. A correção custa pouco: **perguntar a cada uma qual é o problema antes de contar o que a outra disse**, e trocar a ordem na rodada seguinte.
+
+A segunda resposta vem da forma da rede. Georg Simmel notou que uma relação muda de natureza quando entra uma terceira pessoa. David Krackhardt retomou a ideia: em um trio em que todos se falam, cada um tem menos poder de barganha, o interesse próprio pesa menos e o conflito se resolve melhor. Com Marco Tortoriello, ele examinou 245 pesquisadores de 16 laboratórios de uma empresa. Ter ligações com outros laboratórios, por si, não andava junto com mais patentes. As que contavam eram as pontes dentro de um grupo em que todos se conheciam [@tortoriello2010, p. 170, 171 e 177]. É associação, em um lugar só, e quem inventa mais pode ser mais procurado.
+
+A lição para Nilza contraria o instinto de quem gosta de ser ponte. Enquanto ela for o único caminho entre Selma e a outra oficina, tem poder, e as duas têm um motivo para disputá-la. **O melhor uso do lugar do meio é fechá-lo:** pôr as duas para falar sem ela.
+
+| Fase | Conversa | Para quê |
+|---|---|---|
+| primeiro | separada, com cada uma | confiança, como nas mediações de Swaab e Brett |
+| depois | as três juntas | acertar, com todas vendo o mesmo |
+| por fim | as duas, sem Nilza | a relação que continua quando o projeto acaba |
+
+### Quando o meio tem orçamento
+Uma principal ou uma diretora perde o direito de se dizer neutra. Ela decide verba, e todo mundo sabe. O que lhe resta é mais exigente, e são três hábitos, na leitura desta aula.
+
+**Declare o interesse.** "Quero um sistema só, porque pago dois." Dito antes, vira dado. Descoberto depois, vira traição.
+
+**Desconfie da igualdade de tempo.** Meia hora para cada oficina parece justo. Se uma tem gerente que fala com a diretoria toda semana e a outra tem turno da noite, a meia hora igual conserva a diferença. Pode ser justo ir até a segunda, no horário dela, e dizer às duas que fez isso e por quê.
+
+**Leia a própria agenda como prova.** Conte, no último mês, quantas conversas informais teve com cada área. Se a conta der nove a uma, o critério escrito não salva a decisão: um lado o ajudou a nascer.
+
+Você já esteve nesse meio em pequeno, quando combinou um contrato entre quem produz e quem usa um dado, em [aula:contrato]. Ali, o documento fazia o papel da terceira pessoa. É o mesmo truque, e continua sendo o mais barato.
+
 ## Quem paga por ser procurada
 Rute recebe três das sete perguntas. Lia, outras três. No mapa isso parece prestígio. Na agenda, são interrupções.
 
