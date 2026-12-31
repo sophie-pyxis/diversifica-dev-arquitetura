@@ -360,6 +360,13 @@ def test_links_e_ids(pagina):
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="https?:', texto), "recurso de fora"
 
 
+def test_prancha_nao_depende_da_legenda():
+    """Sem largura própria, a moldura encolhia até o texto da legenda e a prancha mudava de tamanho."""
+    css = (RAIZ / "assets/css/curso.css").read_text(encoding="utf-8")
+    regras = re.findall(r"\.rosto-placa\{([^}]*)\}", css)
+    assert regras and all("width:100%" in r.split(";") for r in regras)
+
+
 def test_estilo_nao_busca_nada_de_fora():
     estilo = (RAIZ / "assets/css/curso.css").read_text(encoding="utf-8")
     assert "@import" not in estilo
