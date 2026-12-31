@@ -20,7 +20,7 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 <!-- niveis:top -->
 The course has 1,278 lessons on nine career steps, from intern to director, in 20 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**613 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
+**617 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by module, at principal and doctoral depth.
 
@@ -42,7 +42,7 @@ The course has 1,278 lessons on nine career steps, from intern to director, in 2
 | **Staff** | [14. Distributed systems](https://sophie-pyxis.github.io/sopa-architecture-formation/#n14) | Reason about capacity, failure and consistency when there is more than one machine. | 32 | 32 |
 |  | [15. ERP and CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/#n15) | Connect and choose the systems almost every company already has: SAP, TOTVS and Salesforce. | 32 | 31 |
 | **Principal** | [16. Solution architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n16) | Make decisions that other people can understand, test and revisit. | 91 | 91 |
-|  | [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 57 |
+|  | [17. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Connect strategy, capabilities, systems, risk and regulation. | 85 | 61 |
 | **Manager** | [18. Processes and agility](https://sophie-pyxis.github.io/sopa-architecture-formation/#n18) | Improve the flow of work with measurement and respect for people. | 52 | 52 |
 |  | [19. Business and leadership: people and spending](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19) | Lead teams, deal with whoever has a stake and look after the bill. | 85 | 85 |
 | **Director** | [19. Business and leadership: money, risk and direction](https://sophie-pyxis.github.io/sopa-architecture-formation/#n19-2) | Invest, measure, answer for risk and change how a company uses data. | 123 | 123 |
