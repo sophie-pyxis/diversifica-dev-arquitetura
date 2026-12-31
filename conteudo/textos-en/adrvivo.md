@@ -1,11 +1,28 @@
 # ideia
+## One decision over three years: born, waiting, with an exception, changed in part
+An approved decision goes on living. The world changes, someone asks for an exception, a sentence grows old, and one day only a part of it still holds. This lesson follows one decision, from the first draft to the question somebody asks three years later.
+
+The case is invented, names and figures included. The **Cacau da Mata Cooperative** brings together 58 families. They take their cocoa to fermentation houses, which weigh each lot. A small factory makes the bars. Each bar carries a code, and whoever buys it opens a page with its origin: which house weighed it, and on what day.
+
+The decision is called **D7** and fits on one line: *the house records the lot when it is weighed, and the day's lots go to the central register at 22:00*.
+
+```svg alt="Vertical timeline with nine dates. D7 is born in February 2024, approved in March, in force since 2 May with an exception until 30 November, gets a note in August 2025 and is superseded in part by D15 on 6 April 2026. In February 2027 somebody asks what held on 18 November 2024" legenda="Read from top to bottom; the gaps are not to scale. The blue band is D7 in force, the pink one is the exception and the green one is D15. The blue band narrows and does not end."
+<svg viewBox="0 0 400 538" font-family="system-ui"><rect width="400" height="538" fill="#0f1419"/><text x="14" y="28" font-size="15" text-anchor="start" fill="#b9c5d2">D7: the house records, and sends at 22:00</text><rect x="124" y="170" width="26" height="270" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="124" y="440" width="12" height="80" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="138" y="440" width="12" height="80" fill="#12302a" stroke="#34d399" stroke-width="2"/><rect x="156" y="170" width="10" height="108" fill="#3a1f31" stroke="#f472b6" stroke-width="2"/><path d="M137 62V170" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5"/><text x="112" y="67" font-size="15" text-anchor="end" fill="#b9c5d2">5 Feb 2024</text><circle cx="137" cy="62" r="6" fill="#b9c5d2" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 50) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="210" y="60" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Born</text><text x="210" y="79" font-size="15" text-anchor="start" fill="#b9c5d2">proposed with 4 options</text><text x="112" y="121" font-size="15" text-anchor="end" fill="#b9c5d2">12 Mar 2024</text><circle cx="137" cy="116" r="6" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 104) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="210" y="114" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Approved</text><text x="210" y="133" font-size="15" text-anchor="start" fill="#b9c5d2">the notebook still rules</text><text x="112" y="175" font-size="15" text-anchor="end" fill="#b9c5d2">2 May 2024</text><circle cx="137" cy="170" r="6" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 158) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="210" y="168" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Takes effect</text><text x="210" y="187" font-size="15" text-anchor="start" fill="#b9c5d2">and opens an exception</text><text x="112" y="229" font-size="15" text-anchor="end" fill="#b9c5d2">18 Nov 2024</text><circle cx="137" cy="224" r="6" fill="#facc15" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 212) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="210" y="222" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">The day in question</text><text x="210" y="241" font-size="15" text-anchor="start" fill="#b9c5d2">nobody knew it yet</text><text x="112" y="283" font-size="15" text-anchor="end" fill="#b9c5d2">30 Nov 2024</text><circle cx="137" cy="278" r="6" fill="#f472b6" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 266) scale(1)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="210" y="276" font-size="15" text-anchor="start" fill="#f472b6" font-weight="700">The exception ends</text><text x="210" y="295" font-size="15" text-anchor="start" fill="#b9c5d2">on the day it was set to</text><text x="112" y="337" font-size="15" text-anchor="end" fill="#b9c5d2">4 Aug 2025</text><circle cx="137" cy="332" r="6" fill="#b9c5d2" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 320) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="210" y="330" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">A fact changes</text><text x="210" y="349" font-size="15" text-anchor="start" fill="#b9c5d2">D7 does not: a note</text><text x="112" y="391" font-size="15" text-anchor="end" fill="#b9c5d2">20 Feb 2026</text><circle cx="137" cy="386" r="6" fill="#34d399" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 374) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="210" y="384" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">D15 is approved</text><text x="210" y="403" font-size="15" text-anchor="start" fill="#b9c5d2">D7 is still whole</text><text x="112" y="445" font-size="15" text-anchor="end" fill="#b9c5d2">6 Apr 2026</text><circle cx="137" cy="440" r="6" fill="#34d399" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 428) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="210" y="438" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">Superseded</text><text x="210" y="457" font-size="15" text-anchor="start" fill="#b9c5d2">in part only</text><text x="112" y="499" font-size="15" text-anchor="end" fill="#b9c5d2">9 Feb 2027</text><circle cx="137" cy="494" r="6" fill="#facc15" stroke="#0f1419" stroke-width="2"/><g transform="translate(178 482) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="210" y="492" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">Somebody asks</text><text x="210" y="511" font-size="15" text-anchor="start" fill="#b9c5d2">what held on the 18th?</text><circle class="pulso" r="5" fill="#ffffff"><animateMotion dur="9s" begin="-0s" repeatCount="indefinite" path="M137 62L137 440L130 448L130 514"/></circle></svg>
+```
+
+Keep three things from the figure. Approving and taking effect are different days. The exception has an end. And D7 is still standing in 2027, smaller than it was born.
+
+The whole story is in the part "Watch it unfold". Before it come the ideas it needs. The dance school from the first pass returns for the sums.
+
+**In one sentence.** A living record says what holds, since when, for whom and until when.
+
 ## Every decision carries a hidden "while"
-The short part says that a decision holds for as long as its context is true. That sentence is worth taking apart, because it changes what gets written in the record.
+Every decision rests on something that has to go on being true, and the record should say what. The short part called it the context. The word is worth taking apart, with the example of the dance school.
 
 "We shall keep the videos on the school computer" looks like a complete statement. Half of it is missing. The team decided so **because** the archive was small, **because** the disk had room and **because** nobody needed to watch the lessons from home. The whole sentence is: while these three things are so, we shall keep them there.
 
 ::: definicao Decision in force
-A decision is made of three parts: the **choice**, the **premises** on which it rested and a way of **noticing** when a premise falls. It is in force on a given day if it had been accepted by that day, if no other has taken its place and if the premises still stand.
+A decision is made of three parts: the **choice**, the **premises** on which it rested and a way of **noticing** when a premise falls. It is in force on a given day if it had already taken effect, if no other has taken its place and if the premises still stand.
 :::
 
 The definition is the lesson's own. Notice that the first two conditions can be checked in the folder of records. The third can be checked only **in the world**. A file may say "accepted" for years after the decision has lost its support. Nobody made a mistake in filing it. It is only that nobody looked outside.
@@ -31,21 +48,8 @@ Each combination calls for its own remedy. For the ignored one, find out why nob
 
 This lesson looks after the first question and touches the other two where they cross. The second, checked by machine, is in [aula:fitness].
 
-## Lawyers have an old name for this
-The idea of an agreement with a built-in "while" is far older than computing. In law it has a Latin name: *rebus sic stantibus*, things standing thus.
-
-The place where it teaches most is the **judgment**, the firmest decision there is. Once a case is over, nobody may judge the same question again. Brazil's code of civil procedure opens one exception. If the relation continues in time, like a maintenance payment due every month, and "a change in the state of fact or of law" has come about, the party may ask for a review [@cpc2015, art. 505, I].
-
-Marcela Cardozo studied the subject in a master's dissertation on tax rulings. She shows how the country's Superior Court of Justice puts the rule: a judgment's effect lasts **while the presuppositions** of fact and law that supported it **remain unaltered** [@cardozo2022, p. 33]. It is the definition of a decision in force, written by a court.
-
-The most discussed case came on 8 February 2023. Two companies held final judgments, from the 1990s, saying that they did not owe a certain tax. In 2007, the Supreme Court declared the tax constitutional. Did the judgments still hold? The court decided that, for taxes paid continuously, the effects cease from a ruling of its own to the contrary, in certain kinds of case, and **without anyone having to bring another action** [@stf2023].
-
-The ruling split the court over from **when**. It left a lesson that serves any folder of records: a decision may stop holding on the day the world changes, and not on the day someone updates the paper. Those who trust only the paper find out later, and with interest.
-
-The law also warns against abuse of the idea. To end a contract because it has become too heavy, the civil code requires **extraordinary and unforeseeable** events [@codigocivil, art. 478]. An ordinary business risk is no excuse. Without that brake, every agreement would last until the first inconvenience. It is the same with architecture decisions: "the context has changed" must point to **which** premise fell. "Now I prefer something else" is a change in the decider, and not in the context.
-
 ## Four ways for a decision to leave the stage
-Record templates usually offer a field with "superseded" and "deprecated". Those are loose words for quite different situations. Public law separated four, and the separation avoids costly mistakes.
+A decision may be superseded, withdrawn, spent or annulled, and each exit calls for a different task. Record templates usually offer only "superseded" and "deprecated". Public law separated all four, and the separation avoids costly mistakes.
 
 | exit | what happened | does the past still hold? | example at the school |
 |---|---|---|---|
@@ -58,12 +62,29 @@ The difference between the second and the fourth is in the law. Brazil's public 
 
 Why does the fourth row deserve so much care? Because it changes what is done next. When a decision is superseded, people look ahead. When it was born wrong, they look **back** as well. If the disk never held 700 gigabytes, how many lessons were recorded over others? Marking "superseded" in that case is a polite lie. It says that the decision was good and grew old.
 
-```svg alt="Four bands: superseded, another took its place, look ahead; withdrawn, no longer suitable, look ahead; spent, its task is done, nowhere; annulled, born with a defect, look back as well" legenda="Read each row from left to right. The right-hand column says where to look after changing the record's status."
-<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="12" y="40" width="236" height="54" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="24" y="63" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Superseded</text><text x="24" y="83" font-size="15" text-anchor="start" fill="#d3dde8">another took its place</text><text x="318" y="73" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">ahead</text><rect x="12" y="106" width="236" height="54" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="24" y="129" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Withdrawn</text><text x="24" y="149" font-size="15" text-anchor="start" fill="#d3dde8">no longer suitable</text><text x="318" y="139" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">ahead</text><rect x="12" y="172" width="236" height="54" rx="9" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="24" y="195" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">Spent</text><text x="24" y="215" font-size="15" text-anchor="start" fill="#d3dde8">its task is done</text><text x="318" y="205" font-size="16" text-anchor="middle" fill="#c084fc" font-weight="700">nowhere</text><rect x="12" y="238" width="236" height="54" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="24" y="261" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">Annulled</text><text x="24" y="281" font-size="15" text-anchor="start" fill="#d3dde8">born with a defect</text><text x="318" y="271" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">back as well</text><text x="130" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">what happened</text><text x="318" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">look</text><text x="200" y="318" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Only the annulled one casts doubt on the past</text></svg>
+```svg alt="States of a decision: proposed, approved by someone else, in force when the day comes, in review when the trigger rings, and back in force if kept. Four exits: superseded, withdrawn, spent and annulled" legenda="Follow the arrows from Proposed. Only Annulled, on the right, casts doubt on what has already been done."
+<svg viewBox="0 0 400 418" font-family="system-ui"><rect width="400" height="418" fill="#0f1419"/><rect x="14" y="20" width="116" height="50" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(22 33) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="52" y="50" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Proposed</text><rect x="270" y="20" width="116" height="50" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(277 33) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="306" y="50" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Approved</text><path d="M130 45L261 45" fill="none" stroke="#b9c5d2" stroke-width="2.5"/><path d="M270 45L259 39L259 51z" fill="#b9c5d2"/><text x="198" y="35" font-size="15" text-anchor="middle" fill="#b9c5d2">someone else</text><text x="198" y="66" font-size="15" text-anchor="middle" fill="#b9c5d2">accepts</text><path d="M328 70L328 123" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M328 132L322 121L334 121z" fill="#6aaeff"/><text x="318" y="106" font-size="15" text-anchor="end" fill="#b9c5d2">the day comes</text><rect x="262" y="132" width="124" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><g transform="translate(272 151) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="304" y="170" font-size="18" text-anchor="start" fill="#e6edf3" font-weight="700">In force</text><rect x="8" y="132" width="126" height="62" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(16 151) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="45" y="169" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">In review</text><path d="M262 148L143 148" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M134 148L145 154L145 142z" fill="#facc15"/><text x="198" y="138" font-size="15" text-anchor="middle" fill="#b9c5d2">trigger rings</text><path d="M134 180L253 180" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M262 180L251 174L251 186z" fill="#6aaeff"/><text x="198" y="201" font-size="15" text-anchor="middle" fill="#b9c5d2">kept</text><path d="M324 194V234M53 234H347" stroke="#b9c5d2" stroke-width="2.5" fill="none"/><path d="M53 234L53 253" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M53 262L47 251L59 251z" fill="#34d399"/><rect x="6" y="262" width="95" height="104" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(41 270) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="53.5" y="316" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Superseded</text><text x="53.5" y="336" font-size="15" text-anchor="middle" fill="#b9c5d2">another</text><text x="53.5" y="355" font-size="15" text-anchor="middle" fill="#b9c5d2">takes over</text><path d="M151 234L151 253" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M151 262L145 251L157 251z" fill="#6aaeff"/><rect x="104" y="262" width="95" height="104" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(139 270) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="151.5" y="316" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Withdrawn</text><text x="151.5" y="336" font-size="15" text-anchor="middle" fill="#b9c5d2">no longer</text><text x="151.5" y="355" font-size="15" text-anchor="middle" fill="#b9c5d2">suits</text><path d="M249 234L249 253" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M249 262L243 251L255 251z" fill="#c084fc"/><rect x="202" y="262" width="95" height="104" rx="9" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><g transform="translate(237 270) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="249.5" y="316" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">Spent</text><text x="249.5" y="336" font-size="15" text-anchor="middle" fill="#b9c5d2">its task</text><text x="249.5" y="355" font-size="15" text-anchor="middle" fill="#b9c5d2">is done</text><path d="M347 234L347 253" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M347 262L341 251L353 251z" fill="#fb8b8b"/><rect x="300" y="262" width="95" height="104" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(335 270) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="347.5" y="316" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">Annulled</text><text x="347.5" y="336" font-size="15" text-anchor="middle" fill="#b9c5d2">born</text><text x="347.5" y="355" font-size="15" text-anchor="middle" fill="#b9c5d2">wrong</text><path d="M14 380H290M300 380H386" stroke="#64748b" stroke-width="2"/><text x="152" y="402" font-size="15" text-anchor="middle" fill="#b9c5d2">look ahead</text><text x="343" y="402" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">and back</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0s" repeatCount="indefinite" path="M130 45L262 45"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M328 70L328 124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M262 148L142 148"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-3s" repeatCount="indefinite" path="M134 180L254 180"/></circle></svg>
 ```
 
+**In one sentence.** Say how the decision left, because only an annulled one forces people to look back.
+
+## Lawyers have an old name for this
+The law has already argued about what happens when an agreement outlives the facts it rested on. The idea of a built-in "while" has a Latin name: *rebus sic stantibus*, things standing thus.
+
+The place where it teaches most is the **judgment**, the firmest decision there is. Once a case is over, nobody may judge the same question again. Brazil's code of civil procedure opens one exception. If the relation continues in time, like a maintenance payment due every month, and "a change in the state of fact or of law" has come about, the party may ask for a review [@cpc2015, art. 505, I].
+
+Marcela Cardozo studied the subject in a master's dissertation on tax rulings. She shows how the country's Superior Court of Justice puts the rule: a judgment's effect lasts **while the presuppositions** of fact and law that supported it **remain unaltered** [@cardozo2022, p. 33]. It is the definition of a decision in force, written by a court.
+
+The most discussed case came on 8 February 2023. Two companies held final judgments, from the 1990s, saying that they did not owe a certain tax. In 2007, the Supreme Court declared the tax constitutional. Did the judgments still hold? The court decided that, for taxes paid continuously, the effects cease from a ruling of its own to the contrary, in certain kinds of case, and **without anyone having to bring another action** [@stf2023].
+
+The ruling split the court over from **when**. It left a lesson that serves any folder of records: a decision may stop holding on the day the world changes, and not on the day someone updates the paper. Those who trust only the paper find out later, and with interest.
+
+The law also warns against abuse of the idea. To end a contract because it has become too heavy, the civil code requires **extraordinary and unforeseeable** events [@codigocivil, art. 478]. An ordinary business risk is no excuse. Without that brake, every agreement would last until the first inconvenience. It is the same with architecture decisions: "the context has changed" must point to **which** premise fell. "Now I prefer something else" is a change in the decider, and not in the context.
+
+**In one sentence.** "The context has changed" serves as a reason only when it points to the premise that fell.
+
 ## Taking one idea out of a set forces a choice
-There is a logical theory of what happens when a belief is taken out of a set in which several rest on one another. It became known by the initials of Carlos Alchourrón, Peter Gärdenfors and David Makinson, who published it in 1985. Part of its origin lies in law: the model came, in part, from attempts to formalise changes in **norms**, and not in beliefs [@hansson2026]. The question facing someone who repeals a law and someone who supersedes an ADR is the same.
+When a conclusion stops being true, some premise has fallen with it, and somebody has to say which. There is a logical theory about this: what happens when a belief is taken out of a set in which several rest on one another. It became known by the initials of Carlos Alchourrón, Peter Gärdenfors and David Makinson, who published it in 1985. Part of its origin lies in law: the model came, in part, from attempts to formalise changes in **norms**, and not in beliefs [@hansson2026]. The question facing someone who repeals a law and someone who supersedes an ADR is the same.
 
 The result that matters here can be seen in three sentences:
 
@@ -94,7 +115,7 @@ The comparison still hides one person: whoever does the rounds. A gauge in the r
 
 # preveja
 ## How long does a good decision last?
-The lesson's question had a number and an answer. Before it comes a prediction that hardly anyone makes aloud: for how long will this hold?
+Some decisions age like tyres, almost all together, after a good while. Others are like a coin tossed every month: the risk is there from the first day. Hardly anyone asks aloud which kind theirs is.
 
 We did not find, in this search, a study that measures the useful life of architecture decisions. Medicine has measured that of their two closest relatives, and the answers are surprising.
 
@@ -145,8 +166,182 @@ It seems natural to hand the decision back to whoever took it, because they know
 Whoever decided has the knowledge and also has something to lose. The lesson's way out is to separate the roles: whoever decided explains the premises; another person answers whether they still stand. A trigger with a number helps because it was written when nobody yet needed to defend themselves.
 
 # rodar
+## The cocoa case: the decision is born with three refusals, and two doors stay ajar
+To refuse an option well is to say what would bring it back.
+
+In February 2024, the cooperative's register was one notebook per house. On Fridays the notebooks went to head office, and Lindaura typed everything in. That was the old rule, D3. The factory moulded its bars on Wednesdays. There were finished bars whose origin page was blank.
+
+Lindaura looks after the register and the design of the systems. She opened the proposal on 5 February and took comments until 1 March. There were four paths. The one chosen was a computer in each house, which keeps the weighing without depending on the network and sends everything at 22:00. The other three lost like this:
+
+| option refused | why it lost | what would bring it back |
+|---|---|---|
+| each family records on a phone, on the farm | 37 of the 58 have no signal on the farm | an app that stores without a network, tried by ten families for a month |
+| the house sends each lot at once | the line drops 5 times a month, and weighing would stop with it | at most 1 drop a month, for six months |
+| carry on with the notebook, typed on Fridays | the bar leaves before its origin exists | nothing foreseen: it breaks the principle "no bar leaves without an origin" |
+
+```svg alt="Four options, each with a door. The house records and sends at night: open door, chosen. Family records on the farm and house sends at once: doors ajar, with the fact that would open them. Notebook typed on Fridays: closed door with a padlock" legenda="The door says what kind of refusal it was. Ajar: it lost to a circumstance, and a fact opens it. Closed: it lost to a principle."
+<svg viewBox="0 0 400 456" font-family="system-ui"><rect width="400" height="456" fill="#0f1419"/><rect x="8" y="14" width="384" height="100" rx="10" fill="#151d27" stroke="#34d399" stroke-width="3"/><rect x="22" y="24" width="48" height="74" fill="#05080c" stroke="#b9c5d2" stroke-width="3"/><rect x="24" y="26" width="44" height="72" fill="#34d399" opacity=".6"/><path d="M24 26L35 33V107L24 98z" fill="#1d5a47" stroke="#34d399" stroke-width="2"/><g transform="translate(40 51) scale(1)" fill="none" stroke="#06251b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="88" y="40" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">House records, sends at night</text><text x="88" y="64" font-size="15" text-anchor="start" fill="#e6edf3">Chosen: weighing needs no network</text><text x="88" y="84" font-size="15" text-anchor="start" fill="#e6edf3">Price: head office knows a day later</text><text x="88" y="104" font-size="15" text-anchor="start" fill="#b9c5d2"></text><rect x="8" y="124" width="384" height="100" rx="10" fill="#151d27" stroke="#facc15" stroke-width="1.5"/><rect x="22" y="134" width="48" height="74" fill="#05080c" stroke="#b9c5d2" stroke-width="3"/><path d="M50 137H67V208H50z" fill="#facc15" opacity=".55"/><path d="M25 136L52 144V216L25 208z" fill="#5b4a17" stroke="#facc15" stroke-width="2"/><circle cx="46" cy="180" r="2.5" fill="#facc15"/><text x="88" y="150" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Family records on the farm</text><text x="88" y="174" font-size="15" text-anchor="start" fill="#e6edf3">Lost: 37 of 58 have no signal</text><text x="88" y="194" font-size="15" text-anchor="start" fill="#b9c5d2">Returns with an app that works offline,</text><text x="88" y="214" font-size="15" text-anchor="start" fill="#b9c5d2">tried by ten families</text><path class="move" d="M50 137H67V208H50z" fill="#facc15" opacity="0"><animate attributeName="opacity" dur="4s" begin="-1s" repeatCount="indefinite" values="0;.5;0"/></path><rect x="8" y="234" width="384" height="100" rx="10" fill="#151d27" stroke="#facc15" stroke-width="1.5"/><rect x="22" y="244" width="48" height="74" fill="#05080c" stroke="#b9c5d2" stroke-width="3"/><path d="M50 247H67V318H50z" fill="#facc15" opacity=".55"/><path d="M25 246L52 254V326L25 318z" fill="#5b4a17" stroke="#facc15" stroke-width="2"/><circle cx="46" cy="290" r="2.5" fill="#facc15"/><text x="88" y="260" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">House sends each lot at once</text><text x="88" y="284" font-size="15" text-anchor="start" fill="#e6edf3">Lost: the line drops 5 times a month</text><text x="88" y="304" font-size="15" text-anchor="start" fill="#b9c5d2">Returns with 1 drop a month at most,</text><text x="88" y="324" font-size="15" text-anchor="start" fill="#b9c5d2">for six months</text><path class="move" d="M50 247H67V318H50z" fill="#facc15" opacity="0"><animate attributeName="opacity" dur="4s" begin="-2s" repeatCount="indefinite" values="0;.5;0"/></path><rect x="8" y="344" width="384" height="100" rx="10" fill="#151d27" stroke="#fb8b8b" stroke-width="1.5"/><rect x="22" y="354" width="48" height="74" fill="#05080c" stroke="#b9c5d2" stroke-width="3"/><rect x="26" y="358" width="40" height="70" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(34 380) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="88" y="370" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">Notebook, typed on Fridays</text><text x="88" y="394" font-size="15" text-anchor="start" fill="#e6edf3">Lost: bars leave with no origin</text><text x="88" y="414" font-size="15" text-anchor="start" fill="#b9c5d2">Does not return: it breaks a principle</text><text x="88" y="434" font-size="15" text-anchor="start" fill="#b9c5d2">of the cooperative</text></svg>
+```
+
+The third column is the **author's practice**. We did not find, in this search, a study that measures its effect. It separates two kinds of refusal. One comes from circumstance, and the door stays ajar. The other comes from a principle, and the door stays closed.
+
+"Nothing foreseen" is an honest answer. "If the scenario changes" is not, because nobody can count a scenario.
+
+The chosen option has a price as well, and it was written on the same page. The central register runs up to a day late. Each house needs a computer. And someone checks every morning that the lots have arrived.
+
+**In one sentence.** Beside each refusal, write the fact that would bring it back, or say that it does not come back.
+
+## Approved on 12 March, in force from 2 May
+Approving and taking effect are two days, and the record needs both.
+
+Sueli, from the factory, accepted D7 on 12 March 2024. Nobody accepts their own proposal. Four computers were still to be bought, and four houses trained. The decision came into force on 2 May.
+
+And in the 51 days between, which rule held? The notebook. D7 said so in a paragraph headed **"until 2 May"**: the houses stay with the notebook, typing continues on Fridays, and any house that gets its computer early trains with made-up lots. Without that paragraph, a conscientious house would have stopped sending its notebook on the day of approval. Its lots would have vanished for seven weeks.
+
+Brazil's laws do the same. The rule on how laws are written says that each must state expressly when it takes effect, with reasonable time for everyone to learn of it. Taking effect on the day of publication is kept for those of minor impact [@lc95, art. 8]. If a law says nothing, it generally begins 45 days after publication [@lindb, art. 1].
+
+[ADR Hub](https://github.com/sophie-pyxis/adr_hub), the author's public project, made this a rule in [decision 0008](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/adr/0008-two-dates.md), with two precautions:
+
+- **The start is today or later, never in the past.** A backdated start would make it look as if people had followed a rule that nobody had approved.
+- **The end is not typed in.** It is the start of the decision that replaces it. That leaves no day without a rule, and no day with two.
+
+In a small team, with effect on the same day, one date serves for both.
+
+**In one sentence.** Write when it was accepted, since when it holds and what is done until then.
+
+## The exception was born with a day to end
+An exception is a small decision, with an owner, a protection and an end.
+
+Dirceu runs the Alto house, where the power failed every week. A computer would not have survived. He asked to stay with the notebook. The sheet, called E1, took six lines:
+
+- **Rule:** D7, record on the computer and send at 22:00.
+- **Instead:** the Alto house writes in the notebook, and head office types it in on Friday.
+- **What protects us meanwhile:** a photo of the page on the same day; Alto's cocoa enters the factory only after it has been typed in.
+- **Why:** there is no stable power. The new line is promised for November.
+- **End:** 30 November 2024.
+- **Who:** Dirceu asked, Sueli accepted. It does not cover any other house.
+
+The third line is the one usually missing. Without it, the exception opens the very gap that the rule came to close.
+
+On 4 November, a reminder set on the day of acceptance gave notice that 26 days were left. The new line was ready on the 12th, and the exception ended on its date. Nobody needed to renew it.
+
+**What nobody foresaw.** The bar's page showed the date of registration. At the August assembly, a family asked why Alto's cocoa "was always late". Dirceu heard an accusation, over something the sheet allowed. The page gained a line: "weekly registration authorised until 30/11/2024". **An exception known only to the folder turns into blame for whoever uses it.**
+
+**The rule that came afterwards.** In September, the Rio house asked for the same, because of building work. Lindaura stopped handling it case by case and wrote D10: a house without stable power uses the notebook, with a photo on the day and an end date. In the author's practice, the second identical exception already calls for a rule. It is a rule of thumb, with no study behind it. The part "Line by line" counts to three. The number matters less than choosing it beforehand.
+
+**In one sentence.** Every exception says which rule it departs from, what protects us instead and on which day it ends.
+
+## The fact changed, and the decision stayed
+When a fact changes and the choice is still good, add a dated note. The accepted text is not rewritten.
+
+In August 2025 the fifth house opened, at Lagoa. D7 spoke of "four houses" and of "a 20-minute send". Now there were five houses, and sending took 35 minutes. The written trigger was 90. There was nothing to decide. The note read:
+
+*"4 August 2025, Lindaura. Where it says 'the four houses', read 'the houses on the list kept by head office'. Where it says '20 minutes', today it is 35; the trigger is 90. The decision does not change."*
+
+Notice three precautions:
+
+1. The note **quotes the sentence** it corrects. "Updated in August" does not say what.
+2. It swaps a number that grows old for the **place where it is kept up to date**.
+3. It ends by saying that the decision does not change. Nobody wastes time looking for the difference.
+
+Notes tire people too. With twenty of them piled up, the reader has to assemble the text in their head. If the third note touches the same sentence, a new record is probably missing.
+
+**In one sentence.** A new fact calls for a note; a new choice calls for a new record.
+
+## Only a piece was superseded
+Superseding in part means saying three things: what passes to the new one, what stays with the old one and since when.
+
+In January 2026, two numbers written two years earlier arrived together. Confectioners had begun to collect cocoa on the day it was weighed: there were 14 collections a week, for four weeks, and the trigger was 10. And, since July, the line to head office had dropped once a month at most. The door of the option "send at once" was open.
+
+Why not change everything? D7 holds while nobody needs the lot before the next morning. That premise fell **only** for the lots that leave the same day. For the others it still stands, and weighing goes on without depending on the network.
+
+Reopening a refusal calls for an answer to the old **reason**. Has it fallen? Was it accepted as a cost? Was it wrong? Here, it had fallen. D15 says:
+
+*"A lot to be collected the same day is sent when it is weighed. This supersedes D7 in that respect only. What still holds in D7: record at the house, at the time of weighing, and send all other lots at 22:00. In 2024, sending at once was refused because the line dropped 5 times a month. Since July 2025, it has dropped once at most."*
+
+It was accepted on 20 February and has been in force since 6 April 2026. The same notice, with the same date, went to the top of D7. Whoever comes by the old one finds the new one, and whoever comes by the new one finds the old one.
+
+```svg alt="On the left, until 5 April 2026, every lot goes from the house to the register at 22:00. On the right, since 6 April, a lot that goes out today is sent at once, under D15, and the rest go at 22:00, under D7" legenda="Compare the two sides. The blue path goes on at the right, with fewer lots. The green one is the piece that changed hands, and the dot runs faster on it."
+<svg viewBox="0 0 400 368" font-family="system-ui"><rect width="400" height="368" fill="#0f1419"/><rect x="8" y="8" width="186" height="352" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><text x="101" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Until 5 April</text><text x="101" y="53" font-size="15" text-anchor="middle" fill="#b9c5d2">2026</text><rect x="46" y="68" width="110" height="50" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(54 81) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="86" y="99" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">House</text><rect x="36" y="268" width="130" height="50" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(43 281) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="72" y="299" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Register</text><rect x="206" y="8" width="186" height="352" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><text x="299" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Since 6 April</text><text x="299" y="53" font-size="15" text-anchor="middle" fill="#b9c5d2">2026</text><rect x="244" y="68" width="110" height="50" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(252 81) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="284" y="99" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">House</text><rect x="234" y="268" width="130" height="50" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(241 281) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="270" y="299" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Register</text><path d="M101 118L101 160" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M101 220L101 259" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M101 268L95 257L107 257z" fill="#6aaeff"/><rect x="22" y="160" width="158" height="60" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(29 178) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="60" y="185" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Every lot</text><text x="60" y="206" font-size="15" text-anchor="start" fill="#6aaeff">at 22:00</text><text x="101" y="344" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">D7, whole</text><path d="M258 118L258 150" fill="none" stroke="#34d399" stroke-width="4"/><path d="M258 230L258 259" fill="none" stroke="#34d399" stroke-width="4"/><path d="M258 268L252 257L264 257z" fill="#34d399"/><path d="M340 118L340 150" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M340 230L340 259" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M340 268L334 257L346 257z" fill="#6aaeff"/><rect x="214" y="150" width="84" height="80" rx="8" fill="#12302a" stroke="#34d399" stroke-width="2"/><rect x="302" y="150" width="84" height="80" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(244 154) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="256" y="197" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Due today</text><text x="256" y="218" font-size="15" text-anchor="middle" fill="#34d399">at once</text><g transform="translate(332 154) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="344" y="197" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">The rest</text><text x="344" y="218" font-size="15" text-anchor="middle" fill="#6aaeff">at 22:00</text><text x="299" y="344" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">D15 + D7 in part</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M101 118L101 160"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M101 220L101 258"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0s" repeatCount="indefinite" path="M258 118L258 150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0.5s" repeatCount="indefinite" path="M258 230L258 258"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M340 118L340 150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M340 230L340 258"/></circle></svg>
+```
+
+The split raised a doubt that had not existed: what about a lot weighed in the morning and sold in the afternoon? D15 gained a sentence: what counts is what is known at the time of weighing. Every partial change invents a border, and somebody is standing on it. The test for finding that person is in [aula:repositorio].
+
+**In one sentence.** "Superseded in part" helps only when the next sentence begins with "still holds".
+
+## Which rule held on 18 November 2024?
+The rule for a given day is found in three steps: the main one that had already started, the exception that covered the case and the proof of what was done.
+
+On 9 February 2027, a buyer opens the page of an old bar. The cocoa is from Alto, weighed on 18 November 2024 and registered on the 22nd. He writes: "you promise registration the same night. Did you break your own rule?".
+
+The message lands with Kaori, who joined the cooperative in January and lived through none of this. She has the folder.
+
+1. **The main rule.** The latest in the folder is D15, and it will not do: in 2024 it did not exist. The one that had already started on 18 November is D7, since 2 May.
+2. **The exception.** Did any cover the Alto house on that day? E1, until 30 November.
+3. **The proof.** The photo of the page is dated the 18th, a Monday. It was typed in on Friday the 22nd, as the sheet required.
+
+```svg alt="Sequence with buyer, Kaori, folder and notebook. He asks about 18 November 2024. She finds the main rule D7 and exception E1 in the folder, checks the photo of the 18th in the notebook and answers that the rule was kept, by exception" legenda="Time runs downwards, and the numbers are the order. A solid line asks; a dashed one answers. The reply leaves only after the proof, at step 7."
+<svg viewBox="0 0 400 474" font-family="system-ui"><rect width="400" height="474" fill="#0f1419"/><rect x="4" y="10" width="92" height="58" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(38 15) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="50" y="59" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Buyer</text><path d="M50 68V462" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="104" y="10" width="92" height="58" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(138 15) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="150" y="59" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Kaori</text><path d="M150 68V462" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="204" y="10" width="92" height="58" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(238 15) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="250" y="59" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Folder</text><path d="M250 68V462" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="304" y="10" width="92" height="58" rx="9" fill="#3a1f31" stroke="#f472b6" stroke-width="2"/><g transform="translate(338 15) scale(1)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="350" y="59" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Notebook</text><path d="M350 68V462" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="55" y="85" width="90" height="19" fill="#0f1419"/><text x="58" y="100" font-size="15" text-anchor="start" fill="#e6edf3">1. 18/11/24?</text><path d="M53 108L138 108" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M147 108L136 102L136 114z" fill="#facc15"/><rect x="155" y="132" width="90" height="19" fill="#0f1419"/><text x="158" y="147" font-size="15" text-anchor="start" fill="#e6edf3">2. main rule?</text><path d="M153 155L238 155" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M247 155L236 149L236 161z" fill="#facc15"/><rect x="155" y="179" width="160" height="19" fill="#0f1419"/><text x="158" y="194" font-size="15" text-anchor="start" fill="#6aaeff">3. D7, since 2 May</text><path d="M247 202L162 202" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M153 202L164 208L164 196z" fill="#6aaeff"/><rect x="155" y="226" width="92" height="19" fill="#0f1419"/><text x="158" y="241" font-size="15" text-anchor="start" fill="#e6edf3">4. exception?</text><path d="M153 249L238 249" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M247 249L236 243L236 255z" fill="#facc15"/><rect x="155" y="273" width="190" height="19" fill="#0f1419"/><text x="158" y="288" font-size="15" text-anchor="start" fill="#6aaeff">5. E1, until 30 November</text><path d="M247 296L162 296" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M153 296L164 302L164 290z" fill="#6aaeff"/><rect x="155" y="320" width="115" height="19" fill="#0f1419"/><text x="158" y="335" font-size="15" text-anchor="start" fill="#e6edf3">6. was it kept?</text><path d="M153 343L338 343" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M347 343L336 337L336 349z" fill="#facc15"/><rect x="155" y="367" width="145" height="19" fill="#0f1419"/><text x="158" y="382" font-size="15" text-anchor="start" fill="#f472b6">7. photo of the 18th</text><path d="M347 390L162 390" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M153 390L164 396L164 384z" fill="#f472b6"/><rect x="55" y="414" width="155" height="19" fill="#0f1419"/><text x="58" y="429" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">8. yes, by exception</text><path d="M147 437L62 437" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M53 437L64 443L64 431z" fill="#34d399"/><circle class="pulso" r="5" fill="#ffffff"><animateMotion dur="12s" begin="-0s" repeatCount="indefinite" path="M50 100L50 108L150 108L150 155L250 155L250 202L150 202L150 249L250 249L250 296L150 296L150 343L350 343L350 390L150 390L150 437L50 437"/></circle></svg>
+```
+
+The answer went out in twelve minutes: "The main rule was to register the same night. The Alto house had a written exception, until 30 November, for lack of power, and it was kept. Here is the photo from the 18th. The cocoa entered the factory only after registration. Since December 2024, the house has followed the main rule."
+
+Notice the mistake Kaori did not make. In this story, there were 96 days on which the most recently approved decision was **not** yet in force: 51 before D7 and 45 before D15. Whoever answers from the newest sheet is wrong on those days, and may be wrong on any question about the past.
+
+Kaori serves as a measure as well. ADR Hub's [review guide](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/review-guide.md) suggests asking a newcomer to find the rule for a given day. It is a bad sign when they ask a person, and not the folder. It is the folder that is being tested, and not the newcomer.
+
+**In one sentence.** For a day in the past, look for the rule that had already started, then the exception, then the proof.
+
+## The third date: when it was written down
+Besides being approved and in force, a decision has the day it entered the folder, and sometimes that day explains the mistake. The example is the dance school's. The family wants to know where the video of March 2025 was. The remedy in the short part answers with one date per decision. One case is missing, and it turns up in every audit.
+
+Imagine the case with a delay. The school started using the cloud on 15 August, and the person who looks after the records wrote ADR 11 only on 10 September. On 1 September, someone deleted files from the computer, thinking they were copies. They had looked in the folder, and it said "school computer". Was that person at fault?
+
+There are two questions. **What was in force** on that day? And **what was written** on that day? To answer both, put side by side since when the decision has held and since when it has been on file. The table below shows the two.
+
+| decision | in force since | written on |
+|---|---|---|
+| ADR 4: school computer | 5 February 2024 | 5 February 2024 |
+| ADR 11: cloud | 15 August 2026 | 10 September 2026 |
+
+To find out **what was in force** on 1 September, look at the "in force since" column and keep the most recent date that had already arrived. To find out **what could be read** that day, first cross out the rows that had not been written yet.
+
+| question about 1 September | rows that count | answer |
+|---|---|---|
+| what was in force? | ADR 4 and ADR 11 | cloud |
+| what did the folder say? | only ADR 4, because 11 had not been written yet | school computer |
+
+On 1 September the cloud was in force, and anyone looking would have read "school computer". The person followed what was written. The fault lies in the 26 days between deciding and writing it down. Without the second date, the investigation would blame someone who did the right thing.
+
+Databases call this valid time and recorded time, a subject that appears in [aula:sourcing]. In a folder of ADRs, the top of the file settles it: "accepted on", "in force since" and "written on". When the three are the same, write only one. When they differ, the difference is the most important information on the page.
+
+**In one sentence.** Write it down on the day; if it was written later, say when.
+
+## Whoever decided before does not become the culprit
+Changing a decision does not condemn the person who took it, and the record should show that with facts.
+
+Go back to January 2026. At the meeting, Tomé, the director, looked at Lindaura: "in 2024, you refused exactly this". He was right about the fact. The conclusion left hanging was another: she got it wrong, and we lost two years.
+
+### The ending changes everyone's memory
+Baruch Fischhoff showed, in experiments, that knowing how a story ended raises the chance we give to that ending. People are largely unaware of the effect, and overestimate what they themselves and others would have known beforehand [@fischhoff2003]. In a replication of another classic study, with 692 people, the same medical decision was rated higher when it ended well. That held even for those who said the outcome should not count [@aiyer2023].
+
+The philosopher Brian Hedden disagrees with always calling this an error. The outcome also tells us something about the clues there were beforehand, and it is often reasonable to take it into account [@hedden2018]. Both ideas are useful here. The outcome is a good reason to look for what nobody saw. It does not prove that somebody should have seen it.
+
+### Three possible replies, and the price of each
+**Say nothing.** The meeting moves on, and "she got it wrong" becomes the official version. **Show the record there, in front of everyone.** Lindaura is right, and Tomé is exposed. **Speak to him afterwards.** That is what she did. She opened D7 at the line of the refusal: 5 drops a month, measured in February 2024. "The door stayed ajar because of this number. It changed in July." Tomé told the number himself, at the next meeting.
+
+The price was a whole week with his sentence in the air. D15 gained a line: "the 2024 choice was right for the 2024 connection". And it names Lindaura as the author of both.
+
+Brazilian public law asks for something similar. The review of an act already completed takes into account the general guidance **of its time** [@lindb, art. 24].
+
+**Who loses with D15.** Whoever checks the morning arrivals. There was one list, and now there are two. Nobody had asked that person.
+
+**One step up.** A principal writes the refusal with a thought for whoever will reopen it. Whoever is in charge notices what their own sentence taught. If "you refused this" is costly in public, next time nobody will refuse in writing, and the folder loses its most useful part.
+
+**In one sentence.** Write what was known on the day, with the number, and the change no longer needs a culprit.
+
 ## The school's trigger rang too late
-In the lesson's case, the trigger was 500 gigabytes, the disk holds 700 and the reading was 620. The decision goes on the agenda for the next meeting. Was there time?
+The right trigger sits before the limit, at the distance of the time the team takes to react. The dance school shows the sum. The trigger was 500 gigabytes, the disk holds 700 and the reading was 620. The decision goes on the agenda for the next meeting. Was there time?
 
 It depends on two things the record did not say: how much the archive grows in a month and how long it takes to change solution. Suppose 40 gigabytes a month and three months to choose, contract and copy everything.
 
@@ -162,13 +357,15 @@ In the worst case, the measure passes $g$ right after a reading, and is seen onl
 With monthly readings, the school's sum is $700 - 40 \times (3 + 1) = 540$. The trigger of 500 was well placed, with a small margin. The problem is another: the reading of 620 shows that it rang about three months ago and **nobody heard**. There are 80 gigabytes left, two months of lessons. The move takes three. The school will need an interim measure, such as deleting repeated rehearsals or buying an external disk, before the final decision.
 
 ```svg alt="A line rising from 460 in April to 700 in October. It crosses the trigger of 500 in May and stands at 620 in August. The move, started in August, runs to November, after the disk fills in October" legenda="The white line is the archive. The trigger fired in May, at the yellow dot. The school heard it only in August, at the blue one. The purple bar is the time the move takes."
-<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><path d="M30 84H390" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="32" y="75.6" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">disk full: 700</text><path d="M30 188H390" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="388" y="207.6" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">trigger: 500</text><path d="M40 208L328 84" stroke="#e6edf3" stroke-width="4"/><rect x="232" y="133" width="144" height="24" rx="4" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="304" y="150.2" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">move: 3 months</text><circle cx="232" cy="125" r="7" fill="#6aaeff"/><text x="222" y="117.19999999999999" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">620</text><circle cx="88" cy="188" r="7" fill="#facc15"/><text x="40" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Apr</text><text x="88" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">May</text><text x="136" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Jun</text><text x="184" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Jul</text><text x="232" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Aug</text><text x="280" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Sep</text><text x="328" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Oct</text><text x="376" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Nov</text><text x="200" y="304" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">The disk fills before the move is over</text></svg>
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><path d="M30 84H390" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="32" y="75.6" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">disk full: 700</text><path d="M30 188H390" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="388" y="207.6" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">trigger: 500</text><path d="M40 208L328 84" stroke="#e6edf3" stroke-width="4"/><circle class="pulso" r="6" fill="#ffffff"><animateMotion dur="5s" repeatCount="indefinite" path="M40 208L328 84"/></circle><rect x="232" y="133" width="144" height="24" rx="4" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="304" y="150.2" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">move: 3 months</text><circle cx="232" cy="125" r="7" fill="#6aaeff"/><text x="222" y="117.19999999999999" font-size="16" text-anchor="end" fill="#6aaeff" font-weight="700">620</text><circle cx="88" cy="188" r="7" fill="#facc15"/><text x="40" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Apr</text><text x="88" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">May</text><text x="136" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Jun</text><text x="184" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Jul</text><text x="232" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Aug</text><text x="280" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Sep</text><text x="328" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Oct</text><text x="376" y="274" font-size="15" text-anchor="middle" fill="#a9b7c6">Nov</text><text x="200" y="304" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">The disk fills before the move is over</text></svg>
 ```
 
 Almost every badly written trigger goes wrong here. Someone takes the system's limit, knocks off 10% "to be safe" and moves on. The right deduction is not a percentage. It is the time to react, converted into the unit of the measure.
 
+**In one sentence.** Take off the limit what grows during the move, and not a percentage.
+
 ## An alarm that rings for nothing teaches people not to hear
-Measures tremble. One month has a festival and many recordings. Another has holidays. If the trigger fires in the first month above the limit, it sometimes fires by chance.
+Two readings in a row above the limit avoid almost every false alarm, and the third buys little. The reason is that measures tremble. One month has a festival and many recordings. Another has holidays. If the trigger fires in the first month above the limit, it sometimes fires by chance.
 
 The classic way out is to require the measure to pass the limit for two or three months in a row. That costs time. Both can be measured. In the first test, the archive stands still at 400 and only wobbles: every alarm is false. In the second, it grows by 10 a month, and what matters is how much space was already taken when the alarm rang.
 
@@ -187,7 +384,7 @@ Requiring one month gives a false alarm in 30% of the simulated schools, over fi
 Put the two ideas together. Each confirmation required increases the $m$ of the theorem. If you ask for two months in a row, the trigger has to come down by one more month of growth.
 
 ## Going back calls for another limit
-Suppose the monthly cloud bill passes 200 and the school returns to the computer. The next month, the price falls to 190. Does it go back to the cloud? And if it rises to 205?
+A decision that may go back and forth needs one limit for leaving and another for returning. Suppose the monthly cloud bill passes 200 and the school returns to the computer. The next month, the price falls to 190. Does it go back to the cloud? And if it rises to 205?
 
 With a single limit, the school spends the year swapping. Each swap costs hours of copying and weeks of confusion. The solution is to have **two** limits, with a gap between them: leave the cloud above 200 and return only below 120. Inside the band, stay put.
 
@@ -203,8 +400,10 @@ Thermostats work this way, and for the same reason. For the record, the conseque
 
 The band also explains why two companies in the same market may both be right in opposite choices. One went in when it was cheap and has not yet reached the limit for leaving. The other never went in, and today's price does not tempt it.
 
+**In one sentence.** Write two numbers: one for leaving the decision, another for returning to the refused one.
+
 ## How often to look at what is not measured
-Many premises have no measure. "The supplier is still the best." "The team still knows this language." For those, all that remains is to set a date. Which one?
+What has no measure calls for a date, and the right date depends on the cost of being wrong. Many premises are like that. "The supplier is still the best." "The team still knows this language." For those, all that remains is to set a date. Which one?
 
 Let $r$ be the cost of a review, $\lambda$ the chance per month that the premise falls and $h$ the monthly cost of carrying on with an expired decision without knowing. Whoever reviews every $T$ months pays $r/T$ a month in reviews. A premise that falls between two reviews stays hidden, on average, for $T/2$. The approximate monthly cost is
 $$ \frac{r}{T} + \lambda\,h\,\frac{T}{2} $$
@@ -240,32 +439,9 @@ Whoever signed for the decision to come in has to sign for it to go out. [adr_hu
 
 **The level itself expires too.** At the school, one teacher decided alone to name the videos after the class and the date. Level 1. A year later, the office finds the videos by that name, and so does the backup. Nobody took any decision, and it became level 3. If the teacher changes the name on Monday, two groups stop. The question fits into the round: *who uses this today, and did not when it was decided?* If the list has grown, write a new record, at the right level, with the signatures that were missing.
 
-## Two dates for the family's question
-The family wants to know where the video of March 2025 was. The remedy in the short part answers with one date per decision. One case is missing, and it turns up in every audit.
-
-Imagine the case with a delay. The school started using the cloud on 15 August, and the person who looks after the records wrote ADR 11 only on 10 September. On 1 September, someone deleted files from the computer, thinking they were copies. They had looked in the folder, and it said "school computer". Was that person at fault?
-
-There are two questions. **What was in force** on that day? And **what was written** on that day? To answer both, each decision needs two dates: since when it has held and since when it has been on file. The table below shows the two.
-
-| decision | in force since | written on |
-|---|---|---|
-| ADR 4: school computer | 5 February 2024 | 5 February 2024 |
-| ADR 11: cloud | 15 August 2026 | 10 September 2026 |
-
-To find out **what was in force** on 1 September, look at the "in force since" column and keep the most recent date that had already arrived. To find out **what could be read** that day, first cross out the rows that had not been written yet.
-
-| question about 1 September | rows that count | answer |
-|---|---|---|
-| what was in force? | ADR 4 and ADR 11 | cloud |
-| what did the folder say? | only ADR 4, because 11 had not been written yet | school computer |
-
-On 1 September the cloud was in force, and anyone looking would have read "school computer". The person followed what was written. The fault lies in the 26 days between deciding and writing it down. Without the second date, the investigation would blame someone who did the right thing.
-
-Databases call this valid time and recorded time, a subject that appears in [aula:sourcing]. In a folder of ADRs, two lines at the top of the file settle it: "in force since" and "written on". When the two are the same, write only one. When they differ, the difference is the most important information on the page.
-
 # linhas
 ## Anatomy of a trigger that works
-"Trigger: over 500 gigabytes, measured on the 1st by Irene, on the computer's storage screen; review within 15 days." The line has six pieces. Take them away one at a time and see what happens.
+A trigger that works has six pieces, and each one prevents a known failure. The school's reads: "Trigger: over 500 gigabytes, measured on the 1st by Irene, on the computer's storage screen; review within 15 days." The line has six pieces. Take them away one at a time and see what happens.
 
 | piece | at the school | what happens without it |
 |---|---|---|
@@ -295,8 +471,10 @@ The fifth family has a Brazilian finding behind it. João Arthur Brunet Monteiro
 
 Read the number the other way round. When most violations are exceptions, the rule has stopped describing the system. Someone has already taken a new decision, one exception at a time, and no record says so. **The third exception to the same decision is a trigger.** Three is the lesson's number. Choose your own, and do choose one.
 
+**In one sentence.** Choose the family of the trigger by the way the premise would fall.
+
 ## A premise that can be seen to fall
-A trigger is only as good as the premise it watches. Compare:
+A trigger is only as good as the premise it watches, and a good premise is one that somebody can see fall. Compare:
 
 | premise as written | can it be seen to fall? |
 |---|---|
@@ -322,6 +500,8 @@ There remains the thing to do **before** finishing the review. Reviewing takes w
 
 It is an important reversal. The custom is to wait for confirmation before acting. The rule says to act in a cheap and reversible way so as to be able to confirm calmly. At the school: an external disk today, the choice of cloud next month.
 
+**In one sentence.** When the trigger rings, first something cheap that can be undone, then a calm review.
+
 ## "Kept" needs proof as well
 In most reviews, the decision stays. That is a good sign. The risk is that the word loses its weight, and "kept" becomes a stamp.
 
@@ -334,12 +514,34 @@ Copy the order of preference. A team with a hundred records and two hours a mont
 ## The record that supersedes
 ADR 11 has the parts of any record and four more lines that only a replacement has:
 
-1. **Which record it supersedes**, and to what extent. If only part of the old one falls, say which. It is best for each record to hold a single decision, and then the swap is whole.
+1. **Which record it supersedes**, and to what extent. If only part of the old one falls, say which. When each record holds a single decision, the swap is usually whole. When it is not, the next section gives the words.
 2. **Which premise fell**, with the fact and the date. "The archive reached 620 gigabytes on 1 August."
 3. **What rested on the old one** and what happens to each item. In the study by Sandulu and colleagues, in a sample of 58 premises, 16 were not mentioned in the text [@sandulu2026, p. 2]. A search for the number of the old ADR does not find those.
 4. **Since when it holds, and what happens in between.** Do videos recorded up to 14 August stay on the computer? Are they copied? Until when do both rules hold?
 
 The fourth line is the most often forgotten. Hardly any swap is instantaneous. During the transition, "the decision in force" depends on **which video**. One sentence settles it: "new videos, in the cloud since 15 August; the old ones are copied by 30 September; until then, look on the computer first".
+
+## Four verbs between two decisions
+"Superseded", on its own, makes people throw away what still holds. Four verbs tell better what one decision does to another. They are the **author's practice**, with examples from the cocoa case.
+
+| verb | what happens to the other | example |
+|---|---|---|
+| **supersedes in part** | it loses a piece, and the rest holds | D15 takes from D7 the lots that leave the same day |
+| **completes** | it stays whole and gains what was missing | D9 says what to do if the night send fails |
+| **asks for more** | it stays and now calls for a justification | D12 asks for a reason and a second person to correct a weight, which D5 allowed with neither |
+| **gives the rule** | it was a loose exception and now has something to depart from | D10 says when a house may use the notebook, as E1 did |
+
+```svg alt="Graph. D15 supersedes D7 in part; D9 completes D7; E1 is an exception to D7; D10 gives the rule to E1; D12 asks for more than D5" legenda="Read each arrow as a sentence, starting from the one that acts: D15 supersedes D7 in part. The dashed outline is the exception, which has already ended."
+<svg viewBox="0 0 400 446" font-family="system-ui"><rect width="400" height="446" fill="#0f1419"/><rect x="8" y="14" width="124" height="56" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(14 30.0) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="43" y="39.0" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">D15</text><text x="43" y="59.0" font-size="15" text-anchor="start" fill="#b9c5d2">due today</text><rect x="8" y="92" width="124" height="56" rx="9" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><g transform="translate(14 108.0) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="43" y="117.0" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">D9</text><text x="43" y="137.0" font-size="15" text-anchor="start" fill="#b9c5d2">if it fails</text><rect x="8" y="170" width="124" height="56" rx="9" fill="#3a1f31" stroke="#f472b6" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(14 186.0) scale(1)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="43" y="195.0" font-size="16" text-anchor="start" fill="#f472b6" font-weight="700">E1</text><text x="43" y="215.0" font-size="15" text-anchor="start" fill="#b9c5d2">notebook</text><rect x="8" y="290" width="124" height="56" rx="9" fill="#3a1f31" stroke="#f472b6" stroke-width="2"/><g transform="translate(14 306.0) scale(1)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="43" y="315.0" font-size="16" text-anchor="start" fill="#f472b6" font-weight="700">D10</text><text x="43" y="335.0" font-size="15" text-anchor="start" fill="#b9c5d2">no power</text><rect x="8" y="376" width="124" height="56" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(14 392.0) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="43" y="401.0" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">D12</text><text x="43" y="421.0" font-size="15" text-anchor="start" fill="#b9c5d2">corrections</text><rect x="284" y="14" width="108" height="212" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><g transform="translate(326 74) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="338" y="124" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">D7</text><text x="338" y="146" font-size="15" text-anchor="middle" fill="#b9c5d2">records, then</text><text x="338" y="166" font-size="15" text-anchor="middle" fill="#b9c5d2">sends at 22:00</text><rect x="284" y="376" width="108" height="56" rx="9" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><g transform="translate(290 392.0) scale(1)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="319" y="401.0" font-size="16" text-anchor="start" fill="#b9c5d2" font-weight="700">D5</text><text x="319" y="421.0" font-size="15" text-anchor="start" fill="#b9c5d2">weights</text><path d="M132 42L275 42" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M284 42L273 36L273 48z" fill="#34d399"/><text x="207" y="33" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">supersedes in part</text><path d="M132 120L275 120" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M284 120L273 114L273 126z" fill="#c084fc"/><text x="207" y="111" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">completes</text><path d="M132 198L275 198" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M284 198L273 192L273 204z" fill="#f472b6"/><text x="207" y="189" font-size="15" text-anchor="middle" fill="#f472b6">exception to</text><path d="M132 404L275 404" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M284 404L273 398L273 410z" fill="#facc15"/><text x="207" y="395" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">asks for more</text><path d="M70 290L70 235" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M70 226L76 237L64 237z" fill="#f472b6"/><text x="84" y="264" font-size="15" text-anchor="start" fill="#f472b6" font-weight="700">gives the rule</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.0s" repeatCount="indefinite" path="M132 42L276 42"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.6s" repeatCount="indefinite" path="M132 120L276 120"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-1.2s" repeatCount="indefinite" path="M132 198L276 198"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M132 404L276 404"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M70 290L70 236"/></circle></svg>
+```
+
+The custom is poorer. The MADR template suggests, in the status field, "superseded by" and the number of the other one [@madr4]. The technical documents of the internet separate two cases in the header: one makes the other obsolete, or updates it [@rfc7322, section 4.1.4].
+
+Brazilian law knows "completes": a new rule that adds provisions alongside the existing ones neither repeals nor modifies the earlier one [@lindb, art. 2, § 2]. And it requires what is repealed to be listed expressly [@lc95, art. 9].
+
+The commonest mistake is to write the verb only on the new decision. Whoever comes by the old one follows a dead rule. Write it on **both**, with a date and a one-line reason. With a dozen independent decisions, a list will do, and the graph becomes an ornament.
+
+**In one sentence.** Say the verb, say the piece, and write it on both records.
 
 ## What is written on the old record
 The old one changes in one line only: its status. "Superseded by ADR 11 on 15 August 2026." The rest stays as it was, because it tells what was known in 2024.
@@ -362,9 +564,64 @@ The word changes, and so do the tasks. "Annulled on 3 September: the premise abo
 
 Brazilian law has a brake worth copying. The administration's right to annul acts that benefited someone ends after five years, except in bad faith [@lei9784, art. 54]. After a certain time, those who trusted the decision in good faith deserve stability, even if it was born crooked. In a team, the version of this is a question: "who built something counting on this, and what do we owe them?". Sometimes the answer is to keep the wrong decision for those who already depend on it and to change only for the new ones.
 
+## Holds, holds on paper, broken or not known
+An honest check has four answers. When there are only "yes" and "no", what nobody looked at tends to become "yes". The idea is ADR Hub's [decision 0014](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/adr/0014-never-more-certain-than-the-evidence.md): the answer is never more certain than what was seen.
+
+After the buyer, Kaori wanted to know whether the 22:00 send was being kept **today**. She looked at the five houses over the last 30 days.
+
+| answer | what she looked at | what she can say |
+|---|---|---|
+| **holds** | at Ponte and Serra, all 30 sends, one by one | they keep it, in this period |
+| **holds on paper** | at Lagoa, only the settings: "send at 22:00" | someone asked for it; nobody saw it happen |
+| **broken** | at Rio, four nights with no send and no resend | it is not kept, and there is something to mend |
+| **not known** | at Alto, nothing: the computer is being repaired | there is nothing to claim |
+
+```svg alt="Four rows. Ponte and Serra, 30 nights read one by one: holds. Lagoa, only the settings: on paper. Rio, four nights with no send: broken. Alto, nobody looked: not known" legenda="On the left, what was looked at; on the right, the most that can be claimed. The strip at the bottom counts the houses: 2, 1, 1 and 1."
+<svg viewBox="0 0 400 416" font-family="system-ui"><rect width="400" height="416" fill="#0f1419"/><text x="14" y="28" font-size="15" text-anchor="start" fill="#b9c5d2">what was looked at</text><text x="392" y="28" font-size="15" text-anchor="end" fill="#b9c5d2">what can be said</text><rect x="8" y="40" width="384" height="66" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><g transform="translate(20 59) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="60" y="68" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Ponte and Serra</text><text x="60" y="90" font-size="15" text-anchor="start" fill="#b9c5d2">30 nights, one by one</text><rect x="262" y="54" width="122" height="38" rx="19" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="323" y="78" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">holds</text><rect class="move" x="8" y="40" width="384" height="66" rx="10" fill="none" stroke="#34d399" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.125;0.25;1" values="0;1;0;0"/></rect><rect x="8" y="116" width="384" height="66" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><g transform="translate(20 135) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="144" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Lagoa</text><text x="60" y="166" font-size="15" text-anchor="start" fill="#b9c5d2">the settings only</text><rect x="262" y="130" width="122" height="38" rx="19" fill="#332c12" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><text x="323" y="154" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">on paper</text><rect class="move" x="8" y="116" width="384" height="66" rx="10" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.25;0.375;0.5;1" values="0;0;1;0;0"/></rect><rect x="8" y="192" width="384" height="66" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><g transform="translate(20 211) scale(1.17)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="60" y="220" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Rio</text><text x="60" y="242" font-size="15" text-anchor="start" fill="#b9c5d2">4 nights with no send</text><rect x="262" y="206" width="122" height="38" rx="19" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="323" y="230" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">broken</text><rect class="move" x="8" y="192" width="384" height="66" rx="10" fill="none" stroke="#fb8b8b" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.5;0.625;0.75;1" values="0;0;1;0;0"/></rect><rect x="8" y="268" width="384" height="66" rx="10" fill="#151d27" stroke="#334155" stroke-width="1.5"/><g transform="translate(20 287) scale(1.17)" fill="none" stroke="#b9c5d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="60" y="296" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Alto</text><text x="60" y="318" font-size="15" text-anchor="start" fill="#b9c5d2">nobody looked</text><rect x="262" y="282" width="122" height="38" rx="19" fill="#1c2530" stroke="#b9c5d2" stroke-width="2" stroke-dasharray="5 4"/><text x="323" y="306" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">not known</text><rect class="move" x="8" y="268" width="384" height="66" rx="10" fill="none" stroke="#b9c5d2" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.75;0.875;1" values="0;0;1;0"/></rect><rect x="14" y="352" width="147" height="26" rx="5" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="87.5" y="371" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">2</text><rect x="164" y="352" width="72" height="26" rx="5" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="200.0" y="371" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">1</text><rect x="239" y="352" width="72" height="26" rx="5" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="275.0" y="371" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">1</text><rect x="314" y="352" width="72" height="26" rx="5" fill="#1c2530" stroke="#b9c5d2" stroke-width="2"/><text x="350.0" y="371" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">1</text><text x="200" y="402" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">five houses, four answers</text></svg>
+```
+
+Tomé asked for a single number. "Three out of five keep it" would count Lagoa, which nobody has seen working. "Two out of five" would sound like three failures, and only one was found. Kaori handed over the whole sentence: *two hold, one holds on paper, one is broken and one is not known*. A request went with it: read Lagoa's sends by Friday.
+
+The fourth answer is hard for machines as well. Ruoyu Su and colleagues asked language models to check whether programs kept to recorded decisions. One of the possible answers was "the code is insufficient to answer". On it, all four models had their lowest score. The one that did the first reading missed three in every ten of those cases [@su2026, p. 8].
+
+**In one sentence.** "Nobody looked" is an answer, and it is shown at the same size as the others.
+
+## The machine reads, links and proposes; a person confirms
+An assistant with a language model reads the whole folder in minutes. It helps to find links. It is no use for declaring them true.
+
+In the author's practice, what the model concludes goes in marked as an **inference**. It becomes a fact when someone checks the passage, with a name, a day and a basis. This is ADR Hub's [decision 0013](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/adr/0013-the-person-decides.md). It limits the questions to five at a time, because a screen full of approvals does not get read.
+
+Lindaura asked the assistant to read the 15 decisions and propose links with one of the four verbs. Nine came back, each with the passage and the number of the record. She checked them in two rounds, five and four.
+
+```svg alt="Fifteen decisions go to the assistant, which reads, links and proposes nine links, each with its quotation. A person checks in the record: six are confirmed and go into the folder; three have a defect in the verb, the direction or the quotation" legenda="Invented numbers. The dashed purple line is still a proposal. Only what passes through the person goes into the folder."
+<svg viewBox="0 0 400 428" font-family="system-ui"><rect width="400" height="428" fill="#0f1419"/><rect x="120" y="10" width="160" height="48" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(130 22) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="162" y="40" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">15 decisions</text><path d="M200 58L200 79" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 88L194 77L206 77z" fill="#6aaeff"/><rect x="90" y="88" width="220" height="62" rx="9" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><g transform="translate(101 104) scale(1.25)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="142" y="114" font-size="16" text-anchor="start" fill="#c084fc" font-weight="700">Assistant</text><text x="142" y="136" font-size="15" text-anchor="start" fill="#b9c5d2">reads, links, proposes</text><path d="M200 150L200 195" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M200 204L194 193L206 193z" fill="#c084fc"/><text x="214" y="182" font-size="15" text-anchor="start" fill="#c084fc">9 proposals, each quoted</text><rect x="90" y="204" width="220" height="62" rx="9" fill="#332c12" stroke="#facc15" stroke-width="3"/><g transform="translate(101 220) scale(1.25)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="142" y="230" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Person</text><text x="142" y="252" font-size="15" text-anchor="start" fill="#b9c5d2">checks in the record</text><path d="M200 266V286M92 286H308" stroke="#b9c5d2" stroke-width="2.5" fill="none"/><path d="M92 285L92 303" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M92 312L86 301L98 301z" fill="#34d399"/><path d="M308 285L308 303" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M308 312L302 301L314 301z" fill="#fb8b8b"/><rect x="8" y="312" width="168" height="104" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(18 322) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="50" y="340" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">6 confirmed</text><text x="20" y="368" font-size="15" text-anchor="start" fill="#b9c5d2">go into the folder,</text><text x="20" y="390" font-size="15" text-anchor="start" fill="#b9c5d2">with name and day</text><rect x="192" y="312" width="200" height="104" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(202 322) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="234" y="340" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">3 with a defect</text><text x="204" y="366" font-size="15" text-anchor="start" fill="#b9c5d2">verb without “in part”</text><text x="204" y="386" font-size="15" text-anchor="start" fill="#b9c5d2">direction reversed</text><text x="204" y="406" font-size="15" text-anchor="start" fill="#b9c5d2">quote from elsewhere</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-0s" repeatCount="indefinite" path="M200 58L200 80"/></circle><circle class="pulso" r="5" fill="#c084fc"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 150L200 196"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="3s" begin="-0s" repeatCount="indefinite" path="M200 266L200 286L92 286L92 304"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M200 266L200 286L308 286L308 304"/></circle></svg>
+```
+
+Six were right. The other three teach what to look at:
+
+- **Verb.** "D15 supersedes D7." It lacked "in part". Someone would have switched off the night send.
+- **Direction.** "E1 gives the rule to D10." It is the other way round.
+- **Passage.** "D9 completes D7" came with a sentence that was in D3. The link was good, and the proof was not.
+
+| what is checked | the question |
+|---|---|
+| passage | does the sentence exist, in those words, in that record? |
+| verb | supersedes, or supersedes in part? |
+| direction | who acts, and who receives? |
+| dates | did it use the day of approval or the day it came into force? |
+| reach | does it cover every lot or only some? |
+| absence | was "I did not find" written as "there is none"? |
+
+### What is not delegated
+**The reason.** Amey Karan and colleagues asked four models to recover decisions from changes in code. There were 30 decisions, from three projects. The models usually named **what** had changed well, and left out **why** [@karan2026, p. 6]. It is a preliminary study, in which a single person read the answers [@karan2026, p. 7]. If the reason has been lost, write "reason unknown". Do not accept a well-written reason that nobody gave.
+
+**Acceptance, dates and the end of an exception.** People answer for those. Kate Goddard and colleagues gathered 74 studies on relying too much on systems that give advice. Among the things that reduce the problem are stressing who is accountable for the result, and giving information in place of a recommendation [@goddard2012]. Asking for the passage, and not for a confidence score, goes in that direction. The bridge to decision records is this lesson's, and not the study's, which is about health care.
+
+**In one sentence.** The machine brings the passage and the proposal; the person checks six things and signs.
+
 # quebre
 ## The alarm that rang three years earlier: Fukushima
-On 11 March 2011, an earthquake in Japan caused a tsunami that struck the Fukushima Daiichi nuclear power plant. The wall had been designed for a wave of up to 5.5 metres. The second wave reached a height of 14 to 15 metres [@iaea2015, p. 31]. What came next is well known. Less well known is the history of the decision about the height of the wall.
+There was a measurement, and it passed the limit. What was missing was an agreement on what to do while people argued over whether the number was right. On 11 March 2011, an earthquake in Japan caused a tsunami that struck the Fukushima Daiichi nuclear power plant. The wall had been designed for a wave of up to 5.5 metres. The second wave reached a height of 14 to 15 metres [@iaea2015, p. 31]. What came next is well known. Less well known is the history of the decision about the height of the wall.
 
 The original premise came from historical records. After 2002, with a new method accepted in the country, the company redid the sum, found higher values and carried out some reinforcement. Up to this point, the decision was **alive**: the premise changed, and the protection changed with it.
 
@@ -382,8 +639,10 @@ Look at the case with this lesson's pieces. There was a premise. There was a mea
 
 The case is extreme, and the mechanism is common. "That number must be wrong, let us check" is the sentence that keeps most expired decisions standing. The next sentence has to be "and, until we have checked, we do this".
 
+**In one sentence.** Along with the trigger, agree what is done the same day, before knowing whether the number is right.
+
 ## The decision that was made to change: the Thames Estuary
-On the other side of the world, a plan began by admitting that it was wrong somewhere. In 2012, England's Environment Agency published a plan to protect London from flooding to the end of the century, Thames Estuary 2100. Nobody knew how much the sea would rise. Instead of choosing a number and building, the plan set out what to watch and when to decide.
+A plan that says what to watch bears the future better than a plan that says what will happen. The one for the Thames began by admitting that it was wrong somewhere. In 2012, England's Environment Agency published a plan to protect London from flooding to the end of the century, Thames Estuary 2100. Nobody knew how much the sea would rise. Instead of choosing a number and building, the plan set out what to watch and when to decide.
 
 It runs on two clocks. Every five years, indicators are measured: sea level, the condition of the defences, the number of people and homes. Every ten, the whole plan is reviewed [@te2100adapt]. It is the extinguisher's label and gauge.
 
@@ -400,6 +659,8 @@ The next measurement, in 2026, brings a finer lesson. Between 1990 and 2018, the
 There is a method behind the idea. Marjolijn Haasnoot and colleagues proposed, in 2013, plans that combine immediate actions with signals that warn when to move to the next, and applied the approach to the Rhine delta, in the Netherlands [@haasnoot2013]. The reasoning fits in an ADR: next to the choice, write **what the next step is** if the trigger rings. "If it passes 500, the candidate is the cloud; the budget is 200 a month." The review starts halfway down the road.
 
 The case has limits as a model. It is a plan for a century, with public money and its own staff. And it is not yet known whether it will be right: what is known is that it changes when the measurement changes.
+
+**In one sentence.** Choose today what to watch and what the next step is.
 
 ## The decision that was never good
 We have spoken of decisions that grow old. There is another kind: the one that was always wrong, and nobody had checked.
@@ -427,6 +688,8 @@ The risk has grown, because there are now readers who find nothing odd. Rayaan S
 The study is small, by a single author, and its main comparison gave no conclusive result, as he says himself. The distinction between the two failures, the loud and the silent, holds for people too. "Save in the folder `videos-2024`", with the folder deleted, makes a noise. "Save on the school computer", with the computer still there, does not. **An expired decision is most dangerous when it can still be obeyed.**
 
 The protection has two layers. In the text, the notice at the top, before any instruction. In the system, making the old decision impossible to carry out: the old folder becomes read-only, the old library comes off the permitted list. As long as the old path is open, the replacement is a suggestion.
+
+**In one sentence.** Give notice at the top of the text and close the old path in the system.
 
 ## Too much reviewing destroys as well
 A decision exists so that people can stop arguing and start doing. If everything may be reopened at any time, nobody builds on anything.
@@ -491,10 +754,33 @@ The second is about the **purpose** of the date. The same two authors gave texts
 - **Those who measure.** Irene has gained a monthly task. If nobody recognises that work, it vanishes within three months, and the trigger dies without notice.
 
 ::: limite What is known and what is analogy
-We did not find, in this search, a study comparing teams with and without triggers in their records. The measurements of useful life come from medicine, in samples of 17 and 100 documents. Fukushima and the Thames are one case each, chosen for being instructive. The Campina Grande thesis examined few systems. What supports the practice is the mechanism, proved in the sums of the part "Watch it unfold": a well-placed alarm gives time, and an alarm with no owner gives nothing. How much that yields in a company, nobody has measured, as far as we saw.
+We did not find, in this search, a study comparing teams with and without triggers in their records. The measurements of useful life come from medicine, in samples of 17 and 100 documents. Fukushima and the Thames are one case each, chosen for being instructive. The Campina Grande thesis examined few systems. The four verbs, the door left ajar, the four answers and the thirty minutes are the author's practice, with no measurement of their effect. What supports the trigger is the mechanism, proved in the sums of the part "Watch it unfold": a well-placed alarm gives time, and an alarm with no owner gives nothing. How much that yields in a company, nobody has measured, as far as we saw.
 :::
 
 # agora
+## Thirty minutes to review five of your team's decisions
+This script fits in a short meeting and ends with three tasks at most. Invite two people: one who took part in the decisions and one who arrived later.
+
+| minutes | what is done | what is written down |
+|---|---|---|
+| 0 to 5 | choose five: the most cited, the one that draws most complaints, one with an exception, the oldest and one drawn by lot | five numbers |
+| 5 to 15 | two minutes per decision: the newcomer reads the "while" aloud and asks whether it is still true | yes, no or nobody knows |
+| 15 to 20 | one minute per decision: what has anyone **seen** happen? | holds, holds on paper, broken or not known |
+| 20 to 25 | one minute per decision: the verdict | keep, annotate, supersede in part, close or ask |
+| 25 to 30 | a name and a day for each task | up to three tasks |
+
+Three agreements help. Nobody defends a decision: those who took part say what was known. "Nobody knows" is a good answer. And if all five come out as "keep", the meeting worked.
+
+Before the meeting, an assistant may list candidates and bring the passages. It takes no part in the verdict. The figure shows who does what, in the meeting and outside it.
+
+```svg alt="Matrix of five actions by four roles. The author proposes and does not accept; the peer approves, decides the start and decides the review; the users comment, warn and are heard; the machine drafts, points and reminds, and neither accepts nor sets a date" legenda="Pick a row and move to the right. Strong yellow is whoever decides or signs; red is whoever may not."
+<svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><g transform="translate(112 8) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="125" y="54" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Author</text><g transform="translate(189 8) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="202" y="54" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Peer</text><g transform="translate(266 8) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="279" y="54" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Users</text><g transform="translate(343 8) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="356" y="54" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">Machine</text><text x="8" y="96" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Write</text><rect x="88" y="66" width="74" height="46" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1"/><text x="125.0" y="94" font-size="15" text-anchor="middle" fill="#e6edf3">proposes</text><rect x="165" y="66" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="202.0" y="94" font-size="15" text-anchor="middle" fill="#e6edf3">comment</text><rect x="242" y="66" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="279.0" y="94" font-size="15" text-anchor="middle" fill="#e6edf3">comment</text><rect x="319" y="66" width="74" height="46" rx="6" fill="#2a2140" stroke="#c084fc" stroke-width="1"/><text x="356.0" y="94" font-size="15" text-anchor="middle" fill="#e6edf3">drafts</text><rect class="move" x="86" y="64" width="309" height="50" rx="8" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes="0;0.1;0.2;1" values="0;1;0;0"/></rect><text x="8" y="148" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Accept</text><rect x="88" y="118" width="74" height="46" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="1"/><text x="125.0" y="146" font-size="15" text-anchor="middle" fill="#fb8b8b">no</text><rect x="165" y="118" width="74" height="46" rx="6" fill="#332c12" stroke="#facc15" stroke-width="2.5"/><text x="202.0" y="146" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">approves</text><rect x="242" y="118" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="279.0" y="146" font-size="15" text-anchor="middle" fill="#e6edf3">heard</text><rect x="319" y="118" width="74" height="46" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="1"/><text x="356.0" y="146" font-size="15" text-anchor="middle" fill="#fb8b8b">no</text><rect class="move" x="86" y="116" width="309" height="50" rx="8" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes="0;0.2;0.3;0.4;1" values="0;0;1;0;0"/></rect><text x="8" y="200" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Set start</text><rect x="88" y="170" width="74" height="46" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1"/><text x="125.0" y="198" font-size="15" text-anchor="middle" fill="#e6edf3">proposes</text><rect x="165" y="170" width="74" height="46" rx="6" fill="#332c12" stroke="#facc15" stroke-width="2.5"/><text x="202.0" y="198" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">decides</text><rect x="242" y="170" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="279.0" y="198" font-size="15" text-anchor="middle" fill="#e6edf3">told</text><rect x="319" y="170" width="74" height="46" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="1"/><text x="356.0" y="198" font-size="15" text-anchor="middle" fill="#fb8b8b">no</text><rect class="move" x="86" y="168" width="309" height="50" rx="8" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes="0;0.4;0.5;0.6;1" values="0;0;1;0;0"/></rect><text x="8" y="252" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Add note</text><rect x="88" y="222" width="74" height="46" rx="6" fill="#332c12" stroke="#facc15" stroke-width="2.5"/><text x="125.0" y="250" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">writes</text><rect x="165" y="222" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="202.0" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">checks</text><rect x="242" y="222" width="74" height="46" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1"/><text x="279.0" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">warn</text><rect x="319" y="222" width="74" height="46" rx="6" fill="#2a2140" stroke="#c084fc" stroke-width="1"/><text x="356.0" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">points</text><rect class="move" x="86" y="220" width="309" height="50" rx="8" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes="0;0.6;0.7;0.8;1" values="0;0;1;0;0"/></rect><text x="8" y="304" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Review</text><rect x="88" y="274" width="74" height="46" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1"/><text x="125.0" y="302" font-size="15" text-anchor="middle" fill="#e6edf3">explains</text><rect x="165" y="274" width="74" height="46" rx="6" fill="#332c12" stroke="#facc15" stroke-width="2.5"/><text x="202.0" y="302" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">decides</text><rect x="242" y="274" width="74" height="46" rx="6" fill="#1c2530" stroke="#b9c5d2" stroke-width="1"/><text x="279.0" y="302" font-size="15" text-anchor="middle" fill="#e6edf3">heard</text><rect x="319" y="274" width="74" height="46" rx="6" fill="#2a2140" stroke="#c084fc" stroke-width="1"/><text x="356.0" y="302" font-size="15" text-anchor="middle" fill="#e6edf3">reminds</text><rect class="move" x="86" y="272" width="309" height="50" rx="8" fill="none" stroke="#facc15" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" keyTimes="0;0.8;0.9;1" values="0;0;1;0"/></rect></svg>
+```
+
+The timings come from practice, and not from a study. Change them after the third time.
+
+**In one sentence.** Five decisions, five verdicts, three tasks at most.
+
 ## Write the trigger in ten minutes
 Do it on the day of the decision, with the record still open.
 
@@ -523,6 +809,58 @@ The fourth item is for the extinguisher's stuck needle. It is the only defence a
 
 The message neither apologises nor looks for whoever let it slip. It gives the number, the premise, the deadline, what has already been done, the proposal and who is missing. Compare it with "folks, the disk is filling up, we need to look at this". The second sentence has been true for three months.
 
+## The cocoa record, filled in
+A record with three years of life opens with what holds **today**. The history comes afterwards. This is D7's, in February 2027:
+
+**D7: the house records the lot when it is weighed and sends at 22:00**
+
+- **Today.** Holds in part. On 6 April 2026, D15 superseded it **only** for lots collected the same day. Still holds: record at the house, at the time of weighing, and send all other lots at 22:00.
+- **Level.** 3, because houses, head office and factory change together.
+- **Dates.** Proposed on 5 February 2024. Accepted on 12 March. In force since 2 May.
+- **Who.** Proposed by Lindaura, of the register. Accepted by Sueli, of the factory. The four houses were heard.
+- **Context.** Typing was on Fridays, and the factory moulded on Wednesdays. There were finished bars with no origin.
+- **Decision.** Each house records the lot on its own computer, without depending on the network, and sends the day's lots at 22:00.
+- **Holds while** nobody needs the lot before the next morning, and the send fits comfortably in the night.
+- **Consequences.** Better: every bar leaves with an origin. Worse: head office knows a day later, there is a computer per house, and someone checks the sends every morning.
+- **Refused, and what would bring them back.** *Recording by phone, on the farm:* 37 of 58 families with no signal; returns with an app that stores without a network, tried by ten families for a month. *Sending at once:* 5 drops a month; returns with 1 at most, for six months. **It returned in 2026, in D15.** *Notebook typed on Fridays:* breaks a principle; does not return.
+- **Until 2 May 2024.** D3, the notebook, holds.
+- **How we shall know it holds.** Switch off a house's network at 15:00, weigh three lots and find them in the register the next morning.
+- **Triggers, with Lindaura.** A send above 90 minutes for two weeks. More than 10 same-day collections a week, for four weeks. At most 1 drop a month, for six months. If nothing rings, May 2026.
+- **Links.** D9 completes it. D15 supersedes it in part. E1 was an exception until 30 November 2024.
+- **Notes.** 4 August 2025: where it says "the four houses", read "the houses on the list kept by head office"; the send takes 35 minutes. The decision does not change.
+
+Compare the first line with that of an ordinary record, which would say "accepted". Whoever arrives at ten at night, with a problem, reads the first line and stops.
+
+## The same record, blank
+Copy it and fill it in, in order. If a field stays empty, write "we do not know" and a name.
+
+```texto
+[code]: [who] [does what] [when]
+
+Today: holds | holds in part | superseded by [code] since [day]
+  Still holds: [the piece that stayed]
+Level: [1 to 5], because [who changes together]
+Dates: proposed on [day]; accepted on [day]; in force since [day]
+Who: proposed by [role]; accepted by [someone else]; heard [roles]
+Context: today [fact, with a number]; so [what forces a choice]
+Decision: [one sentence with a verb]
+Holds while: [a premise that can be seen to fall]
+Consequences: better [what]; worse [what, for whom]
+Refused:
+  [option]: lost because [fact]; returns if [fact you can count]
+  [option]: lost because [principle]; does not return
+Until in force: [what is done while it is not ready]
+We shall know it holds: [a scene that proves it]
+Triggers: [measure, limit, period]; or [day]. Watched by: [name]
+Links: [verb] [code], on [day], because [reason]
+Exceptions: [to which rule]; instead [what]; protects [what];
+  ends on [day]; asked by [who]; accepted by [who]
+Notes: [day], [who]: where it says "[words]", read "[words]".
+  The decision does not change.
+```
+
+Not every decision needs all of it. At level 1, title, dates, context, decision and consequences will do. The rest pays for itself when other teams depend on the choice.
+
 ## ADR 11, complete
 **ADR 11: keep the lesson videos in a cloud service**
 
@@ -544,7 +882,7 @@ The message neither apologises nor looks for whoever let it slip. It gives the n
 
 **Triggers.** Monthly bill above 200, seen by Irene on the invoice, two months in a row; review within 15 days; candidate: lower the quality of the recordings. A new rule on images of minors: Caleb receives the authority's notices. Result: if fewer than 20 families ask for videos by August 2027, review **whether recording is worth it**. Round: August 2027.
 
-That is a little over 300 words, with invented figures. Compare it with the ADR in [aula:adr]. What is new is the memory of the swap: what fell, who gave warning, what rested on the old one and how to live during the change.
+That is a little over 300 words, with invented figures. D7 changed in part; this one replaces the earlier record altogether. Compare it as well with the ADR in [aula:adr]. What is new is the memory of the swap: what fell, who gave warning, what rested on the old one and how to live during the change.
 
 ## I have inherited a folder of sixty records with no triggers
 Do not write sixty triggers. Sort them out in an afternoon.
@@ -582,6 +920,17 @@ Rewrite: "Review when performance gets bad."
 One version: "Premise: the search answers fast enough for the counter. Measure: response time of 95% of searches, on the dashboard, every Monday, by Rob. Limit: 1.5 seconds for two weeks in a row. If it rings: the same day, switch off the automatic suggestions; review within 10 days; candidate: a dedicated index for the search."
 
 The original sentence fails in five of the six pieces. "Bad" for whom? Who measures? The new version also says what to do at once, and that takes the haste out of the review.
+:::
+
+::: exercicio Intermediate: the rule for each day
+Use only the cocoa record. Which rule held in each case? (a) Ponte house, 20 March 2024. (b) Alto house, 15 October 2024. (c) Serra house, 1 March 2026, a lot collected the same day. (d) Ponte house, 10 April 2026, a lot with no collection booked.
+:::
+::: solucao
+(a) D3, the notebook. D7 had been approved since 12 March and would come into force only on 2 May. (b) E1: the main rule was D7, and the exception covered that house until 30 November. (c) D7, whole: the lot went at 22:00. D15 had been approved since 20 February and would come into force only on 6 April. (d) D7, in the part that still holds.
+
+Anyone who missed (a) and (c) used the date of approval. Anyone who missed (d) read "superseded" and did not read "in part".
+
+**Marking, from 0 to 4.** One point per case, only with the code of the decision **and** the date that justifies it.
 :::
 
 ::: exercicio Intermediate: where to put the limit
@@ -679,7 +1028,7 @@ The board asks: "does the decision still hold?". Answer in one page. Say what yo
 :::
 
 ::: aberto Can a machine watch premises?
-**Question.** A program reads the record, extracts the premises and gives notice when one falls. How often is it right? Sandulu and colleagues show that finding premises that are **other decisions** is already hard: the best model chosen before the test reached 0.756, on a scale from 0 to 1 [@sandulu2026, p. 1]. Premises about the world, such as "nobody has asked", are in no file at all.
+**Question.** A program reads the record, extracts the premises and gives notice when one falls. How often is it right? Sandulu and colleagues show that finding premises that are **other decisions** is already hard: the best model chosen before the test reached 0.756, on a scale from 0 to 1 [@sandulu2026, p. 1]. Premises about the world, such as "nobody has asked", are in no file at all. The machine in the cocoa case proposed links between texts, which is more modest than watching the world.
 
 **How to investigate.** Compare a program's warnings with those of a human round, on the same folder, for six months. **Threat.** People who know that a program is watching watch less. **It would change the conclusion** if the program found fallen premises that the round did not, without multiplying false alarms.
 :::
@@ -693,6 +1042,6 @@ The board asks: "does the decision still hold?". Answer in one page. Say what yo
 ## What to take from here
 A decision is a wager about the world. The record keeps the wager, and the world goes on moving.
 
-Four sentences settle almost everything. **Write "holds while" with a premise that can be seen to fall.** **Put the alarm before the limit, at the distance of the time you take to react.** **When it rings, do something cheap the same day and think calmly afterwards.** **Change the decision in a new record, with both dates, and let the old one tell its story.**
+Five sentences settle almost everything. **Write "holds while" with a premise that can be seen to fall.** **Put the alarm before the limit, at the distance of the time you take to react.** **When it rings, do something cheap the same day and think calmly afterwards.** **Change the decision in a new record, with the day it comes into force, and let the old one tell its story.** **When only a piece changes, write what still holds.**
 
 And keep the image of the wall. There were people who calculated a wave higher than it. The number existed, on a desk, waiting for one more study. **A trigger exists so that a number like that need not convince anyone: it was already agreed, on a day when nobody was afraid.**
