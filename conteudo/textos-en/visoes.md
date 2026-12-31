@@ -497,6 +497,52 @@ Adapting is also deciding what someone else deserves to know. Three bad effects 
 **When each side is right:** use one when the group is small, talks together and has one decision to make. Use several when people act at different times and places, or when the common sheet exceeds what someone can read at the moment of acting. In both cases, keep the source open: anyone can read anyone else's sheet. That last rule removes most of the poison from adaptation.
 :::
 
+## "Take out the line about the jobs"
+Renan is closing the sheets for D-12. In the common list of risks, he wrote: "The new reader makes hand collection of fares unnecessary on 9 out of 10 journeys. The company is studying what to do with 62 conductor jobs." Sônia reads it and sends it back with a note:
+
+"Take the line about the jobs out of every sheet. There is no decision. I'm talking to the union on the 20th."
+
+That afternoon Neide, a conductor for sixteen years, stops Renan in the yard. "I read the night shift's sheet. It says that if the reader fails, we collect by hand. And when it doesn't fail?"
+
+The case is fictional, and so are the numbers.
+
+### Nobody is lying yet
+Sônia has a good reason. A loose number becomes a headline in the messaging group, and three alternatives are still standing: transfer, retraining for inspection, closure. Telling people before the union has heard would break an agreement. Neide needs to know whether to renew her lease in June. Lia, from the night shift, is going to ask the conductors to learn the new device, and does not want to find out alongside them that the training had another name. Renan can take a line out of a sheet. He can't take the question out of the yard.
+
+The sufficiency test, seen earlier, gives the technical answer: for the night shift, the line changes no action in the small hours, so it can go. But Neide is not reading as the night shift. She is reading as someone who may or may not lose her job, and for that reader the sheet became insufficient the instant somebody cut it.
+
+### Three sentences for the yard
+| What Renan can say | What happens next |
+|---|---|
+| "There's nothing going on, don't worry." | Relief today. On the 20th, everything he wrote becomes suspect, the time limit for rolling back included |
+| "It's 62 jobs." | It is the fact, and it is not the decision. It breaks the agreement with the union and hands Neide a fear with no options |
+| "There is a study about the jobs. There is no decision. I can't give details, and the person who will talk to you is Sônia, on the 20th." | It is true, it has a limit and it has a date. The yard has two bad weeks |
+
+Renan said none of them on the spot. He answered: "that's a serious question, and I'll be back here first thing tomorrow". He went upstairs and told Sônia: "I'll take the line out. I won't say there is nothing. Will you clear me for the third sentence?".
+
+Sônia did, and changed one thing in her own plan: she brought the union meeting forward to the 12th.
+
+**The price.** There were eight days of rumour instead of silence, and two drivers spread the word that it was two hundred jobs. Sônia lost days of preparation and went to the table with one alternative fewer worked out. Renan spent trust with her to keep Neide's. The sheet gained a line almost nobody writes: "This sheet does not cover the conductor jobs. Sônia will speak about them on the 12th."
+
+Keeping quiet can be defended too. If the conversation were the next day, or if the law required secrecy until then, "I can't talk about that, and tomorrow you'll know" would be more honest than half an explanation. What the company must announce, to whom and when, in the case of job cuts, is a question for the legal team before it is a matter for a sheet.
+
+### What one plant was told, and the other was not
+David Schweiger and Angelo DeNisi followed a merger that had only recently been announced. One plant received a programme of realistic communication about what was coming. Another received limited information. Across four rounds of data over time, the programme reduced the bad effects of the announcement, the difference held, and some measures came back close to where they had been before [@schweiger1991].
+
+I read the abstract. These are two plants, and any other difference between them may have helped. Nor does the study test Renan's sentence, which informs very little. It goes against a common belief among those who lead, that speaking early only spreads fear. The fear was already in the yard before Neide opened her mouth.
+
+::: exercicio Say that there is something you can't say
+Your team asks whether the office is going to close. You know there is a study and you have been forbidden to give details. Write the answer in up to five sentences, with no lie and without breaking confidentiality. Then write what you would ask of whoever imposed it.
+:::
+
+::: solucao
+One example: "There is a conversation about the office, and I can't tell you what I know of it. No decision has been passed on to me. The person who will talk to you is Paula, by the 15th; if she doesn't, I'll tell you the date has gone by. Until then, nothing changes in your work. What does each of you need to know to sort out your own life this month? I'll take the questions up." The request to whoever imposed confidentiality: a date, the name of the person who will speak, and permission to say that the matter exists.
+
+**Marking, from 0 to 5.** It does not deny what you know (1). It says there is a limit, without hinting at the content (1). It gives a date and a name (1). It collects the listeners' questions (1). It asks for something concrete from whoever decides (1).
+:::
+
+**One step up.** A principal negotiates the limit before the question arrives: on being given a secret, she leaves the room with the sentence she is allowed to say. Without it, she will improvise in the yard. A director in Sônia's chair can look at the order she chose. She approved D-12 with the price, the stoppage and the rollback, and heard about the 62 jobs in the same week. The management sheet, the one she signed, did not carry the jobs under "what is at stake". If the matter belonged in the study, it belonged in the decision. The note to Renan took a line out of other people's sheets. The first sheet it had gone missing from was her own.
+
 # agora
 ## Fifteen minutes with each audience, before writing
 The sheet starts with a conversation, not with a template. This script fits into fifteen minutes and works for all three verbs.

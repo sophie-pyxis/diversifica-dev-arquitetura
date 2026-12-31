@@ -173,6 +173,50 @@ Três escolhas dessa ata têm motivo. A previsão vem **antes** do número, para
 
 O que a ata não tem também foi escolhido. Não há comparação entre times, não há média geral e não há a palavra "maturidade". Quem quiser essa outra conversa encontra o assunto em [aula:maturidadeea].
 
+## O sinal aceso aponta para quem o encomendou
+Em 3 de junho, a decisão mais antiga da Nascente continua aberta. É a escolha do sistema de leitura de medidores, a mesma da ata de maio. Agora são 88 dias, e o limite é 30. Davi reparte o tempo antes da reunião:
+
+| Trecho | Dias | Com quem estava |
+|---|---|---|
+| Até a reunião de 6 de maio | 60 | Com a equipe, à espera do custo de saída |
+| Até 13 de maio | 7 | Com Davi, que trouxe o número no prazo |
+| De 13 de maio a 3 de junho | 21 | Com a diretora |
+
+Helena, a diretora, pediu esse painel. Perguntou o que faria de diferente na segunda-feira, e a resposta honesta deste mês é: decidir. Rita e Davi têm uma hora antes da reunião.
+
+::: exercicio Antes de ler o que eles fizeram
+Escreva como você daria essa notícia a Helena. Escolha o lugar (antes, durante ou depois da reunião), quem fala e as duas primeiras frases. Guarde para comparar.
+:::
+
+::: solucao
+Não há resposta única. Um exemplo: "Antes, eu, na sala dela. 'O sinal da decisão mais antiga continua aceso, e desde o dia 13 o que falta é a sua escolha. Você quer decidir hoje, ou me ajuda a escrever o que estamos esperando?'"
+
+**Correção, de 0 a 5.** Ela sabe antes de a sala saber (1). O número é dito inteiro, com a parte que cabe à equipe (1). A frase descreve o que falta, e não quem ela é (1). Pergunta se há algo que você não sabe (1). Termina em uma escolha ou em uma data (1).
+:::
+
+### O que cada um sabia
+Rita queria mostrar a tabela na reunião. As equipes de campo já ouviram, naquele mesmo painel, que tinham exceções vencidas. Se o vermelho da direção for tratado com mais delicadeza que o delas, o painel acabou.
+
+Davi queria falar antes. Foi Helena quem defendeu os sinais quando duas áreas preferiam os 48 desenhos. Uma surpresa em público poderia custar o painel inteiro.
+
+Helena tinha um motivo que nenhum dos dois conhecia. O fornecedor atual ofereceu, em conversa reservada, baixar a multa de saída se ela esperasse até o dia 20. Ela não contou à equipe porque a negociação é sigilosa. Também não disse que havia algo que não podia contar.
+
+### O que eles fizeram, e o que custou
+Foram à sala dela, com a tabela. Helena olhou os 21 dias e ficou quieta. Depois disse: "eu achei que vocês sabiam que eu estava cuidando disso". Combinaram duas coisas. A linha aparece na reunião, igual às outras, com os três trechos. E a própria Helena lê a dela: "está comigo desde o dia 13; há uma negociação que não posso abrir; decido até o dia 20, com ela ou sem ela".
+
+O preço existe. A diretora recebeu um aviso que as equipes de campo não recebem, e alguém vai apontar a diferença. A regra que nasceu dali vale para todos: quem está em um sinal vermelho sabe na véspera. E o dia 20 passou a ser público. Se o fornecedor pedir mais uma semana, Helena perde a multa menor ou perde a palavra.
+
+A alternativa de Rita também se sustenta. Onde a direção já provou que ouve bem, mostrar direto na reunião poupa uma conversa e ensina que o painel não tem andar.
+
+### Avisar para cima muda alguma coisa?
+Alan Walker e James Smither acompanharam 252 gerentes por cinco anos. Todo ano, a equipe avaliava a chefia. Quem começou mal avaliado melhorou, mais do que o acaso explicaria. E o detalhe que interessa aqui: quem se sentou com a equipe para conversar sobre o resultado melhorou mais do que quem não o fez, e a mesma pessoa melhorou mais **nos anos em que conversou** [@walkersmither1999].
+
+O outro lado também foi medido. James Smither, Manuel London e Richard Reilly reuniram 24 estudos que seguiram pessoas avaliadas por vários lados, e a melhora média foi pequena. Ela é mais provável quando a pessoa vê que precisa mudar, acredita que consegue e faz algo com o que ouviu [@smither2005]. Lemos os dois resumos. São notas de comportamento de chefia, e não dias de espera, e quem escolhe conversar talvez já fosse mais aberto a mudar.
+
+Juntos, os dois dizem algo modesto. O número para cima, sozinho, muda pouco. A conversa sobre o número é a parte que trabalha. Por isso a escolha entre "antes" e "durante" pesa menos do que garantir que, em algum momento, Helena fale do sinal dela diante das pessoas que esperam.
+
+**Um degrau acima.** Quem é principal desenha o painel já supondo que ele acenderá para a direção, e combina isso no dia em que ele nasce: "um destes sinais vai apontar para você; como quer saber?". Uma diretora pode ir além de aceitar o aviso. Helena pediu rapidez a todos e nunca disse quais decisões precisavam dela. Metade das que chegam à mesa dela poderia ter outro nome embaixo. Vinte e um dias não são prova de descuido: são o retrato de uma empresa em que coisa demais sobe. O sinal que ela pode pedir para o trimestre seguinte é o que mais a incomoda: quantas decisões abertas esperam por mim?
+
 # linhas
 ## Por que um sinal sem escolha vale zero
 A regra do painel cabe em um teorema curto. Chame de $\theta$ o estado do mundo, que você não conhece, de $a$ a ação e de $u(a, \theta)$ o que se ganha. O sinal $S$ pode assumir alguns valores, cada um com certa probabilidade.

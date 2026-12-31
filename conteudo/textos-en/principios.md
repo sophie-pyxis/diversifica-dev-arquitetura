@@ -344,6 +344,49 @@ The first two rows assume that people work out cost and benefit. The last assume
 
 In the Dutch survey, 83.5% of people said that financial incentives or sanctions were never or seldom used to encourage compliance [@foorthuis2012, p. 135]. The organisation asks the project to pay for everybody's benefit and does not help to pay. The lesson [aula:ea] works through that sum.
 
+## Two department heads quote the same sentence
+On the same morning, Lia receives two messages about "Ask once".
+
+**Anselmo, from Finance:** "We have 1,200 families entitled to a property tax exemption who don't apply, because the form demands proof of income. Social Care already holds that income. The principle says the council does not ask again for what it already keeps. Please confirm, in writing, that they are in breach."
+
+**Dalva, from Social Care:** "Finance wants the income of the families we look after. The principle says *for the same purpose*. They told us what they earn in order to receive a benefit, and not for the tax office. Please confirm, in writing, that the request breaks the principle."
+
+The sentence is the same, and both readings fit inside it. The numbers are invented. Notice what the two are asking for: neither wants a conversation. Each wants the person who wrote the sentence to declare the other at fault.
+
+### What is at stake for each of them
+Anselmo may end the year with a thousand families paying a tax they do not owe, and that troubles him for real. Dalva spent years persuading people who fear the State to say what they earn. If one of them thinks the information ended up at the tax office, the others will stop talking. Both are defending the same families.
+
+Lia is no ordinary referee. She is the one who wrote "for the same purpose". And Finance pays for half of the team that connects the systems. If she sides with Anselmo, people will say it was the budget. If she sides with Dalva, they will say she is protecting her own text.
+
+### Do trained readers take sides less?
+Dan Kahan and colleagues put problems of statutory interpretation to 253 judges, 217 lawyers, 284 law students and 800 members of the public in the United States. On contested issues, the judges were divided by values, like the public. When interpreting the law, though, only the public's answers followed each person's values. Those of judges and lawyers did not. Those of students did, only a little less than the public's [@kahan2016].
+
+The result gives some hope: the craft of reading rules seems to protect against taking sides. It also sets limits. The cases were invented for the study, the protection held for legal reasoning and not for other matters, and I read only the abstract. A judge does not depend on funding from one of the parties. Lia does. Experience with principles does not entitle her to think herself neutral. What she can do is make her reading open to checking.
+
+### The answer that declares no winner
+Lia answers both of them in the same message, in four parts:
+
+1. **What the sentence decides.** The council should not ask for proof from someone who has already given it for the same purpose.
+2. **What it does not decide.** Whether granting an exemption is "the same purpose" as granting a benefit. "I wrote those words and did not think of this case."
+3. **Who decides.** The legal team says whether the law allows it. If it does, the three areas that signed the principle choose the reading, and it goes on record beside the statement.
+4. **A way out to try.** Social Care asks the family at the next appointment: "would you like us to send your income band for the exemption?". The band goes, and not the amount.
+
+There is a defensible alternative: Lia gives the ruling alone, the same day. It is quick, and the families may receive the money sooner. The price is becoming a court. From then on, each department would bring a quarrel in search of a verdict, and the principle would belong to whoever interprets it.
+
+**The price of the choice she made.** The way out reaches only those who come back for an appointment, and some of the 1,200 will pay for another year. Anselmo leaves without the letter he wanted. Dalva will have to ask one more question at a crowded counter. And Lia has admitted, in writing, that her text has a hole in it.
+
+::: exercicio Write the other side's reading
+Choose a principle in your organisation that two areas use against each other. Write each one's reading, in up to three sentences, so that **the area itself** would sign it. Then write what the sentence does not decide and who should decide it.
+:::
+
+::: solucao
+With "Buy before you build": the purchasing area reads "every new request starts with a market search, because keeping a system of our own costs money for years". The product area reads "we buy what is the same in any company, and working out delivery charges is what sets us apart". The sentence does not decide what counts as "the same". Whoever answers for the company's results decides, with one case from each side.
+
+**Marking, from 0 to 5.** Each reading would be accepted by those who hold it (2, one per side). Neither uses "they only want" (1). It says what the text does not settle (1). It names who decides, and that is not the author of the answer (1).
+:::
+
+**One step up.** A principal is wary of a principle quoted against a person: it has stopped guiding choices and become a weapon. Her remedy is a short list of readings already decided, kept with the text. Those who lead can look further. The mayor signed the principle at the same ceremony where Anselmo was given a target for exemptions and Dalva a target for families supported, and never put the two together. The heads fight over the sentence because it is the only paper they both signed. A shared target, "entitled families who receive both benefits", would take away their reason to look for a referee.
+
 ## When two principles pull in opposite directions
 The council has "Ask once" and "Keep the minimum". Home vaccination reveals the clash. In order never to ask about allergies again, the council would have to keep a piece of health data about the whole town. There are four known ways to deal with the conflict.
 

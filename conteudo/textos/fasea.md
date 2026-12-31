@@ -81,6 +81,42 @@ Na tradição da engenharia e do direito, um compromisso é bom quando outra pes
 
 A fase A precisa das duas, em ordem e em lugares separados. A frase de Helena abre a conversa. A folha de Iara fecha. O erro é usar a primeira como se fosse a segunda: publicar o cartaz e deixar que a operação descubra, pedido a pedido, o que foi prometido.
 
+## A frase que os dois diretores assinam pensando em coisas diferentes
+Um museu municipal, fictício, precisa entregar até sexta a visão do programa que a prefeitura vai financiar, com R\$ 900 mil. A diretora-geral, Leonor, escreveu a frase: **"o acervo aberto a toda a cidade"**. Todos gostaram.
+
+Na quarta, Quitéria, a arquiteta principal, conversa com cada diretoria para preencher o escopo. Ismênia, da curadoria, fala de fotografar 40 mil peças e pôr as imagens na internet. Baltazar, do público, fala de abrir o prédio à noite, de graça. Os dois dizem "exatamente isso" ao ler a frase. Nenhum sabe o que o outro entendeu.
+
+A conta mostra o tamanho do silêncio. Cada imagem custa R\$ 22: as 40 mil saem por R\$ 880 mil. A noite custa R\$ 75 mil por mês: um ano sai por R\$ 900 mil. **O dinheiro paga um dos dois sentidos.**
+
+Os dois têm razão. Ismênia guarda peças que ninguém vê, em um depósito com goteira, e a imagem é também uma cópia de segurança. Baltazar atende quem trabalha das oito às seis e nunca encontrou o museu aberto. E Leonor sabia que a frase cabia em mais de uma cabeça. Foi por isso que a escolheu: com duas frases, as diretorias passariam a semana brigando, e o prazo é sexta.
+
+### Ambiguidade também é ferramenta
+A tradição da engenharia chamaria a frase de defeito. A comunicação organizacional não concorda tão depressa. Eric Eisenberg argumentou, em 1984, que a ambiguidade pode ser estratégica: permite que pessoas diferentes caminhem juntas e facilita a mudança. O mesmo resumo traz o outro lado: ela preserva posições privilegiadas [@eisenberg1984]. Quem escreve a frase vaga é quem depois diz o que ela significava.
+
+Paula Jarzabkowski, John Sillince e Duncan Shaw acompanharam por três anos uma escola de negócios inglesa que decidiu "se internacionalizar". Para uns, era receber estudantes de fora. Para outros, publicar pesquisa. Fizeram 34 entrevistas. As pessoas nunca convergiram para um sentido só, e mesmo assim agiram juntas em um momento: quando um sentido estreito, o de uma acreditação com data, foi aceito como **prioridade temporária**, sem exigir que ninguém abandonasse o seu. A versão ampla, que agradava a todos, evitava o conflito e não produzia ação comum [@jarzabkowski2009, p. 8-10, 26-27 da versão aberta]. É um caso só, em uma escola cheia de gente com autonomia. O uso dessa ambiguidade em textos para públicos diferentes está em [aula:audiencia].
+
+A leitura para a fase A: a frase larga serve para reunir. Para gastar, alguém precisa dizer qual sentido vem primeiro, e até quando.
+
+### Quarta à noite
+Quitéria tem três caminhos. Pode entregar na sexta e deixar a briga para depois do dinheiro, quando ela será por orçamento já aprovado. Pode contar aos dois agora, e arriscar a assinatura. Ou pode contar só a Leonor, que talvez peça silêncio.
+
+Ela conta a Leonor primeiro, porque a frase é dela, e diz o que vai fazer: reunir os dois na quinta de manhã. "Se eu calar, na sexta eu assino um documento que sei que quer dizer duas coisas. A prefeitura vai cobrar uma."
+
+Na quinta, os dois ficam quietos por um tempo. Depois sai uma folha. A frase continua no alto. Embaixo: "Até dezembro, 'aberto' quer dizer 12 mil imagens para as escolas, R\$ 264 mil, e oito meses de abertura noturna, R\$ 600 mil. Sobram R\$ 36 mil. Em novembro, com os números de uso das duas, a direção decide qual cresce. O que não está aqui ainda não foi prometido".
+
+**O preço.** Ismênia ficou com menos de um terço do acervo e sabe que as outras 28 mil peças continuam sob a goteira. Baltazar tem oito meses, e contratar vigia por oito meses é mais difícil do que por um ano. E a disputa que Leonor queria evitar aconteceu, com a prefeitura esperando.
+
+::: exercicio Uma frase, dois sentidos
+"Atendimento humano em todos os canais." A diretora de pessoas entende menos robôs. O diretor de operações entende textos mais gentis, com os mesmos robôs. O conselho aprova a frase amanhã. Escreva a pergunta que faria a cada um hoje e a linha que acrescentaria embaixo da frase.
+:::
+::: solucao
+Pergunta, igual para os dois: "daqui a seis meses, o que uma cliente veria de diferente às dez da noite?". A pergunta sobre uma cena mostra a divergência sem acusar ninguém. Linha: "Neste semestre, quer dizer que toda conversa automática oferece uma pessoa em até dois toques, das 8 h às 20 h. Reduzir o número de robôs será decidido em junho, com o custo na mesa".
+
+**Correção, de 0 a 5.** Faz os dois descreverem uma cena, e não uma opinião (1). Conta a cada um o que o outro entendeu, antes da aprovação (2). A linha diz o que vale agora e o que fica em aberto, com data (1). Não apaga a frase larga sem necessidade (1).
+:::
+
+**Um degrau acima.** Quem é principal guarda uma pergunta para toda frase aprovada depressa: "quem mais disse 'exatamente isso', e o que essa pessoa vai cobrar?". Leonor precisa de outra. A frase dela funcionou, e funcionou porque adiou para uma quarta-feira, e para alguém com menos poder, a escolha que era da diretoria. Se a ambiguidade for deliberada, quem a escreveu deve marcar o dia em que ela acaba.
+
 ## No Brasil, o cartaz também assina
 Há um motivo a mais para não separar demais a frase bonita da folha precisa. O Código de Defesa do Consumidor diz que toda informação ou publicidade **suficientemente precisa** sobre um produto ou serviço obriga quem a divulgou e passa a fazer parte do contrato [@cdc, art. 30]. Se a empresa se recusa a cumprir, a pessoa pode exigir o cumprimento, aceitar algo equivalente ou desfazer o contrato e receber de volta o que pagou [@cdc, art. 35]. E é enganosa a publicidade capaz de induzir a erro, até por omissão [@cdc, art. 37].
 

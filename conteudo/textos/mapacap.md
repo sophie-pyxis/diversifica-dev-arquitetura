@@ -461,6 +461,51 @@ O mapa de calor tem as mesmas portas de entrada para o poder. Quem escolhe a lis
 
 A última linha tem um bom exemplo. Luís Augusto Ribeiro, em dissertação na Universidade de Brasília, ajudou o Ministério Público Federal a escolher entre 12 demandas de tecnologia. Variou o orçamento de R\$ 650 mil a R\$ 900 mil e viu que seis demandas entravam **sempre**, entre elas segurança e LGPD [@ribeiro2023, p. vi]. Essa é a informação que uma diretoria quer: o núcleo que resiste e a borda que depende do dinheiro. O resultado vale para aquele órgão e aqueles critérios.
 
+## Às 19h40, um pedido para trocar uma cor
+Comece pela pesquisa, porque ela contraria o que muita gente espera. Carolyn Norman, Anna Rose e Jacob Rose deram um caso de risco de fraude a 172 profissionais experientes de auditoria interna. Uma receita comum de boa governança é fazer a auditoria falar direto com o comitê do conselho, por cima da gestão. No experimento, quem relataria um risco alto **ao comitê** sentiu mais ameaça pessoal do que quem o relataria à gestão. E baixou a nota de risco [@norman2010].
+
+Lemos o resumo. São casos de laboratório, com fraude, e não capacidades de hospital. O que fica é uma direção: a nota pode encolher ao subir, e quem a encolhe pode ser a própria pessoa que a deu, antes que alguém peça.
+
+No Santa Aurora, alguém pediu.
+
+### A véspera do conselho
+Teodora fecha o mapa que vai ao conselho na manhã seguinte. O telefone toca. É Raul, diretor financeiro.
+
+"Agendar consulta está vermelha. Amanhã eles votam o empréstimo da ala nova. Se virem vermelho, vão discutir telefone por duas horas. Põe amarela."
+
+"Ela tem 10 pontos. O corte é 9."
+
+"E o 9 saiu de onde?"
+
+Teodora sabe a resposta. O 9 saiu da cabeça dela, em uma tarde de março. A aula mostrou isso: a faixa é uma escolha, e Raul encontrou o ponto fraco do desenho.
+
+### Os dois têm razão em alguma coisa
+Raul não está escondendo um incêndio. O conselho já adiou a ala nova uma vez, por causa de um gráfico mal lido, e 30 leitos esperam por ela. Ele responde pelo empréstimo e sabe que a taxa vence em dez dias. Iara, que cuida da central de atendimento, deu a nota 2 com três meses de ligações perdidas na mão. Se a cor mudar à noite, ela descobre na reunião que contar a verdade não adiantou. O conselho, que assina a dívida, não sabe que a cor está em discussão.
+
+Teodora vê três caminhos.
+
+**Trocar só aquela cor.** Resolve a noite de Raul. Dali em diante, toda cor do mapa quer dizer "ninguém ligou para reclamar".
+
+**Mudar o corte para todas, de 9 para 11.** Parece honesto, porque a regra é geral. Faça a conta: as notas do hospital são 10, 6, 5, 1 e 0. Com corte em 11, não sobra nenhum vermelho, e nenhum paciente foi atendido mais depressa. Uma regra geral escolhida para salvar um caso é o primeiro caminho com roupa melhor.
+
+**Tirar a cor de todas, só na página do conselho.** Ficam o número, a ordem e uma frase por capacidade. Para "Agendar": "mais da metade das ligações cai na espera; sem mudança, a ala nova abre com a mesma fila". A última parte interessa a quem vota o empréstimo.
+
+Ela escolhe o terceiro e acrescenta uma condição: a página vai com a frase "as faixas de cor estão em revisão, e o mapa colorido está no anexo". Quem aprova a troca é a diretora, que assina o mapa, e não ela nem Raul. A mensagem à diretora sai às 20h15, com cópia para ele e para Iara.
+
+**O preço.** A reunião fica mais longa, e o voto pode não sair. Raul se sente exposto pela cópia, e na próxima véspera talvez não ligue: peça a alguém que saiba editar o arquivo. E Teodora terá de admitir ao conselho, se perguntarem, que o 9 era palpite.
+
+::: exercicio O pedido da véspera
+Uma diretora de quem você gosta escreve, na noite anterior à apresentação: "Tira a linha do atraso, eu explico de viva voz". Responda em até cinco frases. Depois diga que parte do pedido dela pode ser atendida.
+:::
+
+::: solucao
+Um exemplo: "Entendo que a linha pode tomar a reunião inteira. Se ela sair e alguém perguntar depois, a página vai parecer escondida, e o nome nela é o seu. Posso encurtar para uma frase, com o motivo do atraso e a data nova, e pôr depois da decisão que você quer. Prefere escrever a frase comigo agora? Se a linha sair mesmo assim, preciso que o registro diga que foi decisão sua e quando o conselho será informado." Pode ser atendida a ordem, o tamanho, o tom e quem fala. O fato fica.
+
+**Correção, de 0 a 5.** Reconhece o receio dela (1). Diz a consequência para ela, e não só para a regra (1). Oferece uma forma que resolve parte do pedido (1). Mantém o fato na página (1). Deixa claro quem decide e o que fica escrito (1).
+:::
+
+**Um degrau acima.** Uma principal combina, em tempo de calma, quem pode mudar uma nota, uma faixa e uma cor depois do fechamento, e manda o mapa a quem dirige dois dias antes, para que o susto aconteça com tempo. Quem dirige pode perguntar por que a noite de Raul existiu. Na reunião anterior, a presidência do conselho interrompeu o primeiro vermelho com "como deixaram chegar a isso?". Todos na sala anotaram. Desde então, os mapas chegam mais verdes, e ninguém mandou. A frase que muda o próximo mapa é dita diante de um vermelho: "o que você precisa de nós?".
+
 ## A melhora que aconteceria de qualquer jeito
 Um ano depois, o hospital mede de novo. As capacidades que receberam dinheiro subiram. Sucesso? Pode ser, e pode ser acaso, por um motivo que engana até quem conhece estatística: a **regressão à média**.
 
@@ -522,7 +567,7 @@ Alimentar tem zero porque está na meta, e não porque importa pouco. Marque com
 :::
 
 ::: exercicio 2. O que é firme?
-Use a definição de domínio nos seis pares do exercício 1. Quais comparações resistem a qualquer régua?
+Use a definição de domínio nos seis pares do exercício 2. Quais comparações resistem a qualquer régua?
 :::
 
 ::: solucao

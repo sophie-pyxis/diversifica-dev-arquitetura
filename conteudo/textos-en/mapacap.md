@@ -461,6 +461,51 @@ The heat map has the same doors through which power can enter. Whoever chooses t
 
 The last row has a good example. Luís Augusto Ribeiro, in a master's dissertation at the University of Brasília, helped Brazil's Federal Prosecution Service to choose among 12 technology requests. He varied the budget from R\$ 650,000 to R\$ 900,000 and saw that six requests **always** got in, among them security and data protection [@ribeiro2023, p. vi]. That is the information a board wants: the core that holds and the edge that depends on the money. The result holds for that institution and those criteria.
 
+## At 7.40 pm, a request to change a colour
+Start with the research, because it goes against what many people expect. Carolyn Norman, Anna Rose and Jacob Rose gave a fraud risk case to 172 experienced internal auditors. A common recipe for good governance is to have internal audit speak straight to the board's committee, over the heads of management. In the experiment, those who would report a high risk **to the committee** felt more personal threat than those who would report it to management. And they lowered the risk score [@norman2010].
+
+I read the abstract. These are laboratory cases, about fraud, and not hospital capabilities. What stays is a direction: a score can shrink on its way up, and the person who shrinks it may be the one who gave it, before anybody asks.
+
+At Santa Aurora, somebody asked.
+
+### The night before the board
+Teodora is closing the map that goes to the board the next morning. The phone rings. It is Raul, the finance director.
+
+"Book appointments is red. Tomorrow they vote on the loan for the new wing. If they see red, they'll discuss telephones for two hours. Make it amber."
+
+"It has 10 points. The cut-off is 9."
+
+"And where did the 9 come from?"
+
+Teodora knows the answer. The 9 came out of her own head, one afternoon in March. The lesson showed it: the band is a choice, and Raul has found the weak spot in the drawing.
+
+### Both are right about something
+Raul is not hiding a fire. The board has already put off the new wing once, because of a badly read chart, and 30 beds are waiting for it. He answers for the loan and knows the rate expires in ten days. Iara, who looks after the call centre, gave the score of 2 with three months of missed calls in her hand. If the colour changes overnight, she finds out in the meeting that telling the truth made no difference. The board, which signs the debt, does not know the colour is under discussion.
+
+Teodora sees three routes.
+
+**Change that one colour.** It solves Raul's night. From then on, every colour on the map means "nobody rang to complain".
+
+**Move the cut-off for all of them, from 9 to 11.** It looks honest, because the rule is general. Do the sum: the hospital's scores are 10, 6, 5, 1 and 0. With the cut-off at 11 there is no red left, and no patient has been seen any sooner. A general rule chosen to save one case is the first route in better clothes.
+
+**Take the colour off all of them, on the board's page only.** The number, the order and one sentence per capability remain. For "Book appointments": "more than half of the calls end up on hold; without a change, the new wing opens with the same queue". The last part matters to those voting on the loan.
+
+She chooses the third and adds a condition: the page carries the sentence "the colour bands are under review, and the coloured map is in the annex". The person who approves the swap is the director, who signs the map, and not Teodora or Raul. The message to the director goes out at 8.15 pm, copied to him and to Iara.
+
+**The price.** The meeting gets longer, and the vote may not happen. Raul feels exposed by the copy, and on the next eve he may not ring: he may ask somebody who can edit the file. And Teodora will have to admit to the board, if they ask, that the 9 was a guess.
+
+::: exercicio The request on the eve
+A director you like writes, the night before the presentation: "Take out the line about the delay, I'll explain it in person". Answer in up to five sentences. Then say which part of her request can be met.
+:::
+
+::: solucao
+One example: "I understand that the line could take over the whole meeting. If it goes and someone asks later, the page will look as if it hid something, and the name on it is yours. I can cut it to one sentence, with the reason for the delay and the new date, and place it after the decision you want. Would you like to write the sentence with me now? If the line goes all the same, I need the record to say it was your decision and when the board will be told." The order, the length, the tone and who speaks can all be met. The fact stays.
+
+**Marking, from 0 to 5.** It recognises her worry (1). It states the consequence for her, and not only for the rule (1). It offers a form that meets part of the request (1). It keeps the fact on the page (1). It makes clear who decides and what goes on record (1).
+:::
+
+**One step up.** A principal agrees, in calm times, who may change a score, a band and a colour after closing, and sends the map to those in charge two days ahead, so that the shock comes with time to spare. Those who lead can ask why Raul's night happened at all. At the previous meeting, the chair of the board had cut into the first red with "how did you let it get to this?". Everybody in the room took note. Since then the maps have arrived greener, and nobody gave the order. The sentence that changes the next map is spoken in front of a red: "what do you need from us?".
+
 ## The improvement that would have happened anyway
 A year later, the hospital measures again. The capabilities that received money have risen. Success? It may be, and it may be chance, for a reason that deceives even people who know statistics: **regression to the mean**.
 
@@ -522,7 +567,7 @@ Meals has zero because it is on target, and not because it matters little. Mark 
 :::
 
 ::: exercicio 2. What is firm?
-Use the definition of dominance on the six pairs from exercise 1. Which comparisons withstand any yardstick?
+Use the definition of dominance on the six pairs from exercise 2. Which comparisons withstand any yardstick?
 :::
 
 ::: solucao

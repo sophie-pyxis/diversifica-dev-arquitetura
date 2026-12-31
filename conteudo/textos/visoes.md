@@ -497,6 +497,52 @@ Adaptar é também decidir o que o outro merece saber. Três efeitos ruins apare
 **Em que condição cada lado acerta:** use uma só quando o grupo é pequeno, conversa junto e a decisão é uma. Use várias quando as pessoas agem em horas e lugares diferentes ou quando a folha comum passa do que alguém consegue ler no momento de agir. Nos dois casos, mantenha a fonte aberta: qualquer pessoa pode ler a folha de qualquer outra. Essa última regra tira a maior parte do veneno da adaptação.
 :::
 
+## "Tire a linha dos postos"
+Renan fecha as folhas da D-12. Na lista comum de riscos, ele escreveu: "O leitor novo dispensa a cobrança manual em 9 de cada 10 viagens. A empresa estuda o que fazer com 62 postos de cobrança." Sônia lê e devolve com um bilhete:
+
+"Tire a linha dos postos de todas as folhas. Não há decisão. Falo com o sindicato no dia 20."
+
+Naquela tarde, Neide, cobradora há dezesseis anos, para Renan no pátio. "Li a folha do plantão. Diz que, se o leitor falhar, a gente cobra na mão. E quando ele não falhar?"
+
+O caso é fictício, como os números.
+
+### Ninguém está mentindo ainda
+Sônia tem um bom motivo. Um número solto vira manchete no grupo de mensagens, e três alternativas ainda estão de pé: transferir, treinar para a fiscalização, encerrar. Falar antes do sindicato quebraria um acordo. Neide precisa saber se renova o aluguel em junho. Lia, do plantão, vai pedir às cobradoras que aprendam o aparelho novo, e não quer descobrir com elas que o treinamento tinha outro nome. Renan pode tirar uma linha de uma folha. Ele não pode tirar a pergunta do pátio.
+
+O teste de suficiência, visto antes, dá a resposta técnica: para o plantão, a linha não muda nenhuma ação da madrugada, então pode sair. Só que Neide não lê como plantão. Ela lê como quem vai perder ou não o posto, e para essa leitora a folha ficou insuficiente no instante em que alguém a cortou.
+
+### Três frases para o pátio
+| O que Renan pode dizer | O que acontece depois |
+|---|---|
+| "Não tem nada, fique tranquila." | Alivia hoje. No dia 20, tudo o que ele escreveu vira suspeito, inclusive a hora de voltar ao aparelho antigo |
+| "São 62 postos." | É o fato, e não é a decisão. Quebra o combinado com o sindicato e entrega a Neide um medo sem opções |
+| "Existe um estudo sobre os postos. Não há decisão. Não posso dar detalhes, e quem vai falar com vocês é a Sônia, no dia 20." | É verdade, tem limite e tem data. O pátio passa duas semanas ruins |
+
+Renan não disse nenhuma na hora. Respondeu: "é uma pergunta séria, e eu volto aqui amanhã cedo". Subiu e disse a Sônia: "Eu tiro a linha. Não digo que não há nada. Você me autoriza a terceira frase?".
+
+Sônia autorizou, e mudou uma coisa no próprio plano: antecipou o sindicato para o dia 12.
+
+**O preço.** Foram oito dias de boato em vez de silêncio, e dois motoristas espalharam que eram duzentos postos. Sônia perdeu dias de preparo e foi à mesa com uma alternativa a menos calculada. Renan gastou confiança com ela para guardar a de Neide. A folha ganhou uma linha que quase ninguém escreve: "Esta folha não trata dos postos de cobrança. Sônia fala sobre isso no dia 12."
+
+Calar também pode ser defendido. Se a conversa fosse no dia seguinte, ou se a lei exigisse sigilo até lá, "não posso falar disso, e amanhã você saberá" seria mais honesto que uma explicação pela metade. O que a empresa deve comunicar, a quem e quando, em caso de cortes, é pergunta para o jurídico antes de ser tema de folha.
+
+### O que uma fábrica ouviu, e a outra não
+David Schweiger e Angelo DeNisi acompanharam uma fusão recém-anunciada. Uma fábrica recebeu um programa de comunicação realista sobre o que viria. Outra recebeu informação limitada. Em quatro coletas ao longo do tempo, o programa reduziu os efeitos ruins do anúncio, a diferença se manteve, e algumas medidas voltaram perto do que eram antes [@schweiger1991].
+
+Lemos o resumo. São duas fábricas, e qualquer outra diferença entre elas pode ter ajudado. O estudo também não testa a frase de Renan, que informa pouco. Ele contraria uma crença comum entre quem dirige, a de que dizer cedo só espalha medo. O medo já estava no pátio antes de Neide abrir a boca.
+
+::: exercicio Diga que há algo que não pode dizer
+A sua equipe pergunta se o escritório vai fechar. Você sabe que há um estudo e foi proibida de dar detalhes. Escreva a resposta em até cinco frases, sem mentira e sem quebrar o sigilo. Depois escreva o que pediria a quem impôs o sigilo.
+:::
+
+::: solucao
+Um exemplo: "Há uma conversa sobre o escritório, e eu não posso contar o que sei dela. Nenhuma decisão foi comunicada a mim. Quem vai falar com vocês é a Paula, até o dia 15; se ela não falar, eu aviso que o prazo passou. Até lá, nada muda no trabalho de vocês. O que cada um precisa saber para resolver a própria vida neste mês? Eu levo as perguntas." O pedido a quem impôs o sigilo: uma data, o nome de quem fala, e a permissão para dizer que o assunto existe.
+
+**Correção, de 0 a 5.** Não nega o que sabe (1). Diz que há um limite, sem insinuar o conteúdo (1). Dá data e nome (1). Recolhe as perguntas de quem ouve (1). Pede algo concreto a quem decide (1).
+:::
+
+**Um degrau acima.** Quem é principal negocia o limite antes que a pergunta chegue: ao receber um segredo, sai da sala com a frase que pode dizer. Sem ela, vai improvisar no pátio. Uma diretora na cadeira de Sônia pode reparar na ordem que escolheu. Aprovou a D-12 com o preço, a parada e a volta, e soube dos 62 postos na mesma semana. A folha da diretoria, a que ela assinou, não trazia os postos no campo "o que está em jogo". Se o assunto cabia no estudo, cabia na decisão. O bilhete a Renan tirou uma linha das folhas dos outros. A primeira folha de onde ela sumiu foi a dela.
+
 # agora
 ## Quinze minutos com cada público, antes de escrever
 A folha começa por uma conversa, e não por um modelo. Este roteiro cabe em quinze minutos e vale para os três verbos.

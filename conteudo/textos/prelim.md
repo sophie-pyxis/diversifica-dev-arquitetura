@@ -61,6 +61,53 @@ As definições são desta aula. O que a pesquisa mostra é que a falta de um de
 
 A pergunta que vale uma Preliminar inteira sai desse caso: **a decisão de gastar passa por onde a arquitetura fala?** Se não passa, os princípios são literatura.
 
+## "Pode usar o meu nome"
+Uma rede fictícia tem 22 hotéis. Graça, vice-presidente de operações, patrocina a carta de decisões e dá a Otoniel, o arquiteto principal, a frase que todo mundo quer ouvir: "se alguém resistir, diga que fui eu".
+
+Otoniel usa a frase três vezes em cinco semanas. Funciona no mesmo dia. Na terceira, a carta manda que a situação de cada quarto tenha uma fonte só, o sistema da recepção. Mirtes, que coordena a arrumação dos quartos, escreve: "ciente". No terceiro mês, ele visita os hotéis e descobre que 14 dos 22 mantêm uma planilha paralela. A regra é cumprida no papel por todos.
+
+É a última linha da tabela acima: mandato, patrocínio e nenhuma legitimidade.
+
+**A conversa que faltava.** Otoniel procura Mirtes sem citar ninguém.
+
+- **Otoniel:** O que a planilha sabe que o sistema não sabe?
+- **Mirtes:** Que o quarto foi recusado. Para o sistema, ele está pronto quando a camareira sai. A supervisora entra depois e devolve um em cada nove.
+- **Otoniel:** Por que você não me disse isso em março?
+- **Mirtes:** Você não perguntou. Você disse que era ordem da Graça.
+
+A carta tinha um erro, e o nome emprestado o escondeu. **Quem invoca uma autoridade maior recebe a obediência e perde a objeção.** E a objeção era a informação que faltava à regra.
+
+Gary Yukl e Bruce Tracey pediram a subordinados, pares e chefes que avaliassem como cada gerente os influenciava. Razões, inspiração e consulta foram as táticas mais eficazes para conseguir compromisso. Pressão, aliança com terceiros e invocar a regra ou o direito de mandar foram as menos [@yukltracey1992]. "Foi a Graça que mandou" usa as três últimas de uma vez. Lemos o resumo. É uma associação, e o caminho inverso é possível: talvez as pessoas recorram à ordem justamente quando o caso já está difícil. O quadro completo dessas táticas está em [aula:influencia].
+
+### Quatro meses de patrocínio, e como gastá-los
+Aí vem a notícia: Graça vai dirigir a operação de outro país. Sai em quatro meses. Não é azar raro. Nos órgãos que você verá em "Quebre de propósito", metade das pessoas que já tinham deixado o cargo ficou menos de dois anos e meio [@gao1893, p. 8].
+
+Otoniel pode usar a frase mais vezes, enquanto ela vale. Ou pode listar o que só Graça consegue fazer e que continuará de pé sem ela.
+
+| Pedido a Graça | Por que só ela | Continua sem ela? |
+|---|---|---|
+| Ligar para os 14 hotéis e mandar parar a planilha | Todos obedecem | Não |
+| Pôr na aprovação de verba uma linha: "que decisão da carta isto cumpre?" | A verba é dela | Sim |
+| Apresentar a carta a quem vai substituí-la, com Mirtes na sala | O convite tem o peso dela | Sim |
+| Reconhecer em público que a regra dos quartos estava errada | O erro saiu em nome dela | Sim |
+
+Ele leva os três últimos e deixa o primeiro de fora. A regra muda: a fonte é o sistema da recepção, **depois** da supervisora. As planilhas morrem quando ele tiver esse campo, em junho.
+
+**O preço.** Até junho há duas fontes, contra um princípio que a carta traz em negrito. Graça ficou contrariada: queria deixar o assunto resolvido, e recebeu um pedido de desculpa para assinar. E a sucessora pode ler a carta e recusar. Otoniel prefere saber disso com Graça ainda no prédio.
+
+Há um caso em que o nome deve ser usado sem demora: quando a regra protege alguém de dano e não há tempo de convencer. Nesse caso, quem patrocina fala pessoalmente. Recado é pouco para o que é grave.
+
+::: exercicio O patrocinador que sai em sessenta dias
+Seu patrocinador se aposenta em sessenta dias. Você tem três pedidos na gaveta: que ele cobre um diretor que não responde; que ele inclua a arquitetura na aprovação de contratos; que ele elogie a sua equipe na festa de fim de ano. Escolha um, escreva o pedido em quatro frases e diga o que fará com os outros dois.
+:::
+::: solucao
+O segundo muda um processo, e continua de pé. Uma versão: "Em sessenta dias, a carta perde a sua voz e fica só com o que estiver escrito. Peço uma linha no formulário de contratos: que decisão da carta este contrato cumpre. Quem responde é a área que pede, e não nós. Pode assinar comigo e com quem vai ficar no seu lugar?". O diretor que não responde merece uma visita sua, para saber por quê. O elogio, peça já e em particular: que ele diga a cada pessoa o que viu.
+
+**Correção, de 0 a 5.** Escolhe o que sobrevive à saída (2). Inclui quem vai suceder (1). Não gasta o nome dele em uma briga que ainda é sua (1). Diz o custo para quem vai preencher a linha (1). A versão acima perde o último ponto: não fala do trabalho novo.
+:::
+
+**Um degrau acima.** Quem é principal conta quantas vezes usou o nome de outra pessoa no trimestre. Se o número sobe, a carta está perdendo força própria. Graça, do lugar dela, tem uma pergunta mais incômoda: por que ofereceu o nome, e não a presença? "Diga que fui eu" custa uma frase e deixa o arquiteto sozinho com a raiva. Uma hora na sala com Mirtes, em março, teria mostrado o quarto recusado antes de a regra sair.
+
 ## Nem todo efeito sobre os outros pede uma decisão coletiva
 É tentador mandar ao fórum tudo o que afeta mais alguém. Buchanan e Tullock discordam com um exemplo doméstico. A cor do carro da sua colega afeta um pouco o seu dia. Ainda assim, você prefere que ela escolha sozinha, porque a alternativa seria uma assembleia sobre cores que também alcançaria o seu carro [@buchanan1962, cap. 5].
 

@@ -473,6 +473,53 @@ Paula Jarzabkowski e Sarah Kaplan dão a explicação mais ampla. Uma ferramenta
 A peça da diretoria que propõe está sempre em gênese, e a da rival, em commodity. As fichas de evidência aparecem só para as posições contestadas. O mapa mudou depois da decisão, e não antes.
 :::
 
+## Dois mapas da mesma feira, e quem segura a caneta
+Na quinta-feira, a parede da Feira da Serra tem dois mapas. Foram feitos na mesma semana, por gente séria, sobre as mesmas peças.
+
+| Peça | No mapa de Talita, das entregas | No mapa de Jonas, das barracas |
+|---|---|---|
+| Hora de chegada | Sob medida: construir | Produto: contratar |
+| Prever sobras | Produto: contratar | Gênese: construir |
+
+A verba dá para construir **uma**. Cada mapa manda construir a peça de quem o desenhou. Olhe de novo os três sinais do exemplo acima: o primeiro está na parede.
+
+Seria cômodo concluir que os dois trapacearam. Não foi assim. Talita testou dois produtos de rota nas ladeiras e viu os dois errarem. Dos programas de previsão de sobras, ela só leu os anúncios. Jonas fez o contrário. Joga fora comida toda semana e já ouviu três vendedores que não entendem de feira. Sobre rotas, leu os anúncios. Cada um conhece os defeitos das ofertas da própria área e as promessas das ofertas da outra. Um mapa honesto feito de um lado só sai torto do mesmo jeito.
+
+### "E você, Marli, trabalha para quem?"
+Marli vai juntar os dois mapas em um. Antes que comece, Jonas pergunta. As horas dela saem da verba das entregas, e isso todo mundo sabia sem dizer.
+
+Marli tem três saídas razoáveis.
+
+**Declarar e seguir.** "Minhas horas são pagas pela Talita. Vou me esforçar para ser justa." É o costume, e parece suficiente.
+
+**Sair.** Chamar alguém de fora para desenhar tudo. Custa três semanas, e a pessoa não conhece nem a ladeira nem o tomate.
+
+**Declarar e largar a caneta onde ela decide.** Marli conduz a conversa e desenha as peças em que ninguém discorda. Para as duas em disputa, Talita procura fatos sobre previsão de sobras, e Jonas, sobre hora de chegada. Depois, uma cooperativa vizinha, que não ganha com nenhuma das duas, posiciona as peças lendo só as fichas, sem saber quem escreveu.
+
+### Declarar o interesse ajuda ou atrapalha?
+A primeira saída tem um problema medido. Daylian Cain, George Loewenstein e Don Moore mostraram, em um experimento, que quem recebe um conselho desconta pouco o interesse de quem o dá, mesmo avisado. E que o aviso pode piorar o conselho: quem declarou sente que já cumpriu a obrigação e exagera mais [@cain2005].
+
+A história não acaba ali. Em 2019, Sunita Sah publicou uma série de estudos em que a declaração ora aumentou, ora diminuiu a parcialidade. Dependia do que as pessoas entendiam ser o costume daquele lugar: "primeiro quem me consulta" ou "cada um por si". Entre profissionais de finanças e de medicina, declarar **em geral diminuiu** a parcialidade [@sah2019].
+
+Dos dois trabalhos lemos o resumo, e nenhum trata de mapas. Juntos, eles sugerem que a declaração de Marli é necessária e não encerra o assunto. Ela funciona melhor onde já se espera que quem conduz sirva à sala inteira. E não substitui uma leitura feita por quem não tem o que ganhar.
+
+### O que ficou decidido
+Marli escolheu a terceira. As fichas trocadas renderam uma surpresa em cada lado. Jonas achou um serviço de rotas que aceita marcar ladeiras. Talita descobriu que nenhum programa de sobras lê venda feita em dinheiro. A cooperativa vizinha pôs as duas peças em "sob medida". O mapa, portanto, não desempatou. A decisão passou para onde devia estar: quantas famílias esperam em casa, quanta comida vai fora e quem responde pela escolha.
+
+**O preço.** Uma semana a mais. Talita disse a Marli, com alguma mágoa: "eu pago as suas horas e saí com menos do que tinha". Uma pessoa de fora viu números que a feira não costuma mostrar. E a sala perdeu o conforto de deixar um desenho decidir por ela.
+
+::: exercicio Declare e largue
+Você conduz uma escolha entre duas ferramentas. Uma delas é da área que paga o seu salário. Escreva a sua fala de abertura em até cinco frases: o interesse, o que você fará, o que **não** fará, quem fará no seu lugar e como alguém pode contestar.
+:::
+
+::: solucao
+Um exemplo: "Antes de começar: sou paga pela área de Operações, que prefere a ferramenta A. Vou conduzir a conversa e cuidar do prazo. Não vou dar nota nem escrever a comparação final. Quem dá as notas são a Vera e o Caio, que não usam nenhuma das duas, e eles recebem as fichas sem o nome de quem escreveu. Se acharem que puxei a conversa para um lado, digam na hora ou à Joana, que responde pela decisão."
+
+**Correção, de 0 a 5.** Diz o interesse com o fato, e não com "posso ter algum viés" (1). Separa o que conduz do que não decide (1). Alguém sem interesse faz a parte sensível (1). Há um caminho para contestar que não passa só por você (1). Diz quem responde pela decisão (1).
+:::
+
+**Um degrau acima.** Uma principal trata a neutralidade como arranjo, e não como virtude: pergunta quem paga, quem escolhe as peças e quem desenha por último, antes de prometer isenção. Quem dirige a feira tem outra pergunta a responder. Abriu uma verba para "a peça mais estratégica" e pediu que cada área defendesse a sua. Depois, pôs as horas de quem faz a ponte na conta de uma delas, porque era ali que havia saldo. Os dois mapas tortos são a resposta certa a esse pedido. Pagar a ponte com dinheiro comum custa pouco, e é o tipo de decisão que ninguém nota até o dia em que alguém pergunta para quem Marli trabalha.
+
 ## A teoria rival tem mais evidência, e o efeito também é pequeno
 A teoria dos custos de transação já foi testada centenas de vezes. Russell Crook e colegas juntaram 143 estudos em uma metanálise. As previsões centrais se confirmam: ativo específico, incerteza sobre o comportamento e frequência vêm com mais integração. E organizar do jeito previsto vem com desempenho melhor, em uma correlação corrigida de **0,13** [@crook2013, p. 71]. As autorias descrevem o efeito como real e modesto, e pedem que a teoria seja somada a outras [@crook2013, p. 73].
 

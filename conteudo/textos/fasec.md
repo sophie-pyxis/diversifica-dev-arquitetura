@@ -200,6 +200,55 @@ A epidemiologia conhece o problema desde que passou a usar exames de triagem. Ro
 Os 4% e os 10% vieram de uma amostra e têm a própria margem. A correção supõe que o erro seja o mesmo o mês todo. Se a regra do canal mudou no dia 15, faça duas contas. E a correção conserta a média: ela não diz **quais** pessoas foram contadas errado.
 :::
 
+## O dia em que o número certo é o pior
+O conserto de um relógio parece assunto de dados. Veja o que acontece com ele em uma distribuidora de energia fictícia, que promete religar a luz em até 4 horas.
+
+Safira, a arquiteta principal, descobre que o relógio começa quando a equipe de campo é **despachada**. Entre a primeira ligação de quem ficou no escuro e o despacho passam, em média, 35 minutos. A folha da promessa diz "da queda à volta". Ela corrige a regra e refaz o último mês.
+
+| Régua | Quedas | Religadas em 4 horas | Taxa |
+|---|---|---|---|
+| Começa no despacho | 12.000 | 10.920 | 91% |
+| Começa na primeira ligação | 12.000 | 9.360 | 78% |
+
+Ninguém trabalhou pior. São 1.560 casas que já esperavam mais de quatro horas e agora aparecem. A meta é 90%.
+
+### Seis semanas ruins para uma boa notícia técnica
+Valter, diretor de operação, pede que a mudança espere. A assembleia de acionistas é em seis semanas. E há algo que o incomoda mais: o prêmio das equipes de campo depende dos 90%. "Tem gente que sobe em poste no temporal. Vou dizer que perderam o prêmio porque você trocou o relógio?"
+
+A área de relações com clientes quer publicar já. Ouve todo dia a frase "vocês dizem quatro horas e eu esperei cinco". A imprensa terá a manchete pronta: *serviço piora 13 pontos*. E a empresa vizinha, que usa a régua do despacho, vai parecer melhor.
+
+Cada um tem razão em alguma coisa, e quem ficou no escuro não está na sala.
+
+### Quem procura mais, acha mais
+A medicina tem um caso medido desse castigo. Nos hospitais dos Estados Unidos, a taxa de trombose depois de cirurgia era um indicador público de qualidade. Karl Bilimoria e colegas cruzaram dados de 2.786 hospitais. Os que pediam mais exames de imagem achavam mais tromboses: 13,5 por mil no quarto que mais procurava, contra 5,0 no que menos procurava. Os hospitais com mais sinais de boa estrutura seguiam mais a prevenção e tinham taxa **pior**, 6,4 contra 4,8 por mil [@bilimoria2013]. O nome é viés de vigilância. Quem lesse a tabela escolheria o hospital que olha menos.
+
+Lemos o resumo. São associações, e parte da diferença pode vir de pacientes mais graves. Trazer isso para um relógio de religação é leitura nossa. O mecanismo é o que interessa: **uma medida que melhora pune quem a melhorou, se ninguém avisar que a régua mudou.**
+
+### O que Safira pode decidir, e o que não pode
+Ela pode dizer que régua corresponde à promessa. Não pode publicar passando por cima de um diretor, nem prometer às equipes um prêmio que é da folha de pagamento. E há uma parte que não se negocia com ninguém: o que já foi informado ao regulador com a régua antiga. Isso vai ao jurídico no mesmo dia, com os dois números, antes de qualquer conversa sobre data.
+
+Para o resto, ela leva a Valter uma proposta de quatro linhas.
+
+1. As duas réguas saem juntas por três meses, na mesma página. O cuidado com essa conta dupla está em [aula:fasea].
+2. O prêmio das equipes segue a régua antiga até dezembro. Depois, muda a meta junto com o relógio.
+3. Os 35 minutos viram trabalho com responsável. São da central de atendimento, e não de quem sobe no poste.
+4. Quem anuncia é Valter, antes da assembleia, e não depois.
+
+A quarta é a mais dura. "Descobrimos que contávamos errado" dito por ele em maio é uma correção. Descoberto por um acionista em julho, é outra coisa.
+
+**O preço.** A manchete saiu do mesmo jeito. A empresa vizinha continuou com 92% no quadro da associação do setor. E Valter fez o anúncio sem citar o nome de Safira, o que a chateou, até ela notar que ele também não citou o da central de atendimento.
+
+::: exercicio O anúncio de cinco frases
+Uma biblioteca promete devolver em 3 dias a resposta a pedidos de compra de livros. Contava só os dias em que a comissão se reunia. Contando todos os dias, a taxa cai de 88% para 61%. Escreva o anúncio aos leitores, em até cinco frases, e diga quem deveria assiná-lo.
+:::
+::: solucao
+Uma versão: "Até junho, contávamos só os dias de reunião da comissão. Contando os dias em que você espera, respondemos no prazo a 61% dos pedidos, e não a 88%. O trabalho não piorou; a conta antiga é que não era a sua. Publicaremos os dois números até setembro. A comissão passa a se reunir duas vezes por semana, e em outubro dizemos se adiantou". Assina a direção da biblioteca, que prometeu os três dias, e não a pessoa que achou o erro.
+
+**Correção, de 0 a 5.** Dá os dois números e diz qual corresponde à espera (2). Separa mudança de régua de mudança de serviço (1). Diz o que será feito com a diferença (1). Assina quem prometeu (1).
+:::
+
+**Um degrau acima.** Uma principal prepara a queda antes de consertar a régua: quem perde dinheiro com ela, quem vai perguntar, quem fala primeiro. A presidente da distribuidora decide, na primeira reação, se haverá um segundo conserto. Se a pergunta dela for "por que caiu?", as outras áreas vão guardar os seus relógios. Se for "o que mais estamos medindo do nosso lado?", alguém levanta a mão. E o prêmio atrelado aos 90% foi ela quem assinou, sem perguntar onde o relógio começava.
+
 ## O dia em que 118 e 118 não eram a mesma coisa
 Agora a conciliação de uma terça-feira, já depois do piloto, com mais agências e perto do dobro do movimento. O canal diz que mostrou "aberta" para 118 pedidos. O central diz que ativou 118 contas. A equipe compara pelo número do pedido.
 

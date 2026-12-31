@@ -404,6 +404,47 @@ Kotusev trata a contradição como prova de que a edição é maquiagem. Ele é 
 
 **O que fazer.** Quando dois documentos discordam, a sua organização decide e escreve: "Para a ordem das fases, seguimos o guia tal, nesta edição, por este motivo". Uma linha. O silêncio deixa a decisão com quem falar mais alto na reunião.
 
+## Cada diretoria trouxe o seu guia
+Em um terminal portuário fictício, de grãos, Evandro dirige as obras do pátio e Selma, os serviços digitais. Faltam cinco semanas para a safra. A equipe de Selma quer pôr no ar a marcação de horário dos caminhões em três. Evandro exige a arquitetura de tecnologia fechada e assinada antes de qualquer mudança que toque o pátio.
+
+Os dois abrem a mesma coleção. Ele cita o documento do método, que traz uma sequência recomendada. Ela cita o guia de agilidade, em que as fases não precisam seguir a sequência [@kotusev2023, p. 2-3]. As duas citações existem, como a tabela acima mostrou. E os dois se viram para Iracema, a arquiteta principal, que mantém o índice: "o que o TOGAF diz?".
+
+É uma pergunta lisonjeira. Responder faz de Iracema a juíza do pátio.
+
+### O que cada um está protegendo
+Há dois anos, uma troca no sistema da balança parou a entrada por nove horas, com 140 caminhões na estrada. Evandro atendeu o telefone naquela noite. Quando diz "fase D", quer dizer "nunca mais".
+
+Selma recebe outro tipo de mensagem. Motoristas dormem na fila, sem banheiro, porque ninguém sabe a que horas serão chamados. Para ela, cinco semanas de documento são cinco semanas de gente no acostamento.
+
+Nenhum dos dois quer discutir a ordem das fases. O guia entrou na conversa como munição.
+
+### Quem escolhe o fórum, e o fórum que se escolhe
+A antropologia do direito conhece a cena. Nos anos 1970, Keebet von Benda-Beckmann estudou a disputa por um viveiro de peixes em uma aldeia de Sumatra. Havia tribunais do Estado, autoridades do costume, chefias da vizinhança. As pessoas levavam o caso à instância em que esperavam ganhar. Ela notou também o movimento contrário: as instâncias usam as disputas para os próprios fins políticos. Christian Lund, ao reler o trabalho quarenta anos depois, tira a consequência: quem reconhece um direito é, no mesmo ato, reconhecido como quem pode reconhecê-lo. A autoridade cresce com os casos que recebe [@lund2021, p. 414-416].
+
+Lemos o ensaio de Lund, e não o artigo original. Uma aldeia com vários direitos não é uma empresa com vários guias. Mas a pergunta serve para Iracema: **quem ganha se eu responder?** A equipe de arquitetura ganha. Vira o lugar aonde as diretorias vão brigar, e o próximo conflito já chega pronto, com a citação sublinhada.
+
+### A resposta que devolveu a cadeira
+"A coleção sustenta os dois. Ela não vai escolher por vocês, e eu também não vou fingir que escolheu. A pergunta é outra: se o pátio parar às dez da noite, quem atende e em quantos minutos volta ao que era?"
+
+Selma achava que voltava em vinte minutos, e nunca tinha testado. Evandro perguntou se dava para usar uma portaria só, das quatro. Em uma hora saiu um combinado: uma portaria, à noite, com a volta ensaiada antes. E uma linha no índice, na forma que esta aula pede:
+
+*Ordem das fases. Mudança que se desfaz em menos de 30 minutos, com a volta ensaiada: segue o guia de agilidade. Mudança que toca balança ou carregador de navio: segue a sequência do método. Motivo: o que custa caro é parar o pátio. Assinam Evandro e Selma, em 4 de março.*
+
+Repare em quem assina. Se fosse Iracema, a regra seria uma opinião da arquitetura, e a primeira diretoria contrariada procuraria outro intérprete.
+
+**O preço.** Três portarias ficaram sem a marcação durante a safra. Evandro aceitou um risco que preferia não ter. E Iracema abriu mão de uma autoridade que lhe ofereceram de graça. No mês seguinte, uma dúvida parecida foi resolvida sem ela, com um critério que ela acha pior.
+
+::: exercicio Duas citações, uma briga
+A área de compras cita um guia de blocos prontos para exigir um produto de mercado. A equipe de dados cita outro, da mesma coleção, para pedir um modelo próprio. Perguntam a você quem leu certo. Escreva a resposta em até cinco frases, e a linha do índice que proporia.
+:::
+::: solucao
+Uma versão: "Os dois leram certo, e os guias não foram escritos para decidir entre vocês. Compras, o que aconteceu da última vez que fizemos em casa? Dados, o que o produto de mercado não consegue guardar? Proponho decidir pelo que custa mais a trocar depois. Escrevam a regra juntos, e eu registro". Linha: "Bloco pronto quando o dado sai inteiro em um mês; modelo próprio quando não sai. Assinam Compras e Dados".
+
+**Correção, de 0 a 5.** Diz com honestidade que os textos permitem as duas leituras (1). Pergunta o que cada lado teme, em vez de comparar citações (2). Propõe um critério que não é o nome de um guia (1). Quem assina são as partes, e não quem mantém o índice (1). Escolher um vencedor pela data do documento, sem perguntar nada, vale no máximo 1.
+:::
+
+**Um degrau acima.** Uma principal conta as disputas que chegam com citação pronta e lê o aumento como alerta: talvez o índice tenha virado tribunal. Um presidente reconhece ali uma falta sua. Ele deu a Evandro a meta de não parar o pátio, a Selma a de acabar com a fila, e não disse qual cede quando as duas se encontram. O guia foi chamado para decidir o que a direção deixou em branco.
+
 ## Duas pesquisas independentes toparam com o mesmo muro
 Kotusev poderia estar implicando. Vale procurar quem leu o texto com outro propósito e tropeçou nele.
 

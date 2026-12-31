@@ -408,6 +408,45 @@ O Brasil adotou a mesma ideia para companhias abertas. Em dissertação na Unive
 
 Três consequências para o seu registro. Recuse justificativas que repetem a escolha, como "não usamos porque não é usado aqui". Dê a leitura a alguém que possa devolver. E guarde o que a pesquisa também mostra: desvio explicado não é falha do sistema. Um código seguido por todos em tudo provavelmente não está pedindo nada difícil.
 
+## As fichas de sexta-feira
+Uma fabricante fictícia de elevadores tem três escritórios regionais de engenharia. O método pede uma ficha antes de cada mudança de projeto: que outra parte ela afeta, e quem dessa parte foi ouvido. A regional Sul entregou 48 fichas em 48 mudanças. A matriz projetou o número em um telão e decidiu levar a ficha, sem cortes, às outras duas.
+
+Teodora, a arquiteta principal, abre os arquivos para preparar a expansão. Das 48, **41 foram preenchidas em uma sexta-feira, entre as quatro e as cinco da tarde**. São 85%. As mudanças aconteceram em todos os dias da semana.
+
+Ela telefona a Norberto, que chefia a regional. Ele não tenta negar. "A conversa existe. É na terça, por telefone, com a oficina. A ficha a gente preenche depois, porque vocês contam ficha."
+
+Repare no que ele fez. **Adaptou o método, e muito bem**: trocou um papel por uma conversa que funciona. E escondeu a adaptação atrás do papel. Por fora, a regional Sul é a prova de que o método não precisa de cortes.
+
+### Primeiro, separar o que não espera
+Antes de pensar em Norberto, Teodora separa as fichas por assunto. Seis das 48 tratam da ligação com o comando do freio. Ali a ficha é evidência de segurança, com data, e uma data errada pode importar a quem anda de elevador. Essas seis vão no mesmo dia à responsável técnica, que decide o que refazer. **Isso não depende de simpatia, de acordo nem de anistia.** Se a sua empresa tem uma obrigação dessas, o caminho é a área que responde por ela.
+
+As outras 42 são documento de coordenação. É sobre elas que existe escolha.
+
+### Por que gente cuidadosa fura a regra
+Elizabeth Morrison entrevistou pessoas sobre regras que tinham quebrado para ajudar. Achou três motivos: trabalhar com mais eficiência, socorrer um colega e atender bem um cliente. Em um experimento com cenários, isso foi mais provável com autonomia e quando os colegas faziam o mesmo [@morrison2006]. Lemos o resumo. A regional Sul tem os dois.
+
+Andrew Hale, David Borys e Mark Adams, que estudam regras de segurança, põem no começo da gestão de regras uma tarefa que quase ninguém faz: observar como elas são usadas, e avaliar, redesenhar ou jogar fora as ruins. Lembram que pouquíssimas regras não têm exceção, e que lidar com as exceções é parte do trabalho [@hale2015, p. 4, 7 da versão aberta]. O texto foi encomendado por um centro de pesquisa favorável a reduzir regulação, e convém ler com isso em mente. A ideia de olhar o uso antes de cobrar o uso sobrevive à ressalva.
+
+### Contar, calar ou abrir a porta
+Se Teodora contar à matriz o que viu, sem mais nada, Norberto vira o homem que falsificou fichas, e as outras duas regionais aprendem a espalhar os horários. Se calar, as duas recebem uma obrigação que nem a regional modelo cumpre.
+
+Ela vai a Hermínia, a diretora de engenharia, e propõe uma terceira coisa, com Norberto avisado antes: durante 30 dias, cada regional diz como coordena de verdade. O que for contado nesse prazo não gera punição, exceto o que tocar segurança. Depois, a ficha muda. A proposta de Norberto entra no registro de adaptação com o verbo certo, **trocar**: conversa às terças, com uma linha escrita na hora, por quem ouviu, e não por quem mudou.
+
+Hermínia pergunta: "e se eu prometer isso e aparecer algo que eu não consiga perdoar?". É uma boa pergunta. A resposta foi escrever antes o que ficava de fora do perdão, em três linhas, e entregar às regionais junto com o convite.
+
+**O preço.** A diretora perdeu a vitrine e teve de explicar à presidência que os 100% não eram o que pareciam. Norberto recebeu uma advertência por escrito pelas seis fichas do freio, e achou injusto. A regional Norte contou três atalhos. A do Centro disse que estava tudo em ordem, e Teodora não sabe se acredita.
+
+::: exercicio O convite de trinta dias
+Você descobriu que metade das atas de um fórum é copiada da anterior. Escreva o convite às equipes, em até seis linhas, com o que está coberto, o que não está e o que acontece no fim do prazo.
+:::
+::: solucao
+Uma versão: "Até 30 de abril, contem como vocês decidem de verdade, com ata ou sem ela. O que disserem não será usado contra ninguém. Ficam de fora decisões que envolvam dado de cliente ou contrato: se houver alguma, falem comigo hoje, e a área responsável cuida. Em maio, a ata muda para o que vocês mostrarem que funciona, ou acaba. A primeira a contar sou eu: li atas repetidas por um ano e não disse nada".
+
+**Correção, de 0 a 5.** Diz o limite do perdão antes, e não depois (2). Tem data de começo e de fim (1). Promete uma mudança no método, e não só tolerância (1). Quem convida assume a própria parte (1).
+:::
+
+**Um degrau acima.** Uma principal desconfia de adesão perfeita e lê os horários antes de ler os textos. Hermínia tem algo mais difícil para admitir. Ela perguntou "quantas fichas?" todos os meses, durante um ano, e nunca "o que uma ficha mudou?". A sexta-feira às quatro foi uma resposta exata à pergunta dela. Se a próxima versão for cobrada do mesmo jeito, a conversa das terças também vai ganhar uma ficha preenchida na sexta.
+
 ## Casos brasileiros: a arquitetura chega em casas que já têm mobília
 **A Câmara dos Deputados, vista em 2013.** Uma monografia de especialização na Universidade Federal de Minas Gerais fez uma pergunta que quase ninguém faz antes de adotar um método: o que dele já existe aqui com outro nome? O autor comparou 40 entidades do modelo de conteúdo do TOGAF 9.1 com a gestão estratégica da casa. Cinco estavam presentes e formalizadas, 13 existiam em parte, e 22 não existiam ou eram informais [@falcao2013, p. 39-40]. Ou seja, 45% já estava lá em algum grau, sem que ninguém tivesse adotado o TOGAF. A comparação foi feita por uma pessoa, que conhecia a casa, e a conclusão do autor é favorável à adoção.
 

@@ -316,6 +316,44 @@ There are three answers, and each charges its price.
 
 The window usually wins when the error is a nuisance, and the version when it is serious. Whichever you choose, it belongs to the circle of the portfolio sponsor, and not to one of the teams. This is the subject missing from many iteration plans: they draw the return within one piece of work, and the damage lies between them.
 
+### The team that redoes the work is always the same one
+The three answers above look after the decision. What is missing is looking after the people underneath it.
+
+In the public transport of a fictional metropolitan area, five teams use the same definition of a **journey**: what counts as a single trip, with a single payment. In nine months it was reopened four times. Twice by the bus team, once by the app team, once by the social fares team. Every time with a reason. Leocádia, the principal architect, went to look at the weeks.
+
+| Team | Reopenings it asked for | Weeks per reopening | Total |
+|---|---|---|---|
+| Metro gates | 0 | 3 | 12 |
+| Buses | 2 | 1 | 4 |
+| App | 1 | 0.5 | 2 |
+
+Social fares asked for one and redid nothing, because its rule lives in someone else's register. The fifth team, reports, redid nothing either. That makes 18 weeks, and the gates team paid two thirds of them without having asked for any. The reason is not slowness: somebody has to go to each station in the small hours.
+
+The fifth reopening arrives in March, with Adriel, from social fares. The lift at a station breaks down, a passenger in a wheelchair goes round by another line, passes the two-hour transfer limit and pays again. There are close to 300 such charges a week. Josefa, who heads the gates team, answers in one line: "No. Enough."
+
+It is the fairest request of the five, and it got the only no. Josefa is not refusing the person who pays twice. She is refusing three more weeks of small hours for the same team, and nobody asked her anything the four times before. Adriel sees a wrong charge, with a victim and an amount, and a colleague saying no.
+
+**What the window solves, and what it leaves hurting.** Leocádia proposes two dates a year, January and July. The changes in between go in together. A joint change costs the gates team 4 weeks, and not 3. For the four past reopenings, that would be 8 weeks instead of 12. But July is 17 weeks away. At R\$ 4.40 a charge, that is 300 × 17 × 4.40, or R\$ 22,440 taken from people who already had a broken lift.
+
+So the agreement separated two things that the word "reopen" was mixing. The **harm** does not wait: the charge is refunded within two days, by a routine that does not touch the gates. The **definition** waits for the window. And a line went in that nobody had asked for: whoever redoes the work is paid from the programme's reserve, and not from their own budget. Josefa got two people on loan in July.
+
+Why not charge whoever reopens? It looks fair, and it teaches people to keep quiet. It is the club that hides the return, which you will meet in "Break it on purpose".
+
+Nancy Staudenmayer, Marcie Tyre and Leslie Perlow studied three technology organisations where the problems were well known and nobody was solving them. Change came only after some event that altered the usual rhythm of work. Such a pause, they say, acts as a trigger, frees resources, coordinates people and shows that the matter is serious [@staudenmayer2002]. It is an argument in favour of the window: a window is a pause you can schedule. We read the abstract. There are three cases, and the pauses there were not always planned. That a date in the calendar has the same effect is our bet.
+
+**The price.** Until July, passengers in wheelchairs advance the money and check whether it came back. That is worse than not being charged, and Adriel insisted that the minutes say so in those words.
+
+::: exercicio Who paid for the returns?
+A definition was reopened three times. Team A asked for two and spends 1 week each time. Team B asked for one and spends 2. Team C asked for none and spends 5. Work out each team's share and write what you would say to C before the fourth reopening.
+:::
+::: solucao
+A spent 3 weeks, B spent 6 and C, 15. The total is 24, and C paid 62.5% without having asked for anything. A possible message: "I counted the weeks: of the 24, fifteen were yours, and you asked for none of the three returns. The fourth has a reason. Before setting the date, I want to know from you what can be combined and what help you need. The help comes from the programme."
+
+**Marking, from 0 to 5.** The sum is right (1). Shows the number to C before asking (1). Does not treat C's resistance as ill will (1). Separates what is urgent from what can wait (1). Says where the resources come from (1).
+:::
+
+**One step up.** A principal follows not only how many returns there are, but **whom they fall on**. The programme director has another sum to do. She approved the four reopenings, one at a time, and on each sheet the cost was "small". No sheet said that it was the same team. She also gave every team a target for what it delivers, and none for what it causes in the others. Josefa learned to say no because it was the only way of being seen.
+
 ## Freezing piece by piece
 Between fixing everything and leaving everything open there is a path used in engineering. One of the companies that Unger and Eppinger visited, in the defence sector, practised a **progressive freeze**: it fixed in parts whatever was already well defined and unlikely to change, and let the next work start from there [@unger2009, p. 394].
 

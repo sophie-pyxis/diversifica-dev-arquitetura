@@ -536,6 +536,51 @@ Márcio Noveli e Daniela Bellini entrevistaram três executivos de uma central d
 
 No banco público estudado por Torres, a ordem calculada orienta e o comitê decide. Isso não é um defeito. O defeito é não guardar **quando e por que** o comitê decidiu diferente. Essa lista, lida um ano depois, ensina mais do que a planilha: mostra o que a direção sabe e as colunas não contam.
 
+## Os R\$ 600 mil que sobraram em novembro
+O Banco Alameda comprou A e D: conferência de renda e mesa maior. Comprometeu R\$ 1,9 milhão dos R\$ 2,5 milhões. Sobraram R\$ 600 mil, que voltam para a matriz se não forem comprometidos até 20 de dezembro.
+
+Na segunda-feira, a lista de capacidades tem uma novidade: "Conferir renda, fase 2: R\$ 600 mil, aprovado". Ninguém viu a reunião. Não houve reunião. Tomás encontrou Regina, a diretora, na fila do café, contou que o aplicativo podia melhorar mais dois pontos, e ela disse "faz".
+
+Lúcia, de risco, liga para Clarice, que cuida do mapa: "Passei três semanas escrevendo fato, ponte e contrário para a garantia. Era só tomar café?"
+
+### Façam a conta antes da indignação
+Clarice calcula as duas pontas, com os números que o banco já tinha.
+
+- **Fase 2 da renda.** Se a desistência cair de 32% para 30%, chegam 7.000 propostas à mesa, o limite exato dela. São 200 a mais por mês, 90 contratos, e $90 \times 12 \times 684 = 738.720$ reais por ano.
+- **Garantia, só uma parte.** A melhoria inteira custa R\$ 900 mil. Com 600, dá para cobrir dois terços dos contratos: $864.000 \times 2/3 = 576.000$ reais por ano.
+
+Tomás pode ter razão. A ideia dele rende mais, **se** os dois pontos vierem. E é essa a parte que falta: a fase 2 não tem ficha, e a conta supõe que essas pessoas pagam tão bem quanto as outras. "Mais dois pontos" saiu de uma conversa, e a garantia tem uma amostra de cem contratos.
+
+Os interesses são todos decentes. Tomás viu dinheiro prestes a ir embora e correu. Regina quer fechar o ano com a verba usada, porque a devolvida costuma ser descontada da seguinte. Lúcia acredita na regra que aceitou e não tem o hábito de procurar a diretora fora da pauta. Davi, da mesa de análise, ainda não soube que ela vai trabalhar no limite.
+
+### O dinheiro que sobra segue outro caminho
+Markus Glaser, Florencio Lopez-de-Silanes e Zacharias Sautner tiveram acesso raro: cinco anos de verba planejada e verba gasta nas vinte unidades de um conglomerado, e uma pesquisa com quem as dirigia [@glaser2013, p. 4-5 da versão de 2011]. Quando a matriz recebia um dinheiro inesperado, as chefias com mais poder e mais ligações aumentavam o investimento cerca de 40% mais que as outras [@glaser2013, p. 34 da versão de 2011]. Na versão publicada, essas unidades tiveram depois desempenho e produtividade menores. Quem foi entrevistado contou também que a aprovação ficava mais frouxa nesses períodos.
+
+É uma empresa só, com sobras enormes. E há um estudo que impede a conclusão fácil. Ran Duchin e Denis Sosyura olharam empresas grandes dos Estados Unidos e viram que ter ligação com a presidência trazia mais capital. Onde a governança era fraca, isso piorava o investimento. Onde era difícil obter informação, **melhorava**, porque a conversa informal levava ao alto o que o papel não levava [@duchin2013]. Deste lemos o resumo.
+
+A fila do café, então, faz duas coisas ao mesmo tempo: informa e fura. O trabalho é guardar a primeira sem pagar pela segunda.
+
+### Três dias
+Clarice leva a Regina uma proposta que não começa por "você errou":
+
+"O Tomás pode estar certo, e a conta até o favorece. Queria que ele ganhasse por um caminho que os outros reconheçam. Até quinta, quem quiser os 600 traz uma página, com o que derruba a própria nota. Você decide na sexta, e a lista mostra o motivo."
+
+Regina podia manter o "faz": a palavra dela vale, e o prazo é curto. Aceitou os três dias. Na sexta, escolheu a fase 2, com metade do dinheiro presa a um teste de quatro semanas, e pôs a garantia inteira como a primeira da verba seguinte.
+
+**O preço.** Regina voltou atrás em um sim, e Tomás disse ao time que a palavra dela durou dois dias. Lúcia suspeita que os três dias foram teatro, já que o vencedor é o mesmo. O argumento contra essa suspeita está no papel: metade da verba agora pode parar, e antes não podia. Se a garantia não vier em janeiro, ela terá tido razão.
+
+::: exercicio A sobra do ano
+Sobraram 300 mil na sua área, a três semanas do fim do ano. Um gerente próximo de você pediu primeiro e tem um bom projeto. Escreva a mensagem que manda a todas as áreas, em até seis frases. Diga também o que responde ao gerente, em uma.
+:::
+
+::: solucao
+Um exemplo: "Temos 300 mil para comprometer até o dia 20. Já recebi um pedido, do Ivan, e ele concorre como os outros. Mande até quarta uma página: o fato, quanto custa, o que acontece se der certo e o que mostraria que não deu. Vale a segunda parte de algo da nossa lista. Projeto que não termina com 300 precisa dizer de onde vem o resto. Respondo na sexta a todos, com o motivo." Ao gerente: "Gostei da ideia, e ela fica mais forte se ganhar à vista de todos".
+
+**Correção, de 0 a 5.** Todos ficam sabendo do dinheiro e do prazo (1). O pedido já feito aparece, sem vantagem (1). O critério vem antes das propostas (1). Prevê o custo que continua depois (1). A resposta ao gerente é honesta e não promete (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve a regra da sobra em janeiro, quando ainda não existe sobra nem candidata: a fila da lista vale também em dezembro, e furá-la exige uma página. Uma diretora na cadeira de Regina pode ir uma casa além. A matriz toma de volta o que não foi gasto, e por isso novembro premia quem tem ideia pronta e acesso. Regina reclama dessa regra todos os anos e a repete com as áreas dela. Ela não controla a matriz. Controla a própria fila do café: "me conte tudo por aqui, e o sim só sai na sexta".
+
 ## Depois da compra, quase ninguém abre a planilha de novo
 Uma nota justificada é uma previsão, e previsões se conferem. Entre as organizações com mapas de capacidade descritas em [aula:mapacap], poucas usavam o mapa para ver onde o dinheiro tinha ido parar. A tabela que falta tem uma linha por melhoria comprada. Um ano depois, a do Banco Alameda poderia ser esta.
 

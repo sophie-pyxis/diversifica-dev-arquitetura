@@ -391,6 +391,52 @@ O dado interessa em especial a um banco. Na amostra, governo e finanças ficaram
 São percepções colhidas uma vez, sem grupo de comparação. O desenho é exploratório, e os autores dizem isso. Correlação entre "temos boas práticas" e "temos bons resultados" também aparece quando organizações bem geridas respondem bem às duas perguntas. A amostra veio de redes e conferências de arquitetura, onde o entusiasmo é maior que na média.
 :::
 
+## Vinte e dois pontos de ganho, trinta e cinco reivindicados
+O modelo de Foorthuis mostra por onde o benefício passa. Falta ver quem se diz autor dele quando ele chega, porque isso costuma decidir a volta seguinte.
+
+Um instituto de terras fictício prometeu entregar 90% dos títulos de propriedade em até 60 dias. A primeira volta do ciclo parou em 41%. A segunda, em 63%. Noêmia, a arquiteta principal, pediu a cada área uma linha: quanto desses 22 pontos veio do que vocês mudaram?
+
+| Área | O que mudou na volta 2 | Pontos que diz ter trazido |
+|---|---|---|
+| Topografia, de Valdir | Medição com drone | 15 |
+| Tecnologia, de Samira | Consulta direta ao cartório | 12 |
+| Atendimento, de Dirce | Lista de documentos conferida na chegada | 8 |
+
+A soma dá 35. A secretaria vai financiar uma área só na volta 3, e perguntou "quem trouxe o resultado?".
+
+Ninguém mentiu. Valdir passou o ano no sol, viu o terreno que levava três dias ser medido em uma manhã, e foi ele quem convenceu a secretaria a pagar o programa inteiro. Samira viu sumir uma pilha de ofícios. Dirce disse 8 e pediu desculpa pelo número alto. Juliana Schroeder, Eugene Caruso e Nicholas Epley estudaram esse excesso em autores de artigos e em grupos de estudo: a soma do que cada pessoa diz ter feito passa de 100%, e passa mais quando o grupo é maior. Parte do motivo é que cada um enxerga melhor o próprio trabalho. O excesso diminuiu quando as pessoas pensaram, de forma explícita, no que as outras fizeram [@schroeder2016]. Lemos o resumo. São pessoas, e não diretorias que disputam verba. Com dinheiro na mesa, esperamos mais excesso, e isso é suposição nossa.
+
+### O que os nove escritórios contam
+As três mudanças não chegaram a todos os lugares ao mesmo tempo. Foi um atraso que irritou todo mundo, e é a única coisa que permite responder. Os escritórios têm o mesmo volume.
+
+| Escritórios | O que receberam | Antes | Depois |
+|---|---|---|---|
+| 5 | Só a lista | 41% | 57% |
+| 1 | Lista e cartório | 41% | 66% |
+| 3 | Lista, cartório e drone | 41% | 72% |
+
+A lista trouxe 16 pontos, em todos. O cartório acrescentou 9, em quatro dos nove: 4 pontos no conjunto. O drone acrescentou 6, em três dos nove: 2 pontos. São 16 + 4 + 2 = 22. A mudança mais barata, da área que menos pediu, fez quase três quartos do ganho.
+
+A tabela é um indício, e tem furos. Um escritório sozinho separa o efeito do cartório do efeito da lista. Os três do drone podem ter terreno mais simples. E a conta supõe que os efeitos se somam.
+
+### O que fazer com uma tabela que contraria o patrocinador
+Escrever "foi um esforço de todos" preserva Valdir, e o dinheiro vai para quem falou mais alto. Projetar a tabela na reunião diz a verdade e transforma o homem que abriu a porta em exemplo de exagero.
+
+Noêmia levou a folha a Valdir na véspera, com uma pergunta: "o que o drone faz que esta medida não vê?". Ele respondeu na hora: brigas de divisa. Ela não tinha como conferir, e não prometeu dizer que era verdade. Prometeu medir na volta 3. Na reunião, apresentou os escritórios, os furos e uma proposta: levar o cartório aos cinco que faltam. Se o efeito se repetir, são uns 5 pontos. O drone nos seis que faltam daria uns 4, pelo triplo do preço.
+
+**O preço.** Valdir não apareceu nas duas reuniões seguintes, e o programa perdeu a voz mais forte que tinha na secretaria. Avisar antes poupou a surpresa. Não comprou o acordo.
+
+::: exercicio Quatro áreas e catorze pontos
+Uma medida subiu 14 pontos. Quatro áreas dizem ter trazido 9, 7, 4 e 3. Todas as mudanças entraram no mesmo dia, em todos os lugares. Escreva o que você responde à direção e o que combina para a próxima volta.
+:::
+::: solucao
+As falas somam 23, ou 9 pontos a mais do que houve. Resposta possível: "Ganhamos 14 pontos com quatro mudanças simultâneas. Não sei repartir o ganho, e ninguém consegue com estes dados. Na próxima volta, cada mudança entra em um grupo de lugares por vez, em ordem sorteada. Isso atrasa o último grupo em seis semanas e nos dá a resposta".
+
+**Correção, de 0 a 5.** Recusa repartir os 14 na proporção das falas (2). Propõe entradas em datas ou lugares diferentes (1). Diz o que essa separação custa (1). Pede a cada área que escreva primeiro o que as outras fizeram (1).
+:::
+
+**Um degrau acima.** Como principal, Noêmia muda o contrato da volta: a ordem em que cada mudança chega a cada lugar passa a ser escolhida para ensinar, e o crédito deixa de depender da memória. Uma diretora olha para a própria pergunta. Com uma verba só para quem "trouxe o resultado", ela pagou três áreas para aumentar o número e nenhuma para dizer "não sei". Se quer a verdade sobre a volta 2, o dinheiro da volta 3 não pode ser o prêmio.
+
 # quebre
 ## Os antepassados do ADM foram avaliados, e o resultado foi ruim
 Antes de perguntar se o ADM funciona, vale olhar a família. Os métodos por etapas dos anos 1970 e 1980 foram estudados em campo, o que o ADM quase não foi.

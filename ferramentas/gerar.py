@@ -669,6 +669,8 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str, tipo: 
 <meta property="og:image:alt" content="{t("capa_alt")}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{raiz}assets/img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="{raiz}assets/fontes/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{raiz}assets/fontes/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{raiz}assets/css/curso.css">
 </head>
 <body{f" class={tipo}" if tipo else ""}>

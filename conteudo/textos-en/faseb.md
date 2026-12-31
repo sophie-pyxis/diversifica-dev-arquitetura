@@ -445,6 +445,44 @@ These are two ways of reading the same drawing. The first asks what is happening
 
 A rule for the phase B sheet: **the map carries roles and hand-overs, and never names tied to times**. When someone's queue is long, the first hypothesis is that too much is being sent there. How to stop the map of requests from becoming a map of people is a subject for [aula:vsm].
 
+## "This map is not for cutting anyone"
+Aurélio, principal architect at a fictional crop insurer, said that sentence to 14 loss adjusters, in a barn, before the first interview. They visit crops lost to hail and frost. A claim takes 31 days, and the promise of phase A is 15.
+
+The sentence worked. Zilda, the most senior adjuster, told him what no system recorded: one claim in four needs a second trip, because the cooperative sends the wrong photograph. Others filled in the rest. Counting the road, each adjuster loses about 6 hours a week.
+
+The map turned out very well. That is 14 × 6 = 84 hours a week that a list of photographs would give back. Heitor, the finance director, read the sheet the same day and wrote in the margin: "84 ÷ 40 = 2 posts".
+
+**Nobody betrayed anybody, and the promise was already broken.** Aurélio was sincere, and he promised something that was not his. An architect decides what goes into the map. He does not decide what the company does with it. Heitor did the sum his job expects of him: premiums rose by 18% in two years, and some farmers are giving up insuring the harvest. All Zilda knows is that she told the truth, and that the truth fits into a division.
+
+### The case in which improvement led to redundancies
+John Sterman, Nelson Repenning and Fred Kofman studied Analog Devices, a maker of circuits in the United States. A quality programme cut defects by a factor of ten and production time by half. The company was left with spare capacity before it had new products to fill it. In 1990 it carried out the first redundancies in its history and reduced its workforce by nearly 12%. Until then, the number of improvement teams had been growing. Afterwards, the programme stalled. The person in charge explained it: people did not want to improve so much that their own job would disappear [@sterman1994, section 2].
+
+It would be convenient to stop here. The authors also simulated a promise never to lay anyone off. People's commitment held up, and the short-term financial result came out **worse**, with a risk that the company would be taken over before it could reap the gain [@sterman1994, section 6]. It is one case and one model. It does not say "never cut". It says that the productivity gain arrives first, that what happens to the slack has to be decided beforehand, and that those who do not decide find out from the margin of a sheet.
+
+### Three things Aurélio could do
+**Hide the sum.** Taking the 84 hours off the sheet protects the adjusters for a month. It also protects the second trip, which is paid for by the person waiting.
+
+**Say that the use of the map is not his business.** That is true, and the next map will be made with people who keep quiet.
+
+**Go back to both.** That is what he did, and he began with Heitor, with another sum. At harvest time, the company hires 3 temporary adjusters for 4 months, which makes 12 months of work, or one post a year. And one adjuster retires in March. Together they add up to the two posts, without dismissing anyone who was in the barn. The money appears over twelve months, and not this quarter. Heitor accepted, with a date for checking.
+
+Then Aurélio went back to the barn, and that was the hard conversation:
+
+"I said this map was not for cutting anyone. I had no power to promise that. What I have now is signed by Heitor: until March next year, no dismissal comes out of this map. The temporary adjusters will not be called for the next harvest, and that affects people you know. After March, I don't know. When I do, I will come and say so here."
+
+**The price.** Three temporary workers lost four months' income, and none of them was in the barn. Heitor will have to explain to the board a saving that takes a year. And Zilda heard it all and did not reply. The following week, she told him less.
+
+::: exercicio Rewrite the promise
+You are about to interview eight people in the stores. Their manager asks, at the door: "is this going to end in cuts?". You do not know. Write the answer, in up to five sentences, and say whom you would ask before starting.
+:::
+::: solucao
+One version: "I don't know, and I am not the one who decides. I asked the operations director, and she has authorised me to say that no decision about people comes out of this work before June. The map shows tasks and hand-overs, without names. You read it first and correct it. If the director's answer changes, I will tell you the same day." The question to the director comes **before** the first interview, in writing: "what will we do with the time that is freed?".
+
+**Marking, from 0 to 5.** Does not promise what is outside their control (2). Brings the word of whoever does control it, with a date (1). Says what the map shows and what it does not (1). Agrees how to give notice if something changes (1). "Don't worry" scores zero for the whole question.
+:::
+
+**One step up.** As a principal, Aurélio adds a line to the phase B sheet, above the bottleneck: "what will be done with the time this work frees, and who signed that". The insurer's chief executive finds the origin further back. The target she gave Heitor counts heads, and the target she gave Aurélio counts days. As long as the two belong to different people, every improvement will reach the field looking like a notice of dismissal.
+
 ## Some waits belong to the person waiting
 At the Dutch bank, most of the time came after the offer: the person received the proposal and took, on average, 12 days to answer [@vanderham2017, p. 10]. A hasty reading calls that waste. The KPMG report recommends quicker and more frequent contact after the offer, and also warns that too many calls can be intrusive [@kpmg2017, p. 3-4].
 

@@ -408,6 +408,45 @@ Brazil adopted the same idea for listed companies. In a dissertation at the Fede
 
 Three consequences for your record. Refuse justifications that repeat the choice, such as "we do not use it because it is not used here". Give it to someone who can send it back. And keep what the research also shows: an explained deviation is not a failure of the system. A code followed by everyone in everything is probably not asking for anything hard.
 
+## The Friday forms
+A fictional lift manufacturer has three regional engineering offices. The method asks for a form before every design change: which other part it affects, and who from that part was heard. The Southern office handed in 48 forms for 48 changes. Head office projected the number on a big screen and decided to take the form, uncut, to the other two.
+
+Teodora, the principal architect, opens the files to prepare the expansion. Of the 48, **41 were filled in on a Friday, between four and five in the afternoon**. That is 85%. The changes happened on every day of the week.
+
+She telephones Norberto, who heads the office. He does not try to deny it. "The conversation does take place. It's on Tuesdays, by phone, with the workshop. We fill in the form afterwards, because you people count forms."
+
+Notice what he did. **He tailored the method, and very well**: he swapped a piece of paper for a conversation that works. And he hid the tailoring behind the paper. From outside, the Southern office is the proof that the method needs no cuts.
+
+### First, separate what cannot wait
+Before thinking about Norberto, Teodora sorts the forms by subject. Six of the 48 deal with the connection to the brake control. There the form is safety evidence, with a date, and a wrong date may matter to people who ride in the lift. Those six go the same day to the engineer legally in charge, who decides what has to be redone. **That does not depend on sympathy, on agreement or on an amnesty.** If your company has an obligation of this kind, the way is through the area that answers for it.
+
+The other 42 are coordination documents. It is about those that there is a choice.
+
+### Why careful people break the rule
+Elizabeth Morrison interviewed people about rules they had broken in order to help. She found three reasons: working more efficiently, helping a colleague and serving a customer well. In an experiment with scenarios, it was more likely with autonomy and when colleagues did the same [@morrison2006]. We read the abstract. The Southern office has both.
+
+Andrew Hale, David Borys and Mark Adams, who study safety rules, put at the start of managing rules a task that almost nobody does: watching how they are used, and assessing, redesigning or scrapping the bad ones. They remind us that very few rules have no exceptions, and that dealing with the exceptions is part of the job [@hale2015, p. 4, 7 of the open version]. The text was commissioned by a research centre that favours reducing regulation, and it is wise to read it with that in mind. The idea of looking at use before demanding use survives the caveat.
+
+### Tell, keep quiet or open the door
+If Teodora tells head office what she saw, and nothing else, Norberto becomes the man who falsified forms, and the other two offices learn to spread out the times. If she keeps quiet, the two of them receive an obligation that not even the model office fulfils.
+
+She goes to Hermínia, the engineering director, and proposes a third thing, with Norberto told beforehand: for 30 days, each office says how it really coordinates. Whatever is told within that time brings no punishment, except what touches safety. After that, the form changes. Norberto's proposal goes into the tailoring record under the right verb, **swap**: a conversation on Tuesdays, with one line written there and then, by the person who listened, and not by the person who made the change.
+
+Hermínia asks: "and what if I promise that and something turns up that I cannot forgive?". It is a good question. The answer was to write beforehand what fell outside the amnesty, in three lines, and hand it to the offices with the invitation.
+
+**The price.** The director lost her showcase and had to explain to the chief executive that the 100% was not what it seemed. Norberto received a written warning for the six brake forms, and thought it unfair. The Northern office told of three shortcuts. The Central one said that everything was in order, and Teodora does not know whether she believes it.
+
+::: exercicio The thirty-day invitation
+You found out that half the minutes of a forum are copied from the previous ones. Write the invitation to the teams, in up to six lines, with what is covered, what is not and what happens at the end of the period.
+:::
+::: solucao
+One version: "Until 30 April, tell us how you really decide, with minutes or without them. What you say will not be used against anyone. Decisions involving customer data or contracts are not covered: if there are any, speak to me today, and the area in charge will deal with it. In May, the minutes change to whatever you show us works, or they end. I am the first to own up: I read repeated minutes for a year and said nothing."
+
+**Marking, from 0 to 5.** States the limit of the amnesty beforehand, and not afterwards (2). Has a start and an end date (1). Promises a change in the method, and not only tolerance (1). Whoever invites owns up to their own part (1).
+:::
+
+**One step up.** A principal is wary of perfect compliance and reads the times before reading the texts. Hermínia has something harder to admit. She asked "how many forms?" every month for a year, and never "what did a form change?". Four o'clock on a Friday was an exact answer to her question. If the next version is checked in the same way, the Tuesday conversation will also get a form filled in on Friday.
+
 ## Brazilian cases: architecture arrives in houses that already have furniture
 **The Chamber of Deputies, seen in 2013.** A specialisation monograph at the Federal University of Minas Gerais asked a question almost nobody asks before adopting a method: how much of it already exists here under another name? The author compared 40 entities of the TOGAF 9.1 content model with the strategic management of the house. Five were present and formalised, 13 existed in part, and 22 did not exist or were informal [@falcao2013, p. 39-40]. That is, 45% was already there to some degree, without anyone having adopted TOGAF. The comparison was made by one person, who knew the house, and the author's conclusion favours adoption.
 

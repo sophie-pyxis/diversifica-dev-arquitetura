@@ -314,6 +314,48 @@ A definição de uma frase, sugerida na primeira passada, resolve o caso simples
 
 Três campos fazem diferença e quase nunca aparecem. **Não inclui** evita a sobreposição, com o nome da vizinha que cuida do assunto. **Evidência** impede que o nível seja um palpite com aparência de medida. **Último exercício observado** vem da ideia de disposição: um poder que não se manifesta há muito tempo pode ter acabado sem que ninguém tenha notado. O caso é fictício.
 
+## Uma linha vermelha no campo "Responde por ela"
+A oficina da Mirante terminou bem. Dez dias depois, a ficha de "Identificar leitores" aparece com uma linha nova, em vermelho: "**Este nome é da Circulação. Não editar.**"
+
+Quem escreveu foi Selma, que chefia o balcão. Na semana anterior, Jonas, da coordenação de leitura, tinha posto no mesmo campo o nome dele. Ele quer que o cadastro pergunte de que tipo de livro a pessoa gosta. Sem isso, "Indicar leituras" continua sendo um mural.
+
+"Vinte anos a gente digitou esse cadastro", diz Selma. "Agora que virou capacidade, tem dono novo?"
+
+"Ninguém quer tomar nada", diz Jonas. "Só que eu peço essa pergunta desde março."
+
+### Uma marca vermelha custa mais do que parece
+Graham Brown e Markus Baer estudaram o que acontece quando alguém pede opinião sobre uma ideia já marcada como sua. No primeiro estudo, a marca de controle diminuiu a criatividade do que os outros ofereciam, e o caminho foi a motivação: ajudar perdeu a graça. O segundo traz a contraprova. Entre pessoas que se veem mais como indivíduos, a marca atrapalhou. Entre as que se veem mais como parte de um grupo, a marca **aumentou** a criatividade [@brownbaer2015].
+
+Lemos o resumo. São ideias em um estudo, e não cadastros em uma biblioteca. Para a ficha, a lição é dupla. A linha de Selma pode calar justamente as sugestões que melhorariam o cadastro. E a mesma marca, em uma equipe que se sente dona junto, pode ser lida como "alguém cuida disto, ajude". O texto da marca importa, e a relação em volta dela também.
+
+### Quem pode decidir, se a arquiteta veio do balcão?
+Teca conduz o mapa. Trabalhou oito anos com Selma na Circulação, e as duas almoçam juntas. Jonas sabe. Ele não acusa ninguém, e pergunta: "você vai resolver isso como arquiteta ou como colega dela?"
+
+A pergunta é justa. Teca acredita que o cadastro deve ficar com a Circulação, por um bom motivo: é ali que a pessoa está na frente de alguém. Pode estar certa. Mesmo assim, a decisão dela não valeria muito aos olhos de Jonas, e uma decisão em que metade não acredita será desfeita na primeira troca de chefia.
+
+Entre as saídas possíveis, duas foram à mesa de Irene, que coordena a rede.
+
+| Saída | Ganha | Perde |
+|---|---|---|
+| Dois nomes no campo | Ninguém sai diminuído na reunião | Quando o cadastro falhar, cada um esperará pelo outro |
+| Um nome, com um dever escrito | Há a quem pedir e em quanto tempo | Um dos dois perde o campo, e sabe disso |
+
+Irene escolheu a segunda, com Selma no campo. Teca expôs os argumentos dos dois lados, disse em voz alta de onde vinha e **não** votou. A linha vermelha virou outra frase: "Selma responde por este cadastro. Quem precisar de um campo novo escreve o motivo aqui, e a resposta vem em cinco dias úteis, com o porquê se for não."
+
+**O preço.** A pergunta sobre gosto de leitura entrou só em duas unidades, por três meses, porque aumenta a fila. Jonas esperava as seis. Selma ganhou o campo e um prazo, que nunca teve. E Teca, ao sair da decisão, abriu mão de usar o que conhece do balcão no momento em que mais serviria.
+
+::: exercicio Reescreva a marca
+Um documento da sua organização diz: "Propriedade da equipe de Dados. Proibido alterar sem autorização". Reescreva em até três frases. A proteção precisa continuar, e quem lê precisa saber como contribuir. Depois diga que motivo legítimo a frase original podia ter.
+:::
+
+::: solucao
+Um exemplo: "A equipe de Dados cuida desta tabela, porque dela saem os relatórios enviados ao governo. Achou um erro ou precisa de uma coluna? Escreva aqui o caso; respondemos até sexta-feira. Mudança direta quebra o envio do dia 5." O motivo legítimo: alguém já mudou uma coluna sem avisar, e a equipe passou uma noite consertando.
+
+**Correção, de 0 a 5.** Mantém uma pessoa ou equipe responsável (1). Explica por que a proteção existe (1). Abre um caminho com prazo (1). Troca a ameaça por uma consequência concreta (1). Encontra um motivo que não seja apego (1).
+:::
+
+**Um degrau acima.** Quem é principal lê a disputa por um campo como disputa pelo que virá depois dele. Pergunta "o que você perde se o seu nome sair daqui?" antes de discutir quem tem razão. Irene precisou fazer a pergunta a si mesma. Ao abrir a oficina, ela tinha dito que "cada capacidade terá a sua verba em 2027". Naquele instante, a lista deixou de ser um vocabulário comum e virou a fila do dinheiro. Selma marcou território porque a coordenação avisou que haveria partilha. Uma diretora que quer uma lista honesta separa os dois anúncios: primeiro os nomes, depois a regra da verba, com quem não ganhou campo nenhum na conversa.
+
 # quebre
 ## "Capacidades são estáveis" é uma suposição sem medida conhecida
 A meta que envelheceu, na primeira passada, mostra o valor de um nome estável. Falta perguntar: quanto os mapas de capacidade são estáveis de verdade? A afirmação aparece em toda parte. Freitag e colegas a listam como característica [@freitag2011, p. 15]. Offerman e colegas a repetem na comparação entre as duas tradições e, na mesma página, deixam como pergunta aberta de que modo as capacidades mudam com o tempo [@offerman2017, p. 8].

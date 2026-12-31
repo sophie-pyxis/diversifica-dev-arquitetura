@@ -252,13 +252,16 @@
       if (n) leitura.replaceChildren(no('b', {}, nome[n]), T.liga([...perto].sort((a, b) => a - b)));
       else leitura.textContent = padrao;
     };
+    // Espera um instante antes de trocar: passar o mouse depressa não faz a prancha piscar.
+    let espera = 0;
+    const daqui = (n) => { clearTimeout(espera); espera = setTimeout(() => focar(n), 90); };
     setores.forEach((s, k) => {
       s.style.setProperty('--i', k);
-      s.addEventListener('pointerenter', () => focar(s.dataset.n));
+      s.addEventListener('pointerenter', () => daqui(s.dataset.n));
       s.addEventListener('focus', () => focar(s.dataset.n));
       s.addEventListener('blur', () => focar(''));
     });
-    placa.addEventListener('pointerleave', () => focar(''));
+    placa.addEventListener('pointerleave', () => daqui(''));
     if (!parado()) placa.classList.add('grava');
 
     // Escada: um degrau aberto por vez; abre no primeiro que ainda tem aula por concluir.

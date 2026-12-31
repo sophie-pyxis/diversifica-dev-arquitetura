@@ -526,6 +526,42 @@ Os três primeiros são formais, e os dois últimos, informais. O estudo observo
 
 Um uso prático da tabela: escreva quais controles a sua organização usa hoje. Se todos estão na mesma linha, em geral "comportamento", falta alternativa para quando ela falhar. Um comitê que só aprova e reprova tem um instrumento só.
 
+## A diretora abre uma exceção na própria mesa
+A mensagem chega a Jussara em uma sexta-feira, às 18h10: "Liberei o centro de imagem para entrar com o número próprio de paciente. Só desta vez. Conversamos na segunda." Quem assina é Norma, a diretora. Foi ela quem criou a mesa das quatro áreas e quem assinou, três semanas antes, o identificador único.
+
+O centro de imagem abre na segunda, com um convênio que promete quarenta exames por dia. Otávio, que o dirige, descobriu na quinta que ligar o equipamento ao identificador comum levaria mais uma semana. Ele não foi à mesa. Foi à sala de Norma.
+
+### Ninguém ali quer estragar a decisão
+**Otávio** contratou onze pessoas para aquela segunda-feira, e o convênio pode desistir. **Norma** responde pelo dinheiro que entra, e quarenta exames por dia pagam o salário de muita gente. Uma mesa que atrasa a abertura também lhe custaria apoio. **Noa**, da farmácia, aceitou gastar mais dias pelo número comum porque ouviu que valia para todos. **Jussara** depende de Norma para que a mesa exista, e é justamente Norma quem acaba de passar por cima dela.
+
+A conta do conjunto cabe em duas linhas, com os custos que esta aula já usou. O número próprio poupa 3 dias ao centro de imagem. Ele troca dados com três áreas, e cada par sem número comum custa 5 dias de tradução: 15 dias, que cairão sobre quem não estava na sala.
+
+### O que Jussara responde no domingo
+Calar é tentador. A abertura acontece, e a mesa perde força sem que ninguém anuncie: na próxima decisão difícil, cada área saberá qual porta procurar. Levar o caso à reunião de quinta, diante de todos, também tem defesa, porque a regra é comum. Só que ela obrigaria Norma a escolher entre recuar em público e desautorizar a mesa de vez.
+
+Jussara escolhe escrever antes da segunda, só para Norma:
+
+"A abertura pode acontecer amanhã. Proponho registrar como exceção, assinada por você: o centro usa o número próprio até o dia 30, Otávio responde pela ligação, e o orçamento da abertura paga os 15 dias de tradução. Você conta à mesa na quinta, ou prefere que eu conte com você ao lado?"
+
+**O preço.** A exceção continua sendo uma vitória de quem foi pela porta lateral, e Noa vai notar. Se o dia 30 passar, a segunda exceção sairá mais barata que a primeira. E Jussara gastou parte do crédito que tinha com a pessoa que a sustenta.
+
+### Decisão emprestada
+George Baker, Robert Gibbons e Kevin Murphy partem de uma afirmação incômoda: dentro de uma organização, quem está no alto sempre pode desfazer a decisão de quem está abaixo. A autoridade delegada, então, não se garante por contrato. Ela vive de uma promessa repetida, que se sustenta enquanto cumpri-la valer mais do que a vantagem de quebrá-la naquele dia [@baker1999].
+
+É um modelo teórico, sem dados de empresas, e lemos só o resumo. Ele não diz que Norma errou: às vezes quem está no alto sabe algo que a mesa não sabe. Diz onde olhar. A pergunta útil não é "a mesa tem poder?". É "o que custa a Norma desfazer uma decisão dela?". Hoje custa uma mensagem de duas linhas. O registro com nome, data e conta aumenta esse preço, e serve também para o dia em que a exceção for justa.
+
+::: exercicio A exceção veio de cima
+A diretora que patrocina o seu fórum liberou, por telefone, uma compra que o fórum tinha recusado. O motivo dela é bom, e ninguém avisou as outras áreas. Escreva a mensagem que você mandaria a ela, em até seis frases. Depois diga, em uma frase, o que faria se ela não respondesse.
+:::
+
+::: solucao
+Um exemplo: "Entendi o motivo e não quero parar a compra. As outras três áreas ouviram um não na semana passada e vão saber deste sim. Proponho registrar como exceção sua, com prazo de noventa dias e quem paga a adaptação. Posso levar o texto pronto. Você prefere contar na reunião ou quer que eu conte?" Sem resposta: "registro o que aconteceu, com a data e o motivo que ouvi, mando o texto a ela antes da reunião e pergunto se há algo errado nele".
+
+**Correção, de 0 a 5.** Reconhece um motivo legítimo (1). Diz quem paga pela exceção (1). Propõe data de fim e responsável (1). Deixa a ela a escolha de como contar (1). Tem um passo para o silêncio que não seja nem calar nem expor (1).
+:::
+
+**Um degrau acima.** Quem é principal combina isso antes da primeira crise: "quando você precisar passar por cima da mesa, e um dia vai precisar, como fazemos?". A conversa é mais leve quando ainda não há um caso. Uma diretora na cadeira de Norma pode notar o que ela mesma criou. Marcou a abertura com o convênio sem perguntar à mesa que ligações ela exigia. Depois premiou quem trouxe o problema em particular, na véspera. Otávio aprendeu o caminho com ela. O conserto que está ao alcance dela é pequeno e caro: na quinta, dizer "fui eu", com a data de fim na mesma frase.
+
 ## O registro da decisão, campo por campo
 A decisão do hospital pode caber em uma página. Cada campo existe porque uma das seções anteriores mostrou o que acontece sem ele.
 

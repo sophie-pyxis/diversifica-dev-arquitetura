@@ -536,6 +536,51 @@ Márcio Noveli and Daniela Bellini interviewed three executives at a central cre
 
 At the public bank studied by Torres, the calculated order guides and the committee decides. That is not a defect. The defect is not recording **when and why** the committee decided otherwise. That list, read a year later, teaches more than the spreadsheet: it shows what the leadership knows and the columns do not tell.
 
+## The R\$ 600,000 left over in November
+Banco Alameda bought A and D: income checks and a larger desk. It committed R\$ 1.9 million of the R\$ 2.5 million. That left R\$ 600,000, which goes back to head office if it is not committed by 20 December.
+
+On Monday, the list of capabilities has something new: "Check income, phase 2: R\$ 600,000, approved". Nobody saw the meeting. There was no meeting. Tomás ran into Regina, the director, in the coffee queue, told her the app could improve by two more points, and she said "do it".
+
+Lúcia, from risk, rings Clarice, who looks after the map: "I spent three weeks writing fact, bridge and counter-case for the collateral. All I had to do was have a coffee?"
+
+### Do the sum before the outrage
+Clarice works out both ends, with the numbers the bank already had.
+
+- **Phase 2 of income.** If giving up falls from 32% to 30%, 7,000 applications reach the desk, its exact limit. That is 200 more a month, 90 contracts, and $90 \times 12 \times 684 = 738{,}720$ reais a year.
+- **Collateral, one part only.** The whole improvement costs R\$ 900,000. With 600, two thirds of the contracts can be covered: $864{,}000 \times 2/3 = 576{,}000$ reais a year.
+
+Tomás may be right. His idea yields more, **if** the two points come. And that is the missing part: phase 2 has no card, and the sum assumes these people pay as well as the others. "Two more points" came out of a conversation, and the collateral has a sample of a hundred contracts.
+
+The interests are all decent. Tomás saw money about to leave and ran. Regina wants to close the year with the budget used, because what goes back is often taken off the next one. Lúcia believes in the rule she accepted and is not in the habit of seeking out the director outside the agenda. Davi, from the analysis desk, has not yet heard that it is going to work at its limit.
+
+### Leftover money takes another route
+Markus Glaser, Florencio Lopez-de-Silanes and Zacharias Sautner had rare access: five years of planned and actual spending in the twenty units of a conglomerate, and a survey of the people who ran them [@glaser2013, p. 4-5 of the 2011 version]. When head office received unexpected money, the managers with more power and more connections raised their investment by about 40% more than the others [@glaser2013, p. 34 of the 2011 version]. In the published version, those units later showed weaker performance and productivity. The people interviewed also said that approval became slacker in those periods.
+
+This is one company, with enormous windfalls. And there is a study that blocks the comfortable conclusion. Ran Duchin and Denis Sosyura looked at large companies in the United States and saw that a connection with the chief executive brought more capital. Where governance was weak, this made investment worse. Where information was hard to obtain, it made it **better**, because informal conversation carried to the top what paper did not [@duchin2013]. Of this one I read the abstract.
+
+The coffee queue, then, does two things at once: it informs, and it jumps the line. The job is to keep the first without paying for the second.
+
+### Three days
+Clarice takes Regina a proposal that does not start with "you were wrong":
+
+"Tomás may be right, and the sum even favours him. I'd like him to win by a route the others recognise. By Thursday, anyone who wants the 600 brings one page, with what would bring down their own score. You decide on Friday, and the list shows the reason."
+
+Regina could have kept her "do it": her word counts, and time is short. She accepted the three days. On Friday she chose phase 2, with half of the money tied to a four-week trial, and put the whole of the collateral first in line for the next budget.
+
+**The price.** Regina went back on a yes, and Tomás told his team that her word had lasted two days. Lúcia suspects the three days were theatre, since the winner is the same. The argument against that suspicion is on paper: half of the money can now be stopped, and before it could not. If the collateral does not come in January, she will have been right.
+
+::: exercicio The year's leftovers
+Your area has 300,000 left, three weeks from the end of the year. A manager close to you asked first and has a good project. Write the message you send to every area, in up to six sentences. Say too what you answer the manager, in one.
+:::
+
+::: solucao
+One example: "We have 300,000 to commit by the 20th. I have already had one request, from Ivan, and it competes like the others. By Wednesday, send one page: the fact, the cost, what happens if it works and what would show that it didn't. The second part of something on our list counts. A project that can't be finished with 300 must say where the rest comes from. I'll answer everyone on Friday, with the reason." To the manager: "I like the idea, and it will be stronger if it wins in plain sight".
+
+**Marking, from 0 to 5.** Everyone learns about the money and the deadline (1). The request already made appears, with no advantage (1). The criterion comes before the proposals (1). It foresees the cost that continues afterwards (1). The answer to the manager is honest and makes no promise (1).
+:::
+
+**One step up.** A principal writes the rule for leftovers in January, when there are no leftovers and no candidate yet: the order of the list also holds in December, and jumping it takes one page. A director in Regina's chair can go one square further. Head office takes back whatever was not spent, and so November rewards those with a ready idea and access. Regina complains about that rule every year and repeats it with her own areas. She does not control head office. She controls her own coffee queue: "tell me everything here, and the yes only comes out on Friday".
+
 ## After the purchase, almost nobody opens the spreadsheet again
 A justified score is a forecast, and forecasts get checked. Among the organisations with capability maps described in [aula:mapacap], few used the map to see where the money had ended up. The missing table has one row per improvement bought. A year later, Banco Alameda's could be this one.
 

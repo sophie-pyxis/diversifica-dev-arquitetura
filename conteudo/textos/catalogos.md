@@ -443,6 +443,46 @@ A palavra escolhida muda o catálogo. Se a convocação é "declare os sistemas 
 
 Há também quem entre na lista sem ter pedido. Um campo "quem responde" com o nome de uma pessoa cria um alvo quando algo dá errado, como na demissão contada acima. Combine antes o que o nome significa: quem **sabe a quem perguntar**, e não quem **paga pela falha**. E uma lista de sistemas com dados de saúde, publicada para todos na empresa, é um mapa para quem quer fazer mal. O catálogo também tem classificação de acesso.
 
+## A promessa que Lia não podia fazer
+Em outubro, Lia escreveu às escolas da Jatobá: "Contem o que vocês usam para trabalhar, planilha de celular incluída. **Ninguém vai desligar nada sem conversar.**" Vieram 31 itens que nenhuma lista tinha. Caio conferiu dez que ele conhecia de passagem. Nove estavam declarados.
+
+Em janeiro entrou Evaldo, diretor financeiro, com a missão de cortar R\$ 200 mil. Ele achou a lista e gostou: "Finalmente alguém sabe o que temos. Me mande tudo até sexta. Vou cancelar o que está repetido". Os números são inventados.
+
+Lia descobriu naquela hora uma coisa sobre a própria frase. Ela cuida da matriz. Não assina contrato, não corta licença, não decide o que é desligado. Tinha prometido em nome de quem assina, sem perguntar.
+
+### Quatro pessoas, quatro razões
+**Evaldo** não quebrou promessa nenhuma, porque ninguém lhe contou que ela existia. A rede atrasa pagamento a fornecedor pequeno, e cada licença repetida é merenda que falta. **A merendeira** que montou o aplicativo de estoque declarou porque confiou em Lia. **Caio** precisa que a próxima chamada também volte cheia. **Marta**, da direção, quer o corte e quer a lista, e ainda não notou que um pode acabar com a outra.
+
+### O que cada resposta compra
+Lia escreve as opções em uma folha, para levar a Marta.
+
+- **Entregar tudo.** Evaldo economiza ainda em fevereiro. O boato chega às escolas no mesmo dia.
+- **Recusar.** A palavra dela fica inteira, e a pessoa que paga as contas aprende que a arquitetura esconde dados.
+- **Separar.** Evaldo recebe já o que o financeiro tem direito de ver sem ela: contratos, valores e datas, com o código de cada aplicação. Os 31 itens declarados vão como total, sem nome de escola. Cada um só entra na conta de corte depois de uma conversa, com trinta dias e um substituto testado.
+
+Marta escolhe a terceira e assina a regra. É a assinatura que faltava desde outubro. A promessa deixa de ser de Lia e passa a ser da rede.
+
+**O preço.** R\$ 40 mil da economia ficam para o trimestre seguinte. Evaldo terá de explicar a diferença a quem o contratou. E Lia escreveu às escolas: "Em outubro eu prometi algo que não dependia só de mim. Agora está assinado por quem decide, e esta é a regra". A frase custou caro a ela, e foi a mais encaminhada do mês.
+
+A assinatura, porém, chegou depois do boato. Na chamada de abril, Caio repetiu o teste com dez ferramentas novas que tinha visto nas escolas. Quatro estavam declaradas. Antes eram nove. Dez casos escolhidos por ele não medem a rede. Dizem para onde olhar: a coluna vazia voltou a crescer, e agora ela não quer dizer "não perguntamos".
+
+### O que se sabe sobre promessa quebrada
+Hao Zhao e colegas reuniram, em uma metanálise, estudos sobre a quebra do que as pessoas acreditavam ter sido combinado com a organização. A quebra se ligou a confiança menor, menos satisfação, menos ajuda espontânea e desempenho mais baixo. A exceção foi a saída de fato da empresa, que não apareceu ligada. O caminho passa pelo sentimento de ter sido enganado [@zhao2007].
+
+Dois cuidados. São associações: quem já está descontente enxerga mais promessas quebradas. E os estudos tratam da relação de trabalho, e não de um catálogo; a ponte é da aula. Lemos o resumo. Ainda assim, a exceção é a parte mais útil. As pessoas ficam e ajudam menos. Em uma lista feita de declarações voluntárias, "ajudar menos" quer dizer célula vazia, e ninguém recebe um aviso.
+
+::: exercicio Prometa só o que é seu
+Você vai pedir às equipes que contem as planilhas críticas que usam. Escreva a convocação em até seis frases. Ela precisa dizer para que a lista serve, o que **não** será feito com ela, quem garante isso e até quando a garantia vale.
+:::
+
+::: solucao
+Um exemplo: "Queremos saber que planilhas seguram o seu trabalho, para incluí-las no plano de recuperação deste ano. Conte o nome, para que serve e o que para se ela sumir. A lista não será usada para avaliar ninguém. Nenhuma planilha será desligada sem trinta dias de conversa e um substituto testado. Quem garante é Marta, da direção, que assina abaixo, até dezembro; depois disso, a regra é revista com vocês. Se alguém pedir a lista para outro fim, vocês saberão antes."
+
+**Correção, de 0 a 5.** Diz a finalidade (1). Promete algo concreto, e não "fiquem tranquilos" (1). A garantia vem de quem tem poder de cumpri-la (1). Tem prazo (1). Diz o que acontece se surgir outro uso (1).
+:::
+
+**Um degrau acima.** Quem é principal testa a convocação com uma pergunta: "quem poderia me desmentir em janeiro?". Leva a frase a essa pessoa antes de enviá-la. Marta, na cadeira dela, tem uma parte que não aparece na matriz. Viu a mensagem de outubro, achou simpática e não disse que a decisão era sua. Depois contratou um diretor pela meta de corte e não lhe contou o que a rede tinha prometido. Entre a promessa e a ordem, só ela conhecia as duas. A chegada de quem corta custos pede uma folha a mais: "o que já prometemos, a quem, e quem assinou".
+
 ## Quando a máquina preenche a matriz
 Modelos de linguagem já escrevem catálogos a partir de documentos, e a promessa é acabar com a coleta manual. Benedikt Reitemeyer e Hans-Georg Fill testaram uma parte disso: que elemento da linguagem ArchiMate serve para descrever um conceito de um domínio. Compararam o modelo com doze especialistas, repetindo o teste vinte vezes [@reitemeyer2025, p. 11-12]. O modelo e as pessoas costumavam concordar sobre o melhor elemento. A diferença estava no que **não** servia: o modelo deu alta probabilidade a 25% dos elementos irrelevantes [@reitemeyer2025, p. 14].
 

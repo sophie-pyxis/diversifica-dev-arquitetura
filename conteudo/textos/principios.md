@@ -344,6 +344,49 @@ As duas primeiras linhas supõem que as pessoas calculam custo e benefício. A �
 
 Na pesquisa holandesa, 83,5% das pessoas disseram que incentivos ou sanções financeiras nunca ou quase nunca eram usados para estimular a conformidade [@foorthuis2012, p. 135]. A organização pede que o projeto pague pelo benefício de todos e não ajuda a pagar. A aula [aula:ea] faz essa conta.
 
+## Dois secretários citam a mesma frase
+Na mesma manhã, Lia recebe duas mensagens sobre "Pedir uma vez".
+
+**Anselmo, da Fazenda:** "Temos 1.200 famílias com direito a isenção do imposto da casa que não pedem, porque o formulário exige comprovante de renda. A Assistência Social já tem essa renda. O princípio diz que a prefeitura não pede de novo o que já guarda. Peço que você confirme, por escrito, que eles estão descumprindo."
+
+**Dalva, da Assistência Social:** "A Fazenda quer a renda das famílias que atendemos. O princípio diz *para a mesma finalidade*. Elas contaram quanto ganham para receber um auxílio, e não para o fisco. Peço que você confirme, por escrito, que o pedido fere o princípio."
+
+A frase é a mesma, e as duas leituras cabem nela. Os números são inventados. Repare no que os dois pedem: nenhum quer uma conversa. Cada um quer que quem escreveu a frase declare o outro em falta.
+
+### O que está em jogo para cada um
+Anselmo pode terminar o ano com mil famílias pagando um imposto que não devem, e isso o incomoda de verdade. Dalva levou anos para convencer pessoas com medo do Estado a dizerem quanto ganham. Se uma delas achar que a informação foi parar no fisco, as outras param de falar. Os dois defendem as mesmas famílias.
+
+Lia não é uma árbitra qualquer. Foi ela quem escreveu "para a mesma finalidade". E a Fazenda paga metade da equipe que liga os sistemas. Se der razão a Anselmo, dirão que foi o orçamento. Se der razão a Dalva, dirão que protege o próprio texto.
+
+### Quem treina lê com menos torcida?
+Dan Kahan e colegas puseram problemas de interpretação de lei diante de 253 juízas e juízes, 217 profissionais da advocacia, 284 estudantes de direito e 800 pessoas do público dos Estados Unidos. Em temas polêmicos, os juízes estavam tão divididos por valores quanto o público. Ao interpretar a lei, porém, só as respostas do público seguiram os valores de cada um. As de juízes e da advocacia, não. As de estudantes seguiram, só um pouco menos que as do público [@kahan2016].
+
+O resultado dá esperança: o ofício de ler regras parece proteger contra a torcida. Também põe limites. Os casos eram fictícios, a proteção valeu para raciocínio jurídico e não para outros assuntos, e lemos só o resumo. Uma juíza não depende da verba de uma das partes. Lia depende. A experiência com princípios não a autoriza a se achar neutra. O que ela pode fazer é tornar a leitura dela conferível.
+
+### A resposta que não declara vencedor
+Lia responde aos dois na mesma mensagem, com quatro partes:
+
+1. **O que a frase decide.** A prefeitura não deve pedir o comprovante a quem já o entregou para o mesmo fim.
+2. **O que ela não decide.** Se conceder isenção é "o mesmo fim" que conceder auxílio. "Eu escrevi essas palavras e não pensei neste caso."
+3. **Quem decide.** O jurídico diz se a lei permite. Se permitir, as três áreas que assinaram o princípio escolhem a leitura, e ela passa a constar ao lado do enunciado.
+4. **Uma saída para testar.** A Assistência pergunta à família, no próximo atendimento: "quer que a gente envie a sua faixa de renda para a isenção?". Vai a faixa, e não o valor.
+
+Há uma alternativa defensável: Lia dar o parecer sozinha, no mesmo dia. É rápido, e as famílias talvez recebam antes. O preço é virar tribunal. Dali em diante, cada secretaria traria uma briga em busca de sentença, e o princípio pertenceria a quem o interpreta.
+
+**O preço da escolha feita.** A saída só alcança quem voltar ao atendimento, e uma parte das 1.200 pagará mais um ano. Anselmo sai sem a carta que queria. Dalva terá de fazer uma pergunta a mais em um balcão cheio. E Lia admitiu, por escrito, que o texto dela tem um buraco.
+
+::: exercicio Escreva a leitura do outro
+Escolha um princípio da sua organização que duas áreas usam uma contra a outra. Escreva a leitura de cada uma, em até três frases, de modo que **a própria área** assine embaixo. Depois escreva o que a frase não decide e quem deveria decidir.
+:::
+
+::: solucao
+Com "Comprar antes de construir": a área de compras lê "todo pedido novo começa por uma busca no mercado, porque manter sistema próprio custa por anos". A área de produto lê "compramos o que é igual em qualquer empresa, e o cálculo de frete é o que nos distingue". A frase não decide o que conta como "igual". Quem responde pelo resultado da empresa decide, com um caso de cada lado.
+
+**Correção, de 0 a 5.** Cada leitura seria aceita por quem a defende (2, uma por lado). Nenhuma usa "eles só querem" (1). Diz o que o texto não resolve (1). Nomeia quem decide, e não é quem escreveu a resposta (1).
+:::
+
+**Um degrau acima.** Uma principal desconfia de princípio citado contra uma pessoa: ele deixou de orientar escolhas e virou arma. O remédio dela é uma lista curta de leituras já decididas, guardada junto do texto. Quem dirige pode olhar mais longe. O prefeito assinou o princípio na mesma cerimônia em que deu a Anselmo uma meta de isenções e a Dalva uma meta de famílias acompanhadas, e nunca juntou as duas. Os secretários brigam pela frase porque é o único papel que os dois assinaram. Uma meta comum, "famílias com direito que recebem os dois benefícios", tiraria deles o motivo de procurar uma árbitra.
+
 ## Quando dois princípios puxam para lados opostos
 A prefeitura tem "Pedir uma vez" e "Guardar o mínimo". A vacina em casa revela o choque. Para nunca mais perguntar sobre alergias, a prefeitura teria de guardar um dado de saúde de toda a cidade. Há quatro formas conhecidas de tratar o conflito.
 

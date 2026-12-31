@@ -404,6 +404,47 @@ Kotusev treats the contradiction as proof that the edition is window dressing. H
 
 **What to do.** When two documents disagree, your organisation decides and writes it down: "For the order of the phases, we follow this guide, in this edition, for this reason". One line. Silence leaves the decision to whoever speaks loudest in the meeting.
 
+## Each director brought a guide
+At a fictional grain port, Evandro runs the works in the yard and Selma runs digital services. The harvest is five weeks away. Selma's team wants the booking of lorry slots live in three. Evandro demands a finished and signed technology architecture before any change that touches the yard.
+
+Both open the same collection. He quotes the method document, which carries a recommended sequence. She quotes the agility guide, in which the phases need not follow the sequence [@kotusev2023, p. 2-3]. Both quotations exist, as the table above showed. And both turn to Iracema, the principal architect, who maintains the index: "what does TOGAF say?".
+
+It is a flattering question. Answering it makes Iracema the judge of the yard.
+
+### What each one is protecting
+Two years ago, a change in the weighbridge system stopped entry for nine hours, with 140 lorries on the road. Evandro answered the telephone that night. When he says "phase D", he means "never again".
+
+Selma receives another kind of message. Drivers sleep in the queue, with no toilet, because nobody knows when they will be called. To her, five weeks of documents are five weeks of people on the hard shoulder.
+
+Neither of them wants to discuss the order of the phases. The guide came into the conversation as ammunition.
+
+### Those who choose the forum, and the forum that gets itself chosen
+The anthropology of law knows this scene. In the 1970s, Keebet von Benda-Beckmann studied a dispute over a fishpond in a village in Sumatra. There were state courts, customary authorities, neighbourhood leaders. People took the case to the body where they hoped to win. She also noticed the opposite movement: the bodies use the disputes for their own political ends. Christian Lund, rereading the work forty years later, draws the consequence: whoever recognises a right is, in the same act, recognised as the one who can recognise it. Authority grows with the cases it receives [@lund2021, p. 414-416].
+
+We read Lund's essay, not the original article. A village with several bodies of law is not a company with several guides. But the question serves Iracema: **who gains if I answer?** The architecture team does. It becomes the place where directors go to fight, and the next conflict arrives ready-made, with the quotation underlined.
+
+### The answer that handed back the chair
+"The collection supports both of you. It is not going to choose for you, and I am not going to pretend that it did. The question is a different one: if the yard stops at ten at night, who answers, and how many minutes does it take to go back to how things were?"
+
+Selma thought it took twenty minutes, and had never tested it. Evandro asked whether they could use one gate only, out of the four. Within an hour there was an agreement: one gate, at night, with the way back rehearsed first. And a line in the index, in the form this lesson asks for:
+
+*Order of the phases. A change that can be undone in under 30 minutes, with the way back rehearsed: follow the agility guide. A change that touches the weighbridge or the ship loader: follow the sequence in the method. Reason: what costs dearly is stopping the yard. Signed by Evandro and Selma, on 4 March.*
+
+Notice who signs. If it were Iracema, the rule would be an opinion from architecture, and the first director to be contradicted would look for another interpreter.
+
+**The price.** Three gates went without slot booking during the harvest. Evandro accepted a risk he would rather not have. And Iracema gave up an authority that was offered to her free of charge. The following month, a similar doubt was settled without her, by a criterion she thinks is worse.
+
+::: exercicio Two quotations, one fight
+The purchasing area quotes a guide on ready-made building blocks to demand a product from the market. The data team quotes another, from the same collection, to ask for a model of its own. They ask you who read it correctly. Write the answer in up to five sentences, and the line you would propose for the index.
+:::
+::: solucao
+One version: "You both read it correctly, and the guides were not written to decide between you. Purchasing, what happened the last time we built it ourselves? Data, what can the market product not hold? I suggest we decide by what costs most to replace later. Write the rule together, and I will record it." Line: "Ready-made block when the data can be taken out whole within a month; our own model when it cannot. Signed by Purchasing and Data."
+
+**Marking, from 0 to 5.** Says honestly that the texts allow both readings (1). Asks what each side fears, instead of comparing quotations (2). Proposes a criterion that is not the name of a guide (1). The parties sign, and not the person who maintains the index (1). Picking a winner by the date of the document, without asking anything, earns 1 at most.
+:::
+
+**One step up.** A principal counts the disputes that arrive with a quotation attached, and reads a rise as a warning: the index may have become a court. A chief executive recognises a gap of his own there. He gave Evandro the target of not stopping the yard and Selma the target of ending the queue, and did not say which gives way when the two meet. The guide was called in to decide what senior management had left blank.
+
 ## Two independent studies ran into the same wall
 Kotusev might be picking a quarrel. It is worth looking for people who read the text for another purpose and tripped over it.
 

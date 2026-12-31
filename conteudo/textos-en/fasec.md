@@ -200,6 +200,55 @@ Epidemiology has known the problem since it began to use screening tests. Rogan 
 The 4% and the 10% came from a sample and have their own margin. The correction assumes that the error was the same all month. If the channel's rule changed on the 15th, do two sums. And the correction mends the average: it does not say **which** people were counted wrongly.
 :::
 
+## The day the right number is the worse one
+Repairing a clock sounds like a data matter. See what happens to it at a fictional electricity distributor, which promises to restore power within 4 hours.
+
+Safira, the principal architect, finds out that the clock starts when the field crew is **sent out**. Between the first call from someone left in the dark and the dispatch, 35 minutes go by on average. The promise sheet says "from the outage to the return". She corrects the rule and works out last month again.
+
+| Ruler | Outages | Restored within 4 hours | Rate |
+|---|---|---|---|
+| Starts at dispatch | 12,000 | 10,920 | 91% |
+| Starts at the first call | 12,000 | 9,360 | 78% |
+
+Nobody worked any worse. There are 1,560 homes that were already waiting more than four hours and can now be seen. The target is 90%.
+
+### Six bad weeks for a good piece of technical news
+Valter, the operations director, asks for the change to wait. The shareholders' meeting is in six weeks. And something bothers him more: the field crews' bonus depends on the 90%. "There are people who climb poles in a storm. Am I to tell them they lost the bonus because you changed the clock?"
+
+The customer relations area wants to publish now. Every day it hears the sentence "you say four hours and I waited five". The press will have its headline ready: *service falls by 13 points*. And the neighbouring company, which uses the dispatch ruler, will look better.
+
+Each of them is right about something, and those left in the dark are not in the room.
+
+### Those who look more, find more
+Medicine has a measured case of this punishment. In hospitals in the United States, the rate of blood clots after surgery was a public indicator of quality. Karl Bilimoria and colleagues combined data from 2,786 hospitals. Those that ordered more imaging tests found more clots: 13.5 per thousand in the quarter that looked most, against 5.0 in the quarter that looked least. The hospitals with more signs of good structure followed prevention more closely and had a **worse** rate, 6.4 against 4.8 per thousand [@bilimoria2013]. The name for it is surveillance bias. Anyone reading the table would choose the hospital that looks less.
+
+We read the abstract. These are associations, and part of the difference may come from sicker patients. Bringing this to a restoration clock is our own reading. The mechanism is what matters: **a measure that improves punishes whoever improved it, unless someone says that the ruler changed.**
+
+### What Safira can decide, and what she cannot
+She can say which ruler matches the promise. She cannot publish over the head of a director, nor promise the crews a bonus that belongs to the payroll. And one part is not up for negotiation with anybody: what has already been reported to the regulator with the old ruler. That goes to the legal team the same day, with both numbers, before any talk of dates.
+
+For the rest, she takes Valter a proposal in four lines.
+
+1. Both rulers come out together for three months, on the same page. The care this double count needs is in [aula:fasea].
+2. The crews' bonus follows the old ruler until December. After that, the target changes together with the clock.
+3. The 35 minutes become a piece of work with someone in charge. They belong to the call centre, and not to those who climb the pole.
+4. Valter makes the announcement, before the shareholders' meeting, and not after it.
+
+The fourth is the hardest. "We found out that we were counting wrongly", said by him in May, is a correction. Discovered by a shareholder in July, it is something else.
+
+**The price.** The headline came out all the same. The neighbouring company stayed at 92% in the industry association's table. And Valter made the announcement without mentioning Safira's name, which upset her, until she noticed that he had not mentioned the head of the call centre either.
+
+::: exercicio The five-sentence announcement
+A library promises to answer requests to buy books within 3 days. It counted only the days on which the committee met. Counting every day, the rate falls from 88% to 61%. Write the announcement to readers, in up to five sentences, and say who should sign it.
+:::
+::: solucao
+One version: "Until June, we counted only the days on which the committee met. Counting the days on which you wait, we answer 61% of requests on time, and not 88%. The work has not got worse; the old count was not yours. We will publish both numbers until September. The committee will now meet twice a week, and in October we will say whether that helped." It is signed by the head of the library, who promised the three days, and not by the person who found the mistake.
+
+**Marking, from 0 to 5.** Gives both numbers and says which one matches the wait (2). Separates a change of ruler from a change in service (1). Says what will be done about the difference (1). Signed by whoever made the promise (1).
+:::
+
+**One step up.** A principal prepares the fall before mending the ruler: who loses money by it, who will ask, who speaks first. The distributor's chief executive decides, with her first reaction, whether there will be a second repair. If her question is "why did it fall?", the other areas will keep their clocks to themselves. If it is "what else are we measuring from our own side?", someone will raise a hand. And it was she who signed the bonus tied to the 90%, without asking where the clock started.
+
 ## The day when 118 and 118 were not the same thing
 Now the reconciliation of one Tuesday, after the pilot, with more branches and about twice the traffic. The channel says it showed "open" for 118 requests. The core says it activated 118 accounts. The team compares them by request number.
 

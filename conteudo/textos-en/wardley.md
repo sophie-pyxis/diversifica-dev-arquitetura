@@ -473,6 +473,53 @@ Paula Jarzabkowski and Sarah Kaplan give the broader explanation. A strategy too
 The proposing department's piece is always at genesis, and its rival's at commodity. Evidence cards turn up only for the disputed positions. The map changed after the decision, not before.
 :::
 
+## Two maps of the same market, and who holds the pen
+On Thursday, there are two maps on the wall at Feira da Serra. They were made in the same week, by serious people, about the same pieces.
+
+| Piece | On the map by Talita, from deliveries | On the map by Jonas, from the stalls |
+|---|---|---|
+| Arrival time | Custom built: build | Product: buy |
+| Predict leftovers | Product: buy | Genesis: build |
+
+There is money to build **one**. Each map says to build the piece that belongs to whoever drew it. Look again at the three signs in the example above: the first is on the wall.
+
+It would be comfortable to conclude that both cheated. That is not what happened. Talita tested two route products on the hills and saw both go wrong. Of the programs that predict leftovers, she has read only the advertisements. Jonas did the opposite. He throws food away every week and has listened to three salespeople who know nothing about street markets. About routes, he has read the advertisements. Each knows the faults of what is on offer in their own area and the promises of what is on offer in the other. An honest map made from one side only comes out crooked all the same.
+
+### "And you, Marli, who do you work for?"
+Marli is going to merge the two maps into one. Before she starts, Jonas asks. Her hours come out of the deliveries budget, and everybody knew it without saying so.
+
+Marli has three reasonable ways out.
+
+**Declare it and carry on.** "My hours are paid by Talita. I'll do my best to be fair." That is the custom, and it seems enough.
+
+**Step out.** Bring in somebody from outside to draw everything. It costs three weeks, and that person knows neither the hills nor the tomatoes.
+
+**Declare it and put the pen down where it decides.** Marli leads the conversation and draws the pieces nobody disputes. For the two in dispute, Talita looks for facts about predicting leftovers, and Jonas, about arrival time. Then a neighbouring cooperative, which gains from neither, places the pieces by reading only the cards, without knowing who wrote them.
+
+### Does declaring an interest help or get in the way?
+The first way out has a measured problem. Daylian Cain, George Loewenstein and Don Moore showed, in an experiment, that people who receive advice make too little allowance for the adviser's interest, even when told about it. And that the declaration can make the advice worse: those who have declared feel they have done their duty and exaggerate more [@cain2005].
+
+The story does not end there. In 2019, Sunita Sah published a series of studies in which declaring sometimes raised and sometimes lowered the bias. It depended on what people took to be the custom of the place: "those who consult me come first" or "everyone for themselves". Among finance and medical professionals, declaring **generally lowered** the bias [@sah2019].
+
+I read the abstracts of both, and neither deals with maps. Together, they suggest that Marli's declaration is necessary and does not close the matter. It works better where people already expect whoever leads to serve the whole room. And it is no replacement for a reading by someone with nothing to gain.
+
+### What was decided
+Marli chose the third. The swapped cards brought one surprise on each side. Jonas found a route service that lets you mark hills. Talita discovered that no leftovers program reads sales made in cash. The neighbouring cooperative placed both pieces in "custom built". So the map did not break the tie. The decision moved to where it belonged: how many families are waiting at home, how much food is thrown away and who answers for the choice.
+
+**The price.** One more week. Talita told Marli, a little hurt: "I pay for your hours and I came out with less than I had". Somebody from outside saw numbers the market doesn't usually show. And the room lost the comfort of letting a drawing decide on its behalf.
+
+::: exercicio Declare it and put it down
+You are leading a choice between two tools. One of them belongs to the area that pays your salary. Write your opening words in up to five sentences: the interest, what you will do, what you will **not** do, who will do it in your place and how somebody can challenge you.
+:::
+
+::: solucao
+One example: "Before we start: I am paid by Operations, which prefers tool A. I will lead the conversation and look after the timing. I will not score anything or write the final comparison. The scores come from Vera and Caio, who use neither of them, and they receive the cards without the names of those who wrote them. If you think I pulled the conversation to one side, say so on the spot or to Joana, who answers for the decision."
+
+**Marking, from 0 to 5.** It states the interest as a fact, and not as "I may have some bias" (1). It separates what you lead from what you do not decide (1). Somebody with no interest does the sensitive part (1). There is a way to challenge that does not go through you alone (1). It says who answers for the decision (1).
+:::
+
+**One step up.** A principal treats neutrality as an arrangement, and not as a virtue: she asks who pays, who chooses the pieces and who draws last, before promising to be impartial. Whoever runs the market has another question to answer. They opened a budget for "the most strategic piece" and asked each area to defend its own. Then they charged the hours of the person who builds the bridge to one of the areas, because that was where there was money left. The two crooked maps are the right answer to that request. Paying for the bridge with shared money costs little, and it is the kind of decision nobody notices until the day someone asks who Marli works for.
+
 ## The rival theory has more evidence, and its effect is small too
 Transaction cost theory has been tested hundreds of times. Russell Crook and colleagues gathered 143 studies in a meta-analysis. The central predictions hold: specific assets, uncertainty about behaviour and frequency come with more integration. And organising in the predicted way comes with better performance, in a corrected correlation of **0.13** [@crook2013, p. 71]. The authors describe the ability of the theory as real and modest, and ask for it to be joined to others [@crook2013, p. 73].
 

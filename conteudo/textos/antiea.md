@@ -359,6 +359,44 @@ O passo 4 é uma sugestão da aula e tem um risco: punir quem avisa. Combine que
 
 Só o primeiro verbo precisa ser de **uma** pessoa. O teorema do voluntário explica o motivo. O terceiro precisa de horas no calendário, e é aqui que a maioria das organizações trapaceia sem perceber: põe o nome e não tira nada da agenda. Duas horas por mês, doze meses, dão três dias de trabalho por ano. Se a regra não vale três dias por ano, ela não vale a leitura dos noventa que a abriram.
 
+## "Aceito o nome, se o poder vier junto"
+A tabela dos quatro verbos parece resolvida no papel. Veja como ela chegou à mesa de Odete, que coordena a secretaria acadêmica da Campo Novo.
+
+**Pró-reitor, quarta-feira:** "Odete, a auditoria chega na segunda e o padrão de troca de dados está sem responsável. Como a secretaria é a mais atingida, pus o seu nome. É só formalidade."
+
+Odete não respondeu "sim" nem "não". Ligou para Bia: "o que acontece se o padrão quebrar a matrícula em fevereiro e o meu nome estiver lá?".
+
+### A culpa viaja junto com a tarefa
+Björn Bartling e Urs Fischbacher levaram essa pergunta a um laboratório em Zurique. Uma pessoa podia escolher entre uma divisão justa e uma injusta, ou passar a escolha adiante. Quem saía perdendo podia gastar pontos para punir. Quando a primeira pessoa escolhia a divisão injusta, recebia em média 4,27 pontos de punição. Quando passava a escolha e a segunda fazia o mesmo, a primeira recebia 1,31, e a segunda, 3,96 [@bartling2011, p. 10 da versão preliminar]. O resultado para quem perdia era idêntico. Mudou o rosto.
+
+Leia também o contrário do que se teme. A primeira pessoa não saiu limpa, e em outra versão do jogo a punição da segunda caiu para 2,85, quando a primeira só podia ser justa ou passar adiante [@bartling2011, p. 27 da versão preliminar]. São estudantes e pontos, em uma rodada só. Lemos o desenho e os resultados, e não as provas. Ninguém ali tinha um colega para reencontrar no corredor.
+
+Para uma regra órfã, a leitura é da aula: um nome posto às pressas pode servir mais a quem o põe do que à regra.
+
+### O que cada um tenta proteger
+O pró-reitor não prepara uma armadilha. Ele tem quatro dias, uma auditoria e um campo vazio, e Odete é mesmo quem mais sofre quando o padrão falha. Fábio, diretor de tecnologia, foi contra: "uma regra técnica na mão de quem não programa?". O medo dele é concreto, porque é a equipe dele que será acordada se alguém mudar um formato sem entender. Odete quer que a matrícula funcione, e já viu dois colegas responderem por coisas que não podiam mudar.
+
+Bia, que ganharia com o campo preenchido, foi quem sugeriu que Odete pusesse condições. As duas escreveram a resposta juntas:
+
+"Aceito mandar nesta regra, se quatro coisas estiverem escritas. **Um:** posso suspendê-la, inclusive na semana da matrícula. **Dois:** mudança de formato só sai com o parecer técnico da equipe do Fábio, em cinco dias, e a decisão final é minha. **Três:** Rui tem duas horas por mês para o texto, tiradas de outra tarefa, que vocês dizem qual é. **Quatro:** o que aconteceu antes de hoje fica registrado como anterior."
+
+### A escolha do pró-reitor
+Ele podia recusar as condições e escrever o próprio nome no campo, por um mês. É uma saída decente, que diz a verdade sobre quem responde hoje. Podia insistir na formalidade, e teria um campo cheio e uma regra tão órfã quanto antes. Aceitou as condições, com uma mudança: suspender na semana da matrícula exige avisar a ele e a Fábio na mesma hora.
+
+**O preço.** A auditoria encontrou "responsável nomeada há três dias, termos em revisão", e anotou. Fábio perdeu o veto que nunca esteve escrito e passou a ter um prazo. A outra tarefa de Rui, a revisão do glossário, parou, e alguém vai reclamar em abril. E Odete passou a responder de verdade: se suspender a regra na hora errada, já não poderá dizer que ninguém a ouviu.
+
+::: exercicio Aceito, se
+Pediram que você respondesse por algo que hoje ninguém cuida: um cadastro, uma norma, um serviço antigo. Escreva a sua resposta com até quatro condições. Cada uma deve dizer o que você poderá fazer, com que horas, ou o que não cai sobre você. Depois marque a condição de que abriria mão primeiro.
+:::
+
+::: solucao
+Um exemplo, para um cadastro de fornecedores: "Aceito, se eu puder bloquear um registro sem dono; se vierem quatro horas por mês, saindo da conciliação de notas; se as duplicidades anteriores a hoje forem contadas à parte; e se a revisão for em seis meses, com direito de devolver." A primeira a ceder: a contagem à parte. O número antigo incomoda, e dá para viver com ele. Sem o poder de bloquear, o nome não serve para nada.
+
+**Correção, de 0 a 5.** Há uma condição de poder, com verbo concreto (1). Há uma de tempo, e ela diz de onde o tempo sai (1). Separa o passado do que começa hoje (1). Alguma condição protege a preocupação de outra pessoa (1). Escolhe do que abrir mão, com motivo (1).
+:::
+
+**Um degrau acima.** Uma principal, antes de sugerir um nome, pergunta "o que esta pessoa poderá fazer na terça-feira que não pode hoje?". Se a resposta for "nada", ela não sugere. O pró-reitor tem uma leitura mais dura à disposição. O padrão perdeu o responsável na reorganização que ele mesmo assinou, dois anos antes, e ninguém lhe perguntou que regras ficariam para trás. A auditoria foi a primeira a perguntar. Um campo vazio que só a auditoria enxerga diz que a direção não abre aquela página. Pôr um nome nela em quatro dias esconde isso. Pôr na própria agenda, uma vez por semestre, a lista do que está sem dono, mostra.
+
 ## Como uma regra fica órfã
 Quase ninguém publica uma regra sem responsável de propósito. O posto fica vago em quatro momentos, e todos têm data conhecida. A lista é da aula, e serve para agir antes.
 

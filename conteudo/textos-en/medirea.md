@@ -173,6 +173,50 @@ Three choices in these minutes have a reason. The prediction comes **before** th
 
 What the minutes leave out was also chosen. There is no comparison between teams, no overall average and no use of the word "maturity". Anyone who wants that other conversation will find it in [aula:maturidadeea].
 
+## The red signal points at the person who asked for it
+On 3 June, Nascente's oldest decision is still open. It is the choice of the meter reading system, the same one as in May's minutes. It now stands at 88 days, and the limit is 30. Davi splits the time before the meeting:
+
+| Stretch | Days | Who had it |
+|---|---|---|
+| Up to the meeting on 6 May | 60 | The team, waiting for the exit cost |
+| Up to 13 May | 7 | Davi, who brought the number on time |
+| From 13 May to 3 June | 21 | The director |
+
+Helena, the director, asked for this dashboard. She asked what she would do differently on Monday, and this month's honest answer is: decide. Rita and Davi have an hour before the meeting.
+
+::: exercicio Before you read what they did
+Write how you would give Helena this news. Choose the place (before, during or after the meeting), who speaks and the first two sentences. Keep it for comparison.
+:::
+
+::: solucao
+There is no single answer. One example: "Before, me, in her office. 'The signal for the oldest decision is still red, and since the 13th what is missing is your choice. Would you like to decide today, or will you help me write down what we are waiting for?'"
+
+**Marking, from 0 to 5.** She knows before the room knows (1). The number is given whole, with the part that belongs to the team (1). The sentence describes what is missing, and not who she is (1). It asks whether there is something you don't know (1). It ends in a choice or a date (1).
+:::
+
+### What each of them knew
+Rita wanted to show the table in the meeting. The field teams have already been told, on that same dashboard, that they had expired exceptions. If management's red is handled more gently than theirs, the dashboard is finished.
+
+Davi wanted to speak beforehand. It was Helena who defended the signals when two areas preferred the 48 diagrams. A surprise in public could cost them the whole dashboard.
+
+Helena had a reason neither of them knew. The current supplier had offered, in a private conversation, to lower the exit penalty if she waited until the 20th. She did not tell the team because the negotiation is confidential. Nor did she say there was something she could not tell.
+
+### What they did, and what it cost
+They went to her office with the table. Helena looked at the 21 days and went quiet. Then she said: "I thought you knew I was dealing with it". They agreed two things. The row appears in the meeting, like all the others, with its three stretches. And Helena herself reads hers out: "it has been with me since the 13th; there is a negotiation I can't open up; I decide by the 20th, with it or without it".
+
+There is a price. The director had a warning the field teams don't get, and somebody will point out the difference. The rule that came out of it applies to everybody: whoever is behind a red signal knows the day before. And the 20th is now public. If the supplier asks for another week, Helena loses the smaller penalty or loses her word.
+
+Rita's alternative also stands up. Where management has already proved it listens well, showing it straight in the meeting saves a conversation and teaches that the dashboard has no top floor.
+
+### Does warning upwards change anything?
+Alan Walker and James Smither followed 252 managers for five years. Each year, the team rated its manager. Those who started with poor ratings improved, by more than chance would explain. And the detail that matters here: those who sat down with the team to discuss the result improved more than those who did not, and the same person improved more **in the years when they had that conversation** [@walkersmither1999].
+
+The other side has been measured too. James Smither, Manuel London and Richard Reilly brought together 24 studies that followed people rated from several sides, and the average improvement was small. It is more likely when the person sees a need to change, believes they can and does something with what they heard [@smither2005]. I read both abstracts. They deal with ratings of managers' behaviour, and not days of waiting, and those who choose to talk may already have been more open to change.
+
+Together, the two say something modest. The upward number, alone, changes little. The conversation about the number is the part that does the work. That is why the choice between "before" and "during" weighs less than making sure that, at some point, Helena talks about her own signal in front of the people who are waiting.
+
+**One step up.** A principal designs the dashboard already assuming it will light up for management, and agrees this on the day it is born: "one of these signals is going to point at you; how would you like to find out?". A director can go beyond accepting the warning. Helena asked everyone for speed and never said which decisions needed her. Half of those that reach her desk could have another name at the bottom. Twenty-one days are no proof of carelessness: they are the portrait of a company where too much goes up. The signal she can ask for next quarter is the one that bothers her most: how many open decisions are waiting for me?
+
 # linhas
 ## Why a signal with no choice is worth zero
 The dashboard rule fits in a short theorem. Call $\theta$ the state of the world, which you do not know, $a$ the action and $u(a, \theta)$ what is gained. The signal $S$ can take a few values, each with a certain probability.

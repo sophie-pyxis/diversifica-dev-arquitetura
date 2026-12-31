@@ -526,6 +526,42 @@ The first three are formal, and the last two informal. The study observed that f
 
 A practical use of the table: write down which controls your organisation uses today. If they are all in the same row, usually "behaviour", there is no alternative for when it fails. A committee that only approves and rejects has a single instrument.
 
+## The director makes an exception at her own table
+The message reaches Jussara on a Friday, at 6.10 pm: "I have cleared the imaging centre to open with its own patient number. This once. We'll talk on Monday." It is signed by Norma, the director. She created the table of the four areas, and three weeks earlier she signed the single identifier.
+
+The imaging centre opens on Monday, with a health plan that promises forty scans a day. Otávio, who runs it, found out on Thursday that connecting the equipment to the shared identifier would take another week. He did not go to the table. He went to Norma's office.
+
+### Nobody there wants to spoil the decision
+**Otávio** has hired eleven people for that Monday, and the health plan may pull out. **Norma** answers for the money that comes in, and forty scans a day pay a lot of salaries. A table that delays the opening would cost her support too. **Noa**, from the pharmacy, agreed to spend more days on the shared number because she was told it applied to everyone. **Jussara** depends on Norma for the table to exist, and it is Norma who has gone over its head.
+
+The sum for the whole fits in two lines, with the costs this lesson has already used. Its own number saves the imaging centre 3 days. It exchanges data with three areas, and each pair without a shared number costs 5 days of translation: 15 days, which will land on people who were not in the room.
+
+### What Jussara answers on Sunday
+Silence is tempting. The opening goes ahead, and the table loses strength without anyone announcing it: at the next hard decision, each area will know which door to try. Taking the case to Thursday's meeting, in front of everyone, can also be defended, because the rule is shared. But it would force Norma to choose between backing down in public and undoing the table's authority for good.
+
+Jussara chooses to write before Monday, to Norma alone:
+
+"The opening can go ahead tomorrow. I suggest we record it as an exception, signed by you: the centre uses its own number until the 30th, Otávio answers for the connection, and the opening budget pays for the 15 days of translation. Will you tell the table on Thursday, or would you rather I did it with you beside me?"
+
+**The price.** The exception is still a win for the person who used the side door, and Noa will notice. If the 30th goes by, the second exception will come cheaper than the first. And Jussara has spent some of her credit with the person who keeps her work alive.
+
+### A decision on loan
+George Baker, Robert Gibbons and Kevin Murphy start from an awkward claim: inside an organisation, whoever is at the top can always overturn the decision of someone below. Delegated authority, then, cannot be secured by contract. It lives on a repeated promise, which holds for as long as keeping it is worth more than the advantage of breaking it that day [@baker1999].
+
+This is a theoretical model, with no company data, and I read only the abstract. It does not say Norma was wrong: sometimes the person at the top knows something the table does not. It tells you where to look. The useful question is not "does the table have power?". It is "what does it cost Norma to undo one of its decisions?". Today it costs a two-line message. A record with a name, a date and a sum raises that price, and it also serves for the day when the exception is fair.
+
+::: exercicio The exception came from above
+The director who sponsors your forum has cleared, by phone, a purchase the forum had turned down. Her reason is good, and nobody told the other areas. Write the message you would send her, in up to six sentences. Then say, in one sentence, what you would do if she did not answer.
+:::
+
+::: solucao
+One example: "I understand the reason and I don't want to stop the purchase. The other three areas heard a no last week and will find out about this yes. I suggest recording it as your exception, with a ninety-day limit and a name for who pays to adapt. I can bring the text ready. Would you rather tell the meeting, or shall I?" With no answer: "I record what happened, with the date and the reason I heard, send her the text before the meeting and ask whether anything in it is wrong".
+
+**Marking, from 0 to 5.** It recognises a legitimate reason (1). It says who pays for the exception (1). It proposes an end date and a person responsible (1). It leaves her the choice of how to tell people (1). It has a step for silence that is neither keeping quiet nor exposing her (1).
+:::
+
+**One step up.** A principal agrees this before the first crisis: "when you need to go over the table's head, and one day you will, how do we do it?". The conversation is lighter while there is no case yet. A director in Norma's chair can notice what she herself created. She set the opening with the health plan without asking the table which connections it needed. Then she rewarded the person who brought the problem in private, on the eve. Otávio learnt the route from her. The repair within her reach is small and costly: on Thursday, to say "that was me", with the end date in the same sentence.
+
 ## The decision record, field by field
 The hospital's decision can fit on one page. Each field exists because one of the previous sections showed what happens without it.
 

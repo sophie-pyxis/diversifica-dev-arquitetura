@@ -443,6 +443,46 @@ The word you choose changes the catalogue. If the call is "declare your irregula
 
 There are also people who end up on the list without having asked. A "who answers for it" field with a person's name creates a target when something goes wrong, as in the dismissal told above. Agree beforehand what the name means: the one who **knows whom to ask**, and not the one who **pays for the failure**. And a list of systems holding health data, published to everyone in the company, is a map for anyone who wants to do harm. The catalogue has an access classification too.
 
+## The promise Lia could not make
+In October, Lia wrote to the Jatobá schools: "Tell us what you use to do your work, spreadsheets on your phone included. **Nobody will switch anything off without a conversation.**" Back came 31 items that no list had. Caio checked ten he happened to know about. Nine had been declared.
+
+In January, Evaldo arrived as finance director, with a mission to cut R\$ 200,000. He found the list and liked it: "At last somebody knows what we have. Send me everything by Friday. I'll cancel whatever is duplicated". The numbers are invented.
+
+At that moment Lia learnt something about her own sentence. She looks after the matrix. She doesn't sign contracts, cut licences or decide what is switched off. She had promised on behalf of those who sign, without asking them.
+
+### Four people, four reasons
+**Evaldo** broke no promise, because nobody had told him there was one. The network pays small suppliers late, and every duplicated licence is a school meal missing. **The school cook** who built the stock app declared it because she trusted Lia. **Caio** needs the next call to come back full as well. **Marta**, from management, wants the cut and wants the list, and has not yet noticed that one can put an end to the other.
+
+### What each answer buys
+Lia writes the options on a sheet, to take to Marta.
+
+- **Hand everything over.** Evaldo saves money by February. The rumour reaches the schools the same day.
+- **Refuse.** Her word stays whole, and the person who pays the bills learns that architecture hides data.
+- **Separate.** Evaldo receives at once what finance has the right to see without her: contracts, amounts and dates, with each application's code. The 31 declared items go as a total, with no school named. Each one enters the cutting sums only after a conversation, with thirty days and a tested substitute.
+
+Marta chooses the third and signs the rule. It is the signature that had been missing since October. The promise stops being Lia's and becomes the network's.
+
+**The price.** R\$ 40,000 of the savings slip to the next quarter. Evaldo will have to explain the gap to the people who hired him. And Lia wrote to the schools: "In October I promised something that did not depend on me alone. Now it is signed by the person who decides, and this is the rule". The sentence cost her a good deal, and it was the most forwarded message of the month.
+
+The signature, though, came after the rumour. In April's call, Caio repeated the test with ten new tools he had seen in the schools. Four had been declared. Before, it was nine. Ten cases picked by him do not measure the network. They tell you where to look: the empty column is growing again, and this time it does not mean "we didn't ask".
+
+### What is known about broken promises
+Hao Zhao and colleagues brought together, in a meta-analysis, studies of the breach of what people believed they had agreed with their organisation. Breach went with lower trust, less satisfaction, less voluntary help and weaker performance. The exception was actually leaving the company, which showed no link. The route runs through the feeling of having been deceived [@zhao2007].
+
+Two cautions. These are associations: people who are already unhappy see more broken promises. And the studies are about the employment relationship, and not about a catalogue; the bridge belongs to this lesson. I read the abstract. Even so, the exception is the most useful part. People stay, and help less. In a list made of voluntary declarations, "help less" means an empty cell, and nobody receives a warning.
+
+::: exercicio Promise only what is yours
+You are going to ask the teams to tell you about the critical spreadsheets they use. Write the call in up to six sentences. It must say what the list is for, what will **not** be done with it, who guarantees that and until when the guarantee holds.
+:::
+
+::: solucao
+One example: "We want to know which spreadsheets hold your work together, so as to include them in this year's recovery plan. Tell us the name, what it is for and what stops if it disappears. The list will not be used to assess anyone. No spreadsheet will be switched off without thirty days of conversation and a tested substitute. The guarantee comes from Marta, in management, who signs below, until December; after that, the rule is reviewed with you. If anyone asks for the list for another purpose, you will know first."
+
+**Marking, from 0 to 5.** It states the purpose (1). It promises something concrete, and not "don't worry" (1). The guarantee comes from someone with the power to keep it (1). It has an end date (1). It says what happens if another use comes up (1).
+:::
+
+**One step up.** A principal tests the call with a question: "who could prove me wrong in January?". She takes the sentence to that person before sending it. Marta, in her chair, has a part that does not show in the matrix. She saw October's message, thought it was nice and did not say that the decision was hers. Then she hired a director on a cutting target and did not tell him what the network had promised. Between the promise and the order, she was the only one who knew both. The arrival of someone who cuts costs calls for one more sheet: "what we have already promised, to whom, and who signed".
+
 ## When the machine fills in the matrix
 Language models already write catalogues from documents, and the promise is an end to manual gathering. Benedikt Reitemeyer and Hans-Georg Fill tested part of this: which element of the ArchiMate language fits a concept from a given field. They compared the model with twelve experts, repeating the test twenty times [@reitemeyer2025, p. 11-12]. The model and the people usually agreed on the best element. The difference lay in what did **not** fit: the model gave a high probability to 25% of the irrelevant elements [@reitemeyer2025, p. 14].
 

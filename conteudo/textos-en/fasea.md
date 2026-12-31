@@ -81,6 +81,42 @@ In the tradition of engineering and law, a commitment is good when another perso
 
 Phase A needs both, in order and in separate places. Helena's sentence opens the conversation. Iara's sheet closes it. The mistake is using the first as if it were the second: publishing the poster and letting operations discover, request by request, what was promised.
 
+## The sentence both directors sign while thinking of different things
+A municipal museum, fictional, has until Friday to deliver the vision for a programme the city council will fund with R\$ 900,000. The director-general, Leonor, wrote the sentence: **"the collection open to the whole city"**. Everybody liked it.
+
+On Wednesday, Quitéria, the principal architect, talks to each department to fill in the scope. Ismênia, from the curators' side, speaks of photographing 40,000 pieces and putting the images on the internet. Baltazar, from visitor services, speaks of opening the building at night, free of charge. Both say "exactly that" when they read the sentence. Neither knows what the other understood.
+
+The sum shows the size of the silence. Each image costs R\$ 22: all 40,000 come to R\$ 880,000. Night opening costs R\$ 75,000 a month: a year comes to R\$ 900,000. **The money pays for one of the two meanings.**
+
+They are both right. Ismênia looks after pieces nobody sees, in a store with a leaking roof, and the image is also a backup copy. Baltazar serves people who work from eight to six and have never found the museum open. And Leonor knew that the sentence would fit in more than one head. That was why she chose it: with two sentences, the departments would have spent the week fighting, and the deadline is Friday.
+
+### Ambiguity is a tool too
+The engineering tradition would call the sentence a defect. Organisational communication does not agree so quickly. Eric Eisenberg argued, in 1984, that ambiguity can be strategic: it lets different people walk together and helps change along. The same abstract carries the other side: it preserves privileged positions [@eisenberg1984]. Whoever writes the vague sentence is the one who later says what it meant.
+
+Paula Jarzabkowski, John Sillince and Duncan Shaw followed for three years an English business school that decided to "internationalise". To some, that meant taking in students from abroad. To others, publishing research. They held 34 interviews. People never converged on a single meaning, and even so they acted together at one point: when a narrow meaning, that of an accreditation with a date, was accepted as a **temporary priority**, without asking anyone to give up their own. The broad version, which pleased everybody, avoided conflict and produced no common action [@jarzabkowski2009, p. 8-10, 26-27 of the open version]. It is one case, in a school full of people with autonomy. The use of this ambiguity in texts for different audiences is in [aula:audiencia].
+
+The reading for phase A: the broad sentence serves to bring people together. To spend money, somebody has to say which meaning comes first, and until when.
+
+### Wednesday night
+Quitéria has three paths. She can deliver on Friday and leave the fight until after the money, when it will be over an approved budget. She can tell both of them now, and risk the signature. Or she can tell only Leonor, who may ask for silence.
+
+She tells Leonor first, because the sentence is hers, and says what she is going to do: bring the two together on Thursday morning. "If I keep quiet, on Friday I sign a document that I know means two things. The council will hold us to one."
+
+On Thursday, the two are silent for a while. Then a sheet comes out. The sentence stays at the top. Underneath: "Until December, 'open' means 12,000 images for schools, R\$ 264,000, and eight months of night opening, R\$ 600,000. That leaves R\$ 36,000. In November, with the usage figures for both, senior management decides which one grows. Whatever is not here has not been promised yet."
+
+**The price.** Ismênia was left with less than a third of the collection and knows that the other 28,000 pieces are still under the leak. Baltazar has eight months, and hiring guards for eight months is harder than for a year. And the dispute Leonor wanted to avoid took place, with the council waiting.
+
+::: exercicio One sentence, two meanings
+"Human service in every channel." The head of people understands fewer bots. The head of operations understands kinder wording, with the same bots. The board approves the sentence tomorrow. Write the question you would ask each of them today and the line you would add underneath the sentence.
+:::
+::: solucao
+The question, the same for both: "six months from now, what would a customer see that is different at ten at night?". Asking about a scene shows the divergence without accusing anyone. Line: "This half-year it means that every automated conversation offers a person within two taps, from 8 am to 8 pm. Whether to reduce the number of bots will be decided in June, with the cost on the table."
+
+**Marking, from 0 to 5.** Gets both to describe a scene, and not an opinion (1). Tells each what the other understood, before the approval (2). The line says what holds now and what stays open, with a date (1). Does not delete the broad sentence without need (1).
+:::
+
+**One step up.** A principal keeps one question for every sentence that is approved quickly: "who else said 'exactly that', and what will that person hold us to?". Leonor needs a different one. Her sentence worked, and it worked because it pushed onto a Wednesday, and onto someone with less power, a choice that belonged to senior management. If the ambiguity is deliberate, whoever wrote it should set the day it ends.
+
 ## In Brazil, the poster signs too
 There is one more reason not to let the attractive line and the precise sheet drift too far apart. Brazil's Consumer Protection Code says that any **sufficiently precise** information or advertising about a product or service binds whoever published it and becomes part of the contract [@cdc, art. 30]. If the company refuses to comply, the person may demand performance, accept something equivalent, or end the contract and get their money back [@cdc, art. 35]. And advertising that can mislead, even by omission, is prohibited [@cdc, art. 37].
 

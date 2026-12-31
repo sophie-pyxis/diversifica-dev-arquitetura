@@ -61,6 +61,53 @@ The definitions are this lesson's. What research shows is that the lack of one o
 
 The question worth a whole Preliminary Phase comes from that case: **does the decision to spend pass through the place where architecture speaks?** If it does not, the principles are literature.
 
+## "You can use my name"
+A fictional chain has 22 hotels. Graça, vice-president of operations, sponsors the decision charter and gives Otoniel, the principal architect, the sentence everyone wants to hear: "if anyone resists, tell them it came from me".
+
+Otoniel uses the sentence three times in five weeks. It works the same day. The third time, the charter orders that the status of every room have a single source, the front desk system. Mirtes, who coordinates housekeeping, writes back: "noted". In the third month he visits the hotels and finds that 14 of the 22 keep a parallel spreadsheet. On paper, everyone obeys the rule.
+
+It is the last row of the table above: mandate, sponsorship and no legitimacy.
+
+**The conversation that was missing.** Otoniel goes to see Mirtes without quoting anybody.
+
+- **Otoniel:** What does the spreadsheet know that the system does not?
+- **Mirtes:** That the room was turned down. To the system, it is ready when the room attendant leaves. The supervisor goes in afterwards and sends back one in every nine.
+- **Otoniel:** Why didn't you tell me that in March?
+- **Mirtes:** You didn't ask. You said it was an order from Graça.
+
+The charter had a mistake in it, and the borrowed name hid it. **Whoever invokes a higher authority gets the obedience and loses the objection.** And the objection was the information the rule lacked.
+
+Gary Yukl and Bruce Tracey asked subordinates, peers and bosses to rate how each manager influenced them. Reasons, inspiration and consultation were the most effective tactics for winning commitment. Pressure, alliances with third parties and invoking a rule or the right to command were the least [@yukltracey1992]. "It was Graça's order" uses the last three at once. We read the abstract. It is an association, and the reverse path is possible: perhaps people turn to orders precisely when the case is already difficult. The full picture of these tactics is in [aula:influencia].
+
+### Four months of sponsorship, and how to spend them
+Then the news arrives: Graça is going to run the operation in another country. She leaves in four months. It is no rare misfortune. In the agencies you will meet in "Break it on purpose", half of those who had already left the post had stayed less than two and a half years [@gao1893, p. 8].
+
+Otoniel can use the sentence more often, while it is still worth something. Or he can list what only Graça can do and that will stand without her.
+
+| Request to Graça | Why only she can | Does it last without her? |
+|---|---|---|
+| Ring the 14 hotels and order them to stop the spreadsheet | Everyone obeys | No |
+| Put a line in the approval of spending: "which charter decision does this carry out?" | The budget is hers | Yes |
+| Present the charter to whoever will replace her, with Mirtes in the room | The invitation carries her weight | Yes |
+| Admit in public that the rule on rooms was wrong | The mistake went out in her name | Yes |
+
+He takes the last three and leaves the first one out. The rule changes: the source is the front desk system, **after** the supervisor. The spreadsheets die when it has that field, in June.
+
+**The price.** Until June there are two sources, against a principle the charter carries in bold. Graça was put out: she wanted to leave the matter settled, and was handed an apology to sign. And her successor may read the charter and refuse it. Otoniel prefers to find that out while Graça is still in the building.
+
+There is one case in which the name should be used without delay: when the rule protects someone from harm and there is no time to persuade. Then the sponsor speaks in person. A message is too little for something serious.
+
+::: exercicio The sponsor who leaves in sixty days
+Your sponsor retires in sixty days. You have three requests in the drawer: that he press a director who does not reply; that he include architecture in the approval of contracts; that he praise your team at the end-of-year party. Choose one, write the request in four sentences and say what you will do with the other two.
+:::
+::: solucao
+The second changes a process, and it stays standing. One version: "In sixty days, the charter loses your voice and is left with whatever is written down. I ask for one line on the contracts form: which charter decision does this contract carry out. The area making the request answers it, not us. Would you sign it with me and with whoever takes your place?" The director who does not reply deserves a visit from you, to find out why. As for the praise, ask for it now and in private: that he tell each person what he saw.
+
+**Marking, from 0 to 5.** Chooses what survives the departure (2). Includes the successor (1). Does not spend his name on a fight that is still yours (1). States the cost to whoever will fill in the line (1). The version above loses the last point: it does not mention the new work.
+:::
+
+**One step up.** A principal counts how many times she used someone else's name this quarter. If the number rises, the charter is losing strength of its own. Graça, from where she sits, has a more awkward question: why did she offer her name, and not her presence? "Tell them it came from me" costs one sentence and leaves the architect alone with the anger. An hour in the room with Mirtes, in March, would have shown the rejected room before the rule went out.
+
 ## Not every effect on others calls for a collective decision
 It is tempting to send to the forum whatever affects someone else. Buchanan and Tullock disagree with a domestic example. The colour of your colleague's car affects your day a little. Even so, you prefer her to choose alone, because the alternative would be an assembly on colours that would also reach your car [@buchanan1962, ch. 5].
 

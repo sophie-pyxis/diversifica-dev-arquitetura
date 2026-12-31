@@ -359,6 +359,44 @@ Step 4 is this lesson's suggestion, and it carries a risk: punishing whoever spe
 
 Only the first verb has to belong to **one** person. The volunteer theorem explains why. The third needs hours in the calendar, and this is where most organisations cheat without noticing: they put the name down and take nothing off the diary. Two hours a month for twelve months are three working days a year. If the rule is not worth three days a year, it was not worth the reading time of the ninety who opened it.
 
+## "I'll take the name, if the power comes with it"
+The table of the four verbs looks settled on paper. See how it reached the desk of Odete, who heads the academic registry at Campo Novo.
+
+**Pro-vice-chancellor, Wednesday:** "Odete, the auditors arrive on Monday and the data exchange standard has nobody responsible. As the registry is hit hardest, I put your name down. It's only a formality."
+
+Odete answered neither "yes" nor "no". She rang Bia: "what happens if the standard breaks enrolment in February and my name is there?".
+
+### Blame travels with the task
+Björn Bartling and Urs Fischbacher took that question to a laboratory in Zurich. One person could choose between a fair split and an unfair one, or pass the choice on. Those who lost out could spend points on punishment. When the first person chose the unfair split, they received 4.27 punishment points on average. When they passed the choice on and the second person did the same, the first received 1.31, and the second, 3.96 [@bartling2011, p. 10 of the preliminary version]. The outcome for those who lost was identical. The face changed.
+
+Read the evidence against the fear as well. The first person did not come out clean, and in another version of the game the second person's punishment fell to 2.85, when the first could only be fair or pass the choice on [@bartling2011, p. 27 of the preliminary version]. These are students and points, in a single round. I read the design and the results, and not the proofs. Nobody there had a colleague to meet again in the corridor.
+
+For an orphan rule, the reading belongs to this lesson: a name put down in a hurry may serve the person who puts it there more than it serves the rule.
+
+### What each of them is trying to protect
+The pro-vice-chancellor is not setting a trap. He has four days, an audit and an empty field, and Odete really is the one who suffers most when the standard fails. Fábio, the technology director, was against it: "a technical rule in the hands of someone who doesn't program?". His fear is concrete, because it is his team that will be woken up if somebody changes a format without understanding it. Odete wants enrolment to work, and has already seen two colleagues answer for things they could not change.
+
+Bia, who would gain from having the field filled in, was the one who suggested that Odete set conditions. The two of them wrote the answer together:
+
+"I agree to be in charge of this rule, if four things are written down. **One:** I can suspend it, enrolment week included. **Two:** a change of format goes out only with a technical opinion from Fábio's team, within five days, and the final decision is mine. **Three:** Rui has two hours a month for the text, taken from another task, and you say which one. **Four:** whatever happened before today is recorded as earlier."
+
+### The pro-vice-chancellor's choice
+He could have turned down the conditions and written his own name in the field, for a month. It is a decent way out, one that tells the truth about who answers today. He could have insisted on the formality, and he would have had a full field and a rule as orphaned as before. He accepted the conditions, with one change: suspending the rule in enrolment week means telling him and Fábio within the hour.
+
+**The price.** The auditors found "person responsible named three days ago, terms under review", and wrote it down. Fábio lost the veto that had never been written and gained a deadline. Rui's other task, the glossary review, stopped, and someone will complain in April. And Odete now answers for real: if she suspends the rule at the wrong moment, she can no longer say that nobody listened to her.
+
+::: exercicio I accept, if
+You have been asked to answer for something nobody looks after today: a register, a rule, an old service. Write your answer with up to four conditions. Each one should say what you will be able to do, with how many hours, or what does not fall on you. Then mark the condition you would give up first.
+:::
+
+::: solucao
+One example, for a supplier register: "I accept, if I can block a record with no owner; if four hours a month come with it, taken from invoice reconciliation; if duplicates from before today are counted separately; and if there is a review in six months, with the right to hand it back." The first to give up: the separate count. The old number is annoying, and one can live with it. Without the power to block, the name is no use at all.
+
+**Marking, from 0 to 5.** There is a condition about power, with a concrete verb (1). There is one about time, and it says where the time comes from (1). It separates the past from what starts today (1). Some condition protects another person's concern (1). It chooses what to give up, with a reason (1).
+:::
+
+**One step up.** Before suggesting a name, a principal asks "what will this person be able to do on Tuesday that they can't do today?". If the answer is "nothing", she does not suggest it. The pro-vice-chancellor has a harder reading available. The standard lost its owner in the reorganisation he himself signed, two years earlier, and nobody asked him which rules would be left behind. The auditors were the first to ask. An empty field that only an audit can see says that management never opens that page. Putting a name on it in four days hides that. Putting the list of whatever has no owner on his own agenda, once a semester, shows it.
+
 ## How a rule becomes an orphan
 Hardly anyone publishes a rule without an owner on purpose. The post falls vacant at four moments, and all of them have a known date. The list is this lesson's, and it helps you act beforehand.
 

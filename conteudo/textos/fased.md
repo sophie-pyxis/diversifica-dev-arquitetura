@@ -354,6 +354,51 @@ O que acontece no vencimento e a contagem de renovações são os campos que mud
 
 David Barron e Todd Rakoff, de Harvard, defendem algo que ajuda a tirar a culpa da palavra exceção. Eles estudaram leis em que o Congresso dos Estados Unidos escreve a regra e já autoriza a agência a dispensá-la. A regra detalhada serve de **linha de base**: quem se afasta dela precisa mostrar em relação a quê, e o resultado pode ser comparado. Eles reconhecem o perigo do outro lado, o de o legislador posar de rigoroso com uma regra que sabe que ninguém vai cumprir [@barron2013, p. 269-270]. A transposição para uma empresa é nossa, e cabe bem: um padrão com exceções registradas informa mais que um padrão "sem exceções" que todos contornam calados.
 
+## A exceção que chega já anunciada
+Uma emissora fictícia de rádio e televisão tem a ficha acima, com resposta em 5 dias úteis. Faltam cinco semanas para a cobertura da eleição. O presidente, Anselmo, volta de uma feira e diz na reunião de segunda: "vamos usar a ferramenta de transcrição que eu vi. Já falei com o fornecedor". Ela está fora do padrão. Não há ficha.
+
+Berenice, a arquiteta principal, tem outra folha na gaveta. Em março, o arquivo de imagens, uma equipe de três pessoas, pediu uma ferramenta parecida para transcrever fitas antigas. Mandou a ficha completa. Recebeu um não em cinco dias: "existe padrão".
+
+**O que o presidente vê.** Uma eleição se cobre uma vez a cada dois anos. A redação perdeu a anterior para uma concorrente mais rápida. Cinco dias parecem uma eternidade a quem responde pela audiência.
+
+**O que Lourdes, do arquivo, vai ver.** Que a regra existe para quem não encontra o presidente no elevador.
+
+Berenice foi olhar o registro do ano antes de falar com qualquer um dos dois.
+
+| Quem pediu | Pedidos | Aprovados | Espera média |
+|---|---|---|---|
+| Diretorias | 7 | 6 (86%) | 2 dias |
+| Equipes | 17 | 5 (29%) | 19 dias |
+
+A tabela não prova favor. Diretorias podem trazer casos melhores ou mais urgentes. Ela prova que alguém precisa olhar.
+
+### Tratar igual não é responder igual
+David De Cremer testou, em três experimentos, o que acontece quando quem lidera aplica os procedimentos ora de um jeito, ora de outro. A liderança inconsistente foi julgada menos justa. E deixou as pessoas inseguras sobre o próprio valor, sobretudo as que já se sentiam pouco apreciadas [@decremer2003]. O estrago não fica no pedido recusado.
+
+A lição apressada seria tirar o julgamento da mesa: uma regra cega, igual para todos. Esther Duflo e colegas têm um dado que incomoda essa saída. Com o órgão ambiental de um estado da Índia, dobraram as inspeções em um grupo de fábricas e exigiram que as visitas a mais fossem sorteadas. As fábricas melhoraram pouco. Pelo modelo dos autores, uma inspeção escolhida pelo próprio órgão reduzia três vezes mais poluição que uma sorteada, porque ele sabia onde procurar os casos graves. E isso com uma informação que os próprios autores chamam de ruim [@duflo2018]. Critério humano com informação valia mais que igualdade mecânica.
+
+Lemos os dois resumos. O primeiro é de laboratório, e o segundo fala de fábricas. Juntos, sugerem um desenho que é nosso: **a mesma ficha, o mesmo prazo e as mesmas perguntas para todos; e respostas diferentes quando os casos são diferentes, com o motivo escrito.**
+
+### O que Berenice diz ao presidente
+Assinar depois do fato resolve a segunda-feira e enterra a ficha. Recusar em nome da regra ignora que o caso talvez seja bom. Ela escolhe a porta de sempre, mais depressa do que de costume:
+
+"A resposta sai em cinco dias úteis, como para todo mundo. Preciso de três coisas que só o senhor tem: o que a redação não consegue fazer com o padrão, quem aceita o risco e o que acontece com o contrato depois da eleição. Sento com alguém da redação hoje à tarde para preencher. E vou reabrir o pedido do arquivo, porque o motivo é parecido. Se eu aprovar o seu e não reler o deles, a próxima ficha não chega."
+
+Anselmo não gostou do prazo. A exceção foi aprovada no quarto dia, até 30 de novembro, para a eleição. A do arquivo, relida, recebeu outro não, desta vez com o motivo: as fitas têm vozes de pessoas que não autorizaram o envio a um fornecedor de fora. Lourdes ganhou uma razão que dá para discutir e uma alternativa em teste.
+
+**O preço.** A redação perdeu quatro dias de treino em um calendário de vinte e cinco. Berenice gastou um crédito com o presidente que não vai recuperar neste ano. E um não bem explicado continua sendo um não: Lourdes segue transcrevendo fita à mão.
+
+::: exercicio O pedido do corredor
+Uma diretora encontra você no café: "preciso daquela ferramenta até sexta, depois a gente regulariza". Na fila há dois pedidos de equipes, com oito dias de espera. Escreva o que responde ali, em até quatro frases, e o que faz com a fila.
+:::
+::: solucao
+Uma versão: "Consigo resposta em cinco dias se a ficha chegar hoje, e ajudo a preencher. Se sexta é o limite de verdade, me diga o que acontece na sexta. Há dois pedidos na frente, há oito dias, e eles serão respondidos antes ou junto". Com a fila: responder às duas equipes até amanhã, mesmo que a resposta seja uma pergunta. O prazo que você defende diante da diretora já foi descumprido com elas.
+
+**Correção, de 0 a 5.** Mesma ficha e mesmo prazo, sem sermão (1). Pergunta pelo dano real da data (1). Percebe que a fila atrasada enfraquece a própria regra, e a conserta (2). Oferece ajuda para preencher (1).
+:::
+
+**Um degrau acima.** Uma principal publica a tabela por origem do pedido a cada semestre, antes que alguém a monte por ela. Anselmo pode fazer mais que isso em uma frase, na segunda-feira seguinte: "preenchi a ficha, demorou vinte minutos, e o campo sobre a saída me fez mudar o contrato". Ele tinha ensinado, sem querer, que a regra era para os outros. Só ele consegue desensinar.
+
 ## O que a lei brasileira ensina sobre nomear marca
 Uma empresa privada pode escrever o nome do produto no padrão sem dar satisfação. Um órgão público, não. Pela Lei 14.133, indicar marca ou modelo na compra de bens é excepcional e exige justificativa formal. As hipóteses incluem a necessidade de padronizar, a de manter compatibilidade com o que já existe e o caso em que só aquela marca, vendida por mais de um fornecedor, atende à necessidade [@lei14133, art. 41, I]. A mesma lei permite pedir amostra ou prova de conceito, se o edital previr [@lei14133, art. 41, II].
 

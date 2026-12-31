@@ -314,6 +314,48 @@ The one-sentence definition suggested on the first pass solves the simple case. 
 
 Three fields make a difference and hardly ever appear. **Does not include** prevents overlap, with the name of the neighbour that looks after the matter. **Evidence** stops the level from being a guess dressed up as a measurement. **Last exercise observed** comes from the idea of disposition: a power that has not been manifested for a long time may have ended without anyone noticing. The case is fictional.
 
+## A red line in the "Answers for it" field
+Mirante's workshop ended well. Ten days later, the card for "Identify readers" appears with a new line, in red: "**This name belongs to Circulation. Do not edit.**"
+
+It was written by Selma, who runs the front desk. The week before, Jonas, who coordinates reading, had put his own name in the same field. He wants registration to ask what kind of book the person enjoys. Without that, "Recommend reading" is still a noticeboard.
+
+"For twenty years we typed in those records", says Selma. "Now that it's a capability, it has a new owner?"
+
+"Nobody wants to take anything", says Jonas. "But I've been asking for that question since March."
+
+### A red mark costs more than it seems
+Graham Brown and Markus Baer studied what happens when someone asks for opinions on an idea already marked as their own. In the first study, a controlling mark made what others offered less creative, and it worked through motivation: helping lost its appeal. The second brings the counter-evidence. Among people who see themselves more as individuals, the mark got in the way. Among those who see themselves more as part of a group, the mark **raised** creativity [@brownbaer2015].
+
+I read the abstract. These are ideas in a study, and not records in a library. For the card, the lesson is double. Selma's line may silence the very suggestions that would improve the records. And the same mark, in a team that feels it owns things together, may be read as "someone looks after this, do help". The wording of the mark matters, and so does the relationship around it.
+
+### Who can decide, if the architect came from the front desk?
+Teca leads the map. She worked with Selma in Circulation for eight years, and they have lunch together. Jonas knows. He accuses nobody, and asks: "are you going to settle this as an architect or as her colleague?"
+
+The question is fair. Teca believes the records should stay with Circulation, for a good reason: that is where the reader stands in front of somebody. She may be right. Even so, her decision would not be worth much in Jonas's eyes, and a decision that half the people don't believe in will be undone at the first change of management.
+
+Among the possible ways out, two went to the desk of Irene, who coordinates the network.
+
+| Way out | Gains | Loses |
+|---|---|---|
+| Two names in the field | Nobody leaves the meeting diminished | When the records fail, each will wait for the other |
+| One name, with a written duty | There is someone to ask, and a time for the answer | One of the two loses the field, and knows it |
+
+Irene chose the second, with Selma in the field. Teca set out the arguments on both sides, said aloud where she came from and did **not** vote. The red line became another sentence: "Selma answers for these records. If you need a new field, write the reason here, and the answer comes within five working days, with an explanation if it is no."
+
+**The price.** The question about reading tastes came in at only two branches, for three months, because it makes the queue longer. Jonas had hoped for all six. Selma won the field and a deadline, which she had never had. And Teca, by stepping out of the decision, gave up using what she knows of the front desk at the moment when it would have helped most.
+
+::: exercicio Rewrite the mark
+A document in your organisation says: "Property of the Data team. No changes without authorisation". Rewrite it in up to three sentences. The protection must stay, and readers must know how to contribute. Then say what legitimate reason the original sentence might have had.
+:::
+
+::: solucao
+One example: "The Data team looks after this table, because the reports sent to the government come from it. Found a mistake, or need a column? Write the case here; we answer by Friday. A direct change breaks the submission on the 5th." The legitimate reason: somebody once changed a column without warning, and the team spent a night repairing it.
+
+**Marking, from 0 to 5.** It keeps a person or team responsible (1). It explains why the protection exists (1). It opens a route with a deadline (1). It swaps the threat for a concrete consequence (1). It finds a reason other than possessiveness (1).
+:::
+
+**One step up.** A principal reads a dispute over a field as a dispute over what comes after it. She asks "what do you lose if your name leaves here?" before discussing who is right. Irene had to put the question to herself. When she opened the workshop, she had said that "each capability will have its own budget in 2027". At that moment the list stopped being a shared vocabulary and became the queue for money. Selma marked her territory because the coordinator had announced there would be a share-out. A director who wants an honest list separates the two announcements: first the names, then the rule for the budget, with those who were given no field at all in the conversation.
+
 # quebre
 ## "Capabilities are stable" is an assumption with no known measurement
 The target that went out of date, on the first pass, shows the value of a stable name. The missing question is: how stable are capability maps in reality? The claim appears everywhere. Freitag and colleagues list it as a characteristic [@freitag2011, p. 15]. Offerman and colleagues repeat it when comparing the two traditions and, on the same page, leave as an open question how capabilities change over time [@offerman2017, p. 8].

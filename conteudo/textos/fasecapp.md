@@ -413,6 +413,49 @@ Uma ficha de meia página resolve a primeira parte. Esta foi preenchida para as 
 
 A terceira linha é a mais honesta da ficha. Ela impede que alguém use as duas portas como argumento de continuidade em uma reunião sobre risco.
 
+## Uma linha a mais, e o sistema some da lista
+A ficha acima registra a repetição que alguém decidiu manter. Existe outra maneira de um sistema repetido sobreviver: mexer na matriz antes que ela seja lida.
+
+Uma arena esportiva fictícia vende lugares por três aplicações. A presidência anunciou que "o que estiver repetido será cortado", e na matriz de Vicente, o arquiteto principal, a linha **vender ingresso** tem três nomes.
+
+| Capacidade | Sócios | Bilheteria | Camarotes |
+|---|---|---|---|
+| Vender ingresso | sim | sim | sim |
+
+Dois dias depois, Jandira, diretora de camarotes, manda uma sugestão gentil: a linha está grosseira. Camarote não é ingresso, é relacionamento. Deveria haver uma linha "vender experiência". Com ela, o sistema de Jandira fica sozinho na própria linha, e fora da lista. Péricles, dos sócios, escreve no mesmo dia pedindo o contrário: uma linha mais larga, "atender o torcedor", em que o sistema dele cobre mais que todos.
+
+Quem desenha as linhas decide quem está repetido. O efeito da divisão sobre o **dinheiro** está em [aula:mapacap]. Aqui ele aparece sobre a sobrevivência.
+
+### Ela pode estar certa e interessada ao mesmo tempo
+Jandira paga pelo sistema com a verba dela, montou a equipe e tem clientes que ligam de madrugada. Ela não inventou o argumento para enganar. O argumento apareceu porque era preciso um.
+
+Michael Norton, Joseph Vandello e John Darley mostraram isso em seis experimentos sobre escolha de candidatos a emprego e a vagas de faculdade. As pessoas preferiam alguém por um motivo que não admitiam, e aumentavam o valor do critério em que essa pessoa era melhor. Pareciam imparciais aos outros **e a si mesmas** [@norton2004]. Lemos o resumo. Lá o motivo escondido era gênero ou raça, um assunto mais grave que um sistema de camarotes. O que emprestamos é o mecanismo: o critério escolhido depois do nome costuma servir ao nome. Descobrir o interesse de Jandira, porém, não refuta o que ela disse. Falta testar.
+
+### Um teste só, para as três
+Vicente responde com a definição que esta aula já deu. Uma linha se divide quando muda a **obrigação**: outro público sem alternativa, outro dado, outro resultado. E vale para todos, inclusive para o sistema de integração, que a própria arquitetura construiu e defende.
+
+Ele senta com a equipe de Jandira e segue um camarote inteiro. Vender o lugar é igual às outras: escolher, pagar, receber a entrada. Só que a empresa compra a temporada e troca a cada jogo os nomes dos 14 convidados, com um contrato por trás. Esse dado não existe em nenhuma das outras duas.
+
+| Capacidade | Sócios | Bilheteria | Camarotes |
+|---|---|---|---|
+| Vender o lugar | sim | sim | sim |
+| Administrar convidados de um contrato | | | sim |
+
+Jandira tinha metade da razão. A linha dela existe, com outro nome, e a venda continua repetida. A "atender o torcedor" de Péricles não passa: junta obrigações diferentes até que ninguém saiba o que se corta. E o teste cobrou da arquitetura também. O sistema de integração repetia, em uma das funções, algo que a bilheteria já fazia. Vicente pôs essa linha na lista com o próprio nome ao lado.
+
+**O preço.** Jandira era a única diretora que pagava parte da arquitetura: duas das cinco pessoas da equipe saem do orçamento dela. No trimestre seguinte, uma saiu. Vicente sabia do risco. Teria sido confortável descobrir que "vender experiência" fazia sentido, e ele talvez nem notasse por que estava achando aquilo.
+
+::: exercicio Divide ou não divide?
+Na matriz de uma escola, "avisar a família" tem três sistemas: o da secretaria, o da enfermaria e o do transporte. A enfermaria pede uma linha própria, "cuidar da saúde". O transporte pede para juntar tudo em "comunicação". Aplique o teste da obrigação e escreva o que responde a cada um.
+:::
+::: solucao
+Avisar que a criança passou mal exige um registro que os outros não têm e que nem todo mundo pode ler. Há uma obrigação diferente: linha própria, com nome de verbo, como "registrar atendimento de saúde". O envio do aviso continua repetido nos três. "Comunicação" não é uma capacidade que se possa testar, e fica de fora. Resposta à enfermaria: "você tem razão sobre o registro, e o envio segue na lista". Resposta ao transporte: "juntar esconderia o dado de saúde; que aviso seu não cabe na linha atual?".
+
+**Correção, de 0 a 5.** Usa o mesmo teste nos dois pedidos (2). Separa a parte que é diferente da parte repetida (1). Responde ao argumento, e não ao interesse (1). Escreve a regra antes de decidir o próximo caso (1).
+:::
+
+**Um degrau acima.** Uma principal escreve a regra da linha **antes** de preencher a primeira casa e a mostra a quem será avaliado. Quando o pedido de mudança chega depois dos nomes, ele ainda é ouvido, e passa pela mesma régua. A presidência causou metade da cena: anunciou que contaria nomes repetidos, e as áreas foram mudar os nomes. Causou também a outra metade, ao deixar que uma área avaliada pagasse por quem avalia. A neutralidade de Vicente não deveria depender da coragem dele.
+
 ## Da matriz ao pacote de trabalho
 A fase não termina na parede. Cada achado vira uma lacuna com responsável e prova, no mesmo formato da folha de dados da [aula:fasec].
 
@@ -612,7 +655,7 @@ A proposta da mesa: "unificar as três agendas na do hospital em seis meses; eco
 :::
 
 ::: solucao Leitura dos papéis
-**O papel 3 se desmente.** Com 24 aplicações e nenhum círculo, o custo de propagação não passa de $25/48 \approx 52\%$, pelo exercício 5. Se é 58%, há círculo, ou a conta está errada, ou a lista de setas está. Qualquer das três respostas precisa vir antes de mexer na agenda.
+**O papel 3 se desmente.** Com 24 aplicações e nenhum círculo, o custo de propagação não passa de $25/48 \approx 52\%$, pelo exercício 6. Se é 58%, há círculo, ou a conta está errada, ou a lista de setas está. Qualquer das três respostas precisa vir antes de mexer na agenda.
 
 **As duas agendas não se protegem.** Em cinco das sete paradas caíram juntas, e o serviço de senha explica por quê. Como reserva, a repetição vale pouco. Com sete casos, a proporção verdadeira pode ser bem diferente de 71%, e a causa comum apontada pesa mais do que o percentual.
 
@@ -632,7 +675,7 @@ As duas pedem que a direção troque "um terço das aplicações" por algo que a
 ::: solucao Critérios de correção
 **Aprovação:** percebe que a repetição das agendas tem causa comum; separa os 6% dos 71%; põe as alergias acima da agenda; não desliga o grupo de mensagens sem substituto; dá uma prova que alguém possa conferir.
 
-**Distinção:** usa o limite do exercício 5 para contestar o papel 3; diz que sete paradas são poucas para um percentual; trata o serviço de senha antes das duas agendas; protege o dado de saúde do grupo sem tirar o acesso das pessoas; propõe a frase nova da meta.
+**Distinção:** usa o limite do exercício 6 para contestar o papel 3; diz que sete paradas são poucas para um percentual; trata o serviço de senha antes das duas agendas; protege o dado de saúde do grupo sem tirar o acesso das pessoas; propõe a frase nova da meta.
 
 **Reprovação:** aceita "fim da redundância" como benefício; conta o grupo de mensagens como irregularidade a eliminar; soma aplicações desligadas como resultado; propõe um sistema único de saúde para tudo.
 :::

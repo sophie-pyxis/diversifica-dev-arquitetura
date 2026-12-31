@@ -445,6 +445,44 @@ São dois jeitos de ler o mesmo desenho. O primeiro pergunta o que está acontec
 
 Uma regra para a folha da fase B: **o mapa traz funções e passagens, nunca nomes ligados a tempos**. Quando a fila de alguém estiver grande, a primeira hipótese é que mandam coisa demais para lá. Como evitar que o mapa de pedidos vire mapa de pessoas é assunto de [aula:vsm].
 
+## "Este mapa não é para cortar ninguém"
+Aurélio, arquiteto principal de uma seguradora agrícola fictícia, disse essa frase a 14 peritos, em um galpão, antes da primeira entrevista. Eles visitam lavouras perdidas por granizo e geada. Um pedido de indenização leva 31 dias, e a promessa da fase A é de 15.
+
+A frase funcionou. Zilda, a perita mais antiga, contou o que nenhum sistema registrava: um pedido em cada quatro exige uma segunda viagem, porque a cooperativa manda a foto errada. Outros completaram. Somando a estrada, cada perito perde perto de 6 horas por semana.
+
+O mapa ficou ótimo. São 14 × 6 = 84 horas semanais que uma lista de fotos devolveria. Heitor, o diretor financeiro, leu a folha no mesmo dia e escreveu na margem: "84 ÷ 40 = 2 vagas".
+
+**Ninguém traiu ninguém, e a promessa já estava quebrada.** Aurélio foi sincero e prometeu algo que não era dele. Um arquiteto decide o que entra no mapa. Não decide o que a empresa faz com ele. Heitor fez a conta que se espera do cargo: o prêmio do seguro subiu 18% em dois anos, e há produtor desistindo de segurar a safra. Zilda só sabe que falou a verdade, e que a verdade cabe em uma divisão.
+
+### O caso em que a melhoria levou à demissão
+John Sterman, Nelson Repenning e Fred Kofman estudaram a Analog Devices, fabricante de circuitos nos Estados Unidos. Um programa de qualidade cortou os defeitos por dez e o tempo de produção pela metade. A empresa ficou com capacidade sobrando antes de ter produtos novos para ocupá-la. Em 1990, fez a primeira demissão da sua história e reduziu o quadro em quase 12%. Até ali, o número de equipes de melhoria crescia. Depois, o programa parou. O responsável explicou: as pessoas não queriam melhorar tanto que o próprio emprego sumisse [@sterman1994, seção 2].
+
+Seria cômodo parar aqui. Os autores também simularam a promessa de nunca demitir. O compromisso das pessoas se mantinha, e o resultado financeiro de curto prazo ficava **pior**, com risco de a empresa ser comprada antes de colher o ganho [@sterman1994, seção 6]. É um caso e um modelo. Ele não diz "nunca corte". Diz que o ganho de produtividade chega primeiro, o destino da folga precisa ser decidido antes, e quem não decide descobre o destino pela margem de uma folha.
+
+### Três coisas que Aurélio podia fazer
+**Esconder a conta.** Tirar as 84 horas da folha protege os peritos por um mês. Protege também a segunda viagem, que é de quem espera.
+
+**Dizer que o uso do mapa não é com ele.** É verdade, e o próximo mapa será feito com gente calada.
+
+**Voltar aos dois.** Foi o que ele fez, e começou por Heitor, com outra conta. Na safra, a empresa contrata 3 peritos temporários por 4 meses, o que dá 12 meses de trabalho, ou uma vaga por ano. E um perito se aposenta em março. As duas coisas somam as duas vagas, sem dispensar ninguém que estava no galpão. O dinheiro aparece ao longo de doze meses, e não neste trimestre. Heitor aceitou, com data para conferir.
+
+Depois, Aurélio voltou ao galpão, e essa foi a conversa difícil:
+
+"Eu disse que este mapa não era para cortar ninguém. Eu não tinha poder para prometer isso. O que tenho agora está assinado por Heitor: até março do ano que vem, nenhuma dispensa sai deste mapa. Os temporários da próxima safra não serão chamados, e isso atinge gente que vocês conhecem. Depois de março, eu não sei. Quando souber, venho dizer aqui."
+
+**O preço.** Três temporários perderam quatro meses de renda, e nenhum estava no galpão. Heitor vai explicar ao conselho uma economia que demora um ano. E Zilda ouviu tudo e não respondeu. Na semana seguinte, contou menos.
+
+::: exercicio Reescreva a promessa
+Você vai entrevistar oito pessoas do almoxarifado. A chefe delas pergunta, na porta: "isto vai dar em corte?". Você não sabe. Escreva a resposta, em até cinco frases, e diga a quem perguntaria antes de começar.
+:::
+::: solucao
+Uma versão: "Não sei, e não sou eu quem decide. Perguntei à diretora de operações, e ela me autorizou a dizer que nenhuma decisão sobre pessoas sai deste trabalho antes de junho. O mapa mostra tarefas e passagens, sem nomes. Vocês leem primeiro e corrigem. Se a resposta da diretora mudar, eu aviso no mesmo dia". A pergunta à diretora vem **antes** da primeira entrevista, por escrito: "o que faremos com o tempo que sobrar?".
+
+**Correção, de 0 a 5.** Não promete o que não controla (2). Traz a palavra de quem controla, com data (1). Diz o que o mapa mostra e o que não mostra (1). Combina como avisará se algo mudar (1). "Fiquem tranquilos" zera a questão.
+:::
+
+**Um degrau acima.** Como principal, Aurélio acrescenta uma linha à folha da fase B, acima do gargalo: "o que será feito com o tempo que este trabalho libera, e quem assinou". A presidente da seguradora encontra a origem mais atrás. A meta que ela deu a Heitor conta cabeças, e a meta que deu a Aurélio conta dias. Enquanto as duas forem de pessoas diferentes, toda melhoria chegará ao campo com cara de aviso prévio.
+
 ## Há esperas que são de quem espera
 No banco holandês, a maior parte do prazo ficava depois da oferta: a pessoa recebia a proposta e levava, em média, 12 dias para responder [@vanderham2017, p. 10]. Uma leitura apressada chama isso de desperdício. O relatório da KPMG recomenda contato mais rápido e mais frequente depois da oferta, e também avisa que excesso de ligação pode ser invasivo [@kpmg2017, p. 3-4].
 

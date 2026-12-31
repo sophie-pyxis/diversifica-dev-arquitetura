@@ -354,6 +354,51 @@ What happens at expiry and the renewal count are the fields that bend the curve 
 
 David Barron and Todd Rakoff, of Harvard, defend something that helps to take the guilt out of the word exception. They studied statutes in which the United States Congress writes the rule and already authorises the agency to waive it. The detailed rule serves as a **baseline**: whoever departs from it has to show in relation to what, and the result can be compared. They acknowledge the danger on the other side, that of the legislator striking a strict pose with a rule known to be one nobody will keep [@barron2013, p. 269-270]. Carrying this over to a company is our step, and it fits well: a standard with recorded exceptions tells you more than a standard "with no exceptions" that everyone quietly goes round.
 
+## The exception that arrives already announced
+A fictional radio and television broadcaster has the card above, with an answer within 5 working days. Election coverage is five weeks away. The chief executive, Anselmo, comes back from a trade fair and says in Monday's meeting: "we're going to use the transcription tool I saw. I've already spoken to the supplier". It is outside the standard. There is no card.
+
+Berenice, the principal architect, has another sheet in the drawer. In March the picture archive, a team of three, asked for a similar tool to transcribe old tapes. They sent the card complete. They got a no in five days: "there is a standard".
+
+**What the chief executive sees.** An election is covered once every two years. The newsroom lost the last one to a faster competitor. Five days look like an eternity to the person who answers for the audience figures.
+
+**What Lourdes, from the archive, will see.** That the rule exists for those who do not meet the chief executive in the lift.
+
+Berenice went to look at the year's register before speaking to either of them.
+
+| Who asked | Requests | Approved | Average wait |
+|---|---|---|---|
+| Directors | 7 | 6 (86%) | 2 days |
+| Teams | 17 | 5 (29%) | 19 days |
+
+The table does not prove favour. Directors may bring better or more urgent cases. It proves that someone needs to look.
+
+### Treating people equally is not giving them the same answer
+David De Cremer tested, in three experiments, what happens when a leader applies procedures now one way, now another. The inconsistent leader was judged less fair. And people were left unsure of their own worth, above all those who already felt little valued [@decremer2003]. The damage goes beyond the request that was refused.
+
+The hasty lesson would be to take judgement off the table: a blind rule, the same for all. Esther Duflo and colleagues have a finding that makes that way out uncomfortable. With the environmental agency of a state in India, they doubled the inspections in one group of factories and required the extra visits to be drawn by lot. The factories improved a little. In the authors' model, an inspection chosen by the agency itself cut three times more pollution than one drawn by lot, because the agency knew where to look for the serious cases. And that was with information the authors themselves call poor [@duflo2018]. Informed human judgement was worth more than mechanical equality.
+
+We read both abstracts. The first is laboratory work, and the second is about factories. Together, they suggest a design that is ours: **the same card, the same deadline and the same questions for everyone; and different answers when the cases differ, with the reason in writing.**
+
+### What Berenice tells the chief executive
+Signing after the fact solves Monday and buries the card. Refusing in the name of the rule ignores that the case may be a good one. She chooses the usual door, opened faster than usual:
+
+"The answer comes out in five working days, as for everyone. I need three things that only you have: what the newsroom cannot do with the standard, who accepts the risk, and what happens to the contract after the election. I'll sit down with someone from the newsroom this afternoon to fill it in. And I'm going to reopen the archive's request, because the reason is similar. If I approve yours and do not reread theirs, the next card will never arrive."
+
+Anselmo did not like the deadline. The exception was approved on the fourth day, until 30 November, for the election. The archive's request, reread, got another no, this time with the reason: the tapes hold the voices of people who did not authorise their being sent to an outside supplier. Lourdes gained a reason she can argue with and an alternative on trial.
+
+**The price.** The newsroom lost four days of training out of a calendar of twenty-five. Berenice spent credit with the chief executive that she will not recover this year. And a well-explained no is still a no: Lourdes goes on transcribing tapes by hand.
+
+::: exercicio The corridor request
+A director meets you at the coffee machine: "I need that tool by Friday, we'll sort out the paperwork later". In the queue there are two requests from teams, eight days old. Write what you answer there and then, in up to four sentences, and what you do about the queue.
+:::
+::: solucao
+One version: "I can give you an answer in five days if the card arrives today, and I'll help to fill it in. If Friday is the real limit, tell me what happens on Friday. There are two requests ahead of it, eight days old, and they will be answered before yours or together with it." As for the queue: answer both teams by tomorrow, even if the answer is a question. The deadline you defend in front of the director has already been broken with them.
+
+**Marking, from 0 to 5.** Same card and same deadline, without a sermon (1). Asks what harm the date really holds (1). Notices that the late queue weakens the rule itself, and mends it (2). Offers help with filling in (1).
+:::
+
+**One step up.** A principal publishes the table by origin of the request every six months, before someone else puts it together for her. Anselmo can do more than that in one sentence, the following Monday: "I filled in the card, it took twenty minutes, and the field about the way out made me change the contract". Without meaning to, he had taught that the rule was for other people. He is the only one who can unteach it.
+
 ## What Brazilian law teaches about naming a brand
 A private company can write the product name into the standard without explaining itself. A public body cannot. Under Law 14.133, naming a brand or model when buying goods is exceptional and requires formal justification. The grounds include the need to standardise, the need to stay compatible with what already exists, and the case in which only that brand, sold by more than one supplier, meets the need [@lei14133, art. 41, I]. The same law allows a sample or proof of concept to be required, if the tender documents provide for it [@lei14133, art. 41, II].
 

@@ -413,6 +413,49 @@ A half-page record settles the first part. This one was filled in for Alameda's 
 
 The third line is the most honest on the record. It stops anyone from using the two doors as an argument about continuity in a meeting on risk.
 
+## One more row, and the system drops off the list
+The record above covers repetition that someone decided to keep. There is another way for a repeated system to survive: altering the matrix before it is read.
+
+A fictional sports arena sells seats through three applications. The chief executive announced that "whatever is repeated will be cut", and in the matrix of Vicente, the principal architect, the row **sell a ticket** has three names.
+
+| Capability | Members | Box office | Hospitality |
+|---|---|---|---|
+| Sell a ticket | yes | yes | yes |
+
+Two days later, Jandira, the director of hospitality, sends a polite suggestion: the row is too coarse. A private box is not a ticket, it is a relationship. There ought to be a row called "sell an experience". With it, Jandira's system sits alone in its own row, and off the list. Péricles, from members, writes the same day asking for the opposite: a wider row, "serve the supporter", in which his system covers more than all the others.
+
+Whoever draws the rows decides who is repeated. The effect of the division on **money** is in [aula:mapacap]. Here it shows up in survival.
+
+### She may be right and have an interest at the same time
+Jandira pays for the system from her own budget, built the team and has clients who ring in the small hours. She did not invent the argument to deceive. The argument appeared because one was needed.
+
+Michael Norton, Joseph Vandello and John Darley showed this in six experiments on choosing candidates for jobs and for college places. People preferred someone for a reason they would not admit, and raised the value of the criterion on which that person was better. They looked impartial to others **and to themselves** [@norton2004]. We read the abstract. There, the hidden reason was gender or race, a graver matter than a system for private boxes. What we borrow is the mechanism: a criterion chosen after the name tends to serve the name. Finding out Jandira's interest, however, does not refute what she said. It still has to be tested.
+
+### One test only, for all three
+Vicente answers with the definition this lesson has already given. A row is split when the **obligation** changes: another audience with no alternative, other data, another result. And it holds for everyone, including the integration system, which architecture itself built and defends.
+
+He sits down with Jandira's team and follows one private box from end to end. Selling the seat is the same as elsewhere: choose, pay, receive the ticket. But the company buys the whole season and, for each match, changes the names of the 14 guests, with a contract behind them. Those data exist in neither of the other two.
+
+| Capability | Members | Box office | Hospitality |
+|---|---|---|---|
+| Sell the seat | yes | yes | yes |
+| Manage the guests under a contract | | | yes |
+
+Jandira was half right. Her row exists, under another name, and the selling is still repeated. Péricles's "serve the supporter" does not pass: it joins different obligations until nobody knows what is being cut. And the test sent a bill to architecture as well. In one of its functions, the integration system repeated something the box office already did. Vicente put that row on the list with his own name beside it.
+
+**The price.** Jandira was the only director who paid for part of architecture: two of the five people on the team come out of her budget. The following quarter, one of them left. Vicente knew the risk. It would have been comfortable to discover that "sell an experience" made sense, and he might not even have noticed why he was coming to think so.
+
+::: exercicio To split or not to split?
+In a school's matrix, "notify the family" has three systems: the office's, the sick room's and the transport team's. The sick room asks for a row of its own, "look after health". Transport asks for everything to be joined under "communication". Apply the obligation test and write what you answer to each.
+:::
+::: solucao
+Reporting that a child was taken ill requires a record that the others do not have and that not everyone may read. There is a different obligation: a row of its own, named with a verb, such as "record care given". Sending the notice is still repeated in all three. "Communication" is not a capability that can be tested, and stays out. Answer to the sick room: "you are right about the record, and the sending stays on the list". Answer to transport: "joining them would hide the health data; which of your notices does not fit in the current row?".
+
+**Marking, from 0 to 5.** Uses the same test on both requests (2). Separates the part that differs from the part that is repeated (1). Answers the argument, and not the interest (1). Writes the rule before deciding the next case (1).
+:::
+
+**One step up.** A principal writes the rule for rows **before** filling in the first cell, and shows it to those who will be assessed. When a request for change arrives after the names, it is still heard, and goes through the same ruler. The chief executive caused half of this scene: he announced that he would count repeated names, and the areas went off to change the names. He caused the other half too, by letting an area under assessment pay for those who assess. Vicente's neutrality should not depend on his courage.
+
 ## From the matrix to the work package
 The phase does not end on the wall. Each finding becomes a gap with someone in charge and a proof, in the same format as the data sheet in [aula:fasec].
 
@@ -612,7 +655,7 @@ The proposal on the table: "merge the three booking systems into the hospital's 
 :::
 
 ::: solucao Reading the papers
-**Paper 3 contradicts itself.** With 24 applications and no circle, the propagation cost cannot exceed $25/48 \approx 52\%$, by exercise 5. If it is 58%, there is a circle, or the sum is wrong, or the list of arrows is. Whichever of the three it is, the answer has to come before anyone touches the booking systems.
+**Paper 3 contradicts itself.** With 24 applications and no circle, the propagation cost cannot exceed $25/48 \approx 52\%$, by exercise 6. If it is 58%, there is a circle, or the sum is wrong, or the list of arrows is. Whichever of the three it is, the answer has to come before anyone touches the booking systems.
 
 **The two booking systems do not protect each other.** In five of the seven outages they fell together, and the password service explains why. As a backup, the repetition is worth little. With seven cases, the true proportion may be very different from 71%, and the shared cause identified weighs more than the percentage.
 
@@ -632,7 +675,7 @@ Both ask management to replace "a third of the applications" with something the 
 ::: solucao Marking criteria
 **Pass:** notices that the repeated booking systems share a cause; separates the 6% from the 71%; puts allergies above booking; does not switch off the messaging group without a replacement; gives a proof that someone can check.
 
-**Distinction:** uses the limit from exercise 5 to dispute paper 3; says that seven outages are too few for a percentage; deals with the password service before the two booking systems; protects the health data in the group without taking away people's access; proposes the new wording of the target.
+**Distinction:** uses the limit from exercise 6 to dispute paper 3; says that seven outages are too few for a percentage; deals with the password service before the two booking systems; protects the health data in the group without taking away people's access; proposes the new wording of the target.
 
 **Fail:** accepts "an end to redundancy" as a benefit; counts the messaging group as an irregularity to eliminate; adds up applications switched off as the result; proposes a single health system for everything.
 :::

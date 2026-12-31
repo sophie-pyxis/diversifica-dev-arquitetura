@@ -316,6 +316,44 @@ Há três respostas, e cada uma cobra seu preço.
 
 A janela costuma vencer quando o erro é incômodo, e a versão, quando é grave. Seja qual for a escolha, ela pertence ao círculo de quem patrocina a carteira, e não a uma das equipes. Este é o assunto que falta em muitos planos de iteração: eles desenham a volta de um trabalho, e o estrago está entre os trabalhos.
 
+### A equipe que refaz é sempre a mesma
+As três respostas acima cuidam da decisão. Falta cuidar de quem está embaixo dela.
+
+No transporte de uma região metropolitana fictícia, cinco equipes usam a mesma definição de **viagem**: o que conta como um deslocamento só, com um pagamento só. Em nove meses, ela foi reaberta quatro vezes. Duas pela equipe dos ônibus, uma pela do aplicativo, uma pela da tarifa social. Todas com motivo. Leocádia, a arquiteta principal, foi ver as semanas.
+
+| Equipe | Reaberturas que pediu | Semanas por reabertura | Total |
+|---|---|---|---|
+| Catracas do metrô | 0 | 3 | 12 |
+| Ônibus | 2 | 1 | 4 |
+| Aplicativo | 1 | 0,5 | 2 |
+
+A tarifa social pediu uma e não refez nada, porque a regra dela mora em um cadastro alheio. A quinta equipe, a dos relatórios, também não refez. Foram 18 semanas, e as catracas pagaram dois terços sem ter pedido nenhuma. O motivo não é lentidão: alguém precisa ir de madrugada a cada estação.
+
+A quinta reabertura chega em março, com Adriel, da tarifa social. O elevador de uma estação quebra, quem usa cadeira de rodas dá a volta por outra linha, passa das duas horas de integração e paga de novo. São perto de 300 cobranças por semana. Josefa, chefe das catracas, responde em uma linha: "Não. Chega".
+
+É o pedido mais justo dos cinco, e recebeu o único não. Josefa não está recusando a pessoa que paga duas vezes. Está recusando mais três semanas de madrugada para a mesma equipe, e ninguém lhe perguntou nada nas quatro vezes anteriores. Adriel vê uma cobrança errada, com vítima e valor, e uma colega dizendo que não.
+
+**O que a janela resolve, e o que ela deixa doer.** Leocádia propõe duas datas por ano, janeiro e julho. As mudanças do intervalo entram juntas. Uma mudança conjunta custa 4 semanas às catracas, e não 3. Nas quatro reaberturas passadas, seriam 8 semanas em vez de 12. Só que julho está a 17 semanas. A R\$ 4,40 por cobrança, são 300 × 17 × 4,40, ou R\$ 22.440 tirados de quem já teve o elevador quebrado.
+
+Por isso o combinado separou duas coisas que a palavra "reabrir" misturava. O **dano** não espera: a cobrança é devolvida em dois dias, por uma rotina que não toca nas catracas. A **definição** espera a janela. E entrou uma linha que ninguém tinha pedido: quem refaz recebe da reserva do programa, e não do próprio orçamento. Josefa ganhou duas pessoas emprestadas em julho.
+
+Por que não cobrar de quem reabre? Parece justo, e ensina a calar. É o clube que esconde a volta, que você verá em "Quebre de propósito".
+
+Nancy Staudenmayer, Marcie Tyre e Leslie Perlow estudaram três organizações de tecnologia em que os problemas eram conhecidos e ninguém os resolvia. A mudança só veio depois de algum acontecimento que alterou o ritmo habitual do trabalho. Uma pausa assim, dizem elas, serve de gatilho, libera recursos, coordena as pessoas e mostra que o assunto é sério [@staudenmayer2002]. É um argumento a favor da janela: ela é uma pausa que se marca. Lemos o resumo. São três casos, e as pausas de lá nem sempre foram planejadas. Que uma data no calendário tenha o mesmo efeito é aposta nossa.
+
+**O preço.** Até julho, quem usa a cadeira de rodas adianta o dinheiro e confere se voltou. A solução é pior do que não cobrar, e Adriel fez questão de que a ata dissesse isso com essas palavras.
+
+::: exercicio Quem pagou as voltas?
+Uma definição foi reaberta três vezes. A equipe A pediu duas e gasta 1 semana por vez. A equipe B pediu uma e gasta 2. A equipe C não pediu nenhuma e gasta 5. Calcule a parte de cada uma e escreva o que diria a C antes da quarta reabertura.
+:::
+::: solucao
+A gastou 3 semanas, B gastou 6 e C, 15. O total é 24, e C pagou 62,5% sem ter pedido nada. Uma mensagem possível: "Contei as semanas: das 24, quinze foram suas, e nenhuma das três voltas foi pedida por você. A quarta tem motivo. Antes de decidir a data, quero saber de você o que dá para juntar e de que ajuda precisa. A ajuda sai do programa".
+
+**Correção, de 0 a 5.** Conta certa (1). Mostra o número a C antes de pedir (1). Não trata a resistência de C como má vontade (1). Separa o que é urgente do que pode esperar (1). Diz de onde sai o recurso (1).
+:::
+
+**Um degrau acima.** Quem é principal acompanha, além do número de voltas, **sobre quem elas caem**. A diretora do programa tem outra conta a fazer. Ela aprovou as quatro reaberturas, uma de cada vez, e em cada folha o custo era "pequeno". Nenhuma folha dizia que a equipe era a mesma. Ela também deu a cada equipe uma meta de entregas, e nenhuma pelo que causa nas outras. Josefa aprendeu a dizer não porque era a única forma de aparecer.
+
 ## Congelar aos pedaços
 Entre fixar tudo e deixar tudo aberto existe um caminho usado em engenharia. Uma das empresas que Unger e Eppinger visitaram, do setor de defesa, fazia **congelamento progressivo**: fixava por partes o que já estava bem definido e dificilmente mudaria, e deixava o trabalho seguinte começar por ali [@unger2009, p. 394].
 

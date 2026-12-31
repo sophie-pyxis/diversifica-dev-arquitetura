@@ -391,6 +391,52 @@ The figure is of particular interest to a bank. In the sample, government and fi
 These are perceptions gathered once, with no comparison group. The design is exploratory, and the authors say so. A correlation between "we have good practices" and "we have good results" also appears when well-run organisations answer both questions well. The sample came from architecture networks and conferences, where enthusiasm runs higher than average.
 :::
 
+## Twenty-two points gained, thirty-five claimed
+The model by Foorthuis shows where the benefit passes. What is missing is who claims to be its author when it arrives, because that tends to decide the next pass.
+
+A fictional land institute promised to deliver 90% of property titles within 60 days. The first pass of the cycle stopped at 41%. The second, at 63%. Noêmia, the principal architect, asked each area for one line: how much of those 22 points came from what you changed?
+
+| Area | What changed in pass 2 | Points it says it brought |
+|---|---|---|
+| Surveying, led by Valdir | Measuring by drone | 15 |
+| Technology, led by Samira | Direct look-up at the land registry | 12 |
+| Front desk, led by Dirce | A list of documents checked on arrival | 8 |
+
+The sum is 35. The state department will fund one area only in pass 3, and it asked: "who brought the result?".
+
+Nobody lied. Valdir spent the year in the sun, saw land that used to take three days measured in one morning, and it was he who persuaded the department to pay for the whole programme. Samira saw a pile of official letters disappear. Dirce said 8 and apologised for the high number. Juliana Schroeder, Eugene Caruso and Nicholas Epley studied this excess among authors of papers and in study groups: the sum of what each person claims to have done goes beyond 100%, and further beyond it when the group is larger. Part of the reason is that people see their own work better than anyone else's. The excess shrank when people thought, explicitly, about what the others had done [@schroeder2016]. We read the abstract. Those are individuals, not departments competing for a budget. With money on the table we expect more excess, and that is our assumption.
+
+### What the nine offices tell
+The three changes did not reach every place at the same time. It was a delay that annoyed everyone, and it is the only thing that allows an answer. The offices handle the same volume.
+
+| Offices | What they received | Before | After |
+|---|---|---|---|
+| 5 | The list only | 41% | 57% |
+| 1 | List and registry | 41% | 66% |
+| 3 | List, registry and drone | 41% | 72% |
+
+The list brought 16 points, everywhere. The registry added 9, in four of the nine: 4 points overall. The drone added 6, in three of the nine: 2 points. That makes 16 + 4 + 2 = 22. The cheapest change, from the area that claimed least, produced almost three quarters of the gain.
+
+The table is an indication, and it has holes. One single office separates the effect of the registry from that of the list. The three with drones may have simpler land. And the sum assumes that the effects add up.
+
+### What to do with a table that contradicts the sponsor
+Writing "it was everyone's effort" protects Valdir, and the money goes to whoever spoke loudest. Projecting the table in the meeting tells the truth and turns the man who opened the door into an example of exaggeration.
+
+Noêmia took the sheet to Valdir the day before, with a question: "what does the drone do that this measure cannot see?". He answered at once: boundary disputes. She had no way of checking, and did not promise to say it was true. She promised to measure it in pass 3. In the meeting she presented the offices, the holes and a proposal: take the registry look-up to the five that lack it. If the effect repeats, that is about 5 points. The drone in the six that lack it would give about 4, at three times the price.
+
+**The price.** Valdir missed the next two meetings, and the programme lost the strongest voice it had in the department. Telling him beforehand spared him the surprise. It did not buy his agreement.
+
+::: exercicio Four areas and fourteen points
+A measure rose by 14 points. Four areas say they brought 9, 7, 4 and 3. Every change went in on the same day, in every place. Write what you tell senior management and what you agree for the next pass.
+:::
+::: solucao
+The claims add up to 23, or 9 points more than there were. A possible answer: "We gained 14 points with four simultaneous changes. I cannot divide the gain, and nobody can with these data. In the next pass, each change goes into one group of places at a time, in an order drawn by lot. That delays the last group by six weeks and gives us the answer."
+
+**Marking, from 0 to 5.** Refuses to share out the 14 in proportion to the claims (2). Proposes different dates or places for each change (1). Says what that separation costs (1). Asks each area to write first what the others did (1).
+:::
+
+**One step up.** As a principal, Noêmia changes the pass contract: the order in which each change reaches each place is now chosen so that it teaches, and credit stops depending on memory. A director looks at her own question. With a single budget for whoever "brought the result", she paid three areas to raise the number and none to say "I don't know". If she wants the truth about pass 2, the money for pass 3 cannot be the prize.
+
 # quebre
 ## The ADM's ancestors were evaluated, and the result was poor
 Before asking whether the ADM works, look at the family. The stepwise methods of the 1970s and 1980s were studied in the field, which the ADM hardly has been.
