@@ -22,7 +22,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.295 aulas em nove degraus de carreira, do estágio à diretoria, e 20 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**676 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**681 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -35,7 +35,7 @@ O curso tem 1.295 aulas em nove degraus de carreira, do estágio à diretoria, e
 | **Pleno** | [5. Ferramentas do ofício](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Trabalhar como em um time: histórico, ambiente, automação e registro. | 35 | 1 |
 |  | [6. Front-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Construir páginas acessíveis que conversam com um serviço. | 46 | 1 |
 |  | [7. Back-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Oferecer um serviço confiável, seguro e observável. | 54 | 2 |
-| **Sênior** | [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 114 | 41 |
+| **Sênior** | [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 114 | 46 |
 |  | [9. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Processar dados que não cabem em uma máquina e explicar cada segundo e cada real. | 51 | 1 |
 |  | [10. AWS, Azure e Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Entender os conceitos uma vez e reconhecê-los em três nuvens. | 79 | 1 |
 |  | [11. Kubernetes, IaC, CI/CD, observabilidade e SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Levar mudança à produção com segurança e saber o que acontece lá. | 86 | 4 |
