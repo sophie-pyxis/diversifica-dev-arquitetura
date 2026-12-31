@@ -20,7 +20,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.278 aulas em nove degraus de carreira, do estágio à diretoria, e 20 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**617 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**619 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -42,7 +42,7 @@ O curso tem 1.278 aulas em nove degraus de carreira, do estágio à diretoria, e
 | **Staff** | [14. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
 |  | [15. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 32 | 31 |
 | **Principal** | [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 91 | 91 |
-|  | [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 61 |
+|  | [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 85 | 63 |
 | **Gerência** | [18. Processos e agilidade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Melhorar o fluxo de trabalho com medida e respeito às pessoas. | 52 | 52 |
 |  | [19. Negócio e liderança: gente e gasto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Liderar times, lidar com quem tem interesse e cuidar da conta. | 85 | 85 |
 | **Diretoria** | [19. Negócio e liderança: dinheiro, risco e rumo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19-2) | Investir, medir, responder por risco e mudar como a empresa usa dados. | 123 | 123 |
