@@ -27,6 +27,23 @@ O levantamento de Valdemar Graciano Neto e colegas, com 105 profissionais, pergu
 
 Compare com Rosaura, que não programou nenhuma hora. Ela está fora da curva, e isso merece defesa. Na semana dela, ninguém precisava que ela programasse. Em outra semana, um protótipo de três horas pode valer mais que dez páginas. A pergunta útil é o que aquela hora de código **ensina ou decide**. Se a resposta for "nada, mas eu estava com saudade", é uma hora de descanso legítima. Só não a chame de trabalho de principal.
 
+## Com a máquina ligada, a hora muda de lugar
+Rosaura usa um assistente de IA o dia inteiro: um programa que lê arquivos, escreve, compara e roda comandos. Mesmo assim, as quarenta horas dela continuam sendo quarenta. O que mudou foi o **tipo** de hora. Sobrou tempo de digitar e apareceu tempo de conferir.
+
+Na prática da autora deste curso, a divisão cabe em uma pergunta: **alguém vai cobrar isto de mim?** Se vai, a máquina pode preparar, e quem assina é a pessoa.
+
+| A máquina prepara | Rosaura decide e assina | Como ela confere |
+|---|---|---|
+| Rascunho da ata, a partir das notas do fórum | O que foi decidido e quem ficou com o quê | Lê os nomes em voz alta para uma pessoa que estava lá |
+| Uma segunda proposta para o mesmo problema | Qual das duas segue, e por quê | Procura o fato que faltou a cada uma |
+| Lista de quem lê cada arquivo hoje | Quem poderá ler amanhã | Abre dois casos no original |
+| Busca de contradição entre a página e as regras | Se a contradição importa | Pede o lugar exato, e vai ao lugar |
+| Contagem de atrasos no trimestre | A frase que a diretoria vai ouvir | Heitor confirma o número |
+
+O porquê é antigo: quem prepara barato prepara demais. Uma máquina escreve dez páginas no tempo em que Rosaura lê uma. O preço, então, cai em quem lê. E há o que ela **não** entrega à máquina: a primeira frase da recomendação, a conversa com Valmir e qualquer opinião sobre uma pessoa. A primeira, porque quem não escreveu a própria dúvida aceita a dúvida pronta. As outras duas, porque são de gente com gente.
+
+Não use esta divisão quando o trabalho é curto. Para responder a um pedido de três linhas, preparar o assistente custa mais do que responder.
+
 ## O que fica com as aulas vizinhas
 Como proteger um bloco de trabalho longo, com as contas de interrupção, é assunto de [aula:tempofoco]. Como conduzir reunião está em [aula:reuniao]. Como trabalhar por escrito, sem estar todo mundo na mesma hora, está em [aula:assincrono]. O limite da jornada e o descanso estão em [aula:sustentavel]. Esta aula cuida de uma coisa só: para onde a semana vai, e o que ela deixa.
 
@@ -73,6 +90,29 @@ Esta previsão acerta. O trabalho some, e a aula volta a ela mais adiante. O rem
 
 **Sexta-feira.** Vinte minutos com a diretoria, dentro de uma hora reservada. Aprovado com a condição da Serra. Uma hora para escrever o registro enquanto a lembrança está fresca. À tarde, Valmir. Depois, uma hora e meia com Ivone, que vai conduzir o próximo fórum. O caderno fecha a semana com quatro linhas.
 
+## A quarta-feira, hora por hora, com a máquina ao lado
+As oito horas são as mesmas da folha de Rosaura: três em grupo, uma escrevendo, uma e meia de conversa, uma e meia revisando, uma de imprevisto. O que a folha não mostrava era o outro lado da mesa.
+
+```svg alt="Quarta-feira em sete faixas de horário: à esquerda o que Rosaura faz, à direita o que a máquina faz; no fórum e na conversa sobre quem assina, a máquina está fora da sala" legenda="Desça pelas horas. A marca amarela é o relógio. As caixas tracejadas são os momentos em que a máquina não entra. Dia inventado."
+<svg viewBox="0 0 400 342" font-family="system-ui"><rect width="400" height="342" fill="#0f1419"/><g transform="translate(62 10) scale(0.833)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="88" y="26" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Rosaura</text><g transform="translate(274 10) scale(0.833)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="300" y="26" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">máquina</text><text x="6" y="63" font-size="15" text-anchor="start" fill="#b9c5d2">8h</text><rect x="56" y="40" width="208" height="34" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="66" y="62" font-size="15" text-anchor="start" fill="#e6edf3">Abre a lista e compara</text><rect x="270" y="40" width="124" height="34" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="332" y="62" font-size="14" text-anchor="middle" fill="#e6edf3">deixou prontas</text><text x="6" y="105" font-size="15" text-anchor="start" fill="#b9c5d2">9h</text><rect x="56" y="82" width="208" height="34" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><text x="66" y="104" font-size="15" text-anchor="start" fill="#e6edf3">Fórum, com seis pessoas</text><rect x="270" y="82" width="124" height="34" rx="9" fill="#17202c" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/><text x="332" y="104" font-size="14" text-anchor="middle" fill="#a9b7c6">fora da sala</text><text x="6" y="147" font-size="15" text-anchor="start" fill="#b9c5d2">11h</text><rect x="56" y="124" width="208" height="34" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="66" y="146" font-size="15" text-anchor="start" fill="#e6edf3">Corrige a ata, linha a linha</text><rect x="270" y="124" width="124" height="34" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="332" y="146" font-size="14" text-anchor="middle" fill="#e6edf3">rascunha a ata</text><text x="6" y="189" font-size="15" text-anchor="start" fill="#b9c5d2">13h</text><rect x="56" y="166" width="208" height="34" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><text x="66" y="188" font-size="15" text-anchor="start" fill="#e6edf3">Combina quem assina o quê</text><rect x="270" y="166" width="124" height="34" rx="9" fill="#17202c" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/><text x="332" y="188" font-size="14" text-anchor="middle" fill="#a9b7c6">fora da sala</text><text x="6" y="231" font-size="15" text-anchor="start" fill="#b9c5d2">14h</text><rect x="56" y="208" width="208" height="34" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="66" y="230" font-size="15" text-anchor="start" fill="#e6edf3">Conversa sobre acesso</text><rect x="270" y="208" width="124" height="34" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="332" y="230" font-size="14" text-anchor="middle" fill="#e6edf3">lista os 14 leitores</text><text x="6" y="273" font-size="15" text-anchor="start" fill="#b9c5d2">15h30</text><rect x="56" y="250" width="208" height="34" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="66" y="272" font-size="15" text-anchor="start" fill="#e6edf3">Responde a dois revisores</text><rect x="270" y="250" width="124" height="34" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="332" y="272" font-size="14" text-anchor="middle" fill="#e6edf3">revisa às cegas</text><text x="6" y="315" font-size="15" text-anchor="start" fill="#b9c5d2">16h</text><rect x="56" y="292" width="208" height="34" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="66" y="314" font-size="15" text-anchor="start" fill="#e6edf3">Aplicativo lento: escuta</text><rect x="270" y="292" width="124" height="34" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="332" y="314" font-size="14" text-anchor="middle" fill="#e6edf3">junta as horas</text><path class="move" d="M52 40v34" stroke="#facc15" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;0 42;0 84;0 126;0 168;0 210;0 252;0 252" calcMode="discrete" dur="11s" repeatCount="indefinite"/></path></svg>
+```
+
+**8h, revisar.** Na noite de terça, ela deixou dois pedidos rodando. O primeiro resultado é a lista do que a máquina escolheu sozinha ao montar o modelo do resumo novo. O segundo é uma proposta para o arquivo da madrugada, feita sem ver a dela. Ela gasta dez minutos na lista e cinquenta na comparação. A diferença que encontra vira a única pergunta da manhã.
+
+**9h, fórum.** O computador fica fechado. Seis pessoas discutem dois registros lidos na véspera. Ela anota três palavras por decisão.
+
+**11h, ata.** A máquina recebe as notas e devolve meia página. Há um erro bonito: "Renan revisa o segundo registro até sexta". Renan tinha dito "alguém podia revisar". Ela liga para ele, ele aceita, e só então a frase fica.
+
+**13h, quem assina o quê.** Priscila, uma pessoa da segurança e Ivone combinam até onde o assistente do plantão age sozinho. Sai uma linha: "ele junta os horários e sugere a causa; quem avisa as cooperativas é uma pessoa; para desligar, Ivone, em um comando". A máquina não participa da conversa sobre os limites dela.
+
+**14h, acesso.** A lista de quem leu cada arquivo nos últimos trinta dias chega pronta. Dois nomes surpreendem, e ela abre os dois registros no original. Um estava certo. O outro era uma conta de serviço com nome de gente.
+
+**15h30, dois revisores.** Eles leram a página sem saber por que ela foi escrita assim. Trouxeram cinco achados. A seção "O envelope do revisor", mais adiante, conta o que ela fez com cada um.
+
+**16h, o aplicativo fica lento.** A máquina junta os horários dos avisos. Rosaura escuta, pergunta uma coisa e diz um "não sei". O programa sugeriu uma causa provável, e ela a disse como o que era: "uma suspeita, sem confirmação".
+
+Repare nas duas caixas tracejadas. Elas ficam onde se decide com outras pessoas. É uma escolha da casa, com preço: ninguém consulta um documento em cinco segundos no meio do fórum. Em troca, o que se diz ali não vira texto em uma ferramenta de fora.
+
 ## O que ficou pronto
 | Papel | Tamanho | Quem usa |
 |---|---|---|
@@ -91,6 +131,48 @@ São menos de cinco páginas em quarenta horas. Quem vem de degraus anteriores e
 - Renan conduziu uma conversa difícil sozinho, e ninguém ligou isso à hora de terça.
 
 Susan Leigh Star e Anselm Strauss escreveram que nenhum trabalho é visível ou invisível por natureza: isso depende do olhar e das circunstâncias [@star1999, resumo]. Tornar visível também tem custo. O que se mostra pode ser medido, e o que se mede pode ser cobrado do jeito errado. Por isso a lista acima não vira indicador. Ela vira duas linhas no relato da semana, do tipo "o Porto segue no formato antigo até março, com dono; sem isso, pararia em janeiro".
+
+## O caso inteiro: a segunda proposta, feita às cegas
+A recomendação de sexta quase saiu com um buraco. Quem o mostrou foi uma proposta que Rosaura recusou.
+
+**O pedido.** Na segunda, depois de ouvir Heitor e Célia, ela já tinha a sua saída: dividir em 14 arquivos, com um aviso para cada. Antes de se apegar a ela, escreveu o problema em sete linhas, **sem dizer a resposta**, e guardou a sua com data.
+
+::: exemplo O problema que a máquina recebeu
+Toda noite, 14 cooperativas mandam os saldos, e os relatórios das 14 saem de manhã. Quando uma falha, todas atrasam: seis manhãs no último trimestre. Uma cooperativa confere os saldos às sete, no olho. Quatro não têm quem mude o próprio sistema. Precisamos conseguir voltar ao jeito antigo em um dia. Proponha uma saída. Diga quem perde com ela, o que você não sabe e o que faria você mudar de ideia.
+:::
+
+Na prática da autora, isso se chama **segunda opinião às cegas**. O nome vem do muro: nenhum dos dois vê o trabalho do outro antes de terminar.
+
+```svg alt="O problema desce por dois caminhos separados por um muro: Rosaura propõe 14 arquivos, a máquina propõe um arquivo que fecha às três; embaixo, a comparação mostra o que coincide e a diferença que vira pergunta" legenda="O muro é a regra: ninguém vê a proposta do outro antes de terminar. Embaixo, a coincidência segue, e a diferença vai para uma pessoa."
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="80" y="10" width="240" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(92 23) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="212" y="39" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">O problema, sem a saída</text><path d="M120 58V86M280 58V86" stroke="#a9b7c6" stroke-width="2.5"/><path d="M120 58V86" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M120 94l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M120 58L120 94"/></circle><path d="M280 58V86" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M280 94l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M280 58L280 94"/></circle><rect x="14" y="96" width="162" height="84" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(24 106) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="52" y="122" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Rosaura</text><text x="24" y="146" font-size="15" text-anchor="start" fill="#e6edf3">14 arquivos,</text><text x="24" y="167" font-size="15" text-anchor="start" fill="#e6edf3">14 avisos</text><rect x="224" y="96" width="162" height="84" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(234 106) scale(0.917)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="262" y="122" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">máquina</text><text x="234" y="146" font-size="15" text-anchor="start" fill="#e6edf3">um arquivo, fecha</text><text x="234" y="167" font-size="15" text-anchor="start" fill="#e6edf3">às três</text><rect x="193" y="72" width="14" height="122" rx="3" fill="#475569"/><path d="M193 92h14M193 112h14M193 132h14M193 152h14M193 172h14" stroke="#0f1419" stroke-width="2"/><path d="M95 180V212" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M95 220l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M95 180L95 220"/></circle><path d="M305 180V212" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M305 220l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M305 180L305 220"/></circle><rect x="14" y="222" width="372" height="100" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(24 232) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="54" y="249" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">Só agora os dois se encontram</text><text x="28" y="276" font-size="15" text-anchor="start" fill="#e6edf3">Iguais: uma falha não segura as outras.</text><text x="28" y="302" font-size="15" text-anchor="start" fill="#e6edf3">Diferem: quem percebe a falta? Pergunte.</text></svg>
+```
+
+**O que voltou.** A máquina manteve um arquivo só. Às três da manhã ele fecharia com quem tivesse chegado, e no topo diria quem faltou. Rosaura comparou por assunto, e não por gosto.
+
+| Assunto | Rosaura | Máquina | O que ela fez |
+|---|---|---|---|
+| Uma falha não segura as outras | sim | sim | seguiu |
+| Dá para voltar em um dia | sim | sim | seguiu |
+| Quem percebe a falta | o plantão, por 14 avisos | ninguém às três; quem ler o topo, às sete | **perguntou** |
+| O leitor vê quem faltou | não tinha pensado | sim, na primeira linha | **tomou emprestado** |
+
+**A pergunta foi a Célia.** "Se um dia o total vier com treze, o Valmir percebe?" Ela nem parou para pensar: "Ele olha o total antes de tudo. Vai achar que sumiu dinheiro e ligar para as treze". Era o fato que a máquina não tinha. Um total incompleto com cara de completo faria mais estrago do que um atraso.
+
+**A decisão.** Quatorze arquivos, como no rascunho. E, no resumo que substitui o arquivo único, a primeira linha passou a dizer "recebidos 13 de 14; falta a Mata". Essa linha não existia na segunda-feira.
+
+**Quem ganha e quem perde.** Ganham as cooperativas que atrasavam por falha alheia. Perdem o plantão, com mais avisos, e Valmir, com o arquivo único. Houve uma perda que ninguém tinha previsto. Renan costumava ser a segunda leitura de Rosaura. Na quarta, ele perguntou, meio brincando, se tinha sido trocado. Ela respondeu com trabalho: a comparação das duas propostas passou a ser dele, com o nome dele no registro. É a parte que ensina a decidir.
+
+**O que se disse na sala.** Na sexta, a presidente perguntou: "Foi a inteligência artificial que decidiu isto?". Rosaura respondeu: "Não. Ela propôs fechar às três com quem chegasse. Recusei, porque a Serra leria um total incompleto como completo. O que peguei dela foi a linha que diz quem faltou". A resposta tem três partes que servem para qualquer sala: o que a máquina propôs, o que foi recusado e por que fato, o que ficou.
+
+**O que ficou por escrito.** Uma linha no registro: "Segunda proposta feita sem ver a primeira. Recusado: fechar às três. Motivo: a conferência da Serra parte do total. Tomado: a lista de presença no topo. Decidiu: Rosaura, com informação de Célia".
+
+**A consequência que ninguém esperava.** A diretoria gostou, e passou a pedir "a versão da máquina" em toda recomendação. Em um mês, duas pessoas já escreviam a própria proposta **depois** de ler a outra. O muro tinha caído, e as duas propostas ficaram parecidas. A regra virou: a sua vem primeiro, com data, e só então se faz o pedido.
+
+::: limite Duas propostas iguais não são prova
+Elliot Kim e colegas compararam os erros de mais de 350 modelos de linguagem. Em um dos conjuntos de questões, quando dois modelos erravam a mesma pergunta, davam a **mesma** resposta errada em cerca de 60% das vezes; ao acaso, seria um terço [@kim2025, p. 1]. Modelos mais certeiros erravam ainda mais parecido, mesmo de empresas diferentes [@kim2025, p. 4]. São questões de múltipla escolha, e não desenhos de arquitetura. O aviso serve mesmo assim: a coincidência entre máquinas vale pouco. O ganho deste método está na **diferença** que faz alguém telefonar.
+:::
+
+**Quando não usar.** Em decisão pequena, ou que se desfaz em uma tarde. Também não serve para reabrir o que já foi decidido e avisado. E, se o problema escrito entrega a resposta ("precisamos de 14 arquivos; como fazer?"), o que volta é eco.
 
 ## Uma semana não faz um mês
 Se alguém olhasse a semana seguinte de Rosaura, acharia outra pessoa. O mês dela tem quatro formas de semana, que se misturam conforme o que está vencendo.
@@ -129,6 +211,46 @@ O texto da sexta, com o serviço de cada linha:
 6. **"Preciso de: um sim, e o nome de quem recebe os avisos até a data."** O pedido outra vez, agora em forma de tarefa.
 
 A quarta linha produziu a condição da diretoria. Sem ela, a presidente teria aprovado, e a Serra teria descoberto sozinha. Escrever quem perde parece enfraquecer a proposta. Na sala, ela deu à diretoria algo que só a diretoria podia decidir.
+
+## A folha do dia, preenchida e em branco
+Rosaura abre cada manhã com uma folha de sete linhas. A primeira é escrita à mão, antes de ligar o assistente. Esta é a de quarta.
+
+| Linha | Preenchida na quarta |
+|---|---|
+| 1. A pergunta de hoje, e o que me faria mudar de ideia | Dividir ou fechar às três? Mudo se a Serra conseguir ler um total incompleto sem susto |
+| 2. O que entreguei à máquina | A segunda proposta; o rascunho da ata; a lista de leitores |
+| 3. O que ela não recebeu | A minha proposta; nomes de associados; a conversa com o Porto |
+| 4. Decidi sem perguntar: o que reabri | A ordem do resumo. A cópia de 90 dias, que era pergunta |
+| 5. O que abri no original | Dois registros de acesso; a regra de exceções, item 4 |
+| 6. O que só eu disse, e a quem | A Célia, a pergunta do total. A Renan, a comparação passa a ser sua |
+| 7. O que ficou devendo | Ninguém testou o resumo com duas cooperativas faltando |
+
+A linha 5 nasceu de um cansaço. Depois de um mês, Rosaura percebeu que lia resumos o dia todo e não abria um documento havia uma semana. Desde então vale a regra: **um original por dia**, escolhido entre os que sustentam alguma decisão. A linha 7 é a que mais evita vergonha. O que se deve, escrito por você, é informação. Descoberto por outra pessoa, é falha.
+
+Em branco, para copiar:
+
+1. **Hoje preciso decidir:** ____. **Mudo de ideia se:** ____.
+2. **Entreguei à máquina:** ____, ____, ____.
+3. **Ela não recebeu, de propósito:** ____.
+4. **Da lista do que ela escolheu, reabri:** ____. **Isto devia ter sido pergunta:** ____.
+5. **Abri no original:** ____ (pelo menos um).
+6. **Falei com:** ____, **sobre:** ____.
+7. **Ficou devendo:** ____, **com data:** ____.
+
+A folha leva cerca de seis minutos por dia. Se passar de dez, corte a linha 2, que o histórico do assistente já guarda. Ela é sua, e não um relatório: no dia em que alguém a cobrar, as linhas 4 e 7 param de dizer a verdade.
+
+## "Decidi sem perguntar": a lista que se lê em um minuto
+Um assistente que pede licença para tudo cansa, e o sim número quarenta sai sem leitura. Um que nunca pede esconde escolhas. A saída da prática da autora fica no meio: ele decide o miúdo, **e mostra o que decidiu**, uma linha por escolha, com a alternativa ao lado.
+
+```svg alt="Recibo com quatro decisões que a máquina tomou: duas ficam, a ordem do resumo é reaberta e a guarda de cópia por 90 dias devia ter sido pergunta" legenda="Leia uma linha por vez: a escolha, a alternativa e o que Rosaura fez. A vermelha chegou tarde, porque guardar dado é gatilho."
+<svg viewBox="0 0 400 322" font-family="system-ui"><rect width="400" height="322" fill="#0f1419"/><path d="M14 8H386V306l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-18 10l-18 -10l-12 10z" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(26 16) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="35" font-size="17" text-anchor="start" fill="#c084fc" font-weight="700">Decidi sem perguntar</text><path d="M26 50H374" stroke="#334155" stroke-width="1.5"/><text x="26" y="74" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D7</text><text x="64" y="74" font-size="15" text-anchor="start" fill="#e6edf3">Nome: cooperativa e data</text><text x="64" y="96" font-size="15" text-anchor="start" fill="#b9c5d2">ou só a data</text><rect x="238" y="78" width="136" height="28" rx="14" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(246 83) scale(0.75)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="270" y="97" font-size="14" text-anchor="start" fill="#34d399" font-weight="700">fica</text><path d="M26 112H374" stroke="#334155" stroke-width="1.5"/><text x="26" y="136" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D8</text><text x="64" y="136" font-size="15" text-anchor="start" fill="#e6edf3">Resumo em ordem de nome</text><text x="64" y="158" font-size="15" text-anchor="start" fill="#b9c5d2">ou por saldo</text><rect x="238" y="140" width="136" height="28" rx="14" fill="#17202c" stroke="#facc15" stroke-width="2" class="move"/><g transform="translate(246 145) scale(0.75)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="270" y="159" font-size="14" text-anchor="start" fill="#facc15" font-weight="700">reabrir</text><path d="M26 174H374" stroke="#334155" stroke-width="1.5"/><text x="26" y="198" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D9</text><text x="64" y="198" font-size="15" text-anchor="start" fill="#e6edf3">Aviso com uma linha só</text><text x="64" y="220" font-size="15" text-anchor="start" fill="#b9c5d2">ou com detalhe</text><rect x="238" y="202" width="136" height="28" rx="14" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(246 207) scale(0.75)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="270" y="221" font-size="14" text-anchor="start" fill="#34d399" font-weight="700">fica</text><path d="M26 236H374" stroke="#334155" stroke-width="1.5"/><text x="26" y="260" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D10</text><text x="64" y="260" font-size="15" text-anchor="start" fill="#e6edf3">Guardar cópia por 90 dias</text><text x="64" y="282" font-size="15" text-anchor="start" fill="#b9c5d2">ou não guardar</text><rect x="238" y="264" width="136" height="28" rx="14" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(246 269) scale(0.75)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="270" y="283" font-size="14" text-anchor="start" fill="#fb8b8b" font-weight="700">era pergunta</text></svg>
+```
+
+Rosaura lê as quatro linhas em um minuto. Duas ficam. A D8 ela reabre: a máquina pôs o resumo em ordem de nome, e Valmir confere do maior saldo para o menor. Ninguém de fora saberia. A resposta dela foi "reabra a D8: por saldo", e nada mais.
+
+A D10 é a mais instrutiva, porque **não devia estar na lista**. Guardar cópia de saldos por noventa dias envolve dado guardado e tem regra na casa. Quando a escolha toca dinheiro, dado de pessoas, acesso ou algo que não se desfaz, a lista chega tarde: era caso de parar e perguntar. Rosaura corrigiu a decisão e a instrução do assistente. Que assuntos obrigam a perguntar está em [aula:resolvidorisco].
+
+O preço do método é a honestidade da lista. Com cinquenta linhas, ninguém a lê. Se a máquina não registrar uma escolha, ela some sem sinal. Por isso, uma vez por semana, Rosaura pega um resultado qualquer e procura nele uma escolha que a lista não trouxe. Achar uma já é motivo para rever a instrução.
 
 ## O fórum de quarta: menos gente, menos tempo, texto antes
 Hancheng Cao e colegas analisaram reuniões a distância de pessoas da Microsoft nos Estados Unidos, entre fevereiro e maio de 2020, com registros de uso e um diário de 715 pessoas [@cao2021, p. 1]. Em cerca de 30% das reuniões alguém respondia e-mail ao mesmo tempo [@cao2021, p. 5]. A chance crescia com o tamanho e com a duração: as chances (em inglês, *odds*) eram 2,16 vezes maiores com mais de dez participantes, em relação a duas pessoas, e 6,21 vezes maiores em reuniões de mais de oitenta minutos, em relação às de até vinte [@cao2021, p. 6]. Reunião que se repete tinha mais disso do que reunião de última hora.
@@ -172,6 +294,37 @@ Valmir conferiu saldos por nove anos em um arquivo que ela acaba de recomendar q
 
 Ele não sai feliz. Sai sabendo que foi ouvido e com uma data. Ela sai com uma coluna que faltava. A conversa que parecia gentileza era também a última revisão técnica da decisão.
 
+## O envelope do revisor
+Às três e meia da quarta, dois revisores tinham lido a página da diretoria. Eram dois agentes, cada um com uma pergunta. Poderiam ser duas pessoas, e a regra seria a mesma: **quem confere não recebe a conclusão de quem fez**.
+
+```svg alt="Dentro do envelope da revisão entram o problema, a página e as regras; do lado de fora ficam o raciocínio, a frase está certo e o nome de quem escreveu; a pergunta é o que quebra, e para quem" legenda="À esquerda, o que o revisor recebe. À direita, o que o faria procurar por que está certo, em vez de procurar o erro."
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><g transform="translate(20 14) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="54" y="33" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">Entra</text><g transform="translate(226 14) scale(1.08)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="260" y="33" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">Fica fora</text><path d="M10 78L95 128L180 78V224H10z" fill="#12302a" stroke="#34d399" stroke-width="2.5" opacity=".55"/><rect x="20" y="60" width="150" height="40" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(30 69) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="60" y="86" font-size="15" text-anchor="start" fill="#e6edf3">o problema</text><rect x="20" y="110" width="150" height="40" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(30 119) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="136" font-size="15" text-anchor="start" fill="#e6edf3">a página</text><rect x="20" y="160" width="150" height="40" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(30 169) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="60" y="186" font-size="15" text-anchor="start" fill="#e6edf3">as regras</text><rect x="226" y="60" width="150" height="40" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/><g transform="translate(236 69) scale(0.917)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="266" y="86" font-size="15" text-anchor="start" fill="#a9b7c6">o raciocínio</text><rect x="226" y="110" width="150" height="40" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/><g transform="translate(236 119) scale(0.917)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="266" y="136" font-size="15" text-anchor="start" fill="#a9b7c6">"está certo"</text><rect x="226" y="160" width="150" height="40" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/><g transform="translate(236 169) scale(0.917)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="266" y="186" font-size="15" text-anchor="start" fill="#a9b7c6">quem escreveu</text><path d="M203 56V214" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 6"/><path d="M95 226V246" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M95 254l-5.5 -10h11z" fill="#34d399"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M95 226L95 254"/></circle><rect x="10" y="256" width="380" height="46" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(22 268) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="54" y="285" font-size="15" text-anchor="start" fill="#e6edf3">Pergunta única: o que quebra, e para quem?</text></svg>
+```
+
+A instrução comum seria "confira se a recomendação está certa". Ela já conta que há uma recomendação, e que alguém a acha certa. A de Rosaura foi: "Aqui estão o problema, a página e as regras da casa. O que quebra, e para quem?".
+
+Há um experimento que ajuda a entender o porquê. Rosalia Tufano e colegas pediram a 29 profissionais que revisassem programas com defeitos plantados, com ou sem uma revisão automática pronta. Quem começou pela revisão da máquina passou a olhar para as linhas que ela apontava. Listou mais problemas, quase todos pequenos. Dos defeitos plantados, achou a mesma metade que o grupo sem ajuda, sem poupar tempo e sem ficar mais confiante [@tufano2024, p. 1 e 8]. A recomendação das autorias é usar a revisão automática **depois** da leitura humana [@tufano2024, p. 9].
+
+::: limite O que esse estudo sustenta
+Foram 72 revisões de programas pequenos, com um modelo de 2024, e as próprias autorias avisam que a amostra pode ser curta para enxergar efeitos [@tufano2024, p. 10]. Ali, a pessoa recebia a revisão da máquina. No caso de Rosaura, é a máquina que não recebe o raciocínio dela. Levar a conclusão de um caso ao outro é inferência desta aula.
+:::
+
+Os cinco achados voltaram com o lugar exato e a consequência. Cada um recebeu **uma de quatro respostas**, sempre com prova.
+
+| Achado | Resposta | A prova |
+|---|---|---|
+| "A página diz 14 avisos e não diz quem os recebe" | corrigido | linha 6: "preciso do nome de quem recebe" |
+| "Falta o que acontece se o resumo sair antes do último arquivo" | corrigido | o topo passou a dizer quem faltou |
+| "Oito meses para trocar tudo: de onde vem?" | corrigido | fonte ao lado: estimativa de Heitor, de janeiro |
+| "10 de março contradiz a exceção do Porto" | estava errado | a exceção é do formato das mensagens, e não do arquivo |
+| "O plantão não foi ouvido" | não corrigido | verdade; vai para quinta à tarde |
+
+A última linha explica a conversa de quinta com a pessoa de operações, a que trouxe a condição sobre o barulho. Sem o achado, ela teria acontecido depois da diretoria.
+
+A resposta "estava errado" precisa existir. Achado bem escrito também se engana, e sem ela o texto mais seguro vence. Ela tem uma exigência: mostrar o que o revisor não viu. "Discordo" não conta.
+
+**Quando não usar o envelope.** Se a tarefa é ensinar ou explicar, o motivo de quem fez é justamente o que interessa. Em mudança de três linhas, leia você. E não some revisores para se sentir segura: cada um traz achados, e todos precisam de resposta.
+
 ## A visita: por que ir, se havia telefone
 Três horas em uma cooperativa são quase um décimo da semana. A visita precisa de um motivo que a chamada não atenda, e Rosaura usa três.
 
@@ -202,6 +355,23 @@ O conserto é trocar a pergunta. Em vez de "quanto tempo ela tem?", "o que ela e
 **A da ermitã.** Trinta horas de escrita e nenhuma conversa. O documento sai lindo e descobre a Serra tarde demais.
 
 **A das sessenta horas.** Cabe tudo, inclusive o que não devia. Quem está em volta aprende que o cargo custa isso, e as pessoas que não podem pagar esse preço deixam de querê-lo. O excesso esconde uma escolha que alguém deveria ter feito.
+
+## A sexta semana que parece boa: a da maestrina de agentes
+Doze agentes rodando, trinta páginas novas por dia, um painel verde. A pessoa passa a semana distribuindo tarefa a máquinas e corrigindo o que volta. Ela trabalhou muito. A pergunta que dói é a da definição do começo: que decisão ficou melhor?
+
+Rosaura fez esse teste em casa. Durante nove recomendações, alternou três jeitos: sem máquina; uma conversa só, com o problema e as regras; e uma linha de montagem com seis agentes e um coordenador. O fórum leu as nove sem saber qual era qual.
+
+```svg alt="Barras de horas por jeito de trabalhar: sem máquina 10,5 horas e 4 defeitos; uma conversa com as regras 8 horas, 3 defeitos e 6 reais; seis agentes 11 horas, 3 defeitos e 41 reais" legenda="A barra são horas de Rosaura por recomendação. Compare a do meio com a de baixo: mesma qualidade, mais horas e mais dinheiro. Números inventados."
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect width="400" height="296" fill="#0f1419"/><g transform="translate(14 10) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="44" y="27" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Sem máquina</text><rect x="14" y="38" width="220" height="22" rx="4" fill="#6aaeff"/><text x="242.5" y="55" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">10,5 h</text><text x="14" y="84" font-size="15" text-anchor="start" fill="#b9c5d2">4 defeitos achados no fórum</text><text x="386" y="84" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">R$ 0</text><g transform="translate(14 106) scale(0.917)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="44" y="123" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Uma conversa e as regras</text><rect x="14" y="134" width="168" height="22" rx="4" fill="#34d399"/><text x="190" y="151" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">8 h</text><text x="14" y="180" font-size="15" text-anchor="start" fill="#b9c5d2">3 defeitos achados no fórum</text><text x="386" y="180" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">R$ 6</text><g transform="translate(14 202) scale(0.917)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="44" y="219" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Seis agentes e um coordenador</text><rect x="14" y="230" width="231" height="22" rx="4" fill="#6aaeff"/><text x="253" y="247" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">11 h</text><text x="14" y="276" font-size="15" text-anchor="start" fill="#b9c5d2">3 defeitos achados no fórum</text><text x="386" y="276" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">R$ 41</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M14 145H182"/></circle></svg>
+```
+
+A linha de montagem empatou em qualidade com a conversa simples, tomou três horas a mais e custou quase sete vezes mais. Ela ficou com quatro coisas: o problema escrito antes, a lista do que foi decidido, o envelope do revisor e um original aberto por dia. Soltou o resto. Todos os números são inventados, e a ideia é sua para repetir: **compare o seu método com o jeito simples antes de defendê-lo**.
+
+Foram três recomendações de cada tipo. Isso não prova que uma equipe de agentes nunca compense. A pesquisa ajuda a formular a dúvida. Dat Tran e Douwe Kiela compararam um agente só com vários, dando aos dois a **mesma quantidade de processamento**, em perguntas que exigem juntar fatos. O agente único empatou ou venceu. Para os autores, muitos ganhos relatados de equipes de agentes vêm do gasto maior, e a equipe fica competitiva quando o contexto de um só agente se degrada [@tran2026, p. 1]. É uma versão preliminar, sobre perguntas de raciocínio, e não sobre recomendações de arquitetura.
+
+Contar isso custou a Rosaura. A linha de montagem era dela, e ela tinha mostrado o desenho ao fórum com orgulho. Apresentou o resultado mesmo assim, com uma frase para o que a comparação **não** dizia. Priscila fez a primeira pergunta: "o que você aprendeu?". Se tivesse sido "quanto gastamos?", ninguém mediria o próximo método.
+
+Há ainda um sinal que nenhum painel mostra: **quem está lendo tudo isso?** Quando a escrita acelera, a fila de quem revisa cresce em silêncio. Um mês depois, Rosaura descobriu que Renan aprovava registros às onze da noite. Ele disse que "estava dando conta". Ela não pediu que ele acelerasse. Limitou a três os registros abertos por time, e o critério escrito cuidou dos pequenos.
 
 ## Quem a semana de Rosaura deixa de fora
 Ela visitou uma cooperativa em cinco dias. As outras doze, fora a Serra, não tiveram voz naquela semana. Uma principal ouve mais quem fala alto, quem fica perto e quem escreve bem. Vale manter uma lista das 14 com a data da última conversa e começar o mês por quem está há mais tempo sem nenhuma.
@@ -254,6 +424,30 @@ Um texto possível: "**Decidido:** a partir de 10 de março, cada cooperativa ma
 **Correção, de 0 a 5.** Um ponto para a decisão com data; um para quem perde; um para o crédito a Valmir pelo que é dele; um para a pergunta que pode mudar algo; um para a ausência de "eu".
 :::
 
+::: exercicio 4. O problema que já traz a resposta
+Uma principal quer uma segunda opinião às cegas e escreve: "Queremos trocar as planilhas das cooperativas por um portal único, porque elas dão muito erro. Confirme se é a melhor opção e diga como implantar". Aponte os vazamentos e reescreva em até seis linhas. Invente os fatos que faltam e marque-os como inventados.
+:::
+
+::: solucao
+**Vazamentos.** "Queremos trocar" entrega a decisão. "Portal único" entrega o desenho. "Confirme" pede concordância. "Dão muito erro" é conclusão sem número. E falta quem perde.
+
+**Uma versão.** "Quatorze cooperativas refazem em planilha um cálculo de atraso. No último mês, 9 de 120 planilhas tinham divergência (número inventado). Quem preenche faz isso em cerca de 20 minutos por dia (inventado). Três cooperativas têm regras próprias, por escrito. Não podemos parar o cálculo por mais de um dia. Proponha uma saída, diga quem perde com ela, o que você não sabe e o que faria você mudar de ideia."
+
+**Correção, de 0 a 5.** Um ponto por retirar a solução; um por trocar adjetivo por fato; um por dizer uma restrição real; um por perguntar quem perde; um por pedir o que não se sabe. Tire um ponto se o texto ainda disser qual resposta agradaria.
+:::
+
+::: exercicio 5. Cinco linhas, e as que não deviam estar ali
+A máquina decidiu sem perguntar: (a) escrever as datas com o mês por extenso; (b) mandar o resumo também para a gerência das cooperativas; (c) chamar a coluna de "saldo do dia"; (d) arredondar os saldos para reais inteiros; (e) pôr o aviso de falha no alto da página. Quais ficam, quais você reabre e quais deviam ter sido pergunta?
+:::
+
+::: solucao
+**(b) devia ter sido pergunta.** O resumo passa a chegar a quem não chegava, e uma mensagem enviada não volta. **(d) também**, por outro motivo: mexe com dinheiro, e quem confere centavos deixaria de conferir. Aceite quem a classificar como "reabrir", desde que diga quem perde.
+
+**(c) reabra, se a casa já usa outra palavra.** "Saldo do dia" pode ser o de ontem à noite ou o de agora. **(a) e (e) ficam.** Mudam em um minuto, e ninguém fora da página depende delas.
+
+**Correção, de 0 a 5.** Dois pontos por (b) com o motivo certo; um por (d) com quem perde; um por não reabrir (a) e (e) por gosto; um por dizer que a instrução do assistente também precisa mudar.
+:::
+
 ## Exercício de qualificação
 ::: exercicio Duas principais e a mesma semana
 Em uma federação fictícia de 20 cooperativas, a gerência quer saber "por que uma principal rende mais que a outra". Os dados, inventados, são de oito semanas:
@@ -293,6 +487,19 @@ Heitor propõe premiar Nilce e "ajudar Teodora a ser mais presente". Você é ch
 5. **Escolha um pedido que se repete** e faça a conta do critério, com o custo do erro.
 6. **Marque a conversa com quem perdeu** antes do próximo comunicado.
 
+## Um roteiro para a semana seguinte, em 150 minutos
+Este roteiro serve a quem já usa um assistente e quer saber se ele melhora as decisões. Os minutos são estimativa da aula.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Segunda | Escolha uma decisão da semana. Escreva a sua resposta em cinco linhas, com data, e guarde. Depois escreva o problema sem ela | 35 |
+| Terça | Peça a segunda proposta. Compare por assunto. Leve **uma** diferença a uma pessoa que conheça o caso | 40 |
+| Quarta | Peça a lista do que a máquina decidiu sozinha. Reabra uma linha. Procure uma escolha que ela não listou | 20 |
+| Quinta | Monte o envelope: problema, texto e regras, sem o seu motivo. Responda a cada achado com uma das quatro respostas | 40 |
+| Sexta | Abra um original que só leu em resumo. Escreva o que mudou na decisão por causa de tudo isso. Se nada mudou, escreva também | 15 |
+
+O teste está na sexta. Se em três semanas nada tiver mudado em decisão nenhuma, corte a segunda proposta e fique com o envelope, que é mais barato. Se quem mudou a decisão foi sempre a pessoa de terça, você aprendeu a quem telefonar.
+
 ## Uma pesquisa pequena que cabe em um semestre
 **Pergunta.** O que as pessoas neste degrau dizem que fazem bate com o que anotam? **Método.** Oito pessoas de empresas diferentes estimam a semana, anotam duas semanas em blocos de meia hora e estimam de novo. **Dado.** Diferença entre estimativa e anotação, por tipo de trabalho. **Ameaças.** Anotar muda o comportamento; oito pessoas voluntárias não representam o degrau; os tipos se misturam, porque uma conversa também ensina. **Cuidado.** A anotação pertence a quem anotou. Combine por escrito que a empresa não recebe os dados individuais.
 
@@ -304,10 +511,14 @@ Heitor propõe premiar Nilce e "ajudar Teodora a ser mais presente". Você é ch
 | As pessoas erram ao lembrar o próprio tempo, com direção | Comparação com registro, 401 pessoas [@collopy1996] |
 | Reunião maior e mais longa tem mais gente fazendo outra coisa | Associação, uma empresa, 2020 [@cao2021, p. 6] |
 | Quase metade das pessoas da arquitetura não documenta sempre ou quase sempre | 46 respostas; conta refeita pela aula [@almeida2023, p. 10] |
+| Quem começa por uma revisão pronta olha para onde ela aponta | Experimento com 29 profissionais, programas pequenos [@tufano2024] |
+| Modelos diferentes erram parecido | Mais de 350 modelos, questões de múltipla escolha [@kim2025] |
+| A mesma despesa em um agente só rende igual ou mais | Perguntas de raciocínio, versão preliminar [@tran2026] |
+| Segunda opinião às cegas, lista do que se decidiu, envelope, um original por dia | Prática da autora. Não encontramos teste com recomendações de arquitetura |
 | Como uma principal divide a semana | Não encontramos medida. A semana é inventada |
 | Critério ou conversa, conforme o custo do erro | Conta desta aula |
 
-**Até onde lemos.** Das dez obras desta aula, duas foram lidas só no resumo. As outras foram lidas em parte, e a nota de cada uma diz quais páginas.
+**Até onde lemos.** Das treze obras desta aula, duas foram lidas só no resumo. As outras foram lidas em parte, e a nota de cada uma diz quais páginas.
 
 ## O que continua em discussão
 **A principal deve ser fácil de achar?** Estar disponível destrava gente e espalha decisões pequenas. Estar menos disponível obriga os times a decidir e atrasa quem não consegue. Não há proporção certa, e a resposta muda com a experiência dos times. Um estudo útil acompanharia o que acontece com a autonomia deles quando a principal sai de férias por um mês.
@@ -316,6 +527,17 @@ Heitor propõe premiar Nilce e "ajudar Teodora a ser mais presente". Você é ch
 
 ## O que faria esta aula mudar de conselho
 Se um estudo com registro mostrasse principais bem avaliadas pelos times com metade da semana em reunião em grupo, a defesa da escrita precisaria de outro argumento. Se o critério escrito aumentasse os erros caros mesmo em pedidos frequentes, a conta do meio da aula mudaria de sinal.
+
+## A mesma cena, três cargos
+A presidência viu a página de sexta e quer "que a máquina escreva todas as recomendações, para ganhar tempo". A frase chega às três pessoas no mesmo dia.
+
+| | O que faz | O que não faz pela outra |
+|---|---|---|
+| **Principal** | Mostra onde a máquina ajudou e onde teria errado, com o caso da Serra. Propõe o que ela prepara e o que alguém assina | Não promete horas poupadas em nome dos times, e não decide sozinha o limite de um agente que mexe no trabalho de outra área |
+| **Gerente** | Olha a carga: quem vai ler o que a máquina escrever? Reserva horas de revisão antes de aceitar a ideia | Não escolhe entre as duas propostas técnicas, e não usa o número de páginas para comparar pessoas |
+| **Diretora** | Pergunta "o que uma pessoa leu e aprovou?". Paga a revisão junto com a ferramenta. Diz que erro a casa não aceita | Não pede a resposta à máquina por conta própria para "conferir" a principal, porque isso derruba o muro de todo mundo |
+
+O limite entre as três fica claro quando algo sai errado. Se a página trouxer um número inventado pela máquina, responde Rosaura, que assinou. Se ela não teve tempo de conferir, responde Priscila, que sabia da fila. Se a fila existia porque a casa comprou a ferramenta e cortou a revisão, responde quem dirige.
 
 ## Um degrau acima
 Uma **gerente** olha a semana de Rosaura e procura o que ela, gerente, pode tirar do caminho. A escrita na agenda foi ideia de Priscila. Também cabe a ela responder a Heitor, para que Rosaura não gaste a quinta justificando a quarta.
@@ -328,3 +550,6 @@ Uma **diretora** lê a cena da sexta e nota os vinte minutos. A decisão coube n
 - Escreva quem perde. É a linha que melhora a decisão.
 - Critério para o que é frequente e barato de errar; conversa para o que é raro ou caro.
 - Conte a quem perdeu antes de contar a todos.
+- Escreva a sua resposta antes de pedir a da máquina. O valor está na diferença.
+- Quem confere recebe o problema e o texto, e não o seu motivo.
+- Leia o que foi decidido sem perguntar, e abra um original por dia.

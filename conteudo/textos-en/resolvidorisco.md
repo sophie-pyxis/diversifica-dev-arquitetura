@@ -473,6 +473,61 @@ It is a before-and-after comparison, with no control group and with several meas
 
 A card for Banco Alameda, invented for the lesson, would fit on six lines. Always consult first if the change: shows personal data in a new place; charges, credits or refunds money; deletes something that cannot be recovered; reaches more than ten times the previous audience; alters what another team receives; or makes an exception to a regulation. Notice that no line asks "is it risky?". Each one asks for a **fact** that can be checked without an opinion. Someone who cannot see the risk can still see the fact.
 
+## With an AI assistant, every fork falls into one of three boxes
+The Banco Alameda team started building with an assistant: a program that reads the files, writes the code and runs the tests. In one afternoon it meets thirty points where two ways out are reasonable. If it asks all thirty, nobody reads the last one. If it asks none, the team discovers the choices in production.
+
+This lesson's sorting serves the assistant too, with a change of names. In the author's practice, each fork goes into one of three boxes.
+
+```svg alt="When there are two reasonable ways, the choice falls into one of three boxes: a person decides because it touches a trigger, a standard points to the answer, or the machine chooses and records it" legenda="The reading order is this lesson's: risk before standard. The box on the right only receives what is left over from the other two."
+<svg viewBox="0 0 400 316" font-family="system-ui"><rect width="400" height="316" fill="#0f1419"/><rect x="70" y="8" width="260" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(82 21) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="212" y="38" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Two reasonable ways</text><path d="M200 56V78M66 104V78H334V104M200 78V104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M66 110l-5.5 -10h11zM200 110l-5.5 -10h11zM334 110l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 56V78H200V104"/></circle><rect x="138" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(187 120) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="200" y="168" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">A standard</text><text x="200" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">says which,</text><text x="200" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">in this case?</text><path d="M152 224H248" stroke="#6aaeff" stroke-width="1.5"/><text x="200" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">follows and</text><text x="200" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">names it</text><rect x="4" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(53 120) scale(1.08)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="66" y="168" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">A person</text><text x="66" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">touches a</text><text x="66" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">trigger?</text><path d="M18 224H114" stroke="#fb8b8b" stroke-width="1.5"/><text x="66" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">stops and</text><text x="66" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">asks</text><rect x="272" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(321 120) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="334" y="168" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">The machine</text><text x="334" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">neither of</text><text x="334" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">these?</text><path d="M286 224H382" stroke="#c084fc" stroke-width="1.5"/><text x="334" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">chooses and</text><text x="334" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">records it</text><text x="200" y="302" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Test in this order, from the left.</text></svg>
+```
+
+| The fork | Box | What the assistant does |
+|---|---|---|
+| Show the tax number in the message or not | a person's | stops and asks: it is personal data |
+| Send the message through another messaging company | a person's | stops and asks: something leaves the bank |
+| Name of the queue | a standard's | follows and cites: "queue names, item 2" |
+| Order of the columns in the internal report | the machine's | chooses, and records the alternative |
+| "The standard talks about queues, and this is a file" | **no standard answers** | goes back to the first question |
+
+The last line holds the most common mistake. The assistant finds a text on the subject and writes "the standard settles it". Talking about the subject is not answering. If the rule does not point to one of the two ways **in this** case, the choice is still open. It is the condition from the opening definition, that the case really belongs to the class, now in front of a reader who is very keen to conclude.
+
+**The triggers.** For the person's box, the author uses five subjects: protection and access; personal data, law and licences; money or stored data; something outside the project that cannot be undone or that others see; a change to a rule, to scope or to a decision already made. The bank's six-line card, in the previous section, is the local version. The detail that makes the difference is one word: ask whether **any** of the ways out touches the subject, and not whether the chosen one does. Whoever looks only at the chosen one has already chosen.
+
+The price is a certain excess: some triggers stop the work over a small matter. Do not use all five in a throwaway trial, with invented data, that nobody will see. There, almost everything is the machine's. And the number five is the author's, with no study to support it.
+
+## Five questions a round, and the answer may come from a phone
+What falls into the person's box does not go up loose. The questions are gathered into a round of up to five. Each brings lettered options and a recommendation with a reason. Those that make others unnecessary come first. This one was for Osmar, the team's manager.
+
+::: exemplo A round, filled in
+**Q1. Trigger: money.** Who receives the refund of the late fee: A) those who did not receive the message; B) everyone who paid a late fee that day. I recommend A. *If it is B, Q2 disappears.*
+
+**Q2. Trigger: personal data.** To prove that the message did not arrive, we keep: A) only the time and the result of the sending; B) the text as well. I recommend A. The text does not change the decision.
+
+**Q3. Trigger: something others see.** The client finds out: A) by message, after the credit; B) only on the statement. I recommend A. Money without an explanation generates phone calls.
+
+**Highlighted: Q1.** It has the largest consequence. I ask for one sentence back about it.
+
+**With no answer by Thursday:** nothing is credited.
+:::
+
+Osmar replied from the bus: "Q1: A, because those who were told and paid late were not harmed by us. For the rest, I follow yours". It took two minutes. Comparing costs less than creating.
+
+The sentence requested on Q1 is a defence against tiredness. "I follow yours" is excellent on Q3 and dangerous on Q1. Whoever approves everything in one go was not persuaded, but worn down. Do not use the round when the decision is about people or values. Nobody chooses between A and B on whether a colleague should leave the project.
+
+## Who decided this? The stamp that was missing on D4
+Each choice in the design gets a line and a stamp: **person** (who, and when), **standard** (which, and where) or **machine** (and what it did not choose). These are four of the refund's decisions.
+
+```svg alt="Four decisions with an authorship stamp: one by a person, with name and date, one by a standard, one by the machine with the alternative, and the fourth, repeat after a fall, with no stamp at all" legenda="The stamp says who chose. The dashed line is the one nobody chose, and it was the one that paid twice."
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><rect x="8" y="8" width="384" height="58" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="20" y="33" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D1</text><text x="56" y="33" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Refund everyone at once</text><text x="56" y="55" font-size="15" text-anchor="start" fill="#fb8b8b">person: Lindaura, 4 May</text><g><circle cx="360" cy="37" r="21" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(348 25) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g></g><rect x="8" y="76" width="384" height="58" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="20" y="101" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D2</text><text x="56" y="101" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Amount to two decimals</text><text x="56" y="123" font-size="15" text-anchor="start" fill="#6aaeff">standard: amounts, item 2</text><g><circle cx="360" cy="105" r="21" fill="none" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(348 93) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g></g><rect x="8" y="144" width="384" height="58" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="20" y="169" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D3</text><text x="56" y="169" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Batches of 200 accounts</text><text x="56" y="191" font-size="15" text-anchor="start" fill="#c084fc">machine; or batches of 50</text><g><circle cx="360" cy="173" r="21" fill="none" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(348 161) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g></g><rect x="8" y="212" width="384" height="58" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="20" y="237" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D4</text><text x="56" y="237" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Repeat after a fall</text><text x="56" y="259" font-size="15" text-anchor="start" fill="#facc15">no stamp: stop here</text><g class="move"><circle cx="360" cy="241" r="21" fill="none" stroke="#facc15" stroke-width="2.5"/><g transform="translate(348 229) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.4s" repeatCount="indefinite"/></g></svg>
+```
+
+Damiana, the principal who reviewed the design, did not begin with the architecture. She looked for the line with no stamp. D4 said "if the batch fails, repeat". Nobody remembered deciding it. Rui thought it was the bank's custom. The assistant had written it because almost every similar program does so.
+
+That is what the stamp is for. A wrong choice with an owner is discussed in five minutes. A choice with no owner goes through, because each person supposes someone else thought about it. The next part of the lesson, "Break it on purpose", shows how much D4 would have cost.
+
+Two cautions. Do not stamp as "person" something that someone merely failed to contest: silence does not sign. And do not stamp everything. What never leaves the inside of one component, and nobody outside would notice, needs no line. The list of what the machine decided, read once a day, is in [aula:semanaprincipal]. How to record what carries weight is in [aula:adr].
+
 # quebre
 ## Columbia: the known category and the question that came in by the wrong door
 In January 2003, a piece of foam broke away from the external tank of the space shuttle Columbia, a little over a minute after launch, and struck the left wing. The craft broke up on its return, sixteen days later, with seven people on board [@caib2003, p. 9 and 11]. The report of the investigation board is public and describes, almost like a manual, the two failures of this lesson.
@@ -531,6 +586,83 @@ The source here is the company itself, with an interest in showing a contained p
 In all three, the standard existed and was reasonable for the original class. The failure appeared at the border: the new case was dressed like the old ones.
 
 Be careful with the conclusion. The cases were chosen **because** they ended badly. We do not know how many times a standard was applied to a borderline case and nothing happened, nor how many questions were asked for nothing in similar organisations. Three disasters show that a mechanism is possible. How often it occurs needs another kind of study.
+
+## What if it fails right after the costly step?
+The previous cases are large and came from outside. This one is small, fictional and the size of an afternoon. It shows a question nobody raised, because the design had nowhere to write it.
+
+**The request.** A fault kept 1,200 Banco Alameda clients from receiving the bill reminder. They paid a late fee. Lindaura, the director of client service, decided to give it back: on average R\$ 18.60 per person, R\$ 22,320 in all. She asked for it "by Friday". The team wrote the design with the assistant in one morning. Six steps, in batches of 200 accounts.
+
+```svg alt="Six steps of the refund: work out, credit, which is the costly step, record, tell the client, post to the ledger and close; beside each step after the credit there is a lightning bolt and the agreed way out" legenda="The bolt is the question: what if it falls over here? Every step after the yellow one has a written answer on the right."
+<svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="8" y="8" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 17) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="46" y="34" font-size="15" text-anchor="start" fill="#e6edf3">Works out the amount</text><path d="M34 48V54" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 62l-5.5 -10h11z" fill="#a9b7c6"/><rect x="8" y="62" width="200" height="40" rx="9" fill="#17202c" stroke="#facc15" stroke-width="3.5"/><g transform="translate(16 71) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="46" y="88" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Credits the account</text><path d="M34 102V108" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 116l-5.5 -10h11z" fill="#a9b7c6"/><text x="222" y="88" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">costly step</text><rect x="8" y="116" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 125) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="46" y="142" font-size="15" text-anchor="start" fill="#e6edf3">Records the credit</text><path d="M34 156V162" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 170l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 124) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="119" width="148" height="34" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="318" y="141" font-size="14" text-anchor="middle" fill="#e6edf3">looks up, goes on</text><rect x="8" y="170" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 179) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="46" y="196" font-size="15" text-anchor="start" fill="#e6edf3">Tells the client</text><path d="M34 210V216" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 224l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 178) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="173" width="148" height="34" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><text x="318" y="195" font-size="14" text-anchor="middle" fill="#e6edf3">does not repeat</text><rect x="8" y="224" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 233) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M3 10l18 0" /><path d="M5 6l7 -3l7 3" /><path d="M4 10l0 11" /><path d="M20 10l0 11" /><path d="M8 14l0 3" /><path d="M12 14l0 3" /><path d="M16 14l0 3" /></g><text x="46" y="250" font-size="15" text-anchor="start" fill="#e6edf3">Posts to the ledger</text><path d="M34 264V270" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 278l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 232) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="227" width="148" height="34" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="318" y="249" font-size="14" text-anchor="middle" fill="#e6edf3">repeats safely</text><rect x="8" y="278" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 287) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="46" y="304" font-size="15" text-anchor="start" fill="#e6edf3">Closes the batch</text><g transform="translate(214 286) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="281" width="148" height="34" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="318" y="303" font-size="14" text-anchor="middle" fill="#e6edf3">stops, alarm</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M208 28V298"/></circle></svg>
+```
+
+**The question.** Damiana read it and asked one thing only, the one the author asks of every design with a step that spends, takes long or cannot be undone: **"what if it falls over right after step 2?"**.
+
+The room went quiet. Step 2 credits. Step 3 records. If the power goes between the two with 140 accounts credited, the program comes back, sees a batch with no record and obeys D4: it repeats. That is 140 × R\$ 18.60, or R\$ 2,604 paid twice, and 140 people holding money that someone will have to ask back.
+
+"The machine forgot," said Rui. Damiana replied: "It did what we wrote. The design said nothing, and I have only seen it now as well". The second sentence changed the conversation. Nobody went on looking for whoever had made the mistake.
+
+**The options.**
+
+| Option | What it improves | What it worsens |
+|---|---|---|
+| Check the 1,200 accounts by hand | It goes out on Friday | 20 hours of someone's time, at a minute per account, and the eye tires at the hundredth |
+| Never repeat | Nobody receives it twice | If it falls over, 60 people in the batch go without the money, and nobody knows which |
+| Record the intention first, with a number, and look it up on return | Both failures go away | One more week, and the accounts system must accept the enquiry |
+
+**The decision.** The third. Each credit gets a number before it leaves. If the program falls over, it comes back, finds the number open and **asks** the accounts system whether that one has gone in.
+
+```svg alt="The program notes that it will credit 88, credits with that number and falls over before recording; on return it sees 88 still open, asks the accounts system whether it went in, hears yes and closes it without paying again" legenda="Read from top to bottom. A solid line asks, a dashed one answers. What saves the day is step 1, which looks useless until the fall."
+<svg viewBox="0 0 400 364" font-family="system-ui"><rect width="400" height="364" fill="#0f1419"/><rect x="4" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(10 17) scale(0.833)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="72" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Program</text><path d="M60 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="144" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(150 17) scale(0.833)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="212" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Notebook</text><path d="M200 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="284" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(290 17) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="352" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Accounts</text><path d="M340 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="62" y="60" width="136" height="19" fill="#0f1419"/><text x="130.0" y="75" font-size="14" text-anchor="middle" fill="#e6edf3">1. will credit 88</text><path d="M60 84H192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 84l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 84L200 84"/></circle><rect x="102" y="102" width="196" height="19" fill="#0f1419"/><text x="200.0" y="117" font-size="14" text-anchor="middle" fill="#e6edf3">2. credit, with number 88</text><path d="M60 126H332" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M340 126l-10 -5.5v11z" fill="#facc15"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 126L340 126"/></circle><rect x="10" y="144" width="380" height="36" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(22 150) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="210" y="168" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">power goes before it records</text><rect x="66" y="190" width="128" height="19" fill="#0f1419"/><text x="130.0" y="205" font-size="14" text-anchor="middle" fill="#e6edf3">3. 88 still open</text><path d="M200 214H68" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M60 214l10 -5.5v11z" fill="#6aaeff"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 214L60 214"/></circle><rect x="136" y="232" width="128" height="19" fill="#0f1419"/><text x="200.0" y="247" font-size="14" text-anchor="middle" fill="#e6edf3">4. did 88 go in?</text><path d="M60 256H332" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M340 256l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 256L340 256"/></circle><rect x="136" y="274" width="128" height="19" fill="#0f1419"/><text x="200.0" y="289" font-size="14" text-anchor="middle" fill="#e6edf3">5. yes, at 09:02</text><path d="M340 298H68" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M60 298l10 -5.5v11z" fill="#facc15"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M340 298L60 298"/></circle><rect x="81" y="316" width="98" height="19" fill="#0f1419"/><text x="130.0" y="331" font-size="14" text-anchor="middle" fill="#e6edf3">6. 88 closed</text><path d="M60 340H192" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M200 340l-10 -5.5v11z" fill="#34d399"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 340L200 340"/></circle></svg>
+```
+
+**What was said to Lindaura.** Osmar went to her office the same day: "Friday will not work. The 14th will. If it goes on Friday, a power cut makes the bank pay twice and then claim money from people we had already harmed". She did not like it, because she had promised Friday to the president. She asked what could go out on Friday. The message to the 1,200 people went out, with the amount and the new date.
+
+**Who wins and who loses.** The clients won, since they will not get a demand from their own bank. They lost seven days. Lindaura lost, taking the correction to the president in her own name. And the accounts system team lost, having met an urgent request that was not theirs. Aline sent that team the finished design and a written thank-you, copied to their manager.
+
+**What was left in writing.** "D4. If the batch fails: look up each open number and go on. Decided by: Osmar, 6 May. Turned down: repeating the batch, because it pays twice. Turned down: not repeating, because it leaves people without the money." And the bank's design template gained a permanent question.
+
+**The consequence nobody foresaw.** Taken to other designs, the question found the same hole in two of them. One was the bill reminder itself, which could go out twice. There was no money there, and the answer was different: "it may repeat; two messages are a nuisance, and neither makes anyone pay a late fee". The question is the same. The answer depends on the damage.
+
+### Four ways out, and a table to copy
+For each step **after** the costly one, choose a way out and write why.
+
+- **Does not repeat.** You accept that it may be missing. It serves when a second one is worse than none.
+- **Repeats safely.** The step gives the same result done once or five times.
+- **Looks up or undoes.** It finds out what happened and goes on from there, or goes back.
+- **Stops with an alarm.** A person looks. It requires saying who.
+
+| Step | If it fails here | Why | Who is told |
+|---|---|---|---|
+| 3. Records the credit | looks up by number and goes on | repeating pays twice | nobody |
+| 4. Tells the client | does not repeat | two messages look like a scam; the statement shows it | the day's list, for Aline |
+| 5. Posts to the ledger | repeats safely | the entry uses the same number | nobody |
+| 6. Closes the batch | stops with an alarm | closing with an open number hides people without their money | Osmar |
+
+Blank:
+
+1. **The costly step is:** ____. **Does it spend, take long or resist undoing?** ____.
+2. **Steps after it:** ____, ____, ____.
+3. **If it falls over at each:** does not repeat, repeats safely, looks up or undoes, stops with an alarm. **Because:** ____.
+4. **What stays open, and where it can be seen:** ____.
+5. **Who is told, and how soon they look:** ____.
+6. **We tested it by bringing it down on purpose on:** ____ (date and result).
+
+The common mistake is to answer for the costly step and forget those that follow. "If the credit fails, we try again" was in the design from the start. The credit did not fail. The record of it did.
+
+### What research found about the hour after
+Ding Yuan and colleagues drew at random 198 reported failures in five widely used data systems. In 48 of them, all users, or most of them, lost the service or lost data. In 92% of those 48, the program **had noticed** an error that was not fatal and handled it badly. In the other failures, that happened in 25% [@yuan2014, p. 250 and 256].
+
+One of their examples has the shape of the refund. To split a large table, the system deleted the record of the old part and then created the new ones. The creation failed. The piece of code that dealt with the failure only wrote a line in the log. The old part no longer existed, nor did the new ones, and the data were lost. The repair was to try again [@yuan2014, p. 257]. The step that could not be undone came first, and nobody had written what to do next.
+
+::: limite What these numbers do not say
+They are open storage and processing systems, with reports from 2010 onwards. They are not banks or company applications. The authors warn that the study does not see the many errors that were handled well [@yuan2014, p. 256]. The link between handling an error badly and not having asked the question at design time is this lesson's reading.
+:::
+
+### Is it always worth asking?
+The sum from earlier in the lesson answers. Asking this at design time costs half an hour. Suppose that repairing a double payment takes 60 hours, between phone calls, reversals and explanations, and that 1 in 5 mistakes gets through even with the question. The limit is $0.5 / (0.8 \times 60) \approx 1\%$. If the chance of falling over at the worst moment is greater than that over the whole life of the program, it is worth asking. The numbers are invented. With a costly step in the middle, the limit nearly always ends up low.
+
+**When not to use it.** If no step spends, takes long or is hard to undo, write that in one line and go on. A table of failures for a report that can be rebuilt with a click is the kind of ritual that teaches people to run from the others. The same problem in an agent that acts alone is in [aula:agentefalha]. The technique for not processing the same request twice is in [aula:umpedido]. Where the question goes in the document, in [aula:docdesenho].
 
 ## When sorting does harm
 **When it becomes a filter for people.** "Come to me only with options, a recommendation and a deadline" is a good rule for someone who knows the subject. Said to a person who arrived a month ago, it means "do not come to me". Accept an incomplete question from someone who is learning and complete it together. The format serves the decision. It is not a toll.
@@ -612,6 +744,20 @@ One possible version: "I need to decide by Thursday noon whether the message que
 Check the silence: it leads to the standard option, with temporary protection. The numbers are invented.
 :::
 
+::: exercicio The certificate that went out twice
+A fictional music school automates the end of a course. Steps: 1, checks attendance; 2, pays the printer for the certificate (R\$ 35, non-refundable); 3, stores the order number; 4, tells the student; 5, takes her name off the waiting list for the next course. Fill in the table for steps 3, 4 and 5. Then say what you would change in the order, and which choice should belong to a person.
+:::
+
+::: solucao
+**Step 3.** Look up. Before paying, record "about to order the certificate for student 212" and send that code to the printer. On return, ask about it. If the printer accepts neither a code nor an enquiry, the way out is to stop with an alarm: a person rings. **Step 4.** Repeats safely, on one condition: the text must be the same, so that the second message does not look like a second certificate. **Step 5.** Repeats safely: removing someone already removed changes nothing.
+
+**The order.** Step 5 does not depend on the money, and may come before 2. The fewer the steps after the costly one, the fewer the lines in the table. Number 4 needs to stay after it, because telling before paying promises something that may fail.
+
+**What belongs to a person.** Printing again when nobody knows whether the first went out. There is money in both ways out, and a student waiting in one of them.
+
+**Marking, from 0 to 5.** Two points for recording the intention before paying, or stopping with an alarm, with a reason; one for telling steps 4 and 5 apart; one for reducing what comes after the costly step; one for taking the reprint to someone. Whoever answers "try again three times" at step 3 pays for up to four certificates.
+:::
+
 ## A question at qualifying level
 ::: exercicio 5. The clinic reminder
 The fictional Vale Claro network has twelve clinics. The message standard, approved two years ago by the legal team, says the appointment reminder should carry the name, the date and the **specialty**. It was written for plain text messages. Tomorrow the reminders start going out through a chat app, to 40,000 people.
@@ -646,6 +792,18 @@ There is more than one defensible answer. What follows are the elements an exami
 
 This is an exercise. In a real situation, assessing the processing of sensitive data calls for guidance from someone with that responsibility.
 :::
+
+## The rest of the week, in 140 minutes
+Monday has the forty minutes with the team. The other days suit one person alone, with or without an assistant. The minutes are this lesson's estimate.
+
+| Day | What to do | Minutes |
+|---|---|---|
+| Tuesday | Choose a design in progress. Mark the step that spends, takes long or cannot be undone. Fill in the table of what comes after it | 45 |
+| Wednesday | Stamp the ten main decisions in the same design: person, standard or machine. Take the line with no stamp to the team | 30 |
+| Thursday | Gather the open questions into one round of up to five, with a recommendation and a way out for silence. Send it once | 35 |
+| Friday | Bring the program down on purpose, in rehearsal, right after the costly step. Compare what happened with the table | 30 |
+
+If Friday does not fit, do not swap it for a conversation. Write "not tested" on line 6 of the blank table. It is a small debt as long as it is in sight.
 
 ## A research project that fits in four months
 **Question.** Does a card with triggers based on facts reduce the serious questions decided in silence?
@@ -696,6 +854,17 @@ Xuanming Zhang and colleagues looked at the other side, the fatigue of the perso
 
 For use in your team today, without waiting for the research to end: give the agent the same list of triggers based on facts, and put the lock outside it. A permission the agent does not have is a question it is forced to ask.
 
+## The same scene, three posts
+The refund promised for Friday may pay twice. Three people read the same sentence on the same day.
+
+| | What she or he does | What she or he does not do for the others |
+|---|---|---|
+| **Principal** | Asks the costly-step question, shows the options with what each one worsens and takes the rule to the other designs | Does not promise the new date, and does not choose who receives the refund: that is the bank's money |
+| **Manager** | Answers the round, decides D4 with name and date, gives the bad news the same day and shields the team from haste | Does not rewrite the design to fit Friday, and does not hide the reason from the director |
+| **Director** | Decides whether the bank pays back, to whom, and how much risk it accepts. Takes the correction upwards in her own name | Does not ask "whose mistake was it?" in the first conversation, and does not order it switched on for Friday "with care" |
+
+Lindaura did one thing that was in nobody's job. The following week, she asked the team: "What did I say that made you rush?". It had been "by Friday", without saying that the date was hers, and not the clients'. Whoever directs creates costly steps with one sentence.
+
 ## What is still open
 **How much of the risk do teams fail to notice?** The 70% sensitivity in our example is invented. To investigate: take changes already published, ask specialists from different areas to class them blind and compare with what the team marked at the time. Threat: those who know how the story ended judge severely.
 
@@ -714,4 +883,6 @@ For use in your team today, without waiting for the research to end: give the ag
 - To know whom to ask, look at the level of the rule the question touches, and not at the size of the team.
 - Say what happens if nobody answers, and make silence lead to the safe option.
 - Waiving the question does not waive the check.
+- With an assistant, each fork belongs to a person, a standard or the machine. Write down whose it was.
+- In every design with a step that spends or cannot be undone: what if it falls over right after it?
 - Every good answer should become a standard, with a reason, a date and the field "does not apply to".

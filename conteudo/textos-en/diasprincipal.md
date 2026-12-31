@@ -21,6 +21,21 @@ The story of the number ninety, listening as a problem of information, and the t
 
 The last line is the most treacherous. The company's calendar does not wait for the listening to end. The first pass's way out, asking for money to **find out** instead of money to replace, is the most useful tool on this rung in the early months.
 
+## The house has already said why it is this way, in pieces
+Newcomers usually ask for a portrait: the systems diagram, the organisation chart, the list of projects. The portrait shows **how** the house is. To recommend anything, Benício needs to know **why** it came to be so, and which paths were tried and dropped. That reason lives in three places.
+
+| Where it lives | What it tells well | What it hides |
+|---|---|---|
+| In the decision records | What was chosen, and when | What changed later, and nobody wrote down |
+| In people's heads | The quarrel, the deadline, who lost | Each person's part looks like the whole story |
+| In the system itself | What is really obeyed | The reason: it shows only the effect |
+
+In the author's practice, a new person learns the house **through its decisions, in the order in which they changed**. That means five records, and not the whole pile. One of them must have been replaced. At the end, the newcomer writes one page: what was tried, what was learned and what they still do not understand.
+
+The reason for the order is that one decision answers another. Read alone, the rule "every request goes to the forum" looks like bureaucracy. Read after two years of lost requests, it looks like a repair. The reason for the replaced record is different: it explains why the obvious idea is not there. Without it, Benício would propose that idea in his second month, with enthusiasm, to the people who had already buried it.
+
+The price is the time of whoever picks the five. Ivone spent an hour on it. Do not use this with someone in their first job: for them, a single decision, read in a pair, teaches more. And do not use it where there are no records at all. There, the beginning is the conversations, and the first delivery may be to write the five. How to keep the archive of decisions alive is the subject of [aula:adrvivo] and [aula:repositorio].
+
 ## Benício's ground has written rules
 Before the first conversation, he reads the law. A local credit union may leave the central body it belongs to: it has to be within its operating limits and have its members' agreement, in different proportions depending on whether it wants to become independent or join another central body [@lc130, art. 14-A]. Leaving is possible and costly. When Iracema, at Mata, asks how one leaves, she is talking about a door that exists.
 
@@ -90,6 +105,52 @@ Each gate has a question that allows a "no". That is what separates a plan from 
 
 If a gate's answer is "no", the next one waits. Benício almost tripped at the first: by day 30, only one credit union had replied. Instead of moving on, he rang five and asked "which sentence on this page would you strike out?". Three corrections came. The question "is everything all right?" had brought none.
 
+## The whole case: five decisions and a holiday
+On day 6, before travelling, Benício made Ivone a request: "Which five decisions do I need to read to understand why the federation works like this? One of them must have been replaced". She thought for a while and set aside the ones about the calendar. "They are not the most important," she warned. "They are the ones that explain us best."
+
+```svg alt="Five decisions on holidays in date order: number 3, number 9 struck out, number 16 replacing part of it, number 22 which removes the reason for number 3 without anyone noticing, and number 31 which leaves small requests with no owner" legenda="Go down through time. The struck one was replaced. The green one removed the first one's reason, and the red one shut the door through which someone would have said so."
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="76" y="8" width="316" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="38" cy="35" r="23" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="38" y="41" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">3</text><text x="88" y="30" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">National holidays only</text><text x="382" y="30" font-size="14" text-anchor="end" fill="#b9c5d2">2015</text><text x="88" y="51" font-size="15" text-anchor="start" fill="#b9c5d2">the system took no others</text><path d="M38 58V75" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 83l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 58L38 83"/></circle><rect x="76" y="80" width="316" height="54" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="38" cy="107" r="23" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><text x="38" y="113" font-size="17" text-anchor="middle" fill="#a9b7c6" font-weight="700">9</text><text x="88" y="102" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">Requests by form</text><text x="382" y="102" font-size="14" text-anchor="end" fill="#b9c5d2">2017</text><text x="88" y="123" font-size="15" text-anchor="start" fill="#b9c5d2">so as not to lose requests</text><path d="M86 97H272" stroke="#fb8b8b" stroke-width="2.5"/><path d="M38 130V147" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 155l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 130L38 155"/></circle><rect x="76" y="152" width="316" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="38" cy="179" r="23" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="38" y="185" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">16</text><text x="88" y="174" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Requests go to the forum</text><text x="382" y="174" font-size="14" text-anchor="end" fill="#b9c5d2">2019</text><text x="88" y="195" font-size="15" text-anchor="start" fill="#b9c5d2">replaces part of 9</text><path d="M38 202V219" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 227l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 202L38 227"/></circle><rect x="76" y="224" width="316" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="38" cy="251" r="23" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="38" y="257" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">22</text><text x="88" y="246" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">System takes local holidays</text><text x="382" y="246" font-size="14" text-anchor="end" fill="#b9c5d2">2022</text><text x="88" y="267" font-size="15" text-anchor="start" fill="#b9c5d2">nobody went back to 3</text><path d="M38 274V291" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 299l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 274L38 299"/></circle><rect x="76" y="296" width="316" height="54" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="38" cy="323" r="23" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="38" y="329" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">31</text><text x="88" y="318" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Forum sees costed cases only</text><text x="382" y="318" font-size="14" text-anchor="end" fill="#b9c5d2">2024</text><text x="88" y="339" font-size="15" text-anchor="start" fill="#b9c5d2">small requests lose their owner</text></svg>
+```
+
+**What he read on paper.** In 2015, decision 3 ordered that only national holidays count, because the system accepted no others. In 2017, decision 9 created a form, so that requests would stop getting lost in messages. In 2019, decision 16 sent the requests to the forum. In 2022, decision 22 recorded a new version of the system, which began to accept local holidays. In 2024, the forum was full, and decision 31 ruled that it would only see cases with the cost worked out.
+
+**What he understood at Ilha.** On day 11, Dona Alzira showed the spreadsheet that corrected the arrears counted on the municipal holiday. She had asked for the repair two years before. Nobody had answered. With the five sheets in his bag, he was able to retrace the request's path.
+
+```svg alt="Ilha's request goes to the form, which forwards it to the forum; the forum sends it back because the cost is missing, and it stays in the form; Ilha starts redoing the sum in a spreadsheet" legenda="Follow the numbers. The dashed arrow is the return nobody read. The silence Ilha heard was made by three correct rules."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="8" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(14 17) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="76" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Ilha</text><path d="M66 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="142" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(148 17) scale(0.833)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="210" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Form</text><path d="M200 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="276" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><g transform="translate(282 17) scale(0.833)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="344" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Forum</text><path d="M334 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="101" y="60" width="63" height="19" fill="#0f1419"/><text x="133.0" y="75" font-size="14" text-anchor="middle" fill="#e6edf3">1. asks</text><path d="M66 84H192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 84l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 84L200 84"/></circle><rect x="220" y="104" width="94" height="19" fill="#0f1419"/><text x="267.0" y="119" font-size="14" text-anchor="middle" fill="#e6edf3">2. forwards</text><path d="M200 128H326" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M334 128l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 128L334 128"/></circle><rect x="216" y="148" width="101" height="19" fill="#0f1419"/><text x="267.0" y="163" font-size="14" text-anchor="middle" fill="#fb8b8b">3. "no cost"</text><path d="M334 172H208" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M200 172l10 -5.5v11z" fill="#fb8b8b"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 172L200 172"/></circle><rect x="140" y="188" width="120" height="34" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="210" font-size="14" text-anchor="middle" fill="#fb8b8b" font-weight="700">stays there</text><rect x="8" y="240" width="116" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="262" font-size="14" text-anchor="middle" fill="#e6edf3">4. redoes it</text><text x="66" y="282" font-size="14" text-anchor="middle" fill="#e6edf3">in a sheet</text><rect x="140" y="246" width="250" height="44" fill="#0f1419"/><text x="146" y="264" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">Two years, and not one</text><text x="146" y="285" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">person said no.</text></svg>
+```
+
+The form forwarded it. The forum sent it back, because the cost was missing. The return fell into the form's inbox, which nobody had read since decision 16. The three rules were right on the day they were born. Together, they produced a two-year silence.
+
+**The finding.** The reason for decision 3 had ended in 2022. The system already accepted Ilha's holiday. What was missing was someone to fill in a table.
+
+**The options.** (a) Fix Ilha's holiday and move on: it solves one case and leaves the inbox mute. (b) Propose a new process for requests: too big for the second month, and it touches the forum, which was on the list of what he had promised to leave alone. (c) Fix the holiday for everyone, name someone to read the inbox until day 90 and leave the change to the forum written down, with a date. He chose (c).
+
+**What was said in the room.** On day 26, Benício took the matter to Heitor and the head of the registry team. He began with what was right: "I have read the five decisions. None was a mistake on the day. The reason for the first ended in 2022, and nobody had been asked to notice". The head of the registry team answered, tired: "And who is going to maintain the calendar of fourteen towns?". It was the right question. They agreed that each credit union sends its holidays in November, after a reminder, and that the registry team checks them in an afternoon.
+
+**Who wins and who loses.** Ilha won, and so did four other credit unions that had the same problem and had never complained. The registry team lost, with one more afternoon a year and the responsibility for a new mistake: the holiday someone forgets to send. And Dona Alzira lost something small and real. The spreadsheet was the reason other areas rang her. Benício asked her to write November's check, with her name on the document.
+
+**What was left in writing.** A dated note on decision 3: "Reason ended in 2022, with decision 22. The local calendar now applies, sent in November. Who answers: the registry team". The old text was not deleted.
+
+**The consequence nobody foresaw.** With someone reading the inbox, eleven stalled requests appeared. Eight no longer mattered. Three became conversations. One of them was Mata's question.
+
+## Ninety days in two lanes: what the machine reads and what only you hear
+Benício has used an AI assistant from the first day. He learned to separate the work into two lanes, because confusing them was the mistake he nearly made.
+
+```svg alt="Ninety days in two lanes: Benício hears the 14 credit unions until day 45, makes 40 calls until day 58 and proposes until day 90; the machine sorts the 37 records, infers reasons and then objects to the proposal" legenda="Above, the person; below, the machine. The yellow line is today. Notice that no phone call sits in the lower lane."
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><g transform="translate(14 8) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><path d="M70 30V236" stroke="#334155" stroke-width="2"/><text x="76" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">0</text><path d="M177 30V236" stroke="#334155" stroke-width="2"/><text x="176.66666666666669" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">30</text><path d="M283 30V236" stroke="#334155" stroke-width="2"/><text x="283.33333333333337" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">60</text><path d="M390 30V236" stroke="#334155" stroke-width="2"/><text x="380" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">90</text><g transform="translate(14 62) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><g transform="translate(14 170) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><rect x="74" y="38" width="156" height="30" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="151.77777777777777" y="58" font-size="14" text-anchor="middle" fill="#e6edf3">hear all 14</text><rect x="226" y="74" width="50" height="30" rx="5" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="251.33333333333334" y="94" font-size="14" text-anchor="middle" fill="#e6edf3">calls</text><rect x="290" y="74" width="100" height="30" rx="5" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="340.22222222222223" y="94" font-size="14" text-anchor="middle" fill="#e6edf3">propose</text><path d="M10 116H390" stroke="#475569" stroke-width="2" stroke-dasharray="4 6"/><rect x="88" y="128" width="89" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="132.22222222222223" y="148" font-size="14" text-anchor="middle" fill="#e6edf3">sorts 37</text><rect x="177" y="164" width="96" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="224.66666666666666" y="184" font-size="14" text-anchor="middle" fill="#e6edf3">infers why</text><rect x="290" y="200" width="100" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="340.22222222222223" y="220" font-size="14" text-anchor="middle" fill="#e6edf3">objects</text><path class="move" d="M70 32V236" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="9s" repeatCount="indefinite"/></path><text x="200" y="262" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">The machine reads; Benício makes the calls.</text></svg>
+```
+
+**Days 5 to 30, sort.** The machine reads the 37 records and gives back a table: decision, date, what it says it replaces, written reason or "no written reason", and the exact sentence it relies on. It also points to two decisions that contradict each other. Benício checks five lines, drawn at random, in the original. In the first round, one of the five was wrong, and he had it redone with the instruction corrected.
+
+**Days 30 to 57, infer.** For the lines with no reason, the machine proposes one. It goes on the list marked as an inference, and the section "The reason the machine wrote and nobody said", below, shows what happens to it.
+
+**Days 62 to 90, object.** With the proposal written, he asks for the opposite of help: "You are the head of the registry team. What is the strongest objection to this?". Of the five objections that came, he already knew four. The fifth asked what would happen to requests refused on the strength of a decision that was about to be retired. He did not know. He rang the registry team, and the "who loses" sentence in the final proposal was born of that call.
+
+What is missing from the lower lane says more than what is there. The machine rang nobody. It did not summarise the conversation with Iracema, because that was delicate and was not his to pass on. It did not receive the name of anyone who complained. And it did not write the day 30 letter: he wrote it, and then asked the machine to look for sentences that could be read in two ways.
+
+The table of hours below already allows for this. The assistant saved perhaps a week of copying and sorting. The forty phone calls are still forty.
+
 ## Where the first quarter's hours go
 The plan is only worth something if it fits the diary. Benício did the sum before promising. The figures are invented and serve to show the order of magnitude.
 
@@ -141,6 +202,52 @@ The last line deserves courage. Ask someone you trust to tell you what is being 
 
 If line 6 is empty, be suspicious. Every place has something expensive, disputed or poorly understood.
 
+## The page of someone learning through decisions
+This is the page Benício showed Ivone on day 9. It has five lines on purpose. Anyone who writes ten is already defending an idea.
+
+| Question | What he wrote |
+|---|---|
+| What was tried? | A single calendar, then a form, then the forum |
+| What was learned? | A loose request gets lost. So does one in a single queue, when the queue fills up |
+| Which obvious idea has already been dropped, and why? | The form. Nobody was asked to read it |
+| What do I still not understand? | If the system has accepted local holidays since 2022, why does decision 3 still apply? |
+| What did I think on day 1 that I no longer think? | That process was lacking. There are three, one on top of another |
+
+The fourth line found the problem before he knew Ilha. That is what is expected of it: a newcomer's question finds the record that does not explain itself. Ivone read it and said "I don't know that one either". For someone who has worked there for years, it was an expensive sentence.
+
+Blank, to copy:
+
+1. **I asked for these five decisions from:** ____. **The one that was replaced is:** ____.
+2. **What was tried, in order:** ____, ____, ____.
+3. **What was learned from each change:** ____.
+4. **The obvious idea already dropped:** ____, **because:** ____.
+5. **I still do not understand:** ____. **Who may know:** ____.
+6. **I used to think that** ____. **Now I think that** ____.
+7. **I showed it to** ____, **who corrected:** ____.
+
+Line 7 is compulsory. Without it, the page is your version of other people's history.
+
+## The reason the machine wrote and nobody said
+Of the 37 records, 18 carried no reason. The machine wrote one for each, in excellent prose. The one for decision 14 read: "to reduce fraud in members' registration". It looked so right that Benício nearly published it. On the telephone, the person who had signed it laughed. "It was because the registry's printer only took one page."
+
+In the author's practice, what the model concludes goes in with a mark of **inference**, and loses it only when someone confirms, with name and date. Benício called this pale ink and dark ink.
+
+```svg alt="A reason inferred by the machine, in pale ink, goes through a person and becomes confirmed in 19 cases, wrong in 11, or unknown in 7" legenda="Nothing leaves the dashed box without going through someone. The numbers below are the federation's 37 records, invented."
+<svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><rect x="90" y="8" width="220" height="56" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><g transform="translate(102 24) scale(0.917)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="134" y="31" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">The machine inferred it</text><text x="134" y="52" font-size="15" text-anchor="start" fill="#a9b7c6">pale ink</text><path d="M200 64V92M68 122V92H332V122M200 92V122" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M68 128l-5.5 -10h11zM200 128l-5.5 -10h11zM332 128l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 64V92H68V122"/></circle><text x="210" y="84" font-size="14" text-anchor="start" fill="#facc15">a person answers</text><rect x="8" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(57 138) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="68" y="180" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Confirmed</text><text x="68" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">name and date</text><text x="68" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">19</text><rect x="140" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(189 138) scale(0.917)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="200" y="180" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">Wrong</text><text x="200" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">fixed at once</text><text x="200" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">11</text><rect x="272" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(321 138) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="332" y="180" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Unknown</text><text x="332" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">an orphan</text><text x="332" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">7</text><text x="200" y="268" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">37 reasons: 18 were not what the machine read</text></svg>
+```
+
+The phone calls covered all 37, including those with a written reason. Nineteen were confirmed. Eleven were wrong: the text said one thing, or the machine had understood another. Seven nobody could explain, and they are the orphans of day 58. Decision 14 changed place twice. The story of the printer came from one person only, and two others remembered something else. It stayed among the orphans, with both versions noted.
+
+One study helps to set expectations. Xiyu Zhou and colleagues asked five models to explain a hundred architecture decisions discussed in public and compared the results with people's explanations. Of the reasons people gave, the models found 63% to 72%. Of what the models wrote, only about 27% matched what people had said [@zhou2025, p. 1]. Much of the surplus was judged useful, and 1.6% to 3.2% of the arguments could mislead [@zhou2025, p. 1]. Six practitioners interviewed asked for the same thing: project context. And they said that gathering it is hard work [@zhou2025, p. 24-25].
+
+::: limite A good reason is not the reason there was
+The study measures whether the explanation is **good**. Benício needs to know whether it is **true in this house**, and no model can discover that by reading only the record. The models tested date from 2023 and 2024, and today's may do better. The distinction remains: a plausible, false reason is worse than an empty field, because nobody rings to check what is already filled in.
+:::
+
+The field has four values, and none of them is "probable": **written** (and where), **confirmed by** (who and when), **inferred** (by whom, from what), **not known**. The list was published with all four in view. One credit union wrote that the "not known" column was the one that gave it most confidence.
+
+**When not to use it.** If the decision is to be undone next week, the reason does not repay the phone call. And if the person who decided left on bad terms, ask Priscila first whether the call would be welcome.
+
 ## Twenty minutes by phone, without becoming a questionnaire
 Eleven of the fourteen conversations will be at a distance. They yield less than the visits, and they are what stops the visits from becoming a privilege. Benício's script has four questions, each chosen for the kind of answer it does **not** allow.
 
@@ -177,12 +284,18 @@ It is 33 people, one company and a measure of reputation. The study does not say
 
 Borowa and colleagues' research on who decides architecture points the same way. In the interviews, the role appears as taken on by whoever has most experience in the project, through their own initiative and their colleagues' recognition, without the title saying so [@borowa2026, p. 10-11]. For Benício this has a courteous consequence: before publishing anything about operations, ring Ivone. And put her name on it.
 
-## Mata's conversation, with care
-Iracema said she did not want to leave; she wanted to know whether anyone would notice. Benício heard something he cannot solve and that is not only his. There are three things to do, in this order.
+## The rule nobody wrote
+Among the conversations, Benício heard the same sentence three times: "nothing goes live in the last week of the month". He looked for it in the 37 records, and it was not there. The system obeyed it. People obeyed it. Nobody had decided it, as far as anyone knew.
 
-First, promise nothing. "The federation will change" would be a lie. Second, ask what may be told, and to whom: "May I tell Célia this in your own words?" Third, take it to the right person the same day, without turning it into a trophy: "Mata does not want to leave. It wants an answer. The question from May never got one."
+Every organisation has some of these. The author looks for them on purpose, because each new project trips over them and argues everything through again. Three questions bring them out:
 
-A conversation about a member leaving involves by-laws and regulation. Benício is not a lawyer. He carries the message, and those who look after the subject look after it.
+- **"What does everyone here know is not done?"** It brings the prohibition with no paper.
+- **"Which request do you no longer even send?"** It brings the refusal people have already learned.
+- **"What does a new project always get wrong the first time?"** It brings the rule that only shows when someone breaks it.
+
+Once the rule is found, there are three destinations. If it still protects someone, it gets a record, with a reason and an owner. If the reason has ended, it is retired in public. If nobody agrees about it, it becomes a question for the forum. The one about the last week of the month protected the closing of balances at five credit unions. The other nine were waiting for nothing. It became a record, with the list of the five.
+
+The care needed is with tone. Writing down someone's rule can sound like catching them out. Benício sent the draft to whoever had told him, with a question: "is this what you meant, and may I name you as the source?".
 
 ## Day 90, on paper
 The final proposal fits on half a page. Benício wrote it so that it could be turned down in parts.
@@ -197,6 +310,13 @@ The size disappoints anyone who expected a vision. The president asked whether t
 
 Nothing guarantees that such an answer will be well received. In some houses it costs dearly. That is why the agreement in the plan's first line has to exist beforehand: the surprise may be smaller, and disappointment does not become a broken promise.
 
+## Mata's conversation, with care
+Iracema said she did not want to leave; she wanted to know whether anyone would notice. Benício heard something he cannot solve and that is not only his. There are three things to do, in this order.
+
+First, promise nothing. "The federation will change" would be a lie. Second, ask what may be told, and to whom: "May I tell Célia this in your own words?" Third, take it to the right person the same day, without turning it into a trophy: "Mata does not want to leave. It wants an answer. The question from May never got one."
+
+A conversation about a member leaving involves by-laws and regulation. Benício is not a lawyer. He carries the message, and those who look after the subject look after it.
+
 # quebre
 ## Five signs that it is going badly, and what to do about each
 **You are always right.** Thirty days and no surprise. You are probably hearing the same people. Book two conversations with those who disagree with you.
@@ -208,6 +328,22 @@ Nothing guarantees that such an answer will be well received. In some houses it 
 **The delivery grew.** The list of decisions has acquired a dashboard, colour and a weekly meeting. Cut. A first delivery that needs explaining is already the second.
 
 **Nobody complains about you.** By day 60, someone ought to be bothered by something. If not, ask Priscila.
+
+## The diagnosis the machine delivers on day 3
+This is the sixth sign, and it is new. On day 3, Benício already had a six-page text: "main architecture problems of the federation". The machine had put it together from minutes, records and open requests. It was well written, had a table of priorities and sounded like someone who had worked there for years.
+
+He nearly sent it to Priscila. Three things held him back. The text knew only what someone had written, and Serra had never written anything. The first priority was replacing the main system, the subject on which most had been written. And Mata appeared once, as a "regulatory query".
+
+| The day 3 diagnosis | What he had learned by day 45 |
+|---|---|
+| Most cited problem: the main system | Most repeated problem: a request with no answer |
+| Serra: nothing reported | Serra: checks everything by eye and never said so |
+| Mata: regulatory query | Mata: wanted to know whether anyone would notice it leaving |
+| Decisions in force: 37 | Decisions followed: 21 |
+
+The archive is a record of who wrote. It is the same trap as at the start of this lesson, in other clothes: there, it was the people who talked most, and here it is the documents that talk most. The machine makes it deeper, because it delivers the bias with a good finish.
+
+Benício did not throw the text away. He kept it with the date and the title "what the paper says". On day 45, he opened the two side by side. The lines on which they disagreed became the list of whom he still needed to hear. That is what a quick diagnosis is good for: a hypothesis to knock down, and never a presentation.
 
 ## When a ninety-day plan does harm
 **When there is a fire.** A serious failure in the first week changes everything. Help, learn more in three days than you would in a month, and take the plan up again with another date.
@@ -265,6 +401,28 @@ A possible text: "I have spoken to seven of the fourteen; seven remain, and the 
 **Marking, from 0 to 5.** One point for the mistake admitted with a fact; one for what will not be done, with the reason; one for something heard from more than one person; one for a small promise with a date; one for an invitation that asks for disagreement. Take off a point if the letter identifies someone who made a complaint without having agreed to it.
 :::
 
+::: exercicio 4. Choose the five
+A fictional network of nurseries has these decisions: (1) 2016, enrolment on paper; (2) 2018, enrolment by phone, replaced in 2019; (3) 2019, enrolment online, with help at the office; (4) 2020, a new shade for the logo; (5) 2021, children's data only on its own server; (6) 2022, a change of meals supplier; (7) 2023, places allocated by lottery; (8) 2024, an end to the help at the office. A principal starts on Monday and will look after enrolment. Which five do you give them, in what order, and which question do you expect them to ask?
+:::
+
+::: solucao
+**One answer.** 1, 2, 3, 7 and 8, in order of time. Number 2 is the replaced one, and tells why the telephone did not come back. The expected question comes from 8: number 3 was accepted **with** help at the office. If the help has ended, how do people with no internet enrol? The support under decision 3 has fallen, and nobody went back to it.
+
+**Another good answer** swaps 7 for 5, if the person will be handling children's data. Numbers 4 and 6 do not help.
+
+**Marking, from 0 to 5.** One point for including the replaced one; one for the order of time; two for seeing that 8 removes the support under 3; one for fitting the choice to the person's work.
+:::
+
+::: exercicio 5. Four inks
+Classify each reason as written, confirmed, inferred or not known, and give the next step. (a) "The March minutes say it was because of cost." (b) "The assistant concluded it was for security, from the file name." (c) "Two people who were at the meeting tell different stories." (d) "The person who signed told me yesterday it was the deadline; the minutes say cost."
+:::
+
+::: solucao
+(a) **Written.** Note the minutes and the page. (b) **Inferred**, on weak support: a file name. Take the question to a person, without mentioning the inference, so as not to plant the answer. (c) **Not known**, with both versions noted and who might settle it. (d) **Written and disputed.** Keep both, dated. The minutes show what people chose to record, and the person tells what they remember. Both may be true: a short deadline is sometimes the cost.
+
+**Marking, from 0 to 5.** One point per item right with its next step, and one for not telling the person the inference in (b).
+:::
+
 ## Qualifying exercise
 ::: exercicio Ninety days between two fires
 Marta arrives as a principal at a fictional federation of 22 health co-operatives. The data on day 15, invented:
@@ -306,6 +464,19 @@ Write the plan up to day 90 on one page. Say what you do first, what you ask the
 5. **Write what you will leave alone**, with the reason, and show it.
 6. **Put the day 30 letter** in the diaries of those who will correct it.
 
+## A plan for the following week, in 165 minutes
+It serves someone who has recently arrived, and also someone who has been there for years and has never read their own organisation's decisions. The minutes are this lesson's estimate.
+
+| Day | What to do | Minutes |
+|---|---|---|
+| Monday | Ask someone for five decisions that explain the house, with one that was replaced. Say why you want the replaced one | 15 |
+| Tuesday | Read them in order of time. Write the five-line page, with no help from the machine | 50 |
+| Wednesday | Ask the assistant for the table of **all** of them, with the exact sentence behind each reason. Check three lines in the original | 40 |
+| Thursday | Choose two inferred reasons. Ring whoever can confirm them. Ten minutes each | 25 |
+| Friday | Show the page to whoever chose the five and ask for one correction. Note one rule nobody wrote | 35 |
+
+The sign that it worked is a sentence such as "I don't know that one either", said by someone from the house. If nobody says it, either the records are excellent or you asked only about what was written.
+
 ## A small study that fits in a term
 **Question.** Whom do people new to senior technical posts hear in their first month? **Method.** Six to eight people log every work conversation for thirty days: with whom, who arranged it, how long it lasted. At the end, they compare it with the list of all areas affected by their work. **Data.** Share of conversations arranged by the other person; areas with no conversation at all. **Threats.** Logging makes people seek out more people; an invited sample; very different companies. **Care.** The names stay with whoever kept the log; for analysis, only the area and the date.
 
@@ -319,17 +490,33 @@ Write the plan up to day 90 on one page. Say what you do first, what you ask the
 | Some recorded decisions are not followed | Analysis by language models, open projects [@su2026] |
 | Those who see the advice network have a reputation for influence | Association, 33 people [@krackhardt1990] |
 | A member can leave | Law in force [@lc130, art. 14-A] |
+| Models explain a decision well, and match only part of what people said | A hundred public decisions, models from 2023 and 2024 [@zhou2025] |
+| To draft the next decision, three to five recent records do almost as well as all of them | Automatic comparison of texts, 750 open projects [@gupta2026] |
+| Five decisions in the order they changed, the four inks, the unwritten rule | The author's practice. We found no test with newcomers |
 | The three gates, the plan, the notebook rule | This lesson's model |
 
-**How far we read.** Of the ten works in this lesson, three were read only in the abstract. The one by de Vries, Jehn and Terwel is among them, and it supports a central argument: before using it to persuade anyone, read the paper.
+**How far we read.** Of the twelve works in this lesson, three were read only in the abstract. The one by de Vries, Jehn and Terwel is among them, and it supports a central argument: before using it to persuade anyone, read the paper.
 
 ## What is still under discussion
 **Do outsiders change more than those who rise from within?** Outsiders see what has become scenery. Insiders know whom to talk to. The answer depends on what the house lacks, and most companies choose without saying which of the two gaps they want to fill.
 
 **Are ninety days for learning or for proving?** Those who hire usually want proof, and those who arrive need to learn. The first day's agreement exists so that both say so aloud.
 
+**Five decisions, or all of them?** Aviral Gupta and colleagues tested how much history a model needs to draft a project's next decision. Giving it the three to five most recent records did almost as well as giving it all of them. Searching by subject helped when the decision cut across the system or depended on something old [@gupta2026, p. 6-8]. The measure was similarity to the original text, and the reader was a machine. For people arriving, the question remains open. This lesson's choice, five **on the same subject** and in order of time, is a bet that a small test could knock down: half the newcomers read the five most recent, half read five that form a chain, and someone from outside compares the questions each group asks.
+
 ## What would make this lesson change its advice
 If an experiment in technology companies showed a gain from attacking the most valuable problem first, the first delivery ought to grow. If the study proposed above showed that people already hear silent areas unaided, the choice of the three visits would matter less.
+
+## The same scene, three posts
+On day 26, the room discovers that a rule from 2015 lost its reason in 2022 and made a credit union do its work twice. What falls to each?
+
+| | What she or he does | What she or he does not do for the others |
+|---|---|---|
+| **Principal** | Shows the sequence of decisions and the point at which the reason ended. Proposes the small repair and names the big one | Does not decide who will look after the calendar, and does not look for a culprit among those who signed |
+| **Manager** | Finds the registry team's hours and says what comes off the list. Protects whoever was checking on the side | Does not rewrite the technical decision to fit the team, and does not answer for the credit union |
+| **Director** | Asks how many other rules have lost their reason, and who will be asked to notice. Writes to Dona Alzira | Does not announce a "decision review programme" that same week, because that buries the small repair |
+
+The director's letter to Dona Alzira had four lines. It said what had failed, since when, and that her spreadsheet was right. Neither Benício nor Priscila could write it. From them, it would have been kindness. From whoever directs, it was an acknowledgement that the silence belonged to the federation.
 
 ## One rung up
 A **manager** receiving a new principal looks after two things the newcomer cannot manage alone: says who applied for the post, and arranges who decides while they learn. Priscila does both in the first week.
@@ -342,3 +529,6 @@ A **director** reads the plan and notices day 40. The president asked for a posi
 - Hand back what you heard and ask people to strike out a sentence.
 - An expensive decision before its time becomes a request to find out.
 - Write down what you will leave alone. That is a plan too.
+- Read five decisions in the order they changed, with one that was replaced.
+- An inferred reason stays in pale ink until someone confirms it, with name and date.
+- The machine's quick diagnosis is what the paper says. Keep it in order to knock it down.

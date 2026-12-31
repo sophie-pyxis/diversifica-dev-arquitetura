@@ -473,6 +473,61 @@ O último número responde a quem acha que avisar é formalidade. Em um caso a c
 
 Um cartão para o Banco Alameda, inventado para a aula, caberia em seis linhas. Consulte antes, sempre, se a mudança: mostra dado pessoal em lugar novo; cobra, credita ou estorna dinheiro; apaga algo que não se recupera; alcança mais de dez vezes o público anterior; muda o que outra equipe recebe; ou abre exceção a uma norma. Repare que nenhuma linha pergunta "é arriscado?". Todas perguntam por um **fato** que se confere sem opinião. Quem não enxerga o risco ainda consegue enxergar o fato.
 
+## Com um assistente de IA, toda bifurcação cai em uma de três caixas
+A equipe do Banco Alameda passou a construir com um assistente: um programa que lê os arquivos, escreve o código e roda os testes. Em uma tarde ele encontra trinta pontos em que duas saídas são razoáveis. Se perguntar as trinta, ninguém lê a última. Se não perguntar nenhuma, a equipe descobre as escolhas em produção.
+
+A triagem desta aula serve para ele também, com uma mudança de nome. Na prática da autora, cada bifurcação vai para uma de três caixas.
+
+```svg alt="Quando há duas saídas razoáveis, a escolha cai em uma de três caixas: uma pessoa decide porque toca um gatilho, um padrão aponta a resposta, ou a máquina escolhe e registra" legenda="A ordem de leitura é a da aula: risco antes de padrão. A caixa da direita só recebe o que sobrou das outras duas."
+<svg viewBox="0 0 400 316" font-family="system-ui"><rect width="400" height="316" fill="#0f1419"/><rect x="70" y="8" width="260" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(82 21) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="212" y="38" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Duas saídas razoáveis</text><path d="M200 56V78M66 104V78H334V104M200 78V104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M66 110l-5.5 -10h11zM200 110l-5.5 -10h11zM334 110l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 56V78H200V104"/></circle><rect x="138" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(187 120) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="200" y="168" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Um padrão</text><text x="200" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">diz qual,</text><text x="200" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">neste caso?</text><path d="M152 224H248" stroke="#6aaeff" stroke-width="1.5"/><text x="200" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">segue e</text><text x="200" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">cita qual</text><rect x="4" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(53 120) scale(1.08)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="66" y="168" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">Uma pessoa</text><text x="66" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">toca em um</text><text x="66" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">gatilho?</text><path d="M18 224H114" stroke="#fb8b8b" stroke-width="1.5"/><text x="66" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">para e</text><text x="66" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">pergunta</text><rect x="272" y="112" width="124" height="164" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(321 120) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="334" y="168" font-size="15" text-anchor="middle" fill="#c084fc" font-weight="700">A máquina</text><text x="334" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">nenhum dos</text><text x="334" y="211" font-size="15" text-anchor="middle" fill="#e6edf3">dois?</text><path d="M286 224H382" stroke="#c084fc" stroke-width="1.5"/><text x="334" y="245" font-size="15" text-anchor="middle" fill="#b9c5d2">escolhe e</text><text x="334" y="264" font-size="15" text-anchor="middle" fill="#b9c5d2">registra</text><text x="200" y="302" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Teste nesta ordem, da esquerda.</text></svg>
+```
+
+| A bifurcação | Caixa | O que o assistente faz |
+|---|---|---|
+| Mostrar ou não o CPF no aviso | da pessoa | para e pergunta: é dado pessoal |
+| Mandar o aviso por outra empresa de mensagens | da pessoa | para e pergunta: algo sai da casa |
+| Nome da fila | de um padrão | segue e cita: "nomes de filas, item 2" |
+| Ordem das colunas no relatório interno | da máquina | escolhe, e registra a alternativa |
+| "O padrão fala de filas, e isto é um arquivo" | **nenhum padrão responde** | volta para a primeira pergunta |
+
+A última linha guarda o erro mais comum. O assistente encontra um texto sobre o assunto e escreve "o padrão resolve". Falar do assunto não é responder. Se a regra não aponta uma das duas saídas **neste** caso, a escolha continua aberta. É a condição da definição do começo, de que o caso pertença mesmo à classe, agora diante de um leitor que tem muita vontade de concluir.
+
+**Os gatilhos.** Para a caixa da pessoa, a autora usa cinco assuntos: proteção e acesso; dado pessoal, lei e licença; dinheiro ou dado guardado; algo fora do projeto que não se desfaz ou que outros veem; mudança de regra, de escopo ou de decisão já tomada. O cartão de seis linhas do banco, na seção anterior, é a versão da casa. O detalhe que faz diferença está em uma palavra: pergunte se **alguma** das saídas toca o assunto, e não se a escolhida toca. Quem olha só para a escolhida já escolheu.
+
+O preço é um certo exagero: alguns gatilhos param o trabalho por uma questão pequena. Não use os cinco em um ensaio descartável, com dado inventado, que ninguém verá. Ali, quase tudo é da máquina. E o número cinco é da autora, sem estudo que o sustente.
+
+## Cinco perguntas por rodada, e a resposta pode vir do celular
+O que cai na caixa da pessoa não sobe solto. As perguntas se juntam em uma rodada de até cinco. Cada uma traz opções com letra e uma recomendação com motivo. As que tornam outras desnecessárias vêm primeiro. Esta foi para Osmar, gerente da equipe.
+
+::: exemplo Uma rodada, preenchida
+**P1. Gatilho: dinheiro.** Quem recebe o estorno da multa: A) quem não recebeu o aviso; B) todas as pessoas que pagaram multa naquele dia. Recomendo A. *Se for B, a P2 desaparece.*
+
+**P2. Gatilho: dado pessoal.** Para provar que o aviso não chegou, guardamos: A) só a hora e o resultado do envio; B) também o texto. Recomendo A. O texto não muda a decisão.
+
+**P3. Gatilho: algo que outros veem.** A cliente fica sabendo: A) por mensagem, depois do crédito; B) só no extrato. Recomendo A. Dinheiro sem explicação gera ligação.
+
+**Em destaque: a P1.** É a que tem mais consequência. Peço uma frase de volta sobre ela.
+
+**Sem resposta até quinta:** nada é creditado.
+:::
+
+Osmar respondeu do ônibus: "P1: A, porque quem foi avisado e atrasou não foi prejudicado por nós. No resto, sigo as suas". Levou dois minutos. Comparar custa menos do que criar.
+
+A frase pedida sobre a P1 é uma defesa contra o cansaço. "Sigo as suas" é ótimo na P3 e perigoso na P1. Quem aprova tudo de uma vez não foi convencido, foi vencido. Não use a rodada quando a decisão é sobre gente ou valores. Ninguém escolhe entre A e B se uma colega deve sair do projeto.
+
+## Quem decidiu isto? O carimbo que faltava na D4
+Cada escolha do desenho ganha uma linha e um carimbo: **pessoa** (quem, e quando), **padrão** (qual, e onde) ou **máquina** (e o que ela deixou de escolher). Estas são quatro das decisões do estorno.
+
+```svg alt="Quatro decisões com carimbo de autoria: uma de pessoa, com nome e data, uma de padrão, uma da máquina com a alternativa, e a quarta, repetir se cair, sem carimbo nenhum" legenda="O carimbo diz quem escolheu. A linha tracejada é a que ninguém escolheu, e era a que pagava duas vezes."
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><rect x="8" y="8" width="384" height="58" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="20" y="33" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D1</text><text x="56" y="33" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Estornar todas de uma vez</text><text x="56" y="55" font-size="15" text-anchor="start" fill="#fb8b8b">pessoa: Lindaura, 4 de maio</text><g><circle cx="360" cy="37" r="21" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(348 25) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g></g><rect x="8" y="76" width="384" height="58" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="20" y="101" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D2</text><text x="56" y="101" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Valor com duas casas</text><text x="56" y="123" font-size="15" text-anchor="start" fill="#6aaeff">padrão: valores, item 2</text><g><circle cx="360" cy="105" r="21" fill="none" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(348 93) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g></g><rect x="8" y="144" width="384" height="58" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="20" y="169" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D3</text><text x="56" y="169" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Lote de 200 contas</text><text x="56" y="191" font-size="15" text-anchor="start" fill="#c084fc">máquina; ou lote de 50</text><g><circle cx="360" cy="173" r="21" fill="none" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(348 161) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g></g><rect x="8" y="212" width="384" height="58" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="20" y="237" font-size="15" text-anchor="start" fill="#b9c5d2" font-weight="700">D4</text><text x="56" y="237" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Repetir se cair</text><text x="56" y="259" font-size="15" text-anchor="start" fill="#facc15">sem carimbo: pare aqui</text><g class="move"><circle cx="360" cy="241" r="21" fill="none" stroke="#facc15" stroke-width="2.5"/><g transform="translate(348 229) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.4s" repeatCount="indefinite"/></g></svg>
+```
+
+Damiana, a principal que revisou o desenho, não começou pela arquitetura. Procurou a linha sem carimbo. A D4 dizia "se o lote falhar, repetir". Ninguém lembrava de ter decidido. Rui achava que era o costume do banco. O assistente tinha escrito porque quase todo programa parecido faz assim.
+
+É para isso que o carimbo serve. A escolha errada com dono se discute em cinco minutos. A escolha sem dono passa, porque cada pessoa supõe que outra pensou nela. O próximo trecho da aula, em "Quebre de propósito", mostra quanto a D4 custaria.
+
+Dois cuidados. Não carimbe como "pessoa" o que alguém só não contestou: silêncio não assina. E não carimbe tudo. O que não sai de dentro de uma peça, e que ninguém de fora perceberia, não precisa de linha. A lista do que a máquina decidiu, lida uma vez por dia, está em [aula:semanaprincipal]. Como registrar o que é de peso está em [aula:adr].
+
 # quebre
 ## Columbia: a categoria conhecida e a pergunta que entrou pela porta errada
 Em janeiro de 2003, um pedaço de espuma se soltou do tanque externo do ônibus espacial Columbia, pouco mais de um minuto depois do lançamento, e bateu na asa esquerda. A nave se desfez na volta, dezesseis dias depois, com sete pessoas a bordo [@caib2003, p. 9 e 11]. O relatório da comissão de investigação é público e descreve, quase como em um manual, as duas falhas desta aula.
@@ -531,6 +586,83 @@ A fonte aqui é a própria empresa, com interesse em mostrar um problema delimit
 Nos três, o padrão existia e era razoável para a classe original. A falha apareceu na fronteira: o caso novo se vestia como os antigos.
 
 Cuidado com a conclusão. Os casos foram escolhidos **porque** terminaram mal. Não sabemos quantas vezes um padrão foi aplicado a um caso de fronteira e nada aconteceu, nem quantas perguntas foram feitas à toa em organizações parecidas. Três desastres mostram que um mecanismo é possível. A frequência dele precisa de outro tipo de estudo.
+
+## E se falhar logo depois do passo caro?
+Os casos anteriores são grandes e vieram de fora. Este é pequeno, fictício e do tamanho de uma tarde. Ele mostra uma dúvida que ninguém levantou, porque o desenho não tinha onde escrevê-la.
+
+**O pedido.** Uma falha impediu que 1.200 clientes do Banco Alameda recebessem o aviso de boleto. Pagaram multa. Lindaura, diretora de atendimento, decidiu devolver: em média R\$ 18,60 por pessoa, R\$ 22.320 no total. Pediu "até sexta". A equipe escreveu o desenho com o assistente em uma manhã. Seis passos, em lotes de 200 contas.
+
+```svg alt="Seis passos do estorno: calcula, credita, que é o passo caro, anota, avisa a cliente, lança no contábil e fecha; ao lado de cada passo depois do crédito há um raio e a saída combinada" legenda="O raio é a pergunta: e se cair aqui? Cada passo depois do amarelo tem uma resposta escrita à direita."
+<svg viewBox="0 0 400 332" font-family="system-ui"><rect width="400" height="332" fill="#0f1419"/><rect x="8" y="8" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 17) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="46" y="34" font-size="15" text-anchor="start" fill="#e6edf3">Calcula o valor</text><path d="M34 48V54" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 62l-5.5 -10h11z" fill="#a9b7c6"/><rect x="8" y="62" width="200" height="40" rx="9" fill="#17202c" stroke="#facc15" stroke-width="3.5"/><g transform="translate(16 71) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="46" y="88" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Credita na conta</text><path d="M34 102V108" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 116l-5.5 -10h11z" fill="#a9b7c6"/><text x="222" y="88" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">passo caro</text><rect x="8" y="116" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 125) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="46" y="142" font-size="15" text-anchor="start" fill="#e6edf3">Anota que creditou</text><path d="M34 156V162" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 170l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 124) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="119" width="148" height="34" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="318" y="141" font-size="14" text-anchor="middle" fill="#e6edf3">consulta e segue</text><rect x="8" y="170" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 179) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="46" y="196" font-size="15" text-anchor="start" fill="#e6edf3">Avisa a cliente</text><path d="M34 210V216" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 224l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 178) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="173" width="148" height="34" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><text x="318" y="195" font-size="14" text-anchor="middle" fill="#e6edf3">não repete</text><rect x="8" y="224" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 233) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M3 10l18 0" /><path d="M5 6l7 -3l7 3" /><path d="M4 10l0 11" /><path d="M20 10l0 11" /><path d="M8 14l0 3" /><path d="M12 14l0 3" /><path d="M16 14l0 3" /></g><text x="46" y="250" font-size="15" text-anchor="start" fill="#e6edf3">Lança no contábil</text><path d="M34 264V270" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M34 278l-5.5 -10h11z" fill="#a9b7c6"/><g transform="translate(214 232) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="227" width="148" height="34" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="318" y="249" font-size="14" text-anchor="middle" fill="#e6edf3">repete sem dano</text><rect x="8" y="278" width="200" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(16 287) scale(0.917)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="46" y="304" font-size="15" text-anchor="start" fill="#e6edf3">Fecha o lote</text><g transform="translate(214 286) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><rect x="244" y="281" width="148" height="34" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="318" y="303" font-size="14" text-anchor="middle" fill="#e6edf3">para com alarme</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M208 28V298"/></circle></svg>
+```
+
+**A pergunta.** Damiana leu e fez uma só, a que a autora faz em todo desenho com um passo que gasta, demora ou não se desfaz: **"e se cair logo depois do passo 2?"**.
+
+A sala ficou quieta. O passo 2 credita. O passo 3 anota. Se a energia cair entre os dois com 140 contas creditadas, o programa volta, vê um lote sem anotação e obedece à D4: repete. São 140 × R\$ 18,60, ou R\$ 2.604 pagos duas vezes, e 140 pessoas com um dinheiro que alguém vai precisar pedir de volta.
+
+"A máquina esqueceu", disse Rui. Damiana respondeu: "Ela fez o que nós escrevemos. O desenho não dizia nada, e eu também só vi agora". A segunda frase mudou a conversa. Ninguém mais procurou quem tinha errado.
+
+**As opções.**
+
+| Opção | O que melhora | O que piora |
+|---|---|---|
+| Conferir as 1.200 contas à mão | Sai na sexta | 20 horas de alguém, a um minuto por conta, e o olho cansa na centésima |
+| Nunca repetir | Ninguém recebe duas vezes | Se cair, 60 pessoas do lote ficam sem o dinheiro, e ninguém sabe quais |
+| Anotar a intenção antes, com um número, e consultar na volta | As duas falhas somem | Uma semana a mais, e o sistema de contas precisa aceitar a consulta |
+
+**A decisão.** A terceira. Cada crédito ganha um número antes de sair. Se o programa cair, ele volta, encontra o número em aberto e **pergunta** ao sistema de contas se aquele já entrou.
+
+```svg alt="O programa anota no caderno que vai creditar o 88, credita com esse número e cai antes de anotar; na volta, vê o 88 em aberto, pergunta ao sistema de contas se já entrou, ouve que sim e fecha sem pagar de novo" legenda="Leia de cima para baixo. Linha cheia pede, tracejada responde. O que salva é o passo 1, que parece inútil até a queda."
+<svg viewBox="0 0 400 364" font-family="system-ui"><rect width="400" height="364" fill="#0f1419"/><rect x="4" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(10 17) scale(0.833)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="72" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Programa</text><path d="M60 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="144" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(150 17) scale(0.833)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="212" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Caderno</text><path d="M200 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="284" y="8" width="112" height="40" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(290 17) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="352" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Contas</text><path d="M340 48V356" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="58" y="60" width="143" height="19" fill="#0f1419"/><text x="130.0" y="75" font-size="14" text-anchor="middle" fill="#e6edf3">1. vou creditar 88</text><path d="M60 84H192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 84l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 84L200 84"/></circle><rect x="95" y="102" width="210" height="19" fill="#0f1419"/><text x="200.0" y="117" font-size="14" text-anchor="middle" fill="#e6edf3">2. credita, com o número 88</text><path d="M60 126H332" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M340 126l-10 -5.5v11z" fill="#facc15"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 126L340 126"/></circle><rect x="10" y="144" width="380" height="36" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(22 150) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="210" y="168" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">cai a energia antes de anotar</text><rect x="70" y="190" width="120" height="19" fill="#0f1419"/><text x="130.0" y="205" font-size="14" text-anchor="middle" fill="#e6edf3">3. 88 em aberto</text><path d="M200 214H68" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M60 214l10 -5.5v11z" fill="#6aaeff"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 214L60 214"/></circle><rect x="128" y="232" width="143" height="19" fill="#0f1419"/><text x="200.0" y="247" font-size="14" text-anchor="middle" fill="#e6edf3">4. o 88 já entrou?</text><path d="M60 256H332" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M340 256l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 256L340 256"/></circle><rect x="128" y="274" width="143" height="19" fill="#0f1419"/><text x="200.0" y="289" font-size="14" text-anchor="middle" fill="#e6edf3">5. entrou, às 9h02</text><path d="M340 298H68" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M60 298l10 -5.5v11z" fill="#facc15"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M340 298L60 298"/></circle><rect x="77" y="316" width="106" height="19" fill="#0f1419"/><text x="130.0" y="331" font-size="14" text-anchor="middle" fill="#e6edf3">6. 88 fechado</text><path d="M60 340H192" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M200 340l-10 -5.5v11z" fill="#34d399"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 340L200 340"/></circle></svg>
+```
+
+**O que foi dito a Lindaura.** Osmar foi à sala dela no mesmo dia: "Sexta não dá. Dia 14, sim. Se for na sexta, uma queda de energia faz o banco pagar duas vezes e depois cobrar de quem já foi prejudicado". Ela não gostou, porque tinha prometido sexta à presidência. Perguntou o que podia sair na sexta. Saiu a mensagem às 1.200 pessoas, com o valor e a data nova.
+
+**Quem ganha e quem perde.** Ganharam as clientes, que não receberão uma cobrança do próprio banco. Perderam sete dias. Perdeu Lindaura, que levou a correção à presidência com o próprio nome. E perdeu a equipe do sistema de contas, que atendeu a um pedido urgente que não era dela. Aline mandou a essa equipe o desenho pronto e um agradecimento por escrito, com cópia para a chefia.
+
+**O que ficou por escrito.** "D4. Se o lote falhar: consultar cada número em aberto e seguir. Decidiu: Osmar, 6 de maio. Recusado: repetir o lote, porque paga duas vezes. Recusado: não repetir, porque deixa gente sem o dinheiro." E o modelo de desenho da casa ganhou uma pergunta fixa.
+
+**A consequência que ninguém previu.** Levada a outros desenhos, a pergunta achou o mesmo buraco em dois. Um era o próprio aviso de boleto, que podia sair duas vezes. Nesse não havia dinheiro, e a resposta foi outra: "pode repetir; duas mensagens incomodam, e nenhuma faz a pessoa pagar multa". A pergunta é a mesma. A resposta depende do estrago.
+
+### Quatro saídas, e uma tabela para copiar
+Para cada passo **depois** do caro, escolha uma saída e escreva por quê.
+
+- **Não repete.** Aceita-se que falte. Serve quando o segundo é pior do que nenhum.
+- **Repete sem dano.** O passo dá o mesmo resultado feito uma ou cinco vezes.
+- **Consulta ou desfaz.** Descobre o que aconteceu e segue dali, ou volta atrás.
+- **Para com alarme.** Uma pessoa olha. Exige dizer quem.
+
+| Passo | Se falhar aqui | Por quê | Quem é avisado |
+|---|---|---|---|
+| 3. Anota o crédito | consulta pelo número e segue | repetir paga duas vezes | ninguém |
+| 4. Avisa a cliente | não repete | duas mensagens parecem golpe; o extrato mostra | lista do dia, para Aline |
+| 5. Lança no contábil | repete sem dano | o lançamento usa o mesmo número | ninguém |
+| 6. Fecha o lote | para com alarme | fechar com número em aberto esconde gente sem dinheiro | Osmar |
+
+Em branco:
+
+1. **O passo caro é:** ____. **Ele gasta, demora ou não se desfaz?** ____.
+2. **Passos depois dele:** ____, ____, ____.
+3. **Se cair em cada um:** não repete, repete sem dano, consulta ou desfaz, para com alarme. **Porque:** ____.
+4. **O que fica em aberto, e onde se vê:** ____.
+5. **Quem é avisado, e em quanto tempo olha:** ____.
+6. **Testamos derrubando de propósito em:** ____ (data e resultado).
+
+O erro comum é responder pelo passo caro e esquecer os seguintes. "Se o crédito falhar, tentamos de novo" estava no desenho desde o começo. O crédito não falhou. Falhou a anotação.
+
+### O que a pesquisa encontrou sobre a hora seguinte
+Ding Yuan e colegas sortearam 198 falhas relatadas em cinco sistemas de dados muito usados. Em 48 delas, todos os usuários, ou a maioria deles, ficaram sem o serviço ou perderam dados. Em 92% dessas 48, o programa **tinha percebido** um erro que não era fatal e o tratou mal. Nas outras falhas, isso aconteceu em 25% [@yuan2014, p. 250 e 256].
+
+Um dos exemplos deles tem a forma do estorno. Para dividir uma tabela grande, o sistema apagava o registro da parte antiga e então criava as novas. A criação falhou. O trecho que cuidava da falha só escrevia uma linha no diário. A parte antiga já não existia, as novas também não, e os dados se perderam. O conserto foi tentar outra vez [@yuan2014, p. 257]. O passo que não se desfaz veio primeiro, e ninguém tinha escrito o que fazer em seguida.
+
+::: limite O que esses números não dizem
+São sistemas abertos de armazenamento e processamento, com relatos a partir de 2010. Não são bancos nem aplicativos de empresa. As autorias avisam que o estudo não vê os muitos erros que foram bem tratados [@yuan2014, p. 256]. A ligação entre tratar mal um erro e não ter feito a pergunta no desenho é leitura desta aula.
+:::
+
+### Vale a pena perguntar sempre?
+A conta do começo da aula responde. Perguntar isto no desenho custa meia hora. Suponha que consertar um pagamento em dobro tome 60 horas, entre ligações, estornos e explicações, e que 1 em cada 5 erros passe mesmo com a pergunta. O limite é $0{,}5 / (0{,}8 \times 60) \approx 1\%$. Se a chance de cair no pior momento for maior do que isso em toda a vida do programa, vale perguntar. Os números são inventados. Com o passo caro no meio, o limite quase sempre fica baixo.
+
+**Quando não usar.** Se nenhum passo gasta, demora ou é difícil de desfazer, escreva isso em uma linha e siga. Uma tabela de falhas para um relatório que se refaz com um clique é o tipo de rito que ensina as pessoas a fugir dos outros. O mesmo problema em um agente que age sozinho está em [aula:agentefalha]. A técnica para não processar duas vezes o mesmo pedido está em [aula:umpedido]. Onde a pergunta entra no documento, em [aula:docdesenho].
 
 ## Quando a triagem faz mal
 **Quando vira filtro de gente.** "Só me procure com opções, recomendação e prazo" é uma boa regra para quem domina o assunto. Dita a uma pessoa que chegou há um mês, ela significa "não me procure". Aceite uma pergunta incompleta de quem está aprendendo e complete junto. O formato serve à decisão. Ele não é um pedágio.
@@ -612,6 +744,20 @@ Uma versão possível: "Preciso decidir até quinta, ao meio-dia, se a fila de a
 Confira o silêncio: ele leva à opção do padrão, com uma proteção temporária. Os números são inventados.
 :::
 
+::: exercicio O certificado que saiu duas vezes
+Uma escola de música fictícia automatiza o fim do curso. Passos: 1, confere a frequência; 2, paga à gráfica a impressão do certificado (R\$ 35, sem devolução); 3, guarda o número do pedido; 4, avisa a aluna; 5, retira o nome dela da lista de espera do próximo curso. Preencha a tabela para os passos 3, 4 e 5. Depois diga o que mudaria na ordem, e que escolha deveria ser de uma pessoa.
+:::
+
+::: solucao
+**Passo 3.** Consultar. Antes de pagar, anotar "vou pedir o certificado da aluna 212" e mandar esse código à gráfica. Na volta, perguntar por ele. Se a gráfica não aceita código nem consulta, a saída é parar com alarme: uma pessoa liga. **Passo 4.** Repete sem dano, com uma condição: o texto deve ser o mesmo, para que a segunda mensagem não pareça um segundo certificado. **Passo 5.** Repete sem dano: retirar quem já saiu não muda nada.
+
+**A ordem.** O passo 5 não depende do dinheiro, e pode vir antes do 2. Quanto menos passos depois do caro, menos linhas na tabela. O 4 precisa continuar depois, porque avisar antes de pagar promete o que pode falhar.
+
+**O que é de uma pessoa.** Imprimir de novo quando não se sabe se o primeiro saiu. Há dinheiro nas duas saídas, e uma aluna esperando em uma delas.
+
+**Correção, de 0 a 5.** Dois pontos por anotar a intenção antes do pagamento ou parar com alarme, com motivo; um por distinguir os passos 4 e 5; um por reduzir o que vem depois do passo caro; um por levar a reimpressão a alguém. Quem responde "tenta de novo três vezes" no passo 3 paga até quatro certificados.
+:::
+
 ## Uma questão no nível de qualificação
 ::: exercicio 5. O lembrete da clínica
 A rede fictícia Vale Claro tem doze clínicas. O padrão de mensagens, aprovado há dois anos pelo jurídico, manda o lembrete de consulta trazer nome, data e **especialidade**. Ele foi feito para mensagem de texto simples. Amanhã começa o envio por um aplicativo de conversa, para 40 mil pessoas.
@@ -646,6 +792,18 @@ Há mais de uma resposta defensável. O que segue são os elementos que uma banc
 
 Este é um exercício. Em uma situação real, a avaliação de tratamento de dado sensível pede orientação de quem tem essa atribuição.
 :::
+
+## O resto da semana, em 140 minutos
+A segunda-feira tem os quarenta minutos com a equipe. Os outros dias cabem a uma pessoa só, com ou sem assistente. Os minutos são estimativa da aula.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Terça | Escolha um desenho em andamento. Marque o passo que gasta, demora ou não se desfaz. Preencha a tabela do que vem depois dele | 45 |
+| Quarta | Carimbe as dez decisões principais do mesmo desenho: pessoa, padrão ou máquina. Leve a linha sem carimbo à equipe | 30 |
+| Quinta | Junte as perguntas abertas em uma rodada de até cinco, com recomendação e saída para o silêncio. Envie uma vez | 35 |
+| Sexta | Derrube o programa de propósito, no ensaio, logo depois do passo caro. Compare o que houve com a tabela | 30 |
+
+Se a sexta não couber, não a troque por uma conversa. Escreva "não testado" na linha 6 da tabela em branco. É uma dívida pequena enquanto está à vista.
 
 ## Um projeto de pesquisa que cabe em quatro meses
 **Pergunta.** Um cartão com gatilhos de fato reduz as dúvidas graves decididas em silêncio?
@@ -696,6 +854,17 @@ Xuanming Zhang e colegas olharam para o outro lado, o cansaço de quem responde.
 
 Para usar na sua equipe hoje, sem esperar o fim da pesquisa: dê ao agente a mesma lista de gatilhos de fato, e ponha a trava fora dele. Uma permissão que o agente não tem é uma pergunta que ele é obrigado a fazer.
 
+## A mesma cena, três cargos
+O estorno prometido para sexta pode pagar em dobro. Três pessoas leem a mesma frase no mesmo dia.
+
+| | O que faz | O que não faz pela outra |
+|---|---|---|
+| **Principal** | Faz a pergunta do passo caro, mostra as opções com o que cada uma piora e leva a regra para os outros desenhos | Não promete a data nova, e não escolhe quem recebe o estorno: isso é dinheiro do banco |
+| **Gerente** | Responde à rodada, decide a D4 com nome e data, dá a má notícia no mesmo dia e protege a equipe da pressa | Não reescreve o desenho para caber na sexta, e não esconde da diretora o motivo |
+| **Diretora** | Decide se o banco devolve, a quem, e quanto risco aceita. Leva a correção para cima com o próprio nome | Não pergunta "de quem foi o erro?" na primeira conversa, e não manda ligar na sexta "com cuidado" |
+
+Lindaura fez uma coisa que não estava no papel de ninguém. Na semana seguinte, perguntou à equipe: "O que eu disse que fez vocês correrem?". Tinha sido o "até sexta", sem dizer que a data era dela, e não das clientes. Quem dirige cria passos caros com uma frase.
+
 ## O que está em aberto
 **Quanto do risco as equipes deixam de perceber?** A sensibilidade de 70% do nosso exemplo é inventada. Investigar: pegue mudanças já publicadas, peça a especialistas de áreas diferentes que as classifiquem às cegas e compare com o que a equipe marcou na época. Ameaça: quem conhece o fim da história julga com severidade.
 
@@ -714,4 +883,6 @@ Para usar na sua equipe hoje, sem esperar o fim da pesquisa: dê ao agente a mes
 - Para saber a quem perguntar, olhe o nível da regra em que a dúvida toca, e não o tamanho da equipe.
 - Diga o que acontece se ninguém responder, e faça o silêncio levar à opção segura.
 - Dispensar a pergunta não dispensa a conferência.
+- Com um assistente, cada bifurcação é de uma pessoa, de um padrão ou da máquina. Escreva de quem foi.
+- Em todo desenho com um passo que gasta ou não se desfaz: e se cair logo depois dele?
 - Toda boa resposta deveria virar padrão, com motivo, data e o campo "não vale para".

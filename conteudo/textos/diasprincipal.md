@@ -21,6 +21,21 @@ A história do número noventa, a escuta como problema de informação e as arma
 
 A última linha é a mais traiçoeira. O calendário da empresa não espera a escuta. A saída da primeira passada, pedir verba para **descobrir** em vez de verba para trocar, é a ferramenta mais útil deste degrau nos primeiros meses.
 
+## A casa já contou por que é assim, e contou em pedaços
+Quem chega costuma pedir um retrato: o desenho dos sistemas, o organograma, a lista de projetos. O retrato mostra **como** a casa é. Para recomendar alguma coisa, Benício precisa saber **por que** ela ficou assim, e que caminhos já foram tentados e largados. Esse motivo mora em três lugares.
+
+| Onde mora | O que conta bem | O que esconde |
+|---|---|---|
+| Nos registros de decisão | O que se escolheu, e quando | O que mudou depois, e ninguém escreveu |
+| Na cabeça das pessoas | A briga, o prazo, quem perdeu | A parte de cada uma parece a história inteira |
+| No próprio sistema | O que é obedecido de verdade | O motivo: ele só mostra o efeito |
+
+Na prática da autora, uma pessoa nova aprende a casa **pelas decisões, na ordem em que elas mudaram**. São cinco registros, e não a pilha inteira. Um deles precisa ter sido substituído. No fim, quem chegou escreve uma página: o que se tentou, o que se aprendeu e o que ainda não entendeu.
+
+O motivo da ordem é que uma decisão responde a outra. Lida sozinha, a regra "todo pedido vai ao fórum" parece burocracia. Lida depois de dois anos de pedidos perdidos, parece conserto. O motivo do registro substituído é outro: ele explica por que a ideia óbvia não está lá. Sem ele, Benício a proporia no segundo mês, com entusiasmo, a quem já a enterrou.
+
+O preço é o tempo de quem escolhe os cinco. Ivone gastou uma hora nisso. Não use com quem está no primeiro emprego: para essa pessoa, uma decisão só, lida em dupla, ensina mais. E não use onde não há registro nenhum. Ali o começo são as conversas, e a primeira entrega pode ser escrever as cinco. Como manter vivo o arquivo de decisões é assunto de [aula:adrvivo] e de [aula:repositorio].
+
 ## O terreno de Benício tem regra escrita
 Antes da primeira conversa, ele lê a lei. Uma cooperativa local pode deixar a central a que pertence: precisa estar dentro dos limites operacionais e ter a concordância dos associados, em proporções diferentes conforme queira ficar independente ou ir para outra central [@lc130, art. 14-A]. A saída é possível e custosa. Quando Iracema, da Mata, pergunta como se sai, ela está falando de uma porta que existe.
 
@@ -90,6 +105,52 @@ Cada porta tem uma pergunta que admite "não". É isso que separa um plano de um
 
 Se a resposta de uma porta for "não", a seguinte espera. Benício quase tropeçou na primeira: no dia 30, só uma cooperativa tinha respondido. Em vez de seguir, ligou para cinco e perguntou "que frase desta página o senhor riscaria?". Vieram três correções. A pergunta "está tudo certo?" não tinha trazido nenhuma.
 
+## O caso inteiro: cinco decisões e um feriado
+No dia 6, antes de viajar, Benício fez um pedido a Ivone: "Quais cinco decisões eu preciso ler para entender por que a federação trabalha assim? Uma delas precisa ter sido trocada". Ela pensou um pouco e separou as do calendário. "Não são as mais importantes", avisou. "São as que mais explicam a gente."
+
+```svg alt="Cinco decisões em ordem de data sobre feriado: a 3, a 9 riscada, a 16 que a substitui em parte, a 22 que derruba o motivo da 3 sem ninguém notar, e a 31 que deixa o pedido pequeno sem dono" legenda="Desça pelo tempo. A riscada foi trocada. A verde derrubou o motivo da primeira, e a vermelha fechou a porta por onde alguém contaria isso."
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="76" y="8" width="316" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="38" cy="35" r="23" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="38" y="41" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">3</text><text x="88" y="30" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Vale só o feriado nacional</text><text x="382" y="30" font-size="14" text-anchor="end" fill="#b9c5d2">2015</text><text x="88" y="51" font-size="15" text-anchor="start" fill="#b9c5d2">o sistema não aceitava outro</text><path d="M38 58V75" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 83l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 58L38 83"/></circle><rect x="76" y="80" width="316" height="54" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="38" cy="107" r="23" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><text x="38" y="113" font-size="17" text-anchor="middle" fill="#a9b7c6" font-weight="700">9</text><text x="88" y="102" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">Pedido por formulário</text><text x="382" y="102" font-size="14" text-anchor="end" fill="#b9c5d2">2017</text><text x="88" y="123" font-size="15" text-anchor="start" fill="#b9c5d2">para não perder pedido</text><path d="M86 97H272" stroke="#fb8b8b" stroke-width="2.5"/><path d="M38 130V147" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 155l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 130L38 155"/></circle><rect x="76" y="152" width="316" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="38" cy="179" r="23" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="38" y="185" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">16</text><text x="88" y="174" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Pedido vai ao fórum</text><text x="382" y="174" font-size="14" text-anchor="end" fill="#b9c5d2">2019</text><text x="88" y="195" font-size="15" text-anchor="start" fill="#b9c5d2">substitui a 9 em parte</text><path d="M38 202V219" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 227l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 202L38 227"/></circle><rect x="76" y="224" width="316" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="38" cy="251" r="23" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="38" y="257" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">22</text><text x="88" y="246" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Sistema aceita feriado local</text><text x="382" y="246" font-size="14" text-anchor="end" fill="#b9c5d2">2022</text><text x="88" y="267" font-size="15" text-anchor="start" fill="#b9c5d2">ninguém voltou à 3</text><path d="M38 274V291" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M38 299l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M38 274L38 299"/></circle><rect x="76" y="296" width="316" height="54" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="38" cy="323" r="23" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="38" y="329" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">31</text><text x="88" y="318" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Fórum só vê caso com custo</text><text x="382" y="318" font-size="14" text-anchor="end" fill="#b9c5d2">2024</text><text x="88" y="339" font-size="15" text-anchor="start" fill="#b9c5d2">pedido pequeno fica sem dono</text></svg>
+```
+
+**O que ele leu no papel.** Em 2015, a decisão 3 mandou considerar só o feriado nacional, porque o sistema não aceitava outro. Em 2017, a 9 criou um formulário, para que os pedidos parassem de se perder em mensagens. Em 2019, a 16 mandou os pedidos ao fórum. Em 2022, a 22 registrou a troca de versão do sistema, que passou a aceitar feriado local. Em 2024, o fórum estava cheio, e a 31 determinou que ele só visse caso com o custo calculado.
+
+**O que ele entendeu na Ilha.** No dia 11, Dona Alzira mostrou a planilha que corrigia o atraso contado no feriado municipal. Ela tinha pedido o conserto havia dois anos. Ninguém respondeu. Com as cinco folhas na mala, ele conseguiu refazer o caminho do pedido.
+
+```svg alt="O pedido da Ilha vai ao formulário, que encaminha ao fórum; o fórum devolve porque falta o custo, e o pedido fica parado no formulário; a Ilha passa a refazer a conta em planilha" legenda="Siga os números. A seta tracejada é a devolução que ninguém leu. O silêncio que a Ilha ouviu foi feito por três regras certas."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="8" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(14 17) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="76" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Ilha</text><path d="M66 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="142" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(148 17) scale(0.833)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="210" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Formulário</text><path d="M200 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="276" y="8" width="116" height="40" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2.5"/><g transform="translate(282 17) scale(0.833)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="344" y="34" font-size="14" text-anchor="middle" fill="#e6edf3" font-weight="700">Fórum</text><path d="M334 48V326" stroke="#475569" stroke-width="2" stroke-dasharray="3 6"/><rect x="101" y="60" width="63" height="19" fill="#0f1419"/><text x="133.0" y="75" font-size="14" text-anchor="middle" fill="#e6edf3">1. pede</text><path d="M66 84H192" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 84l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 84L200 84"/></circle><rect x="216" y="104" width="101" height="19" fill="#0f1419"/><text x="267.0" y="119" font-size="14" text-anchor="middle" fill="#e6edf3">2. encaminha</text><path d="M200 128H326" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M334 128l-10 -5.5v11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 128L334 128"/></circle><rect x="209" y="148" width="116" height="19" fill="#0f1419"/><text x="267.0" y="163" font-size="14" text-anchor="middle" fill="#fb8b8b">3. "sem custo"</text><path d="M334 172H208" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M200 172l10 -5.5v11z" fill="#fb8b8b"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 172L200 172"/></circle><rect x="140" y="188" width="120" height="34" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="210" font-size="14" text-anchor="middle" fill="#fb8b8b" font-weight="700">fica parado</text><rect x="8" y="240" width="116" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="262" font-size="14" text-anchor="middle" fill="#e6edf3">4. refaz em</text><text x="66" y="282" font-size="14" text-anchor="middle" fill="#e6edf3">planilha</text><rect x="140" y="246" width="250" height="44" fill="#0f1419"/><text x="146" y="264" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">Dois anos, e nenhuma</text><text x="146" y="285" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">pessoa disse não.</text></svg>
+```
+
+O formulário encaminhou. O fórum devolveu, porque faltava o custo. A devolução caiu na caixa do formulário, que ninguém lia desde a decisão 16. As três regras estavam certas no dia em que nasceram. Juntas, produziram um silêncio de dois anos.
+
+**O achado.** O motivo da decisão 3 tinha acabado em 2022. O sistema já aceitava o feriado da Ilha. Faltava alguém preencher uma tabela.
+
+**As opções.** (a) Consertar o feriado da Ilha e seguir: resolve um caso e deixa a caixa muda. (b) Propor um novo processo de pedidos: é grande para o segundo mês, e mexe no fórum, que estava na lista do que ele prometeu não tocar. (c) Consertar o feriado para todas, nomear quem lê a caixa até o dia 90 e deixar a mudança do fórum anotada, com data. Ele escolheu a (c).
+
+**O que foi dito na sala.** No dia 26, Benício levou o assunto a Heitor e à liderança do cadastro. Começou pelo que estava certo: "Li as cinco decisões. Nenhuma foi um erro no dia. O motivo da primeira acabou em 2022, e não havia ninguém encarregado de notar". A liderança do cadastro respondeu, cansada: "E quem vai manter o calendário de quatorze cidades?". Era a pergunta certa. Combinaram que cada cooperativa manda os seus feriados em novembro, com um aviso, e que o cadastro confere em uma tarde.
+
+**Quem ganha e quem perde.** Ganharam a Ilha e outras quatro cooperativas que tinham o mesmo problema e nunca reclamaram. Perdeu o cadastro, com uma tarde a mais por ano e a responsabilidade por um erro novo: o feriado que alguém esquecer de mandar. E Dona Alzira perdeu algo pequeno e real. A planilha era o motivo pelo qual as outras áreas ligavam para ela. Benício pediu que ela escrevesse a conferência de novembro, com o nome dela no documento.
+
+**O que ficou por escrito.** Uma nota com data na decisão 3: "Motivo encerrado em 2022, pela decisão 22. Vale agora o calendário local, enviado em novembro. Quem responde: cadastro". O texto antigo não foi apagado.
+
+**A consequência que ninguém previu.** Com alguém lendo a caixa, apareceram onze pedidos parados. Oito já não importavam. Três viraram conversa. Um deles era a pergunta da Mata.
+
+## Noventa dias em duas raias: o que a máquina lê e o que só você ouve
+Benício usa um assistente de IA desde o primeiro dia. Ele aprendeu a separar o trabalho em duas raias, porque a confusão entre elas foi o erro que quase cometeu.
+
+```svg alt="Noventa dias em duas raias: Benício ouve as 14 cooperativas até o dia 45, faz 40 telefonemas até o 58 e propõe até o 90; a máquina ordena os 37 registros, deduz motivos e depois contesta a proposta" legenda="Em cima, a pessoa; embaixo, a máquina. A linha amarela é o dia de hoje. Repare que nenhum telefonema está na raia de baixo."
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><g transform="translate(14 8) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><path d="M70 30V236" stroke="#334155" stroke-width="2"/><text x="76" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">0</text><path d="M177 30V236" stroke="#334155" stroke-width="2"/><text x="176.66666666666669" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">30</text><path d="M283 30V236" stroke="#334155" stroke-width="2"/><text x="283.33333333333337" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">60</text><path d="M390 30V236" stroke="#334155" stroke-width="2"/><text x="380" y="24" font-size="15" text-anchor="middle" fill="#b9c5d2" font-weight="700">90</text><g transform="translate(14 62) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><g transform="translate(14 170) scale(1)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><rect x="74" y="38" width="156" height="30" rx="5" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="151.77777777777777" y="58" font-size="14" text-anchor="middle" fill="#e6edf3">ouvir as 14</text><rect x="226" y="74" width="50" height="30" rx="5" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="251.33333333333334" y="94" font-size="14" text-anchor="middle" fill="#e6edf3">40 tel.</text><rect x="290" y="74" width="100" height="30" rx="5" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="340.22222222222223" y="94" font-size="14" text-anchor="middle" fill="#e6edf3">propor</text><path d="M10 116H390" stroke="#475569" stroke-width="2" stroke-dasharray="4 6"/><rect x="88" y="128" width="89" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="132.22222222222223" y="148" font-size="14" text-anchor="middle" fill="#e6edf3">ordena 37</text><rect x="177" y="164" width="96" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="224.66666666666666" y="184" font-size="14" text-anchor="middle" fill="#e6edf3">deduz motivo</text><rect x="290" y="200" width="100" height="30" rx="5" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="340.22222222222223" y="220" font-size="14" text-anchor="middle" fill="#e6edf3">contesta</text><path class="move" d="M70 32V236" stroke="#facc15" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;320 0" dur="9s" repeatCount="indefinite"/></path><text x="200" y="262" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">A máquina lê; quem liga é Benício.</text></svg>
+```
+
+**Dias 5 a 30, ordenar.** A máquina lê os 37 registros e devolve uma tabela: decisão, data, o que ela diz substituir, motivo escrito ou "sem motivo escrito", e a frase exata em que se apoia. Ela também aponta duas decisões que se contradizem. Benício confere cinco linhas sorteadas no original. Na primeira volta, uma das cinco estava errada, e ele mandou refazer com a instrução corrigida.
+
+**Dias 30 a 57, deduzir.** Para as linhas sem motivo, a máquina propõe um. Ele entra na lista marcado como dedução, e a parte "O motivo que a máquina escreveu e ninguém disse", adiante, mostra o que acontece com ele.
+
+**Dias 62 a 90, contestar.** Com a proposta escrita, ele pede o contrário de ajuda: "Você é a liderança do cadastro. Qual é a objeção mais forte a isto?". Das cinco objeções que vieram, quatro ele já conhecia. A quinta perguntava o que aconteceria com pedidos recusados com base em uma decisão que seria aposentada. Ele não sabia. Ligou para o cadastro, e a frase "quem perde", da proposta final, nasceu dessa ligação.
+
+O que não está na raia de baixo diz mais do que o que está. A máquina não ligou para ninguém. Não resumiu a conversa com Iracema, porque era delicada e não era dela. Não recebeu o nome de quem se queixou. E não escreveu a carta do dia 30: ele a escreveu, e depois pediu que ela procurasse frases com duas leituras.
+
+A tabela de horas a seguir já conta com isso. O assistente poupou talvez uma semana de copiar e ordenar. Os quarenta telefonemas continuam sendo quarenta.
+
 ## Para onde vão as horas do primeiro trimestre
 O plano só vale se couber na agenda. Benício fez a conta antes de prometer. Os números são inventados e servem para mostrar a ordem de grandeza.
 
@@ -141,6 +202,52 @@ A última linha merece coragem. Peça a uma pessoa de confiança que conte o que
 
 Se a linha 6 estiver vazia, desconfie. Todo lugar tem algo caro, disputado ou mal compreendido.
 
+## A página de quem aprende pelas decisões
+Esta é a página que Benício mostrou a Ivone no dia 9. Ela cabe em cinco linhas de propósito. Quem escreve dez já está defendendo uma ideia.
+
+| Pergunta | O que ele escreveu |
+|---|---|
+| O que se tentou? | Um calendário só, depois um formulário, depois o fórum |
+| O que se aprendeu? | Pedido solto se perde. Pedido em fila única também, quando a fila enche |
+| Que ideia óbvia já foi largada, e por quê? | O formulário. Ninguém ficou encarregado de ler |
+| O que ainda não entendi? | Se o sistema aceita feriado local desde 2022, por que a decisão 3 continua valendo? |
+| O que eu pensava no dia 1 e não penso mais? | Que faltava processo. Há três, um em cima do outro |
+
+A quarta linha achou o problema antes de ele conhecer a Ilha. É o que se espera dela: a pergunta de quem chega encontra o registro que não se explica. Ivone leu e disse "essa eu também não sei". Para quem trabalha na casa há anos, foi uma frase cara.
+
+Em branco, para copiar:
+
+1. **Pedi estas cinco decisões a:** ____. **A que foi trocada é a:** ____.
+2. **O que se tentou, em ordem:** ____, ____, ____.
+3. **O que se aprendeu com cada troca:** ____.
+4. **A ideia óbvia que já foi largada:** ____, **porque:** ____.
+5. **Ainda não entendi:** ____. **Quem pode saber:** ____.
+6. **Eu pensava que** ____. **Agora penso que** ____.
+7. **Mostrei a** ____, **que corrigiu:** ____.
+
+A linha 7 é obrigatória. Sem ela, a página é a sua versão da história alheia.
+
+## O motivo que a máquina escreveu e ninguém disse
+Dos 37 registros, 18 não traziam motivo. A máquina escreveu um para cada, em português excelente. O da decisão 14 dizia: "para reduzir fraudes no cadastro de associados". Parecia tão certo que Benício quase o publicou. No telefonema, a pessoa que assinou riu. "Foi porque a impressora do cadastro só aceitava uma página."
+
+Na prática da autora, o que o modelo conclui entra com uma marca de **dedução** e só a perde quando alguém confirma, com nome e data. Benício chamou isso de tinta clara e tinta escura.
+
+```svg alt="Um motivo deduzido pela máquina, em tinta clara, passa por uma pessoa e vira confirmado, em 19 casos, errado, em 11, ou não se sabe, em 7" legenda="Nada sai da caixa tracejada sem passar por alguém. Os números de baixo são os 37 registros da federação, inventados."
+<svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><rect x="90" y="8" width="220" height="56" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><g transform="translate(102 24) scale(0.917)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="134" y="31" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">A máquina deduziu</text><text x="134" y="52" font-size="15" text-anchor="start" fill="#a9b7c6">tinta clara</text><path d="M200 64V92M68 122V92H332V122M200 92V122" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M68 128l-5.5 -10h11zM200 128l-5.5 -10h11zM332 128l-5.5 -10h11z" fill="#a9b7c6"/><circle class="pulso" r="4.5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 64V92H68V122"/></circle><text x="210" y="84" font-size="14" text-anchor="start" fill="#facc15">uma pessoa responde</text><rect x="8" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(57 138) scale(0.917)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="68" y="180" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Confirmado</text><text x="68" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">nome e data</text><text x="68" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">19</text><rect x="140" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(189 138) scale(0.917)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="200" y="180" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">Errado</text><text x="200" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">corrige já</text><text x="200" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">11</text><rect x="272" y="130" width="120" height="112" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(321 138) scale(0.917)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="332" y="180" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Não se sabe</text><text x="332" y="202" font-size="14" text-anchor="middle" fill="#b9c5d2">vira órfã</text><text x="332" y="232" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">7</text><text x="200" y="268" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">37 motivos: 18 não eram o que a máquina leu</text></svg>
+```
+
+Os telefonemas valeram para todos os 37, inclusive os que tinham motivo escrito. Dezenove foram confirmados. Onze estavam errados: o texto dizia uma coisa, ou a máquina tinha entendido outra. Sete ninguém soube explicar, e são as órfãs do dia 58. A decisão 14 mudou de lugar duas vezes. A história da impressora veio de uma pessoa só, e outras duas lembravam outra coisa. Ficou entre as órfãs, com as duas versões anotadas.
+
+Um estudo ajuda a calibrar a expectativa. Xiyu Zhou e colegas pediram a cinco modelos que explicassem cem decisões de arquitetura discutidas em público e compararam com as explicações de pessoas. Dos motivos que as pessoas deram, os modelos encontraram de 63% a 72%. Do que os modelos escreveram, só cerca de 27% coincidia com o que elas tinham dito [@zhou2025, p. 1]. Boa parte do excedente foi julgada útil, e de 1,6% a 3,2% dos argumentos podiam enganar [@zhou2025, p. 1]. Seis profissionais entrevistados pediram a mesma coisa: contexto do projeto. E contaram que juntá-lo dá trabalho [@zhou2025, p. 24-25].
+
+::: limite Um bom motivo não é o motivo que houve
+O estudo mede se a explicação é **boa**. Benício precisa saber se ela é **verdadeira nesta casa**, e isso nenhum modelo descobre lendo só o registro. Os modelos testados são de 2023 e 2024, e os atuais podem acertar mais. A distinção continua: um motivo plausível e falso é pior do que um campo vazio, porque ninguém liga para conferir o que já está preenchido.
+:::
+
+O campo tem quatro valores, e nenhum deles é "provável": **escrito** (e onde), **confirmado por** (quem e quando), **deduzido** (por quem, a partir de quê), **não se sabe**. A lista foi publicada com os quatro à vista. Uma cooperativa escreveu que a coluna do "não se sabe" foi a que mais lhe deu confiança.
+
+**Quando não usar.** Se a decisão for desfeita na semana que vem, o motivo não paga o telefonema. E, se a pessoa que decidiu saiu brigada, pergunte antes a Priscila se a ligação é bem-vinda.
+
 ## Vinte minutos por telefone, sem virar questionário
 Onze das quatorze conversas serão a distância. Elas rendem menos do que as visitas e são o que evita que as visitas virem privilégio. O roteiro de Benício tem quatro perguntas, e cada uma foi escolhida pelo tipo de resposta que **não** deixa dar.
 
@@ -177,6 +284,19 @@ São 33 pessoas, uma empresa e uma medida de reputação. O estudo não diz se e
 
 A pesquisa de Borowa e colegas sobre quem decide arquitetura aponta na mesma direção. Nas entrevistas, o papel aparece assumido por quem tem mais experiência no projeto, por iniciativa própria e pelo reconhecimento dos colegas, sem que o cargo diga [@borowa2026, p. 10-11]. Para Benício, isso tem uma consequência educada: antes de publicar qualquer coisa sobre operações, ligar para Ivone. E citar o nome dela.
 
+## A regra que ninguém escreveu
+Entre as conversas, Benício ouviu três vezes a mesma frase: "nada sobe na última semana do mês". Procurou nos 37 registros, e ela não estava lá. O sistema obedecia. As pessoas obedeciam. Ninguém tinha decidido, que se soubesse.
+
+Toda casa tem algumas dessas. A autora as procura de propósito, porque cada projeto novo tropeça nelas e discute tudo outra vez. Três perguntas as revelam:
+
+- **"O que aqui todo mundo sabe que não se faz?"** Traz a proibição sem papel.
+- **"Que pedido vocês nem mandam mais?"** Traz a recusa que já foi aprendida.
+- **"O que um projeto novo sempre erra na primeira vez?"** Traz a regra que só aparece quando alguém a quebra.
+
+Achada a regra, há três destinos. Se ainda protege alguém, ganha registro, com motivo e dono. Se o motivo acabou, é aposentada em público. Se ninguém concorda sobre ela, vira pergunta para o fórum. A da última semana do mês protegia o fechamento de saldos de cinco cooperativas. As outras nove esperavam à toa. Virou registro, com a lista das cinco.
+
+O cuidado é com o tom. Escrever a regra de alguém pode soar como flagrante. Benício mandava o rascunho a quem a contou, com uma pergunta: "é isto que você quis dizer, e posso pôr o seu nome como fonte?".
+
 ## O dia 90, no papel
 A proposta final cabe em meia página. Benício a escreveu para ser recusada em partes.
 
@@ -208,6 +328,22 @@ Conversa sobre saída de uma filiada envolve estatuto e regulação. Benício n�
 **A entrega cresceu.** A lista de decisões ganhou painel, cor e reunião semanal. Corte. Uma primeira entrega que precisa de explicação já é a segunda.
 
 **Ninguém reclama de você.** No dia 60, alguém deveria estar incomodado com alguma coisa. Se não está, pergunte a Priscila.
+
+## O diagnóstico que a máquina entrega no dia 3
+Este é o sexto sinal, e é novo. No dia 3, Benício já tinha um texto de seis páginas: "principais problemas de arquitetura da federação". A máquina o montou com atas, registros e pedidos abertos. Estava bem escrito, tinha tabela de prioridades e soava como alguém que trabalhava lá havia anos.
+
+Ele quase o mandou a Priscila. Três coisas o seguraram. O texto só sabia o que alguém tinha escrito, e a Serra nunca tinha escrito nada. A primeira prioridade era a troca do sistema principal, o assunto sobre o qual mais se escreveu. E Mata aparecia uma vez, como "dúvida regulatória".
+
+| O diagnóstico do dia 3 | O que ele aprendeu até o dia 45 |
+|---|---|
+| Problema mais citado: o sistema principal | Problema mais repetido: pedido sem resposta |
+| Serra: nenhuma ocorrência | Serra: confere tudo no olho e nunca contou |
+| Mata: dúvida regulatória | Mata: queria saber se alguém notaria a sua saída |
+| Decisões vigentes: 37 | Decisões seguidas: 21 |
+
+O arquivo é o registro de quem escreveu. É a mesma armadilha da abertura desta aula, com outra roupa: antes eram as pessoas que falavam mais, e agora são os documentos que falam mais. A máquina a deixa mais funda, porque entrega o viés com acabamento.
+
+Benício não jogou o texto fora. Guardou-o com a data e o título "o que o papel diz". No dia 45, abriu os dois lado a lado. As linhas em que discordavam viraram a carta de quem ele ainda precisava ouvir. O diagnóstico rápido serve assim: como hipótese a derrubar, e nunca como apresentação.
 
 ## Quando o plano de noventa dias faz mal
 **Quando há incêndio.** Uma falha grave na primeira semana muda tudo. Ajude, aprenda mais em três dias do que aprenderia em um mês, e retome o plano com outra data.
@@ -265,6 +401,28 @@ Um texto possível: "Falei com sete das quatorze; faltam sete, e as datas estão
 **Correção, de 0 a 5.** Um ponto para o erro admitido com fato; um para o que não será feito, com motivo; um para algo ouvido de mais de uma pessoa; um para uma promessa pequena com data; um para um convite que pede discordância. Tire um ponto se a carta identificar quem fez uma queixa sem ter autorizado.
 :::
 
+::: exercicio 4. Escolha as cinco
+Uma rede fictícia de creches tem estas decisões: (1) 2016, matrícula em papel; (2) 2018, matrícula por telefone, trocada em 2019; (3) 2019, matrícula pela internet, com ajuda na secretaria; (4) 2020, cor nova do logotipo; (5) 2021, dados das crianças só em servidor próprio; (6) 2022, troca do fornecedor de merenda; (7) 2023, vagas distribuídas por sorteio; (8) 2024, fim da ajuda na secretaria. Uma pessoa principal começa na segunda e vai cuidar da matrícula. Quais cinco você lhe dá, em que ordem, e que pergunta espera que ela faça?
+:::
+
+::: solucao
+**Uma resposta.** 1, 2, 3, 7 e 8, na ordem do tempo. A 2 é a substituída, e conta por que o telefone não voltou. A pergunta esperada nasce da 8: a 3 foi aceita **com** ajuda na secretaria. Se a ajuda acabou, quem não tem internet se matricula como? O apoio da decisão 3 caiu, e ninguém voltou a ela.
+
+**Outra resposta boa** troca a 7 pela 5, se a pessoa for mexer em dados das crianças. A 4 e a 6 não ajudam.
+
+**Correção, de 0 a 5.** Um ponto por incluir a substituída; um pela ordem do tempo; dois por ver que a 8 retira o apoio da 3; um por ajustar a escolha ao trabalho da pessoa.
+:::
+
+::: exercicio 5. Quatro tintas
+Classifique cada motivo como escrito, confirmado, deduzido ou não se sabe, e diga o próximo passo. (a) "A ata de março diz que foi por custo." (b) "O assistente concluiu que foi por segurança, pelo nome do arquivo." (c) "Duas pessoas que estavam na reunião contam histórias diferentes." (d) "Quem assinou me disse ontem que foi por prazo; a ata diz custo."
+:::
+
+::: solucao
+(a) **Escrito.** Anote a ata e a página. (b) **Deduzido**, e de apoio fraco: um nome de arquivo. Leve a pergunta a uma pessoa, sem contar a dedução, para não plantar a resposta. (c) **Não se sabe**, com as duas versões anotadas e quem poderia desempatar. (d) **Escrito e contestado.** Mantenha os dois, com data. A ata mostra o que se quis registrar, e a pessoa conta o que lembra. Os dois podem ser verdade: o prazo curto às vezes é o custo.
+
+**Correção, de 0 a 5.** Um ponto por item certo com o próximo passo, e um por não contar a dedução à pessoa em (b).
+:::
+
 ## Exercício de qualificação
 ::: exercicio Noventa dias entre dois incêndios
 Marta chega como principal a uma federação fictícia de 22 cooperativas de saúde. Os dados do dia 15, inventados:
@@ -306,6 +464,19 @@ Escreva o plano até o dia 90 em uma página. Diga o que faz primeiro, o que ped
 5. **Escreva em que não vai mexer**, com o motivo, e mostre.
 6. **Marque a carta do dia 30** na agenda de quem vai corrigi-la.
 
+## Um roteiro para a semana seguinte, em 165 minutos
+Serve para quem acabou de chegar e também para quem está na casa há anos e nunca leu as próprias decisões. Os minutos são estimativa da aula.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Segunda | Peça a alguém cinco decisões que expliquem a casa, com uma trocada. Diga por que quer a trocada | 15 |
+| Terça | Leia na ordem do tempo. Escreva a página de cinco linhas, sem ajuda da máquina | 50 |
+| Quarta | Peça ao assistente a tabela de **todas**, com a frase exata de cada motivo. Confira três linhas no original | 40 |
+| Quinta | Escolha dois motivos deduzidos. Ligue para quem pode confirmar. Dez minutos cada um | 25 |
+| Sexta | Mostre a página a quem escolheu as cinco e peça uma correção. Anote uma regra que ninguém escreveu | 35 |
+
+O sinal de que funcionou é uma frase do tipo "essa eu também não sei", dita por alguém da casa. Se ninguém disser, ou os registros são excelentes, ou você perguntou só o que estava escrito.
+
 ## Uma pesquisa pequena que cabe em um semestre
 **Pergunta.** Quem as pessoas recém-chegadas a cargos técnicos altos ouvem no primeiro mês? **Método.** Seis a oito pessoas anotam cada conversa de trabalho por trinta dias: com quem, quem marcou, quanto durou. No fim, comparam com a lista de todas as áreas afetadas pelo trabalho delas. **Dado.** Fração de conversas marcadas pela outra pessoa; áreas sem nenhuma conversa. **Ameaças.** Anotar faz procurar mais gente; amostra por convite; empresas muito diferentes. **Cuidado.** Os nomes das conversas ficam com quem anotou; para análise, só a área e a data.
 
@@ -319,17 +490,33 @@ Escreva o plano até o dia 90 em uma página. Diga o que faz primeiro, o que ped
 | Uma parte das decisões registradas não é seguida | Análise por modelos de linguagem, projetos abertos [@su2026] |
 | Quem enxerga a rede de conselhos tem reputação de influência | Associação, 33 pessoas [@krackhardt1990] |
 | Filiada pode sair | Lei em vigor [@lc130, art. 14-A] |
+| Modelos explicam bem uma decisão, e acertam só parte do que as pessoas disseram | Cem decisões públicas, modelos de 2023 e 2024 [@zhou2025] |
+| Para redigir a próxima decisão, de três a cinco registros recentes rendem quase o mesmo que todos | Comparação automática de textos, 750 projetos abertos [@gupta2026] |
+| Cinco decisões na ordem em que mudaram, as quatro tintas, a regra não escrita | Prática da autora. Não encontramos teste com pessoas recém-chegadas |
 | As três portas, o plano, a regra do caderno | Modelo desta aula |
 
-**Até onde lemos.** Das dez obras desta aula, três foram lidas só no resumo. A de de Vries, Jehn e Terwel é uma delas, e sustenta um argumento central: antes de usá-la para convencer alguém, leia o artigo.
+**Até onde lemos.** Das doze obras desta aula, três foram lidas só no resumo. A de de Vries, Jehn e Terwel é uma delas, e sustenta um argumento central: antes de usá-la para convencer alguém, leia o artigo.
 
 ## O que continua em discussão
 **Quem chega de fora muda mais do que quem sobe por dentro?** Quem vem de fora vê o que virou paisagem. Quem é de dentro sabe com quem falar. A resposta depende do que falta à casa, e a maioria das empresas escolhe sem dizer qual das duas faltas quer resolver.
 
 **Noventa dias são para aprender ou para provar?** Quem contrata costuma querer prova, e quem chega precisa aprender. O acordo do primeiro dia existe para que os dois digam isso em voz alta.
 
+**Cinco decisões ou todas?** Aviral Gupta e colegas testaram quanto histórico um modelo precisa para redigir a próxima decisão de um projeto. Dar os três a cinco registros mais recentes rendeu quase o mesmo que dar todos. A busca por assunto ajudou quando a decisão atravessava o sistema ou dependia de algo antigo [@gupta2026, p. 6-8]. A medida foi a semelhança com o texto original, e o leitor era uma máquina. Para gente que chega, a pergunta segue aberta. A escolha desta aula, cinco **do mesmo assunto** e na ordem do tempo, é uma aposta que um teste pequeno poderia derrubar: metade das pessoas novas lê as cinco mais recentes, metade lê cinco encadeadas, e alguém de fora compara as perguntas que cada grupo faz.
+
 ## O que faria esta aula mudar de conselho
 Se um experimento em empresas de tecnologia mostrasse ganho em atacar primeiro o problema mais valioso, a primeira entrega deveria crescer. Se o estudo proposto acima mostrasse que as pessoas já ouvem áreas silenciosas sem ajuda, a escolha das três visitas perderia importância.
+
+## A mesma cena, três cargos
+No dia 26, a sala descobre que uma regra de 2015 perdeu o motivo em 2022 e fez uma cooperativa trabalhar em dobro. O que cabe a cada uma?
+
+| | O que faz | O que não faz pela outra |
+|---|---|---|
+| **Principal** | Mostra a sequência das decisões e o ponto em que o motivo acabou. Propõe o conserto pequeno e nomeia o grande | Não decide quem passa a cuidar do calendário, e não procura culpado entre quem assinou |
+| **Gerente** | Encontra as horas do cadastro e diz o que sai no lugar. Protege quem conferia por fora | Não reescreve a decisão técnica para caber na equipe, e não responde pela cooperativa |
+| **Diretora** | Pergunta quantas outras regras perderam o motivo, e quem fica encarregado de notar. Escreve a Dona Alzira | Não anuncia um "programa de revisão de decisões" na mesma semana, porque isso enterra o conserto pequeno |
+
+A carta da diretora a Dona Alzira teve quatro linhas. Dizia o que tinha falhado, desde quando, e que a planilha dela estava certa. Nem Benício nem Priscila podiam escrevê-la. Vinda deles, seria gentileza. Vinda de quem dirige, foi reconhecimento de que o silêncio era da casa.
 
 ## Um degrau acima
 Uma **gerente** que recebe uma pessoa principal nova cuida de duas coisas que ela não consegue sozinha: diz quem se candidatou à vaga e combina quem decide enquanto ela aprende. Priscila faz as duas na primeira semana.
@@ -342,3 +529,6 @@ Uma **diretora** lê o plano e repara no dia 40. A presidência pediu uma posiç
 - Devolva o que ouviu e peça que risquem uma frase.
 - Decisão cara antes da hora vira pedido para descobrir.
 - Escreva em que não vai mexer. Isso também é um plano.
+- Leia cinco decisões na ordem em que mudaram, com uma que foi trocada.
+- Motivo deduzido fica em tinta clara até alguém confirmar, com nome e data.
+- O diagnóstico rápido da máquina é o que o papel diz. Guarde-o para derrubar.
