@@ -20,9 +20,9 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 <!-- niveis:top -->
-O curso tem 1.331 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
+O curso tem 1.332 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**721 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**722 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -56,7 +56,7 @@ O curso tem 1.331 aulas em nove degraus de carreira, do estágio à diretoria, e
 | **[Gerência](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/gerencia.html)** | [26. Gente](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n26) | Cuidar de quem trabalha com você, com critério e respeito. | 24 | 24 |
 |  | [27. Processo, plano e produto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n27) | Fazer o trabalho andar e prometer o que cabe. | 25 | 25 |
 |  | [28. Combinar, negociar e pagar a conta](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n28) | Fechar acordos, conduzir mudança e cuidar do dinheiro. | 28 | 28 |
-| **[Diretoria](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/diretoria.html)** | [29. Dirigir, investir e medir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n29) | Escolher onde pôr o dinheiro e saber se valeu. | 54 | 54 |
+| **[Diretoria](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/diretoria.html)** | [29. Dirigir, investir e medir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n29) | Escolher onde pôr o dinheiro e saber se valeu. | 55 | 55 |
 |  | [30. Fornecedores e risco](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n30) | Assinar contrato e responder pelo risco que aceitou. | 21 | 21 |
 |  | [31. Cultura de dados e prestação de contas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n31) | Mudar como a empresa decide e prestar contas do mandato. | 51 | 51 |
 | **Provar** | [32. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n32) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
