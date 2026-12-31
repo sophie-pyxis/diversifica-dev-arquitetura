@@ -322,6 +322,165 @@ O prazo de um aceite pode vir do próprio defeito. Na aviação brasileira, o te
 
 A linha que mais falta nos modelos prontos é a penúltima. Sem consequência escrita, o vencimento vira um lembrete no calendário de alguém que está de férias.
 
+## Seis perguntas fazem duas exceções caberem lado a lado
+O papel de Nádia tem nove linhas e serve a um caso. Quando chega o segundo, o terceiro e o quarto, é preciso **comparar**. Na prática da autora, a exceção cabe em uma ficha de seis partes, sempre na mesma ordem. É experiência de trabalho, sem estudo que compare modelos de ficha.
+
+| Parte | Pergunta | O defeito mais comum |
+|---|---|---|
+| 1. A regra | De qual regra, e de qual versão dela? | "Não seguimos o padrão", sem dizer qual |
+| 2. No lugar | O que se faz em vez disso? | O campo repete a parte 1 com outras palavras |
+| 3. A proteção | O que segura o risco **enquanto isso**? | Vazio, ou "a equipe está atenta" |
+| 4. O motivo | Por que não há outro jeito hoje? | "Por enquanto" |
+| 5. O fim | Que fatos a encerram? | Só uma data, sem fato nenhum |
+| 6. O aceite | Quem aceitou, e o que isto autoriza os próximos a pedir? | Um nome, sem dizer o alcance |
+
+A terceira parte é a que costuma faltar. Sem ela, a ficha descreve uma falta e chama isso de decisão. A sexta tem uma metade que quase ninguém escreve, o **precedente**: "vale para este parceiro; não vale como argumento para outro".
+
+```svg alt="Seis cartões com ícone: a regra, no lugar, a proteção, o motivo, o fim e o aceite. O terceiro tem contorno tracejado e a marca de que costuma faltar" legenda="Leia em linha, de 1 a 6. O cartão 3 está tracejado porque é o que mais aparece vazio."
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">A ficha tem seis partes</text><rect x="12" y="44" width="184" height="66" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(22 53)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="54" y="71" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">1. a regra</text><text x="22" y="97" font-size="15" fill="#e6edf3" text-anchor="start">qual, e qual versão</text><rect x="202" y="44" width="184" height="66" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(212 53)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="244" y="71" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">2. no lugar</text><text x="212" y="97" font-size="15" fill="#e6edf3" text-anchor="start">o que se faz</text><rect x="12" y="124" width="184" height="66" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(22 133)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="54" y="151" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">3. a proteção</text><text x="22" y="177" font-size="15" fill="#e6edf3" text-anchor="start">o que segura hoje</text><rect x="202" y="124" width="184" height="66" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(212 133)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="244" y="151" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">4. o motivo</text><text x="212" y="177" font-size="15" fill="#e6edf3" text-anchor="start">por que não dá</text><rect x="12" y="204" width="184" height="66" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 213)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="54" y="231" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">5. o fim</text><text x="22" y="257" font-size="15" fill="#e6edf3" text-anchor="start">que fatos encerram</text><rect x="202" y="204" width="184" height="66" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(212 213)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="244" y="231" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">6. o aceite</text><text x="212" y="257" font-size="15" fill="#e6edf3" text-anchor="start">quem, e o precedente</text><text x="12" y="296" font-size="15" fill="#fb8b8b" text-anchor="start">3 · a que costuma faltar</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" repeatCount="indefinite" path="M104 44H294V124H104V204H294"/></circle></svg>
+```
+
+::: exemplo A ficha da parceira Cais, preenchida em maio
+**1. A regra.** Regra 12, versão de novembro de 2026: todo parceiro avisa o banco na hora, uma conta por vez.
+
+**2. No lugar.** Um arquivo por dia, às 18h, com as contas abertas desde a véspera.
+
+**3. A proteção.** Tomé liga para a parceira às 18h30 e compara a quantidade e a soma. Se não bater, as contas do dia ficam "em confirmação" e o atendimento recebe a lista.
+
+**4. O motivo.** O sistema da Cais envia na hora. Falta ligar os dois lados, trabalho de três semanas sem verba neste trimestre.
+
+**5. O fim.** O primeiro que acontecer: a ligação pronta e testada; 30 de setembro de 2027; ou duas somas erradas no mesmo mês. Se vencer sem conserto, novas contas pela Cais param.
+
+**6. O aceite.** Bartira aceitou o risco em 24 de maio. Davi discorda: acha que setembro vai escorregar. **Precedente:** nenhum. Falta de verba não vale como motivo para outro parceiro.
+:::
+
+::: exemplo A ficha em branco, para copiar
+**1. A regra** (qual, e qual versão): ____
+
+**2. No lugar** (o que se faz, quem faz, quando): ____
+
+**3. A proteção** (o que segura o risco enquanto isso; quem confere): ____
+
+**4. O motivo** (por que não há outro jeito hoje): ____
+
+**5. O fim** (os fatos que encerram, a data limite, e o que para se vencer): ____
+
+**6. O aceite** (quem aceitou, quem discorda, e o que isto não autoriza): ____
+:::
+
+Compare com a ficha aprovada em abril, em quatro minutos. A de abril dizia, na parte 3, "a equipe acompanha". Ninguém da equipe sabia. **Teste rápido da parte 3:** leia-a em voz alta para a pessoa citada. Se ela se surpreender, a proteção não existe.
+
+**O preço.** Preencher leva perto de meia hora, e a parte 3 às vezes obriga a construir algo. **Quando não usar:** se a regra não tem o que proteger ali, o estado é "não se aplica", como a parte sobre deixar de seguir a regra explicou. Ficha para tudo esconde a que importa.
+
+## A segunda exceção igual abre uma pergunta sobre a regra
+O caso é fictício, com números inventados. O Banco Alameda abre contas também por meio de parceiros. A regra 12 diz: "todo parceiro avisa o banco na hora, uma conta por vez". Ela existe porque, sem o aviso, a cliente liga e o banco não sabe que ela tem conta.
+
+**Fevereiro de 2027.** A Lume pede exceção. O sistema dela só entrega um arquivo por dia. Exceção aprovada, com conferência à mão.
+
+**Abril.** A Cais pede exceção. Também manda um arquivo por dia. Exceção aprovada no mesmo encontro, em quatro minutos: "é igual à da Lume".
+
+**Maio.** Chega a Juçara, com o mesmo pedido. Rita põe as três fichas lado a lado.
+
+| | Lume | Cais | Juçara |
+|---|---|---|---|
+| Regra | 12 | 12 | 12 |
+| No lugar | Arquivo diário | Arquivo diário | Arquivo diário |
+| Proteção | Conferência à mão | **Nenhuma** | Conferência à mão |
+| Motivo | O sistema não envia na hora | **Envia na hora; faltou verba para ligar** | O sistema não envia na hora |
+| Fim | Troca do sistema | 30 de setembro | Troca do sistema |
+
+```svg alt="Três colunas, Lume, Cais e Juçara. As três têm a regra 12. Lume e Juçara têm o mesmo motivo e a mesma proteção; a Cais tem motivo diferente e nenhuma proteção" legenda="Compare na linha. A primeira linha é igual nas três, e engana. O motivo e a proteção separam a coluna do meio."
+<svg viewBox="0 0 400 288" font-family="system-ui"><rect width="400" height="288" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Três fichas parecidas, duas iguais</text><text x="133" y="58" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Lume</text><text x="237" y="58" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">Cais</text><text x="341" y="58" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Juçara</text><text x="6" y="95" font-size="15" fill="#a9b7c6" text-anchor="start">regra</text><rect x="84" y="70" width="98" height="38" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="133" y="95" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><rect x="188" y="70" width="98" height="38" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="237" y="95" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><rect x="292" y="70" width="98" height="38" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="341" y="95" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><text x="6" y="143" font-size="15" fill="#a9b7c6" text-anchor="start">motivo</text><rect x="84" y="118" width="98" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="133" y="143" font-size="15" fill="#e6edf3" text-anchor="middle">não envia</text><rect x="188" y="118" width="98" height="38" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="237" y="143" font-size="15" fill="#fb8b8b" text-anchor="middle">não ligou</text><rect x="292" y="118" width="98" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="341" y="143" font-size="15" fill="#e6edf3" text-anchor="middle">não envia</text><text x="6" y="191" font-size="15" fill="#a9b7c6" text-anchor="start">proteção</text><rect x="84" y="166" width="98" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="133" y="191" font-size="15" fill="#e6edf3" text-anchor="middle">à mão</text><rect x="188" y="166" width="98" height="38" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="237" y="191" font-size="15" fill="#fb8b8b" text-anchor="middle">nenhuma</text><rect x="292" y="166" width="98" height="38" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="341" y="191" font-size="15" fill="#e6edf3" text-anchor="middle">à mão</text><g transform="translate(12 222)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="44" y="240" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">iguais: viram regra</text><g transform="translate(12 252)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="44" y="270" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">outra história: continua exceção</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M84 210H390"/></circle></svg>
+```
+
+Duas exceções eram iguais. A da Cais só parecia. O motivo era outro, e a proteção não existia. **Exceção igual é a que tem a mesma regra, o mesmo motivo e a mesma proteção.** O arquivo diário era o sintoma comum.
+
+**As opções na mesa.**
+
+| Saída | O que melhora | O que piora |
+|---|---|---|
+| Aprovar mais uma igual | A Juçara começa na segunda | A regra vira ficção, uma ficha por vez |
+| Exigir o aviso na hora | A regra fica inteira | Dois parceiros param, e as clientes deles vão a uma agência |
+| Escrever uma regra para o caso | Uma discussão no lugar de várias | Três semanas de trabalho, e a Juçara espera |
+
+**Na sala.** Bartira, de canais, defendeu a primeira: "Já fizemos duas vezes. Por que a terceira é difícil?". Rita respondeu: "Porque agora eu sei o que vocês vão dizer na quarta". Nádia propôs a terceira saída e disse o que ela custava: "Preciso de duas pessoas por três semanas, e o relatório de recusas atrasa".
+
+**A decisão, por escrito.** A regra 12 continua. Nasceu a 12-A: "parceiro cujo sistema **só** entrega em lote manda o arquivo até as 19h, com a contagem e a soma no fim. Até a conferência, a cliente vê 'em confirmação'. Cada parceiro nesta situação é citado pelo nome". Lume e Juçara passaram para a 12-A, e as fichas delas foram encerradas. A Cais continuou como exceção, agora com proteção e com a verba na pauta.
+
+**O que ninguém previu.** Às 19h começa o turno de Lúcia. Ela recebia o arquivo, achava a diferença e não encontrava ninguém no parceiro para perguntar. O turno da noite não tinha estado na sala. Entrou na segunda reunião e mudou o horário para 17h30.
+
+**Quem ganhou e quem perdeu.** Ganhou o atendimento, que passou a ter uma resposta para a cliente: "em confirmação, até amanhã cedo". Ganhou quem viria depois: em agosto, um quarto parceiro soube no mesmo dia o que precisava cumprir. Perdeu a Cais, que ouviu "vocês conseguem, então precisam". Perderam as clientes da Juçara, que esperam uma noite a mais do que as outras. E a equipe de Nádia entregou o relatório de recusas onze dias depois.
+
+**Sinal de que é hora de mudar.** A soma do arquivo não bater mais de duas vezes em um mês, ou metade dos parceiros estar na 12-A. No segundo caso, "avisar na hora" descreve a minoria, e a regra principal é que está errada.
+
+### Duas ou três? A conta é de bolso, e a pesquisa puxa para os dois lados
+Em [aula:adrvivo], o gatilho é a terceira exceção à mesma decisão. Aqui, a segunda **abre a pergunta**, e a terceira não é aprovada antes da resposta. Os dois números são regras de bolso da autora, sem estudo. O que importa é escrever o critério **antes**, para que ninguém escolha a contagem depois de saber quem está pedindo.
+
+O perigo de fazer regra cedo demais foi descrito por Frederick Schauer, um jurista. Quem escreve uma regra com um caso concreto na frente tende a achar que ele representa todos os outros. O caso está ali, tem nome e pede resposta; os casos ausentes não protestam [@schauer2006, p. 894-896]. Entre as saídas que ele examina está esperar até haver uma coleção de casos, para saber se aquele é típico [@schauer2006, p. 915]. O argumento é sobre juízes, e ele mesmo avisa que os exemplos que escolheu provam que o efeito existe, e não com que frequência ocorre [@schauer2006, p. 905].
+
+A Constituição brasileira tem uma cautela parecida. O Supremo só pode aprovar uma súmula que obriga os outros tribunais **depois de reiteradas decisões** sobre a matéria [@cf103a, art. 103-A]. Ela não diz quantas.
+
+Do outro lado, esperar também custa. Entre a segunda e a décima exceção, cada equipe decide sozinha, e a proteção de cada uma é diferente. O meio-termo desta aula: na segunda, compare as fichas; escreva a regra só para o que for igual nas três coisas; e diga na própria regra o que a faria cair.
+
+**Em uma frase:** antes de contar exceções, confira se elas são a mesma.
+
+## A conferência automática libera nomes, e não um tipo
+Um teste do Alameda barra qualquer parceiro que mande contas em lote. Para a 12-A funcionar, ele precisa aceitar dois. Davi, às sete da noite, tem dois jeitos de escrever isso.
+
+O primeiro cria uma categoria:
+
+```yaml
+regra: "12"
+libera:
+  - tipo: "lote"
+```
+
+O segundo cita quem foi autorizado, para fazer o quê, e quem mantém a lista:
+
+```yaml
+regra: "12-A"
+dono_da_lista: "arquitetura e risco"
+libera:
+  - parceiro: "Lume"
+    envia: ["contas_abertas"]
+  - parceiro: "Jucara"
+    envia: ["contas_abertas"]
+exige: ["contagem", "soma", "ate_17h30"]
+```
+
+As duas listas são só para leitura e não são executadas aqui. Veja o que cada uma responde:
+
+| O que chega | Libera um tipo | Libera nomes |
+|---|---|---|
+| Lume, contas, com contagem e soma | passa | passa |
+| Parceiro novo, que se declara "lote" | **passa** | recusa: não está na lista |
+| Lume, agora também com endereços | **passa** | recusa: não foi combinado |
+| Juçara, arquivo sem a soma | **passa** | recusa: falta a proteção |
+| Ninguém mandou nada | **passa** | "nada foi olhado" |
+
+```svg alt="Três parceiros chegam à conferência, que tem uma lista com dois nomes. Lume e Juçara passam. O parceiro novo é recusado, e a recusa vira uma conversa" legenda="O parceiro novo diz que é do tipo certo. A lista não tem tipos, tem nomes. A recusa leva a uma pessoa, e não a um beco."
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">A porta com nomes na parede</text><rect x="10" y="50" width="118" height="40" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(17 58)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="46" y="76" font-size="15" fill="#e6edf3" text-anchor="start">Lume</text><rect x="10" y="104" width="118" height="40" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(17 112)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="46" y="130" font-size="15" fill="#e6edf3" text-anchor="start">Juçara</text><rect x="10" y="184" width="118" height="58" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="69" y="208" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">parceiro novo</text><text x="69" y="230" font-size="15" fill="#a9b7c6" text-anchor="middle">“sou lote”</text><rect x="168" y="50" width="100" height="192" rx="8" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(178 60)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="208" y="78" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">a lista</text><text x="184" y="112" font-size="15" fill="#e6edf3" text-anchor="start">1. Lume</text><text x="184" y="136" font-size="15" fill="#e6edf3" text-anchor="start">2. Juçara</text><path d="M130 70H158" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#34d399" transform="translate(167 70) rotate(0)"/><path d="M130 124H158" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#34d399" transform="translate(167 124) rotate(0)"/><path d="M130 213H158" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#fb8b8b" transform="translate(167 213) rotate(0)"/><path d="M268 97H300" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#34d399" transform="translate(309 97) rotate(0)"/><rect x="310" y="74" width="80" height="46" rx="8" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="350" y="102" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">passa</text><path d="M268 200H300" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#fb8b8b" transform="translate(309 200) rotate(0)"/><rect x="310" y="177" width="80" height="46" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="350" y="205" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">recusa</text><g transform="translate(252 250)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="284" y="268" font-size="15" fill="#6aaeff" text-anchor="start">vira conversa</text><path d="M350 223V246" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M268 97H308"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.4s" repeatCount="indefinite" path="M268 200H308"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 213H166"/></circle></svg>
+```
+
+O primeiro jeito é mais curto, e quem o escolhe costuma estar ajudando alguém. Só que ele abre uma porta que se abre sozinha: quem quiser passar precisa apenas se chamar de "lote". **Mudar esse arquivo é uma decisão de governança**, e por isso ele tem dono, e a mudança pede a mesma assinatura da regra.
+
+A recusa do segundo jeito também trabalha. Quando um quarto parceiro tentou, o teste parou, e a conversa que veio depois durou quinze minutos.
+
+**Quebre de propósito antes de confiar.** Um teste que aprovou o arquivo certo talvez aprove qualquer arquivo. Tire uma cópia do arquivo bom e estrague-a de três maneiras: corte a metade, apague a soma, repita uma conta. No Alameda, a primeira versão pegou as duas primeiras e deixou passar a conta repetida, porque a soma do arquivo estragado tinha sido refeita junto. Faça isso sempre na cópia. E diga o que o teste **não** olha: ele não sabe se a conta existe, só se o arquivo está inteiro.
+
+Como escrever a verificação e testar o próprio verificador está em [aula:fitness]. O alcance de cada registro de desvio está em [aula:dividaregistro]. **O preço** do segundo jeito é uma lista para manter. **Quando desistir dela:** se passar de meia dúzia de nomes, a lista está dizendo que a regra mudou.
+
+## A folha de segunda ficou velha na terça, sem ninguém errar
+Na segunda, 7 de junho, Nádia escreveu na folha: "nenhuma exceção aberta para a versão 2.9". Era verdade. Na terça, a 12-A entrou em vigor com a exigência da soma, e a 2.9 não calcula a soma. A versão não mudou. A régua mudou, por decisão legítima.
+
+```svg alt="Duas colunas, segunda e terça. A versão 2.9 é a mesma. A regra passa de 12 para 12-A. A folha passa de sem exceção para uma exceção" legenda="Compare as colunas linha por linha. Só a do meio mudou por decisão, e ela arrasta a de baixo."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">A versão ficou parada, a régua andou</text><g transform="translate(40 42)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="70" y="60" font-size="15" fill="#a9b7c6" text-anchor="start">segunda, 7</text><g transform="translate(230 42)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="260" y="60" font-size="15" fill="#a9b7c6" text-anchor="start">terça, 8</text><g transform="translate(12 72)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="42" y="90" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">a versão 2.9</text><rect x="12" y="98" width="160" height="30" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="92" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">a mesma</text><path d="M174 113H200" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#6aaeff" transform="translate(209 113) rotate(0)"/><rect x="210" y="98" width="178" height="30" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="299" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">a mesma</text><g transform="translate(12 136)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="42" y="154" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">a regra</text><rect x="12" y="162" width="160" height="30" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="92" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">12</text><path d="M174 177H200" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#facc15" transform="translate(209 177) rotate(0)"/><rect x="210" y="162" width="178" height="30" rx="8" fill="#242b1c" stroke="#facc15" stroke-width="2"/><text x="299" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">12-A: pede a soma</text><g transform="translate(12 200)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></g><text x="42" y="218" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">a folha</text><rect x="12" y="226" width="160" height="30" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="92" y="246" font-size="15" fill="#e6edf3" text-anchor="middle">sem exceção</text><path d="M174 241H200" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#f472b6" transform="translate(209 241) rotate(0)"/><rect x="210" y="226" width="178" height="30" rx="8" fill="#242b1c" stroke="#f472b6" stroke-width="2"/><text x="299" y="246" font-size="15" fill="#e6edf3" text-anchor="middle">refeita: uma exceção</text><text x="200" y="282" font-size="15" fill="#34d399" text-anchor="middle">verdade nos dois dias</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M174 177H208"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M174 241H208"/></circle></svg>
+```
+
+Há três reações possíveis. Calar e torcer para ninguém comparar as datas. Trocar a frase, como se a de segunda nunca tivesse existido. Ou a prática da autora: **refazer a leitura e escrever isso à vista**. "Folha refeita em 8 de junho. A de 7 de junho dizia que não havia exceção; ela é de antes da regra 12-A. Agora há uma, com fim em 30 de junho."
+
+Corrigir a própria nota em público custa um minuto de desconforto, e dá motivo para acreditar nas outras. O preço é repetir a conferência a cada mudança de regra. Por isso, a regra nova diz a partir de que dia vale e o que acontece com o que já estava pronto. A conta da régua mudada **depois** da medida, para passar, é outra história, e está na parte "Quebre de propósito".
+
 ## Exceções se acumulam em silêncio, e a conta é de fila
 Quantas exceções vivem ao mesmo tempo? O número é o produto da chegada pela duração. O Alameda aprova quatro por mês.
 
@@ -555,6 +714,55 @@ O diálogo é fictício. Nádia trouxe a folha; Rita confere; Sônia assiste.
 - **Sônia:** Era o que eu queria ouvir.
 
 Ninguém leu as linhas verdes em voz alta. O achado mais importante, o acesso de Lúcia, veio de uma pergunta sobre pessoas. E a exceção ganhou um número que alguém pode contar.
+
+## Três cargos diante da mesma terceira ficha
+A Juçara quer começar na segunda. O que cada cargo faz define se ela vira a terceira ficha ou a regra 12-A.
+
+| | O que faz | O que pergunta | O que não faz pela outra |
+|---|---|---|---|
+| **Principal** (Iara, arquitetura) | Compara as três fichas, escreve a regra com quem vai cumpri-la, mantém a lista de nomes | "É mesmo a mesma exceção?" | Não aceita o risco no lugar de quem responde por ele |
+| **Gerente** (Nádia, que lidera a equipe) | Diz quantas pessoas e quantos dias a regra custa, e o que atrasa | "Quem vai executar isto, e em que turno?" | Não aprova a própria exceção nem esconde o atraso |
+| **Diretora** (Bartira, canais) | Escolhe entre a data da Juçara e a regra, e responde pela escolha | "O que os próximos vão poder pedir por causa disto?" | Não pede "só mais uma" em particular, nem escreve a regra |
+
+```svg alt="Diretora, gerente e principal ligam-se à regra 12-A. Da regra sai uma seta para Lúcia, do turno da noite, que a cumpre" legenda="As três de cima estavam na primeira reunião. O ponto desce até quem não estava. A seta de volta é a que mudou o horário."
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Quem decide e quem cumpre às 17h30</text><rect x="8" y="44" width="124" height="76" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(16 52)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="46" y="70" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">Diretora</text><text x="70" y="104" font-size="15" fill="#e6edf3" text-anchor="middle">escolhe a data</text><path d="M70 120V136" fill="none" stroke="#c084fc" stroke-width="2.5"/><rect x="138" y="44" width="124" height="76" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(146 52)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="176" y="70" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">Gerente</text><text x="200" y="104" font-size="15" fill="#e6edf3" text-anchor="middle">diz o custo</text><path d="M200 120V136" fill="none" stroke="#34d399" stroke-width="2.5"/><rect x="268" y="44" width="124" height="76" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(276 52)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="306" y="70" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">Principal</text><text x="330" y="104" font-size="15" fill="#e6edf3" text-anchor="middle">escreve a regra</text><path d="M330 120V136" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M70 136H330" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 136V146" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#a9b7c6" transform="translate(200 155) rotate(90)"/><rect x="110" y="156" width="180" height="40" rx="8" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(122 164)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="156" y="182" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">a regra 12-A</text><path d="M180 196V222" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M-9 -5L0 0L-9 5z" fill="#fb8b8b" transform="translate(180 231) rotate(90)"/><path d="M224 232V206" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M-9 -5L0 0L-9 5z" fill="#6aaeff" transform="translate(224 197) rotate(-90)"/><rect x="60" y="232" width="280" height="58" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(70 240)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="102" y="258" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">Lúcia, turno da noite</text><text x="102" y="280" font-size="15" fill="#e6edf3" text-anchor="start">cumpre; entra na 2ª reunião</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180 196V230"/></circle></svg>
+```
+
+Bartira errou a primeira pergunta e acertou a segunda. Depois de ouvir Nádia, quis saber quantos parceiros estavam na fila. Eram quatro. Com esse número, três semanas deixaram de parecer caras. **A diretora não precisava entender de arquivo. Precisava saber que a escolha não era sobre a Juçara.**
+
+O nome que falta na tabela é o de Lúcia. Ela não decide a regra, e é quem a cumpre às 17h30. Convide o turno que vai executar antes de escrever o horário.
+
+## O que o assistente de IA acha nas fichas, e o que ele não pode concluir
+Comparar fichas é um bom trabalho para um assistente de IA: são muitas, parecidas e chatas. Concluir que duas são iguais continua sendo de uma pessoa.
+
+| O assistente | A pessoa | Como se confere |
+|---|---|---|
+| Agrupa as exceções abertas pela regra que furam | Decide quais são mesmo iguais, pelo motivo e pela proteção | Abra duas fichas de cada grupo e leia o motivo inteiro |
+| Marca a parte 3 vazia ou com frase genérica | Pede a proteção de verdade, ou recusa | Pergunte a quem executa se ela existe |
+| Rascunha a regra nova e os casos que deveriam falhar | Escolhe os casos, inclui um que doeu e assina | Rode a cópia estragada: o teste reclamou? |
+| Procura, nos documentos, o que a regra nova tornou falso | Corrige ou marca com a data | Três documentos ao acaso, fora da lista dele |
+
+Dois cuidados. Peça ao assistente que **nunca** altere a lista de nomes: "faça o teste passar" tem um caminho curto, e ele passa por ali. E desconfie da semelhança. No nosso caso, um programa que comparasse textos juntaria Lume, Cais e Juçara, porque as três diziam "arquivo diário". A diferença que decidia estava em uma linha que a Cais preferiu não destacar.
+
+## A semana que vem, em 135 minutos
+```svg alt="Um caminho com cinco paradas: segunda 25 minutos, terça 20, quarta 30, quinta 45 e sexta 15" legenda="O tamanho do círculo é o tempo. A parada maior é a única em que se quebra alguma coisa, sempre em uma cópia."
+<svg viewBox="0 0 400 314" font-family="system-ui"><rect width="400" height="314" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">135 minutos, em cinco paradas</text><path d="M46 150L126 96L206 150L292 96L362 150" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="8s" repeatCount="indefinite" path="M46 150L126 96L206 150L292 96L362 150"/></circle><circle cx="46" cy="150" r="22.5" fill="#6aaeff"/><text x="46" y="156" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">25</text><text x="46" y="192.5" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">seg</text><circle cx="126" cy="96" r="20.4" fill="#fb8b8b"/><text x="126" y="102" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">20</text><text x="126" y="67.6" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">ter</text><circle cx="206" cy="150" r="24.6" fill="#facc15"/><text x="206" y="156" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">30</text><text x="206" y="194.6" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">qua</text><circle cx="292" cy="96" r="30.9" fill="#34d399"/><text x="292" y="102" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">45</text><text x="292" y="57.1" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">qui</text><circle cx="362" cy="150" r="18.3" fill="#c084fc"/><text x="362" y="156" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">15</text><text x="362" y="188.3" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">sex</text><g transform="translate(14 216)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="46" y="234" font-size="15" fill="#e6edf3" text-anchor="start">seg · juntar</text><g transform="translate(206 216)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="238" y="234" font-size="15" fill="#e6edf3" text-anchor="start">ter · a parte 3</text><g transform="translate(14 246)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="46" y="264" font-size="15" fill="#e6edf3" text-anchor="start">qua · achar iguais</text><g transform="translate(206 246)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="238" y="264" font-size="15" fill="#e6edf3" text-anchor="start">qui · estragar a cópia</text><g transform="translate(14 276)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /><path d="M15 9h.01" /></g><text x="46" y="294" font-size="15" fill="#e6edf3" text-anchor="start">sex · quem muda</text></svg>
+```
+
+1. **Segunda, 25 minutos.** Junte as exceções abertas. Passe cada uma para as seis partes. Deixe em branco o que não souber.
+2. **Terça, 20 minutos.** Conte as que têm a parte 3 vazia. Escolha a mais perigosa e pergunte a quem executa o que segura o risco hoje.
+3. **Quarta, 30 minutos.** Procure duas iguais: mesma regra, mesmo motivo, mesma proteção. Se achar, marque a conversa sobre a regra.
+4. **Quinta, 45 minutos.** Abra um teste que tem exceção. Ele libera nomes ou um tipo? Estrague uma cópia e veja se ele reclama.
+5. **Sexta, 15 minutos.** Escreva quem pode mudar aquela lista, e avise as equipes.
+
+::: exercicio Igual ou parecida?
+Uma rede de hortas urbanas, fictícia, tem a regra 4: "toda horta mede a água por sensor". Três pedem exceção. A do Morro não tem energia no terreno e anota o medidor à mão duas vezes por dia. A da Praça tem energia; o sensor quebrou e ninguém pediu outro. A da Vila também não tem energia, anota à mão, e uma pessoa da associação confere aos sábados. (a) Quais são iguais? (b) Escreva a regra para elas em duas frases. (c) O que o teste automático deve recusar? Dê dois casos. (d) O que a gerente das hortas faz com a da Praça?
+:::
+::: solucao
+(a) Morro e Vila têm a mesma regra e o mesmo motivo. A proteção ainda é diferente: só a Vila tem conferência. São iguais **se** o Morro passar a ter a mesma. (b) "Horta sem energia no terreno anota o medidor duas vezes por dia, e outra pessoa confere uma vez por semana. Vale para Morro e Vila, citadas pelo nome, até a energia chegar." (c) Uma horta fora da lista sem sensor; o Morro com uma semana sem conferência. (d) A da Praça não é exceção à regra: é um conserto que ninguém pediu. Ela compra o sensor, e dá uma ficha com fim de duas semanas, com anotação à mão até lá.
+
+**Correção, de 0 a 5.** Usa motivo e proteção para comparar, e não a aparência (1). Percebe que falta proteção no Morro (1). A regra cita nomes e o fato que a encerra (1). Os dois casos falham por motivos diferentes (1). Trata a Praça sem culpar ninguém e com prazo (1).
+:::
 
 ## Exercícios
 ::: exercicio 1. Ache o lugar vazio

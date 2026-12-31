@@ -335,6 +335,152 @@ O trimestre também é a hora de baixar o gasto por regra, a terceira alavanca d
 
 As duas últimas são as mais simples de aprovar, porque ninguém perde poder com elas. Comece por aí quando a relação com os times ainda for nova.
 
+## Escrito, no ar e valendo são três fatos
+A ronda cuida das regras. Falta o outro lado: o **sistema** que nasceu delas e agora está ligado. Em abril de 2027, a primeira decisão de Iara, "eventos no lugar da carga noturna", chegou à tela da cliente. O extrato passou a mudar minutos depois do pagamento. Otto contou à diretoria: "o extrato novo está entregue".
+
+Iara perguntou qual dos três fatos ele queria dizer. A separação é prática da autora.
+
+| Fato | O que quer dizer | Como se confere |
+|---|---|---|
+| **Escrito** | A mudança entrou no código ou no registro | O histórico mostra a versão |
+| **No ar** | A versão está publicada no ambiente de verdade | O ambiente responde com aquela versão |
+| **Valendo** | Alguém já é atendido pelo jeito novo | Uma conta de verdade passou por ele, hoje |
+
+```svg alt="Três luzes em sequência: escrito e no ar acesas, valendo quase apagada, com uma chave antes dela" legenda="O ponto anda pelas duas primeiras e para na chave. A terceira luz acende aos poucos, uma agência de cada vez."
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Três luzes, e uma chave antes da última</text><path d="M66 100H334" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M66 100H254"/></circle><circle cx="66" cy="100" r="34" fill="#6aaeff" stroke="#6aaeff" stroke-width="3"/><g transform="translate(50 84) scale(1.33)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></g><text x="66" y="160" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">escrito</text><text x="66" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">no histórico</text><circle cx="200" cy="100" r="34" fill="#34d399" stroke="#34d399" stroke-width="3"/><g transform="translate(184 84) scale(1.33)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></g><text x="200" y="160" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">no ar</text><text x="200" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">na versão certa</text><circle cx="334" cy="100" r="34" fill="#0f1419" stroke="#facc15" stroke-width="3"/><g transform="translate(318 84) scale(1.33)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="334" y="160" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">valendo</text><text x="334" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">3 de 40 agências</text><path d="M334 134A34 34 0 0 1 318 130L334 100z" fill="#facc15"/><rect x="254" y="88" width="26" height="24" rx="5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M259 106L275 94" fill="none" stroke="#fb8b8b" stroke-width="3"/><text x="267" y="60" font-size="15" fill="#fb8b8b" text-anchor="middle">a chave</text><path d="M267 66V86" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">“está entregue”: qual das três?</text></svg>
+```
+
+Naquela segunda, os dois primeiros eram verdade. O terceiro valia para 3 das 40 agências, porque a chave que liga o extrato novo é virada aos poucos. A frase corrigida ficou mais comprida e mais útil: "no ar desde 5 de abril; valendo em três agências; as outras entram até 30 de abril".
+
+O registro da decisão precisa dos três fatos, e de mais uma linha: **enquanto não vale para todos, o que continua valendo?** Nas outras 37 agências, a carga noturna ainda mandava. Um manual reescrito cedo demais ensinaria a equipe a procurar um evento que não existia ali.
+
+**O preço.** Três conferências no lugar de uma. **Quando não usar:** em um sistema com um ambiente só e nenhuma chave, os três fatos acontecem juntos.
+
+## Os primeiros noventa dias no ar ainda são projeto
+O desenho do extrato foi aprovado com seis suposições. Suposição é o que o time achava e ninguém tinha provado. No dia em que o sistema entra no ar, elas podem, enfim, ser conferidas. Em quase todo projeto, é também o dia em que a equipe é mandada para outro trabalho.
+
+A prática da autora é voltar à lista e dar a cada linha uma de três respostas: **confirmada**, **derrubada** ou **não verificada**. A terceira é a que mais ensina. Uma suposição esquecida vira fato por cansaço.
+
+::: exemplo A folha dos noventa dias, preenchida no dia 30
+| O que o desenho supunha | O que se viu até 5 de maio | Resposta | Quem, e até quando |
+|---|---|---|---|
+| O aviso chega em até 2 minutos | 95 em cada 100 chegam em 40 segundos | confirmada | |
+| Uma agência sem rede guarda os avisos e envia depois | Duas ficaram sem rede; os avisos chegaram | confirmada | |
+| O custo por mês fica abaixo de 9 mil | 7,4 mil em abril, com uso parcial | não verificada | Iara, em 5 de junho |
+| O atendimento lê a situação na tela nova | Usa a tela antiga, porque a nova não mostra o dia anterior | **derrubada** | Tomás, em 20 de maio |
+| Um aviso repetido não muda o saldo | Repetido aconteceu; o saldo ficou certo | confirmada | |
+| Um aviso com defeito sai da fila sozinho | Nunca aconteceu um | **não verificada** | Bia, em 14 de maio |
+:::
+
+::: exemplo A folha em branco, para copiar
+**Decisão e data em que entrou no ar:** ____ **Vale para quem hoje:** ____ **Papel que responde por ela:** ____
+
+| O que o desenho supunha | O que se viu até (data) | Confirmada, derrubada ou não verificada | Quem, e até quando |
+|---|---|---|---|
+| ____ | ____ | ____ | ____ |
+
+**O que ninguém tinha previsto:** ____ **O que muda no registro:** ____ **Próxima leitura:** dia 7, 30 ou 90
+:::
+
+```svg alt="Seis cartões. Três confirmadas, em verde; uma derrubada, em vermelho; duas não verificadas, com contorno tracejado" legenda="O tracejado amarelo é o que ninguém sabe. O último cartão era um deles, e parou a fila duas semanas depois."
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Seis suposições no dia 30</text><rect x="10" y="44" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(18 55)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="48" y="72" font-size="15" fill="#e6edf3" text-anchor="start">prazo do aviso</text><rect x="203" y="44" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(211 55)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="241" y="72" font-size="15" fill="#e6edf3" text-anchor="start">agência sem rede</text><rect x="10" y="100" width="187" height="46" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(18 111)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="48" y="128" font-size="15" fill="#e6edf3" text-anchor="start">custo do mês</text><rect x="203" y="100" width="187" height="46" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(211 111)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></g><text x="241" y="128" font-size="15" fill="#e6edf3" text-anchor="start">tela do atendimento</text><rect x="10" y="156" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(18 167)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="48" y="184" font-size="15" fill="#e6edf3" text-anchor="start">aviso repetido</text><rect x="203" y="156" width="187" height="46" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(211 167)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="241" y="184" font-size="15" fill="#e6edf3" text-anchor="start">aviso com defeito</text><g transform="translate(10 216)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="42" y="234" font-size="15" fill="#34d399" text-anchor="start">3 confirmadas</text><g transform="translate(203 216)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="235" y="234" font-size="15" fill="#fb8b8b" text-anchor="start">1 derrubada</text><g transform="translate(10 246)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="42" y="264" font-size="15" fill="#facc15" text-anchor="start">2 não verificadas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M10 210H390"/></circle></svg>
+```
+
+Repare na terceira linha. O custo parecia bom, e Iara não marcou "confirmada": abril com o sistema ligado em parte não prova um mês inteiro. A última linha, a do aviso com defeito, é a que vai doer na próxima seção.
+
+**Outros lugares fazem parecido.** No Google, a equipe que cuida de serviços no ar faz uma revisão antes de aceitar a responsabilidade por um deles. Ela tem uma lista de perguntas própria para aquele serviço, olha os incidentes recentes e combina consertos com quem construiu. O capítulo conta um limite: quando a revisão só acontece com o serviço já em uso, há menos chance de consertar o desenho [@cruz2016]. É o relato da empresa sobre ela mesma.
+
+Na regulação brasileira, o Decreto 10.411, de 2020, trata a norma como a autora trata o sistema. A norma feita com urgência, sem análise de impacto antes, precisa ter o **resultado** avaliado em até três anos depois de entrar em vigor [@decreto10411, art. 12]. E os órgãos mantêm uma agenda pública dessas avaliações, com a justificativa de cada escolha [@decreto10411, art. 13]. A pergunta é a mesma: o que se pretendia aconteceu?
+
+**Por que quase ninguém faz.** Mojtaba Shahin e Ali Babar estudaram dois times de uma empresa que tinham mudado o desenho para publicar com frequência. Todas as pessoas entrevistadas citaram medidas e registros do sistema como parte do desenho. Mesmo assim, os dois times usavam esses dados sobretudo para achar a causa de uma falha, e quase não os analisavam fora disso [@shahin2020, p. 5 e 6 do manuscrito]. São seis entrevistas em uma empresa. A pista serve: **os dados para conferir a suposição costumam existir, e falta alguém com uma hora marcada para olhar.**
+
+**O preço.** Cerca de quatro horas em noventa dias, de quem já foi chamado para outra coisa. **Quando não usar:** mudança pequena, com volta em minutos. Três linhas no registro resolvem.
+
+## A quarta-feira refeita, minuto a minuto
+O caso é fictício, com horas e números inventados. Em 19 de maio, dia de pagamento, o extrato parou de mudar por quatro horas.
+
+| Hora | O que aconteceu |
+|---|---|
+| 8h50 | Um aviso com defeito entra e trava a fila. Ninguém vê |
+| 9h10 | A primeira cliente liga: "meu salário não aparece". O atendimento pede para esperar |
+| 10h05 | Terceira ligação. Tomás olha a base de dados e responde: "está tudo certo aqui" |
+| 11h40 | Bia abre a fila por outro motivo e a encontra parada |
+| 12h10 | O aviso com defeito sai à mão |
+| 12h55 | Os extratos estão em dia |
+
+Era a sexta suposição, a que ninguém tinha verificado. Bia tinha até 14 de maio para testar. O teste escorregou cinco dias, e o defeito chegou primeiro.
+
+Na sexta-feira, ela propôs uma tela com um número só: **a idade do aviso mais antigo na fila**. Otto queria algo maior, uma ferramenta de monitoração para o banco inteiro, em seis semanas. E fez a pergunta certa: "essa tela teria evitado a quarta?".
+
+**As opções.** Descrever as vantagens da tela convence quem já concorda. Construir e ver ensina de verdade, e gasta semanas. Iara propôs a terceira, prática da autora: **refazer o mesmo dia com a proposta ligada**, e depois repetir com outro dia ruim.
+
+```svg alt="Linha do tempo de 8h50 a 11h40. À esquerda, o que aconteceu; à direita, a idade do aviso mais antigo, vermelha às 9h00" legenda="Compare o alarme da direita, às 9h00, com a descoberta da esquerda, às 11h40. O defeito é o mesmo; a espera é que muda."
+<svg viewBox="0 0 400 316" font-family="system-ui"><rect width="400" height="316" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">A quarta, sem a tela e com a tela</text><g transform="translate(14 42)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="44" y="60" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">o que houve</text><g transform="translate(228 42)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="258" y="60" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">o que a tela diria</text><path d="M200 78V276" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" repeatCount="indefinite" path="M200 78V276"/></circle><rect x="172" y="79" width="56" height="26" rx="6" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="97" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">8h50</text><text x="162" y="97" font-size="15" fill="#e6edf3" text-anchor="end">a fila para</text><rect x="172" y="113" width="56" height="26" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="2"/><text x="200" y="131" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">9h00</text><text x="240" y="131" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">vermelho: 10 min</text><rect x="172" y="147" width="56" height="26" rx="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="165" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">9h10</text><text x="162" y="165" font-size="15" fill="#e6edf3" text-anchor="end">1ª ligação</text><text x="240" y="165" font-size="15" fill="#e6edf3" text-anchor="start">20 min</text><rect x="172" y="191" width="56" height="26" rx="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="209" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">10h05</text><text x="162" y="209" font-size="15" fill="#e6edf3" text-anchor="end">3ª ligação</text><text x="240" y="209" font-size="15" fill="#e6edf3" text-anchor="start">1 h 15</text><rect x="172" y="249" width="56" height="26" rx="6" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="200" y="267" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">11h40</text><text x="162" y="267" font-size="15" fill="#e6edf3" text-anchor="end">Bia vê a fila</text><text x="240" y="267" font-size="15" fill="#e6edf3" text-anchor="start">2 h 50</text><path d="M370 126V262" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="300" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">2 h 40 de diferença</text></svg>
+```
+
+Com o limite de 10 minutos, a tela ficaria vermelha às 9h00. A equipe saberia dez minutos antes da primeira ligação, e 2 horas e 40 minutos antes de Bia encontrar a fila. O defeito teria acontecido do mesmo jeito. O estrago seria bem menor.
+
+Aí veio o segundo dia, 30 de abril. Um pagamento apareceu duas vezes no extrato de 60 clientes. A fila andava normalmente. **A tela teria ficado verde o dia inteiro.** Ela não resolve esse problema, e agora todos sabem disso antes de construir.
+
+**A decisão, por escrito.** A tela entra em uma semana. O segundo dia ganhou outra conferência, pequena: a soma dos extratos contra a soma dos pagamentos, no fim do dia. A ferramenta grande fica em espera, com o fato que a acorda: um terceiro dia ruim que nenhuma das duas mostre. Nenhuma trava automática por quatro semanas. A tela vai ensinar qual limite é o certo.
+
+**O que ninguém previu.** A tela ficava vermelha em toda parada programada, às terças de madrugada. Em duas semanas, Davi, de operações, já não olhava. Ela ganhou um estado a mais, "parada combinada", com hora para acabar.
+
+**Quem ganhou e quem perdeu.** Ganhou o atendimento: agora existe alguém para quem ligar às 9h10. Otto perdeu o projeto grande que já tinha comentado com a diretoria. Tomás perdeu uma frase. "Está tudo certo aqui" era verdade sobre a base e não respondia à cliente. O atendimento só aceitou participar da reconstrução com uma condição: contar o dia pelos papéis, sem nomes.
+
+**Sinal de que é hora de mudar.** A tela ficar vermelha e ninguém agir em dez minutos, duas vezes no mesmo mês. Aí o problema é o plantão, e não a tela.
+
+::: limite Refazer o dia também engana
+Depois que se sabe o fim, o começo parece óbvio. Neal Roese e Kathleen Vohs reúnem os estudos sobre esse viés, o de achar que já se sabia, e apontam uma ajuda: considerar de propósito outras explicações para o que houve [@roese2012]. Lemos o resumo. Três cuidados saem daí, e são da aula. Escreva o limite da tela **antes** de olhar as horas: Iara escolheu 10 minutos pelo prazo prometido, e não pelo dia 19. Use um segundo dia que não inspirou a proposta. E registre o que ela **não** teria mostrado.
+:::
+
+**Em uma frase:** se a proposta não muda nada no dia ruim que já aconteceu, ela resolve outro problema.
+
+## O que se viu no ar volta para a decisão
+A quarta-feira ensinou algo que o registro da decisão não dizia. Se a lição fica na ata do incidente, a próxima equipe vai ler o registro, copiar o desenho e herdar a fila que trava. Na prática da autora, o fato novo entra como **nota datada, que cita a frase que corrige** e diz se a decisão mudou.
+
+::: exemplo A nota de Iara, preenchida
+**Decisão:** eventos no lugar da carga noturna. **Nota de** 24 de maio de 2027. **Quem escreve:** Iara. **Quem confirma:** Bia.
+
+**A frase que corrige:** "um aviso com defeito sai da fila sozinho".
+
+**O que se viu:** em 19 de maio, um aviso com defeito parou a fila por 3 horas e 20 minutos.
+
+**O que passa a valer:** aviso que falha três vezes vai para uma lista à parte, e alguém de integrações a olha no mesmo dia. Pronto até 4 de junho; **até lá**, vale a tela com limite de 10 minutos.
+
+**A decisão muda?** Não. Eventos continuam. O que mudou foi o que supusemos sobre a falha.
+
+**Quem copiou o desenho e precisa saber:** a equipe do extrato de investimentos, avisada em 24 de maio.
+:::
+
+::: exemplo A nota em branco, para copiar
+**Decisão:** ____ **Nota de (data):** ____ **Quem escreve e quem confirma:** ____
+
+**A frase que corrige:** ____
+
+**O que se viu** (fato, data, tamanho): ____
+
+**O que passa a valer, e até lá vale o quê:** ____
+
+**A decisão muda?** Se sim, é outro registro. ____
+
+**Quem copiou o desenho e precisa saber:** ____
+:::
+
+A última linha é a que mais se esquece. Um desenho bom é copiado, e a correção não viaja sozinha. A equipe de investimentos descobriu, ao receber a nota, que tinha a mesma fila e nenhuma tela.
+
+**No dia 90, a folha acaba e a ronda recebe o que sobrou.** Cada linha vai para um de três lugares. A confirmada sai da lista. A que pode mudar vira gatilho ou conferência na ronda da semana. A que ninguém conseguiu verificar fica escrita na decisão, com essas palavras: "não verificada até 4 de julho". O preço é admitir, em um documento de arquitetura, que algo segue sem prova. **Quando não usar:** se vinte notas se empilharem na mesma decisão, escreva um registro novo.
+
+## O desenho que está no ar se confere por amostra, e diz o que não foi olhado
+Uma vez por trimestre, o mapa e o sistema precisam se encontrar. Na prática da autora, quem confere sorteia, lê e **declara a parte que ficou de fora**: "Li 5 das 12 integrações do extrato. Três estão como no desenho. Uma fala com uma tabela que o desenho não mostra. Uma não tem mais uso. Não abri as outras sete e não testei nenhuma".
+
+A frase final é a que protege. Sem ela, em junho alguém dirá que "a arquitetura conferiu o extrato". O modelo inteiro de parecer, com a parte do que não foi lido, está em [aula:board].
+
+Duas perguntas rápidas pegam o que o desenho não conta:
+
+- **Esta peça pertence a um papel ou a uma pessoa?** O que foi criado na conta de alguém para no dia em que a conta some.
+- **Quem lê isto sem ter avisado?** Os leitores que ninguém listou aparecem quando a peça já foi desligada.
+
 ## Aposentar tem cinco vereditos, e nenhum é apagar
 Na prática da autora, cada registro recebe um veredito quando o conjunto é revisto:
 
@@ -550,6 +696,51 @@ Reserve noventa minutos. Você vai sair com uma folha, e não com um programa de
 - **Para quem quer cortar as horas:** "Com duas horas, eu largo os princípios e as datas baratas. Fico com conferências paradas e regras sem nome. Você concorda com essa troca?"
 - **Para quem diz que é tudo burocracia:** "Qual delas atrasou você no último mês? Vamos começar por essa."
 - **Quando a regra é sua:** "Fui eu que escrevi. Por isso, prefiro que outra pessoa diga se ela ainda serve."
+
+## O sistema entrou no ar: quem faz o quê nos três cargos
+O lançamento junta os três cargos na mesma foto. Trinta dias depois, cada um tem uma tarefa, e ninguém a combinou.
+
+| | O que faz | O que pergunta | O que não faz pela outra |
+|---|---|---|---|
+| **Principal** (Iara) | Mantém a folha de suposições, refaz o dia ruim com a equipe, atualiza a decisão com o que se viu | "O que supusemos e ainda não sabemos?" | Não vira plantão do sistema, nem conserta a fila no lugar de Bia |
+| **Gerente** (Janaína, que lidera integrações) | Guarda quatro horas da equipe até o dia 90, cobra o prazo que escorregou, protege quem conta o erro | "Quem saiu do projeto cedo demais?" | Não marca "confirmada" para fechar a lista, nem escolhe o desenho |
+| **Diretora** (Renata, que chega em setembro) | Paga os noventa dias como parte do projeto, e pergunta pelo resultado prometido | "Está valendo para quantas pessoas, e o que elas ganharam?" | Não anuncia "entregue" com a primeira das três luzes acesas |
+
+```svg alt="Três linhas do dia 0 ao dia 90. A principal lê a folha nos dias 7, 30 e 90; a gerente guarda horas o tempo todo; a diretora paga antes e pergunta no fim" legenda="Os dias 7, 30 e 90 são os da folha. A linha vermelha marca onde o projeto costuma perder as pessoas."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Noventa dias, três trabalhos diferentes</text><g transform="translate(12 46)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="44" y="64" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">Principal</text><text x="388" y="64" font-size="15" fill="#e6edf3" text-anchor="end">lê a folha: 7, 30, 90</text><path d="M52.0 88H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><g transform="translate(12 112)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="44" y="130" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">Gerente</text><text x="388" y="130" font-size="15" fill="#e6edf3" text-anchor="end">guarda quatro horas</text><path d="M52.0 154H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><g transform="translate(12 178)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="44" y="196" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">Diretora</text><text x="388" y="196" font-size="15" fill="#e6edf3" text-anchor="end">paga antes e pergunta no fim</text><path d="M52.0 220H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><circle cx="77" cy="88" r="9" fill="#6aaeff"/><circle cx="158" cy="88" r="9" fill="#6aaeff"/><circle cx="372" cy="88" r="9" fill="#6aaeff"/><rect x="52.0" y="145" width="319.5" height="18" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="24" cy="220" r="9" fill="#c084fc"/><circle cx="372" cy="220" r="9" fill="#c084fc"/><path d="M127 72V240" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="134.55" y="252" font-size="15" fill="#fb8b8b" text-anchor="start">a equipe costuma sair aqui</text><text x="52.0" y="286" font-size="15" fill="#a9b7c6" text-anchor="middle">no ar</text><text x="158.5" y="286" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="371.5" y="286" font-size="15" fill="#a9b7c6" text-anchor="end">dia 90</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" repeatCount="indefinite" path="M52.0 88H371.5"/></circle></svg>
+```
+
+O teste de 14 de maio escorregou porque Janaína já tinha passado Bia para o projeto seguinte. Ela disse isso na reunião: "o prazo era da Bia, e a agenda era minha". Uma diretora leria a mesma cena um andar acima. O orçamento do projeto acabava no lançamento. Quem pagaria pelas quatro horas?
+
+## O assistente de IA que ajuda a lembrar
+| O assistente | A pessoa | Como se confere |
+|---|---|---|
+| Lê o desenho aprovado e lista as suposições, com a frase de onde tirou cada uma | Corta as que não são suposição e acrescenta as que só foram ditas em voz alta | Cada linha tem a frase original ao lado |
+| Junta os horários de um dia ruim a partir dos registros | Pergunta a quem atendeu o que os registros não mostram | A ligação das 9h10 aparece? Ela não estava em registro nenhum |
+| Compara o desenho com o que está no ar e aponta diferenças | Diz quais são erro, quais são decisão e quais são sobra | Três diferenças ao acaso, abertas no sistema |
+| Rascunha a nota que atualiza a decisão | Escreve quem decidiu e assina | Outra pessoa entende a nota sem ajuda |
+
+Proíba uma coisa por escrito: **o assistente não marca "confirmada"**. Ele tende a trocar "não achei problema" por "está certo". A diferença entre as duas frases é a sexta linha da folha de Iara. E, ao montar o dia ruim, leve horários e contagens. O nome e a conta das clientes não entram.
+
+## A semana que vem, em 140 minutos
+```svg alt="Escada de cinco degraus: segunda 20 minutos, terça 40, quarta 15, quinta 50 e sexta 15" legenda="Cada degrau usa o anterior: sem a lista de terça, não há a escolha de quarta. O número é o tempo em minutos."
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">140 minutos que sobem um degrau por dia</text><rect x="12" y="224" width="376" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(20 230)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="54" y="248" font-size="15" fill="#e6edf3" text-anchor="start">seg · qual das três luzes?</text><text x="378" y="248" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">20 min</text><rect x="34" y="180" width="354" height="36" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(42 186)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="76" y="204" font-size="15" fill="#e6edf3" text-anchor="start">ter · seis suposições</text><text x="378" y="204" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">40 min</text><rect x="56" y="136" width="332" height="36" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(64 142)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="98" y="160" font-size="15" fill="#e6edf3" text-anchor="start">qua · a mais cara</text><text x="378" y="160" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">15 min</text><rect x="78" y="92" width="310" height="36" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(86 98)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" /></g><text x="120" y="116" font-size="15" fill="#e6edf3" text-anchor="start">qui · refazer o dia ruim</text><text x="378" y="116" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">50 min</text><rect x="100" y="48" width="288" height="36" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(108 54)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="142" y="72" font-size="15" fill="#e6edf3" text-anchor="start">sex · pedir o tempo</text><text x="378" y="72" font-size="15" fill="#c084fc" text-anchor="end" font-weight="700">15 min</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M6 242L94 66"/></circle></svg>
+```
+
+1. **Segunda, 20 minutos.** Escolha um sistema que entrou no ar há menos de seis meses. Pergunte: está escrito, no ar ou valendo? Para quem?
+2. **Terça, 40 minutos.** Abra o desenho e liste até seis suposições. Dê a cada uma uma das três respostas.
+3. **Quarta, 15 minutos.** Escolha a "não verificada" mais cara. Ponha um papel e um dia ao lado dela.
+4. **Quinta, 50 minutos.** Refaça um dia ruim com quem estava lá, pelos papéis. Escreva o que teria mostrado o problema mais cedo.
+5. **Sexta, 15 minutos.** Conte a uma pessoa que decide o orçamento quanto tempo isso levou, e peça o mesmo tempo no próximo projeto.
+
+::: exercicio A proposta aguenta o dia ruim?
+Uma rede de bicicletas compartilhadas, fictícia, teve um sábado ruim. Às 7h, o aplicativo mostrou bicicletas em uma estação vazia. Às 8h30, onze pessoas reclamaram. Às 10h, alguém viu que o sensor da estação estava sem bateria desde sexta à noite. A proposta é uma tela com a carga de cada bateria, vermelha abaixo de 15%. (a) Refaça o sábado com a tela ligada. O que você precisa saber para responder? (b) No domingo seguinte, uma estação mostrou zero bicicletas e tinha nove; o sensor estava carregado e sujo de lama. A tela ajudaria? (c) Escreva a decisão em três frases. (d) O que a gerente e a diretora fazem?
+:::
+::: solucao
+(a) Falta saber como a carga caiu na sexta. Se passou de 15% às 18h, a tela ficaria vermelha com a equipe ainda trabalhando, e o sábado mudaria. Se a bateria caiu de 40% a zero em uma hora, a tela avisaria tarde. E falta saber quem olha a tela na sexta à noite. (b) Não. A bateria estava bem. O que ajudaria é comparar o número mostrado com as retiradas e devoluções. (c) "A tela de bateria entra em duas semanas. A comparação entre o sensor e as retiradas entra junto, porque o domingo mostrou que a tela não vê esse caso. Voltamos a olhar em 30 dias, com os sábados." (d) A gerente define quem olha a tela na sexta às 20h e o que essa pessoa pode mandar fazer. A diretora pergunta quantas estações já enganaram alguém e paga a conferência até o dia 90.
+
+**Correção, de 0 a 5.** Percebe que falta um dado antes de dizer que a tela ajudaria (1). Diz que ela não ajuda no domingo (1). A decisão cobre os dois dias sem inventar um projeto grande (1). Põe uma pessoa e uma hora ao lado da tela (1). Separa a tarefa da gerente da tarefa da diretora (1).
+:::
 
 ## Exercícios
 ::: exercicio 1. Escolha o ritmo

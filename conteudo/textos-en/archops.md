@@ -335,6 +335,152 @@ The quarter is also the time to bring down the cost of each rule, the third leve
 
 The last two are the simplest to get approved, because nobody loses power through them. Start there while your relationship with the teams is still new.
 
+## Written, live and in effect are three facts
+The round looks after the rules. The other side is missing: the **system** that was born from them and is now switched on. In April 2027, Iara's first decision, "events instead of the overnight load", reached the customer's screen. The statement now changed minutes after a payment. Otto told the board: "the new statement has been delivered".
+
+Iara asked which of three facts he meant. The distinction is the author's practice.
+
+| Fact | What it means | How it is checked |
+|---|---|---|
+| **Written** | The change entered the code or the record | The history shows the version |
+| **Live** | The version is published in the real environment | The environment answers with that version |
+| **In effect** | Somebody is already served the new way | A real account went through it, today |
+
+```svg alt="Three lights in sequence: written and live are lit, in effect is almost dark, with a switch before it" legenda="The dot travels through the first two and stops at the switch. The third light comes on slowly, one branch at a time."
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Three lights, and a switch before the last</text><path d="M66 100H334" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M66 100H254"/></circle><circle cx="66" cy="100" r="34" fill="#6aaeff" stroke="#6aaeff" stroke-width="3"/><g transform="translate(50 84) scale(1.33)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></g><text x="66" y="160" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">written</text><text x="66" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">in the history</text><circle cx="200" cy="100" r="34" fill="#34d399" stroke="#34d399" stroke-width="3"/><g transform="translate(184 84) scale(1.33)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></g><text x="200" y="160" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">live</text><text x="200" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">right version</text><circle cx="334" cy="100" r="34" fill="#0f1419" stroke="#facc15" stroke-width="3"/><g transform="translate(318 84) scale(1.33)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="334" y="160" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">in effect</text><text x="334" y="182" font-size="15" fill="#e6edf3" text-anchor="middle">3 of 40 branches</text><path d="M334 134A34 34 0 0 1 318 130L334 100z" fill="#facc15"/><rect x="254" y="88" width="26" height="24" rx="5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><path d="M259 106L275 94" fill="none" stroke="#fb8b8b" stroke-width="3"/><text x="267" y="60" font-size="15" fill="#fb8b8b" text-anchor="middle">the switch</text><path d="M267 66V86" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">“it is delivered”: which of the three?</text></svg>
+```
+
+On that Monday, the first two were true. The third held for 3 of the 40 branches, because the switch that turns on the new statement is moved a little at a time. The corrected sentence was longer and more useful: "live since 5 April; in effect in three branches; the others join by 30 April".
+
+The record of the decision needs the three facts, and one more line: **while it does not cover everyone, what still holds?** In the other 37 branches, the overnight load was still in charge. A manual rewritten too soon would teach the team to look for an event that did not exist there.
+
+**The price.** Three checks instead of one. **When not to use it:** in a system with a single environment and no switch, the three facts happen together.
+
+## The first ninety days live are still part of the project
+The statement design was approved with six assumptions. An assumption is what the team believed and nobody had proved. On the day the system goes live, they can at last be checked. In almost every project, that is also the day the team is sent to other work.
+
+The author's practice is to go back to the list and give each line one of three answers: **confirmed**, **disproved** or **not checked**. The third teaches the most. A forgotten assumption becomes a fact through weariness.
+
+::: exemplo The ninety-day sheet, filled in on day 30
+| What the design assumed | What was seen by 5 May | Answer | Who, and by when |
+|---|---|---|---|
+| The notice arrives within 2 minutes | 95 in every 100 arrive within 40 seconds | confirmed | |
+| A branch with no network keeps the notices and sends them later | Two lost the network; the notices arrived | confirmed | |
+| The monthly cost stays below 9,000 | 7,400 in April, with partial use | not checked | Iara, on 5 June |
+| Customer service reads the position on the new screen | They use the old one, because the new one does not show the previous day | **disproved** | Tomás, on 20 May |
+| A repeated notice does not change the balance | There were repeats; the balance stayed right | confirmed | |
+| A faulty notice leaves the queue by itself | There has never been one | **not checked** | Bia, on 14 May |
+:::
+
+::: exemplo The sheet, blank, to copy
+**Decision and the date it went live:** ____ **In effect for whom today:** ____ **Role that answers for it:** ____
+
+| What the design assumed | What was seen by (date) | Confirmed, disproved or not checked | Who, and by when |
+|---|---|---|---|
+| ____ | ____ | ____ | ____ |
+
+**What nobody had foreseen:** ____ **What changes in the record:** ____ **Next reading:** day 7, 30 or 90
+:::
+
+```svg alt="Six cards. Three confirmed, in green; one disproved, in red; two not checked, with a dashed outline" legenda="Dashed yellow is what nobody knows. The last card was one of those, and it stopped the queue two weeks later."
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Six assumptions on day 30</text><rect x="10" y="44" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(18 55)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="48" y="72" font-size="15" fill="#e6edf3" text-anchor="start">notice in time</text><rect x="203" y="44" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(211 55)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="241" y="72" font-size="15" fill="#e6edf3" text-anchor="start">branch offline</text><rect x="10" y="100" width="187" height="46" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(18 111)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="48" y="128" font-size="15" fill="#e6edf3" text-anchor="start">cost per month</text><rect x="203" y="100" width="187" height="46" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(211 111)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></g><text x="241" y="128" font-size="15" fill="#e6edf3" text-anchor="start">service desk screen</text><rect x="10" y="156" width="187" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(18 167)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="48" y="184" font-size="15" fill="#e6edf3" text-anchor="start">repeated notice</text><rect x="203" y="156" width="187" height="46" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(211 167)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="241" y="184" font-size="15" fill="#e6edf3" text-anchor="start">faulty notice</text><g transform="translate(10 216)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="42" y="234" font-size="15" fill="#34d399" text-anchor="start">3 confirmed</text><g transform="translate(203 216)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="235" y="234" font-size="15" fill="#fb8b8b" text-anchor="start">1 disproved</text><g transform="translate(10 246)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="42" y="264" font-size="15" fill="#facc15" text-anchor="start">2 not checked</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M10 210H390"/></circle></svg>
+```
+
+Notice the third line. The cost looked good, and Iara did not mark it "confirmed": an April with the system partly switched on does not prove a whole month. The last line, the faulty notice, is the one that will hurt in the next section.
+
+**Other places do something similar.** At Google, the team that looks after live services carries out a review before accepting responsibility for one. It has a list of questions made for that service, looks at recent incidents and agrees repairs with whoever built it. The chapter reports a limit: when the review only happens with the service already in use, there is less chance to repair the design [@cruz2016]. This is the company's account of itself.
+
+In Brazilian regulation, Decree 10,411 of 2020 treats a rule as the author treats a system. A rule made in urgency, with no impact analysis beforehand, must have its **result** assessed within three years of coming into force [@decreto10411, art. 12]. And public bodies keep a published agenda of these assessments, with a justification for each choice [@decreto10411, art. 13]. The question is the same: did what was intended happen?
+
+**Why hardly anyone does it.** Mojtaba Shahin and Ali Babar studied two teams in one company that had changed their design in order to publish often. Everyone interviewed mentioned measures and system logs as part of the design. Even so, both teams used that data mainly to find the cause of a failure, and hardly analysed it otherwise [@shahin2020, p. 5 and 6 of the manuscript]. That is six interviews in one company. The clue is useful: **the data to check the assumption usually exists, and what is missing is somebody with an hour booked to look.**
+
+**The price.** About four hours over ninety days, from someone who has already been called to other things. **When not to use it:** a small change that can be reversed in minutes. Three lines in the record will do.
+
+## Wednesday replayed, minute by minute
+The case is fictional, with invented times and numbers. On 19 May, a pay day, the statement stopped changing for four hours.
+
+| Time | What happened |
+|---|---|
+| 8.50 | A faulty notice arrives and blocks the queue. Nobody sees it |
+| 9.10 | The first customer calls: "my salary isn't showing". Customer service asks her to wait |
+| 10.05 | Third call. Tomás looks at the database and answers: "everything is fine here" |
+| 11.40 | Bia opens the queue for another reason and finds it stopped |
+| 12.10 | The faulty notice is removed by hand |
+| 12.55 | Statements are up to date |
+
+It was the sixth assumption, the one nobody had checked. Bia had until 14 May to test it. The test slipped by five days, and the fault got there first.
+
+On the Friday, she proposed a screen with a single number: **the age of the oldest notice in the queue**. Otto wanted something bigger, a monitoring tool for the whole bank, in six weeks. And he asked the right question: "would that screen have prevented Wednesday?".
+
+**The options.** Describing the merits of the screen convinces those who already agree. Building it and seeing teaches for real, and takes weeks. Iara proposed the third, the author's practice: **replay the same day with the proposal switched on**, and then repeat with another bad day.
+
+```svg alt="Timeline from 8.50 to 11.40. On the left, what happened; on the right, the age of the oldest notice, red at 9.00" legenda="Compare the alarm on the right, at 9.00, with the discovery on the left, at 11.40. The fault is the same; the waiting is what changes."
+<svg viewBox="0 0 400 316" font-family="system-ui"><rect width="400" height="316" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Wednesday, without the screen and with it</text><g transform="translate(14 42)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="44" y="60" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">what happened</text><g transform="translate(228 42)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="258" y="60" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">what it would say</text><path d="M200 78V276" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" repeatCount="indefinite" path="M200 78V276"/></circle><rect x="172" y="79" width="56" height="26" rx="6" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="97" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">8.50</text><text x="162" y="97" font-size="15" fill="#e6edf3" text-anchor="end">queue stops</text><rect x="172" y="113" width="56" height="26" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="2"/><text x="200" y="131" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">9.00</text><text x="240" y="131" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">red: 10 min</text><rect x="172" y="147" width="56" height="26" rx="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="165" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">9.10</text><text x="162" y="165" font-size="15" fill="#e6edf3" text-anchor="end">1st call</text><text x="240" y="165" font-size="15" fill="#e6edf3" text-anchor="start">20 min</text><rect x="172" y="191" width="56" height="26" rx="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="209" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">10.05</text><text x="162" y="209" font-size="15" fill="#e6edf3" text-anchor="end">3rd call</text><text x="240" y="209" font-size="15" fill="#e6edf3" text-anchor="start">1 h 15</text><rect x="172" y="249" width="56" height="26" rx="6" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="200" y="267" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">11.40</text><text x="162" y="267" font-size="15" fill="#e6edf3" text-anchor="end">Bia sees it</text><text x="240" y="267" font-size="15" fill="#e6edf3" text-anchor="start">2 h 50</text><path d="M370 126V262" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="300" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">a difference of 2 h 40</text></svg>
+```
+
+With a limit of 10 minutes, the screen would turn red at 9.00. The team would know ten minutes before the first call, and 2 hours and 40 minutes before Bia found the queue. The fault would have happened all the same. The damage would be far smaller.
+
+Then came the second day, 30 April. A payment appeared twice on the statements of 60 customers. The queue was moving normally. **The screen would have stayed green all day.** It does not solve that problem, and now everyone knows so before building it.
+
+**The decision, in writing.** The screen goes in within a week. The second day earned another check, a small one: the total of the statements against the total of the payments, at the end of the day. The large tool goes on hold, with the fact that wakes it: a third bad day that neither of the two would show. No automatic block for four weeks. The screen will teach which limit is right.
+
+**What nobody foresaw.** The screen turned red at every planned stop, in the early hours of Tuesday. Within two weeks, Davi, from operations, had stopped looking. It gained one more state, "agreed stop", with a time to end.
+
+**Who gained and who lost.** Customer service gained: there is now someone to call at 9.10. Otto lost the large project he had already mentioned to the board. Tomás lost a sentence. "Everything is fine here" was true of the database and did not answer the customer. Customer service agreed to take part in the replay on one condition: that the day be told by roles, with no names.
+
+**A sign that it is time to change.** The screen turning red and nobody acting within ten minutes, twice in the same month. Then the problem is the on-call rota, and not the screen.
+
+::: limite Replaying the day can mislead too
+Once the ending is known, the beginning looks plain. Neal Roese and Kathleen Vohs bring together the studies on this bias, the feeling of having known all along, and point to one thing that helps: deliberately considering other explanations for what happened [@roese2012]. We read the abstract. Three precautions follow, and they are this lesson's. Write the screen's limit **before** looking at the times: Iara chose 10 minutes from the promised delay, and not from the 19th. Use a second day that did not inspire the proposal. And record what it would **not** have shown.
+:::
+
+**In one sentence:** if the proposal changes nothing on the bad day that already happened, it solves some other problem.
+
+## What was seen live goes back to the decision
+Wednesday taught something that the record of the decision did not say. If the lesson stays in the incident minutes, the next team will read the record, copy the design and inherit the queue that blocks. In the author's practice, the new fact goes in as a **dated note that quotes the sentence it corrects** and says whether the decision has changed.
+
+::: exemplo Iara's note, filled in
+**Decision:** events instead of the overnight load. **Note of** 24 May 2027. **Written by:** Iara. **Confirmed by:** Bia.
+
+**The sentence it corrects:** "a faulty notice leaves the queue by itself".
+
+**What was seen:** on 19 May, a faulty notice stopped the queue for 3 hours and 20 minutes.
+
+**What now holds:** a notice that fails three times goes to a separate list, and someone from integrations looks at it the same day. Ready by 4 June; **until then**, the screen with its 10-minute limit stands.
+
+**Does the decision change?** No. Events stay. What changed is what we assumed about the fault.
+
+**Who copied the design and needs to know:** the investment statement team, told on 24 May.
+:::
+
+::: exemplo The note, blank, to copy
+**Decision:** ____ **Note of (date):** ____ **Written by and confirmed by:** ____
+
+**The sentence it corrects:** ____
+
+**What was seen** (fact, date, size): ____
+
+**What now holds, and what holds until then:** ____
+
+**Does the decision change?** If so, it is another record. ____
+
+**Who copied the design and needs to know:** ____
+:::
+
+The last line is the one most often forgotten. A good design gets copied, and the correction does not travel by itself. On receiving the note, the investments team discovered that it had the same queue and no screen.
+
+**On day 90 the sheet ends and the round receives what is left.** Each line goes to one of three places. The confirmed one leaves the list. The one that may change becomes a trigger or a check in the weekly round. The one nobody managed to check stays written in the decision, in these words: "not checked as of 4 July". The price is admitting, in an architecture document, that something is still without proof. **When not to use it:** if twenty notes pile up on the same decision, write a new record.
+
+## The live design is checked by sample, and the check says what was not looked at
+Once a quarter, the map and the system need to meet. In the author's practice, whoever checks draws a sample, reads it and **declares the part left out**: "I read 5 of the statement's 12 integrations. Three match the design. One talks to a table the design does not show. One is no longer used. I did not open the other seven and tested none".
+
+The last sentence is the one that protects. Without it, in June somebody will say that "architecture checked the statement". The full form of the opinion, with the part on what was not read, is in [aula:board].
+
+Two quick questions catch what the design does not tell:
+
+- **Does this part belong to a role or to a person?** What was created in somebody's account stops on the day the account disappears.
+- **Who reads this without having told us?** The readers nobody listed turn up once the part has already been switched off.
+
 ## Retiring has five verdicts, and none is to erase
 In the author's practice, each record gets a verdict when the set is reviewed:
 
@@ -550,6 +696,51 @@ Set aside ninety minutes. You will leave with one sheet, and not with a governan
 - **To whoever wants to cut the hours:** "With two hours, I let go of the principles and the cheap dates. I keep stopped checks and rules without a name. Do you agree with that trade?"
 - **To whoever says it is all bureaucracy:** "Which one delayed you last month? Let us start with that."
 - **When the rule is yours:** "I wrote it. So I would rather someone else said whether it is still of use."
+
+## The system went live: who does what in the three roles
+A launch puts the three roles in the same photograph. Thirty days later, each has a task, and nobody agreed it.
+
+| | What she does | What she asks | What she does not do for the other |
+|---|---|---|---|
+| **Principal** (Iara) | Keeps the sheet of assumptions, replays the bad day with the team, updates the decision with what was seen | "What did we assume and still do not know?" | Does not become the system's on-call, or repair the queue in Bia's place |
+| **Manager** (Janaína, who leads integrations) | Guards four of the team's hours until day 90, follows up the deadline that slipped, protects whoever reports a mistake | "Who left the project too soon?" | Does not mark "confirmed" to close the list, or choose the design |
+| **Director** (Renata, who arrives in September) | Pays for the ninety days as part of the project, and asks about the promised result | "For how many people is it in effect, and what did they gain?" | Does not announce "delivered" with only the first of the three lights on |
+
+```svg alt="Three lines from day 0 to day 90. The principal reads the sheet on days 7, 30 and 90; the manager guards hours throughout; the director pays before and asks at the end" legenda="Days 7, 30 and 90 are those of the sheet. The red line marks where projects tend to lose their people."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Ninety days, three different jobs</text><g transform="translate(12 46)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="44" y="64" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">Principal</text><text x="388" y="64" font-size="15" fill="#e6edf3" text-anchor="end">reads the sheet: 7, 30, 90</text><path d="M52.0 88H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><g transform="translate(12 112)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="44" y="130" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">Manager</text><text x="388" y="130" font-size="15" fill="#e6edf3" text-anchor="end">guards four hours</text><path d="M52.0 154H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><g transform="translate(12 178)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="44" y="196" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">Director</text><text x="388" y="196" font-size="15" fill="#e6edf3" text-anchor="end">pays before, asks at the end</text><path d="M52.0 220H371.5" fill="none" stroke="#a9b7c6" stroke-width="1.5"/><circle cx="77" cy="88" r="9" fill="#6aaeff"/><circle cx="158" cy="88" r="9" fill="#6aaeff"/><circle cx="372" cy="88" r="9" fill="#6aaeff"/><rect x="52.0" y="145" width="319.5" height="18" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><circle cx="24" cy="220" r="9" fill="#c084fc"/><circle cx="372" cy="220" r="9" fill="#c084fc"/><path d="M127 72V240" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="134.55" y="252" font-size="15" fill="#fb8b8b" text-anchor="start">the team usually leaves here</text><text x="52.0" y="286" font-size="15" fill="#a9b7c6" text-anchor="middle">live</text><text x="158.5" y="286" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><text x="371.5" y="286" font-size="15" fill="#a9b7c6" text-anchor="end">day 90</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" repeatCount="indefinite" path="M52.0 88H371.5"/></circle></svg>
+```
+
+The 14 May test slipped because Janaína had already moved Bia to the next project. She said so at the meeting: "the deadline was Bia's, and the diary was mine". A director would read the same scene one floor up. The project's budget ended at launch. Who was going to pay for the four hours?
+
+## The AI assistant that helps people remember
+| The assistant | The person | How it is checked |
+|---|---|---|
+| Reads the approved design and lists the assumptions, with the sentence each came from | Cuts those that are not assumptions and adds the ones only spoken aloud | Each line has the original sentence beside it |
+| Gathers the times of a bad day from the logs | Asks those who took the calls what the logs do not show | Does the 9.10 call appear? It was in no log at all |
+| Compares the design with what is live and points out differences | Says which are mistakes, which are decisions and which are leftovers | Three differences at random, opened in the system |
+| Drafts the note that updates the decision | Writes who decided, and signs | Another person understands the note without help |
+
+Forbid one thing in writing: **the assistant does not mark "confirmed"**. It tends to swap "I found no problem" for "it is right". The gap between the two sentences is the sixth line of Iara's sheet. And, when putting the bad day together, take times and counts. Customers' names and accounts stay out.
+
+## Next week, in 140 minutes
+```svg alt="A staircase of five steps: Monday 20 minutes, Tuesday 40, Wednesday 15, Thursday 50 and Friday 15" legenda="Each step uses the one before: without Tuesday's list, there is no choice on Wednesday. The number is time in minutes."
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="200" y="28" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">140 minutes, one step up each day</text><rect x="12" y="224" width="376" height="36" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(20 230)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="54" y="248" font-size="15" fill="#e6edf3" text-anchor="start">Mon · which of the three lights?</text><text x="378" y="248" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">20 min</text><rect x="34" y="180" width="354" height="36" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(42 186)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="76" y="204" font-size="15" fill="#e6edf3" text-anchor="start">Tue · six assumptions</text><text x="378" y="204" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">40 min</text><rect x="56" y="136" width="332" height="36" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(64 142)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="98" y="160" font-size="15" fill="#e6edf3" text-anchor="start">Wed · the costliest one</text><text x="378" y="160" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">15 min</text><rect x="78" y="92" width="310" height="36" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(86 98)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" /></g><text x="120" y="116" font-size="15" fill="#e6edf3" text-anchor="start">Thu · replay the bad day</text><text x="378" y="116" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">50 min</text><rect x="100" y="48" width="288" height="36" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(108 54)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="142" y="72" font-size="15" fill="#e6edf3" text-anchor="start">Fri · ask for the time</text><text x="378" y="72" font-size="15" fill="#c084fc" text-anchor="end" font-weight="700">15 min</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M6 242L94 66"/></circle></svg>
+```
+
+1. **Monday, 20 minutes.** Choose a system that went live less than six months ago. Ask: is it written, live or in effect? For whom?
+2. **Tuesday, 40 minutes.** Open the design and list up to six assumptions. Give each one of the three answers.
+3. **Wednesday, 15 minutes.** Choose the costliest "not checked". Put a role and a day beside it.
+4. **Thursday, 50 minutes.** Replay a bad day with those who were there, by roles. Write down what would have shown the problem sooner.
+5. **Friday, 15 minutes.** Tell someone who decides the budget how long this took, and ask for the same time in the next project.
+
+::: exercicio Does the proposal survive the bad day?
+A shared-bicycle network, fictional, had a bad Saturday. At 7.00, the app showed bicycles at an empty station. By 8.30, eleven people had complained. At 10.00, someone saw that the station's sensor had had a flat battery since Friday night. The proposal is a screen with the charge of each battery, red below 15%. (a) Replay Saturday with the screen switched on. What do you need to know in order to answer? (b) On the following Sunday, a station showed zero bicycles and had nine; the sensor was charged and covered in mud. Would the screen help? (c) Write the decision in three sentences. (d) What do the manager and the director do?
+:::
+::: solucao
+(a) You need to know how the charge fell on Friday. If it went below 15% at 6 pm, the screen would turn red with the team still at work, and Saturday would change. If the battery fell from 40% to zero in an hour, the screen would warn too late. You also need to know who looks at the screen on Friday night. (b) No. The battery was fine. What would help is comparing the number shown with the bicycles taken and returned. (c) "The battery screen goes in within two weeks. The comparison between the sensor and the bicycles taken goes in with it, because Sunday showed that the screen does not see that case. We look again in 30 days, with the Saturdays." (d) The manager decides who looks at the screen on Friday at 8 pm and what that person may order. The director asks how many stations have already misled someone, and pays for the checking until day 90.
+
+**Marking, from 0 to 5.** Notices that a fact is missing before saying the screen would help (1). Says it does not help on the Sunday (1). The decision covers both days without inventing a large project (1). Puts a person and a time beside the screen (1). Separates the manager's task from the director's (1).
+:::
 
 ## Exercises
 ::: exercicio 1. Choose the rhythm
