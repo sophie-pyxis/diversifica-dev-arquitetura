@@ -20,9 +20,9 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 **[Open the course](https://sophie-pyxis.github.io/sopa-architecture-formation/)** · [See the lesson map](https://sophie-pyxis.github.io/sopa-architecture-formation/map.html)
 
 <!-- niveis:top -->
-The course has 1,330 lessons on nine career steps, from intern to director, in 32 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
+The course has 1,331 lessons on nine career steps, from intern to director, in 32 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**717 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
+**718 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by module, at principal and doctoral depth.
 
@@ -50,7 +50,7 @@ The course has 1,330 lessons on nine career steps, from intern to director, in 3
 |  | [20. Distributed systems](https://sophie-pyxis.github.io/sopa-architecture-formation/#n20) | Reason about capacity, failure and consistency when there is more than one machine. | 32 | 32 |
 |  | [21. Draw, integrate and withstand](https://sophie-pyxis.github.io/sopa-architecture-formation/#n21) | Connect systems from several teams and survive losing one. | 54 | 28 |
 |  | [22. ERP and CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/#n22) | Connect and choose the systems almost every company already has: SAP, TOTVS and Salesforce. | 34 | 34 |
-| **[Principal](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/principal.html)** | [23. Deciding and judging designs](https://sophie-pyxis.github.io/sopa-architecture-formation/#n23) | Decide in writing, judge other people's designs and turn rules into checks. | 18 | 18 |
+| **[Principal](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/principal.html)** | [23. Deciding and judging designs](https://sophie-pyxis.github.io/sopa-architecture-formation/#n23) | Decide in writing, judge other people's designs and turn rules into checks. | 19 | 19 |
 |  | [24. Solution architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n24) | Choose the style, modernise without stopping and protect what matters. | 51 | 51 |
 |  | [25. Enterprise architecture](https://sophie-pyxis.github.io/sopa-architecture-formation/#n25) | Connect strategy, regulation and systems across the whole company. | 84 | 84 |
 | **[Manager](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/manager.html)** | [26. People](https://sophie-pyxis.github.io/sopa-architecture-formation/#n26) | Look after the people who work with you, with fair criteria and respect. | 24 | 24 |

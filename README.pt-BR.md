@@ -20,9 +20,9 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 <!-- niveis:top -->
-O curso tem 1.330 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
+O curso tem 1.331 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**717 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**718 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -50,7 +50,7 @@ O curso tem 1.330 aulas em nove degraus de carreira, do estágio à diretoria, e
 |  | [20. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
 |  | [21. Desenhar, integrar e resistir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n21) | Ligar sistemas de vários times e aguentar a queda de um deles. | 54 | 28 |
 |  | [22. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n22) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 34 | 34 |
-| **[Principal](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/principal.html)** | [23. Decidir e julgar desenhos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n23) | Decidir por escrito, julgar o desenho dos outros e transformar regra em conferência. | 18 | 18 |
+| **[Principal](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/principal.html)** | [23. Decidir e julgar desenhos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n23) | Decidir por escrito, julgar o desenho dos outros e transformar regra em conferência. | 19 | 19 |
 |  | [24. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n24) | Escolher o estilo, modernizar sem parar e proteger o que importa. | 51 | 51 |
 |  | [25. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n25) | Ligar a estratégia, a norma e os sistemas da empresa inteira. | 84 | 84 |
 | **[Gerência](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/gerencia.html)** | [26. Gente](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n26) | Cuidar de quem trabalha com você, com critério e respeito. | 24 | 24 |
