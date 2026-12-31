@@ -223,6 +223,27 @@ O roteiro é da aula. Ele funciona com papel.
 Em uma planilha, a função da distribuição binomial dá $\Pr[N_w \le 3]$ direto. Ponha a sua equipe em $c$, a sua chance de estar livre em $p$ e o trabalho médio em $s$. Depois compare o tempo previsto com o que o quadro mostrou no mês. Se o real for muito maior, há fila que não está na conta: uma etapa com uma pessoa só, itens que nascem maiores do que se diz, ou gente dividida com outra equipe.
 :::
 
+## Se agentes escrevem, o limite se muda para a mesa de quem revisa
+A conta desta parte usa $c$, o número de pessoas que tocam os itens. Um time que põe agentes de IA para escrever em paralelo costuma aumentar o $c$ na cabeça e esquecer uma etapa. O agente abre a mudança em minutos. Alguém ainda precisa ler, entender e responder por ela.
+
+Faça a conta com números inventados. Duas pessoas revisam com cuidado três mudanças por dia cada uma: saem 6. Os agentes, soltos, abrem 9. Sobram 3 por dia. Em 20 dias úteis há 60 mudanças à espera, e a que chegar agora esperará $60/6 = 10$ dias. Ninguém trabalhou mal.
+
+Agora ponha um teto: no máximo 12 mudanças à espera de leitura. Quando a décima segunda chega, os agentes param de abrir. As entregas continuam em 6 por dia, porque quem manda nelas é a leitura. A espera nunca passa de $12/6 = 2$ dias. O teto custou zero entregas e devolveu oito dias.
+
+```svg alt="Gráfico de 20 dias. A fila sem teto sobe em reta até 60 mudanças. A fila com teto sobe até 12 no quarto dia e fica ali" legenda="A linha vermelha é a fila de leitura quando os agentes não param. A verde é a mesma equipe, com teto de 12. Os números são inventados; a altura é a espera."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">O teto não tira entrega. Tira espera.</text><path d="M44 50V208H364" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M44.0 208.0L344.0 58.0" stroke="#fb8b8b" stroke-width="3.5" fill="none"/><path d="M44.0 208.0L104.0 178.0H344.0" stroke="#34d399" stroke-width="3.5" fill="none"/><text x="352.0" y="64.0" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">60</text><text x="352.0" y="184.0" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">12</text><g transform="translate(72 56) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="102" y="68" font-size="15" fill="#fb8b8b" text-anchor="start">sem teto:</text><text x="102" y="88" font-size="15" fill="#fb8b8b" text-anchor="start">espera de 10 dias</text><text x="338" y="200" font-size="15" fill="#34d399" text-anchor="end">com teto: 2 dias</text><text x="44" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="194.0" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="344.0" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><text x="200" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">dias úteis</text><text x="36" y="46" font-size="15" fill="#a9b7c6" text-anchor="start">à espera de leitura</text><g transform="translate(60 264) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="92" y="282" font-size="15" fill="#e6edf3" text-anchor="start">Nos dois casos, saem 6 por dia.</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="5s" repeatCount="indefinite" path="M44.0 208.0L344.0 58.0"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="5s" repeatCount="indefinite" path="M44.0 208.0L104.0 178.0H344.0"/></circle></svg>
+```
+
+Três estudos de 2026 olharam para essa mesa, todos com projetos públicos.
+
+- **A leitura afrouxa com a repetição.** Haoran Yu e colegas seguiram 400 pessoas que revisaram, cada uma, dez ou mais mudanças feitas por agentes, em sete meses. Das primeiras às últimas revisões de cada pessoa, a aprovação subiu de 27,9% para 42,4%, e os comentários por revisão caíram 22%. Da primeira para a segunda metade, o tempo até a revisão passou de 3,9 para 13,5 horas [@yu2026, p. 1-3]. O grupo lê isso como hábito sob carga crescente, e avisa que não mediu a qualidade do código: se os agentes melhoraram, aprovar mais seria razoável [@yu2026, p. 4].
+- **Pôr outra máquina para revisar não fecha a conta.** Kowshik Chowdhury e colegas compararam mudanças comentadas por gente e por programas de revisão. Entraram 68% das primeiras e 45% das segundas [@chowdhury2026, p. 1 e 3]. É uma associação: mudanças que ninguém quis ler podem ter ficado com a máquina por isso mesmo.
+- **Mais rápido não veio junto com melhor.** Em 1,02 milhão de mudanças de 207 projetos, as revisões iniciadas por agentes decidiam mais depressa em dois dos três modos de adoção, sem ganho de qualidade medida, e apareciam mais ligadas a mudanças grandes demais [@zhong2026, p. 1, 9 e 11].
+
+Na prática da autora, quem põe agentes em paralelo combina **quatro tetos antes de começar**: quantos trabalham ao mesmo tempo, quantas mudanças podem esperar leitura, uma nova tentativa por parte e duas rodadas de conserto. O que passa do teto vai para uma pessoa, com os dois lados em meia página. O motivo é que consertar em círculo gasta e piora. O preço é ver agente parado, o que incomoda quem pagou por ele. Não use em exploração livre, com verba já aprovada e nada indo para o ar. A única nova tentativa e as duas rodadas são números dela, sem estudo por trás. O teto de um agente só, em passos e dinheiro, é de [aula:limiteagente].
+
+**Em uma frase:** conte como equipe quem consegue responder pela mudança, e ponha o limite na frente dessa pessoa.
+
 # linhas
 ## O limite não some com a fila: ele a muda de lugar
 Eis a objeção mais séria a tudo o que foi dito, e Bento, da biblioteca, a faria melhor do que ninguém. "Antes, meu pedido ficava 18 dias dentro do quadro. Agora fica 8 dentro e 10 fora. O que eu ganhei?"
@@ -339,6 +360,59 @@ Esta é a parte que decide se as pessoas vão respeitar o número. Hélio termin
 Escreva a lista **antes**, em ordem: destravar um item parado; ajudar a terminar o mais velho; revisar o que espera revisão; melhorar algo que travou a equipe no mês; estudar uma parte que só uma pessoa conhece. A última é a que mais rende e a primeira a ser esquecida: cada pessoa que aprende outra etapa aumenta a chance de que um item livre encontre alguém livre, que é exatamente o que a fórmula mede.
 
 Há uma teoria por trás. Hopp e Spearman lembram que toda variação acaba amortecida por alguma coisa: estoque, tempo ou capacidade. Quem baixa o estoque sem pôr nada no lugar paga em atraso. A Toyota, quando reduziu o estoque, deixou de propósito um intervalo de duas horas entre os turnos [@hopp2004]. A folga das pessoas, no limite, tem esse papel. **Ela é o preço do prazo curto, e não um desperdício a eliminar.** Uma chefia que quer limite baixo e ninguém parado está pedindo duas coisas que se excluem.
+
+## Quem decide lê o quadro por onde a bola está
+Uma diretora abre o quadro e vê 19 itens em andamento. Parece bastante trabalho. O número não diz a única coisa que ela pode mudar: **de quem cada item espera alguma coisa**.
+
+Na prática da autora, todo item aberto tem a bola na mão de uma pessoa, e o quadro que sobe para a liderança é agrupado por essa mão, e não por coluna. Quatro grupos servem para quase tudo: conosco, em trabalho; à espera de leitura; à espera de outra organização; à espera de quem está lendo o quadro.
+
+```svg alt="Quatro faixas com 4, 8, 5 e 2 cartões: conosco, à espera de leitura, à espera do parceiro e à espera de quem lê. Cada faixa traz o gesto que pede" legenda="Cada quadradinho é um item aberto. A cor diz de quem é a bola; a última linha da faixa diz o que quem lidera pode fazer."
+<svg viewBox="0 0 400 366" font-family="system-ui"><rect width="400" height="366" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">19 abertos pedem quatro gestos diferentes</text><rect x="12" y="40" width="376" height="66" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 61) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="60" y="61" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">conosco, em trabalho</text><rect x="60" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="82" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="104" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="126" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><text x="376" y="81" font-size="20" fill="#6aaeff" text-anchor="end" font-weight="700">4</text><text x="60" y="99" font-size="15" fill="#6aaeff" text-anchor="start">deixe trabalhar</text><rect x="12" y="114" width="376" height="66" rx="8" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 135) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="60" y="135" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">à espera de leitura</text><rect x="60" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="82" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="104" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="126" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="148" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="170" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="192" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="214" y="143" width="16" height="12" rx="3" fill="#facc15"/><text x="376" y="155" font-size="20" fill="#facc15" text-anchor="end" font-weight="700">8</text><text x="60" y="173" font-size="15" fill="#facc15" text-anchor="start">proteja horas de leitura</text><rect x="12" y="188" width="376" height="66" rx="8" fill="#2f2447" stroke="#c084fc" stroke-width="2"/><g transform="translate(24 209) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="60" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">à espera do parceiro</text><rect x="60" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="82" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="104" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="126" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="148" y="217" width="16" height="12" rx="3" fill="#c084fc"/><text x="376" y="229" font-size="20" fill="#c084fc" text-anchor="end" font-weight="700">5</text><text x="60" y="247" font-size="15" fill="#c084fc" text-anchor="start">telefone, com o pedido pronto</text><rect x="12" y="262" width="376" height="66" rx="8" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(24 283) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="60" y="283" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">à espera de quem lê</text><rect x="60" y="291" width="16" height="12" rx="3" fill="#fb8b8b"/><rect x="82" y="291" width="16" height="12" rx="3" fill="#fb8b8b"/><text x="376" y="303" font-size="20" fill="#fb8b8b" text-anchor="end" font-weight="700">2</text><text x="60" y="321" font-size="15" fill="#fb8b8b" text-anchor="start">decida</text><rect class="move" x="12" y="40" width="376" height="66" rx="9" fill="none" stroke="#e6edf3" stroke-width="3"><animate attributeName="y" values="40;114;188;262;40" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".7 0 .3 1;.7 0 .3 1;.7 0 .3 1;.7 0 .3 1" keyTimes="0.000;0.250;0.500;0.750;1.000"/></rect><text x="200" y="354" font-size="15" fill="#a9b7c6" text-anchor="middle">4 + 8 + 5 + 2 = 19</text></svg>
+```
+
+O porquê: cada grupo pede uma ação diferente. No primeiro, a liderança deixa trabalhar. No segundo, protege horas de leitura. No terceiro, telefona. No quarto, decide. Uma barra de progresso junta os quatro e não pede nada a ninguém.
+
+O preço é o desconforto. O último grupo tem o cargo de quem lê, e na primeira semana alguém achará que é cobrança. Avise antes, em particular. E não use quando a equipe tem três pessoas e a chefia senta ao lado: a pergunta em voz alta custa menos. A mesma pergunta, aplicada à fila de uma pessoa só, está em [aula:semanaespecialista].
+
+## O pedido que já chega preenchido sai mais depressa da mesa dos outros
+Itens à espera de outra organização são os que mais envelhecem dentro do limite. A equipe não consegue terminá-los, e eles ocupam vaga. O que dá para mudar é o pedido.
+
+Na prática da autora, antes de pedir algo a quem cuida de outro sistema, a equipe olha tudo o que já consegue ver sozinha. Depois manda a lista com três marcas: **pronto, só confirme**; **confirme que continua valendo**; **falta fazer**. A contagem vai no alto.
+
+```svg alt="À esquerda, um pedido vazio com vinte linhas iguais. À direita, o mesmo pedido em três grupos: 15 prontos, 3 a confirmar e 2 a fazer" legenda="Os dois pedidos têm as mesmas vinte linhas. No da direita, quem recebe vê primeiro o que falta e quando cada coisa foi conferida."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Vinte linhas que são dois trabalhos</text><rect x="12" y="40" width="112" height="216" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(24 50) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="56" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">pedido</text><text x="56" y="80" font-size="15" fill="#a9b7c6" text-anchor="start">vazio</text><rect x="24" y="94.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="101.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="109.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="116.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="124.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="132.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="139.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="147.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="154.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="162.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="170.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="177.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="185.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="192.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="200.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="208.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="215.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="223.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="230.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="238.4" width="88" height="3.6" rx="1.8" fill="#475569"/><path d="M130 148H148" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M156 148l-10 -6v12z" fill="#a9b7c6"/><rect x="162" y="40" width="226" height="66" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(170 61) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="202" y="81" font-size="20" fill="#34d399" text-anchor="start" font-weight="700">15</text><text x="232" y="68" font-size="14" fill="#e6edf3" text-anchor="start">prontos, só confirme</text><text x="232" y="90" font-size="14" fill="#34d399" text-anchor="start">visto em 3 de março</text><rect x="162" y="114" width="226" height="66" rx="8" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(170 135) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="202" y="155" font-size="20" fill="#facc15" text-anchor="start" font-weight="700">3</text><text x="232" y="142" font-size="14" fill="#e6edf3" text-anchor="start">ainda valem? confirme</text><text x="232" y="164" font-size="14" fill="#facc15" text-anchor="start">visto em janeiro</text><rect x="162" y="188" width="226" height="66" rx="8" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(170 209) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="202" y="229" font-size="20" fill="#fb8b8b" text-anchor="start" font-weight="700">2</text><text x="232" y="216" font-size="14" fill="#e6edf3" text-anchor="start">falta fazer</text><text x="232" y="238" font-size="14" fill="#fb8b8b" text-anchor="start">só você consegue</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M130 148H156"/></circle><text x="200" y="284" font-size="15" fill="#a9b7c6" text-anchor="middle">A contagem no alto muda o tamanho do favor.</text></svg>
+```
+
+- **Por que funciona.** Quem recebe vê que faltam dois itens, e não vinte. E percebe que alguém fez a própria parte antes de pedir.
+- **O preço.** Cerca de um dia de verificação, gasto antes de qualquer resposta. E o risco de marcar como pronto o que se supôs. Por isso cada linha leva a data em que foi vista e como.
+- **Quando não usar.** Se olhar exige um acesso que você não tem, peça o acesso. E se a outra pessoa precisa pensar do zero, a lista pronta estreita a conversa cedo demais.
+
+Há um perigo do outro lado: a linha marcada como pronta convida ao sim sem leitura. Peça que a pessoa **ache o erro** em uma linha escolhida por ela, no lugar de confirmar as vinte.
+
+## O que cobra enquanto se espera fica para o fim
+Nem todo item aberto custa o mesmo. Um rascunho parado custa espaço no quadro. Uma sala reservada, uma licença contratada ou um espaço separado no sistema do vizinho cobram por dia, com ou sem uso. Quem "adianta" essa etapa abre uma torneira na casa de alguém.
+
+```svg alt="Duas linhas do tempo até o uso. Na de cima, a reserva começa em janeiro e a área do custo cresce até o fim. Na de baixo, começa na véspera e a área é pequena" legenda="O foguete é o dia do uso. A área colorida é o que se acumula na conta de alguém enquanto nada é usado."
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quem reserva cedo paga a espera inteira</text><text x="16" y="54" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">reserva em janeiro</text><path d="M20 116H372" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M48 116L340 69V116Z" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(36 122) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><g transform="translate(330 122) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="16" y="166" font-size="15" fill="#a9b7c6" text-anchor="start">custa no espaço do vizinho por meses</text><text x="16" y="190" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">reserva na véspera do uso</text><path d="M20 252H372" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M296 252L340 245V252Z" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(284 258) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><g transform="translate(330 258) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="16" y="302" font-size="15" fill="#a9b7c6" text-anchor="start">custa pouco; se falhar, a margem é curta</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="5s" repeatCount="indefinite" path="M48 116H340"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="5s" repeatCount="indefinite" path="M296 252H340"/></circle></svg>
+```
+
+Na prática da autora, a equipe marca em cada sequência o passo que **começa a cobrar assim que existe** e o põe por último, encostado no uso. Se o uso atrasar alguns dias, desfaz e refaz. O preço é uma corrida no final, com pouca margem se o passo falhar. Não use quando o prazo de obtenção é longo ou incerto: aí peça cedo, escreva quem vigia e em que dia se desiste.
+
+O limite de itens não vê essa diferença, porque conta 1 para cada um. Um sinal ao lado do cartão resolve: uma torneira desenhada, o valor por dia e de quem é a conta.
+
+## Trazer e usar são dois cartões, porque andam em dois ritmos
+"Integrar o sistema da catraca" parece um item. São dois trabalhos. Trazer o dado do parceiro até uma cópia conferida depende dele e muda pouco. Usar o dado em uma tela depende de vocês e muda toda semana. Em um cartão só, o ritmo do pior manda nos dois, e o item fica meses na coluna do meio.
+
+Na prática da autora, o primeiro cartão fecha quando a cópia foi conferida por quem é dono da origem. O segundo só abre depois disso. Ganha-se um item que termina. Paga-se com uma entrega que ninguém consegue mostrar em uma tela, e é preciso dizer isso à direção no dia em que o cartão nasce. Em uma prova que será jogada fora na sexta, junte os dois.
+
+## O que manda na conta da leitura: quantas vezes ou quanto?
+Antes de fixar um teto para quem revisa, a autora faz uma pergunta que serve a qualquer custo: **qual variável manda aqui, o número de vezes ou o volume?** Na leitura de mudanças, as duas pesam. Há um preço fixo para começar, que é lembrar o assunto e abrir o contexto. E há um preço por linha.
+
+Suponha 15 minutos para começar e 1 minuto a cada 10 linhas. Dez mudanças de 30 linhas custam $10 \times (15 + 3) = 180$ minutos. Uma só, de 300 linhas, custa $15 + 30 = 45$. A conta parece mandar juntar tudo. Ela esquece que ninguém lê bem 300 linhas de uma vez, e que uma mudança com quatro assuntos volta inteira quando um deles está errado.
+
+O uso honesto da conta é outro: **atacar o preço fixo**. Dez mudanças do mesmo assunto, lidas em seguida pela mesma pessoa, pagam o começo uma vez: $15 + 10 \times 3 = 45$ minutos. O ganho vem da ordem da fila, e não do tamanho do pacote. Os minutos são inventados. Cronometre cinco revisões suas antes de usar os da aula. Se a fila tem três itens por semana, não vale a pena medir.
+
+**Em uma frase:** o limite diz quantos; a bola, o pedido, a torneira e o corte dizem quais merecem a vaga.
 
 # quebre
 ## Aviões no portão: um limite que deu certo, e por quê
@@ -471,6 +545,51 @@ Uma versão: "Os três entraram, e hoje há 15 abertos. Cada pedido passou de un
 
 **Um degrau acima.** Quem é principal não anuncia um limite antes de conversar com quem tem poder para furá-lo, e trata um polegar em e-mail como leitura, não como acordo. Uma diretora se pergunta quantas regras aprovou sem notar que valiam para ela. A sala não mediu o que Ataliba disse na sexta. Mediu quem entrou pela porta na segunda.
 
+## Do pedido ao resultado: a ferrovia com 19 cartões abertos
+O caso é composto e fictício, com números inventados. Uma ferrovia turística vende passeios de trem na serra. A equipe de sistemas tem quatro pessoas que constroem e duas que revisam. Rosimeire é a gerente. Belarmino é o principal. Graciela dirige a operação.
+
+**O pedido.** Em março, Graciela escreve: "quero a venda pela internet pronta para o feriado de junho. Vi que há 19 itens andando, ótimo. O que falta para acelerar?". Dois meses antes, a equipe tinha começado a usar agentes de IA para escrever. Os itens abertos foram de 7 a 19. As entregas ficaram em 5 por semana, como antes.
+
+**O que Rosimeire vê.** Pela lei de Little, de [aula:littleproc], 19 itens com 5 saídas por semana dão 3,8 semanas por item. Com 7, davam 1,4. A equipe parecia quase três vezes mais ocupada e estava quase três vezes mais lenta. Ela reagrupa o quadro pela bola: 4 em trabalho, 8 à espera de leitura, 5 à espera do parceiro das catracas, 2 à espera da própria Graciela.
+
+**As opções, com o que cada uma piora.**
+
+- **Contratar mais uma pessoa para construir.** Aumenta a pilha de leitura, que já tem 8.
+- **Aprovar com a revisão automática.** Abre a porta e perde o que só Iolene sabe: que dois trilhos têm horário de manutenção e não podem ser vendidos.
+- **Limite 8 no total, com no máximo 3 à espera de leitura.** Obriga a ficar pouco mais de duas semanas sem abrir nada, porque são 11 itens a terminar e saem 5 por semana.
+
+### O que foi dito na sala
+Belarmino foi contra o limite. "Os agentes são a primeira coisa em anos que nos deixa tentar três desenhos no lugar de um. Vocês vão desligar isso para o quadro ficar bonito." Ele tinha razão em um ponto: tentar três desenhos melhorou a tela de venda.
+
+Iolene, que revisa, falou por último. "Eu aprovei onze mudanças ontem. Consigo explicar quatro." Ninguém respondeu por alguns segundos.
+
+Graciela perguntou se aquilo era um pedido de mais prazo. Rosimeire respondeu com a troca: "É um pedido de duas decisões suas, que estão paradas há nove dias, e de duas semanas sem começo novo. O feriado continua de pé. O que sai é a loja de lembranças". Graciela decidiu os dois itens ali. Não gostou de perder a loja e disse isso.
+
+### O que ficou por escrito
+- Limite 8, até 30 de junho. No máximo 3 à espera de leitura. Quem quiser abrir o quarto ajuda a ler um.
+- Tentativas com vários desenhos continuam, fora do quadro, com teto de dois dias. Só o escolhido vira item. Dono: Belarmino.
+- O pedido ao parceiro sai preenchido até quinta. Dona: Rosimeire.
+- A loja de lembranças volta à lista de fora. Decidiu: Graciela, com o motivo ao lado.
+- Um dia por semana, uma terceira pessoa aprende a revisar com Iolene. Nesse dia, constrói-se menos.
+
+### O que ninguém previu
+**Os itens incharam.** Com três vagas de leitura, cada mudança passou a trazer dois ou três assuntos, "para aproveitar". Na terceira semana, combinaram um assunto por item. O corte pequeno é de [aula:prpequeno].
+
+**A torneira estava aberta.** Laurindo, que cuida das catracas no parceiro, respondeu ao pedido em dois dias e contou outra coisa. Belarmino tinha pedido, em janeiro, um espaço no sistema deles para guardar as passagens até a primeira cópia. A cópia nunca veio, e o espaço encheu. "Eu ia ligar para reclamar. Como o pedido chegou direito, resolvi responder primeiro." A reserva foi desfeita no mesmo dia e refeita em maio, na véspera do uso.
+
+### O resultado, e quem pagou
+Seis semanas depois do acerto, havia 8 itens abertos e tinham saído 33, ou 5,5 por semana. Cada um levava perto de sete dias úteis, contra 19. A venda abriu quatro dias antes do feriado.
+
+```svg alt="Barras de antes e depois. Abertos: de 19 para 8. Dias úteis por item: de 19 para 7. Saídas por semana: de 5 para 5,5" legenda="Compare cada linha da esquerda para a direita. As duas primeiras encolhem muito. A terceira quase não muda, e isso é o esperado."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Menos da metade aberta, quase o mesmo saindo</text><text x="150" y="54" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">antes</text><text x="310" y="54" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">depois</text><g transform="translate(8 80) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /><path d="M3 10h18" /><path d="M10 3v18" /></g><text x="38" y="88" font-size="15" fill="#e6edf3" text-anchor="start">itens</text><text x="38" y="108" font-size="15" fill="#e6edf3" text-anchor="start">abertos</text><rect x="112" y="76" width="122" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="76" width="51" height="30" rx="5" fill="#34d399"/><text x="240.60000000000002" y="97" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">19</text><text x="330.2" y="97" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">8</text><g transform="translate(8 144) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="38" y="152" font-size="15" fill="#e6edf3" text-anchor="start">dias</text><text x="38" y="172" font-size="15" fill="#e6edf3" text-anchor="start">por item</text><rect x="112" y="140" width="122" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="140" width="47" height="30" rx="5" fill="#34d399"/><text x="240.60000000000002" y="161" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">19</text><text x="325.72" y="161" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">7</text><g transform="translate(8 208) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="38" y="216" font-size="15" fill="#e6edf3" text-anchor="start">saem por</text><text x="38" y="236" font-size="15" fill="#e6edf3" text-anchor="start">semana</text><rect x="112" y="204" width="32" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="204" width="35" height="30" rx="5" fill="#34d399"/><text x="151.0" y="225" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">5</text><text x="314.2" y="225" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">5,5</text><path d="M262 62V252" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/><rect class="move" x="4" y="70" width="392" height="46" rx="9" fill="none" stroke="#e6edf3" stroke-width="3"><animate attributeName="y" values="70;134;198;70" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".7 0 .3 1;.7 0 .3 1;.7 0 .3 1" keyTimes="0.000;0.333;0.667;1.000"/></rect><text x="200" y="284" font-size="15" fill="#a9b7c6" text-anchor="middle">Seis semanas, números inventados.</text></svg>
+```
+
+Os dois tempos vêm da divisão de abertos por saídas. Valem quando o ritmo é estável, e o começo do limite não era: leia como ordem de grandeza. A meia entrega a mais por semana pode ter vindo da terceira revisora, da loja que saiu ou do acaso de seis semanas.
+
+**Quem ganhou.** Quem comprou passagem, Iolene e o parceiro, que recuperou o espaço. **Quem perdeu.** A equipe da loja, que esperou até agosto. Belarmino, que passou a ver os agentes parados parte do dia e levou um mês para achar isso aceitável. E Graciela, que ficou duas semanas sem uma novidade para contar ao conselho.
+
+**Hora de mudar.** Se a terceira pessoa revisar sozinha, o teto de leitura sobe para 4 ou 5. Se a fila de fora passar de 20, a conversa deixa de ser sobre limite e passa a ser sobre gente ou escopo.
+
 ## Quando não usar um limite
 - **Quando esperar fora é mais perigoso que esperar dentro.** O caso das ambulâncias.
 - **Quando os tamanhos são muito desiguais e ninguém pode cortá-los.** Primeiro as vagas por tamanho.
@@ -494,6 +613,75 @@ Preenchido para a equipe fictícia da biblioteca. O que protege o limite são as
 | O que publicamos toda sexta | Entregues na semana, idade do mais velho, tamanho da fila de fora, exceções do mês |
 | O que não fazemos | Contar itens por pessoa |
 | Quando mudamos o número | Em 27 de fevereiro, de um em um, com os números na mesa |
+
+## A folha que sobe para a direção, preenchida e em branco
+Uma página, toda sexta, com a mesma ordem. Esta é a da ferrovia, na semana em que o limite começou.
+
+| Campo | Preenchido |
+|---|---|
+| Uma decisão, de quem, até quando | Vender ou não os vagões abertos em dia de chuva. Graciela, até terça |
+| Abertos e limite | 14 abertos, limite 8. Sem abrir nada até o dia 9 |
+| Onde está a bola | Conosco 4, leitura 6, parceiro 3, direção 1 |
+| O mais velho | Cadastro de grupos, 31 dias. Espera o parceiro desde o dia 2 |
+| O que cobra enquanto espera | Nada, depois que a reserva no parceiro foi desfeita |
+| Fila de fora | 14 pedidos; saem cerca de 5 por semana |
+| O que saiu e já se usa | Escolha de assento, desde quarta |
+| O que não sabemos | Se a leitura aguenta 3 vagas na semana do feriado |
+
+A linha do que não sabemos é a que mais custa escrever e a que evita a surpresa. Para copiar:
+
+```
+Quadro para quem decide. Semana de ____.
+Decisão que peço: ____. De quem: ____. Até: ____.
+Se a decisão não vier: ____.
+Abertos: ____. Limite: ____. Exceções no mês: ____.
+A bola: conosco ____, leitura ____, outra organização ____, quem lê esta folha ____.
+O mais velho: ____, com ____ dias. Espera: ____.
+Cobra enquanto espera: ____, por dia: ____. De quem é a conta: ____. Desfazer em: ____.
+Fila de fora: ____ pedidos. Saem por semana: ____.
+Saiu e já se usa: ____.
+O que não sabemos: ____.
+```
+
+## Três cargos olham o mesmo quadro
+A situação é a da ferrovia: 19 abertos, 8 à espera de leitura. O que cada cargo faz, e o que não deve fazer pelos outros:
+
+- **Principal.** Corta o trabalho em partes que se leem sozinhas; diz o que pode ir a agentes e o que fica em uma mão; prepara a segunda e a terceira pessoa que revisa. **Não** fixa o limite sem a gerente, nem negocia com a direção pelas costas dela.
+- **Gerente.** Combina o limite, a exceção e a fila de fora; protege horas de leitura; leva a decisão a quem decide. **Não** escolhe o desenho técnico para caber no prazo, nem revisa no lugar de quem falta.
+- **Diretora.** Decide o que sai; cumpre o limite que aprovou; paga a revisão junto com a ferramenta. **Não** escolhe o próximo cartão, nem telefona para quem constrói pedindo "só este".
+
+A parte do **não** é a mais desrespeitada, e quase sempre por gentileza. A gerente que revisa à noite para ajudar esconde da diretora que falta gente. A diretora que liga para quem constrói resolve um caso e desfaz o acordo de todos. A delegação em si é de [aula:delegar].
+
+## O que a IA prepara no quadro, e o que alguém assina
+**Ela rascunha.** A folha de sexta a partir dos cartões, o pedido preenchido ao parceiro, o aviso a quem ficou de fora.
+
+**Ela compara.** O quadro de hoje com o da semana passada: o que não se mexeu, o que mudou de dono sem ninguém dizer, que cartão tem dois assuntos no título.
+
+**Ela acha.** Itens que esperam a mesma pessoa, e reservas que cobram sem uso.
+
+**A pessoa decide e assina.** O limite, o que sai, quem espera, cada frase que vai a outra organização. O resumo de "por que está parado" também: a máquina lê o cartão, e não a conversa do corredor. Se ela escrever que alguém "não respondeu", confira antes. A pessoa pode estar de folga.
+
+**Como se confere.** Escolha três cartões por sorteio, abra os originais e compare com a folha. Some os grupos da bola: o total precisa bater com os abertos. Peça que cada "parado por" traga a frase do cartão em que se apoia. Sem frase, vira "não sabemos".
+
+## A semana que vem, em 2 horas e 40 minutos
+- **Segunda, 40 min.** Contar tudo o que começou e não terminou, com as esperas, e agrupar pela bola.
+- **Terça, 45 min.** Escolher o item mais velho parado em outra organização e refazer o pedido com as três marcas.
+- **Quarta, 20 min.** Perguntar, item por item, o que cobra enquanto espera, e desfazer uma reserva.
+- **Quinta, 25 min.** Conversar a sós com quem tem poder para furar o limite, antes de anunciá-lo.
+- **Sexta, 30 min.** Escrever a folha e ler em voz alta uma vez.
+
+Se só houver tempo para um dia, faça a segunda-feira. O número que aparece costuma mudar a conversa da semana inteira.
+
+::: exercicio Vinte agentes e uma gerente contente
+Uma equipe tem três pessoas que revisam 4 mudanças por dia cada uma. Os agentes abrem 15. A gerente mostra à diretora: "abrimos 25% mais do que entregamos em janeiro". Calcule a fila depois de 10 dias úteis e a espera de quem chega nesse dia. Escolha um teto de leitura para que ninguém espere mais de um dia e meio. Escreva a frase que a gerente deveria levar no lugar da que levou.
+:::
+::: solucao
+Saem $3 \times 4 = 12$ por dia e entram 15: a fila cresce 3 por dia. Em 10 dias são 30, e a espera é $30/12 = 2{,}5$ dias. Para um dia e meio, o teto é $12 \times 1{,}5 = 18$.
+
+A frase: "Entregamos 12 por dia, o mesmo que a leitura aguenta. O que abrimos a mais está em uma fila de 30. Proponho parar em 18 e usar o tempo dos agentes para preparar testes. A sua decisão é se vale formar uma quarta pessoa para revisar".
+
+**Correção, de 0 a 5.** Acha 12, 30 e 2,5 (1). Acha o teto de 18 (1). Fala de entregues, e não de abertos (1). Diz o que os agentes fazem quando o teto fecha (1). Termina com uma decisão que é mesmo da diretora (1).
+:::
 
 ## As conversas difíceis, com as palavras
 **Com quem quer "só começar".** "Começo hoje e entrego em três semanas, ou começo na quinta e entrego em duas. Qual você prefere?" As contas são da sua equipe; a pergunta serve a qualquer uma.

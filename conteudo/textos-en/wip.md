@@ -223,6 +223,27 @@ The plan is this lesson's. It works with paper.
 In a spreadsheet, the binomial distribution function gives $\Pr[N_w \le 3]$ directly. Put your team in $c$, your chance of being free in $p$ and the average work in $s$. Then compare the predicted time with what the board showed this month. If the real one is much longer, there is a queue the sum leaves out: a stage with a single person, items that turn out larger than people say, or people shared with another team.
 :::
 
+## If agents do the writing, the limit moves to the reviewer's desk
+The sum in this part uses $c$, the number of people who work on the items. A team that sets AI agents to write in parallel tends to raise $c$ in its head and forget a stage. The agent opens the change in minutes. Someone still has to read it, understand it and answer for it.
+
+Do the sum with made-up numbers. Two people each review three changes a day with care: 6 go out. The agents, left alone, open 9. That leaves 3 a day. After 20 working days there are 60 changes waiting, and one that arrives now will wait $60/6 = 10$ days. Nobody worked badly.
+
+Now set a cap: no more than 12 changes waiting to be read. When the twelfth arrives, the agents stop opening. Deliveries stay at 6 a day, because reading is what governs them. The wait never goes above $12/6 = 2$ days. The cap cost no deliveries and gave back eight days.
+
+```svg alt="Chart over 20 days. The queue with no cap climbs in a straight line to 60 changes. The capped queue climbs to 12 on day four and stays there" legenda="The red line is the reading queue when the agents never stop. The green one is the same team with a cap of 12. The numbers are made up; height is waiting."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">The cap costs no delivery. It cuts the wait.</text><path d="M44 50V208H364" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M44.0 208.0L344.0 58.0" stroke="#fb8b8b" stroke-width="3.5" fill="none"/><path d="M44.0 208.0L104.0 178.0H344.0" stroke="#34d399" stroke-width="3.5" fill="none"/><text x="352.0" y="64.0" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">60</text><text x="352.0" y="184.0" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">12</text><g transform="translate(72 56) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="102" y="68" font-size="15" fill="#fb8b8b" text-anchor="start">no cap:</text><text x="102" y="88" font-size="15" fill="#fb8b8b" text-anchor="start">a 10-day wait</text><text x="338" y="200" font-size="15" fill="#34d399" text-anchor="end">capped: 2 days</text><text x="44" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="194.0" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="344.0" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><text x="200" y="250" font-size="15" fill="#a9b7c6" text-anchor="middle">working days</text><text x="36" y="46" font-size="15" fill="#a9b7c6" text-anchor="start">waiting to be read</text><g transform="translate(60 264) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="92" y="282" font-size="15" fill="#e6edf3" text-anchor="start">Either way, 6 go out each day.</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="5s" repeatCount="indefinite" path="M44.0 208.0L344.0 58.0"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="5s" repeatCount="indefinite" path="M44.0 208.0L104.0 178.0H344.0"/></circle></svg>
+```
+
+Three studies from 2026 looked at that desk, all of them in public projects.
+
+- **Reading loosens with repetition.** Haoran Yu and colleagues followed 400 people who had each reviewed ten or more changes made by agents, over seven months. From each person's first reviews to their last, approval rose from 27.9% to 42.4%, and comments per review fell by 22%. From the first half to the second, the time until review went from 3.9 to 13.5 hours [@yu2026, p. 1-3]. The group reads this as habit under a growing load, and warns that it did not measure the quality of the code: if the agents improved, approving more would be reasonable [@yu2026, p. 4].
+- **Setting another machine to review does not close the gap.** Kowshik Chowdhury and colleagues compared changes commented on by people with changes commented on by review programs. Of the first group, 68% were merged; of the second, 45% [@chowdhury2026, p. 1 and 3]. It is an association: changes nobody wanted to read may have been left to the machine for that very reason.
+- **Faster did not come with better.** Across 1.02 million changes in 207 projects, reviews started by agents reached a decision sooner in two of the three patterns of adoption, with no gain in measured quality, and were more often linked to changes that were too large [@zhong2026, p. 1, 9 and 11].
+
+In the author's practice, anyone who runs agents in parallel agrees **four caps before starting**: how many work at once, how many changes may wait to be read, one retry per part, and two rounds of repair. Whatever goes over the cap goes to a person, with both sides on half a page. The reason is that repairing in circles spends money and makes things worse. The price is watching an agent sit idle, which bothers whoever paid for it. Do not use this for open exploration with an approved budget and nothing going live. The single retry and the two rounds are her numbers, with no study behind them. The cap for one agent alone, in steps and money, belongs to [aula:limiteagente].
+
+**In one sentence:** count as the team the people who can answer for the change, and put the limit in front of them.
+
 # linhas
 ## The limit does not make the queue vanish: it moves it
 Here is the most serious objection to everything said so far, and Bento, from the library, would put it better than anybody. "Before, my request spent 18 days inside the board. Now it spends 8 inside and 10 outside. What did I gain?"
@@ -339,6 +360,59 @@ This is the part that decides whether people will respect the number. Hélio has
 Write the list **beforehand**, in order: unblock a stopped item; help to finish the oldest; review whatever is waiting for review; improve something that held the team up this month; study a part that only one person knows. The last yields the most and is the first to be forgotten: each person who learns another stage raises the chance that a free item meets a free person, which is exactly what the formula measures.
 
 There is a theory behind this. Hopp and Spearman remind us that all variation ends up being absorbed by something: stock, time or capacity. Whoever lowers the stock without putting anything in its place pays in delay. When Toyota reduced its stock, it deliberately left a two-hour gap between shifts [@hopp2004]. People's slack, under a limit, plays that part. **It is the price of a short lead time, and not a waste to be removed.** A manager who wants a low limit and nobody idle is asking for two things that exclude each other.
+
+## Whoever decides reads the board by who has the ball
+A director opens the board and sees 19 items in progress. It looks like plenty of work. The number leaves out the one thing she can change: **who each item is waiting for**.
+
+In the author's practice, every open item has the ball in one person's hands, and the board that goes up to the leadership is grouped by those hands and not by column. Four groups cover almost everything: with us, being worked on; waiting to be read; waiting for another organisation; waiting for whoever is reading the board.
+
+```svg alt="Four bands with 4, 8, 5 and 2 cards: with us, waiting to be read, waiting for the partner and waiting for the reader. Each band carries the move it asks for" legenda="Each small square is an open item. The colour says who has the ball; the last line in each band says what a leader can do."
+<svg viewBox="0 0 400 366" font-family="system-ui"><rect width="400" height="366" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">19 open items ask for four different moves</text><rect x="12" y="40" width="376" height="66" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 61) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="60" y="61" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">with us, being worked on</text><rect x="60" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="82" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="104" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><rect x="126" y="69" width="16" height="12" rx="3" fill="#6aaeff"/><text x="376" y="81" font-size="20" fill="#6aaeff" text-anchor="end" font-weight="700">4</text><text x="60" y="99" font-size="15" fill="#6aaeff" text-anchor="start">let people work</text><rect x="12" y="114" width="376" height="66" rx="8" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 135) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="60" y="135" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">waiting to be read</text><rect x="60" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="82" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="104" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="126" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="148" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="170" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="192" y="143" width="16" height="12" rx="3" fill="#facc15"/><rect x="214" y="143" width="16" height="12" rx="3" fill="#facc15"/><text x="376" y="155" font-size="20" fill="#facc15" text-anchor="end" font-weight="700">8</text><text x="60" y="173" font-size="15" fill="#facc15" text-anchor="start">protect reading hours</text><rect x="12" y="188" width="376" height="66" rx="8" fill="#2f2447" stroke="#c084fc" stroke-width="2"/><g transform="translate(24 209) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="60" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">waiting for the partner</text><rect x="60" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="82" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="104" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="126" y="217" width="16" height="12" rx="3" fill="#c084fc"/><rect x="148" y="217" width="16" height="12" rx="3" fill="#c084fc"/><text x="376" y="229" font-size="20" fill="#c084fc" text-anchor="end" font-weight="700">5</text><text x="60" y="247" font-size="15" fill="#c084fc" text-anchor="start">call, with the request ready</text><rect x="12" y="262" width="376" height="66" rx="8" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(24 283) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="60" y="283" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">waiting for whoever reads this</text><rect x="60" y="291" width="16" height="12" rx="3" fill="#fb8b8b"/><rect x="82" y="291" width="16" height="12" rx="3" fill="#fb8b8b"/><text x="376" y="303" font-size="20" fill="#fb8b8b" text-anchor="end" font-weight="700">2</text><text x="60" y="321" font-size="15" fill="#fb8b8b" text-anchor="start">decide</text><rect class="move" x="12" y="40" width="376" height="66" rx="9" fill="none" stroke="#e6edf3" stroke-width="3"><animate attributeName="y" values="40;114;188;262;40" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".7 0 .3 1;.7 0 .3 1;.7 0 .3 1;.7 0 .3 1" keyTimes="0.000;0.250;0.500;0.750;1.000"/></rect><text x="200" y="354" font-size="15" fill="#a9b7c6" text-anchor="middle">4 + 8 + 5 + 2 = 19</text></svg>
+```
+
+The reason: each group asks for a different action. In the first, leaders let people work. In the second, they protect reading hours. In the third, they pick up the phone. In the fourth, they decide. A progress bar mixes all four and asks nothing of anyone.
+
+The price is discomfort. The last group carries the job title of the person reading, and in the first week someone will take it as a reproach. Warn them beforehand, in private. And do not use it when the team has three people and the manager sits beside them: asking out loud costs less. The same question, applied to one person's queue, is in [aula:semanaespecialista].
+
+## A request that arrives already filled in leaves other people's desks sooner
+Items waiting for another organisation are the ones that age most inside the limit. The team cannot finish them, and they take up a place. What you can change is the request.
+
+In the author's practice, before asking anything of the people who look after another system, the team checks everything it can already see for itself. Then it sends the list with three marks: **done, please confirm**; **confirm it still holds**; **still to do**. The count goes at the top.
+
+```svg alt="On the left, a blank request with twenty identical lines. On the right, the same request in three groups: 15 done, 3 to confirm and 2 to do" legenda="Both requests have the same twenty lines. On the right, the person receiving it sees first what is missing and when each thing was checked."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Twenty lines, two real jobs</text><rect x="12" y="40" width="112" height="216" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(24 50) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="56" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">blank</text><text x="56" y="80" font-size="15" fill="#a9b7c6" text-anchor="start">request</text><rect x="24" y="94.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="101.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="109.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="116.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="124.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="132.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="139.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="147.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="154.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="162.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="170.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="177.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="185.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="192.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="200.4" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="208.0" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="215.6" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="223.2" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="230.8" width="88" height="3.6" rx="1.8" fill="#475569"/><rect x="24" y="238.4" width="88" height="3.6" rx="1.8" fill="#475569"/><path d="M130 148H148" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M156 148l-10 -6v12z" fill="#a9b7c6"/><rect x="162" y="40" width="226" height="66" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(170 61) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="202" y="81" font-size="20" fill="#34d399" text-anchor="start" font-weight="700">15</text><text x="232" y="68" font-size="14" fill="#e6edf3" text-anchor="start">done, please confirm</text><text x="232" y="90" font-size="14" fill="#34d399" text-anchor="start">seen on 3 March</text><rect x="162" y="114" width="226" height="66" rx="8" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(170 135) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="202" y="155" font-size="20" fill="#facc15" text-anchor="start" font-weight="700">3</text><text x="232" y="142" font-size="14" fill="#e6edf3" text-anchor="start">confirm they still hold</text><text x="232" y="164" font-size="14" fill="#facc15" text-anchor="start">seen in January</text><rect x="162" y="188" width="226" height="66" rx="8" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(170 209) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="202" y="229" font-size="20" fill="#fb8b8b" text-anchor="start" font-weight="700">2</text><text x="232" y="216" font-size="14" fill="#e6edf3" text-anchor="start">still to do</text><text x="232" y="238" font-size="14" fill="#fb8b8b" text-anchor="start">only you can</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M130 148H156"/></circle><text x="200" y="284" font-size="15" fill="#a9b7c6" text-anchor="middle">The count at the top changes the favour.</text></svg>
+```
+
+- **Why it works.** The person receiving it sees that two items are missing, and not twenty. They also notice that someone did their own part before asking.
+- **The price.** About a day of checking, spent before any answer comes. And the risk of marking as done what you only assumed. That is why each line carries the date it was seen, and how.
+- **When not to use it.** If looking requires access you do not have, ask for the access. And if the other person needs to think from scratch, a ready-made list narrows the conversation too soon.
+
+There is a danger on the other side: a line marked as done invites a yes without reading. Ask the person to **find the mistake** in one line of their choice, in place of confirming all twenty.
+
+## What charges you while you wait goes last
+Open items do not all cost the same. A draft that has stalled costs space on the board. A booked room, a licence under contract or space set aside in a neighbour's system charges by the day, used or not. Anyone who "gets ahead" with that step opens a tap in someone else's house.
+
+```svg alt="Two timelines ending at use. On top, the reservation starts in January and the cost area grows to the end. Below, it starts the day before and the area is small" legenda="The rocket marks the day of use. The coloured area is what builds up on someone's bill while nothing is used."
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Reserve early and you pay for the whole wait</text><text x="16" y="54" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">reserved in January</text><path d="M20 116H372" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M48 116L340 69V116Z" fill="#3f2020" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(36 122) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><g transform="translate(330 122) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="16" y="166" font-size="15" fill="#a9b7c6" text-anchor="start">costs the neighbour space for months</text><text x="16" y="190" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">reserved the day before use</text><path d="M20 252H372" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M296 252L340 245V252Z" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(284 258) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><g transform="translate(330 258) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="16" y="302" font-size="15" fill="#a9b7c6" text-anchor="start">costs little; if it fails, time is short</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="5s" repeatCount="indefinite" path="M48 116H340"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="5s" repeatCount="indefinite" path="M296 252H340"/></circle></svg>
+```
+
+In the author's practice, the team marks in every sequence the step that **starts to charge as soon as it exists** and puts it last, right before use. If the use slips by a few days, they undo it and do it again. The price is a rush at the end, with little margin if the step fails. Do not use this when it takes a long or uncertain time to obtain: in that case ask early, write down who is watching, and on what day you give up.
+
+The limit on items does not see this difference, because it counts 1 for each. A sign beside the card solves it: a drawing of a tap, the amount per day and whose bill it is.
+
+## Bringing and using are two cards, because they move at two speeds
+"Integrate the ticket gate system" looks like one item. It is two pieces of work. Bringing the partner's data in, until there is a checked copy, depends on them and changes little. Using the data on a screen depends on you and changes every week. On a single card the slower pace rules both, and the item sits for months in the middle column.
+
+In the author's practice, the first card closes when the copy has been checked by whoever owns the source. The second opens only after that. You gain an item that finishes. You pay with a delivery nobody can show on a screen, and you need to tell the leadership so on the day the card is created. In a trial that will be thrown away on Friday, put the two together.
+
+## What governs the cost of reading: how many times, or how much?
+Before setting a cap for reviewers, the author asks a question that works for any cost: **which variable is in charge here, the number of times or the volume?** In reading changes, both count. There is a fixed price for starting, which is remembering the subject and opening the context. And there is a price per line.
+
+Suppose 15 minutes to start and 1 minute for every 10 lines. Ten changes of 30 lines cost $10 \times (15 + 3) = 180$ minutes. A single one of 300 lines costs $15 + 30 = 45$. The sum seems to tell you to bundle everything. It forgets that nobody reads 300 lines well in one go, and that a change with four subjects comes back whole when one of them is wrong.
+
+The honest use of the sum is different: **go after the fixed price**. Ten changes on the same subject, read one after another by the same person, pay for the start once: $15 + 10 \times 3 = 45$ minutes. The gain comes from the order of the queue, and not from the size of the bundle. The minutes are made up. Time five of your own reviews before using the ones here. If the queue has three items a week, measuring is not worth the trouble.
+
+**In one sentence:** the limit says how many; the ball, the request, the tap and the split say which ones deserve the place.
 
 # quebre
 ## Aircraft at the gate: a limit that worked, and why
@@ -471,6 +545,51 @@ One version: "The three are in, and today there are 15 open. Each request has go
 
 **One step up.** A principal does not announce a limit before talking to whoever has the power to break it, and treats a thumb in an email as a sign of reading, not as an agreement. A director asks herself how many rules she has approved without noticing that they applied to her. The room did not measure what Ataliba said on Friday. It measured who came through the door on Monday.
 
+## From request to result: the railway with 19 open cards
+The case is composite and fictional, with made-up numbers. A tourist railway sells train trips in the hills. The systems team has four people who build and two who review. Rosimeire is the manager. Belarmino is the principal. Graciela runs the operation.
+
+**The request.** In March, Graciela writes: "I want online sales ready for the June bank holiday. I saw there are 19 items moving, great. What do you need to go faster?" Two months earlier the team had started using AI agents to write. Open items had gone from 7 to 19. Deliveries had stayed at 5 a week, as before.
+
+**What Rosimeire sees.** By Little's law, from [aula:littleproc], 19 items with 5 going out each week makes 3.8 weeks per item. With 7, it was 1.4. The team looked nearly three times busier and was nearly three times slower. She regroups the board by who has the ball: 4 being worked on, 8 waiting to be read, 5 waiting for the ticket gate partner, 2 waiting for Graciela herself.
+
+**The options, and what each one makes worse.**
+
+- **Hire one more person to build.** It adds to the reading pile, which already has 8.
+- **Approve on the automatic review.** It opens the door and loses what only Iolene knows: that two tracks have maintenance hours and cannot be sold.
+- **A limit of 8 in total, with no more than 3 waiting to be read.** It means a little over two weeks without starting anything, because there are 11 items to finish and 5 go out each week.
+
+### What was said in the room
+Belarmino was against the limit. "The agents are the first thing in years that lets us try three designs in place of one. You are going to switch that off so the board looks tidy." He was right about one thing: trying three designs had improved the sales screen.
+
+Iolene, who reviews, spoke last. "I approved eleven changes yesterday. I can explain four." Nobody answered for a few seconds.
+
+Graciela asked whether this was a request for more time. Rosimeire replied with the trade: "It is a request for two decisions of yours, which have been waiting nine days, and for two weeks with no new starts. The bank holiday stands. What comes out is the souvenir shop." Graciela decided both items there and then. She did not like losing the shop, and she said so.
+
+### What was written down
+- Limit of 8, until 30 June. No more than 3 waiting to be read. Anyone who wants to open a fourth helps to read one.
+- Trials with several designs carry on, off the board, capped at two days. Only the chosen one becomes an item. Owner: Belarmino.
+- The request to the partner goes out filled in by Thursday. Owner: Rosimeire.
+- The souvenir shop goes back to the outside list. Decided by: Graciela, with the reason beside it.
+- One day a week, a third person learns to review with Iolene. On that day, less gets built.
+
+### What nobody foresaw
+**The items swelled.** With three reading places, each change began to carry two or three subjects, "to make the most of it". In the third week they agreed on one subject per item. Cutting small belongs to [aula:prpequeno].
+
+**The tap was open.** Laurindo, who looks after the gates at the partner, answered the request in two days and had something else to say. In January, Belarmino had asked for space in their system to hold the tickets until the first copy. The copy never came, and the space filled up. "I was going to ring and complain. As the request came in properly, I decided to answer it first." The reservation was undone the same day and made again in May, the day before it was used.
+
+### The result, and who paid
+Six weeks after the agreement there were 8 open items and 33 had gone out, or 5.5 a week. Each took close to seven working days, against 19. Sales opened four days before the bank holiday.
+
+```svg alt="Before and after bars. Open: from 19 to 8. Working days per item: from 19 to 7. Out each week: from 5 to 5.5" legenda="Compare each row from left to right. The first two shrink a lot. The third hardly moves, and that is what to expect."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Far less open, about the same going out</text><text x="150" y="54" font-size="15" fill="#a9b7c6" text-anchor="middle" font-weight="700">before</text><text x="310" y="54" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">after</text><g transform="translate(8 80) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /><path d="M3 10h18" /><path d="M10 3v18" /></g><text x="38" y="88" font-size="15" fill="#e6edf3" text-anchor="start">open</text><text x="38" y="108" font-size="15" fill="#e6edf3" text-anchor="start">items</text><rect x="112" y="76" width="122" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="76" width="51" height="30" rx="5" fill="#34d399"/><text x="240.60000000000002" y="97" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">19</text><text x="330.2" y="97" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">8</text><g transform="translate(8 144) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="38" y="152" font-size="15" fill="#e6edf3" text-anchor="start">days</text><text x="38" y="172" font-size="15" fill="#e6edf3" text-anchor="start">per item</text><rect x="112" y="140" width="122" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="140" width="47" height="30" rx="5" fill="#34d399"/><text x="240.60000000000002" y="161" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">19</text><text x="325.72" y="161" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">7</text><g transform="translate(8 208) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="38" y="216" font-size="15" fill="#e6edf3" text-anchor="start">out each</text><text x="38" y="236" font-size="15" fill="#e6edf3" text-anchor="start">week</text><rect x="112" y="204" width="32" height="30" rx="5" fill="#5b6b7f"/><rect x="272" y="204" width="35" height="30" rx="5" fill="#34d399"/><text x="151.0" y="225" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">5</text><text x="314.2" y="225" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">5.5</text><path d="M262 62V252" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/><rect class="move" x="4" y="70" width="392" height="46" rx="9" fill="none" stroke="#e6edf3" stroke-width="3"><animate attributeName="y" values="70;134;198;70" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".7 0 .3 1;.7 0 .3 1;.7 0 .3 1" keyTimes="0.000;0.333;0.667;1.000"/></rect><text x="200" y="284" font-size="15" fill="#a9b7c6" text-anchor="middle">Six weeks, made-up numbers.</text></svg>
+```
+
+Both times come from dividing open items by items going out. They hold when the pace is steady, and the start of the limit was not: read them as an order of magnitude. The extra half delivery a week may have come from the third reviewer, from the shop that was dropped or from the luck of six weeks.
+
+**Who gained.** The people who bought tickets, Iolene, and the partner, who got the space back. **Who lost.** The shop team, who waited until August. Belarmino, who now saw the agents idle for part of the day and took a month to find that acceptable. And Graciela, who went two weeks without news to tell the board of directors.
+
+**Time to change.** If the third person can review alone, the reading cap rises to 4 or 5. If the outside queue goes above 20, the conversation stops being about a limit and becomes one about people or scope.
+
 ## When not to use a limit
 - **When waiting outside is more dangerous than waiting inside.** The case of the ambulances.
 - **When sizes are very unequal and nobody can cut them.** First, places by size.
@@ -494,6 +613,75 @@ Filled in for the fictional library team. What protects the limit is the lines a
 | What we publish every Friday | Delivered this week, age of the oldest, size of the queue outside, this month's exceptions |
 | What we do not do | Count items per person |
 | When we change the number | On 27 February, one at a time, with the figures on the table |
+
+## The sheet that goes up to the leadership, filled in and blank
+One page, every Friday, always in the same order. This one is the railway's, in the week the limit began.
+
+| Field | Filled in |
+|---|---|
+| One decision, whose, by when | Whether to sell the open carriages on rainy days. Graciela, by Tuesday |
+| Open items and limit | 14 open, limit 8. Nothing new until the 9th |
+| Who has the ball | Us 4, reading 6, partner 3, leadership 1 |
+| The oldest | Group bookings, 31 days. Waiting for the partner since the 2nd |
+| What charges while it waits | Nothing, since the reservation at the partner was undone |
+| Outside queue | 14 requests; about 5 go out each week |
+| What went out and is in use | Seat selection, since Wednesday |
+| What we do not know | Whether reading can cope with 3 places in the holiday week |
+
+The line about what we do not know is the hardest to write and the one that prevents the surprise. To copy:
+
+```
+Board for whoever decides. Week of ____.
+Decision I am asking for: ____. Whose: ____. By: ____.
+If the decision does not come: ____.
+Open: ____. Limit: ____. Exceptions this month: ____.
+The ball: us ____, reading ____, another organisation ____, whoever reads this ____.
+The oldest: ____, at ____ days. Waiting for: ____.
+Charges while it waits: ____, per day: ____. Whose bill: ____. Undo on: ____.
+Outside queue: ____ requests. Out per week: ____.
+Out and in use: ____.
+What we do not know: ____.
+```
+
+## Three roles look at the same board
+The situation is the railway's: 19 open, 8 waiting to be read. What each role does, and what it should not do for the others:
+
+- **Principal.** Cuts the work into parts that can be read on their own; says what can go to agents and what stays in one pair of hands; prepares the second and third reviewer. **Does not** set the limit without the manager, or negotiate with the leadership behind her back.
+- **Manager.** Agrees the limit, the exception and the outside queue; protects reading hours; takes the decision to whoever decides. **Does not** pick the technical design to fit the date, or review in place of the person who is missing.
+- **Director.** Decides what comes out; keeps to the limit she approved; pays for review along with the tool. **Does not** choose the next card, or ring the people who build asking for "only this one".
+
+The **does not** half is the one most often ignored, nearly always out of kindness. The manager who reviews at night to help hides from the director that people are missing. The director who rings someone who builds solves one case and undoes everyone's agreement. Delegation itself belongs to [aula:delegar].
+
+## What AI prepares on the board, and what a person signs
+**It drafts.** Friday's sheet from the cards, the filled-in request to the partner, the note to whoever was left out.
+
+**It compares.** Today's board with last week's: what has not moved, what changed owner without anyone saying, which card has two subjects in its title.
+
+**It finds.** Items waiting for the same person, and reservations that charge without being used.
+
+**A person decides and signs.** The limit, what comes out, who waits, and every sentence that goes to another organisation. The summary of "why this is stuck" too: the machine reads the card, and not the conversation in the corridor. If it writes that someone "did not reply", check first. They may be on leave.
+
+**How to check.** Draw three cards by lot, open the originals and compare them with the sheet. Add up the groups by ball: the total must match the open items. Ask for every "stuck because" to bring the sentence on the card that supports it. With no sentence, it becomes "we do not know".
+
+## Next week, in 2 hours and 40 minutes
+- **Monday, 40 min.** Count everything started and not finished, waits included, and group it by who has the ball.
+- **Tuesday, 45 min.** Pick the oldest item stuck at another organisation and redo the request with the three marks.
+- **Wednesday, 20 min.** Ask, item by item, what charges while it waits, and undo one reservation.
+- **Thursday, 25 min.** Talk alone with whoever has the power to break the limit, before announcing it.
+- **Friday, 30 min.** Write the sheet and read it aloud once.
+
+If there is time for only one day, do Monday. The number that appears usually changes the conversation for the whole week.
+
+::: exercicio Twenty agents and a happy manager
+A team has three people who each review 4 changes a day. The agents open 15. The manager shows the director: "we open 25% more than we delivered in January". Work out the queue after 10 working days and the wait for a change that arrives that day. Choose a reading cap so that nobody waits more than a day and a half. Write the sentence the manager should take in place of the one she took.
+:::
+::: solucao
+$3 \times 4 = 12$ go out each day and 15 come in: the queue grows by 3 a day. In 10 days that is 30, and the wait is $30/12 = 2.5$ days. For a day and a half, the cap is $12 \times 1.5 = 18$.
+
+The sentence: "We deliver 12 a day, which is what reading can take. The extra we open is in a queue of 30. I propose stopping at 18 and using the agents' time to prepare tests. Your decision is whether it is worth training a fourth person to review."
+
+**Marking, from 0 to 5.** Finds 12, 30 and 2.5 (1). Finds the cap of 18 (1). Talks about delivered, and not opened (1). Says what the agents do when the cap closes (1). Ends with a decision that really is the director's (1).
+:::
 
 ## The difficult conversations, in words
 **With somebody who wants "only a start".** "I start today and deliver in three weeks, or I start on Thursday and deliver in two. Which would you prefer?" The figures are your team's; the question serves any team.
