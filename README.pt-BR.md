@@ -22,14 +22,14 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 <!-- niveis:top -->
 O curso tem 1.330 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**716 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**717 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
 | Degrau | Módulo | O que você aprende a fazer | Aulas | Até a pesquisa |
 |---|---|---|---:|---:|
 | **[Estágio](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/estagio.html)** | [1. Primeiros passos em Python](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n1) | Escrever e entender os seus primeiros programas. | 33 | 5 |
-|  | [2. Guardar, organizar e pedir ajuda](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n2) | Lidar com listas e arquivos, guardar o trabalho e pedir ajuda cedo. | 32 | 5 |
+|  | [2. Guardar, organizar e pedir ajuda](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n2) | Lidar com listas e arquivos, guardar o trabalho e pedir ajuda cedo. | 32 | 6 |
 | **[Júnior](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/junior.html)** | [3. Funções, erros, testes e tipos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n3) | Entregar uma peça pequena que você consegue provar. | 37 | 4 |
 |  | [4. Objetos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n4) | Juntar dado e comportamento sem complicar. | 20 | 1 |
 |  | [5. Código com o time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Mudar o código que outras pessoas também mudam. | 23 | 1 |
