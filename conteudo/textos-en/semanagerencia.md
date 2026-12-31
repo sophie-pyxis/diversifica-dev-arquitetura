@@ -188,6 +188,32 @@ Notice that three of them change the arrangement and the last changes the life o
 
 At a large Brazilian steelmaker, Magnus Emmendoerfer's research recorded a sister case: meetings that ran over and stretched the manager's day, until arriving early or leaving late became customary [@emmendoerfer2004, p. 123]. No rule required it. Custom was enough.
 
+## Whose court is the ball in?
+Nazaré's to-do list had 34 items, all looking alike. In the author's practice, the first tidying is not by deadline or by importance. It is a question: **who has to make the next move?** Each item is with one person only. What is waiting for you goes on one side; what you are waiting for from somebody goes on the other.
+
+```svg alt="Two columns. Waits for you: Rosaura, priority; Bruna, a time; HR, the job grade. You wait for: the printer, the date; Evaristo, a reply; Ciro, acceptance. A ball passes between the two" legenda="Each item sits on one side only. The ball changes hands when somebody writes, not when somebody thinks about it."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="12" y="12" width="182" height="232" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(24 24) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="56" y="42" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">waits for you</text><rect x="22" y="62" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="32" y="89" font-size="15" fill="#e6edf3" text-anchor="start">Rosaura: priority</text><rect x="22" y="120" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="32" y="147" font-size="15" fill="#e6edf3" text-anchor="start">Bruna: a time</text><rect x="22" y="178" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="32" y="205" font-size="15" fill="#e6edf3" text-anchor="start">HR: the job grade</text><rect x="206" y="12" width="182" height="232" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(218 24) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="250" y="42" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">you wait for</text><rect x="216" y="62" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="226" y="89" font-size="15" fill="#e6edf3" text-anchor="start">printer: the date</text><rect x="216" y="120" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="226" y="147" font-size="15" fill="#e6edf3" text-anchor="start">Evaristo: a reply</text><rect x="216" y="178" width="162" height="44" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="226" y="205" font-size="15" fill="#e6edf3" text-anchor="start">Ciro: acceptance</text><circle class="pulso" r="7" fill="#facc15"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M188 128H212"/></circle><text x="12" y="274" font-size="15" fill="#fb8b8b" text-anchor="start">On the left: answer today, or say when.</text><text x="12" y="300" font-size="15" fill="#6aaeff" text-anchor="start">On the right: remind them on the agreed day.</text></svg>
+```
+
+The split removes a false weight. Of the 34 items, only nine depended on a move by her. The others were not her delay; they were things to remember on the right day. "Can you tell me by Thursday?" sends the ball across with a date.
+
+The start of the day uses the same list. Three actions, in this order: the one that frees somebody else, the one due today, the one only you can do. Each has its first two-minute step written beside it. "Sort out the priority" does not get started. "Open Rosaura's message and answer A or B" does.
+
+**The price.** Ten minutes a day, and the embarrassment of seeing how many items are stuck on your side. **When not to use it.** A matter that two people need to think through together has no ball; it has a booked time.
+
+## Who answers when the door is closed
+Wednesday's ninety-minute block worked because Mirela took the questions. The agreement fits into five rows, and serves for a morning or for two weeks' holiday.
+
+| Question | Wednesday morning | Yours |
+|---|---|---|
+| Who answers for me? | Mirela, from 8.30 to 10 | |
+| What does she decide without calling me? | The order between two requests; who repairs what | |
+| What waits? | Hiring and money | |
+| What makes me open the door? | A book on its way to the printer with a mistake; a person at risk | |
+| Where is what she will need? | The list of who looks after each system, on the first page of the board | |
+
+The second row is the one that makes the difference. Without it, the stand-in becomes a switchboard: she writes everything down and hands it back at 10.01. And there is a sum to do with Mirela. If it is always her, Nazaré's closed door costs somebody else's morning. Take turns, and put the hours in the plan.
+
 ## Who received your hours
 Nazaré did one more sum, and it was the only one that embarrassed her. For each person on the team, she added up the minutes of one-to-one conversation over four weeks.
 
@@ -253,6 +279,153 @@ The scene shows what a priority list is. While every item fits, nobody has prior
 
 There is a limit the account does not hide: he was experienced and had someone to negotiate with. A manager in her fifth month may be told "make it fit". In that case the way out is to write down what will not be done, to the person who asked, with a date. How much work fits is worked out in [aula:cargatrabalho].
 
+## The queue that grew without anyone complaining
+Two months after the week of the book, Nazaré's team was given an artificial intelligence assistant that writes code. In four weeks, deliveries almost doubled. Evaristo sent congratulations. The number nobody was looking at was a different one.
+
+The case is fictional, with invented numbers.
+
+**The situation.** Before the assistant, 12 review requests came in each week. Each takes 35 minutes of careful reading: seven hours. Otávio has five hours a week for this, and Mirela, four. There was room to spare. Now 26 come in. That is fifteen hours of reading for the same nine.
+
+```svg alt="Two pipes. In the first, 12 requests go in and 12 come out. In the second, 26 go in through a wide part, review is still narrow, 15 come out and 11 stay" legenda="Compare the narrow part of the two pipes: it is the same. The tool widened the writing, and the reading stayed the size it was."
+<svg viewBox="0 0 400 322" font-family="system-ui"><rect width="400" height="322" fill="#0f1419"/><text x="12" y="28" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">Before: 12 requests a week</text><path d="M12 67.0H150L200 67H300V97H200L150 97.0H12Z" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="24" y="88" font-size="15" fill="#e6edf3" text-anchor="start">writing</text><text x="250" y="87" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">review</text><text x="350" y="88" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">12 out</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M90 82H212"/></circle><text x="12" y="130" font-size="15" fill="#a9b7c6" text-anchor="start">nothing stays behind</text><text x="12" y="166" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">With the assistant: 26 a week</text><path d="M12 187.0H150L200 205H300V235H200L150 253.0H12Z" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="24" y="226" font-size="15" fill="#e6edf3" text-anchor="start">writing</text><text x="250" y="225" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">review</text><text x="350" y="226" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">15 out</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M90 220H212"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M90 202H146"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2s" begin="-0.7s" repeatCount="indefinite" path="M90 238H146"/></circle><text x="12" y="278" font-size="15" fill="#fb8b8b" text-anchor="start">11 stay behind each week, silently</text><text x="12" y="308" font-size="15" fill="#a9b7c6" text-anchor="start">The middle pipe is the same size.</text></svg>
+```
+
+With nine hours, 15 requests come out. Eleven stay behind, every week. Nobody complained, because each person saw only their own request waiting. At the end of the fourth week, there were 44.
+
+```python rodar
+queue = 0
+for week in range(1, 8):
+    if week <= 4:
+        arrive, hours, minutes = 26, 9, 35
+    else:
+        arrive, hours, minutes = 11, 11, 30
+    leave = min(queue + arrive, hours * 60 // minutes)
+    queue += arrive - leave
+    print(f"week {week}: {arrive} arrive, {leave} leave, {queue} wait")
+```
+
+Swap the numbers for your own team's before going on. The third is the one almost nobody can tell you: how many minutes it takes to read a request with care.
+
+**How she noticed.** It was not the dashboard. It was the clock. Otávio's approvals were going out between 9 and 11 at night, because his day was already full. She asked. He said: "I'm coping". Mirela, the same afternoon, said something else: "I read the beginning and the end".
+
+**What research shows.** Feiyang Xu and colleagues studied Microsoft's open projects between 2020 and 2022, before and after a coding assistant. People with less experience began to deliver more. The most experienced group, the quarter who had contributed most before, reviewed 6.5% more and wrote 19% less code of their own [@xu2025, p. 1, 10-14]. It is a manuscript, about open source software and a tool much simpler than today's. The shape matches Otávio's: output rises in one place, and the bill arrives in another.
+
+The way out that everybody suggests is to have the machine review as well. The same group studied that with the arrival of an automatic reviewer, in 2025. Those who looked after the projects found themselves handling about 10% **more** requests and 14% more comments per request. Requests from people went in slightly faster; those from bots took longer [@xu2026, p. 14-17]. The authors conclude that the automatic reviewer helps with each request and weighs on the whole, because it attracts more requests. In another study, with developers at a large company, what people said helped was time and support for reviewing [@newman2026, abstract]. [aula:restricao] deals with the bottleneck as a matter of flow; here we look at the week of the person in charge.
+
+**What was said in the room.** Nazaré opened the meeting with the queue, not with a person.
+
+"We have 44 requests waiting. At today's pace, the last one in the queue waits three weeks."
+
+"Then we need to review faster", says Abel, who had eleven of the 44.
+
+"I can read it in twenty minutes if you like", says Otávio. "I can't promise I saw it."
+
+Caio asks: "What if we wrote less?".
+
+The room laughs. Nazaré does not. "For how long?"
+
+**The options.**
+
+| Way out | What it gains | What it makes worse |
+|---|---|---|
+| Ask Otávio and Mirela to speed up | No difficult conversation | Reading turns into a rubber stamp, and the mistake reaches the printer |
+| Let the automatic reviewer approve what looks small | The queue is gone in days | Nobody has read it; and a small thing, in a school book, may be an answer key |
+| Hire another reviewer | Solves it for longer | Takes months; teaching uses the hours of the same two people |
+| Write less until the queue falls, put review in the plan and train a third pair of eyes | Fits the team as it is | Three weeks of smaller deliveries; promises to Evaristo slip |
+
+**The decision.** The fourth, with four rules and a date for looking at them again.
+
+1. One request goes in for every two that come out, until the queue is down to 11.
+2. What has a right answer, such as format and a missing test, is checked by a program first. Reading fell from 35 to 30 minutes.
+3. Caio learns to review, with two hours a week in his plan, not on top of it.
+4. Whoever sends a request can explain any line, including the ones the machine wrote.
+
+```svg alt="A line that rises from 0 to 44 requests in four weeks and falls from 44 to 11 in the next three, after the new rule" legenda="The climb and the descent have the same slope. It took four weeks to fill and three to get back to 11, with the whole team writing less."
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><text x="12" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Requests waiting for review</text><path d="M52 230H380" fill="none" stroke="#334155" stroke-width="1"/><text x="44" y="235" font-size="15" fill="#a9b7c6" text-anchor="end">0</text><path d="M52 146H380" fill="none" stroke="#334155" stroke-width="1"/><text x="44" y="151" font-size="15" fill="#a9b7c6" text-anchor="end">20</text><path d="M52 62H380" fill="none" stroke="#334155" stroke-width="1"/><text x="44" y="67" font-size="15" fill="#a9b7c6" text-anchor="end">40</text><path d="M52 230L98 184L144 138L190 91L236 45" fill="none" stroke="#fb8b8b" stroke-width="4"/><path d="M236 45L282 91L328 138L374 184" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="52" cy="230" r="5" fill="#fb8b8b"/><text x="52" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><circle cx="98" cy="184" r="5" fill="#fb8b8b"/><text x="98" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><circle cx="144" cy="138" r="5" fill="#fb8b8b"/><text x="144" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><circle cx="190" cy="91" r="5" fill="#fb8b8b"/><text x="190" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><circle cx="236" cy="45" r="5" fill="#fb8b8b"/><text x="236" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><circle cx="282" cy="91" r="5" fill="#34d399"/><text x="282" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><circle cx="328" cy="138" r="5" fill="#34d399"/><text x="328" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><circle cx="374" cy="184" r="5" fill="#34d399"/><text x="374" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><text x="236" y="38" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">44</text><text x="344" y="206" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">11</text><text x="62" y="100" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">+11 a</text><text x="62" y="119" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">week</text><text x="316" y="96" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">new</text><text x="316" y="115" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">rule</text><text x="216" y="276" font-size="15" fill="#a9b7c6" text-anchor="middle">weeks</text><text x="12" y="304" font-size="15" fill="#34d399" text-anchor="start">One went in for every two that came out.</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" begin="0s" repeatCount="indefinite" path="M52 230L98 184L144 138L190 91L236 45L282 91L328 138L374 184"/></circle></svg>
+```
+
+**Who won and who lost.** Otávio got his evenings back. Evaristo lost three weeks on two features he had already announced; Nazaré told him the day before, with the sum in hand. Abel, who had been delivering most, felt the rule as distrust. The conversation with him began with the queue: "it was at 44, and you had no way of seeing it". He spent part of the three weeks writing the examples that the program now checks. Bruna gained something nobody had planned: with less hurry about, she started asking questions again.
+
+**What nobody foresaw.** When review began to move, the waiting changed address. The commissioning editors, who gave the final acceptance, started to receive 22 changes a week and could look at only 14. The squeeze had not gone. It had left the team and landed on people who were not at the meeting. Ciro was only called in the sixth week, and said, rightly, that it should have been the first.
+
+**What was left in writing.** Half a page: the four rules; a ceiling of 20 requests a week from then on; who looks at it again, and on what day; and the sentence Rosaura asked them to keep: "review is work in the plan, with hours and with a name".
+
+**The sign that it is time to change.** Two weeks in a row with more requests going in than coming out, at any stage. Acceptance counts too.
+
+::: limite A ceiling gets it wrong as well
+Limiting requests protects those who read and may punish the urgent repair. Nazaré's rule has a door: a mistake that is in a printed book goes to the front, and whoever sends it there writes down why. If the door is used every week, it has become the main entrance.
+:::
+
+## A stuck request has a time to go up
+The four rules deal with what comes in. What was missing was the request nobody looks at. The team agreed on a clock: **one working day without a reply, and the request passes to the next person on the list; two, and it reaches Nazaré.** The alert is automatic and says the same sentence to everybody.
+
+The agreement works because it was made beforehand. When Bruna, the newest, passes on a request stuck with Otávio, she is following the rule, not complaining about him. Without the clock, she would wait three days and apologise for bothering him.
+
+The price is one more alert, and the risk that Nazaré becomes the next queue. If more than two requests a week reach her, the problem is about hours again, and the sheet in the next section shows where.
+
+### Closing is not delivering
+During those three weeks, the board showed a record: 31 items completed. Nineteen were old leftovers, closed as housekeeping. In the author's practice, the report separates the two: **12 delivered, 19 closed without delivery, with a reason.** The smaller number is the one Rosaura can repeat to somebody. The other is good news too, as long as it appears under the right name.
+
+## The load against the hours that exist
+The queue grew because the review hours had never been added up. They were inside Otávio's kindness. In the author's practice, the manager does this sum every week, before accepting anything new: **hours asked for, by person, against hours that exist.**
+
+```svg alt="Bars for five people with project, review and support hours. Otávio adds up to 36, above the line at 32; Mirela 31, Caio 30, Abel 30 and Bruna 28" legenda="Only the first bar crosses the line. Look for its yellow part: that is review, which was in nobody's plan."
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><text x="12" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Hours asked for in the week, by person</text><path d="M293 34V274" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="72" y="64" font-size="15" fill="#e6edf3" text-anchor="end">Otávio</text><rect x="82.0" y="44" width="130.5" height="28" rx="3" fill="#6aaeff"/><text x="147" y="64" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">20</text><rect x="214.0" y="44" width="64.5" height="28" rx="3" fill="#facc15"/><text x="246" y="64" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">10</text><rect x="280.0" y="44" width="38.1" height="28" rx="3" fill="#94a3b8"/><text x="299" y="64" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">6</text><text x="386" y="64" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">36</text><text x="72" y="110" font-size="15" fill="#e6edf3" text-anchor="end">Mirela</text><rect x="82.0" y="90" width="143.7" height="28" rx="3" fill="#6aaeff"/><text x="154" y="110" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">22</text><rect x="227.2" y="90" width="31.5" height="28" rx="3" fill="#facc15"/><text x="243" y="110" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">5</text><rect x="260.2" y="90" width="24.9" height="28" rx="3" fill="#94a3b8"/><text x="273" y="110" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">4</text><text x="386" y="110" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">31</text><text x="72" y="156" font-size="15" fill="#e6edf3" text-anchor="end">Caio</text><rect x="82.0" y="136" width="156.9" height="28" rx="3" fill="#6aaeff"/><text x="160" y="156" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">24</text><rect x="240.4" y="136" width="38.1" height="28" rx="3" fill="#94a3b8"/><text x="259" y="156" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">6</text><text x="386" y="156" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">30</text><text x="72" y="202" font-size="15" fill="#e6edf3" text-anchor="end">Abel</text><rect x="82.0" y="182" width="196.5" height="28" rx="3" fill="#6aaeff"/><text x="180" y="202" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">30</text><text x="386" y="202" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">30</text><text x="72" y="248" font-size="15" fill="#e6edf3" text-anchor="end">Bruna</text><rect x="82.0" y="228" width="170.1" height="28" rx="3" fill="#6aaeff"/><text x="167" y="248" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">26</text><rect x="253.6" y="228" width="11.7" height="28" rx="3" fill="#94a3b8"/><text x="259" y="248" font-size="15" fill="#0b1220" text-anchor="middle" font-weight="700">2</text><text x="386" y="248" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">28</text><text x="293" y="291" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">32 hours</text><rect class="move" x="80" y="42" width="239.6" height="32" rx="5" fill="none" stroke="#fb8b8b" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect><rect x="12" y="310" width="18" height="18" rx="3" fill="#6aaeff"/><text x="37" y="325" font-size="15" fill="#e6edf3" text-anchor="start">project</text><rect x="134" y="310" width="18" height="18" rx="3" fill="#facc15"/><text x="159" y="325" font-size="15" fill="#e6edf3" text-anchor="start">review</text><rect x="256" y="310" width="18" height="18" rx="3" fill="#94a3b8"/><text x="281" y="325" font-size="15" fill="#e6edf3" text-anchor="start">support</text><text x="12" y="350" font-size="15" fill="#a9b7c6" text-anchor="start">Only one bar crosses the line.</text></svg>
+```
+
+The sheet for the fourth week, with five of the seven people:
+
+| Person | Project | Review | Support | Asked for | Exist | Difference |
+|---|---|---|---|---|---|---|
+| Otávio | 20 | 10 | 6 | 36 | 32 | −4 |
+| Mirela | 22 | 5 | 4 | 31 | 32 | 1 |
+| Caio | 24 | 0 | 6 | 30 | 32 | 2 |
+| Abel | 30 | 0 | 0 | 30 | 32 | 2 |
+| Bruna | 26 | 0 | 2 | 28 | 32 | 4 |
+
+The team's total fits: 155 hours asked for out of 160. That is why the dashboard was green. The trouble lives in one row, and the average hides it.
+
+Faced with a negative difference, there are three questions, to be asked **before** the week begins: what goes, what waits, what becomes a request to somebody else? The fourth answer, "he'll manage somehow", is the one given in silence.
+
+The blank sheet, for you to copy:
+
+| Person | Project | Review | Support | Meetings | Exist | Difference | What goes, waits or becomes a request |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+| | | | | | | | |
+
+**The price.** Twenty minutes on Friday, and one conversation a week that nobody wanted. **When not to use it.** Never to compare people: Bruna's 28 hours are not slack, they are the share of somebody who is learning. The sum of how much work fits in a team is in [aula:cargatrabalho].
+
+## The same queue, seen from three chairs
+| | Principal | Manager | Director |
+|---|---|---|---|
+| **Asks** | "What can a machine check on its own, and what needs a person?" | "Who is reading all this, and at what time of day?" | "We paid for the writing. Who paid for the reading?" |
+| **Does** | Separates what is a rule from what is judgement; defines where somebody signs | Adds up the load, limits what goes in, trains one more person, tells those who lose | Funds review and testing; stops celebrating volume alone |
+| **Does not do for the others** | Does not decide who on the team reviews | Does not choose alone what can skip a human reader | Does not order review to be cut to save the date |
+
+Rosaura had sent congratulations on the volume, along with Evaristo. When she saw the queue, she asked what she should have asked before: "has a person read this?". It is the cheapest question a director can ask about artificial intelligence.
+
+## The assistant in the manager's week
+Nazaré uses the assistant too, and her rule fits on one line: **it drafts, and she answers for every sentence that goes out.**
+
+| Task | What it prepares | What she decides | How she checks |
+|---|---|---|---|
+| Friday's report | Gathers what was closed, with a link to the proof | What is news, what is being asked for | Opens the proof behind every line that says "done" |
+| Load sheet | Adds up the board and points out who is over | What goes | Redoes one row by hand, with the person beside her |
+| Messages | Sorts them into "waits for you" and "you wait for" | The order and the reply | Rereads the ones it called unimportant, once a week |
+| Risk | Lists what has not changed for ten days | What deserves a conversation | Asks before writing that it is stuck |
+| One-to-one | Nothing | Everything | What somebody told her does not go into the tool |
+
+The mistake that taught the first row was a small one. The draft said "caption check completed". The record said "caption check: agreed with Mirela". One word changed, and Rosaura would have told the schools about a safeguard that did not exist yet.
+
+Since then, the report has had three parts, and the third is the one most people leave out.
+
+```svg alt="A sheet with three parts. Done, with proof: correction in all 31 schools, 31 receipts. Owed, with a date: caption check, agreed, starts on the 12th. I have not looked: the March books, which use the same routine" legenda="Read it from the bottom up. “I have not looked” is the part that makes Rosaura trust the other two."
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><rect x="28" y="8" width="344" height="356" rx="12" fill="#131b25" stroke="#475569" stroke-width="2"/><text x="48" y="38" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">Friday's report</text><g transform="translate(332 18) scale(1.08)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><rect x="44" y="54" width="312" height="88" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(56 80) scale(1.42)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="106" y="78" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">Done, with proof</text><text x="106" y="103" font-size="15" fill="#e6edf3" text-anchor="start">correction in all 31 schools:</text><text x="106" y="125" font-size="15" fill="#e6edf3" text-anchor="start">31 receipts</text><rect x="44" y="154" width="312" height="88" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(56 180) scale(1.42)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="106" y="178" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">Owed, with a date</text><text x="106" y="203" font-size="15" fill="#e6edf3" text-anchor="start">caption check:</text><text x="106" y="225" font-size="15" fill="#e6edf3" text-anchor="start">agreed, starts on the 12th</text><rect x="44" y="254" width="312" height="88" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(56 280) scale(1.42)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="106" y="278" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">I have not looked</text><text x="106" y="303" font-size="15" fill="#e6edf3" text-anchor="start">the March books, which</text><text x="106" y="325" font-size="15" fill="#e6edf3" text-anchor="start">use the same routine</text><rect class="move" x="44" y="254" width="312" height="88" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect></svg>
+```
+
+**The price.** Rosaura read "I have not looked" and asked why not. The answer was a choice in plain sight: looking at the March books costs two days of Tomás's time. She chose to pay. **When not to use it.** If your boss punishes people who show a hole, agree with her first, in private, what the three parts mean.
+
 ## The other week, the one that went wrong
 So as not to sell you a model diary, here is Nazaré's previous week. She answered everything the same day. She accepted three "quick" meetings that were not hers. She wrote the job advert on Sunday. She cancelled Bruna. By Friday her inbox was empty and no decision had been taken.
 
@@ -277,6 +450,17 @@ Use one sheet. Write at the end of each half-day, and not after each task.
 | | | | | |
 
 On the Friday of the second week, answer the four questions from the start. Then choose **one** change. Two already compete with each other, and you will not know which one worked.
+
+## The following week, in minutes
+| Day | What to do | Minutes | What remains |
+|---|---|---|---|
+| Monday | Split the list into "waits for you" and "you wait for" | 25 | Two columns, with dates in the second |
+| Tuesday | Count what is waiting for review or acceptance, and for how long | 20 | Two numbers: how many go in and how many come out |
+| Wednesday | Sit with the person who reviews most and time one reading | 35 | The minutes per request, measured |
+| Thursday | Make next week's load sheet | 25 | One decision about what goes |
+| Friday | The report in three parts | 20 | Done, owed, I have not looked |
+
+That is 125 minutes. Wednesday teaches the most, because it shows the reading from the inside. Do not bring the stopwatch as an inspector would: ask the person to hold it.
 
 ## Exercises
 ::: exercicio 1. Sort it, and be suspicious
@@ -327,6 +511,20 @@ One example: "The science book went out with the wrong caption on figure 12. Tom
 Compare them. The second says which mistake, who found it, what was decided, what changed in the system, what stopped and what is being asked for. It does not say the week was tough.
 :::
 
+::: exercicio Ivete's queue
+Ivete's team, at a dairy cooperative, receives 30 review requests a week. Two people review, with six hours each, and each reading takes 40 minutes. a) How many stay behind each week? b) The director proposes that the automatic reviewer should approve requests of up to ten lines, which are 12 of the 30. Does the queue go away? What do you ask before accepting? c) Write the message to the team, in up to five lines, without naming the person who writes most.
+:::
+
+::: solucao
+a) That is twelve hours, or 720 minutes: 18 readings. Twelve stay behind each week.
+
+b) The sum works out: 30 minus 12 is 18, which is what the two people can read. The question is a different one: what can a ten-line request spoil? One line can change a price or an expiry date. Ask for the list of the last twenty small requests and see how many touched something that reaches people outside. And agree on what to do if the automatic reviewer attracts more requests, as in the study cited [@xu2026, p. 14-17].
+
+c) An example: "Thirty requests come in each week and we can read 18. Nobody did anything wrong: writing got faster, and reading did not. Until the 20th, one request goes in for every two that come out. Anyone with free hours, come and see me, because there are test examples to write. On the 20th, we look at the number together."
+
+**Marking, from 0 to 5.** Correct sum (1). Notices that the proposal balances the sum and still needs examining (1). Chooses by the possible harm, not by the size (1). The message talks about the queue, not about a person (1). It has a rule and a date for looking again (1).
+:::
+
 ## A qualifying case: whose week is wrong?
 ::: exercicio 5. Two managers and a number
 Pitombeira's directors have received a survey based on a month of diaries. Nazaré has 21% of her time in meetings. Lourdes, who manages print production with 22 people on two shifts, has 48%. The consultant recommends that Lourdes "adopt Nazaré's model" and cut meetings by half.
@@ -374,7 +572,9 @@ Write an opinion of up to one page: what the data allow you to say, what they do
 
 **Ours.** Nazaré's whole week, with all its numbers, the table of where interruptions come from and the six diaries. They are material to compare with your own, and not data.
 
-**How far we read.** Of the eleven works in this lesson, four were read only in the abstract: the two on schools, the Swedish one and the one that observed an office. They are the very ones that measured time closely. Anyone using a number from them in a decision should open the paper.
+**The author's practice.** The ball on one side only, the load against the hours, the sheet on who answers in your absence and the report in three parts. The case of the queue is invented. What is measured in it are the two studies of open projects, not yet peer reviewed.
+
+**How far we read.** Of the fourteen works in this lesson, four were read only in the abstract: the two on schools, the Swedish one and the one that observed an office. They are the very ones that measured time closely. Anyone using a number from them in a decision should open the paper.
 
 ## What is still argued about
 ::: debate Protect the diary or stay available?

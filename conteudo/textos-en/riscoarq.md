@@ -66,6 +66,21 @@ We read this article only in its abstract, and that already allows one important
 
 Susan Sherer and Steven Alter asked the next awkward question, in 2004: are the risks we call "information system risks" really about information systems? After organising hundreds of published factors, they concluded that more than half held for any system of work, with or without a computer [@sherer2004]. Remember that when someone says people and contracts "are not architecture". Much of what brings down a system would bring down a kitchen too.
 
+## The same risk has a family and an address
+The family says **who can answer**. It does not say **where it hurts**. Those are two questions, and the second is the one a director asks first.
+
+In the author's practice, every risk is given an address along the path of the work: the stretch where someone first feels the damage. In the bookshop, the path is that of a book being sold: count, sell, deliver. There is a fourth stretch, invisible to the customer: changing the system afterwards.
+
+The two stock rules belong to the data family. They were born in a meeting that never took place, and they bite at the counter, with a person waiting for the book. Someone who sees only the family calls Cida. Someone who also sees the address warns the counter.
+
+::: definicao Where a risk bites, in this lesson
+The first point on the path at which somebody outside the team would notice the problem. The place where it is **born** is usually another, and that is where it gets repaired.
+:::
+
+The address does not replace the sum of chance and effect, which has flaws of its own in [aula:matrizrisco]. That one gives the size. This one gives the place.
+
+**In one sentence:** the family helps you find who knows; the address, who suffers.
+
 ## Four neighbours that look like the same thing
 - **A quality requirement** says what the system has to withstand, with a number. It is the subject of [aula:atributos]. The technical family asks which of those numbers nobody wrote down.
 - **An assumption** is what the plan takes for granted without checking, in [aula:raid]. "The shop's stock and the website's stock count the same thing" was an assumption. It became a risk when someone noticed that nobody had looked.
@@ -230,6 +245,100 @@ The more useful question is another: from what chance does the hour pay for itse
 
 The weak link is $L$. Nobody knows what later will cost, and those who defend the survey tend to exaggerate. Do the sum with half your $L$. If the decision does not change, stop arguing about the number.
 
+## Five of the eight risks bite before the book goes out
+Yara gathers everything that the survey and the crossings brought in. There are eight risks. In a list they look like eight problems of the same size. She spreads them along the path of a sale.
+
+```svg alt="A path with four stops, from top to bottom. Count has two risks, sell has three, deliver has two and change has one" legenda="Go down the path of the sale. Each number is a risk, on the stretch where someone feels it first. The pink line marks the book going out: five of the eight sit above it. Made-up case."
+<svg viewBox="0 0 400 440" font-family="system-ui"><rect x="0" y="0" width="400" height="440" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><path d="M34 86.0V400.5" fill="none" stroke="#475569" stroke-width="4"/><text x="16" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">the path of a book being sold</text><rect x="66" y="44" width="322" height="84" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="80" y="68" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">Count</text><circle cx="92" cy="85" r="11" fill="#34d399"/><text x="92" y="90" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><text x="110" y="90" font-size="15" fill="#e6edf3" text-anchor="start">two stock rules</text><circle cx="92" cy="110" r="11" fill="#34d399"/><text x="92" y="115" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="110" y="115" font-size="15" fill="#e6edf3" text-anchor="start">reservations fixed by hand</text><rect x="66" y="138" width="322" height="109" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="80" y="162" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">Sell</text><circle cx="92" cy="179" r="11" fill="#6aaeff"/><text x="92" y="184" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="110" y="184" font-size="15" fill="#e6edf3" text-anchor="start">queue with no limit</text><circle cx="92" cy="204" r="11" fill="#6aaeff"/><text x="92" y="209" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><text x="110" y="209" font-size="15" fill="#e6edf3" text-anchor="start">billing with no tests</text><circle cx="92" cy="229" r="11" fill="#6aaeff"/><text x="92" y="234" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="110" y="234" font-size="15" fill="#e6edf3" text-anchor="start">billing with one person only</text><rect x="66" y="277" width="322" height="84" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="80" y="301" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">Deliver</text><circle cx="92" cy="318" r="11" fill="#facc15"/><text x="92" y="323" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="110" y="323" font-size="15" fill="#e6edf3" text-anchor="start">one delivery company</text><circle cx="92" cy="343" r="11" fill="#facc15"/><text x="92" y="348" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="110" y="348" font-size="15" fill="#e6edf3" text-anchor="start">addresses held by them</text><rect x="66" y="371" width="322" height="59" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="80" y="395" font-size="17" fill="#c084fc" text-anchor="start" font-weight="700">Change</text><circle cx="92" cy="412" r="11" fill="#c084fc"/><text x="92" y="417" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">8</text><text x="110" y="417" font-size="15" fill="#e6edf3" text-anchor="start">stock and sales tied together</text><circle cx="34" cy="86.0" r="20" fill="#0f1419" stroke="#34d399" stroke-width="2"/><g transform="translate(22 74.0) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><circle cx="34" cy="192.5" r="20" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><g transform="translate(22 180.5) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><circle cx="34" cy="319.0" r="20" fill="#0f1419" stroke="#facc15" stroke-width="2"/><g transform="translate(22 307.0) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><circle cx="34" cy="400.5" r="20" fill="#0f1419" stroke="#c084fc" stroke-width="2"/><g transform="translate(22 388.5) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><path d="M66 262H388" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="7 5"/><rect x="104" y="251" width="246" height="22" rx="4" fill="#0f1419" stroke="none" stroke-width="2"/><text x="227" y="267" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">book goes out: 5 have bitten</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M56 86.0V400.5"/></circle></svg>
+```
+
+| Stretch | Risks | Who notices first |
+|---|---|---|
+| Count | 1. Two stock rules. 2. Cida corrects the reservations by hand | Whoever serves at the counter |
+| Sell | 3. Order queue with no limit. 4. Billing with no tests. 5. Billing with only one person | Whoever is paying |
+| Deliver | 6. A single delivery company. 7. Customers' addresses held by that company | Whoever is waiting at home |
+| Change | 8. Stock and sales can only go live together | Bruno's team |
+
+Two plus three makes five. The title of the figure already tells the news, and that is deliberate: in the author's practice, the title of a section or a drawing is the finding, with its number inside. "Project risks" is a subject. "Five of the eight bite before the book goes out" is something people can discuss.
+
+**Why it works.** A crowded stretch shows where a single protection might cover several risks. An empty stretch hands back this lesson's question: is there nothing there, or did nobody look? The right-hand column names the people who should have been invited.
+
+**What it costs.** An hour to agree on the stretches, and a number in the title that ages along with the table. If one risk leaves, both change on the same day.
+
+**When not to use it.** With three or four risks, a list will do. And when the damage has no place, like a fine that arrives a year later, the path of a sale hides the problem instead of showing it. Give it a stretch of its own: "afterwards".
+
+This is the author's practice. In this search we did not find a study comparing the list with the map by stretches.
+
+## Seven questions from the director in front of a drawing
+On 10 March the drawing goes upstairs. Gerusa runs the bookshop chain. She does not write programs, and her name goes under the approval. What can a person in that chair ask that helps, and does not get in the way?
+
+The author's practice gathers seven questions. None is about technology. Each points to one place on the sheet.
+
+```svg alt="A drawing with shop, website, stock, billing and delivery. Seven numbered marks show where each question falls; billing and the small shop have dashed outlines" legenda="Follow the numbers in the order of the table. A dashed outline: still a promise, or nobody was heard. Mark 3 sits on an arrow, and not on a box. Made-up case."
+<svg viewBox="0 0 400 400" font-family="system-ui"><rect x="0" y="0" width="400" height="400" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="14" y="24" width="92" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(48.0 30) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="60.0" y="73" font-size="15" fill="#e6edf3" text-anchor="middle">shop</text><rect x="14" y="122" width="92" height="58" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(48.0 128) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></g><text x="60.0" y="171" font-size="15" fill="#e6edf3" text-anchor="middle">website</text><rect x="154" y="73" width="92" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(188.0 79) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="200.0" y="122" font-size="15" fill="#e6edf3" text-anchor="middle">stock</text><rect x="294" y="73" width="92" height="58" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(328.0 79) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="340.0" y="122" font-size="15" fill="#e6edf3" text-anchor="middle">delivery</text><rect x="154" y="171" width="92" height="58" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(188.0 177) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="200.0" y="220" font-size="15" fill="#e6edf3" text-anchor="middle">billing</text><rect x="14" y="220" width="92" height="58" rx="8" fill="#17202c" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 5"/><g transform="translate(48.0 226) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="60.0" y="269" font-size="15" fill="#e6edf3" text-anchor="middle">small?</text><path d="M108 53H130V92H142" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M153 92l-11 -6v12z" fill="#94a3b8"/><path d="M108 151H130V112H142" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M153 112l-11 -6v12z" fill="#94a3b8"/><path d="M248 102H282" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M293 102l-11 -6v12z" fill="#94a3b8"/><path d="M200 133V159" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M200 170l-6 -11h12z" fill="#94a3b8"/><rect x="294" y="171" width="92" height="58" rx="8" fill="#2a2438" stroke="#c084fc" stroke-width="2"/><g transform="translate(328 177) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="340" y="220" font-size="15" fill="#e6edf3" text-anchor="middle">sign</text><circle cx="106" cy="24" r="11" fill="#f472b6"/><text x="106" y="29" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><circle cx="246" cy="171" r="11" fill="#f472b6"/><text x="246" y="176" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><circle cx="268" cy="88" r="11" fill="#f472b6"/><text x="268" y="93" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><circle cx="154" cy="73" r="11" fill="#f472b6"/><text x="154" y="78" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><circle cx="246" cy="73" r="11" fill="#f472b6"/><text x="246" y="78" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><circle cx="106" cy="220" r="11" fill="#f472b6"/><text x="106" y="225" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><circle cx="386" cy="171" r="11" fill="#f472b6"/><text x="386" y="176" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><g class="move"><circle cx="106" cy="24" r="16" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="cx" calcMode="discrete" values="106;246;268;154;246;106;386" dur="14s" repeatCount="indefinite"/><animate attributeName="cy" calcMode="discrete" values="24;171;88;73;73;220;171" dur="14s" repeatCount="indefinite"/></circle></g><circle cx="26" cy="306" r="11" fill="#f472b6"/><text x="26" y="311" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><text x="43" y="311" font-size="15" fill="#e6edf3" text-anchor="start">what stays the same</text><circle cx="26" cy="332" r="11" fill="#f472b6"/><text x="26" y="337" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><text x="43" y="337" font-size="15" fill="#e6edf3" text-anchor="start">exists or promise</text><circle cx="26" cy="358" r="11" fill="#f472b6"/><text x="26" y="363" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="43" y="363" font-size="15" fill="#e6edf3" text-anchor="start">what travels</text><circle cx="26" cy="384" r="11" fill="#f472b6"/><text x="26" y="389" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">4</text><text x="43" y="389" font-size="15" fill="#e6edf3" text-anchor="start">where it bites</text><circle cx="214" cy="306" r="11" fill="#f472b6"/><text x="214" y="311" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">5</text><text x="231" y="311" font-size="15" fill="#e6edf3" text-anchor="start">what can&#x27;t be undone</text><circle cx="214" cy="332" r="11" fill="#f472b6"/><text x="214" y="337" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">6</text><text x="231" y="337" font-size="15" fill="#e6edf3" text-anchor="start">who wasn&#x27;t heard</text><circle cx="214" cy="358" r="11" fill="#f472b6"/><text x="214" y="363" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">7</text><text x="231" y="363" font-size="15" fill="#e6edf3" text-anchor="start">what you need of me</text></svg>
+```
+
+| Question | An answer that should worry you | An answer that serves |
+|---|---|---|
+| 1. What stays the same for those who buy and those who serve? | "Everything will get better" | "The counter still takes reservations by telephone. The hour at which a reservation expires changes" |
+| 2. What on this sheet already exists, and what is a promise? | "It's nearly ready" | "These three boxes work today. This one exists in test. This one does not exist" |
+| 3. What travels along this arrow, and who authorised it? | "That's the delivery integration" | "Name, address and telephone of the customer. The contract allows them to be used only for delivery" |
+| 4. Where does it bite first, and who will feel it? | "The risks have been mapped" | "At the counter of the city centre shop, on the first Saturday" |
+| 5. What cannot be undone, and on what day does that door close? | "We can change it later" | "The stock rule goes into two systems when the design closes, on the 14th" |
+| 6. What did you not look at? | "We covered everything" | "We heard no small shop. The city centre one may be an exception" |
+| 7. What do you need from me today? | "We only wanted to present it" | "Three signatures and a conversation with the delivery company" |
+
+The second question deserves a finger on the paper. A drawing shows what exists and what is imagined with the same line, and the room leaves thinking it has bought something finished. The third tends to find real mistakes: one arrow serves for "the data passes through here" and for "this company has leave to open this drawer". Those are different things, and they ask for different lines.
+
+The seventh protects everybody's diary. In the author's practice, the page says from whom it needs something **and of whom nothing is asked**. If Gerusa has nothing to decide, she needs to know it on the first line, and not at the end of the meeting.
+
+::: exemplo Three questions she leaves out
+**"Why aren't we using that tool I saw at the trade fair?"** The room will spend a week answering, because the question came from her.
+
+**"Who forgot about this?"** She gains one name and loses the next ten warnings.
+
+**"By what percentage does that reduce the risk?"** Somebody will invent a number, and it will turn up in another presentation without the word "guess".
+:::
+
+Reviewing a design before building it also serves those who decide from above. Joseph Maranzano and five colleagues wrote about their experience with architecture reviews, and they give two uses: finding project problems before they become costly, and taking timely information to senior management so that it can decide better [@maranzano2005]. We read the abstract. It is the account of people who ran the reviews, not a comparison with those who did not hold them.
+
+## The meeting of 10 March, from request to paper
+**The request.** Aurino manages the team that looks after the shop and the website. He writes to Gerusa: "the design is ready. I need your yes by the 14th". Yara adds a line: "and three decisions that are not ours to take".
+
+**In the room.** Forty minutes, with Yara, Aurino, Bruno, Nilo and Cida. Gerusa looks at the map before the drawing.
+
+- Gerusa: "Is eight a lot?"
+- Yara: "It depends where. Five bite before the book goes out."
+- Gerusa points at the delivery arrow: "what goes in here?"
+- Bruno: "The order." He stops. "The whole order. With the purchase history."
+- Nilo: "The contract talks about delivery. It says nothing about history."
+- Aurino: "If we touch that, we lose the 14th."
+- Gerusa: "And what do I lose if we don't?"
+
+Nobody had the answer to hand, and that is where the meeting earned its keep. The history travelled because sending everything was quicker. Nobody decided to send it. It was an omission, of the kind that the 18 reports at the start of this lesson showed to be the most common.
+
+**The decision.** Gerusa neither approves nor refuses the package. She gives a position to each risk, which is another of the author's practices: one "approved" laid over eight things hides which of them were discussed.
+
+```svg alt="Eight risks split into three groups: three to treat before closing, three accepted with owner and date, two that the team settles" legenda="Read from left to right. The width of each band is the number of risks. Only the yellow band, with the dot, waits for the director's signature. Made-up case."
+<svg viewBox="0 0 400 296" font-family="system-ui"><rect x="0" y="0" width="400" height="296" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="14" y="56" width="74" height="184" rx="8" fill="#17202c" stroke="#b9c5d2" stroke-width="2"/><text x="51" y="146" font-size="30" fill="#e6edf3" text-anchor="middle" font-weight="700">8</text><text x="51" y="170" font-size="15" fill="#e6edf3" text-anchor="middle">risks</text><path d="M88 56C150 56 140 24 206 24V107C140 107 150 125 88 125Z" fill="#fb8b8b" opacity="0.3"/><rect x="206" y="24" width="182" height="83" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="226" y="74.5" font-size="26" fill="#fb8b8b" text-anchor="middle" font-weight="700">3</text><g transform="translate(244 53.5) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="274" y="62.5" font-size="15" fill="#e6edf3" text-anchor="start">treat before</text><text x="274" y="82.5" font-size="15" fill="#e6edf3" text-anchor="start">closing</text><path d="M88 125C150 125 140 119 206 119V202C140 202 150 194 88 194Z" fill="#facc15" opacity="0.3"/><rect x="206" y="119" width="182" height="83" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="226" y="169.5" font-size="26" fill="#facc15" text-anchor="middle" font-weight="700">3</text><g transform="translate(244 148.5) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="274" y="157.5" font-size="15" fill="#e6edf3" text-anchor="start">accepted, with</text><text x="274" y="177.5" font-size="15" fill="#e6edf3" text-anchor="start">owner and date</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M88 159.5C150 159.5 140 160.5 206 160.5"/></circle><path d="M88 194C150 194 140 214 206 214V274C140 274 150 240 88 240Z" fill="#34d399" opacity="0.3"/><rect x="206" y="214" width="182" height="60" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="226" y="253.0" font-size="26" fill="#34d399" text-anchor="middle" font-weight="700">2</text><g transform="translate(244 232.0) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="274" y="241.0" font-size="15" fill="#e6edf3" text-anchor="start">the team settles</text><text x="274" y="261.0" font-size="15" fill="#e6edf3" text-anchor="start">it and tells me</text></svg>
+```
+
+| Position | Risks | What is written down |
+|---|---|---|
+| Treat before closing | 1, 2 and 7 | One stock rule. The correction by hand ends with it. The delivery company receives only name, address and telephone |
+| Accepted, with an owner and a date | 4, 5 and 6 | A second person and tests for billing by 30 June, with Aurino. A single delivery company until 30 September: Nilo renews for six months and looks for a second one |
+| The team settles it, and tells me | 3 and 8 | Bruno limits the queue. Separating stock from sales goes into the plan for the second half of the year |
+
+That is three, three and two. The first row weighs less than it seems: risk 2 disappears with risk 1, and risk 7 is solved by taking away, not by building. The middle row is the only one that needs her signature: accepting a risk on behalf of the chain is not Yara's to do. Who may accept what is in [aula:alcada].
+
+**Who gains.** The customers, whose history no longer sits with a delivery company. Cida, who stops adjusting reservations every morning. Nair, who has a date for no longer being the only one.
+
+**Who loses.** Aurino, who had promised the 14th: the design closes on the 17th. Nilo, who expected to renew the delivery contract with a signature and got a negotiation. And the counter, which used to hold reserved books with no limit and now has two days.
+
+**What nobody foresaw.** In April, the city centre shop received eleven complaints in two weeks. A two-day reservation did not reach people who could only collect on a Saturday. Rute, who coordinates the shops, brought the case, and the rule came to count three working days. Question 6 had given the warning: nobody had asked the shops about weekends.
+
+**The paper that remained.** Six lines, on the same day: what was decided, by whom, for what reason, what was lost, who holds each date and what would reopen it. The last line said "we reopen if complaints about reservations pass five in a week". It was that line, and not somebody's memory, that brought the rule back to the table in April.
+
 ## The two new risks run on different clocks
 Yara came out of the survey with two pieces of news and time for one. The question in the first pass was which costs more once the design closes. It helps to put the clocks side by side.
 
@@ -320,6 +429,20 @@ Questions that open the family:
 - What can be done only its way?
 
 Measuring lock-in is in [aula:lockin], and proving that you can leave is in [aula:saida].
+
+## Three chairs in front of billing that only one person knows
+One risk, three posts. The case is Nair's. Yara does the work that the market calls **principal**: she answers for the technical direction of several teams and is the manager of none.
+
+| | Yara, principal | Aurino, manager | Gerusa, director |
+|---|---|---|---|
+| What they see | Which part of the system only one person understands | Who is tired and who could learn | What the chain loses in a day without billing |
+| What they do | Writes what the second person needs to be able to do, and how it is proved | Takes work away from Bruno to free two afternoons a week | Accepts the risk until 30 June, signs and pays for the hours |
+| What they ask | "If Nair leaves tomorrow, what can nobody rebuild?" | "Bruno, does this fit in your week? What comes out?" | "What happens on 1 July if it isn't done?" |
+| What they do **not** do for the others | Does not choose who will learn | Does not carry the risk in silence to avoid a fuss | Does not tell Bruno to learn it in front of everyone |
+
+The last row is the one most often broken. When Yara chooses the person, Aurino finds out later that the holiday plan has changed. When Aurino accepts the risk alone, Gerusa hears about it in July. When Gerusa points at someone in the room, nobody says no to a director, and Bruno's "yes" is worth nothing.
+
+**In one sentence:** the principal says what has to be true, the manager arranges who and when, the director answers for what stayed at risk in the meantime.
 
 ## The chemists learned to ask with words, arrow by arrow
 Four headings leave a practical doubt: inside "data", where do you begin? Chemical engineering faced this long before our field did. The HAZOP method walks through the drawing of a plant and, at each point, combines what ought to happen with a **guide word**. Each combination forces the team to imagine a deviation [@rushton1994, p. 342].
@@ -442,6 +565,29 @@ It is tempting to hand the design to an AI assistant and ask for the list of the
 A later study included experienced architects and found the machine's output better, in most cases, than the students', for far less effort. The authors issue the warning themselves: the assistant gives information in abundance and does not yet judge what matters as an experienced person does [@capilla2026, p. 1, 9]. These are small classes, a single product, course exercises.
 
 For the survey, the machine's place becomes clear when you go back to the $s$ in the formula. It knows what tends to go wrong in bookshops. It does not know that in **this one** a reserved book counts as sold. Use it to generate questions before the meeting. Do not count it as present, and never let its text paint a family green.
+
+## Before trusting the machine's list, spoil the drawing
+The author works with AI assistants all day long, and her practice for a survey has four steps. The result arrives before the meeting, and never in place of it.
+
+1. **The machine asks, and does not answer.** It receives the drawing without names of people or customers and returns twenty questions, five per family. Asking for risks brings ready-made phrases. Asking for questions brings work for the room.
+2. **A blind second opinion.** Another session receives only the problem, without the team's drawing, and says what it would ask. What appears on both lists goes on the sheet. What appears on one alone is a conversation for Yara. Two similar models also go wrong together, so agreement is not proof.
+3. **The spoiled copy test.** Yara makes a copy of the drawing and deletes the delivery company. She asks for the list again. If the machine does not notice that the book leaves the shop and reaches a home with nobody in between, its list about the correct drawing guarantees nothing either.
+4. **The mark of origin.** Every line leaves with "suggested by the machine" until a person confirms it, with a name and a date. Only then does it become a risk. The machine never paints a family green.
+
+```svg alt="On the left, the drawing with shop, delivery and home. On the right, the copy without delivery, which goes to the machine. If it sees the hole, its list is worth reading; if not, the list proves nothing" legenda="Only the spoiled copy goes to the machine. The answer about it says how far to trust the list made from the correct drawing. Seeing the hole still does not prove that the list is complete."
+<svg viewBox="0 0 400 328" font-family="system-ui"><rect x="0" y="0" width="400" height="328" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="10" y="40" width="184" height="96" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="102" y="28" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">correct drawing</text><g transform="translate(24 62) scale(1.3)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><g transform="translate(150 62) scale(1.3)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="40" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">shop</text><text x="166" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">home</text><path d="M60 78H76" fill="none" stroke="#94a3b8" stroke-width="3"/><g transform="translate(87 62) scale(1.3)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="102" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">delivery</text><path d="M126 78H144" fill="none" stroke="#94a3b8" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M58 98H146"/></circle><rect x="206" y="40" width="184" height="96" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="298" y="28" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">spoiled copy</text><g transform="translate(220 62) scale(1.3)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><g transform="translate(346 62) scale(1.3)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="236" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">shop</text><text x="362" y="118" font-size="15" fill="#e6edf3" text-anchor="middle">home</text><rect x="276" y="56" width="44" height="44" rx="8" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="5 5"/><text x="298" y="86" font-size="24" fill="#fb8b8b" text-anchor="middle" font-weight="700">?</text><path d="M298 138V160" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M298 171l-6 -11h12z" fill="#94a3b8"/><rect x="92" y="172" width="296" height="44" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(104 182) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="138" y="200" font-size="15" fill="#e6edf3" text-anchor="start">“what would you ask?”</text><path d="M170 218V240" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M170 251l-6 -11h12z" fill="#94a3b8"/><path d="M320 218V240" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M320 251l-6 -11h12z" fill="#94a3b8"/><rect x="76" y="252" width="152" height="64" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="152" y="279" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">saw the hole</text><text x="152" y="301" font-size="15" fill="#e6edf3" text-anchor="middle">read its list</text><rect x="238" y="252" width="152" height="64" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="314" y="279" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">did not see it</text><text x="314" y="301" font-size="15" fill="#e6edf3" text-anchor="middle">it proves nothing</text></svg>
+```
+
+The third step teaches the most, and it costs five minutes. It repeats, with the machine, the experiment of the pruned tree: whoever receives an incomplete drawing tends to think it is complete. A fluent answer about a sheet with a hole in it shows how much trust it deserves.
+
+| The machine | The person |
+|---|---|
+| Drafts questions and groups the repeated ones | Chooses the eight that fit in an hour |
+| Compares the drawing with the contract, sentence by sentence | Reads in the contract the two sentences that carry weight |
+| Points out an arrow without an owner and a box without a name | Rings Cida |
+| Writes the first version of the paper | Decides the position of each risk and signs |
+
+**When not to use it.** If the drawing may not leave the house and there is no approved tool for it, work by hand. And never paste the conversation about Nair: matters about a person do not go into a tool. The rules a director signs for this are in [aula:semanadiretoria].
 
 ## A survey done once goes out of date without a warning
 The 1993 method already recommended repeating the identification, because yesterday's risk may be today's problem and new risks appear [@carr1993, p. 21]. Repeating it every week, however, is tiring and teaches people to answer "nothing has changed". One way out is to tie each family to the event that makes it old.
@@ -598,6 +744,63 @@ Write the answer. Deal with: (1) what the green means; (2) what Júlia's letter 
 
 The field most often forgotten is "which family it touches". The most valuable is "what nobody has decided".
 
+## The decision sheet, filled in and blank
+The earlier sheet serves those who search. This one serves those who decide. One line per risk, and no line without a position.
+
+| Field | Filled in, made-up case |
+|---|---|
+| Risk, in a sentence that blames nobody | Billing has no tests and no second person trained |
+| Family, and who confirmed it | People and technical. Nair and Bruno, 6 March |
+| Where it bites, and who feels it first | Selling. Whoever is paying |
+| What changes if nothing is done, and when | In July, a fault in billing waits for Nair to come back |
+| Position | Accepted, with a date |
+| Owner and date | Aurino, 30 June |
+| How we shall know it is over | Bruno repairs a rehearsed fault without ringing Nair |
+| What is lost by this choice | Two of Bruno's afternoons each week |
+| What was not looked at | Payments taken by telephone |
+| Who signs | Gerusa, 10 March |
+
+And the same one, to copy:
+
+| Field | Write |
+|---|---|
+| Risk, in a sentence that blames nobody | |
+| Family, and who confirmed it | |
+| Where it bites, and who feels it first | |
+| What changes if nothing is done, and when | |
+| Position: treat now, accepted with a date, the team settles it, belongs to another table | |
+| Owner and date | |
+| How we shall know it is over | |
+| What is lost by this choice | |
+| What was not looked at | |
+| Who signs | |
+
+The fourth position, "belongs to another table", did not come up at the bookshop. It is for the risk that holds for the whole company, such as the choice of a single cloud supplier. Deciding that inside one project feels nimble, and it takes away the voice of people who are not in the room.
+
+::: exercicio 10. One position for each line
+A chain of public swimming pools is going to put enrolment for lessons into an app. The drawing brings five risks: (a) the waiting list is kept in two places; (b) the children's health form would go along to the company that sends the messages; (c) only one person knows how to undo a wrong enrolment, and that person goes on leave in four months; (d) the enrolment button is small on an old telephone; (e) the city council is discussing a change of cloud supplier for every department. The door closes in ten days. Say where each one bites and what position you would give as director.
+:::
+
+::: solucao
+(b) bites far from the pool, in a family's home, and cannot be undone: treat it now. The shortest route is not to send it. (a) bites at the office, on enrolment day: treat it now, because the rule goes into two systems when the design closes. (c) bites when someone asks to leave: accepted, with an owner and a date before the fourth month. (d) bites on the telephone of whoever has least money: the team settles it and tells you, and you ask who tested it on an old device. (e) belongs to another table: note what would change in the project if the switch comes, and carry on.
+
+**Marking, from 0 to 5.** Treats (b) before everything and proposes not sending the data (1). Uses the ten-day door to separate (a) from (c) (1). Gives (c) an owner and a date (1). Returns (d) to the team without ignoring who suffers from it (1). Does not decide (e) alone (1). Anyone who marked all five "treat now" has decided nothing: they handed the list back.
+:::
+
+## The following week, in minutes
+A script for anyone who receives a design to approve. The times are this lesson's suggestion, and they add up to 150 minutes.
+
+| Day | What | Minutes |
+|---|---|---|
+| Monday | Ask for the sheet and the map by stretches, two days ahead | 10 |
+| Tuesday | Read with a pencil: mark what exists and what is a promise | 25 |
+| Wednesday | Ring one person who will use it and was not invited | 20 |
+| Thursday | The meeting: the seven questions, one position per risk | 60 |
+| Thursday, within the hour | The six-line paper, sent to those who were there and those who were missing | 20 |
+| Friday | Put the date of each accepted risk in the diary, with who answers for it | 15 |
+
+Wednesday's call is the first to be cut in a full week. If you have to cut something, halve Tuesday's reading and keep the call: the drawing will be on the table on Thursday, and that person will not.
+
 ## A research project that fits into a semester
 **Question.** Does reading four families aloud make a team find risks it would not have found, or does it only produce more lines?
 
@@ -623,6 +826,11 @@ The field most often forgotten is "which family it touches". The most valuable i
 **For the short list.** An expensive method is used only by those who can pay, and most designs receive no evaluation at all. The 16 people interviewed in Norway solved problems as they came up. Between an hour and nothing, the fair comparison is with nothing.
 
 **Where each side is right.** If the mistake hurts someone or cannot be undone, use the full one. If the design can be corrected in weeks, start with the list and step up when it finds something big. That was the decision in the first pass, with its condition in writing.
+
+## One step up: what the leadership itself put on the list
+The quick reading of the 10th is that Gerusa asked good questions. Whoever chairs the chain's board would ask another: why was the purchase history going to the delivery company? Because the deadline was the 14th and sending everything was quicker. Who set the 14th? She did.
+
+Architecture risks are also born from a calendar. A director who asks about the date at every meeting and about the risk once a year has already told the team which of the two matters. Before asking "what did you not look at?", it is worth completing the sentence: "and what did my hurry stop you from looking at?".
 
 ## Three open questions
 ::: aberto How do you know that a list of families is complete?

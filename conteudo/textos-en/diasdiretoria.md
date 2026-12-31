@@ -106,6 +106,41 @@ Four conversations, one promise. The first row is the most delicate. If there re
 
 The notebook is hers and does not circulate. If somebody asks to see it, the answer is no, and people need to have heard that **before** they speak.
 
+## Day 72: a good design gets a "not yet"
+The plan had not foreseen day 72. The laboratory system, which would send the report straight to the farmer, was ready on paper ahead of time. The board had set aside 900 thousand for it in March. Laudelino, from the systems team, had spent six weeks on the design: twelve sheets, well made.
+
+**The request.** The chief executive writes: "money approved, design ready. Shall I announce it on Friday?".
+
+**Who read it.** Heloá, the principal architect, had two days. She read seven of the twelve sheets and wrote that in the first line of her opinion. It is the author's practice: **whoever gives an opinion declares what they did not read**. A yes given to seven sheets becomes, in everybody's memory, a yes to twelve.
+
+**In the room, with Dalva, Heloá, Laudelino, Valdete and Beto.**
+
+- Dalva: "Laudelino, the direction is right. This is what I want to see working. Today the answer is not yet, and I'll give you the reason in four points."
+- Laudelino: "The board has already approved it."
+- Dalva: "It approved the money. Nobody approved the design, and I let it look as if somebody had."
+- Heloá: "If a report goes out wrong and the farmer already has it, who corrects it?" Silence. Valdete: "today, I ring them".
+- Beto: "Plenty of farms have no signal. Who is the report going to reach?"
+- Laudelino: "I didn't ask that."
+- Dalva: "And I didn't ask what it costs per year once it's finished. That's two questions of ours and two of yours."
+
+```svg alt="On the left, twelve sheets, seven read and five unread. On the right, four points, each with a person and a day: Valdete 79, Beto 86, Cora 83, Dalva 79" legenda="The dashed sheets were not read, and the opinion says so. On the right, each point has one person and one day. The last belongs to the director herself. Made-up case."
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect x="0" y="0" width="400" height="264" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><text x="12" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">12 sheets</text><rect x="12" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(60 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="96" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(102 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="12" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(60 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="96" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(102 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="12" y="134" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 142) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="134" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(60 142) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="96" y="134" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(102 142) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="12" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(18 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="54" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(60 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="96" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(102 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><g class="move"><rect x="9" y="39" width="42" height="46" rx="7" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="x" calcMode="discrete" values="9;51;93;9;51;93;9" dur="7s" repeatCount="indefinite"/><animate attributeName="y" calcMode="discrete" values="39;39;39;85;85;85;131" dur="7s" repeatCount="indefinite"/></rect></g><text x="12" y="248" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">7 read</text><text x="76" y="248" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="700">5 not</text><text x="152" y="28" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">4 points hold back the yes</text><rect x="152" y="42" width="236" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(162 53) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="196" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">wrong report</text><text x="196" y="80" font-size="15" fill="#b9c5d2" text-anchor="start">Valdete</text><text x="378" y="80" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">day 79</text><rect x="152" y="96" width="236" height="46" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(162 107) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="196" y="116" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">farm with no signal</text><text x="196" y="134" font-size="15" fill="#b9c5d2" text-anchor="start">Beto</text><text x="378" y="134" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">day 86</text><rect x="152" y="150" width="236" height="46" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(162 161) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="196" y="170" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">cost per year</text><text x="196" y="188" font-size="15" fill="#b9c5d2" text-anchor="start">Cora</text><text x="378" y="188" font-size="15" fill="#f472b6" text-anchor="end" font-weight="700">day 83</text><rect x="152" y="204" width="236" height="46" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(162 215) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="196" y="224" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">factories 3 and 4</text><text x="196" y="242" font-size="15" fill="#b9c5d2" text-anchor="start">Dalva</text><text x="378" y="242" font-size="15" fill="#c084fc" text-anchor="end" font-weight="700">day 79</text></svg>
+```
+
+**The decision.** Not yet, with a return booked for day 93. Four points hold back the yes, each with a person and a day. Whatever does not depend on them goes ahead: Laudelino can set up the trial with old reports, without farmers' names.
+
+**What the four points showed.** Beto rang 30 farmers drawn at random: 11 could not receive messages on the farm. The design gained a second route, a paper copy handed over at collection. Valdete wrote the rule for a corrected report. Cora found 180 thousand a year of maintenance that no sheet mentioned. And Dalva decided that factories 3 and 4 would appear on the screen with the words "counter-test not yet available here", instead of vanishing.
+
+On day 93, with all twelve sheets read, the design was approved for factories 1 and 2.
+
+**Who gains.** The 11 in every 30 who would have had no report. Valdete, who is no longer the only possible correction.
+
+**Who loses.** The chief executive, left without his announcement. Laudelino, who heard a no in front of colleagues, praise included. And the deadline.
+
+**What nobody foresaw.** The supplier's team, released for three weeks, went to another customer and took two more to come back. The 21-day "not yet" cost five weeks. Dalva now asks, before holding anything back: "who will leave if I wait?".
+
+**What was put in writing.** One page, on the same day. It is given in full further on.
+
 ## The sum for the counter-test, with what is not known
 There are 35 disputes a month, at 120 pounds: 4,200 pounds. What is missing is the frightening part: and if the laboratory is getting it wrong?
 
@@ -189,6 +224,128 @@ The study covers one country, one company and one year, with farmers who had few
 Law 12,669 of 2012 has two articles. A dairy company must tell the farmer the price per litre by the 25th of the month **before** delivery. If it does not, it pays the highest price in the market [@lei12669, art. 1].
 
 Dalva asks someone to check whether that happens, and on what date, at the four factories. It is one of those arrival questions that cost a day and sometimes uncover a serious problem. The law deals with price. It does not say how to explain a downgrade. The counter-test rule fills that gap by the company's own choice. Check the wording in force and the ministry of agriculture's rules with whoever is responsible: the search showed bills in Congress to change the law, and this lesson read only the original publication.
+
+## Approved money does not approve the design
+The chief executive was not being stubborn on day 72. The board had said yes to something. The confusion was over **what**.
+
+The author's practice is to ask that the first page of a design separate its choices into four piles, as in [aula:docdesenho]. Only the third is up for discussion in that room. For whoever runs the area, the first pile is the misleading one.
+
+| Pile | In the laboratory system | Who may reopen it |
+|---|---|---|
+| Already decided | There will be a system, up to 900 thousand. Board, March | The board, with a new fact |
+| A rule decides | The report goes only to the owner of the milk | Whoever looks after the rule |
+| This design decides | How the report arrives, who corrects it, what factories 3 and 4 see | This table |
+| Set aside | A price forecast for the farmer, asked for by Nivaldo | Another design |
+
+Laudelino had all four mixed across twelve sheets. That is why the sentence "the board has already approved it" seemed to answer Heloá's question, and did not. The first pile spares the room from arguing again over what is not its own. The second stops a choice of one's own hiding as if it were a rule. The fourth tells Nivaldo where his request went, and that costs one line.
+
+**The price.** Half an hour from whoever designs, and the discomfort of discovering that the third pile is larger than people said. **When not to use it:** with a single choice, write down the choice.
+
+## The list of what already holds, with dates
+People who arrive at the top reopen decisions without meaning to. "Why do we do it this way?", said out of curiosity on day 20, sends three people off to repeat a two-year-old discussion.
+
+Dalva asked each manager for five decisions that should not be reopened on her account. Twenty-eight lines came in. Each had four fields: what was decided, when, by whom, and **what new fact would bring it back**. In six of them, nobody could fill in the last field. They were habits dressed as decisions, and they became questions for day 90.
+
+The other 22 gained a standard reply. When somebody tries to reopen one, Dalva gives the date and the reason, and asks: "what has changed since then?". If something has, the conversation is a good one. If nothing has, it lasts a minute.
+
+The limit is clear. The list protects the work, and not the bosses. A decision that hurts somebody comes back to the table without needing a new fact, because the harm is already the fact.
+
+## "No", "not yet" and "yes, on a condition" are three promises
+New arrivals use the three as if they were degrees of friendliness. They are different commitments, and each leaves the person deciding with a debt. How a reviewer writes such an opinion is in [aula:versaodesign], and how a forum records it, in [aula:board]. What matters here is what the director comes to owe.
+
+```svg alt="Three doors: closed with a padlock for no; ajar with a calendar for not yet; open with a flag for yes on a condition" legenda="Each door says what the team can do tomorrow. Below it is the debt of whoever decides. Through the third the work already passes, so somebody must be able to stop it."
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect x="0" y="0" width="400" height="258" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="8" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="70" y="36" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">No</text><rect x="42" y="50" width="56" height="92" rx="2" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(58 84) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="70" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">I owe the</text><text x="70" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">reason and a</text><text x="70" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">way back</text><rect x="138" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="36" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">Not yet</text><rect x="172" y="50" width="56" height="92" rx="2" fill="#0b0f14" stroke="#facc15" stroke-width="2"/><path d="M172 50L208 60V152L172 142Z" fill="#4a3d12" stroke="#facc15" stroke-width="2"/><g transform="translate(178 92) scale(0.95)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="200" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">I owe the list,</text><text x="200" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">with a person</text><text x="200" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">and a day</text><rect x="268" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="330" y="36" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">Yes, if</text><rect x="302" y="50" width="56" height="92" rx="2" fill="#0b0f14" stroke="#34d399" stroke-width="2"/><path d="M302 50L316 62V156L302 142Z" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(324 84) scale(1.1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M336 150V60"/></circle><text x="330" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">I owe someone</text><text x="330" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">with the power</text><text x="330" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">to stop</text></svg>
+```
+
+| | No | Not yet | Yes, on a condition |
+|---|---|---|---|
+| What is said about the direction | Not this way | This way | This way, and you may start |
+| What is owed | The reason, and what would bring the idea back | The list of what is missing, with who closes it and on what day | The condition, and what happens if it is not met |
+| What the team does tomorrow | Closes it and keeps what is useful | Works on what does not depend on the list | Builds |
+| How it goes bad | It becomes a corridor secret | It becomes a "no" without courage | It becomes a "yes", and the condition disappears |
+
+The third is the most deceptive. "Approved, provided they sort out the cost" sounds generous. Three months later the work is moving and the cost still has no number, because nobody stops a building site over a sentence. Use "yes, on a condition" when the condition can be checked by someone with the power to stop. Otherwise, say "not yet".
+
+**Seeing the risk and stopping are two things.** Leonardo Carvalho and Paulo Figueiredo, of the Federal University of Bahia, gave 78 project students and professionals in Brazil the part of someone running a product that keeps getting worse. There were three gates, with a decision to go on or stop at each. One of the two groups was given a high-risk context. From the first gate, that group judged failure more likely. Even so, at the first gate the estimated chance of going on was similar: 89% against 95% in the other group. The clear difference came only at the third, with 31% against 64% [@carvalho2026, p. 11, 15].
+
+```svg alt="Two lines falling across three gates. Low risk: 95, 86 and 64 per cent. High risk: 89, 62 and 31 per cent" legenda="At gate 1 the lines almost touch, although the high-risk group already judged failure more likely. Data from Carvalho and Figueiredo (2026, p. 15), with 78 people; drawing made for this lesson."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect x="0" y="0" width="400" height="300" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><text x="16" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">estimated chance of going on</text><path d="M56 226.0H384" fill="none" stroke="#334155" stroke-width="1"/><text x="48" y="231.0" font-size="15" fill="#b9c5d2" text-anchor="end">0%</text><path d="M56 56.0H384" fill="none" stroke="#334155" stroke-width="1"/><text x="48" y="61.0" font-size="15" fill="#b9c5d2" text-anchor="end">100%</text><path d="M80 64.3L210 80.5L340 116.9" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="80" cy="64.3" r="6" fill="#34d399"/><text x="80" y="52.3" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">95%</text><circle cx="210" cy="80.5" r="6" fill="#34d399"/><text x="210" y="68.5" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">86%</text><circle cx="340" cy="116.9" r="6" fill="#34d399"/><text x="340" y="104.9" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">64%</text><path d="M80 74.5L210 120.6L340 172.8" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 5"/><circle cx="80" cy="74.5" r="6" fill="#fb8b8b"/><text x="80" y="99.5" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">89%</text><circle cx="210" cy="120.6" r="6" fill="#fb8b8b"/><text x="210" y="145.6" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">62%</text><circle cx="340" cy="172.8" r="6" fill="#fb8b8b"/><text x="340" y="197.8" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">31%</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M80 74.5L210 120.6L340 172.8"/></circle><text x="80" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">gate 1</text><text x="210" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">gate 2</text><text x="340" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">gate 3</text><g transform="translate(66 264) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="96" y="281" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">low risk</text><g transform="translate(220 264) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="250" y="281" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">high risk</text></svg>
+```
+
+Read it with the authors' own caveats: it is a case on paper, and the study did not prove that the effect of risk grows from gate to gate [@carvalho2026, p. 15]. This lesson's reading is modest. At the first gate, the room already knows what worries it and goes on all the same. "Not yet" is a way of turning the worry into a list while it is cheap.
+
+**Whoever receives the news needs the reason.** John Shaw, Eric Wild and Jason Colquitt gathered 54 independent samples on giving explanations. Explaining had a strong effect on the sense of fairness and on how people reacted, and it helped more when the outcome had been unfavourable [@shaw2003]. We read the abstract. It is a good reason to begin with the right direction and to give the four points. It is also a warning: an explanation does not pay a debt. If day 93 passes in silence, the fairness goes with it.
+
+**When not to use "not yet".** If you already know it is a no, say no: three weeks of hope cost more than one bad afternoon. If what is missing is your own taste, approve it. If it can be undone in a day, let them try. And if you have already given two "not yets" to the same design, the problem is now your list, which kept growing while the person worked.
+
+## The opinion of day 72, in full
+One page. The order matters: the direction first, what holds it back next, and what is free to go before the end.
+
+| Part | What Dalva wrote |
+|---|---|
+| Answer | Not yet. Back on day 93, at 10.00, with the same people |
+| Direction | Right. The farmer should receive the report without having to ask |
+| What was read | Seven of the twelve sheets. We did not read those on reports and records. Nothing was tested |
+| What holds back the yes | 1. Who corrects a report already sent: Valdete, day 79. 2. Who has no signal: Beto, 30 telephone calls, day 86. 3. Cost per year once finished: Cora, day 83. 4. What factories 3 and 4 see: Dalva, day 79 |
+| What is free to go | The trial with old reports, without names. The choice of screens with three farmers |
+| What is only wording | Eight corrections, in the margin. They hold nothing back |
+| What will not be asked for later | No new point, unless the five unread sheets show a risk to someone |
+| What would turn it into a "no" | More than half the farmers with no way of receiving the report |
+| My own part | The announcement in March let it look as if the design had been approved. I am correcting that with the chief executive today |
+
+```svg alt="Calendar from day 72 to day 93. Valdete and Dalva close on day 79, Cora on 83, Beto on 86, and the trial runs until 93" legenda="Each bar ends on the day the person closes the point. The grey bar is what was free to go ahead. The yellow dot walks to the return. Made-up case."
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect x="0" y="0" width="400" height="304" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><g transform="translate(30 22) scale(0.85)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="58" y="38" font-size="15" fill="#e6edf3" text-anchor="start">Valdete: wrong report</text><rect x="24" y="45" width="112" height="14" rx="3" fill="#34d399" stroke="none" stroke-width="2"/><text x="142" y="58" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">79</text><g transform="translate(30 68) scale(0.85)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="58" y="84" font-size="15" fill="#e6edf3" text-anchor="start">Dalva: factories 3 and 4</text><rect x="24" y="91" width="112" height="14" rx="3" fill="#c084fc" stroke="none" stroke-width="2"/><text x="142" y="104" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">79</text><g transform="translate(30 114) scale(0.85)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="58" y="130" font-size="15" fill="#e6edf3" text-anchor="start">Cora: cost per year</text><rect x="24" y="137" width="176" height="14" rx="3" fill="#f472b6" stroke="none" stroke-width="2"/><text x="206" y="150" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">83</text><g transform="translate(30 160) scale(0.85)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="58" y="176" font-size="15" fill="#e6edf3" text-anchor="start">Beto: 30 telephone calls</text><rect x="24" y="183" width="224" height="14" rx="3" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="254" y="196" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">86</text><g transform="translate(30 206) scale(0.85)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="58" y="222" font-size="15" fill="#e6edf3" text-anchor="start">free: trial without names</text><rect x="24" y="229" width="336" height="14" rx="3" fill="#94a3b8" stroke="none" stroke-width="2"/><path d="M24 14V272" fill="none" stroke="#b9c5d2" stroke-width="2"/><path d="M360 14V272" fill="none" stroke="#facc15" stroke-width="3"/><text x="24" y="292" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="700">day 72</text><text x="384" y="292" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">day 93: return</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M24 268H360"/></circle></svg>
+```
+
+The seventh row is the one that protects Laudelino. Without it, whoever fixes four points finds five more on day 93. The last row protects the rest of the company: it shows that the director is part of the account too.
+
+**If you received the "not yet".** Read the row about direction aloud, because it is the first to be forgotten. Ask, for each point, what answer would be enough. Say what you lose by waiting: Laudelino knew about the supplier and did not mention it, thinking it would sound like pressure. And if the list grows, point to the seventh row.
+
+## Three chairs, one opinion
+| | Heloá, principal | Soraia, manager | Dalva, director |
+|---|---|---|---|
+| Before | Reads, separates what holds it back from what is taste, says what she did not read | Makes sure Laudelino has two days to answer the doubts | Says why the design matters and by when she decides |
+| In the room | Asks the question about the wrong report. Does not give the verdict | Notices who went quiet | Gives the verdict, with her own part in it |
+| Afterwards | Reads the five missing sheets | Protects the time of those left waiting and finds other work for the trial | Corrects the announcement with the chief executive and keeps day 93 |
+| Does **not** do for the others | Does not fail it on her own account or redraw it | Does not promise the team that "it's only a formality" | Does not ask Heloá to carry the bad news for her |
+
+The worst arrangement is the politest. The director asks for "a technical look", the principal writes a hard opinion, and the team concludes that architecture blocked it. It was Dalva who said no that day, and she used the first person.
+
+## Day 45: the first sheet about AI asks before it forbids
+Anyone arriving to lead an area today finds AI tools already in use, with or without permission. The reflex is to ban everything in the first week or to celebrate everything in the second. Both answers teach people to hide.
+
+Dalva does what she did with everything else. First she asks, with a promise she keeps: nobody will be punished for what they tell before day 60. Three questions, team by team: what do you already do with it? What have you already had to repair? What would you rather I did not see?
+
+Twenty-three uses come in. Nineteen are internal drafts. Four touch people outside or a farmer's data. Dalva looks at the four, and not at the 23. That is the author's practice: **the sum of the exceptions in one line**, so that whoever approves spends attention where it changes something.
+
+On day 45 three provisional lines go out:
+
+1. Named reports, personal data and passwords do not go into any tool until the list of approved ones is published.
+2. Nothing made by AI leaves the company until somebody has read it.
+3. If you don't know whether you may, ask. An answer within a day.
+
+Notice what kind of provisional measure this is. It does not wave things through on a guess. It **stops only the step that hurts** and lets the rest go on. The price is people with a fair reason waiting a day.
+
+Three lines without proof are fragile, and Dalva found that out in the eighth month: one team forgot the second. The full sheet, with what she came to insist on, is in [aula:semanadiretoria].
+
+## What the machine could do with the 41 conversations
+Forty-one conversations make about 60 pages of notebook. An assistant would summarise them in a minute, and Dalva would not allow it. She had told each person that the notebook does not circulate. A tool is circulation too.
+
+```svg alt="On the left, the locked notebook with 41 talks. A wall separates it from the rest. On the right, twenty nameless lines go to the machine, which groups and asks, and Jussara checks" legenda="The wall is the promise made before each conversation. No arrow leaves the notebook: Dalva read it and wrote something else. Made-up case."
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect x="0" y="0" width="400" height="266" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="10" y="40" width="124" height="150" rx="8" fill="#2a2030" stroke="#f472b6" stroke-width="2"/><g transform="translate(57 54) scale(1.25)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="72" y="112" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">the notebook</text><text x="72" y="134" font-size="15" fill="#b9c5d2" text-anchor="middle">41 talks</text><text x="72" y="156" font-size="15" fill="#b9c5d2" text-anchor="middle">with names</text><rect x="148" y="20" width="10" height="214" rx="2" fill="#475569" stroke="none" stroke-width="2"/><text x="153" y="254" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">the notebook stays</text><rect x="172" y="24" width="218" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(184 41) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="218" y="48" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">20 nameless lines</text><text x="218" y="69" font-size="15" fill="#b9c5d2" text-anchor="start">written by Dalva</text><rect x="172" y="106" width="218" height="48" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(184 118) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="218" y="135" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">groups and asks</text><rect x="172" y="178" width="218" height="58" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(184 195) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="218" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">Jussara checks</text><text x="218" y="223" font-size="15" fill="#b9c5d2" text-anchor="start">without seeing it</text><path d="M280 84V94" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M280 105l-6 -11h12z" fill="#94a3b8"/><path d="M280 156V166" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M280 177l-6 -11h12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M280 82V178"/></circle></svg>
+```
+
+What she did, on day 31, took an afternoon. She read the notebook and wrote, without names, a list of twenty short sentences: "the answer to the farmer falls between two areas". That list went to the assistant, with three requests.
+
+| Request | What came back | What she did with it |
+|---|---|---|
+| Group these sentences into themes | Six themes | Joined two. That left the five in the day 90 message |
+| What question do these sentences not answer? | Twelve questions | Took one: "who has already given up complaining?". Rang two farmers who had left |
+| Which of these themes looks big only because it was said more often? | "The criticism of whoever came before" | Agreed. It came up in 17 conversations, and only three described a loss |
+
+**How she checked.** Jussara was given the same twenty sentences on paper and made the groups alone, without seeing the machine's. They agreed on four of the five. And one sentence, about the son who does not want to stay on the farm, had been put by the machine under "other". Counted, it was worth one. For the company, it was perhaps the most important of the twenty.
+
+**What stayed with Dalva.** Deciding which theme came first, to whom to say no and what to write to the 41 people. She wrote the day 90 message herself. Anyone who opened up to a director deserves an answer from a person.
 
 ## What not to touch yet
 | Do not touch | Because you do not yet know | Exception |
@@ -276,7 +433,7 @@ You owe nobody a perfect hearing, or instant loyalty. You owe it to the work tha
 One of them alone condemns nobody. Three together call for a conversation with someone outside. Support, remember, tends to arrive once there is already distress: so it was in every case heard by Nicky Terblanche and colleagues in South Africa [@terblanche2017, p. 4].
 
 ## What this lesson does not know
-Of the 10 works cited, 4 were read only in the abstract. The article about milk was read in its conference version. We found no study that compares, with a good design, directors who reorganised early with directors who waited. The case for waiting is practical, resting on examples and on the visible cost of change. There may be companies in which day 20 saved everything, and they appear less often in stories of failure.
+Of the 12 works cited, 5 were read only in the abstract. That is more than a third, which is why the sentences about them are short. The one-page opinion and the four piles are the author's practice, with no study comparing them with another form. The article about milk was read in its conference version. We found no study that compares, with a good design, directors who reorganised early with directors who waited. The case for waiting is practical, resting on examples and on the visible cost of change. There may be companies in which day 20 saved everything, and they appear less often in stories of failure.
 
 # agora
 ## The blank template
@@ -297,6 +454,40 @@ Copy it and fill it in before your first day. Redo it on day 30.
 | What I will say on day 90 if I don't know | |
 
 The line "where the two sentences disagree" is the most important, and it nearly always stays empty. If it does, you did not ask both of them.
+
+## The blank opinion
+Copy it before the meeting. If the second row stays empty, you have not yet read enough to give an answer.
+
+| Part | Write |
+|---|---|
+| Answer: yes, not yet, yes on a condition, no | |
+| Direction: what is right | |
+| What was read, what was not, what was not tested | |
+| What holds back the yes: up to four points, each with a person and a day | |
+| What is free to go ahead tomorrow | |
+| What is only wording and holds nothing back | |
+| What will not be asked for later | |
+| What would turn the answer into a "no" | |
+| Who leaves or loses something if I wait | |
+| My own part in this | |
+| Day and time of the return | |
+
+The ninth row was not in Dalva's opinion. It went in after the five weeks.
+
+## The week after a "not yet", in minutes
+For whoever decided. It is 160 minutes, and the times are this lesson's suggestion.
+
+| When | What | Minutes |
+|---|---|---|
+| The same day, within the hour | Send the opinion to everyone who was in the room | 30 |
+| The same day | Tell whoever was waiting for the announcement, by telephone | 15 |
+| The next day | A one-to-one with whoever designed it: "what did I say that made no sense?" | 30 |
+| The next day | Ask who is left idle and who will leave | 15 |
+| Third day | Close the point that is yours, before all the others | 40 |
+| Fifth day | Look at the points: is any owner short of time? | 15 |
+| Fifth day | Confirm the day of the return in writing | 15 |
+
+If the director does not close her own point first, the other three understand that the date is decorative.
 
 ## Exercises
 ::: exercicio Finding the first delivery
@@ -332,6 +523,17 @@ Tests: 60 × 120 = 7,200. Repayments: 6 × 720 = 4,320. Transport: 1,500. Total:
 You do not know whether the ratio of 1 in 10 holds at the new factories. Factory 3 has the oldest fleet, and the milk may warm up **after** collection. If so, the farmer will be right more often, and the cause will be in the lorry, and not in the laboratory. The higher cost would come with a useful discovery.
 
 **Marking, 0 to 5.** Three correct components (3). Points out that the ratio may not hold (1). Links factory 3 to a possible cause (1).
+:::
+
+::: exercicio Transform the "approved with reservations"
+A chain of museums receives this opinion on its new ticket system: "Very good! Approved, with small reservations: look at the matter of school records, improve the report, think about what happens when the internet goes down, and the logo came out small. Congratulations to all". The countryside museum loses the internet twice a month. Schools are 40% of the visitors. Rewrite it as a "not yet" or as a "yes, on a condition". Say why you chose one of the two.
+:::
+::: solucao
+**A defensible answer, "not yet".** "The direction is right: one ticket for all the museums. I read the whole design and tested nothing. Two points hold it back: how tickets are sold when the internet goes down, with the manager of the countryside museum, by the 12th; and how a school buys forty tickets at once, with whoever looks after schools, by the 14th. Free to go: setting up the trial of ordinary sales. The report and the logo are suggestions and hold nothing back. There will be no new point. I shall be back on the 16th, at 9.00."
+
+**"Yes, on a condition" also stands up** if it starts with a museum that has a stable connection, and if somebody can refuse to open in the countryside while offline sales do not work. Without that person, the condition disappears.
+
+**Marking, from 0 to 5.** Separates the two points that hold it back from the two that do not (1). Gives each a person and a day (1). States the direction before the list (1). Frees something for tomorrow (1). Declares what was read or not tested, and books the return (1). Take off a point if "congratulations to all" was left in place of the direction.
 :::
 
 ::: exercicio Qualifying question: day 88

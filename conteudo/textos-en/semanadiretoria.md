@@ -68,6 +68,51 @@ We saw in [aula:chegardiretoria] that people stay reluctant even when the chief 
 
 **The poor draft.** Between 16.00 and 17.30 eleven lines come out, and seven are wrong. People walking past the closed door think she is busy with something important. She is. It is the only hour and a half of Monday that nobody else could have done.
 
+## Monday, 8.00: twelve minutes to read a panel by its dates
+Of Monday's thirty minutes of reading, twelve go to a panel. It has five lines, one per front. It is 26 October. How to build such a sheet is in [aula:execpainel]; here it has already arrived, and the task is to read it.
+
+| Front | Next milestone | Status as written | Who has the ball | Picture taken on |
+|---|---|---|---|---|
+| 1. Cold collection | 30 November: contract for the second half of the fleet | On plan | Purchasing | 23 October |
+| 2. Counter-test at factories 3 and 4 | 6 November: transport for the samples bought | On plan | Finance | 2 October |
+| 3. Laboratory system | 16 November: trial with 30 farmers | Needs attention | Field team | 22 October |
+| 4. Factory 4's large order | 10 November: delivery to the customer | On plan | Rejane | 16 October |
+| 5. Letters to farmers, with AI | 2 November: in use across the field team | Ready | Nobody | 19 October |
+
+The column nearly everyone reads first is the third. Dalva starts with the last. In the author's practice, **a status without a date is not a status**, and the reading takes four passes.
+
+**1. How old is this picture? (2 minutes)** She compares two distances: how many days ago the line was written and how many days remain until the milestone.
+
+| Front | Age of the picture | Days to the milestone | What she concludes |
+|---|---|---|---|
+| 1 | 3 | 35 | Holds |
+| 2 | 24 | 11 | Does not hold: grey |
+| 3 | 4 | 21 | Holds |
+| 4 | 10 | 15 | Ask |
+| 5 | 7 | 7 | Does not hold: grey |
+
+The rule of thumb belongs to this lesson: if the picture is as old as the time that is left, or older, treat the colour as grey, whatever it says. The idea that a colour ages is demonstrated in [aula:status]. What matters here is the reader's gesture.
+
+```svg alt="Five rows with two bars each: to the left, the age of the picture; to the right, the days to the milestone. In rows 2 and 5 the age equals or exceeds the days left" legenda="Compare the two sides. If the left side is as long as the right, the picture no longer holds, even when it says “on plan”. Invented figures."
+<svg viewBox="0 0 400 366" font-family="system-ui"><rect x="0" y="0" width="400" height="366" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><text x="148" y="26" font-size="15" fill="#b9c5d2" text-anchor="end">age of picture</text><text x="164" y="26" font-size="15" fill="#b9c5d2" text-anchor="start">days to milestone</text><text x="16" y="58" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">1. cold collection</text><text x="358" y="58" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">holds</text><g transform="translate(364 41) scale(0.95)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="141" y="66" width="15" height="20" rx="2" fill="#34d399" stroke="none" stroke-width="2"/><rect x="156" y="66" width="175" height="20" rx="2" fill="#24507c" stroke="none" stroke-width="2"/><text x="135" y="82" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">3</text><text x="337" y="82" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">35</text><path d="M156 62V90" fill="none" stroke="#f472b6" stroke-width="3"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M331 76H156"/></circle><text x="16" y="116" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">2. counter-test 3, 4</text><text x="358" y="116" font-size="15" fill="#94a3b8" text-anchor="end" font-weight="700">grey</text><g transform="translate(364 99) scale(0.95)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="36" y="124" width="120" height="20" rx="2" fill="#94a3b8" stroke="none" stroke-width="2"/><rect x="156" y="124" width="55" height="20" rx="2" fill="#24507c" stroke="none" stroke-width="2"/><text x="30" y="140" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">24</text><text x="217" y="140" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">11</text><path d="M156 120V148" fill="none" stroke="#f472b6" stroke-width="3"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M211 134H156"/></circle><text x="16" y="174" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">3. laboratory</text><text x="358" y="174" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">holds</text><g transform="translate(364 157) scale(0.95)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="136" y="182" width="20" height="20" rx="2" fill="#34d399" stroke="none" stroke-width="2"/><rect x="156" y="182" width="105" height="20" rx="2" fill="#24507c" stroke="none" stroke-width="2"/><text x="130" y="198" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">4</text><text x="267" y="198" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">21</text><path d="M156 178V206" fill="none" stroke="#f472b6" stroke-width="3"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M261 192H156"/></circle><text x="16" y="232" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">4. order, factory 4</text><text x="358" y="232" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">ask</text><g transform="translate(364 215) scale(0.95)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><rect x="106" y="240" width="50" height="20" rx="2" fill="#facc15" stroke="none" stroke-width="2"/><rect x="156" y="240" width="75" height="20" rx="2" fill="#24507c" stroke="none" stroke-width="2"/><text x="100" y="256" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">10</text><text x="237" y="256" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">15</text><path d="M156 236V264" fill="none" stroke="#f472b6" stroke-width="3"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M231 250H156"/></circle><text x="16" y="290" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">5. letters with AI</text><text x="358" y="290" font-size="15" fill="#94a3b8" text-anchor="end" font-weight="700">grey</text><g transform="translate(364 273) scale(0.95)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="121" y="298" width="35" height="20" rx="2" fill="#94a3b8" stroke="none" stroke-width="2"/><rect x="156" y="298" width="35" height="20" rx="2" fill="#24507c" stroke="none" stroke-width="2"/><text x="115" y="314" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">7</text><text x="197" y="314" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">7</text><path d="M156 294V322" fill="none" stroke="#f472b6" stroke-width="3"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M191 308H156"/></circle><path d="M156 318V336" fill="none" stroke="#f472b6" stroke-width="3"/><text x="156" y="354" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">today</text></svg>
+```
+
+**2. Who has the ball? (4 minutes)** Each line sits with one person or one area. Line 5 says "nobody". Something that nobody holds and that starts in seven days is the most dangerous line on the sheet, and it is marked "ready".
+
+**3. What has to be true on the day of the milestone? (4 minutes)** A list, in place of a percentage. For line 2: the lorry chosen, the money released, someone who can seal the sample. The panel answers the first item and says nothing about the other two.
+
+**4. "Ready" on which step? (2 minutes)** Designed, in test, checked by its owner, in use, accepted by those who use it. Line 5 is in test. Whoever wrote it did not lie: for that team, it was ready.
+
+Two messages go out before 8.30. To Cora: "line 2 dates from 2 October. What has changed since? I need it by 15.00, because I meet the farmers tomorrow". To Beto, in the field team: "on line 5, who reads the letter before it leaves?".
+
+Look at line 3. It is the only amber one, and it is among the newest. A recent amber tends to tell you more than an old green. Dalva deals with it last, and thanks in writing the person who turned it amber.
+
+And line 4 stays marked "ask". On Friday you will see what lay underneath it.
+
+::: limite What twelve minutes do not reach
+Dalva catches only what is badly dated or badly said. If someone writes a false status yesterday, reading by date lets it through. That was the case of line 4: ten days old, green, and wrong on the very day it was written. For that there are visits, one-to-one conversations and care for those who bring bad news. And do not read a machine panel this way, where each number arrives by itself every minute. There the question is whether the meter is switched on.
+:::
+
 ## Tuesday, 10 and a half hours
 | Time | What | Destination |
 |---|---|---|
@@ -133,6 +178,92 @@ Generosity has an edge. If Ivone had changed the sensor without calibrating it, 
 **The hard conversation.** Rejane promised Nivaldo a date she knew was false. Dalva brings the fact, the question and the effect: "you said the 10th in the meeting, and your team's sheet said the 24th. Help me understand". Rejane talks about pressure, about the fear of being the only one to say no, about a meeting with twelve people. It is true, and it does not erase what happened: the customer was told the 10th. Two tasks come out of it. Rejane rings Nivaldo today. Dalva changes the meeting in which twelve people promise dates out loud.
 
 **The small choice.** Soraia goes to the November meeting in her place. Dalva loses an afternoon in front of the board and gains an answer to the question "who can replace you?"
+
+## Friday, 11.00: "eighty per cent already use it"
+**The request.** The chief executive arrives in high spirits: "I'm going to tell the board that 80% of your area already uses artificial intelligence". It is a good number: 112 of 140 people opened the tool in October. Dalva has in her hand Beto's answer to Monday's question, and it is short: "nobody reads it. The assistant writes and sends".
+
+**What Beto told her.** The field team explains each downgrade by letter, with the laboratory report. There are about 60 a month. In October, an assistant began to write them all. At Dalva's request, Valdete, from the laboratory, compared ten letters with the reports on Thursday. Two said something the report did not say. One of them told Dona Eulina, a farmer, that there was water in her milk. The report was about temperature.
+
+Water in the milk is an accusation of fraud. In a small village, the letter travels faster than the correction.
+
+**In the room.**
+
+- Chief executive: "One wrong letter in sixty. People get more than that wrong."
+- Dalva: "It's two in ten. In sixty, it could be three or it could be thirty. I don't know, and that is what worries me."
+- Chief executive: "So we switch it off?"
+- Dalva: "No. The letters go out in two days, and they used to take five. I want nobody to receive one that a person has not read."
+- Chief executive: "And what do I tell the board?"
+- Dalva: "What a person read and approved. It's the only question they'll wish they had asked, if this reaches the newspaper."
+
+Dalva's figures are not a hunch. With two errors in ten, the 95% range by Wilson's method runs from 6% to 51%. In 60 letters, that is from 3 to 31.
+
+**Three measures that contradict one another.** In the author's practice, adoption never travels alone. It goes with a measure of what reached somebody and with one of what got worse.
+
+```svg alt="Three panels, August and October. Use of the tool rises from 20 to 80 per cent; days to the letter fall from 5 to 2; calls to understand it rise from 6 to 17" legenda="Each panel has its own scale, starting at zero; compare only the two bars inside it. Purple measures use, green measures waiting, red measures confusion. Invented figures."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect x="0" y="0" width="400" height="250" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="10" y="12" width="120" height="226" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(58 20) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="70" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">use</text><text x="70" y="83" font-size="15" fill="#e6edf3" text-anchor="middle">the tool</text><rect x="26" y="189.6" width="38" height="18.4" rx="3" fill="#475569" stroke="none" stroke-width="2"/><text x="45" y="182.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">20%</text><text x="45" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Aug</text><rect x="76" y="134.4" width="38" height="73.6" rx="3" fill="#c084fc" stroke="none" stroke-width="2"/><text x="95" y="127.4" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">80%</text><text x="95" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Oct</text><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M45 189.6L95 134.4"/></circle><rect x="140" y="12" width="120" height="226" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(188 20) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="200" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">days to</text><text x="200" y="83" font-size="15" fill="#e6edf3" text-anchor="middle">the letter</text><rect x="156" y="131.3" width="38" height="76.7" rx="3" fill="#475569" stroke="none" stroke-width="2"/><text x="175" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">5</text><text x="175" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Aug</text><rect x="206" y="177.3" width="38" height="30.7" rx="3" fill="#34d399" stroke="none" stroke-width="2"/><text x="225" y="170.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="225" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Oct</text><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M175 131.3L225 177.3"/></circle><rect x="270" y="12" width="120" height="226" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(318 20) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="330" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">ring to</text><text x="330" y="83" font-size="15" fill="#e6edf3" text-anchor="middle">understand</text><rect x="286" y="180.4" width="38" height="27.6" rx="3" fill="#475569" stroke="none" stroke-width="2"/><text x="305" y="173.4" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">6</text><text x="305" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Aug</text><rect x="336" y="129.8" width="38" height="78.2" rx="3" fill="#fb8b8b" stroke="none" stroke-width="2"/><text x="355" y="122.8" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">17</text><text x="355" y="227" font-size="15" fill="#b9c5d2" text-anchor="middle">Oct</text><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M305 180.4L355 129.8"/></circle></svg>
+```
+
+| Measure | August | October | What it says |
+|---|---|---|---|
+| People who use the tool | 20% | 80% | Many people have tried it |
+| Days from report to letter | 5 | 2 | The farmer waits less |
+| Farmers who ring to understand the letter | 6 | 17 | The farmer understands less |
+
+The first number would make a good slide. The third is the one Tião would feel.
+
+**What was decided.** The assistant goes on writing. No letter leaves until a person has compared it with the report and put their name to it. Beto asks for six hours a month to do this: 60 letters, six minutes each. Dalva takes away from his team a weekly report that only she received. And October's 60 letters are read again.
+
+**What the second reading found.** Seven letters said something the report did not say. Dona Eulina received a telephone call from Dalva and a new letter, with the sentence "the mistake was ours". The other six received the same.
+
+**Who gains.** The farmers. And the field team, which no longer answers for a text it has not read.
+
+**Who loses.** The chief executive, left without his number. Beto, who saw his own shortcut on the director's table. And speed: a letter went from two days to three.
+
+**What nobody foresaw.** In the third week, one afternoon's signatures all fell between 17.40 and 17.50: twenty letters in ten minutes. The reading had become a rubber stamp. The way out was a limit of eight letters per shift and one rehearsal letter, with a planted mistake, once a month. Whoever misses the mistake is not punished. The number of missed mistakes says whether the check can still see.
+
+**What was put in writing.** The line for the board: "112 of 140 people use it. We re-read 60 letters to farmers; 7 said something the report does not say, and have been corrected. Since 30 October, none leaves without a named reading". The chief executive took the whole sentence. Olímpia's first question was about the seven.
+
+## The sheet on AI use that Dalva signs
+The case of the letters called for a rule. Dalva did not want a book. The author's practice is to have **few rules, each with its reason, its exception and the proof somebody will ask for**. A rule nobody checks is a wish.
+
+| Rule | What it protects | Exception | The proof she asks for |
+|---|---|---|---|
+| 1. Nothing leaves the company without the name of whoever read it | Farmer, customer, inspectors, board | None | Ten items drawn at random each month, with the name and the original beside them |
+| 2. Personal data, named reports and passwords go only into an approved tool | Whoever trusted us with the data | A written request, with an end date | The list of approved tools, with owner and date |
+| 3. The machine proposes. Only a person pays, deletes, publishes or downgrades milk | What cannot be undone | None | The list of what acts by itself, and how each item is switched off |
+| 4. Whoever used it says so: what it did, what I checked, what I did not check | Trust among ourselves | Spelling corrections | Three questions in a conversation, and not a form |
+| 5. Spending that repeats has an owner, a ceiling and a way to stop | The cash, and those who review | A trial of up to 200 a month | Planned and actual, side by side |
+
+Underneath come three lines that almost every policy forgets:
+
+- **What the leadership pays for:** six hours a month of reading in the field team, and whatever hours the other teams show to be missing.
+- **Nobody is punished for telling** that they used it, got it wrong or did not check. Hiding it is another conversation.
+- **Valid from 30 October to 30 January.** On that day the sheet is rewritten with what was learned, or it stops being valid.
+
+The first of those lines is the dearest. Signing "somebody answers for the text" without giving time to read it puts a person in the place of the bumper, and [aula:usoia] shows where that image comes from.
+
+**Why the signature is hers.** The AI risk guide from the United States standards institute lists, among its governance practices, that **executive leadership** takes responsibility for decisions about those risks, and that there is an inventory of the systems in use [@nist2023, p. 23]. It is a voluntary guide, and it speaks of AI systems in general, not of letters. Rule 3 asks for that inventory in a small version.
+
+**A written rule also gives permission.** Mario Ortez and colleagues heard, in July 2025, from 453 employed people in the United States who had already used generative AI. Those who said their company had a policy expected to increase their use in the office more than those who said there was none: the estimated probability was 0.66 against 0.40 [@ortez2026]. Almost all the policies mentioned were favourable to use. The authors read this as permission: where there is a rule, people know that they may. We read the abstract. These are answers at a single moment, about what each person intends to do, and they do not prove that the policy caused the use.
+
+**And feeling fast is no proof.** Joel Becker and colleagues drew lots over 246 tasks done by 16 experienced developers, with and without AI. They estimated that they had been 20% faster. They took 19% more time [@becker2025, p. 1]. These are tools from early 2025, in projects the people knew very well; it does not hold for every task. It serves as a warning about the question "how much time did you save?". That is why the proof for rule 5 compares planned with actual, and the proof for the letters counts telephone calls.
+
+::: debate A short rule or a lock?
+**In favour of the rule.** It holds tomorrow, fits on one page and teaches the reason. It changes without building work when the tool changes.
+
+**In favour of the lock.** Text depends on memory, and at 17.40 memory is tired. If sending opens only after a recorded reading, nobody needs to remember.
+
+**The author's order.** A rule today, a screen that shows the state later, a lock last. The weeks with the screen show which rule is the right one. Locking too early fixes the wrong one in place. The exception is whatever hurts and cannot be undone: there, the lock comes first. Dalva did that with rule 3.
+:::
+
+## The route of a letter, with the name of whoever read it
+Rule 1 fits in a drawing. It was pinned to the field team's wall, and newcomers learn it from there.
+
+```svg alt="The report goes to the assistant, which drafts; a person compares name, reason and sum; if they match, the letter leaves with the name; if not, it goes back and the mistake is counted" legenda="Follow the yellow dot: it is the route of a correct letter. The red dashes are the way back. No arrow runs from the assistant straight to the exit, and that absence is the rule."
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect x="0" y="0" width="400" height="292" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="12" y="16" width="150" height="84" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(75 24) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="87" y="68" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">report comes in</text><text x="87" y="88" font-size="15" fill="#b9c5d2" text-anchor="middle">from the lab</text><rect x="238" y="16" width="150" height="84" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(301 24) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="313" y="68" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">assistant</text><text x="313" y="88" font-size="15" fill="#b9c5d2" text-anchor="middle">drafts</text><rect x="238" y="194" width="150" height="84" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(301 202) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="313" y="246" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">person compares</text><text x="313" y="266" font-size="15" fill="#b9c5d2" text-anchor="middle">name, reason, sum</text><rect x="12" y="194" width="150" height="84" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(75 202) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="87" y="246" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">letter leaves</text><text x="87" y="266" font-size="15" fill="#b9c5d2" text-anchor="middle">with the name</text><path d="M164 58H226" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M237 58l-11 -6v12z" fill="#94a3b8"/><path d="M344 102V182" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M344 193l-6 -11h12z" fill="#94a3b8"/><path d="M274 192V114" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><path d="M274 102l-6 11h12z" fill="#fb8b8b"/><path d="M236 236H176" fill="none" stroke="#34d399" stroke-width="3"/><path d="M165 236l11 -6v12z" fill="#34d399"/><text x="262" y="140" font-size="15" fill="#fb8b8b" text-anchor="end">no match: goes</text><text x="262" y="160" font-size="15" fill="#fb8b8b" text-anchor="end">back, is counted</text><text x="201" y="226" font-size="15" fill="#34d399" text-anchor="middle">match</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M164 58H237M344 102V193M236 236H165"/></circle></svg>
+```
+
+The report comes in. The assistant drafts. A person compares three things with the original: the name, the reason and the amount. If they match, that person signs and sends. If they do not, the letter goes back with the wrong sentence marked, and **the mistake is counted**. Without that count, January's sheet would be written from memory.
 
 ## The sum
 | Destination | Mon | Tue | Wed | Thu | Fri | Total | Share |
@@ -206,6 +337,40 @@ Dalva and Jussara agreed on a triage of three questions, in this order:
 Of the twelve, one passed the first question. Three passed the second, and Soraia answered two of those. Eight went on the list. By 17.30 three of the eight had been settled without anyone's help.
 
 The rule has a flaw, and it is better to know it beforehand. It treats well whatever can be named. "Could I have a minute?" fits none of the three, and is sometimes the gravest request of the week. So Jussara has a fourth rule, her own: anyone who asks like that, and does not say what it is about, gets a slot the same day.
+
+## Three chairs around the same letter
+Heloá is the principal architect at Três Cancelas. Soraia is a manager. Both work with Dalva, and each holds a piece of rule 1.
+
+| | Heloá, principal | Soraia, manager | Dalva, director |
+|---|---|---|---|
+| Sees | Where the assistant acts with nobody watching | Who is reading too many letters | What the company promised to those outside it |
+| Does | Designs the point where the letter stops and waits for a person. Proves with a wrong letter that it really stops | Puts the six hours on the rota and takes something else off. Rotates the readers | Signs the sheet, pays for the hours and tells the board |
+| Asks | "If nobody reads it, does the letter leave?" | "At what time of day do you read best?" | "What did a person read and approve this month?" |
+| Insists | That the exception has an owner and an end | That the queue does not grow in silence | On the proof for each rule, once a month |
+| Does **not** do for the others | Does not decide which risk the company accepts | Does not loosen the rule to meet the date | Does not choose the tool or correct the letter |
+
+```svg alt="Three cards, principal, manager and director, each with an arrow to the same rule: no letter leaves without the name of its reader" legenda="Each arrow is a piece the other two do not do. Cover one with your finger: without the key, the letter leaves by itself; without the clock, it becomes a rubber stamp; without the signature, nobody pays for the hours."
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect x="0" y="0" width="400" height="270" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="8" y="12" width="124" height="124" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(55 20) scale(1.25)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /><path d="M15 9h.01" /></g><text x="70" y="72" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">Heloá</text><text x="70" y="96" font-size="15" fill="#e6edf3" text-anchor="middle">designs</text><text x="70" y="116" font-size="15" fill="#e6edf3" text-anchor="middle">the stop</text><path d="M70 138V184" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M70 195l-6 -11h12z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M70 138V195"/></circle><rect x="138" y="12" width="124" height="124" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(185 20) scale(1.25)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="200" y="72" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Soraia</text><text x="200" y="96" font-size="15" fill="#e6edf3" text-anchor="middle">frees hours</text><text x="200" y="116" font-size="15" fill="#e6edf3" text-anchor="middle">for reading</text><path d="M200 138V184" fill="none" stroke="#34d399" stroke-width="3"/><path d="M200 195l-6 -11h12z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 138V195"/></circle><rect x="268" y="12" width="124" height="124" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(315 20) scale(1.25)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="330" y="72" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">Dalva</text><text x="330" y="96" font-size="15" fill="#e6edf3" text-anchor="middle">signs, pays</text><text x="330" y="116" font-size="15" fill="#e6edf3" text-anchor="middle">and tells</text><path d="M330 138V184" fill="none" stroke="#c084fc" stroke-width="3"/><path d="M330 195l-6 -11h12z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M330 138V195"/></circle><rect x="8" y="196" width="384" height="62" rx="8" fill="#1b2b26" stroke="#facc15" stroke-width="2"/><g transform="translate(24 212) scale(1.25)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="68" y="222" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">no letter leaves</text><text x="68" y="244" font-size="16" fill="#e6edf3" text-anchor="start">without the name of its reader</text></svg>
+```
+
+On Thursday Dalva almost broke the last row. She opened one of the letters and began to rewrite it. Her text was better. Beto would have started sending her the next ones, and within two weeks the director would have been the reviewer. She closed the file and asked: "what was missing from your script for you to have seen this?".
+
+## AI in Dalva's week, with the checking beside it
+She uses it too. What changes in her post is the size of the damage when she does not check.
+
+| Day | What the assistant did | What she checked | Where it did not go |
+|---|---|---|---|
+| Monday | Worked out the age of each line on the panel | Two of the five sums, by hand | Deciding whom to ask |
+| Tuesday | Nothing | | The conversation with the farmers was not recorded. She wrote it by hand |
+| Wednesday | Listed the calls to make on a disposal day, from the company's own script | Struck out two that did not apply to that factory | What to tell the schools |
+| Thursday | Produced ten questions the committee might ask | Kept three. One she could not answer | The conversation with Ivone |
+| Friday | Compared the board page with the three source reports | The page's three numbers, in the original | The conversation with Rejane, and anything that involves assessing someone |
+
+Friday's job is the one that repays most. The machine finds the sentence on the page that is in no report. This week it found one: the page said "the whole fleet by March", and the report said "the other half, if the contract comes through in November". Dalva cut the certainty.
+
+**How she knows the comparison works.** Once a month she deliberately changes a number in a copy of the page and sees whether the machine complains. If it does not, the reading goes back to being all hers.
+
+**The price.** About forty minutes in the week, already inside the hours of silence. They do not appear as a gain in the sum, because she had not measured the time it took before. She wrote beside it: "I don't know whether I saved any".
 
 ## What got finished
 At the end Dalva writes down what exists now and did not exist on Monday:
@@ -309,7 +474,7 @@ At Três Cancelas, Dalva's message at nine in the evening reaches Soraia's phone
 ## Where this comparison fails
 The weeks that were measured belong almost all to chief executives. Of the 1,114 diaries, 96% were men's [@bandiera2020, p. 6 of the manuscript]. The ten in São Paulo included two women. None of this describes well the day of a director who also looks after a sick mother, or of someone who works in a company of forty people.
 
-Of the eight works in this lesson, three were read only in the abstract: the two classic observation studies and Tucker and Singer's experiment. All three studies of visits come from hospitals, where a mistake can kill and hierarchy is strong. A cheese factory is closer to a hospital than to an office on that point, and that is this lesson's guess.
+Of the eleven works in this lesson, four were read only in the abstract: the two classic observation studies, Tucker and Singer's experiment and the survey on AI policy. The practices on panels and AI rules are the author's, and do not come from a study. All three studies of visits come from hospitals, where a mistake can kill and hierarchy is strong. A cheese factory is closer to a hospital than to an office on that point, and that is this lesson's guess.
 
 # agora
 ## Exercises
@@ -358,6 +523,61 @@ Dalva has 2 free hours before the next meeting. Write the order in which she dea
 
 **Marking criteria (0 to 5).** Looks after the person who decided in the dark before looking after her own image (1). Owns the missing rule without hiding that there will be an inquiry (1). Separates Rejane's fear from the broken agreement (1). Keeps Soraia on the path with a solution the board can accept (1). Takes something out of the diary, instead of only putting things in (1).
 :::
+
+## The panel and the sheet, blank
+**To read a panel by its dates.** Copy one line per front.
+
+| Field | Write |
+|---|---|
+| Front, and the next milestone with its date | |
+| Status, with the step: designed, in test, checked, in use, accepted | |
+| Who has the ball: one person or area | |
+| What has to be true on the day of the milestone, and what already is | |
+| Date of the picture, and who wrote it | |
+| Age of the picture and days to the milestone | |
+| What I shall ask, of whom, by what time | |
+
+**To sign rules on AI use.** One line per rule, up to five.
+
+| Field | Write |
+|---|---|
+| The rule, in one sentence | |
+| What it protects, and who suffers if it fails | |
+| The exception, or "none" | |
+| The proof I shall ask for, and on what day of the month | |
+| How many hours it costs, and where they come from | |
+| What the machine never does by itself here | |
+| Whom to tell about a mistake, without punishment | |
+| Valid from when to when | |
+
+The line about hours is the one that nearly always comes back empty. If it stays empty, the rule was born already broken.
+
+::: exercicio Four lines on a Monday
+Today is the 9th. You run a chain of nurseries and you read: (a) "New enrolments: on plan. Milestone on the 12th. Picture from the 2nd." (b) "Meals: needs attention, the water report is missing. Milestone on the 30th. Picture from the 8th." (c) "Notes to families written by AI: ready. Milestone on the 10th. Picture from the 9th. With: system." (d) "Building work at nursery 5: 90% done. Milestone on the 20th. Picture from the 7th." Work out the ages, say in what order you deal with the four and write one question for each.
+:::
+::: solucao
+Ages and distances: (a) 7 days old and 3 to the milestone, grey; (b) 1 and 21, holds; (c) 0 and 1, new, and the ball is with nobody; (d) 2 and 11, holds by its date, and "90%" does not say what is missing.
+
+A defensible order: (c), (a), (d), (b). Item (c) goes out to families tomorrow, and "system" does not read notes. "Who read tomorrow's notes, and against what?" For (a): "what has changed since the 2nd, and what has to be true on the 12th?". For (d): "what is the other 10%? Is the inspection in it?". For (b): "who does the report depend on, and what do the children drink until then?". Anyone who put (b) first because of the water is also on firm ground: it is a risk to children, and the recent date does not make it smaller.
+
+**Marking, from 0 to 5.** Gets the four sums right (1). Treats (a) as unknown, and not as green (1). Notices that (c) is new and has no person (1). Refuses the "90%" and asks what is missing (1). Asks questions that can be answered with a fact and a time, and not with "is everything all right?" (1).
+:::
+
+## The following week, in minutes
+That is 200 minutes, spread out. The times are this lesson's suggestion.
+
+| Day | What | Minutes |
+|---|---|---|
+| Monday | Read the panel in four passes and send up to three questions | 15 |
+| Tuesday | Ask for the list of everything that leaves the company written by AI | 10 |
+| Tuesday | Draw ten items at random and hand them to whoever has the original | 15 |
+| Wednesday | Listen to those who use it: "what does it do well, what have you already repaired, what have you told nobody?" | 45 |
+| Thursday | Write up to five rules, with exception and proof | 40 |
+| Thursday | Ask those who will have to comply: "where do the hours come from?" | 30 |
+| Friday | Read the result of the ten, correct the sheet and sign it | 30 |
+| Friday | Put in the diary the day of the proof and the day the sheet expires | 15 |
+
+If the week shrinks, do Tuesday and Wednesday. A sheet signed without looking at ten items tends to forbid what nobody does and to keep quiet about what everybody does.
 
 ## A research plan for one semester
 **Question.** When a director hands small approvals to her managers, where do the freed hours go?

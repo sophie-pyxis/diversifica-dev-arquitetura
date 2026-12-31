@@ -106,6 +106,41 @@ Em quatro conversas, uma promessa. A primeira linha é a mais delicada. Se houve
 
 O caderno é dela e não circula. Se alguém pedir para ver, a resposta é não, e as pessoas precisam ter ouvido isso **antes** de falar.
 
+## Dia 72: um desenho bom recebe um "ainda não"
+O plano não previa o dia 72. O sistema do laboratório, que mandaria o laudo direto ao produtor, ficou pronto no papel antes da hora. O conselho tinha separado 900 mil para ele em março. Laudelino, da equipe de sistemas, passou seis semanas no desenho: doze quadros, bem feitos.
+
+**O pedido.** O presidente escreve: "dinheiro aprovado, desenho pronto. Anuncio na sexta?".
+
+**Quem leu.** Heloá, arquiteta principal, tinha dois dias. Leu sete dos doze quadros e escreveu isso na primeira linha do parecer. É prática da autora: **quem dá parecer declara o que não leu**. Um sim dado sobre sete quadros vira, na memória de todos, um sim sobre doze.
+
+**Na sala, com Dalva, Heloá, Laudelino, Valdete e Beto.**
+
+- Dalva: "Laudelino, a direção está certa. É isto que eu quero ver funcionando. Hoje a resposta é ainda não, e vou dizer por quê em quatro pontos."
+- Laudelino: "O conselho já aprovou."
+- Dalva: "Aprovou o dinheiro. Ninguém aprovou o desenho, e eu também deixei parecer que sim."
+- Heloá: "Se um laudo sai errado e o produtor já recebeu, quem corrige?" Silêncio. Valdete: "hoje, eu telefono".
+- Beto: "Muito sítio não tem sinal. O laudo vai chegar a quem?"
+- Laudelino: "Isso eu não perguntei."
+- Dalva: "Eu também não perguntei quanto custa por ano depois de pronto. São duas perguntas nossas e duas suas."
+
+```svg alt="À esquerda, doze quadros, sete lidos e cinco não lidos. À direita, quatro pontos, cada um com uma pessoa e um dia: Valdete 79, Beto 86, Cora 83, Dalva 79" legenda="Os quadros tracejados não foram lidos, e o parecer diz isso. À direita, cada ponto tem uma pessoa só e um dia. O último é da própria diretora. Caso fictício."
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect x="0" y="0" width="400" height="264" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><text x="12" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">12 quadros</text><rect x="12" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(60 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="96" y="42" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(102 50) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="12" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(60 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="96" y="88" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(102 96) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="12" y="134" width="36" height="40" rx="5" fill="#1c3550" stroke="#6aaeff" stroke-width="2"/><g transform="translate(18 142) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><rect x="54" y="134" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(60 142) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="96" y="134" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(102 142) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="12" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(18 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="54" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(60 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><rect x="96" y="180" width="36" height="40" rx="5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(102 188) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><g class="move"><rect x="9" y="39" width="42" height="46" rx="7" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="x" calcMode="discrete" values="9;51;93;9;51;93;9" dur="7s" repeatCount="indefinite"/><animate attributeName="y" calcMode="discrete" values="39;39;39;85;85;85;131" dur="7s" repeatCount="indefinite"/></rect></g><text x="12" y="248" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">7 lidos</text><text x="76" y="248" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="700">5 não</text><text x="152" y="28" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">4 pontos seguram o sim</text><rect x="152" y="42" width="236" height="46" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(162 53) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="196" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">laudo errado</text><text x="196" y="80" font-size="15" fill="#b9c5d2" text-anchor="start">Valdete</text><text x="378" y="80" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">dia 79</text><rect x="152" y="96" width="236" height="46" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(162 107) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="196" y="116" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">sítio sem sinal</text><text x="196" y="134" font-size="15" fill="#b9c5d2" text-anchor="start">Beto</text><text x="378" y="134" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">dia 86</text><rect x="152" y="150" width="236" height="46" rx="8" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(162 161) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="196" y="170" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">custo por ano</text><text x="196" y="188" font-size="15" fill="#b9c5d2" text-anchor="start">Cora</text><text x="378" y="188" font-size="15" fill="#f472b6" text-anchor="end" font-weight="700">dia 83</text><rect x="152" y="204" width="236" height="46" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(162 215) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="196" y="224" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">fábricas 3 e 4</text><text x="196" y="242" font-size="15" fill="#b9c5d2" text-anchor="start">Dalva</text><text x="378" y="242" font-size="15" fill="#c084fc" text-anchor="end" font-weight="700">dia 79</text></svg>
+```
+
+**A decisão.** Ainda não, com volta marcada para o dia 93. Quatro pontos seguram o sim, cada um com uma pessoa e um dia. O que não depende deles segue: Laudelino pode montar o ensaio com laudos antigos, sem nome de produtor.
+
+**O que os quatro pontos mostraram.** Beto telefonou para 30 produtores sorteados: 11 não recebiam mensagem no sítio. O desenho ganhou um segundo caminho, o papel entregue na coleta. Valdete escreveu a regra do laudo corrigido. Cora achou 180 mil por ano de manutenção que nenhum quadro citava. E Dalva decidiu que as fábricas 3 e 4 apareceriam na tela com a frase "contraprova ainda não disponível aqui", em vez de sumirem.
+
+No dia 93, com os doze quadros lidos, o desenho foi aprovado para as fábricas 1 e 2.
+
+**Quem ganha.** Os 11 em cada 30 que ficariam sem laudo. Valdete, que deixa de ser a única correção possível.
+
+**Quem perde.** O presidente, que ficou sem o anúncio. Laudelino, que ouviu um não diante de colegas, mesmo elogiado. E o prazo.
+
+**O que ninguém previu.** A equipe do fornecedor, liberada por três semanas, foi para outro cliente e demorou mais duas para voltar. O "ainda não" de 21 dias custou cinco semanas. Dalva passou a perguntar, antes de segurar qualquer coisa: "quem vai embora se eu esperar?".
+
+**O que ficou por escrito.** Uma página, no mesmo dia. Ela está inteira mais adiante.
+
 ## A conta da contraprova, com o que não se sabe
 São 35 contestações por mês, a 120 reais: 4.200 reais. Falta a parte que assusta: e se o laboratório estiver errando?
 
@@ -189,6 +224,128 @@ O estudo é de um país, uma empresa e um ano, com produtores de poucas vacas e 
 A Lei nº 12.669, de 2012, tem dois artigos. A empresa de laticínios deve informar ao produtor o preço do litro até o dia 25 do mês **anterior** à entrega. Se não informar, paga o maior preço praticado no mercado [@lei12669, art. 1º].
 
 Dalva pede que alguém confira se isso acontece, e em que data, nas quatro fábricas. É uma daquelas perguntas de chegada que custam um dia e às vezes descobrem um problema sério. A lei trata do preço. Ela não diz como explicar um rebaixamento. A regra da contraprova preenche esse vão por escolha da empresa. Confira a redação vigente e as normas do ministério da agricultura com quem responde por isso: a busca mostrou projetos no Congresso para mudar a lei, e esta aula leu apenas a publicação original.
+
+## O dinheiro aprovado não aprova o desenho
+O presidente não estava sendo teimoso no dia 72. O conselho tinha dito sim a alguma coisa. A confusão era sobre **a quê**.
+
+A prática da autora é pedir que a primeira página de um desenho separe as escolhas em quatro pilhas, como em [aula:docdesenho]. Só a terceira está em discussão naquela sala. Para quem dirige, a primeira pilha é a que engana.
+
+| Pilha | No sistema do laboratório | Quem pode reabrir |
+|---|---|---|
+| Já estava decidido | Haverá um sistema, até 900 mil. Conselho, março | O conselho, com um fato novo |
+| Uma regra decide | O laudo só vai a quem é dono do leite | Quem cuida da regra |
+| Este desenho decide | Como o laudo chega, quem corrige, o que as fábricas 3 e 4 veem | Esta mesa |
+| Ficou de lado | Previsão de preço para o produtor, pedida por Nivaldo | Um outro desenho |
+
+Laudelino tinha as quatro misturadas em doze quadros. Por isso a frase "o conselho já aprovou" parecia responder à pergunta de Heloá, e não respondia. A primeira pilha poupa a sala de rediscutir o que não é dela. A segunda evita que uma escolha própria se esconda como se fosse regra. A quarta diz a Nivaldo onde o pedido dele foi parar, e isso custa uma linha.
+
+**O preço.** Meia hora de quem desenha, e o desconforto de descobrir que a terceira pilha é maior do que se dizia. **Quando não usar:** com uma escolha só, escreva a escolha.
+
+## A lista do que já vale, com data
+Quem chega ao topo reabre decisões sem querer. "Por que a gente faz assim?", dito com curiosidade no dia 20, manda três pessoas refazerem uma discussão de dois anos.
+
+Dalva pediu a cada gerente cinco decisões que não deviam ser reabertas por causa dela. Vieram 28 linhas. Cada uma com quatro campos: o que foi decidido, quando, por quem, e **que fato novo a faria voltar**. Em seis delas, ninguém soube preencher o último campo. Eram hábitos com cara de decisão, e viraram perguntas para o dia 90.
+
+As outras 22 ganharam uma resposta padrão. Quando alguém tenta reabrir uma, Dalva diz a data e o motivo, e pergunta: "o que mudou desde então?". Se algo mudou, a conversa é boa. Se nada mudou, dura um minuto.
+
+O limite é claro. A lista protege o trabalho, e não a chefia. Uma decisão que machuca alguém volta à mesa sem precisar de fato novo, porque o dano já é o fato.
+
+## "Não", "ainda não" e "sim, com condição" são três promessas
+Quem acabou de chegar usa as três como se fossem graus de simpatia. São compromissos diferentes, e cada um deixa uma dívida de quem decide. Como quem revisa escreve esse parecer está em [aula:versaodesign], e como um fórum o registra, em [aula:board]. Aqui interessa o que a diretora passa a dever.
+
+```svg alt="Três portas: fechada com cadeado para o não; entreaberta com calendário para o ainda não; aberta com uma bandeira para o sim com condição" legenda="Cada porta diz o que o time pode fazer amanhã. Embaixo está a dívida de quem decide. Na terceira o trabalho já passa, e por isso alguém precisa poder parar."
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect x="0" y="0" width="400" height="258" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="8" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="70" y="36" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">Não</text><rect x="42" y="50" width="56" height="92" rx="2" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(58 84) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="70" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">devo o motivo</text><text x="70" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">e o que traria</text><text x="70" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">de volta</text><rect x="138" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="36" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">Ainda não</text><rect x="172" y="50" width="56" height="92" rx="2" fill="#0b0f14" stroke="#facc15" stroke-width="2"/><path d="M172 50L208 60V152L172 142Z" fill="#4a3d12" stroke="#facc15" stroke-width="2"/><g transform="translate(178 92) scale(0.95)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="200" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">devo a lista,</text><text x="200" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">com pessoa</text><text x="200" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">e dia</text><rect x="268" y="10" width="124" height="238" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="330" y="36" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">Sim, se</text><rect x="302" y="50" width="56" height="92" rx="2" fill="#0b0f14" stroke="#34d399" stroke-width="2"/><path d="M302 50L316 62V156L302 142Z" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(324 84) scale(1.1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M336 150V60"/></circle><text x="330" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">devo alguém</text><text x="330" y="207" font-size="15" fill="#e6edf3" text-anchor="middle">com poder</text><text x="330" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">de parar</text></svg>
+```
+
+| | Não | Ainda não | Sim, com condição |
+|---|---|---|---|
+| O que se diz sobre a direção | Não é por aqui | É por aqui | É por aqui, e pode começar |
+| O que se fica devendo | O motivo, e o que traria a ideia de volta | A lista do que falta, com quem fecha e em que dia | A condição, e o que acontece se ela não for cumprida |
+| O que o time faz amanhã | Encerra e guarda o que serve | Trabalha no que não depende da lista | Constrói |
+| Como apodrece | Vira segredo de corredor | Vira "não" sem coragem | Vira "sim", e a condição some |
+
+O terceiro é o que mais engana. "Aprovado, desde que resolvam o custo" soa generoso. Três meses depois, a obra anda e o custo continua sem número, porque ninguém para uma obra por causa de uma frase. Use "sim, com condição" quando a condição puder ser conferida por alguém que tenha poder de parar. Senão, diga "ainda não".
+
+**Ver o risco e parar são duas coisas.** Leonardo Carvalho e Paulo Figueiredo, da Universidade Federal da Bahia, deram a 78 estudantes e profissionais de projetos, no Brasil, o papel de quem dirige um produto que vai piorando. Eram três portas, com decisão de seguir ou parar em cada uma. Um dos dois grupos recebeu um contexto de risco alto. Desde a primeira porta, esse grupo julgava o fracasso mais provável. Mesmo assim, na primeira porta a chance estimada de seguir era parecida: 89% contra 95% do outro grupo. A diferença clara só veio na terceira, com 31% contra 64% [@carvalho2026, p. 11, 15].
+
+```svg alt="Duas linhas que descem por três portas. Risco baixo: 95, 86 e 64 por cento. Risco alto: 89, 62 e 31 por cento" legenda="Na porta 1 as linhas quase se tocam, embora o grupo do risco alto já julgasse o fracasso mais provável. Dados de Carvalho e Figueiredo (2026, p. 15), com 78 pessoas; desenho da aula."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect x="0" y="0" width="400" height="300" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><text x="16" y="28" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">chance estimada de seguir</text><path d="M56 226.0H384" fill="none" stroke="#334155" stroke-width="1"/><text x="48" y="231.0" font-size="15" fill="#b9c5d2" text-anchor="end">0%</text><path d="M56 56.0H384" fill="none" stroke="#334155" stroke-width="1"/><text x="48" y="61.0" font-size="15" fill="#b9c5d2" text-anchor="end">100%</text><path d="M80 64.3L210 80.5L340 116.9" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="80" cy="64.3" r="6" fill="#34d399"/><text x="80" y="52.3" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">95%</text><circle cx="210" cy="80.5" r="6" fill="#34d399"/><text x="210" y="68.5" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">86%</text><circle cx="340" cy="116.9" r="6" fill="#34d399"/><text x="340" y="104.9" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">64%</text><path d="M80 74.5L210 120.6L340 172.8" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 5"/><circle cx="80" cy="74.5" r="6" fill="#fb8b8b"/><text x="80" y="99.5" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">89%</text><circle cx="210" cy="120.6" r="6" fill="#fb8b8b"/><text x="210" y="145.6" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">62%</text><circle cx="340" cy="172.8" r="6" fill="#fb8b8b"/><text x="340" y="197.8" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">31%</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M80 74.5L210 120.6L340 172.8"/></circle><text x="80" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">porta 1</text><text x="210" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">porta 2</text><text x="340" y="250" font-size="15" fill="#e6edf3" text-anchor="middle">porta 3</text><g transform="translate(66 264) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="96" y="281" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">risco baixo</text><g transform="translate(220 264) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="250" y="281" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">risco alto</text></svg>
+```
+
+Leia com as ressalvas da própria autoria: é um caso de papel, e a pesquisa não provou que o efeito do risco cresce de porta em porta [@carvalho2026, p. 15]. A leitura desta aula é modesta. Na primeira porta, a sala já sabe o que a preocupa e segue assim mesmo. O "ainda não" é um jeito de transformar a preocupação em lista enquanto ela é barata.
+
+**Quem recebe a notícia precisa do porquê.** John Shaw, Eric Wild e Jason Colquitt juntaram 54 amostras independentes sobre dar explicações. Explicar teve efeito forte sobre o sentimento de justiça e sobre as reações das pessoas, e ajudou mais quando o resultado tinha sido desfavorável [@shaw2003]. Lemos o resumo. É um bom motivo para começar pela direção certa e dar os quatro pontos. E um alerta: explicação não paga dívida. Se o dia 93 passar em silêncio, a justiça vai embora com ele.
+
+**Quando não usar "ainda não".** Se você já sabe que é não, diga não: três semanas de esperança custam mais do que uma tarde ruim. Se o que falta é gosto seu, aprove. Se dá para desfazer em um dia, deixe tentar. E se você já deu dois "ainda não" ao mesmo desenho, o problema passou a ser a sua lista, que crescia enquanto a pessoa trabalhava.
+
+## O parecer do dia 72, inteiro
+Uma página. A ordem importa: a direção primeiro, o que segura depois, e o que está livre antes do fim.
+
+| Parte | O que Dalva escreveu |
+|---|---|
+| Resposta | Ainda não. Volta no dia 93, às 10h, com as mesmas pessoas |
+| Direção | Certa. O produtor deve receber o laudo sem precisar pedir |
+| O que foi lido | Sete dos doze quadros. Não lemos os de relatórios e os de cadastro. Nada foi testado |
+| O que segura o sim | 1. Quem corrige um laudo já enviado: Valdete, dia 79. 2. Quem não tem sinal: Beto, 30 telefonemas, dia 86. 3. Custo por ano depois de pronto: Cora, dia 83. 4. O que as fábricas 3 e 4 veem: Dalva, dia 79 |
+| O que está livre | Ensaio com laudos antigos, sem nome. Escolha das telas com três produtores |
+| O que é só texto | Oito correções, na margem. Não seguram nada |
+| O que não será pedido depois | Nenhum ponto novo, a não ser que os cinco quadros não lidos mostrem risco a alguém |
+| O que faria virar "não" | Mais de metade dos produtores sem como receber o laudo |
+| A minha parte | O anúncio de março deixou parecer que o desenho estava aprovado. Corrijo com o presidente hoje |
+
+```svg alt="Calendário do dia 72 ao dia 93. Valdete e Dalva fecham no 79, Cora no 83, Beto no 86, e o ensaio corre até o 93" legenda="Cada barra termina no dia em que a pessoa fecha o ponto. A barra cinza é o que ficou livre para andar. O ponto amarelo caminha até a volta. Caso fictício."
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect x="0" y="0" width="400" height="304" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><g transform="translate(30 22) scale(0.85)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="58" y="38" font-size="15" fill="#e6edf3" text-anchor="start">Valdete: laudo errado</text><rect x="24" y="45" width="112" height="14" rx="3" fill="#34d399" stroke="none" stroke-width="2"/><text x="142" y="58" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">79</text><g transform="translate(30 68) scale(0.85)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="58" y="84" font-size="15" fill="#e6edf3" text-anchor="start">Dalva: fábricas 3 e 4</text><rect x="24" y="91" width="112" height="14" rx="3" fill="#c084fc" stroke="none" stroke-width="2"/><text x="142" y="104" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">79</text><g transform="translate(30 114) scale(0.85)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="58" y="130" font-size="15" fill="#e6edf3" text-anchor="start">Cora: custo por ano</text><rect x="24" y="137" width="176" height="14" rx="3" fill="#f472b6" stroke="none" stroke-width="2"/><text x="206" y="150" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">83</text><g transform="translate(30 160) scale(0.85)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="58" y="176" font-size="15" fill="#e6edf3" text-anchor="start">Beto: 30 telefonemas</text><rect x="24" y="183" width="224" height="14" rx="3" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="254" y="196" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">86</text><g transform="translate(30 206) scale(0.85)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="58" y="222" font-size="15" fill="#e6edf3" text-anchor="start">livre: ensaio sem nomes</text><rect x="24" y="229" width="336" height="14" rx="3" fill="#94a3b8" stroke="none" stroke-width="2"/><path d="M24 14V272" fill="none" stroke="#b9c5d2" stroke-width="2"/><path d="M360 14V272" fill="none" stroke="#facc15" stroke-width="3"/><text x="24" y="292" font-size="15" fill="#b9c5d2" text-anchor="start" font-weight="700">dia 72</text><text x="384" y="292" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">dia 93: volta</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M24 268H360"/></circle></svg>
+```
+
+A sétima linha é a que protege Laudelino. Sem ela, quem corrige quatro pontos encontra mais cinco no dia 93. A última linha é a que protege o resto da empresa: mostra que a diretora também entra na conta.
+
+**Se você recebeu o "ainda não".** Leia em voz alta a linha da direção, porque é a que se esquece primeiro. Pergunte, para cada ponto, que resposta seria suficiente. Diga o que você perde esperando: Laudelino sabia do fornecedor e não contou, por achar que soaria como pressão. E, se a lista crescer, mostre a sétima linha.
+
+## Três cadeiras, um parecer
+| | Heloá, principal | Soraia, gerente | Dalva, diretora |
+|---|---|---|---|
+| Antes | Lê, separa o que segura do que é gosto, diz o que não leu | Garante que Laudelino tenha dois dias para responder às dúvidas | Diz por que o desenho importa e até quando decide |
+| Na sala | Faz a pergunta do laudo errado. Não dá o veredito | Repara em quem ficou calado | Dá o veredito, com a própria parte nele |
+| Depois | Lê os cinco quadros que faltaram | Protege o tempo de quem ficou esperando e acha outro trabalho para o ensaio | Corrige o anúncio com o presidente e cumpre o dia 93 |
+| **Não** faz pela outra | Não reprova por conta própria nem redesenha | Não promete ao time que "é só uma formalidade" | Não pede que Heloá leve a má notícia no lugar dela |
+
+O pior arranjo é o mais educado. A diretora pede "um olhar técnico", a principal escreve um parecer duro, e o time conclui que a arquitetura barrou. Foi Dalva quem disse não naquele dia, e ela usou a primeira pessoa.
+
+## Dia 45: a primeira folha sobre IA pergunta antes de proibir
+Quem chega a uma diretoria hoje encontra ferramentas de IA já em uso, com ou sem licença. O reflexo é proibir tudo na primeira semana ou festejar tudo na segunda. As duas respostas ensinam a esconder.
+
+Dalva repete o que fez com o resto. Primeiro pergunta, com uma promessa que cumpre: ninguém será punido pelo que contar até o dia 60. Três perguntas, por equipe: que tarefa você já faz com ela? O que você já teve de consertar? O que você não gostaria que eu visse?
+
+Chegam 23 usos. Dezenove são rascunhos internos. Quatro tocam gente de fora ou dado de produtor. Dalva olha os quatro, e não os 23. A prática da autora é essa: **a conta das exceções em uma linha**, para que quem aprova gaste a atenção onde ela muda algo.
+
+No dia 45 saem três linhas provisórias:
+
+1. Laudo com nome, dado de pessoa e senha não entram em ferramenta nenhuma até a lista das aprovadas sair.
+2. Nada feito por IA vai para fora da empresa sem que alguém leia.
+3. Se você não sabe se pode, pergunte. Resposta em um dia.
+
+Repare que tipo de provisório é esse. Ele não libera com um palpite. Ele **para só o passo que machuca** e deixa o resto andar. O preço é gente com motivo justo esperando um dia.
+
+Três linhas sem prova são frágeis, e Dalva soube disso no oitavo mês: a segunda foi esquecida em uma equipe. A folha completa, com o que ela passou a cobrar, está em [aula:semanadiretoria].
+
+## O que a máquina podia fazer com as 41 conversas
+Quarenta e uma conversas dão umas 60 páginas de caderno. Um assistente as resumiria em um minuto, e Dalva não deixou. Ela tinha dito a cada pessoa que o caderno não circula. Uma ferramenta também é circulação.
+
+```svg alt="À esquerda, o caderno trancado com 41 conversas. Um muro o separa do resto. À direita, vinte frases sem nome vão para a máquina, que agrupa e pergunta, e Jussara confere" legenda="O muro é a promessa feita antes de cada conversa. Nenhuma seta sai do caderno: Dalva o leu e escreveu outra coisa. Caso fictício."
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect x="0" y="0" width="400" height="266" rx="0" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="10" y="40" width="124" height="150" rx="8" fill="#2a2030" stroke="#f472b6" stroke-width="2"/><g transform="translate(57 54) scale(1.25)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="72" y="112" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">o caderno</text><text x="72" y="134" font-size="15" fill="#b9c5d2" text-anchor="middle">41 conversas</text><text x="72" y="156" font-size="15" fill="#b9c5d2" text-anchor="middle">com nomes</text><rect x="148" y="20" width="10" height="214" rx="2" fill="#475569" stroke="none" stroke-width="2"/><text x="153" y="254" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">o caderno não passa</text><rect x="172" y="24" width="218" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(184 41) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="218" y="48" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">20 frases sem nome</text><text x="218" y="69" font-size="15" fill="#b9c5d2" text-anchor="start">escritas por Dalva</text><rect x="172" y="106" width="218" height="48" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(184 118) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="218" y="135" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">agrupa e pergunta</text><rect x="172" y="178" width="218" height="58" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(184 195) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="218" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">Jussara confere</text><text x="218" y="223" font-size="15" fill="#b9c5d2" text-anchor="start">sem ver a máquina</text><path d="M280 84V94" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M280 105l-6 -11h12z" fill="#94a3b8"/><path d="M280 156V166" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M280 177l-6 -11h12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M280 82V178"/></circle></svg>
+```
+
+O que ela fez, no dia 31, levou uma tarde. Leu o caderno e escreveu, sem nomes, uma lista de vinte frases curtas: "a resposta ao produtor cai entre duas áreas". Essa lista foi para o assistente, com três pedidos.
+
+| Pedido | O que voltou | O que ela fez com aquilo |
+|---|---|---|
+| Agrupe estas frases em temas | Seis temas | Juntou dois. Ficaram os cinco da mensagem do dia 90 |
+| Que pergunta estas frases não respondem? | Doze perguntas | Levou uma: "quem já desistiu de reclamar?". Ligou para dois produtores que tinham saído |
+| Qual destes temas parece grande só porque foi dito mais vezes? | "As críticas a quem veio antes" | Concordou. Apareciam em 17 conversas, e só três contavam um prejuízo |
+
+**Como ela conferiu.** Jussara recebeu as mesmas vinte frases em papel e fez os grupos sozinha, sem ver os da máquina. Coincidiram em quatro dos cinco. E uma frase, a do filho que não quer ficar no sítio, a máquina tinha posto em "outros". Contada, valia uma. Para a empresa, talvez fosse a mais importante das vinte.
+
+**O que ficou com Dalva.** Decidir qual tema vinha primeiro, a quem dizer não e o que escrever às 41 pessoas. A mensagem do dia 90 foi escrita por ela. Quem abriu a boca para uma diretora merece uma resposta de gente.
 
 ## O que não mexer ainda
 | Não mexa em | Porque ainda não sabe | Exceção |
@@ -276,7 +433,7 @@ Você não deve a ninguém uma escuta perfeita, nem lealdade instantânea. Deve 
 Um deles sozinho não condena ninguém. Três juntos pedem uma conversa com alguém de fora. O apoio, lembre, costuma chegar quando já há sofrimento: foi assim em todos os casos ouvidos por Nicky Terblanche e colegas na África do Sul [@terblanche2017, p. 4].
 
 ## O que esta aula não sabe
-Das 10 obras citadas, 4 foram lidas só no resumo. O artigo sobre o leite foi lido na versão de congresso. Não encontramos estudo que compare, com desenho bom, diretoras que reorganizaram cedo com diretoras que esperaram. A defesa de esperar é prática, apoiada em casos e no custo visível das mudanças. Pode haver empresas em que o dia 20 salvou tudo, e elas aparecem menos nas histórias de fracasso.
+Das 12 obras citadas, 5 foram lidas só no resumo. É mais de um terço, e por isso as frases sobre elas são curtas. O parecer em uma página e as quatro pilhas são prática da autora, sem estudo que os compare com outra forma. O artigo sobre o leite foi lido na versão de congresso. Não encontramos estudo que compare, com desenho bom, diretoras que reorganizaram cedo com diretoras que esperaram. A defesa de esperar é prática, apoiada em casos e no custo visível das mudanças. Pode haver empresas em que o dia 20 salvou tudo, e elas aparecem menos nas histórias de fracasso.
 
 # agora
 ## O modelo em branco
@@ -297,6 +454,40 @@ Copie e preencha antes do primeiro dia. Refaça no dia 30.
 | O que direi no dia 90 se não souber | |
 
 A linha "onde as duas frases discordam" é a mais importante e quase sempre fica vazia. Se ficar, você não perguntou aos dois.
+
+## O parecer em branco
+Copie antes da reunião. Se a segunda linha ficar vazia, você ainda não leu o suficiente para dar resposta.
+
+| Parte | Escreva |
+|---|---|
+| Resposta: sim, ainda não, sim com condição, não | |
+| Direção: o que está certo | |
+| O que foi lido, o que não foi, o que não foi testado | |
+| O que segura o sim: até quatro pontos, cada um com pessoa e dia | |
+| O que está livre para andar amanhã | |
+| O que é só texto e não segura nada | |
+| O que não será pedido depois | |
+| O que faria a resposta virar "não" | |
+| Quem vai embora ou perde algo se eu esperar | |
+| A minha parte nisto | |
+| Dia e hora da volta | |
+
+A nona linha não existia no parecer de Dalva. Entrou depois das cinco semanas.
+
+## A semana seguinte a um "ainda não", em minutos
+Para quem decidiu. São 160 minutos, e os tempos são sugestão da aula.
+
+| Quando | O quê | Minutos |
+|---|---|---|
+| No mesmo dia, em até uma hora | Enviar o parecer a todos os que estavam na sala | 30 |
+| No mesmo dia | Contar a quem esperava o anúncio, por telefone | 15 |
+| Dia seguinte | Conversa a sós com quem desenhou: "o que eu disse que não fez sentido?" | 30 |
+| Dia seguinte | Perguntar quem fica parado e quem vai embora | 15 |
+| Terceiro dia | Fechar o ponto que é seu, antes de todos os outros | 40 |
+| Quinto dia | Olhar os pontos: algum dono está sem tempo? | 15 |
+| Quinto dia | Confirmar o dia da volta por escrito | 15 |
+
+Se a diretora não fecha o próprio ponto primeiro, os outros três entendem que a data é decorativa.
 
 ## Exercícios
 ::: exercicio Achar a primeira entrega
@@ -332,6 +523,17 @@ Testes: 60 × 120 = 7.200. Devoluções: 6 × 720 = 4.320. Transporte: 1.500. To
 Falta saber se a proporção de 1 em 10 vale nas fábricas novas. A 3 tem a frota mais antiga, e o leite pode esquentar **depois** da coleta. Se for isso, o produtor terá razão com mais frequência, e a causa estará no caminhão, e não no laboratório. O custo maior viria com uma descoberta útil.
 
 **Correção, de 0 a 5.** Três parcelas certas (3). Aponta que a proporção pode não valer (1). Liga a fábrica 3 a uma causa possível (1).
+:::
+
+::: exercicio Transforme o "aprovado com ressalvas"
+Uma rede de museus recebe este parecer sobre o novo sistema de ingressos: "Muito bom! Aprovado, com pequenas ressalvas: ver a questão do cadastro de escolas, melhorar o relatório, pensar no que acontece quando a internet cai, e o logo ficou pequeno. Parabéns a todos". O museu do interior perde a internet duas vezes por mês. As escolas são 40% do público. Reescreva como "ainda não" ou como "sim, com condição". Diga por que escolheu um dos dois.
+:::
+::: solucao
+**Uma resposta defensável, "ainda não".** "Direção certa: um ingresso só para todos os museus. Li o desenho inteiro e não testei nada. Dois pontos seguram: como se vende quando a internet cai, com a gerente do museu do interior, até dia 12; e como uma escola compra quarenta ingressos de uma vez, com quem atende as escolas, até dia 14. Livre: montar o ensaio da venda comum. O relatório e o logo são sugestões e não seguram. Não haverá ponto novo. Volto no dia 16, às 9h."
+
+**"Sim, com condição" também se sustenta** se começar por um museu com internet estável, e se alguém puder recusar a abertura no interior enquanto a venda sem rede não funcionar. Sem essa pessoa, a condição some.
+
+**Correção, de 0 a 5.** Separa os dois pontos que seguram dos dois que não seguram (1). Dá pessoa e dia a cada um (1). Diz a direção antes da lista (1). Libera algo para amanhã (1). Declara o que leu ou não testou, e marca a volta (1). Perde um ponto quem manteve "parabéns a todos" no lugar da direção.
 :::
 
 ::: exercicio Qualificação: o dia 88

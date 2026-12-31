@@ -212,6 +212,90 @@ The numbers are invented. Of the 183 thousand left over, 120 already had an owne
 
 Three questions to ask finance before day 15: what is already signed, what renews itself and what cannot move to another line. The difference between money planned and money committed is in [aula:preverc]. A manager who finds this out on day 60 has usually promised to hire someone on day 40.
 
+## The machines that were already working there
+On day 18, Luzia asked a question that was in no plan: "what runs by itself here?". Nobody knew the whole list. Over a year, Renato had switched on five routines that use artificial intelligence. They take no holidays, they are not on the organisation chart and they go on spending.
+
+They belong to the fourth stock, the way of working, and they age faster than the others.
+
+```svg alt="Five routines with a robot beside each: ticket summary, nobody reads it; drafts to schools, Noemi checks; night error alert, Davi receives it; screen translation, no one checks it; reading aloud, Sônia checks" legenda="Look at the right-hand column. Three routines have a person at the other end. One has no reader, and another reaches users without anybody having read it."
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Five routines, one question:</text><text x="12" y="48" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">who looks at what it does?</text><rect x="12" y="62" width="376" height="48" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(22 73) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="92" font-size="15" fill="#e6edf3" text-anchor="start">ticket summary</text><g transform="translate(226 74) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="256" y="92" font-size="15" fill="#fb8b8b" text-anchor="start">nobody reads it</text><rect x="12" y="120" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 131) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="150" font-size="15" fill="#e6edf3" text-anchor="start">drafts to schools</text><g transform="translate(226 132) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="256" y="150" font-size="15" fill="#34d399" text-anchor="start">Noemi checks</text><rect x="12" y="178" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 189) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="208" font-size="15" fill="#e6edf3" text-anchor="start">night error alert</text><g transform="translate(226 190) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="256" y="208" font-size="15" fill="#34d399" text-anchor="start">Davi receives it</text><rect x="12" y="236" width="376" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(22 247) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="266" font-size="15" fill="#e6edf3" text-anchor="start">screen translation</text><g transform="translate(226 248) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="256" y="266" font-size="15" fill="#facc15" text-anchor="start">no one checks it</text><rect x="12" y="294" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 305) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="324" font-size="15" fill="#e6edf3" text-anchor="start">reading aloud</text><g transform="translate(226 306) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="256" y="324" font-size="15" fill="#34d399" text-anchor="start">Sônia checks</text><rect class="move" x="12" y="62" width="376" height="48" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect></svg>
+```
+
+In the author's practice, every expense that repeats has four things in writing: **who answers for it, who checks it, what it costs a month and how it is switched off.** Luzia's sheet, with invented figures:
+
+| Routine | Who checks | Cost per month, in reais | How it is switched off | What she decided |
+|---|---|---|---|---|
+| Ticket summary | Nobody; it went to Renato's mailbox | 640 | Davi, in one minute | Stopped the same day |
+| Drafts of replies to schools | Noemi, before sending | 310 | Noemi | Stayed |
+| Night error alert | Davi | 90 | Davi | Stayed, with a second name |
+| Screen translation | Nobody | 450 | Nobody knew | Published only after somebody reads it |
+| Reading aloud | Sônia, by sample | 1,200 | Operations | Stayed; the cost went into the budget |
+
+The fourth row was more alarming than the money. A screen in Spanish said "delete" where it should have said "log out". It had been like that for two months.
+
+The blank sheet:
+
+| Routine | What it is for | Who answers for it | Who checks, and how | Cost per month | How it is switched off |
+|---|---|---|---|---|---|
+| | | | | | |
+| | | | | | |
+
+**The price.** An afternoon, and the discovery that nobody had asked for half of them. **When not to touch.** If you do not know who uses it, do not switch it off: announce that it will stop for one day and see who turns up. That is what she did *not* do with the summary. Nobody turned up, and she knows she was lucky.
+
+## Before switching the assistant on for everybody
+On day 33, the team asked Luzia for an assistant that writes code. Half of them were already using one on their own. The hurried answer would be yes, and the fearful one, no. She asked three questions first.
+
+1. **Who will read what it writes, and in which hours?** Davi read almost everything. Doubling the writing without touching the reading would double his evenings. The sum is in [aula:semanagerencia].
+2. **What must it not receive?** Pupils' data, one-to-ones, passwords.
+3. **What would make us switch it off?** Two weeks in a row with more requests going in than coming out.
+
+The answer was yes for four people, for thirty days, with Noemi learning to review for two hours a week. The other five waited, and Quitéria thought it unfair. It was. Luzia said so, gave the reason and gave the date when her turn would come.
+
+The price was looking slow in the month when everybody was watching. What she protected was the only person who knew the whole system, before anybody noticed that he needed protecting.
+
+## What is mine and what is not, with the date
+Until day 25, people tested Luzia without meaning to. Davi would ask whether he could change a design. The platform wanted to know who approved an access request. Evaristo would ask for priority. Each of her answers created a rule, and the rules did not match.
+
+She wrote two short lists and showed them to the people named before publishing. [aula:raciprojeto] teaches how to build the whole chart, with verbs in place of the letters. Here we want the version for somebody arriving.
+
+```svg alt="Two columns. Is mine: the queue order, who joins the team, the bad news, the team's sign-off. Is not mine: the design, Davi; standards, Osmarina; the switch, Florisvaldo; grades, Rosaura. Underneath, agreed on day 25" legenda="The right-hand column has a name in every row. “Not mine” without a name is a closed door; with a name, it is a way through."
+<svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="12" y="12" width="182" height="254" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(24 24) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="58" y="43" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">is mine</text><rect x="22" y="62" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="86" font-size="15" fill="#e6edf3" text-anchor="start">the queue order</text><rect x="22" y="111" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="135" font-size="15" fill="#e6edf3" text-anchor="start">who joins the team</text><rect x="22" y="160" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="184" font-size="15" fill="#e6edf3" text-anchor="start">the bad news</text><rect x="22" y="209" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="233" font-size="15" fill="#e6edf3" text-anchor="start">the team's sign-off</text><rect x="206" y="12" width="182" height="254" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(218 24) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="252" y="43" font-size="17" fill="#c084fc" text-anchor="start" font-weight="700">is not mine</text><rect x="216" y="62" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="86" font-size="15" fill="#e6edf3" text-anchor="start">the design: Davi</text><rect x="216" y="111" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="135" font-size="15" fill="#e6edf3" text-anchor="start">standards: Osmarina</text><rect x="216" y="160" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="184" font-size="15" fill="#e6edf3" text-anchor="start">the switch: Florisvaldo</text><rect x="216" y="209" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="233" font-size="15" fill="#e6edf3" text-anchor="start">grades: Rosaura</text><rect x="12" y="282" width="376" height="58" rx="9" fill="#3a3216" stroke="#facc15" stroke-width="2"/><g transform="translate(24 298) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="62" y="306" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">agreed on day 25, in writing</text><text x="62" y="328" font-size="15" fill="#a9b7c6" text-anchor="start">the switch was added on day 56</text><rect class="move" x="12" y="282" width="376" height="58" rx="9" fill="none" stroke="#facc15" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect></svg>
+```
+
+| Subject | Who answers | Who is consulted first | Who is told |
+|---|---|---|---|
+| Order of the team's queue | Luzia | Davi, Noemi, whoever asked | The departments, on Fridays |
+| Design inside the reader | Davi | The team; Osmarina, if another team is affected | Luzia |
+| A rule that applies to several teams | Osmarina, principal architect | Davi and the other teams | Luzia |
+| Accepting that a delivery is ready | Luzia | Those who use it; support | Rosaura |
+| Grade and pay | Rosaura | Luzia | The person, by Luzia |
+
+Davi read the second row twice. "So I can change it without asking you?" "You can. And tell me." Renato used to approve every design. For Davi, the row was the first good news of the month. For Luzia, it was a loss: she had opinions about design, and now she is one of the people who may be consulted.
+
+**Power received has to be used.** Writing "sign-off is mine" had no effect at all until day 29, when she refused a delivery that would not open on a small screen. Had she let it through, the list would have been decoration, and sign-off would have stayed with whoever spoke loudest.
+
+**The price.** The second list displeases those who liked asking one person for everything. **When not to use it.** On the first day. Before you have heard the team, the list says only what your contract says.
+
+## In place of the percentage, what must be true
+"It's 80% done" is the most widely used way of saying that nobody knows. In the author's practice, each important date gets a list of what **must be true on that day**, with how it stands today beside it. Each row is answered by looking, not by giving an opinion.
+
+This is the sheet Luzia made for offline reading, the delivery that went wrong and that the section "Break it on purpose" tells about.
+
+| On day 70, this must be true | How it stands on day 58 | Who checks | If it is not true |
+|---|---|---|---|
+| Three schools open a book offline | true; all three confirmed | Noemi, by phone | The date falls |
+| An old tablet has room for a book | no; one in five does not | Davi | Release to new ones only |
+| Support copes without calling Davi | nobody has tested it | Lorena, with three cases | One more week of shadowing |
+| Somebody answers for the switch | true, since day 56 | Luzia | It is not switched on |
+
+```svg alt="A vertical list with four conditions for day 70: three schools open it offline, true; old tablets have room, no; support copes without Davi, to test; someone answers for the switch, true" legenda="Two out of four. That does not mean half done: the second row on its own holds up the date for every school with old tablets."
+<svg viewBox="0 0 400 344" font-family="system-ui"><rect width="400" height="344" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">On day 70, this must be true</text><path d="M30 44V300" fill="none" stroke="#475569" stroke-width="3"/><circle cx="30" cy="68" r="16" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><g transform="translate(20 58) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="56" y="44" width="332" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="74" font-size="15" fill="#e6edf3" text-anchor="start">three schools open it offline</text><text x="378" y="74" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">true</text><circle cx="30" cy="130" r="16" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(20 120) scale(0.833)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><rect x="56" y="106" width="332" height="48" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="66" y="136" font-size="15" fill="#e6edf3" text-anchor="start">old tablets have room</text><text x="378" y="136" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">no</text><circle cx="30" cy="192" r="16" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><g transform="translate(20 182) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><rect x="56" y="168" width="332" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="66" y="198" font-size="15" fill="#e6edf3" text-anchor="start">support copes without Davi</text><text x="378" y="198" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">to test</text><circle cx="30" cy="254" r="16" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><g transform="translate(20 244) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="56" y="230" width="332" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="260" font-size="15" fill="#e6edf3" text-anchor="start">someone answers for the switch</text><text x="378" y="260" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">true</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M30 44V296"/></circle><rect x="12" y="298" width="36" height="34" rx="7" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="30" y="321" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">70</text><text x="58" y="321" font-size="15" fill="#a9b7c6" text-anchor="start">Two out of four. No promise on the date yet.</text></svg>
+```
+
+The last column is decided **beforehand**, while nobody is in a hurry yet. On day 70, three of the four rows were true. The rule was already written: they released it to the schools with new tablets, and the others waited until day 82.
+
+**The price.** Rosaura likes a single number, and the list gives four answers. Luzia agreed a sentence for the top of the sheet: "two out of four; what is holding us up is room on the tablets". **When not to use it.** For a small task that fits into one person's week.
+
 ## The other person you need to win over
 The plan speaks of the team and of other areas. It leaves out the person who signs yours. Four conversations with Rosaura are worth more than forty messages, and each has a single subject.
 
@@ -221,6 +305,28 @@ The plan speaks of the team and of other areas. It leaves out the person who sig
 4. **Day 90, the trade.** The four sheets. The request comes with what leaves in its place.
 
 Between the first conversation and the second, Luzia made a mistake that nearly everyone makes: she went sixteen days without sending word, believing she was being independent. Rosaura, who had backed her against a colleague's opinion, spent the same sixteen days answering "I think it's going well". A newcomer's silence is read by the most anxious person in the room.
+
+## The assistant reads what Renato left; people confirm a promise
+On day 23, with the list already handed back, Luzia ran a check. She asked the assistant to read Renato's minutes and documents that the company had authorised her to use. Private messages were left out.
+
+::: exemplo The request, for you to copy
+"Find sentences in which somebody on the team committed themselves to another person: a deadline, a post, a working condition, a delivery. For each one, copy the sentence, the document and the date. Mark it *promise*, *intention* or *don't know*. Do not sum up and do not conclude. Say which documents you could not open."
+:::
+
+Seventeen sentences came back. Nine were already on the list. Six were not promises: "it would be good to have", "we'll see in June". **Two were new**, and one of them fell due in three weeks. Neither was written down as a promise before Luzia had spoken to the person quoted.
+
+How do you trust a search you did not see happen? Before looking at the result, she set aside three promises she already knew about and that were in the documents. All three turned up. Had one been missing, the whole search would have been under suspicion. Three hits do not prove that nothing escaped; one miss would have been enough to show that something did.
+
+| | The assistant | Luzia |
+|---|---|---|
+| **Finds** | Sentences, dates, repetition, a document that contradicts itself | What was never written, like the conversation with Davi |
+| **Drafts** | The sheet of machines, the list of what must be true | The sentence that goes to the team and the directors |
+| **Decides** | Nothing | What to keep, what to refuse, whom to hear first |
+| **Does not receive** | One-to-ones, assessments, pay, health | |
+
+In a study with seven people who were given automatic recaps of their own meetings, one of them warned that a wrong task on the list can mislead whoever reads it [@asthana2025, p. 18]. With a promise it is worse: writing "Renato promised" where it said "Renato would like" creates a debt the company did not have, or accuses somebody of going back on their word.
+
+**The price.** Two hours, counting the check. **When not to use it.** If you have not yet heard all nine people. The machine hands over a list so tidy that you want to skip the conversations, and Davi's promise was in no document at all.
 
 ## Assessing ten months after seeing two
 Pitombeira's assessment cycle closed on Luzia's day 62. She had nine marks to give and two months of evidence. The tempting options were to copy Renato's, to give everyone "good" or to judge by what she had seen. All three are unfair, each to a different person.
@@ -259,6 +365,84 @@ Ballinger and Schoorman's model helps to read the scene without taking Davi's co
 
 **One step up.** Two weeks with the post empty, half a page of handover and nobody who knew what Renato had said: this did not happen to Luzia, it happened in Rosaura's office. Those at the top can ask each manager, twice a year and without drama, for the list of what has been promised. It is the cheapest question there is about risk to people. And when someone leaves, they can ask the four questions above themselves, instead of letting the successor discover the answers one by one.
 
+## "It's live", and nobody had switched it on
+**The request.** Schools without good internet wanted to open books they had already downloaded. Renato had promised it; it was the sixth of the eleven promises, and Luzia kept it. The case is fictional, with invented dates and numbers.
+
+**What happened.** Luzia's team wrote the change and published it on day 44. The switch that turns the feature on for each school belongs to another team, accounts, managed by Florisvaldo. On day 55, in a meeting with all the department heads, Rosaura announces: "offline reading is live". Sônia, from the science editors, raises her hand. "On Tuesday, a school lost its lesson. It wouldn't open."
+
+**What was said in the room.**
+
+"We delivered on day 44", says Luzia. It is true.
+
+"We are ready to switch it on when somebody asks", says Florisvaldo. So is that.
+
+Rosaura looks at the two of them. "I have this minute said it was live."
+
+Eleven days sit between the two sentences. Nobody lied, and nobody had the sentence in the middle.
+
+```svg alt="Three lamps in series: written and live, lit; in effect, unlit. Between the second and the third, an open switch. Underneath, how to check each one" legenda="The current stops at the switch. The first two lit lamps concern the team; only the third concerns the school."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Three facts, each checked on its own</text><path d="M96 100H174" fill="none" stroke="#facc15" stroke-width="3"/><path d="M226 100H246" fill="none" stroke="#facc15" stroke-width="3"/><path d="M284 100H304" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M246 100L276 78" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><circle cx="246" cy="100" r="5" fill="#fb8b8b"/><circle cx="284" cy="100" r="5" fill="#fb8b8b"/><text x="265" y="64" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">switch</text><circle cx="70" cy="100" r="26" fill="#4a3d10" stroke="#facc15" stroke-width="3"/><g transform="translate(57 87) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="70" y="154" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">written</text><circle cx="200" cy="100" r="26" fill="#4a3d10" stroke="#facc15" stroke-width="3"/><g transform="translate(187 87) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="200" y="154" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">live</text><circle cx="330" cy="100" r="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><g transform="translate(317 87) scale(1.08)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="330" y="154" font-size="16" fill="#94a3b8" text-anchor="middle" font-weight="700">in effect</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 100H246"/></circle><text x="12" y="190" font-size="15" fill="#a9b7c6" text-anchor="start">how to check</text><g transform="translate(14 202) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></g><text x="50" y="220" font-size="15" fill="#e6edf3" text-anchor="start">the change is in the code</text><g transform="translate(14 242) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="50" y="260" font-size="15" fill="#e6edf3" text-anchor="start">the new version is published</text><g transform="translate(14 282) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="50" y="300" font-size="15" fill="#e6edf3" text-anchor="start">a school opened a book offline</text></svg>
+```
+
+In the author's practice, "it's ready" splits into three facts, each checked by a different route. **Written:** the change is in the code. **Live:** the version is published. **In effect:** somebody outside has used it. Whoever reports upwards says which of the three. [aula:dod] deals with what must be written down before calling something done; here something earlier is missing, which is knowing whose the last lamp is.
+
+**The options,** in the half hour after the meeting.
+
+| Way out | What it gains | What it makes worse |
+|---|---|---|
+| Switch it on for every school today | The announcement comes true by evening | Nobody outside the team has tested it; a failure reaches all of them at once |
+| Explain that it was nearly so | Protects Luzia and Florisvaldo | Next time, Rosaura announces nothing from their teams |
+| Correct it today, switch on three schools and agree who answers for the switch | The truth is back the same day, and the risk stays small | Rosaura takes it back in public; the feature is two weeks later |
+
+**The decision.** The third. At four in the afternoon, Luzia sent the department heads a three-line message, with Rosaura's and Florisvaldo's agreement: "Offline reading is published and is not switched on yet. From tomorrow, three schools will use it. The date for everybody depends on what we see there; I will tell you what it is on day 58." She thanked Sônia for the warning, by name.
+
+**Who won and who lost.** Three schools gained the feature within two days. The others lost the date they had only then heard. Rosaura lost an announcement and a little patience. Florisvaldo, whose team had done what it had agreed to do, left the room looking guilty; that afternoon, Luzia told Rosaura that the request had never been made. It was the sentence he remembered months later.
+
+**What nobody foresaw.** In the three schools, one tablet in five had no room to download a book. Switching everybody on on day 55 would have shown that to all of them at once.
+
+**What was left in writing.** A new row in the day 25 chart: "Switching a feature on by school: accounts **answers and does the work**; the reader team **asks, in writing, on the day it publishes**; support **is told** the day before". And a row in the handover sheet between the two teams, the one from [aula:raciprojeto]: *which case proves that it is in effect?*
+
+Research on handing projects over points to the same place. Across the 30 teams heard by Stettina and Kroon, what most helped delivery, they said, was having people from the receiving team inside the work, before the end [@stettina2013]. We read the abstract, and these are opinions. Had somebody from accounts been in the conversation on day 40, the question about the switch would have come up there.
+
+**The sign that it is time to change.** When "can you switch it on?" becomes the most frequent message between the two teams, the switch is in the wrong place. It is worth asking Osmarina to look at whether the reader team itself can switch on what it publishes.
+
+::: exercicio The sentence in the middle
+You manage the team that published. The director writes: "can I tell the board that the family discount is delivered?". It is published; billing only switches it on at the turn of the month, and finance does the switching. Reply in up to four lines.
+:::
+::: solucao
+An example: "Not yet. It is published and switched off. Finance switches it on on the 1st, and on the 3rd we check ten families. For the board, today, the right sentence is: *ready to start on the 1st*. On the 3rd I will tell you whether it started."
+
+**Marking, from 0 to 5.** Answers in the first words (1). Separates published from in effect (1). Says who switches it on and when, without passing the blame (1). Says how it will be checked, with somebody outside the team (1). Hands over the sentence the director can use today (1).
+:::
+
+## One case is a fact, and three with dates are a pattern
+In the first ninety days, a new manager gathers impressions quickly and has little to compare them with. On day 30, Luzia had a sentence ready: "this team doesn't test". It came from one poor delivery, in the second week.
+
+The author's rule is hard on the observer: **one case is a fact; two call for another source; three, with dates, allow you to say there is a pattern.** And every reading carries, in writing, the fact that would bring it down.
+
+```svg alt="A staircase with three steps: one case, I keep it and ask; two cases, I seek another source; three, with dates, I say it is a pattern. Underneath, risk to a person does not wait for a third case" legenda="Climb from left to right. The middle step is where most first impressions ought to stop."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="200" width="376" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="26" y="227" font-size="16" fill="#94a3b8" text-anchor="start" font-weight="700">one case</text><text x="26" y="250" font-size="15" fill="#e6edf3" text-anchor="start">I keep it and ask</text><g transform="translate(346 218) scale(1.25)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><rect x="78" y="118" width="310" height="66" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="92" y="145" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">two cases</text><text x="92" y="168" font-size="15" fill="#e6edf3" text-anchor="start">I seek another source</text><g transform="translate(346 136) scale(1.25)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><rect x="144" y="36" width="244" height="66" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="158" y="63" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">three, with dates</text><text x="158" y="86" font-size="15" fill="#e6edf3" text-anchor="start">I say it is a pattern</text><g transform="translate(346 54) scale(1.25)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M34 196V162H100V80"/></circle><rect x="12" y="280" width="376" height="38" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="200" y="304" font-size="15" fill="#fb8b8b" text-anchor="middle">Risk to a person does not wait for a third.</text></svg>
+```
+
+| What I think | Cases, with dates | What would bring it down | What I do now |
+|---|---|---|---|
+| "The team doesn't test" | 1: day 12 | Seeing what was tested in the last five deliveries | Ask, and announce nothing |
+| "Everything goes through Davi" | 3: days 15, 22 and 31 | One failure solved without him | Put a second name on the rota |
+| "Departments ask by the side door" | 2: days 20 and 27 | The month's requests, all through the queue | Count for two weeks |
+
+The first reading fell on day 36: four of the five deliveries had tests. The one on day 12 was by somebody covering a day off. Luzia had not said the sentence to anyone, and so had nothing to take back.
+
+The record is of facts about the work, not a file on people. Write only what you would show the person. **The price** is delay: whoever waits for three cases lives with the problem for longer. **When not to wait:** risk to a person, to the law or to data, as in the list of what to touch now.
+
+## The same arrival, seen from three chairs
+| | Principal: Osmarina | Manager: Luzia | Director: Rosaura |
+|---|---|---|---|
+| **What she owes the newcomer, or the team** | The three technical decisions that still rule the reader, with the reason | The inventory, the contract of roles and the first delivery | What was promised in the company's name, and protected time |
+| **What she does about the open switch** | Asks whether it is in the right place | Corrects the sentence, agrees who switches on, checks in three schools | Takes back in public what she said in public |
+| **What she does not do for the others** | Does not take over the team while the manager learns | Does not redo the design to look busy | Does not ring Florisvaldo to settle it from above |
+
+Rosaura opened the next meeting like this: "last week I said it was live, and it wasn't". It took ten seconds. After that, no department head was afraid to say "published, and switched off".
+
 ## Five ways for the plan to fail with every box ticked
 **Listening that is a job interview in reverse.** Nine conversations in which Luzia tells her own story. She comes out cheerful, and knows of no promise.
 
@@ -291,6 +475,19 @@ Ballinger and Schoorman's model helps to read the scene without taking Davi's co
 If the team is in open crisis, the plan gets in the way: deal with it, and start the count again afterwards. If you were already on the team and have become its manager, the inventory of promises still holds, and the people part needs a different conversation, the one in [aula:chegargerencia]. And if your boss wants a reorganisation by day 15, the problem to deal with is that request, and not your calendar.
 
 # agora
+## The following week, in minutes
+It works from day 15 onwards, if you have recently arrived, and in any week if you have never done it.
+
+| Day | What to do | Minutes | What remains |
+|---|---|---|---|
+| Monday | Ask three people "what runs by itself here?" | 30 | The sheet of machines, with gaps |
+| Tuesday | Write "is mine" and "is not mine", with a name in every row of the second | 25 | The draft of the two lists |
+| Wednesday | Show the lists to each person named | 40 | The corrections, with a date |
+| Thursday | Choose an important date and write down what must be true on it | 30 | Four rows, with who checks |
+| Friday | For one sentence of yours about the team, count the cases and write what would bring it down | 15 | One impression fewer, or a pattern |
+
+That is 140 minutes. If the week gets tight, keep Wednesday: a list the person named has not seen is not an agreement.
+
 ## Exercises
 ::: exercicio 1. The four stocks
 You heard these in the first week. Say which stock each sentence belongs to: people, promises, work in progress or ways of working.
@@ -383,9 +580,11 @@ The directors want to present her as an example. She asks you, from another area
 
 **A bet.** That a list of promises improves an arrival. It seems plain to anyone who has paid for one they knew nothing about, and we found no study that had tested it.
 
+**The author's practice.** The sheet of machines, the two dated lists, what must be true on each day, the three facts behind "ready" and the rule of three cases. We found no study that has tested these sheets.
+
 **Ours.** The four stocks, the plan, the three columns, the table of signs and all of Luzia's numbers.
 
-**How far we read.** Of the eleven works, three were read only in the abstract: the one on changes of head in two American states, the one on reactions to succession and the one on a boss's openness. The health studies each heard between 6 and 16 people.
+**How far we read.** Of the thirteen works, four were read only in the abstract: the one on changes of head in two American states, the one on reactions to succession, the one on a boss's openness and the one on handing projects over between teams. The health studies each heard between 6 and 16 people.
 
 ## What is still argued about
 ::: debate Say at once what will change, or wait?

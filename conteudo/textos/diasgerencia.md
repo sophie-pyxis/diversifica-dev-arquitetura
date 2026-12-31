@@ -212,6 +212,90 @@ Os números são inventados. Dos 183 mil que sobravam, 120 já tinham dono na ca
 
 Três perguntas para fazer ao financeiro antes do dia 15: o que já está assinado, o que se renova sozinho e o que não pode mudar de linha. A diferença entre dinheiro previsto e dinheiro comprometido está em [aula:preverc]. A gerente que descobre isso no dia 60 costuma ter prometido uma contratação no dia 40.
 
+## As máquinas que já trabalhavam lá
+No dia 18, Luzia fez uma pergunta que não estava em nenhum plano: "o que roda sozinho aqui?". Ninguém soube a lista inteira. Renato tinha ligado, ao longo de um ano, cinco rotinas com inteligência artificial. Elas não tiram férias, não aparecem no organograma e continuam gastando.
+
+É parte do quarto estoque, o modo de trabalhar, e envelhece mais depressa do que os outros.
+
+```svg alt="Cinco rotinas com um robô ao lado: resumo dos chamados, ninguém lê; rascunho às escolas, Noemi confere; aviso de erro à noite, Davi recebe; tradução de telas, sem quem confira; leitura em voz alta, Sônia confere" legenda="Olhe a coluna da direita. Três rotinas têm uma pessoa do outro lado. Uma não tem leitor, e outra chega a quem usa sem que alguém tenha lido."
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Cinco rotinas, uma pergunta:</text><text x="12" y="48" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">quem olha o que ela faz?</text><rect x="12" y="62" width="376" height="48" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(22 73) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="92" font-size="15" fill="#e6edf3" text-anchor="start">resumo dos chamados</text><g transform="translate(226 74) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="256" y="92" font-size="15" fill="#fb8b8b" text-anchor="start">ninguém lê</text><rect x="12" y="120" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 131) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="150" font-size="15" fill="#e6edf3" text-anchor="start">rascunho às escolas</text><g transform="translate(226 132) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="256" y="150" font-size="15" fill="#34d399" text-anchor="start">Noemi confere</text><rect x="12" y="178" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 189) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="208" font-size="15" fill="#e6edf3" text-anchor="start">aviso de erro à noite</text><g transform="translate(226 190) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="256" y="208" font-size="15" fill="#34d399" text-anchor="start">Davi recebe</text><rect x="12" y="236" width="376" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(22 247) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="266" font-size="15" fill="#e6edf3" text-anchor="start">tradução de telas</text><g transform="translate(226 248) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="256" y="266" font-size="15" fill="#facc15" text-anchor="start">sem quem confira</text><rect x="12" y="294" width="376" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(22 305) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="58" y="324" font-size="15" fill="#e6edf3" text-anchor="start">leitura em voz alta</text><g transform="translate(226 306) scale(1)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="256" y="324" font-size="15" fill="#34d399" text-anchor="start">Sônia confere</text><rect class="move" x="12" y="62" width="376" height="48" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect></svg>
+```
+
+Na prática da autora, todo gasto que se repete tem quatro coisas escritas: **quem responde, quem confere, quanto custa por mês e como se desliga.** A folha de Luzia, com valores inventados:
+
+| Rotina | Quem confere | Custo por mês, em reais | Como se desliga | O que ela decidiu |
+|---|---|---|---|---|
+| Resumo dos chamados | Ninguém; ia para a caixa de Renato | 640 | Davi, em um minuto | Parou no mesmo dia |
+| Rascunho de resposta às escolas | Noemi, antes de enviar | 310 | Noemi | Ficou |
+| Aviso de erro à noite | Davi | 90 | Davi | Ficou, com um segundo nome |
+| Tradução de telas | Ninguém | 450 | Ninguém sabia | Só publica depois que alguém lê |
+| Leitura em voz alta | Sônia, por amostra | 1.200 | Operação | Ficou; a conta foi para o orçamento |
+
+A quarta linha assustou mais do que o dinheiro. Uma tela em espanhol dizia "apagar" onde devia dizer "sair". Estava assim havia dois meses.
+
+A folha em branco:
+
+| Rotina | Para que serve | Quem responde | Quem confere, e como | Custo por mês | Como se desliga |
+|---|---|---|---|---|---|
+| | | | | | |
+| | | | | | |
+
+**O preço.** Uma tarde, e a descoberta de que ninguém pediu metade delas. **Quando não mexer.** Se você não sabe quem usa, não desligue: avise que vai parar por um dia e veja quem aparece. Foi o que ela *não* fez com o resumo. Ninguém apareceu, e ela sabe que teve sorte.
+
+## Antes de ligar o assistente para todo mundo
+No dia 33, o time pediu a Luzia um assistente que escreve código. Metade já usava por conta própria. A resposta apressada seria sim, e a medrosa, não. Ela fez três perguntas primeiro.
+
+1. **Quem vai ler o que ele escrever, e em que horas?** Davi lia quase tudo. Dobrar a escrita sem mexer na leitura seria dobrar a noite dele. A conta está em [aula:semanagerencia].
+2. **O que ele não pode receber?** Dado de aluno, conversa individual, senha.
+3. **O que nos faria desligar?** Duas semanas seguidas com mais pedidos entrando do que saindo.
+
+A resposta foi sim para quatro pessoas, por trinta dias, com Noemi aprendendo a revisar duas horas por semana. As outras cinco esperaram, e Quitéria achou injusto. Era. Luzia disse isso, disse o motivo e disse a data em que a vez dela chegaria.
+
+O preço foi parecer lenta no mês em que todo mundo olhava. O que ela protegeu foi a única pessoa que conhecia o sistema inteiro, antes que alguém percebesse que essa pessoa precisava de proteção.
+
+## O que é meu e o que não é, com a data
+Até o dia 25, as pessoas testavam Luzia sem querer. Davi perguntava se podia mudar um desenho. A plataforma queria saber quem aprovava um acesso. Evaristo pedia prioridade. Cada resposta dela criava uma regra, e as regras não combinavam entre si.
+
+Ela escreveu duas listas curtas e mostrou às pessoas citadas antes de publicar. [aula:raciprojeto] ensina a montar o quadro inteiro, com os verbos no lugar das letras. Aqui interessa a versão de quem está chegando.
+
+```svg alt="Duas colunas. É meu: a ordem da fila, quem entra no time, a notícia ruim, o aceite do time. Não é meu: o desenho, Davi; padrão, Osmarina; a chave, Florisvaldo; cargo, Rosaura. Embaixo, combinado no dia 25" legenda="A coluna da direita tem um nome em cada linha. “Não é meu” sem nome é uma porta fechada; com nome, é um caminho."
+<svg viewBox="0 0 400 352" font-family="system-ui"><rect width="400" height="352" fill="#0f1419"/><rect x="12" y="12" width="182" height="254" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(24 24) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="58" y="43" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">é meu</text><rect x="22" y="62" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="86" font-size="15" fill="#e6edf3" text-anchor="start">a ordem da fila</text><rect x="22" y="111" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="135" font-size="15" fill="#e6edf3" text-anchor="start">quem entra no time</text><rect x="22" y="160" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="184" font-size="15" fill="#e6edf3" text-anchor="start">a notícia ruim</text><rect x="22" y="209" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="30" y="233" font-size="15" fill="#e6edf3" text-anchor="start">o aceite do time</text><rect x="206" y="12" width="182" height="254" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(218 24) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="252" y="43" font-size="17" fill="#c084fc" text-anchor="start" font-weight="700">não é meu</text><rect x="216" y="62" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="86" font-size="15" fill="#e6edf3" text-anchor="start">o desenho: Davi</text><rect x="216" y="111" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="135" font-size="15" fill="#e6edf3" text-anchor="start">padrão: Osmarina</text><rect x="216" y="160" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="184" font-size="15" fill="#e6edf3" text-anchor="start">a chave: Florisvaldo</text><rect x="216" y="209" width="162" height="38" rx="9" fill="#0f1419" stroke="#475569" stroke-width="1.5"/><text x="224" y="233" font-size="15" fill="#e6edf3" text-anchor="start">cargo: Rosaura</text><rect x="12" y="282" width="376" height="58" rx="9" fill="#3a3216" stroke="#facc15" stroke-width="2"/><g transform="translate(24 298) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="62" y="306" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">combinado no dia 25, por escrito</text><text x="62" y="328" font-size="15" fill="#a9b7c6" text-anchor="start">a chave entrou no dia 56</text><rect class="move" x="12" y="282" width="376" height="58" rx="9" fill="none" stroke="#facc15" stroke-width="4" opacity="0.35"><animate attributeName="opacity" values="0.1;0.6;0.1" dur="3s" repeatCount="indefinite"/></rect></svg>
+```
+
+| Assunto | Quem responde | Quem é ouvida antes | Quem é avisada |
+|---|---|---|---|
+| Ordem da fila do time | Luzia | Davi, Noemi, quem pediu | As áreas, às sextas |
+| Desenho dentro do leitor | Davi | O time; Osmarina, se outro time for afetado | Luzia |
+| Regra que vale para vários times | Osmarina, arquiteta principal | Davi e os outros times | Luzia |
+| Aceitar que uma entrega está pronta | Luzia | Quem usa; suporte | Rosaura |
+| Cargo e salário | Rosaura | Luzia | A pessoa, por Luzia |
+
+Davi leu a segunda linha duas vezes. "Então eu posso mudar sem te perguntar?" "Pode. E me conta." Renato aprovava cada desenho. Para Davi, a linha foi a primeira notícia boa do mês. Para Luzia, foi uma perda: ela tinha opinião sobre desenho, e agora é uma entre as pessoas que podem ser ouvidas.
+
+**Poder recebido precisa ser usado.** Escrever "o aceite é meu" não produziu efeito nenhum até o dia 29, quando ela recusou uma entrega que não abria em tela pequena. Se tivesse deixado passar, a lista seria decoração, e o aceite continuaria com quem falasse mais alto.
+
+**O preço.** A segunda lista desagrada a quem gostava de pedir tudo a uma pessoa só. **Quando não usar.** No primeiro dia. Antes de ouvir o time, a lista só diz o que o seu contrato diz.
+
+## No lugar da porcentagem, o que precisa ser verdade
+"Está 80% pronto" é a frase mais usada para dizer que não se sabe. Na prática da autora, cada data importante ganha uma lista do que **precisa ser verdade naquele dia**, e, ao lado, como está hoje. Cada linha se responde olhando, e não opinando.
+
+Esta é a folha que Luzia fez para a leitura sem internet, a entrega que deu errado e que a seção "Quebre de propósito" conta.
+
+| No dia 70, precisa ser verdade | Como está no dia 58 | Quem confere | Se não for verdade |
+|---|---|---|---|
+| Três escolas abrem um livro sem internet | verdade; as três confirmaram | Noemi, por telefone | A data cai |
+| Tablet antigo tem espaço para um livro | não; um em cada cinco não tem | Davi | Libera só os novos |
+| O suporte resolve sem chamar Davi | ninguém testou | Lorena, com três casos | Mais uma semana de acompanhamento |
+| Alguém responde pela chave | verdade, desde o dia 56 | Luzia | Não liga |
+
+```svg alt="Lista vertical com quatro condições para o dia 70: três escolas abrem sem internet, verdade; tablet antigo tem espaço, não; o suporte resolve sem Davi, testar; alguém responde pela chave, verdade" legenda="Duas de quatro. Isso não quer dizer metade pronto: a segunda linha sozinha segura a data de toda escola com tablets antigos."
+<svg viewBox="0 0 400 344" font-family="system-ui"><rect width="400" height="344" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">No dia 70, isto precisa ser verdade</text><path d="M30 44V300" fill="none" stroke="#475569" stroke-width="3"/><circle cx="30" cy="68" r="16" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><g transform="translate(20 58) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="56" y="44" width="332" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="74" font-size="15" fill="#e6edf3" text-anchor="start">três escolas abrem sem internet</text><text x="378" y="74" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">verdade</text><circle cx="30" cy="130" r="16" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(20 120) scale(0.833)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><rect x="56" y="106" width="332" height="48" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="66" y="136" font-size="15" fill="#e6edf3" text-anchor="start">tablet antigo tem espaço</text><text x="378" y="136" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">não</text><circle cx="30" cy="192" r="16" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><g transform="translate(20 182) scale(0.833)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><rect x="56" y="168" width="332" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="66" y="198" font-size="15" fill="#e6edf3" text-anchor="start">o suporte resolve sem Davi</text><text x="378" y="198" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">testar</text><circle cx="30" cy="254" r="16" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><g transform="translate(20 244) scale(0.833)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><rect x="56" y="230" width="332" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="66" y="260" font-size="15" fill="#e6edf3" text-anchor="start">alguém responde pela chave</text><text x="378" y="260" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">verdade</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M30 44V296"/></circle><rect x="12" y="298" width="36" height="34" rx="7" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="30" y="321" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">70</text><text x="58" y="321" font-size="15" fill="#a9b7c6" text-anchor="start">Duas de quatro. A data ainda não se promete.</text></svg>
+```
+
+A última coluna é decidida **antes**, quando ainda ninguém está com pressa. No dia 70, três das quatro linhas eram verdade. A regra já estava escrita: liberaram para as escolas com tablets novos, e as outras esperaram até o dia 82.
+
+**O preço.** Rosaura gosta de um número só, e a lista dá quatro respostas. Luzia combinou uma frase para o alto da folha: "duas de quatro; a que segura é o espaço nos tablets". **Quando não usar.** Para tarefa pequena, que cabe em uma semana de uma pessoa.
+
 ## A outra pessoa que você precisa conquistar
 O plano fala do time e das áreas. Falta quem assina o seu. Quatro conversas com Rosaura valem mais do que quarenta mensagens, e cada uma tem um assunto só.
 
@@ -221,6 +305,28 @@ O plano fala do time e das áreas. Falta quem assina o seu. Quatro conversas com
 4. **Dia 90, a troca.** As quatro folhas. O pedido vem com o que sai no lugar.
 
 Entre a primeira e a segunda conversa, Luzia cometeu um erro que quase todo mundo comete: passou dezesseis dias sem dar notícia, achando que estava sendo autônoma. Rosaura, que tinha apostado nela contra a opinião de um colega, passou os mesmos dezesseis dias respondendo "acho que vai bem". Silêncio de quem chega é lido pela pessoa mais ansiosa da sala.
+
+## O assistente lê o que Renato deixou; quem confirma promessa é gente
+No dia 23, com a lista já devolvida, Luzia fez uma conferência. Pediu ao assistente que lesse as atas e os documentos de Renato que a empresa a autorizou a usar. Mensagens particulares ficaram de fora.
+
+::: exemplo O pedido, para copiar
+"Ache frases em que alguém do time se comprometeu com outra pessoa: prazo, cargo, condição de trabalho, entrega. Para cada uma, copie a frase, o documento e a data. Marque *promessa*, *intenção* ou *não sei*. Não resuma e não conclua. Diga que documentos você não conseguiu abrir."
+:::
+
+Vieram 17 frases. Nove já estavam na lista. Seis não eram promessa: "seria bom ter", "vamos ver em junho". **Duas eram novas**, e uma delas vencia em três semanas. Nenhuma foi escrita como promessa antes de Luzia falar com a pessoa citada.
+
+Como confiar em uma busca que ela não viu acontecer? Antes de olhar o resultado, ela separou três promessas que já conhecia e que estavam nos documentos. As três apareceram. Se faltasse uma, a busca inteira ficaria sob suspeita. Três acertos não provam que nada escapou; um erro teria bastado para mostrar que algo escapava.
+
+| | O assistente | Luzia |
+|---|---|---|
+| **Acha** | Frases, datas, repetição, documento que se contradiz | O que nunca foi escrito, como a conversa com Davi |
+| **Rascunha** | A folha das máquinas, a lista do que precisa ser verdade | A frase que vai ao time e à diretoria |
+| **Decide** | Nada | O que manter, o que recusar, quem ouvir primeiro |
+| **Não recebe** | Conversa individual, avaliação, salário, saúde | |
+
+Em um estudo com sete pessoas que receberam resumos automáticos das próprias reuniões, uma delas avisou que uma tarefa errada na lista pode enganar quem a lê [@asthana2025, p. 18]. Com promessa é pior: escrever "Renato prometeu" onde havia "Renato gostaria" cria uma dívida que a empresa não tinha, ou acusa alguém de faltar à palavra.
+
+**O preço.** Duas horas, contando a conferência. **Quando não usar.** Se você ainda não ouviu as nove pessoas. A máquina entrega uma lista tão arrumada que dá vontade de pular as conversas, e a promessa de Davi não estava em documento nenhum.
 
 ## Avaliar dez meses tendo visto dois
 O ciclo de avaliação da Pitombeira fechou no dia 62 de Luzia. Ela tinha nove notas a dar e dois meses de vista. As opções fáceis eram copiar as de Renato, dar "bom" para todos ou julgar pelo que tinha visto. As três são injustas, cada uma com uma pessoa diferente.
@@ -259,6 +365,84 @@ O modelo de Ballinger e Schoorman ajuda a ler a cena sem tomar para si a frieza 
 
 **Um degrau acima.** Duas semanas de cargo vago, meia página de transição e ninguém que soubesse o que Renato tinha dito: isso não aconteceu com Luzia, aconteceu na sala de Rosaura. Quem dirige pode pedir, a cada gerente, a lista do que foi prometido, uma vez por semestre, sem drama. É a pergunta mais barata que existe sobre risco de gente. E pode fazer, na saída de alguém, as quatro perguntas acima, em vez de deixar que a sucessora as descubra uma por uma.
 
+## "Está no ar", e ninguém tinha ligado
+**O pedido.** Escolas sem internet boa queriam abrir livros já baixados. Renato tinha prometido; era a sexta das onze promessas, e Luzia a manteve. O caso é fictício, com datas e números inventados.
+
+**O que aconteceu.** O time de Luzia escreveu a mudança e publicou no dia 44. A chave que liga o recurso para cada escola pertence a outro time, o de contas, gerenciado por Florisvaldo. No dia 55, em uma reunião com todas as chefias, Rosaura anuncia: "a leitura sem internet está no ar". Sônia, da editoria de ciências, levanta a mão. "Na terça, uma escola perdeu a aula. Não abria."
+
+**O que foi dito na sala.**
+
+"Nós entregamos no dia 44", diz Luzia. É verdade.
+
+"Nós estamos prontos para ligar quando alguém pedir", diz Florisvaldo. Também é.
+
+Rosaura olha para os dois. "Eu acabei de dizer que estava no ar."
+
+Ficam onze dias entre as duas frases. Ninguém mentiu, e ninguém tinha a frase do meio.
+
+```svg alt="Três lâmpadas em série: escrito e no ar, acesas; em efeito, apagada. Entre a segunda e a terceira, uma chave aberta. Embaixo, como se confere cada uma" legenda="A corrente para na chave. As duas primeiras lâmpadas acesas dizem respeito ao time; só a terceira diz respeito à escola."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Três fatos, conferidos em separado</text><path d="M96 100H174" fill="none" stroke="#facc15" stroke-width="3"/><path d="M226 100H246" fill="none" stroke="#facc15" stroke-width="3"/><path d="M284 100H304" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M246 100L276 78" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><circle cx="246" cy="100" r="5" fill="#fb8b8b"/><circle cx="284" cy="100" r="5" fill="#fb8b8b"/><text x="265" y="64" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">chave</text><circle cx="70" cy="100" r="26" fill="#4a3d10" stroke="#facc15" stroke-width="3"/><g transform="translate(57 87) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="70" y="154" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">escrito</text><circle cx="200" cy="100" r="26" fill="#4a3d10" stroke="#facc15" stroke-width="3"/><g transform="translate(187 87) scale(1.08)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="200" y="154" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">no ar</text><circle cx="330" cy="100" r="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><g transform="translate(317 87) scale(1.08)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></g><text x="330" y="154" font-size="16" fill="#94a3b8" text-anchor="middle" font-weight="700">em efeito</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 100H246"/></circle><text x="12" y="190" font-size="15" fill="#a9b7c6" text-anchor="start">como se confere</text><g transform="translate(14 202) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></g><text x="50" y="220" font-size="15" fill="#e6edf3" text-anchor="start">a mudança está no código</text><g transform="translate(14 242) scale(1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="50" y="260" font-size="15" fill="#e6edf3" text-anchor="start">a versão nova foi publicada</text><g transform="translate(14 282) scale(1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="50" y="300" font-size="15" fill="#e6edf3" text-anchor="start">uma escola abriu o livro sem internet</text></svg>
+```
+
+Na prática da autora, "está pronto" se separa em três fatos, cada um conferido por um caminho diferente. **Escrito:** a mudança está no código. **No ar:** a versão está publicada. **Em efeito:** alguém de fora usou. Quem relata para cima diz qual dos três. [aula:dod] trata do que precisa estar escrito para chamar algo de pronto; aqui falta algo anterior, que é saber de quem é a última lâmpada.
+
+**As opções,** na meia hora depois da reunião.
+
+| Saída | O que ganha | O que piora |
+|---|---|---|
+| Ligar para todas as escolas hoje | O anúncio vira verdade à noite | Ninguém testou fora do time; uma falha chega a todas ao mesmo tempo |
+| Explicar que era quase isso | Protege Luzia e Florisvaldo | Da próxima vez, Rosaura não anuncia nada do time deles |
+| Corrigir hoje, ligar em três escolas e combinar quem responde pela chave | A verdade volta no mesmo dia, e o risco fica pequeno | Rosaura desdiz em público; o recurso atrasa duas semanas |
+
+**A decisão.** A terceira. Às 16h, Luzia mandou às chefias uma mensagem de três linhas, com Rosaura e Florisvaldo de acordo: "A leitura sem internet está publicada e ainda não está ligada. A partir de amanhã, três escolas usam. A data para todas depende do que virmos nelas; digo qual é no dia 58." Agradeceu a Sônia pelo aviso, pelo nome.
+
+**Quem ganhou e quem perdeu.** Três escolas ganharam o recurso em dois dias. As outras perderam a data que tinham acabado de ouvir. Rosaura perdeu um anúncio e um pouco de paciência. Florisvaldo, que tinha cumprido o combinado do time dele, saiu da sala parecendo culpado; Luzia disse a Rosaura, naquela tarde, que o pedido nunca tinha sido feito. Foi a frase que ele lembrou meses depois.
+
+**O que ninguém previu.** Nas três escolas, um tablet em cada cinco não tinha espaço para baixar um livro. Ligar para todas no dia 55 teria mostrado isso a todas de uma vez.
+
+**O que ficou por escrito.** Uma linha nova no quadro do dia 25: "Ligar um recurso por escola: contas **responde e faz**; o leitor **pede, por escrito, no dia em que publica**; suporte **é avisado** na véspera". E uma linha na folha de passagem entre os dois times, a mesma de [aula:raciprojeto]: *que caso prova que está em efeito?*
+
+A pesquisa sobre passagem de projetos aponta para o mesmo lugar. Em 30 equipes ouvidas por Stettina e Kroon, o que mais ajudou a entrega, segundo elas, foi ter gente do time que recebe dentro do trabalho, antes do fim [@stettina2013]. Lemos o resumo, e são opiniões. Se alguém de contas estivesse na conversa do dia 40, a pergunta sobre a chave teria aparecido ali.
+
+**O sinal de que é hora de mudar.** Quando a mensagem "pode ligar?" passar a ser a mais frequente entre os dois times, a chave está no lugar errado. Vale pedir a Osmarina que olhe se o próprio leitor pode ligar o que publica.
+
+::: exercicio A frase do meio
+Você gerencia o time que publicou. A diretora escreve: "posso contar ao conselho que o desconto por família está entregue?". Está publicado; a cobrança só vai ligar na virada do mês, e quem liga é o financeiro. Responda em até quatro linhas.
+:::
+::: solucao
+Um exemplo: "Ainda não. Está publicado e desligado. O financeiro liga no dia 1º, e no dia 3 conferimos em dez famílias. Para o conselho, hoje, a frase certa é: *pronto para começar no dia 1º*. No dia 3 eu lhe digo se começou."
+
+**Correção, de 0 a 5.** Responde na primeira palavra (1). Separa publicado de em efeito (1). Diz quem liga e quando, sem empurrar a culpa (1). Diz como vai conferir, com alguém de fora do time (1). Entrega a frase que a diretora pode usar hoje (1).
+:::
+
+## Um caso é um dado, e três com data são um padrão
+Nos primeiros noventa dias, a gerente nova junta impressões depressa e tem pouco com que comparar. No dia 30, Luzia tinha uma frase pronta: "este time não testa". Vinha de uma entrega ruim, na segunda semana.
+
+A regra da autora é dura com quem observa: **um caso é um dado; dois pedem outra fonte; três, com data, permitem dizer que há um padrão.** E toda leitura leva, escrito, o fato que a derrubaria.
+
+```svg alt="Escada de três degraus: um caso, guardo e pergunto; dois casos, procuro outra fonte; três, com data, digo que há padrão. Embaixo, risco a alguém não espera o terceiro caso" legenda="Suba da esquerda para a direita. O degrau do meio é onde a maioria das primeiras impressões deveria parar."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="200" width="376" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="26" y="227" font-size="16" fill="#94a3b8" text-anchor="start" font-weight="700">um caso</text><text x="26" y="250" font-size="15" fill="#e6edf3" text-anchor="start">guardo e pergunto</text><g transform="translate(346 218) scale(1.25)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><rect x="78" y="118" width="310" height="66" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="92" y="145" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">dois casos</text><text x="92" y="168" font-size="15" fill="#e6edf3" text-anchor="start">procuro outra fonte</text><g transform="translate(346 136) scale(1.25)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><rect x="144" y="36" width="244" height="66" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="158" y="63" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">três, com data</text><text x="158" y="86" font-size="15" fill="#e6edf3" text-anchor="start">digo que há padrão</text><g transform="translate(346 54) scale(1.25)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M34 196V162H100V80"/></circle><rect x="12" y="280" width="376" height="38" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="200" y="304" font-size="15" fill="#fb8b8b" text-anchor="middle">Risco a alguém não espera o terceiro caso.</text></svg>
+```
+
+| O que eu acho | Casos, com data | O que derrubaria | O que faço agora |
+|---|---|---|---|
+| "O time não testa" | 1: dia 12 | Ver o que foi testado nas cinco últimas entregas | Perguntar, e não anunciar |
+| "Tudo passa por Davi" | 3: dias 15, 22 e 31 | Uma falha resolvida sem ele | Pôr um segundo nome no plantão |
+| "As áreas pedem por fora" | 2: dias 20 e 27 | Os pedidos do mês, todos pela fila | Contar por duas semanas |
+
+A primeira leitura caiu no dia 36: quatro das cinco entregas tinham teste. A do dia 12 era de alguém que cobria uma folga. Luzia não tinha dito a frase a ninguém, e por isso não precisou retirá-la.
+
+O registro é de fatos do trabalho, e não um dossiê sobre pessoas. Escreva só o que você mostraria à pessoa. **O preço** é a demora: quem espera três casos convive com o problema por mais tempo. **Quando não esperar:** risco a alguém, à lei ou aos dados, como na lista do que se mexe já.
+
+## A mesma chegada, vista de três cadeiras
+| | Principal: Osmarina | Gerente: Luzia | Diretora: Rosaura |
+|---|---|---|---|
+| **O que deve a quem chega, ou ao time** | As três decisões técnicas que ainda mandam no leitor, com o motivo | O inventário, o contrato de papéis e a primeira entrega | O que foi prometido em nome da empresa, e tempo protegido |
+| **O que faz com a chave desligada** | Pergunta se ela está no lugar certo | Corrige a frase, combina quem liga, confere em três escolas | Desdiz em público o que disse em público |
+| **O que não faz pela outra** | Não assume o time enquanto a gerente aprende | Não refaz o desenho para mostrar serviço | Não liga para Florisvaldo para resolver por cima |
+
+Rosaura abriu a reunião seguinte assim: "na semana passada eu disse que estava no ar, e não estava". Levou dez segundos. Depois disso, nenhuma chefia teve medo de dizer "publicado, e desligado".
+
 ## Cinco modos de o plano falhar com todas as caixas marcadas
 **A escuta que é entrevista de emprego ao contrário.** Nove conversas em que Luzia conta a própria trajetória. Ela sai animada, e não sabe de nenhuma promessa.
 
@@ -291,6 +475,19 @@ O modelo de Ballinger e Schoorman ajuda a ler a cena sem tomar para si a frieza 
 Se o time está em crise aberta, o plano atrapalha: resolva, e recomece a contagem depois. Se você já é do time e virou gerente, o inventário de promessas continua valendo, e o das pessoas precisa de outra conversa, a de [aula:chegargerencia]. E se a sua chefia quer uma reorganização no dia 15, o problema a tratar é esse pedido, e não o seu calendário.
 
 # agora
+## A semana seguinte, em minutos
+Serve do dia 15 em diante, para quem acabou de chegar, e em qualquer semana para quem nunca fez.
+
+| Dia | O que fazer | Minutos | O que fica |
+|---|---|---|---|
+| Segunda | Perguntar "o que roda sozinho aqui?" a três pessoas | 30 | A folha das máquinas, com buracos |
+| Terça | Escrever "é meu" e "não é meu", com um nome em cada linha da segunda | 25 | O rascunho das duas listas |
+| Quarta | Mostrar as listas a cada pessoa citada | 40 | As correções, com data |
+| Quinta | Escolher uma data importante e escrever o que precisa ser verdade nela | 30 | Quatro linhas, com quem confere |
+| Sexta | Para uma frase sua sobre o time, contar os casos e escrever o que a derrubaria | 15 | Uma impressão a menos, ou um padrão |
+
+São 140 minutos. Se a semana apertar, fique com a quarta: lista que a pessoa citada não viu não é combinado.
+
 ## Exercícios
 ::: exercicio 1. Os quatro estoques
 Você ouviu isto na primeira semana. Diga em qual estoque cada frase entra: gente, promessa, trabalho em curso ou modo de trabalhar.
@@ -383,9 +580,11 @@ A diretoria quer apresentá-la como exemplo. Ela pede a você, que é de outra �
 
 **Aposta.** Que uma lista de promessas melhore a chegada. Parece óbvio para quem já pagou por uma que desconhecia, e não achamos estudo que tenha testado.
 
+**Prática da autora.** A folha das máquinas, as duas listas com data, o que precisa ser verdade em cada dia, os três fatos do "pronto" e a regra dos três casos. Não encontramos estudo que tenha testado essas folhas.
+
 **Da aula.** Os quatro estoques, o plano, as três colunas, a tabela de sinais e todos os números de Luzia.
 
-**Até onde lemos.** Das onze obras, três foram lidas só no resumo: a da troca de direção em dois estados americanos, a da reação à sucessão e a da abertura da chefia. As pesquisas de saúde ouviram entre 6 e 16 pessoas cada uma.
+**Até onde lemos.** Das treze obras, quatro foram lidas só no resumo: a da troca de direção em dois estados americanos, a da reação à sucessão, a da abertura da chefia e a da passagem de projetos entre equipes. As pesquisas de saúde ouviram entre 6 e 16 pessoas cada uma.
 
 ## O que ainda se discute
 ::: debate Dizer logo o que vai mudar, ou esperar?

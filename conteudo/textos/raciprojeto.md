@@ -438,6 +438,174 @@ Três perguntas ajudam a decidir se uma pessoa entra como C:
 
 A exceção é quem sofre o efeito. As famílias talvez não saibam nada que a secretaria não saiba, e mesmo assim têm direito a ser ouvidas sobre o que se pede dos filhos. Esse C não se justifica por informação. Justifica-se por legitimidade, e [aula:stake] trata dele.
 
+## Quatro palavras cabem onde quatro letras confundem
+Na prática da autora, o quadro que vai para a sala não tem letra nenhuma. A célula traz um verbo: **responde**, **faz**, **é ouvida** ou **é avisada**. Quando uma pessoa acumula, ela diz **responde e faz**. Célula vazia quer dizer "não participa", e isso também foi combinado.
+
+O motivo é pequeno e aparece toda vez. Diante de um R e um A, metade da sala pergunta qual é qual. A outra metade não pergunta, e erra. Diante de "responde", ninguém pede legenda.
+
+```svg alt="Quatro cartões de cima para baixo, com ícones: é ouvida, antes; responde, diz sim ou não; faz, depois do sim; é avisada, no fim" legenda="Leia de cima para baixo, na ordem do tempo. O verbo já diz em que momento a pessoa entra, coisa que a letra não diz."
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="12" y="12" width="376" height="72" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(28 30) scale(1.5)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="82" y="43" font-size="19" fill="#f472b6" text-anchor="start" font-weight="700">é ouvida</text><text x="82" y="68" font-size="15" fill="#e6edf3" text-anchor="start">antes: o que ela sabe muda a escolha</text><path d="M46 84V100" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 109l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="110" width="376" height="72" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(28 128) scale(1.5)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="82" y="141" font-size="19" fill="#34d399" text-anchor="start" font-weight="700">responde</text><text x="82" y="166" font-size="15" fill="#e6edf3" text-anchor="start">diz sim ou não, e explica depois</text><path d="M46 182V198" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 207l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="208" width="376" height="72" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(28 226) scale(1.5)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="82" y="239" font-size="19" fill="#6aaeff" text-anchor="start" font-weight="700">faz</text><text x="82" y="264" font-size="15" fill="#e6edf3" text-anchor="start">depois do sim, com prazo combinado</text><path d="M46 280V296" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 305l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="306" width="376" height="72" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(28 324) scale(1.5)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="82" y="337" font-size="19" fill="#94a3b8" text-anchor="start" font-weight="700">é avisada</text><text x="82" y="362" font-size="15" fill="#e6edf3" text-anchor="start">no fim, por um canal com nome</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M46 84V110"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite" path="M46 182V208"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-1.2s" repeatCount="indefinite" path="M46 280V306"/></circle></svg>
+```
+
+A ordem do desenho é a outra vantagem. Quem é ouvida entra **antes** do sim. Se foi chamada depois, ela foi avisada, e a palavra certa deixa isso à vista.
+
+**O preço.** A tabela fica mais larga, e contar letras com um filtro deixa de funcionar: conta-se a palavra "responde". Em um quadro com mais de sete papéis, os verbos não cabem no celular. A saída é dividir o quadro por assunto, e não voltar às letras.
+
+**Quando não usar.** Se a casa inteira já lê RACI sem perguntar, trocar o vocabulário custa mais do que rende. Um contrato com fornecedor que cita as letras também fica como está, com a legenda ao lado. Não encontramos estudo que compare as duas formas. É prática, e não prova.
+
+## Quem desenha, quem constrói e quem dá o sim
+Muita briga de projeto cabe em uma confusão entre três papéis:
+
+- **quem desenha** compara os caminhos, recomenda um e escreve o que ele piora;
+- **quem dá o sim** aceita o desenho com o seu preço, ou recusa, ou aceita com uma condição escrita;
+- **quem constrói** transforma o desenho aceito em algo que funciona, e avisa quando ele não se sustenta.
+
+A mesma pessoa pode ter dois desses papéis em um assunto pequeno. Quando o desenho obriga outras equipes, a prática da autora é separar o primeiro do segundo: quem passou duas semanas em uma ideia é a pior pessoa para notar que ela não serve. A confusão mais comum é outra, porém. Alguém constrói primeiro, e o que ficou pronto passa a valer como desenho aprovado.
+
+Com um assistente de inteligência artificial, isso acontece em três noites. O caso a seguir mostra como.
+
+## A lista de espera, do pedido ao resultado
+O caso é fictício, com datas e números inventados. Um ano depois das matrículas, a escola entrou em uma rede com outras três. Inês passou a gerenciar as matrículas das quatro. Violeta é a arquiteta principal da rede. Leopoldo conduz a equipe de integração. Hortênsia dirige a rede.
+
+**O pedido.** Em 4 de maio, Hortênsia encontra Caio na porta: "as famílias precisam ver em que lugar da fila estão. Dá para ver isso?". Na mesma tarde, escreve a Violeta pedindo um desenho "para as quatro escolas". As duas frases saíram da mesma pessoa, no mesmo dia, e nenhuma cita a outra.
+
+**O que aconteceu.** Caio entendeu "faça". Com um assistente, tinha uma tela funcionando em três noites. Violeta entendeu "desenhe". Tinha duas páginas no dia 12. No dia 15, as duas coisas apareceram na mesma reunião.
+
+```svg alt="Um aviso no alto, duas equipes fizeram a mesma tela, e três cartões: a principal pergunta que desenho serve às quatro escolas; a gerente, quem perde horas; a diretora, por que o pedido entrou por duas portas" legenda="A mesma notícia, três perguntas. Repare que nenhuma das três pergunta de quem é a culpa."
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><rect x="12" y="12" width="376" height="46" rx="9" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="41" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Duas equipes fizeram a mesma tela</text><path d="M30 58V313" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M30 116H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 116l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="76" width="330" height="82" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(70 98) scale(1.5)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="122" y="100" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">principal</text><text x="122" y="123" font-size="15" fill="#e6edf3" text-anchor="start">Que desenho serve às quatro</text><text x="122" y="144" font-size="15" fill="#e6edf3" text-anchor="start">escolas, e por quê?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.0s" repeatCount="indefinite" path="M30 58V116H57"/></circle><path d="M30 214H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 214l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="174" width="330" height="82" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(70 196) scale(1.5)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="122" y="198" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">gerente</text><text x="122" y="221" font-size="15" fill="#e6edf3" text-anchor="start">Quem perde horas com isto,</text><text x="122" y="242" font-size="15" fill="#e6edf3" text-anchor="start">e o que sai da semana?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.6s" repeatCount="indefinite" path="M30 58V214H57"/></circle><path d="M30 312H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 312l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="272" width="330" height="82" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(70 294) scale(1.5)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M3 10l18 0" /><path d="M5 6l7 -3l7 3" /><path d="M4 10l0 11" /><path d="M20 10l0 11" /><path d="M8 14l0 3" /><path d="M12 14l0 3" /><path d="M16 14l0 3" /></g><text x="122" y="296" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">diretora</text><text x="122" y="319" font-size="15" fill="#e6edf3" text-anchor="start">Por que o pedido entrou</text><text x="122" y="340" font-size="15" fill="#e6edf3" text-anchor="start">por duas portas?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-1.2s" repeatCount="indefinite" path="M30 58V312H57"/></circle></svg>
+```
+
+**O que foi dito na sala.**
+
+"A minha está pronta", diz Caio. "Dá para ligar na segunda."
+
+Violeta olha a tela. "Está boa. Ela conta a fila por ordem de chegada. Em duas escolas, irmão de aluno passa na frente."
+
+"Ninguém me contou isso."
+
+"Ninguém contou a mim que você estava fazendo."
+
+Hortênsia olha para o relógio. "Então ligamos a do Caio e depois ajustamos?"
+
+Inês pergunta: "Se uma família vê o lugar cinco e na semana seguinte o lugar nove, quem atende o telefone?". Ninguém responde. "Então ainda não é uma escolha entre duas telas. Falta dizer quem escolhe."
+
+**As opções.**
+
+| Saída | O que ganha | O que piora |
+|---|---|---|
+| Ligar a tela de Caio e ajustar depois | Fica pronta na segunda | Duas escolas mostram a ordem errada a famílias ansiosas |
+| Seguir o desenho e descartar a tela | O papel de cada um fica claro | Perde-se o que Caio aprendeu, e ele não se oferece outra vez |
+| Parar dois dias, corrigir o desenho com o que a tela ensinou e entregar a construção à integração | Um desenho só, que serve às quatro | Três semanas a mais; a integração larga outra tarefa; Caio vê a tela dele virar rascunho |
+
+**A decisão.** Inês escolheu a terceira, com uma condição: antes do ar, dez famílias leem a tela e dizem o que entenderam. A lista entrou no ar em 8 de junho, três semanas depois do que Hortênsia queria.
+
+**Quem ganhou e quem perdeu.** As famílias com irmãos ganharam uma ordem certa. As que esperavam em maio passaram mais três semanas ligando para a secretaria. Leopoldo adiou um trabalho já prometido e teve de avisar quem o esperava. Caio perdeu a autoria do que a rede viu. No registro, ficou escrito que a regra da busca pelo nome do responsável veio da tela dele. Ele notou. Não é a mesma coisa que ver a própria tela no ar.
+
+**O que ninguém previu.** Na primeira semana, três famílias ligaram para Caio, à noite, porque o número dele estava na versão de teste. O projeto tinha dito quem desenha, quem constrói e quem dá o sim. Tinha esquecido quem atende **depois**. A seção seguinte conta o conserto.
+
+**O que ficou por escrito.** Uma página, com o quadro em palavras.
+
+| Decisão ou entrega | Direção da rede | Gerência de matrículas | Arquitetura | Integração | Site da escola |
+|---|---|---|---|---|---|
+| Escolher o desenho | é avisada | **responde** | faz | é ouvida | é ouvida |
+| Construir a lista | | é avisada | é ouvida | **responde** e faz | é ouvida |
+| Aceitar que pode ir ao ar | é avisada | **responde** | é ouvida | faz a prova | é ouvida |
+| Mudar a ordem da fila | **responde** | faz a proposta | é ouvida | é avisada | é avisada |
+| Atender falha depois do ar | é avisada | é avisada | | é ouvida, por duas semanas | **responde** e faz |
+
+E três linhas embaixo: "Vale até 30 de setembro. Pedido novo entra pela gerência de matrículas, por escrito. A direção pode pedir a qualquer pessoa, e a pessoa traz o pedido para cá."
+
+A última frase custou uma conversa. Hortênsia ouviu nela uma bronca. Inês explicou que era uma proteção: um pedido no corredor tinha gasto três noites de uma pessoa e duas semanas de outra.
+
+```svg alt="Quatro colunas: pede, desenha, dá o sim, constrói. Seis setas: pedido escrito, duas opções, sim com condição, pronto em teste, pode ir ao ar, no ar com data" legenda="O tempo desce. Há dois sins, e não um: o que aceita o desenho e o que deixa ir ao ar. Entre eles está a construção."
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><path d="M50 78V406" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="6" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(37 16) scale(1.08)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="50" y="64" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">pede</text><path d="M150 78V406" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="106" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(137 16) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="150" y="64" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">desenha</text><path d="M250 78V406" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="206" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(237 16) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="250" y="64" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">dá o sim</text><path d="M350 78V406" fill="none" stroke="#6aaeff" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="306" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(337 16) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="350" y="64" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">constrói</text><rect x="39" y="101" width="122" height="20" fill="#0f1419"/><text x="100" y="116" font-size="15" fill="#e6edf3" text-anchor="middle">1. pedido escrito</text><path d="M50 128H140" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 128l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M50 128H150"/></circle><rect x="143" y="153" width="113" height="20" fill="#0f1419"/><text x="200" y="168" font-size="15" fill="#e6edf3" text-anchor="middle">2. duas opções</text><path d="M150 180H240" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 180l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M150 180H250"/></circle><rect x="224" y="205" width="152" height="20" fill="#0f1419"/><text x="300" y="220" font-size="15" fill="#e6edf3" text-anchor="middle">3. sim, com condição</text><path d="M250 232H340" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M350 232l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 232H350"/></circle><rect x="234" y="257" width="133" height="20" fill="#0f1419"/><text x="300" y="272" font-size="15" fill="#e6edf3" text-anchor="middle">4. pronto em teste</text><path d="M350 284H260" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 284l10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2000000000000002s" repeatCount="indefinite" path="M350 284H250"/></circle><rect x="244" y="309" width="112" height="20" fill="#0f1419"/><text x="300" y="324" font-size="15" fill="#e6edf3" text-anchor="middle">5. pode ir ao ar</text><path d="M250 336H340" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M350 336l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M250 336H350"/></circle><rect x="84" y="361" width="133" height="20" fill="#0f1419"/><text x="150" y="376" font-size="15" fill="#e6edf3" text-anchor="middle">6. no ar, com data</text><path d="M250 388H60" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M50 388l10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-2.0s" repeatCount="indefinite" path="M250 388H50"/></circle></svg>
+```
+
+**O sinal de que é hora de mudar.** Se dois pedidos seguidos entrarem de novo por outra porta, o quadro não está errado: a porta combinada é lenta demais. Vale medir quantos dias um pedido escrito espera por resposta.
+
+::: exemplo O sim tem três formas
+**Sim.** "Aceito o desenho 2, com o preço que está escrito."
+
+**Sim, com condição.** "Aceito, se dez famílias lerem antes. Quem confere é a Aline, até o dia 5." A condição tem dono e data; sem os dois, é um talvez.
+
+**Não.** "Não aceito: a ordem muda quando há irmãos. Volto a olhar quando o desenho disser como." O não diz o que o faria virar sim.
+
+"Vamos avançando" não é nenhuma das três. Quem ouve isso deve perguntar qual delas é.
+:::
+
+### O sim que ninguém usa volta para onde estava
+Há uma prática da autora que incomoda quem é discreta. Quando alguém recebe em público o poder de decidir, precisa **exercê-lo** logo: aprovar algo, recusar algo, registrar, manter o quadro vivo. Inês recebeu o sim do desenho em uma sala com cinco pessoas. Se deixasse passar três semanas sem usar, a próxima dúvida iria direto a Hortênsia, e ninguém teria tirado nada de Inês.
+
+O preço é aparecer. A pessoa que decide pouco e avisa menos pode estar fazendo tudo certo, e a sala não tem como saber.
+
+## A passagem entre equipes termina em quem recebe
+O pedido de Hortênsia terminou com uma tela no ar. O trabalho, não. A equipe de Leopoldo construiu, e a de Caio ia cuidar dali em diante. O que faltava era a passagem.
+
+[aula:interacao] mostra o roteiro em cinco partes que os hospitais usam na troca de plantão, e [aula:arqpapeis], o teste dele em um hospital brasileiro. Em software, Christoph Stettina e Egbert Kroon ouviram pessoas de 30 equipes sobre a entrega de projetos a quem vai mantê-los. As maiores faltas percebidas estavam na utilidade dos documentos de desenho e de requisitos. O que mais ajudou, segundo elas, foi pôr gente da manutenção dentro da construção, antes da entrega [@stettina2013]. Lemos o resumo. É percepção de quem participou, sem medida do que veio depois.
+
+O achado cabe em uma frase de gerência: **convide quem vai receber quando ainda dá para mudar algo.** Foi o que faltou com Caio. No quadro ele aparece como "é ouvida"; na obra, ninguém o chamou.
+
+```svg alt="Quatro estados de uma passagem: preparada, aceita, acompanhada e passada. Uma linha vermelha volta de aceita para preparada" legenda="Siga de cima para baixo. A volta em vermelho é um direito de quem recebe, e não uma falha de quem entrega."
+<svg viewBox="0 0 400 392" font-family="system-ui"><rect width="400" height="392" fill="#0f1419"/><rect x="70" y="12" width="318" height="54" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(82 25) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="122" y="35" font-size="16" fill="#94a3b8" text-anchor="start" font-weight="700">preparada</text><text x="122" y="56" font-size="15" fill="#e6edf3" text-anchor="start">a folha está escrita</text><path d="M229 66V80" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 89l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="90" width="318" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(82 103) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="122" y="113" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">aceita</text><text x="122" y="134" font-size="15" fill="#e6edf3" text-anchor="start">quem recebe disse sim</text><path d="M229 144V158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 167l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="168" width="318" height="54" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(82 181) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="122" y="191" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">acompanhada</text><text x="122" y="212" font-size="15" fill="#e6edf3" text-anchor="start">as duas equipes, duas semanas</text><path d="M229 222V236" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 245l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="246" width="318" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(82 259) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="122" y="269" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">passada</text><text x="122" y="290" font-size="15" fill="#e6edf3" text-anchor="start">resolvem um caso sem ajuda</text><path d="M70 117H36V49" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M36 39H60" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M69 39l-10 -6v12z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.0s" repeatCount="indefinite" path="M229 66V87"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite" path="M229 144V165"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-1.2s" repeatCount="indefinite" path="M229 222V243"/></circle><text x="12" y="350" font-size="15" fill="#fb8b8b" text-anchor="start">Linha vermelha: falta algo, e a folha</text><text x="12" y="372" font-size="15" fill="#fb8b8b" text-anchor="start">volta com o motivo escrito.</text></svg>
+```
+
+A folha que Leopoldo e Caio preencheram tem sete linhas. À direita, a mesma folha em branco.
+
+| Pergunta | Lista de espera | A sua |
+|---|---|---|
+| O que passa, e o que não passa | A tela e o aviso às famílias passam; a regra da ordem fica com a direção | |
+| Quem entrega e quem recebe, e quem substitui | Integração entrega; site recebe; Tomás substitui em férias | |
+| O que está pendente | Letra pequena no celular; uma escola sem lista de irmãos | |
+| O que pode dar errado, e o que fazer | Ordem trocada: desligar a tela e publicar o telefone | |
+| O que já foi prometido, a quem | A resposta às famílias em um dia útil | |
+| Que caso prova que quem recebe consegue | Uma mudança de ordem, do pedido ao ar, sem a integração | |
+| Até quando a equipe antiga atende | 22 de junho, por mensagem; depois, só por pedido escrito | |
+
+Quem recebe tem três respostas, como quem dá o sim: aceito, aceito com condição, devolvo. Caio devolveu a primeira versão. Faltava a linha do que pode dar errado. Leopoldo ficou contrariado por uma tarde. Na semana seguinte, foi essa linha que Tomás usou.
+
+**O preço.** Duas semanas com as duas equipes no mesmo assunto, e a pressa de quem já tem outra tarefa. **Quando encolher.** Se a mudança é pequena e a mesma equipe segue cuidando dela, um parágrafo resolve.
+
+::: limite Gerente nenhuma passa trabalho sozinha
+Quem constrói e quem recebe conhecem o trabalho; a gerente conhece as semanas. O papel dela é outro: garantir que as duas semanas existam no plano das duas equipes. Passagem marcada para depois do expediente é uma passagem que não vai acontecer.
+:::
+
+## O mesmo quadro, visto de três cadeiras
+A cena da reunião do dia 15 tem três trabalhos diferentes, e a confusão começa quando uma cadeira faz o da outra.
+
+| | Principal: Violeta | Gerente: Inês | Diretora: Hortênsia |
+|---|---|---|---|
+| **O que faz** | Compara os dois caminhos pelo que cada um piora; diz o que serve às quatro escolas | Escolhe com base nisso; põe as horas no plano; cuida da conversa com Caio | Diz por onde os pedidos entram; decide a ordem da fila, que mexe com famílias |
+| **O que assina** | "Este desenho aguenta o que está escrito aqui" | "Aceito o desenho e o seu custo" | "Esta é a regra da rede" |
+| **O que não faz pela outra** | Não distribui as horas da equipe de Leopoldo | Não redesenha a tela na reunião | Não escolhe entre as duas telas para acabar logo |
+| **O que pergunta** | "O que faria este desenho deixar de servir?" | "O que sai para isto entrar?" | "Por que duas pessoas ouviram duas coisas?" |
+
+A linha do meio é a que mais se quebra, e quase sempre por gentileza. Violeta poderia redesenhar a semana de Leopoldo, porque enxerga o caminho todo. Hortênsia poderia encerrar a discussão com uma frase. Nas duas vezes a reunião acabaria mais cedo, e na seguinte ninguém traria a decisão a Inês.
+
+## O assistente preenche a grade; a pessoa aceita a palavra
+Montar um quadro é uma boa tarefa para dividir com inteligência artificial, com a fronteira no lugar certo.
+
+**O que a máquina faz bem.** Lê a ata e as mensagens que você tem permissão de usar, acha as frases em que alguém se compromete e propõe uma linha para cada uma. Compara o quadro com a lista de acessos do sistema. Aponta linha sem ninguém que responda, ou com duas pessoas.
+
+**O que ela não pode fazer.** Dizer que alguém aceitou. Aceitar é um ato da pessoa. [aula:resumoreuniao] mostra o que acontece quando um resumo automático transforma "alguém podia ver isso" em tarefa com nome e prazo.
+
+O pedido que Inês escreveu ao assistente, para copiar:
+
+::: exemplo Um pedido com fronteira
+"Leia a ata em anexo. Para cada decisão ou entrega, proponha uma linha com quem responde, quem faz, quem é ouvida e quem é avisada. Ao lado de cada nome, copie a **frase exata** que o sustenta. Sem frase, escreva *sem dono*. Não deduza pelo cargo. No fim, liste o que ficou sem dono e as frases que você não soube classificar."
+:::
+
+```svg alt="Três faixas que se estreitam: 14 falas marcadas pelo assistente, 9 viraram proposta de linha, 6 confirmadas pela pessoa. Embaixo, 2 mudaram de verbo e 1 foi recusada" legenda="Olhe a última passagem. As nove propostas estavam bem escritas, e três não diziam o que a pessoa quis dizer. Números inventados."
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><path d="M20.0 12H380.0L350.0 74H50.0Z" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(146 18) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="196" y="41" font-size="24" fill="#6aaeff" text-anchor="start" font-weight="700">14</text><text x="200" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">falas marcadas pelo assistente</text><path d="M200 74V93" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 103l-6 -10h12z" fill="#94a3b8"/><path d="M50.0 104H350.0L320.0 166H80.0Z" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(146 110) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="196" y="133" font-size="24" fill="#c084fc" text-anchor="start" font-weight="700">9</text><text x="200" y="156" font-size="15" fill="#e6edf3" text-anchor="middle">viraram proposta de linha</text><path d="M200 166V185" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 195l-6 -10h12z" fill="#94a3b8"/><path d="M69.0 196H331.0L301.0 258H99.0Z" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(146 202) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="196" y="225" font-size="24" fill="#34d399" text-anchor="start" font-weight="700">6</text><text x="200" y="248" font-size="15" fill="#e6edf3" text-anchor="middle">a pessoa confirmou</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M200 74V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.8s" repeatCount="indefinite" path="M200 166V196"/></circle><rect x="12" y="290" width="376" height="70" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 308) scale(1.42)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="72" y="319" font-size="15" fill="#e6edf3" text-anchor="start">2 mudaram de verbo e 1 foi recusada:</text><text x="72" y="342" font-size="15" fill="#a9b7c6" text-anchor="start">“eu só disse que alguém podia ver”</text></svg>
+```
+
+**Como se confere,** em três passos e nesta ordem:
+
+1. **Abra a frase** das linhas que mais pesam. Se ela não diz o que a linha diz, a linha sai.
+2. **Pergunte à pessoa**, por escrito: "entendi que você responde por isto até o dia 8. É isso?". Sem resposta, a linha continua sem dono.
+3. **Deixe um programa contar.** Um só "responde" por linha tem resposta certa, e é trabalho para uma conferência automática. Ela mostra coerência; que a pessoa indicada é a certa, não mostra [@huwyler2026, p. 5].
+
+**O preço.** Três perguntas a mais do que mandar o quadro pronto. **Quando não usar.** Se a conversa tratou da vida ou do desempenho de alguém, ela não entra em ferramenta nenhuma. Quadro de cinco linhas se faz à mão, mais depressa.
+
 # quebre
 ## O que se sabe sobre o efeito de um RACI é pouco
 Comece pela evidência direta, que é curta. As buscas desta aula, em bases de teses e de artigos, encontraram três tipos de trabalho.
@@ -602,6 +770,36 @@ O passo 6 pede disciplina. A vontade é refazer o quadro inteiro. Uma linha cons
 
 A mensagem faz quatro coisas: mostra o fato sem acusar, divide a decisão em duas, propõe em vez de perguntar no vazio e diz o que vale o silêncio. O caso é fictício.
 
+## A semana seguinte, em minutos
+O conserto de 45 minutos é a segunda-feira. O resto da semana troca as letras por palavras, acha a porta por onde os pedidos entram e prepara uma passagem.
+
+| Dia | O que fazer | Minutos | O que fica |
+|---|---|---|---|
+| Segunda | O conserto acima, com cinco linhas | 45 | Uma linha resolvida |
+| Terça | Reescrever as cinco linhas com verbos; ler em voz alta para alguém de fora | 25 | O quadro em palavras |
+| Quarta | Listar os últimos dez pedidos e por onde cada um entrou | 20 | A porta combinada, em uma frase |
+| Quinta | Preencher a folha de passagem de um trabalho que vai mudar de mãos, junto com quem recebe | 40 | Sete linhas, e o que foi devolvido |
+| Sexta | Pedir a cada pessoa com "responde" que confirme, por escrito | 15 | As confirmações, com data |
+
+São 145 minutos. Se só houver uma hora, faça a segunda e a sexta: sem o sim de cada pessoa, o resto é redação.
+
+## O contrato de papéis, em branco
+Copie. Uma linha por decisão, até dez linhas, com papéis no alto e nomes na lista ao lado.
+
+| Decisão ou entrega | Quem pede | Quem desenha | Quem dá o sim | Quem constrói | Quem atende depois | Quem é avisada, e por onde |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+| | | | | | | |
+
+E as quatro linhas de baixo, que valem tanto quanto a tabela:
+
+- **Pedido novo entra por:** ____
+- **Vale até:** ____ **Quem relê:** ____
+- **Sem dono, de propósito:** ____ **até o dia** ____ **, e quem resolve é** ____
+- **Se não houver resposta em** ____ **dias úteis, a dúvida sobe para:** ____
+
+A última linha se combina antes de haver um caso. Com a regra escrita, levar a dúvida para cima deixa de soar como queixa, e [aula:escalar2] mostra como dizer isso.
+
 ## Exercícios, do primeiro ao que caberia em uma qualificação
 ::: exercicio 1. Decisão ou tarefa?
 Separe: (a) migrar os cadastros antigos; (b) aceitar que os cadastros migrados estão corretos; (c) escrever o manual; (d) desligar o sistema antigo; (e) avisar as escolas vizinhas. Quais merecem linha própria com A?
@@ -657,6 +855,18 @@ Num projeto, $C_R$ mostra que sete pares de pessoas dependem uns dos outros. As 
 A congruência é $3/7 \approx 43\%$. Os quatro pares extras não entram na conta: a medida pergunta que parte da necessidade foi atendida, e não quanta conversa existe.
 
 Há dois movimentos. Nos quatro pares que faltam, comece pelos de maior peso e crie um C ou um canal direto. Nos quatro pares que conversam sem dependência aparente, **não** corte logo. A dependência pode ser de um tipo que os arquivos não mostram, como ensinar alguém. Pergunte.
+:::
+
+::: exercicio 6. Duas portas para um pedido
+Uma cooperativa de catadores quer um aviso quando o caminhão atrasa. O presidente pediu à técnica Luana, no corredor, e também abriu um pedido à equipe de sistemas. Luana fez uma versão em uma noite, com um assistente, e doze pessoas já usam. A equipe de sistemas marcou o início para daqui a três semanas. Escreva o contrato de papéis em palavras, com três linhas, a mensagem que você, gerente, manda a Luana e a pergunta que faz ao presidente.
+:::
+
+::: solucao
+Um quadro possível. **Escolher o desenho:** gerência responde, sistemas faz, Luana é ouvida, porque sabe o que doze pessoas usam. **Construir:** sistemas responde e faz, Luana é ouvida. **Manter a versão atual até a troca:** Luana responde e faz, por três semanas, com horas no plano dela.
+
+A Luana: "A sua versão já ajuda doze pessoas, e ela fica no ar até a nova chegar. Preciso que você mostre à equipe de sistemas o que aprendeu, na quinta. O que sai da sua semana para isso caber?". Ao presidente: "Quando você pede algo a duas pessoas, qual das duas respostas vale?".
+
+**Correção, de 0 a 5.** Há um só "responde" por linha (1). Luana é ouvida antes da escolha, e não avisada depois (1). Alguém responde pela versão que já está em uso (1). A mensagem reconhece o que foi feito e trata das horas (1). A pergunta ao presidente aponta a porta, e não a culpa (1). Tire dois pontos de quem desliga a versão de Luana sem perguntar às doze pessoas.
 :::
 
 ::: exercicio 6. Questão de qualificação
@@ -718,6 +928,8 @@ Diga se o quadro deve ser aprovado, o que muda antes da quarta clínica e como v
 | Grupos disputam áreas para se sentir seguros e evitam as que só dão trabalho | Teoria e entrevistas [@kwan2017, p. 46, 74] |
 | Um RACI melhora o resultado do projeto | Sem estudo comparativo encontrado |
 | Uma linha deve ter no máximo quatro ou cinco nomes | Palpite desta aula |
+
+Os verbos no lugar das letras, a folha de sete linhas, o sim em três formas e a porta única dos pedidos são prática da autora. Funcionaram em mais de um lugar, e nenhum estudo que achamos os testou.
 
 ## Quatro perguntas em aberto
 ::: aberto O quadro faz diferença, ou a conversa que o produz?

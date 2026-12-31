@@ -438,6 +438,174 @@ Three questions help decide whether a person goes in as a C:
 
 The exception is whoever bears the effect. The families may know nothing that the office does not know, and still have a right to be heard about what is asked of their children. That C is not justified by information. It is justified by legitimacy, and [aula:stake] deals with it.
 
+## Four words fit where four letters confuse
+In the author's practice, the chart that goes to the room has no letters at all. Each cell carries a verb: **answers**, **does the work**, **is consulted** or **is told**. When one person holds two, the cell says **answers and does the work**. An empty cell means "takes no part", and that has been agreed as well.
+
+The reason is small and turns up every time. Faced with an R and an A, half the room asks which is which. The other half does not ask, and gets it wrong. Faced with "answers", nobody needs a key.
+
+```svg alt="Four cards from top to bottom, with icons: is consulted, before; answers, says yes or no; does the work, after the yes; is told, at the end" legenda="Read from top to bottom, in order of time. The verb already says when the person comes in, which the letter does not."
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="12" y="12" width="376" height="72" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(28 30) scale(1.5)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="82" y="43" font-size="19" fill="#f472b6" text-anchor="start" font-weight="700">is consulted</text><text x="82" y="68" font-size="15" fill="#e6edf3" text-anchor="start">before: her knowledge changes it</text><path d="M46 84V100" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 109l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="110" width="376" height="72" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(28 128) scale(1.5)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="82" y="141" font-size="19" fill="#34d399" text-anchor="start" font-weight="700">answers</text><text x="82" y="166" font-size="15" fill="#e6edf3" text-anchor="start">says yes or no, and explains later</text><path d="M46 182V198" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 207l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="208" width="376" height="72" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(28 226) scale(1.5)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="82" y="239" font-size="19" fill="#6aaeff" text-anchor="start" font-weight="700">does the work</text><text x="82" y="264" font-size="15" fill="#e6edf3" text-anchor="start">after the yes, by an agreed date</text><path d="M46 280V296" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M46 305l-6 -10h12z" fill="#94a3b8"/><rect x="12" y="306" width="376" height="72" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(28 324) scale(1.5)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="82" y="337" font-size="19" fill="#94a3b8" text-anchor="start" font-weight="700">is told</text><text x="82" y="362" font-size="15" fill="#e6edf3" text-anchor="start">at the end, by a named channel</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M46 84V110"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite" path="M46 182V208"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-1.2s" repeatCount="indefinite" path="M46 280V306"/></circle></svg>
+```
+
+The order of the drawing is the other advantage. Whoever is consulted comes in **before** the yes. If she was called afterwards, she was told, and the right word leaves that in plain sight.
+
+**The price.** The table gets wider, and counting letters with a filter stops working: you count the word "answers". In a chart with more than seven roles, the verbs do not fit on a phone. The way out is to split the chart by subject, not to go back to letters.
+
+**When not to use it.** If the whole organisation already reads a RACI without asking, changing the vocabulary costs more than it returns. A supplier contract that cites the letters also stays as it is, with the key beside it. We found no study comparing the two forms. This is practice, not proof.
+
+## Who designs, who builds and who says yes
+Many project quarrels fit into a confusion between three roles:
+
+- **whoever designs** compares the routes, recommends one and writes down what it makes worse;
+- **whoever says yes** accepts the design with its price, or refuses it, or accepts it with a written condition;
+- **whoever builds** turns the accepted design into something that works, and speaks up when it does not hold.
+
+One person can hold two of these roles in a small matter. When the design binds other teams, the author's practice is to separate the first from the second: somebody who has spent two weeks with an idea is the worst person to notice that it does not serve. The commonest confusion is another one, though. Somebody builds first, and what is ready starts to count as an approved design.
+
+With an artificial intelligence assistant, that happens in three nights. The case below shows how.
+
+## The waiting list, from request to result
+The case is fictional, with invented dates and numbers. A year after the enrolments, the school joined a network with three others. Inês now manages enrolment for all four. Violeta is the network's principal architect. Leopoldo leads the integration team. Hortênsia is the network's director.
+
+**The request.** On 4 May, Hortênsia meets Caio at the door: "families need to see where they are in the queue. Can we show that?". The same afternoon, she writes to Violeta asking for a design "for all four schools". Both sentences came from one person, on one day, and neither mentions the other.
+
+**What happened.** Caio heard "build it". With an assistant, he had a working screen in three nights. Violeta heard "design it". She had two pages on the 12th. On the 15th, the two things turned up at the same meeting.
+
+```svg alt="A notice at the top, two teams built the same screen, and three cards: the principal asks which design serves all four schools; the manager, who loses hours; the director, why the request came in through two doors" legenda="One piece of news, three questions. Notice that none of the three asks whose fault it is."
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><rect x="12" y="12" width="376" height="46" rx="9" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="41" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Two teams built the same screen</text><path d="M30 58V313" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M30 116H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 116l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="76" width="330" height="82" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(70 98) scale(1.5)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="122" y="100" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">principal</text><text x="122" y="123" font-size="15" fill="#e6edf3" text-anchor="start">Which design serves all four</text><text x="122" y="144" font-size="15" fill="#e6edf3" text-anchor="start">schools, and why?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.0s" repeatCount="indefinite" path="M30 58V116H57"/></circle><path d="M30 214H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 214l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="174" width="330" height="82" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(70 196) scale(1.5)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="122" y="198" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">manager</text><text x="122" y="221" font-size="15" fill="#e6edf3" text-anchor="start">Who loses hours over this,</text><text x="122" y="242" font-size="15" fill="#e6edf3" text-anchor="start">and what leaves the week?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-0.6s" repeatCount="indefinite" path="M30 58V214H57"/></circle><path d="M30 312H48" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M57 312l-10 -6v12z" fill="#94a3b8"/><rect x="58" y="272" width="330" height="82" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(70 294) scale(1.5)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M3 10l18 0" /><path d="M5 6l7 -3l7 3" /><path d="M4 10l0 11" /><path d="M20 10l0 11" /><path d="M8 14l0 3" /><path d="M12 14l0 3" /><path d="M16 14l0 3" /></g><text x="122" y="296" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">director</text><text x="122" y="319" font-size="15" fill="#e6edf3" text-anchor="start">Why did the request come in</text><text x="122" y="340" font-size="15" fill="#e6edf3" text-anchor="start">through two doors?</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="-1.2s" repeatCount="indefinite" path="M30 58V312H57"/></circle></svg>
+```
+
+**What was said in the room.**
+
+"Mine is ready", says Caio. "We can switch it on on Monday."
+
+Violeta looks at the screen. "It's good. It counts the queue by order of arrival. In two of the schools, a pupil's brother or sister goes ahead."
+
+"Nobody told me that."
+
+"Nobody told me you were building it."
+
+Hortênsia looks at the clock. "So we switch Caio's on and adjust it later?"
+
+Inês asks: "If a family sees place five, and the following week place nine, who picks up the phone?". Nobody replies. "Then this isn't yet a choice between two screens. We haven't said who chooses."
+
+**The options.**
+
+| Way out | What it gains | What it makes worse |
+|---|---|---|
+| Switch on Caio's screen and adjust it later | Ready on Monday | Two schools show the wrong order to anxious families |
+| Follow the design and throw the screen away | Each person's role is clear | What Caio learned is lost, and he does not offer again |
+| Stop for two days, correct the design with what the screen taught, and give the building to integration | One design, which serves all four | Three more weeks; integration drops another job; Caio sees his screen become a draft |
+
+**The decision.** Inês chose the third, with one condition: before it goes live, ten families read the screen and say what they understood. The list went live on 8 June, three weeks later than Hortênsia wanted.
+
+**Who won and who lost.** Families with brothers and sisters gained a correct order. Those who were waiting in May spent three more weeks ringing the office. Leopoldo postponed work he had already promised, and had to tell the people expecting it. Caio lost the authorship of what the network saw. The record says that the idea of searching by the parent's name came from his screen. He noticed. It is not the same as seeing your own screen go live.
+
+**What nobody foresaw.** In the first week, three families rang Caio, at night, because his number was in the test version. The project had said who designs, who builds and who says yes. It had forgotten who picks up **afterwards**. The next section tells how that was repaired.
+
+**What was left in writing.** One page, with the chart in words.
+
+| Decision or deliverable | Network director | Enrolment manager | Architecture | Integration | School website |
+|---|---|---|---|---|---|
+| Choose the design | is told | **answers** | does the work | is consulted | is consulted |
+| Build the list | | is told | is consulted | **answers** and does the work | is consulted |
+| Accept that it can go live | is told | **answers** | is consulted | produces the proof | is consulted |
+| Change the order of the queue | **answers** | drafts the proposal | is consulted | is told | is told |
+| Deal with a failure once live | is told | is told | | is consulted, for two weeks | **answers** and does the work |
+
+And three lines underneath: "Valid until 30 September. New requests come in through the enrolment manager, in writing. The director may ask anybody, and that person brings the request here."
+
+The last sentence cost a conversation. Hortênsia heard a telling-off in it. Inês explained that it was protection: one request in a corridor had used up three nights of one person and two weeks of another.
+
+```svg alt="Four columns: asks, designs, says yes, builds. Six arrows: written request, two options, yes with a condition, ready in test, it may go live, live with a date" legenda="Time runs downwards. There are two yeses, not one: the one that accepts the design and the one that lets it go live. Between them is the building."
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><path d="M50 78V406" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="6" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><g transform="translate(37 16) scale(1.08)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="50" y="64" font-size="15" fill="#f472b6" text-anchor="middle" font-weight="700">asks</text><path d="M150 78V406" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="106" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(137 16) scale(1.08)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="150" y="64" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">designs</text><path d="M250 78V406" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="206" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(237 16) scale(1.08)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="250" y="64" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">says yes</text><path d="M350 78V406" fill="none" stroke="#6aaeff" stroke-width="1.5" stroke-dasharray="3 5"/><rect x="306" y="10" width="88" height="66" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(337 16) scale(1.08)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="350" y="64" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">builds</text><rect x="37" y="101" width="127" height="20" fill="#0f1419"/><text x="100" y="116" font-size="15" fill="#e6edf3" text-anchor="middle">1. written request</text><path d="M50 128H140" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 128l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M50 128H150"/></circle><rect x="148" y="153" width="104" height="20" fill="#0f1419"/><text x="200" y="168" font-size="15" fill="#e6edf3" text-anchor="middle">2. two options</text><path d="M150 180H240" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 180l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M150 180H250"/></circle><rect x="218" y="205" width="163" height="20" fill="#0f1419"/><text x="300" y="220" font-size="15" fill="#e6edf3" text-anchor="middle">3. yes, with a condition</text><path d="M250 232H340" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M350 232l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 232H350"/></circle><rect x="245" y="257" width="110" height="20" fill="#0f1419"/><text x="300" y="272" font-size="15" fill="#e6edf3" text-anchor="middle">4. ready in test</text><path d="M350 284H260" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 284l10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2000000000000002s" repeatCount="indefinite" path="M350 284H250"/></circle><rect x="242" y="309" width="116" height="20" fill="#0f1419"/><text x="300" y="324" font-size="15" fill="#e6edf3" text-anchor="middle">5. it may go live</text><path d="M250 336H340" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M350 336l-10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M250 336H350"/></circle><rect x="84" y="361" width="132" height="20" fill="#0f1419"/><text x="150" y="376" font-size="15" fill="#e6edf3" text-anchor="middle">6. live, with a date</text><path d="M250 388H60" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M50 388l10 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-2.0s" repeatCount="indefinite" path="M250 388H50"/></circle></svg>
+```
+
+**The sign that it is time to change.** If two requests in a row come in through another door again, the chart is not wrong: the agreed door is too slow. Measure how many days a written request waits for a reply.
+
+::: exemplo A yes comes in three forms
+**Yes.** "I accept design 2, with the price that is written here."
+
+**Yes, with a condition.** "I accept, if ten families read it first. Aline checks that, by the 5th." The condition has an owner and a date; without both, it is a maybe.
+
+**No.** "I do not accept it: the order changes when there are brothers and sisters. I will look again when the design says how." The no says what would turn it into a yes.
+
+"Let's keep moving" is none of the three. Whoever hears it should ask which one it is.
+:::
+
+### A yes that nobody uses goes back to where it was
+One of the author's practices is uncomfortable for people who keep a low profile. When somebody receives, in public, the power to decide, they need to **use it** soon: approve something, refuse something, record it, keep the chart alive. Inês was given the yes on the design in a room with five people. If she let three weeks go by without using it, the next question would go straight to Hortênsia, and nobody would have taken anything away from Inês.
+
+The price is being seen. A person who decides little and says less may be doing everything right, and the room has no way of knowing.
+
+## A handover between teams ends with whoever receives it
+Hortênsia's request ended with a live screen. The work did not end. Leopoldo's team built it, and Caio's was going to look after it from then on. What was missing was the handover.
+
+[aula:interacao] shows the five-part script hospitals use at a change of shift, and [aula:arqpapeis] its trial in a Brazilian hospital. In software, Christoph Stettina and Egbert Kroon heard people from 30 teams about delivering projects to those who will maintain them. The largest gaps they perceived were in the usefulness of the design and requirements documents. What helped most, they said, was having maintenance people inside the building work, before delivery [@stettina2013]. We read the abstract. It is the perception of those who took part, with no measure of what came later.
+
+The finding fits into one sentence for a manager: **invite whoever will receive the work while something can still be changed.** That is what was missing with Caio. On the chart he appears as "is consulted"; during the work, nobody called him.
+
+```svg alt="Four states of a handover: prepared, accepted, shadowed and handed over. A red line goes back from accepted to prepared" legenda="Follow it from top to bottom. The return in red is a right of whoever receives, not a failure of whoever delivers."
+<svg viewBox="0 0 400 392" font-family="system-ui"><rect width="400" height="392" fill="#0f1419"/><rect x="70" y="12" width="318" height="54" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(82 25) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="122" y="35" font-size="16" fill="#94a3b8" text-anchor="start" font-weight="700">prepared</text><text x="122" y="56" font-size="15" fill="#e6edf3" text-anchor="start">the sheet is written</text><path d="M229 66V80" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 89l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="90" width="318" height="54" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(82 103) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="122" y="113" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">accepted</text><text x="122" y="134" font-size="15" fill="#e6edf3" text-anchor="start">the receiver said yes</text><path d="M229 144V158" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 167l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="168" width="318" height="54" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(82 181) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="122" y="191" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">shadowed</text><text x="122" y="212" font-size="15" fill="#e6edf3" text-anchor="start">both teams, two weeks</text><path d="M229 222V236" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M229 245l-6 -10h12z" fill="#94a3b8"/><rect x="70" y="246" width="318" height="54" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(82 259) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="122" y="269" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">handed over</text><text x="122" y="290" font-size="15" fill="#e6edf3" text-anchor="start">they solve a case unaided</text><path d="M70 117H36V49" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M36 39H60" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M69 39l-10 -6v12z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.0s" repeatCount="indefinite" path="M229 66V87"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite" path="M229 144V165"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-1.2s" repeatCount="indefinite" path="M229 222V243"/></circle><text x="12" y="350" font-size="15" fill="#fb8b8b" text-anchor="start">Red line: something is missing, and</text><text x="12" y="372" font-size="15" fill="#fb8b8b" text-anchor="start">the sheet goes back with the reason.</text></svg>
+```
+
+The sheet Leopoldo and Caio filled in has seven rows. On the right, the same sheet, blank.
+
+| Question | Waiting list | Yours |
+|---|---|---|
+| What is handed over, and what is not | The screen and the notice to families are; the rule on the order stays with the director | |
+| Who delivers and who receives, and who stands in | Integration delivers; the website receives; Tomás stands in during holidays | |
+| What is still pending | Small lettering on phones; one school without a list of brothers and sisters | |
+| What may go wrong, and what to do | Wrong order: switch the screen off and publish the phone number | |
+| What has already been promised, to whom | A reply to families within one working day | |
+| Which case proves the receiver can cope | One change of order, from request to live, without integration | |
+| Until when the old team answers | 22 June, by message; after that, by written request only | |
+
+Whoever receives has three replies, like whoever says yes: accepted, accepted with a condition, returned. Caio returned the first version. The row on what may go wrong was missing. Leopoldo was put out for an afternoon. The following week, that was the row Tomás used.
+
+**The price.** Two weeks with both teams on one subject, and the hurry of people who already have another task. **When to shrink it.** If the change is small and the same team goes on looking after it, a paragraph will do.
+
+::: limite No manager hands over work alone
+Those who build and those who receive know the work; the manager knows the weeks. Her part is a different one: making sure the two weeks exist in both teams' plans. A handover booked for after hours is a handover that will not happen.
+:::
+
+## The same chart, seen from three chairs
+The meeting on the 15th holds three different jobs, and confusion starts when one chair does another's.
+
+| | Principal: Violeta | Manager: Inês | Director: Hortênsia |
+|---|---|---|---|
+| **What she does** | Compares the two routes by what each makes worse; says what serves all four schools | Chooses on that basis; puts the hours in the plan; looks after the conversation with Caio | Says where requests come in; decides the order of the queue, which affects families |
+| **What she signs** | "This design can bear what is written here" | "I accept the design and its cost" | "This is the network's rule" |
+| **What she does not do for the others** | Does not hand out the hours of Leopoldo's team | Does not redesign the screen in the meeting | Does not choose between the two screens to get it over with |
+| **What she asks** | "What would make this design stop serving?" | "What goes out for this to come in?" | "Why did two people hear two things?" |
+
+The third row is the one most often broken, and nearly always out of kindness. Violeta could redesign Leopoldo's week, because she sees the whole route. Hortênsia could end the discussion with one sentence. Either way the meeting would finish earlier, and at the next one nobody would bring the decision to Inês.
+
+## The assistant fills in the grid; the person accepts the word
+Building a chart is a good job to share with artificial intelligence, with the boundary in the right place.
+
+**What the machine does well.** It reads the minutes and messages you are allowed to use, finds the sentences in which somebody commits themselves and proposes a row for each. It compares the chart with the system's list of access rights. It points out a row where nobody answers, or where two people do.
+
+**What it cannot do.** Say that somebody has accepted. Accepting is an act by the person. [aula:resumoreuniao] shows what happens when an automatic summary turns "somebody could look at that" into a task with a name and a deadline.
+
+The request Inês wrote to the assistant, for you to copy:
+
+::: exemplo A request with a boundary
+"Read the attached minutes. For each decision or deliverable, propose a row saying who answers, who does the work, who is consulted and who is told. Beside each name, copy the **exact sentence** that supports it. Without a sentence, write *no owner*. Do not deduce anything from job titles. At the end, list what has no owner and the sentences you could not classify."
+:::
+
+```svg alt="Three bands that narrow: 14 remarks marked by the assistant, 9 became a proposed row, 6 confirmed by the person. Underneath, 2 changed verb and 1 was refused" legenda="Look at the last step. All nine proposals were well written, and three did not say what the person had meant. Invented numbers."
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><path d="M20.0 12H380.0L350.0 74H50.0Z" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(146 18) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="196" y="41" font-size="24" fill="#6aaeff" text-anchor="start" font-weight="700">14</text><text x="200" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">remarks marked by the assistant</text><path d="M200 74V93" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 103l-6 -10h12z" fill="#94a3b8"/><path d="M50.0 104H350.0L320.0 166H80.0Z" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(146 110) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="196" y="133" font-size="24" fill="#c084fc" text-anchor="start" font-weight="700">9</text><text x="200" y="156" font-size="15" fill="#e6edf3" text-anchor="middle">became a proposed row</text><path d="M200 166V185" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M200 195l-6 -10h12z" fill="#94a3b8"/><path d="M69.0 196H331.0L301.0 258H99.0Z" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(146 202) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="196" y="225" font-size="24" fill="#34d399" text-anchor="start" font-weight="700">6</text><text x="200" y="248" font-size="15" fill="#e6edf3" text-anchor="middle">the person confirmed them</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M200 74V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" begin="-0.8s" repeatCount="indefinite" path="M200 166V196"/></circle><rect x="12" y="290" width="376" height="70" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 308) scale(1.42)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="72" y="319" font-size="15" fill="#e6edf3" text-anchor="start">2 changed verb and 1 was refused:</text><text x="72" y="342" font-size="15" fill="#a9b7c6" text-anchor="start">“I only said someone could look”</text></svg>
+```
+
+**How to check it,** in three steps and in this order:
+
+1. **Open the sentence** behind the rows that weigh most. If it does not say what the row says, the row goes.
+2. **Ask the person**, in writing: "I understood that you answer for this until the 8th. Is that right?". Without a reply, the row still has no owner.
+3. **Let a program count.** One "answers" per row has a right answer, and is work for an automatic check. It shows consistency; it does not show that the person named is the right one [@huwyler2026, p. 5].
+
+**The price.** Three more questions than sending the chart as it came out. **When not to use it.** If the conversation dealt with somebody's life or performance, it goes into no tool at all. A chart of five rows is quicker by hand.
+
 # quebre
 ## Little is known about the effect of a RACI
 Start with the direct evidence, which is short. This lesson's searches, in databases of theses and articles, found three kinds of work.
@@ -602,6 +770,36 @@ Step 6 calls for discipline. The urge is to redo the whole chart. One row repair
 
 The message does four things: it shows the fact without accusing, splits the decision in two, proposes instead of asking into the void and says what silence means. The case is fictional.
 
+## The following week, in minutes
+The 45-minute repair is Monday. The rest of the week swaps letters for words, finds the door through which requests come in and prepares a handover.
+
+| Day | What to do | Minutes | What remains |
+|---|---|---|---|
+| Monday | The repair above, with five rows | 45 | One row settled |
+| Tuesday | Rewrite the five rows with verbs; read them aloud to somebody from outside | 25 | The chart in words |
+| Wednesday | List the last ten requests and where each one came in | 20 | The agreed door, in one sentence |
+| Thursday | Fill in the handover sheet for a piece of work that will change hands, with whoever receives it | 40 | Seven rows, and what was returned |
+| Friday | Ask each person with "answers" to confirm, in writing | 15 | The confirmations, with a date |
+
+That is 145 minutes. If you have only an hour, do Monday and Friday: without each person's yes, the rest is drafting.
+
+## The contract of roles, blank
+Copy it. One row per decision, up to ten rows, with roles across the top and names on the list beside it.
+
+| Decision or deliverable | Who asks | Who designs | Who says yes | Who builds | Who looks after it later | Who is told, and by what channel |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+| | | | | | | |
+
+And the four lines underneath, which are worth as much as the table:
+
+- **New requests come in through:** ____
+- **Valid until:** ____ **Reread by:** ____
+- **No owner, on purpose:** ____ **until** ____ **, to be settled by** ____
+- **If there is no reply in** ____ **working days, the question goes up to:** ____
+
+The last line is agreed before there is a case. With the rule written down, taking the question upwards stops sounding like a complaint, and [aula:escalar2] shows how to say it.
+
 ## Exercises, from the first to one that would fit a qualifying exam
 ::: exercicio 1. Decision or task?
 Separate: (a) migrate the old records; (b) accept that the migrated records are correct; (c) write the manual; (d) switch off the old system; (e) tell the neighbouring schools. Which deserve their own row with an A?
@@ -657,6 +855,18 @@ In a project, $C_R$ shows that seven pairs of people depend on each other. The r
 The congruence is $3/7 \approx 43\%$. The four extra pairs do not enter the sum: the measure asks what share of the need was met, not how much conversation there is.
 
 There are two moves. For the four missing pairs, start with those of greatest weight and create a C or a direct channel. For the four pairs that talk with no apparent dependency, do **not** cut straight away. The dependency may be of a kind that files do not show, such as teaching somebody. Ask.
+:::
+
+::: exercicio 6. Two doors for one request
+A waste pickers' cooperative wants an alert when the lorry is late. The chairman asked Luana, a technician, in the corridor, and also opened a request with the systems team. Luana made a version in one night, with an assistant, and twelve people already use it. The systems team has set its start for three weeks from now. Write the contract of roles in words, with three rows, the message that you, the manager, send Luana and the question you put to the chairman.
+:::
+
+::: solucao
+One possible chart. **Choose the design:** the manager answers, systems does the work, Luana is consulted, because she knows what twelve people use. **Build it:** systems answers and does the work, Luana is consulted. **Keep the current version until the change:** Luana answers and does the work, for three weeks, with hours in her plan.
+
+To Luana: "Your version already helps twelve people, and it stays live until the new one arrives. I need you to show the systems team what you learned, on Thursday. What leaves your week so that this fits?". To the chairman: "When you ask two people for something, which of the two answers counts?".
+
+**Marking, from 0 to 5.** There is a single "answers" per row (1). Luana is consulted before the choice, not told afterwards (1). Somebody answers for the version already in use (1). The message recognises what was done and deals with the hours (1). The question to the chairman points at the door, not at blame (1). Take two marks off anyone who switches off Luana's version without asking the twelve people.
 :::
 
 ::: exercicio 6. Qualifying question
@@ -718,6 +928,8 @@ Say whether the chart should be approved, what changes before the fourth clinic 
 | Groups fight over areas to feel secure and avoid those that only bring work | Theory and interviews [@kwan2017, p. 46, 74] |
 | A RACI improves the outcome of the project | No comparative study found |
 | A row should have at most four or five names | This lesson's guess |
+
+The verbs in place of letters, the seven-row sheet, the yes in three forms and the single door for requests are the author's practice. They have worked in more than one place, and no study we found has tested them.
 
 ## Four open questions
 ::: aberto Does the chart make the difference, or the conversation that produces it?
