@@ -20,9 +20,9 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 <!-- niveis:top -->
-O curso tem 1.326 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
+O curso tem 1.328 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**712 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**714 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -41,7 +41,7 @@ O curso tem 1.326 aulas em nove degraus de carreira, do estágio à diretoria, e
 |  | [11. Dados que outras pessoas usam](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Entregar dado em que alguém confia para decidir. | 66 | 33 |
 |  | [12. Nuvem e AWS](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Escolher rede, máquina e serviço sabendo o preço de cada um. | 32 | – |
 |  | [13. Do código ao ar, e de pé](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Publicar com segurança, manter o serviço de pé e decidir por escrito. | 85 | 16 |
-| **[Especialista ou Tech lead](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/tech-lead.html)** | [14. Tech lead: liderar um time técnico](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Fazer cada pessoa crescer e o time decidir bem sem você. | 26 | 26 |
+| **[Especialista ou Tech lead](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/tech-lead.html)** | [14. Tech lead: liderar um time técnico](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Fazer cada pessoa crescer e o time decidir bem sem você. | 28 | 28 |
 |  | [15. Ser referência, e dados a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ir fundo em uma área e dizer onde o seu saber termina. | 41 | 6 |
 |  | [16. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Fazer o processamento grande funcionar e caber na conta. | 51 | 1 |
 |  | [17. Azure, Google Cloud e Kubernetes a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Dominar uma segunda nuvem e o que há dentro do cluster. | 33 | – |
