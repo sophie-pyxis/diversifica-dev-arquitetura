@@ -22,7 +22,7 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 <!-- niveis:top -->
 The course has 1,278 lessons on nine career steps, from intern to director, in 20 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**619 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
+**621 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by module, at principal and doctoral depth.
 
@@ -35,7 +35,7 @@ The course has 1,278 lessons on nine career steps, from intern to director, in 2
 | **Mid-level** | [5. Tools of the trade](https://sophie-pyxis.github.io/sopa-architecture-formation/#n5) | Work as a team does: history, environments, automation and records. | 35 | 1 |
 |  | [6. Front end](https://sophie-pyxis.github.io/sopa-architecture-formation/#n6) | Build accessible pages that talk to a service. | 46 | 1 |
 |  | [7. Back end](https://sophie-pyxis.github.io/sopa-architecture-formation/#n7) | Provide a service that is reliable, secure and observable. | 54 | 2 |
-| **Senior** | [8. Data](https://sophie-pyxis.github.io/sopa-architecture-formation/#n8) | Turn scattered records into reliable data, with an owner and a definition. | 114 | 24 |
+| **Senior** | [8. Data](https://sophie-pyxis.github.io/sopa-architecture-formation/#n8) | Turn scattered records into reliable data, with an owner and a definition. | 114 | 26 |
 |  | [9. Spark, Delta Lake and Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/#n9) | Process data that doesn't fit on one machine and account for every second and every penny. | 51 | 1 |
 |  | [10. AWS, Azure and Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/#n10) | Understand the concepts once and recognise them in three clouds. | 79 | 1 |
 |  | [11. Kubernetes, IaC, CI/CD, observability and SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/#n11) | Take changes to production safely and know what is happening there. | 86 | 4 |
