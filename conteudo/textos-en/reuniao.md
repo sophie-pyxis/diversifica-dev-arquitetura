@@ -159,7 +159,7 @@ Four adjustments treat the cause.
 - **Say what to do with the text.** "Mark a risk that is not here" gives a reason to open it.
 - **Do not repeat the text aloud.** Those who read it learn that they read it for nothing.
 
-If people still do not read, perhaps the text is long, or perhaps the matter does not concern them. Both are information about the guest list.
+If people still do not read, perhaps the text is long, or perhaps the matter does not concern them. Both are information about the guest list. What to do at the very moment it happens is in "Line by line".
 
 ## And if minute 20 arrives with no choice?
 It happens, and the worst way out is the most common one: "let us give it more thought and come back to it". Dora agrees three exits beforehand, and only three.
@@ -508,6 +508,66 @@ The minutes Ivone read aloud fit into three sentences, and each one prevents a f
 
 The second sentence looks dispensable and does the most work. In October, someone will ask why they did not take the cheapest one. With the reason written down, the answer takes a minute. And if the reason stops holding, for example if the second company sorts out its delays, everyone knows the decision can be reopened. The format of the notes that go out afterwards is in [aula:resumoreuniao].
 
+## The meeting starts earlier: the reading done, decision by decision
+A short meeting is almost always the end of a reading that has already produced answers. Dora asked each person for one risk in writing. With a text that carries several choices, the author asks for more: **a position on each numbered decision**. This is her practice, not a research finding.
+
+The text arrives with the choices marked: D1, D2, D3. Each person replies by the day before, with one of these four answers:
+
+- **accepted**;
+- **accepted on condition**, and they write the condition;
+- **another table decides**, because the subject belongs to another authority or is a general rule;
+- **not read yet**, with the day on which they will read it.
+
+```svg alt="Board of four people by five decisions. D1, D2 and D5 accepted by all. D4: legal decides at another table. D3: one person has not read it yet and another accepts on condition" legenda="Pick a column and go down. An all-green column takes no meeting time. The dashed column becomes the agenda. Five of the eight decisions; invented case."
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><text x="146" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D1</text><text x="200" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D2</text><text x="254" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D3</text><text x="308" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D4</text><text x="362" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D5</text><text x="8" y="66" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Belmiro</text><text x="8" y="85" font-size="15" text-anchor="start" fill="#a9b7c6">maintenance</text><rect x="122" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="46" width="48" height="44" rx="7" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="254" y="75" font-size="19" text-anchor="middle" fill="#94a3b8" font-weight="700">?</text><rect x="284" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="120" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Eulália</text><text x="8" y="139" font-size="15" text-anchor="start" fill="#a9b7c6">ticket office</text><rect x="122" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="100" width="48" height="44" rx="7" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="254" y="129" font-size="19" text-anchor="middle" fill="#facc15" font-weight="700">!</text><rect x="284" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="174" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Petrônio</text><text x="8" y="193" font-size="15" text-anchor="start" fill="#a9b7c6">contracts</text><rect x="122" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="254" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="284" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="228" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Legal</text><text x="8" y="247" font-size="15" text-anchor="start" fill="#a9b7c6">in writing</text><rect x="122" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="254" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="284" y="208" width="48" height="44" rx="7" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="308" y="237" font-size="19" text-anchor="middle" fill="#c084fc" font-weight="700">→</text><rect x="338" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="226" y="12" width="56" height="256" rx="9" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 4"/><rect class="move" x="226" y="12" width="56" height="256" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.450;0.500;1.000" values="0;0;.9;.9;0;0"/></rect><text x="17" y="298" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="34" y="298" font-size="15" text-anchor="start" fill="#e6edf3">accepted</text><text x="205" y="298" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">!</text><text x="222" y="298" font-size="15" text-anchor="start" fill="#e6edf3">accepted on condition</text><text x="17" y="326" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">→</text><text x="34" y="326" font-size="15" text-anchor="start" fill="#e6edf3">another table decides</text><text x="205" y="326" font-size="17" text-anchor="middle" fill="#94a3b8" font-weight="700">?</text><text x="222" y="326" font-size="15" text-anchor="start" fill="#e6edf3">not read yet</text><text x="200" y="358" font-size="15" text-anchor="middle" fill="#a9b7c6">D1, D2 and D5 leave the agenda. D3 goes to the room.</text></svg>
+```
+
+Whoever runs the meeting reads the board by columns. The all-green column is settled, and spending time on it would mean repeating the text aloud. The one marked "another table" moves elsewhere. What remains is the agenda. The approver stops approving a package and starts saying yes to choices they have read.
+
+**The price** falls on the writer: numbering forces you to separate what used to be a comfortable paragraph. And a decision tied to another has to say so, or someone accepts D5 without knowing that it depends on D3. **When not to use it:** with a single question, Dora's invitation is enough. When the idea is still being born, a written position ties people down too early; talk first.
+
+### "Not read yet" is a helpful answer
+The fourth option looks like a rewarded failure. It is the opposite. Without it, whoever has not read writes "accepted", and a yes to three pages becomes, in everybody's memory, a yes to twelve. With it, you know how far each opinion reaches: "I read pages 1 to 6; I did not open the part about the readers".
+
+The answer also brings news. If the only person who knows maintenance has not read the decision about maintenance, that column is not settled, even if the others are green.
+
+### Three ways out when nobody has read
+Agree them beforehand, so that the rule does not look like a punishment.
+
+1. **The text has up to two pages:** read in silence, there, for ten minutes. Those who read it earlier review their own position.
+2. **The text is longer, and the decider has read it:** use the meeting only for the remaining questions, without deciding. Set the choice for two days later.
+3. **The decider has not read it:** reschedule. A hurried presentation turns the person who decides into an audience.
+
+What research says about arriving prepared comes from elsewhere, the classroom. David van Alten and colleagues gathered 114 studies of the flipped classroom, in which people study first and use the meeting to apply. The average gain was small. It was larger when there were **short quizzes** on the material and when meeting time was **not** cut [@vanalten2019]. We read the abstract. These are students, not teams. The two conditions fit the practice: the written position plays the part of the short quiz, and the second is a warning. If you cut the meeting only because you sent a text, you may lose the gain.
+
+There is a care to take in the other direction. Joseph Allen and colleagues asked 252 workers what happens right before meetings. The small talk on arrival predicted perceived effectiveness, even after allowing for good procedures [@allen2014pre]. It is a correlation, in a questionnaire, and we read the abstract. Do not fill the five minutes at the door with "has anyone read it?".
+
+**In one sentence:** the reading shows in answers, not in the faces of people who look as if they had read.
+
+## The summary becomes an agreement in four states
+A summary that has been sent is not yet an agreement. It is one person's proposal of what everyone agreed. How to write each line is in [aula:resumoreuniao], and what each kind of yes is worth, in [aula:acordoescrito]. What matters here is the path between the room and what comes into force.
+
+```svg alt="Four states in a column: said in the room, proposed, checked, in force. From checked it returns to proposed when someone corrects it. From in force it returns to proposed when there is a new fact" legenda="Read from top to bottom; the dashed lines are the permitted ways back. Silence is on none of the arrows. The lesson's model."
+<svg viewBox="0 0 400 416" font-family="system-ui"><rect width="400" height="416" fill="#0f1419"/><rect x="12" y="12" width="252" height="62" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 31)" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="60" y="38" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Said in the room</text><text x="60" y="60" font-size="15" text-anchor="start" fill="#e6edf3">may still be misheard</text><path d="M138 74L138 102" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 110L132 101L144 101z" fill="#94a3b8"/><rect x="12" y="112" width="252" height="62" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 131)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="138" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Proposed</text><text x="60" y="160" font-size="15" text-anchor="start" fill="#e6edf3">written within the hour</text><path d="M138 174L138 202" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 210L132 201L144 201z" fill="#94a3b8"/><rect x="12" y="212" width="252" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 231)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="60" y="238" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Checked</text><text x="60" y="260" font-size="15" text-anchor="start" fill="#e6edf3">each task holder replied</text><path d="M138 274L138 302" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 310L132 301L144 301z" fill="#94a3b8"/><rect x="12" y="312" width="252" height="62" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 331)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="60" y="338" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">In force</text><text x="60" y="360" font-size="15" text-anchor="start" fill="#e6edf3">owner, date and address</text><path d="M264 243L300 243L300 143L274 143" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M266 143L275 149L275 137z" fill="#fb8b8b"/><text x="308" y="172" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">edited?</text><text x="308" y="193" font-size="15" text-anchor="start" fill="#fb8b8b">rewrite</text><text x="308" y="214" font-size="15" text-anchor="start" fill="#fb8b8b">the line</text><path d="M264 343L390 343L390 128L274 128" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M266 128L275 134L275 122z" fill="#c084fc"/><text x="276" y="366" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">new fact</text><text x="276" y="387" font-size="15" text-anchor="start" fill="#c084fc">reopens it</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M138 74L138 110L138 174L138 210L138 274L138 310"/></circle></svg>
+```
+
+**Said.** Someone spoke, and nobody wrote it down.
+
+**Proposed.** Whoever ran the meeting writes within the hour: the decisions with the numbers they already had, the reason, and the tasks. Beside each task goes **the sentence it rests on**. "Eulália trains the morning shift ('I'll take the morning one')." The sentence protects the speaker from a task that grew along the way.
+
+**Checked.** Here silence has two weights. For those who are only following, two days without a correction are enough, and the summary says so. For anyone who **was given a task or lost something**, silence does not count. That person replies, or someone phones.
+
+**In force.** The text gets a date, an owner and an address where it will be found. From then on, only a new fact reopens it, and that also comes in writing.
+
+Healthcare measures this cycle, in a spoken version. In 16 simulations of trauma care, in Sweden, there were 319 announcements made aloud. Only 45, or 14%, closed the loop, with someone repeating and the first person confirming [@hargestam2013]. The setting is different, and the study does not show that closing more would have improved care. It shows that "I said it" and "it was agreed" are different events, and that the second is rare when nobody prompts it.
+
+**The price** of the four states is a day's wait and one or two phone calls. **When not to use them:** for a small choice, the sentence read aloud at the end will do. In an emergency, the rules of command apply.
+
+### Three lines for reading the room
+After a difficult meeting, the author writes three lines for herself: **what was said**; **what I think it means, and how sure I am**; **what would show I was wrong**.
+
+"Belmiro said 'you know best'. I think he disagrees and has given up, and I am not very sure. I am wrong if he sends me the parts list tomorrow." The third line makes you look for a fact and stops Thursday's impression from becoming Friday's certainty. Write only what you would show him. And prefer to ask.
+
 # quebre
 ## A meeting that answered the wrong question
 In January 2003, the space shuttle Columbia was struck by a piece of foam 82 seconds after launch. During the mission, engineers tried to find out whether there was damage. The mission management team held meetings about the flight. The craft broke up on its return, on 1 February, and the seven people on board died. The commission that investigated the accident transcribed parts of those meetings, and they are rare material: a decision meeting, from the inside.
@@ -572,6 +632,37 @@ Tools that record, transcribe and summarise meetings promise to do away with min
 
 A prudent rule: record **decisions**, with their reasons, and let the conversation go by.
 
+## AI prepares the reading, and reads for nobody
+An artificial intelligence assistant can turn twelve pages into five questions before the first person opens the text. The danger is that it answers all five. Then the board is green, and nobody has read.
+
+The author divides the work like this.
+
+| moment | the AI | the person |
+|---|---|---|
+| before | **drafts** the list of decisions in the text; **finds** the one hidden in a paragraph | confirms whether it really is a decision, and whose |
+| before | **compares** one person's condition with another's and shows the clash | writes their own position, in their own words |
+| during | nothing, or takes notes | listens, asks, changes their mind |
+| after | **drafts** the summary, with the supporting sentence beside each task | corrects, phones, signs |
+
+The second line is the one most often lost. If three people ask the same assistant for a position, it may give back three versions of the same opinion. The board shows agreement, and what took place was a single reading. Ask for each position to come with a fact only that person knows. The program has nowhere to get it from.
+
+The randomised experiment you will see in "To remember" gives the measure of the hope. An assistant that asks questions before the meeting left people better prepared and clearer about the goal. The effect on what came afterwards was mixed or null [@tankelevitchia2026, p. 1-3].
+
+**How to check the machine's summary**, in six minutes: reread the agenda and look for what is **missing**; then check the name on each task; last, read the supporting sentence. If the sentence is "someone could look at that", the right entry is "no owner". The known errors of these summaries are in [aula:resumoreuniao].
+
+**When not to use it:** in a conversation about a person, on a confidential subject or when someone in the group did not agree to the recording.
+
+## Practising the decision when nothing depends on it
+People who seldom decide learn to decide slowly, because they practise only when a mistake costs something. In the author's practice, one hour a month is set aside for a make-believe meeting. The case is invented. Two groups receive the same page and have forty minutes to decide, numbered positions and all. The last twenty minutes compare the two agreements.
+
+Three rules protect the exercise. **Nobody gives marks.** **Whoever runs it does not show the right answer,** because there is more than one. **The most experienced person speaks last,** and sometimes only listens.
+
+The gain shows in the comparison. One group put the readers at the door; the other, in the changing room. The useful question is not who got it right. It is **which criterion separated the two**. Almost always the criterion already existed in the house and had never been said. It is also the place where someone three months into the job disagrees with a director without paying for it.
+
+**The price** is an hour of several people's time, with nothing delivered at the end. **When not to use it:** with a real problem in disguise. People notice, and the practice becomes a meeting without an owner. Do not use it to assess anyone either: those who feel measured stop taking risks.
+
+We did not find, in this search, a test of this format in companies. On reviewing decisions after the fact the evidence is better, and it is in Rafaela's sheet, in "Line by line".
+
 ## The strongest criticism of what this lesson teaches
 Someone who takes Schwartzman's anthropology seriously might say this. You treat the meeting as a machine for deciding, with an input and an output. You measure what fits in the minutes. When you cut the talk "that does not change the choice", you throw away what the organisation is made of: the joke that shows you can disagree with the boss, the sigh that warns of tiredness, the old story that teaches the newcomer how things work there.
 
@@ -599,6 +690,105 @@ Offer the adjustments to **everyone**, without asking anyone to explain themselv
 - **The law requires a meeting.** Assemblies, councils and commissions have their own rules on notice, minimum attendance and minutes. Dora's plan goes inside the rule, never in place of it. Check with whoever handles legal matters.
 
 # agora
+## A whole case: the wristband at Termas do Vale Morno
+Three public bathhouses, eight decisions, one thirty-minute meeting. Everything is invented, numbers included.
+
+**The request.** The bathhouses want to replace the paper ticket with a wristband carrying a code, before winter. Valentina, the director, asks for "a meeting to close this". The last one took an hour and a half, with slides, and ended in "let's let it mature".
+
+**The page.** Lázaro, the principal, writes six pages with eight numbered decisions. Hermínia, the manager, sends them on Tuesday, with the reading time and the deadline: positions by Thursday noon.
+
+```svg alt="Sequence between principal, manager and director. Tuesday, the page with D1 to D8. Wednesday, only D3 and D7 are the director's. Thursday, she says what she needs to hear. Friday, thirty minutes and the proposed summary. Monday, she confirms. Tuesday, it is in force and recorded" legenda="Time runs down. The meeting is one line in seven; the other six are what makes it short. Invented case."
+<svg viewBox="0 0 400 470" font-family="system-ui"><rect width="400" height="470" fill="#0f1419"/><g transform="translate(46 8)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="58" y="50" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Lázaro</text><text x="58" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">principal</text><path d="M58 80V456" stroke="#6aaeff" stroke-width="2" stroke-dasharray="3 5"/><g transform="translate(188 8)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="200" y="50" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Hermínia</text><text x="200" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">manager</text><path d="M200 80V456" stroke="#34d399" stroke-width="2" stroke-dasharray="3 5"/><g transform="translate(330 8)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="342" y="50" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Valentina</text><text x="342" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">director</text><path d="M342 80V456" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 5"/><rect x="44" y="100" width="169" height="19" fill="#0f1419"/><text x="129" y="115" font-size="15" text-anchor="middle" fill="#6aaeff">Tue: page with D1 to D8</text><path d="M58 124L190 124" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M198 124L189 118L189 130z" fill="#6aaeff"/><rect x="156" y="152" width="230" height="19" fill="#0f1419"/><text x="271" y="167" font-size="15" text-anchor="middle" fill="#34d399">Wed: “only D3 and D7 are yours”</text><path d="M200 176L332 176" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M340 176L331 170L331 182z" fill="#34d399"/><rect x="172" y="204" width="198" height="19" fill="#0f1419"/><text x="271" y="219" font-size="15" text-anchor="middle" fill="#f472b6">Thu: what she needs to hear</text><path d="M342 228L210 228" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M202 228L211 234L211 222z" fill="#f472b6"/><rect x="50" y="256" width="159" height="19" fill="#0f1419"/><text x="129" y="271" font-size="15" text-anchor="middle" fill="#34d399">Fri: 30 min, D3 and D7</text><path d="M200 280L68 280" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M60 280L69 286L69 274z" fill="#34d399"/><rect x="186" y="308" width="169" height="19" fill="#0f1419"/><text x="271" y="323" font-size="15" text-anchor="middle" fill="#34d399">Fri: summary, proposed</text><path d="M200 332L332 332" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M340 332L331 326L331 338z" fill="#34d399"/><rect x="191" y="360" width="160" height="19" fill="#0f1419"/><text x="271" y="375" font-size="15" text-anchor="middle" fill="#f472b6">Mon: confirms her part</text><path d="M342 384L210 384" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M202 384L211 390L211 378z" fill="#f472b6"/><rect x="38" y="412" width="183" height="19" fill="#0f1419"/><text x="129" y="427" font-size="15" text-anchor="middle" fill="#34d399">Tue: in force; he records it</text><path d="M200 436L68 436" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M60 436L69 442L69 430z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M58 124L200 124L200 176L342 176L342 228L200 228L200 280L58 280"/></circle></svg>
+```
+
+**The replies.** Five decisions come back accepted by all. D4, how long to keep the entry data, goes to another table: legal answers for it. That leaves **D3**, what to do when the reader fails, and **D7**, until when to accept paper.
+
+```svg alt="Waterfall: eight decisions in the text; five accepted in writing; one goes to another table; two reach the room" legenda="Read from left to right. Each bar shows what left the agenda before the meeting began. Invented case."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="24" y="36" width="62" height="192" rx="4" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="55" y="28" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><text x="55" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">in the</text><text x="55" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">text</text><rect x="118" y="36" width="62" height="120" rx="4" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="149" y="28" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">−5</text><text x="149" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">accepted</text><text x="149" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">in writing</text><rect x="212" y="156" width="62" height="24" rx="4" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="243" y="148" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">−1</text><text x="243" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">another</text><text x="243" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">table</text><rect x="306" y="180" width="62" height="48" rx="4" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="337" y="172" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">2</text><text x="337" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">in the</text><text x="337" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">room</text><path d="M12 228H388" stroke="#94a3b8" stroke-width="2"/><path d="M86 36H118" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M180 156H212" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M274 180H306" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><rect class="move" x="24" y="36" width="62" height="192" rx="4" fill="none" stroke="#e6edf3" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.200;0.250;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="118" y="36" width="62" height="120" rx="4" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.250;0.310;0.450;0.500;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="212" y="156" width="62" height="24" rx="4" fill="none" stroke="#c084fc" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.500;0.560;0.700;0.750;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="306" y="180" width="62" height="48" rx="4" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.750;0.810;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect><text x="388" y="292" font-size="15" text-anchor="end" fill="#a9b7c6">decisions on Lázaro's page</text></svg>
+```
+
+On D3, Eulália, from the ticket office, accepted on one condition: nobody waits in the rain. Belmiro, from maintenance, wrote: "not read yet; I'll read it first thing tomorrow". Hermínia did not chase him. She let him know that D3 would not close without him. On Friday, at 8, the position arrived: "accepted on condition. A reader near the hot pool dies within a month. The steam gets in. It already happened with the time clock". It was in none of the six pages.
+
+**In the room.** Hermínia opens: "five are accepted, one has moved to another table. Today there are two". Valentina, who preferred a closed door when the reader fails, keeps her opinion to herself. Belmiro repeats the story of the clock. Eulália says: "there are eighty-year-olds who come every day. They won't learn a wristband in the queue". Lázaro sees that his design puts four of the six readers in the steam. "That changes the floor plan. I got the place wrong." Valentina speaks last.
+
+**What was decided.** D3: if the reader fails, entry goes on, counted by hand, for up to twenty minutes; then maintenance is called. The readers stay out of the steam area. D7: paper is valid until 31 December.
+
+**The summary, fifty minutes later.** The assistant drafted it, and Hermínia corrected two lines. It went out as **proposed**. Eulália replied at once: "I said I'd train the morning shift at the central bathhouse. It says all three". The supporting sentence proved her right. Petrônio, from contracts, did not reply. On Monday, Hermínia phoned. He had been given "ask the supplier for the change by Wednesday" and had said nothing because he could not see how: the amendment takes five working days. The date changed. Had his silence counted as a yes, Wednesday would have brought the news.
+
+::: exemplo The agreement, in the "in force" state (fictional case)
+**Termas, wristband. In force since Tuesday, 9 June. Owner of the text: Hermínia. Reopened by a new fact, in writing.**
+
+**D1, D2, D5, D6 and D8:** accepted in writing, as on the page, version 2.
+**D3:** reader fails, entry goes on with a hand count for up to 20 minutes. *Reason:* a queue in the cold is worse than an imperfect count. *Belmiro's condition:* no reader in the steam area.
+**D4:** with legal, answer by 19 June. Until then, nothing is kept.
+**D7:** paper until 31 December. *Reason:* long-standing visitors.
+
+| Who | What | By | Supporting sentence |
+|---|---|---|---|
+| Lázaro | new floor plan for the readers | 12 June | "that changes the floor plan" |
+| Petrônio | amendment with the supplier | 17 June | "I can do it in five working days" |
+| Eulália | train the morning shift, central | 26 June | "I'd train the morning shift" |
+| no owner until 15 June | train the other two bathhouses | 26 June | nobody accepted |
+
+**Left out:** wristband for children.
+:::
+
+**The result.** The launch slipped by a week. In the steam test, two of the six readers failed in the old places; in the new ones, none did. The meeting took 28 minutes.
+
+**Who gained.** Belmiro, who used to be called after the damage. Eulália and the early visitors. **Who lost.** Petrônio, who closed the month with one more contract. Lázaro, who redid the floor plan. And Valentina lost a position, in silence. Hermínia only knew because she asked in the corridor: "what would you have chosen?".
+
+### Three posts at the same table
+| who | before | during | what she or he does not do for the others |
+|---|---|---|---|
+| Lázaro, principal | writes the decisions and what each one makes worse | changes the design when the fact changes | does not chair the defence of his own proposal |
+| Hermínia, manager | looks after the reading, the board and each person's silence | keeps the question and the time | does not answer for those who have not read, or decide in Valentina's place |
+| Valentina, director | reads the two decisions that are hers | speaks last and gives the reason | does not reopen D1 because she had an idea in the lift |
+
+When Valentina asks for "a quick presentation, that's all", Hermínia has an answer ready: "there are two questions, and your reading takes four minutes. Would you rather read now or at 2 o'clock?".
+
+## The board of positions and the agreement, blank
+**The board**, one line per decision:
+
+| Decision | Who must have a position | Position (accepted, condition, another table, not read) | Fact only this person knows |
+|---|---|---|---|
+| D1 | | | |
+| D2 | | | |
+
+**The agreement**, one page:
+
+| field | write here |
+|---|---|
+| Subject; state (proposed, checked or in force); date | |
+| Who looks after the text; how it is reopened | |
+| Each decision: what was settled, the reason, the condition | |
+| What went to another table, and by when | |
+| Task: who, what, by, supporting sentence | |
+| No owner, until when | |
+| Who has not replied yet (phone them) | |
+
+::: exercicio Read the board
+A page has four decisions. On D1, everyone accepts. On D2, the person from security wrote "not read". On D3, two conditions contradict each other. On D4, someone wrote "this is a rule for the whole house". The meeting is tomorrow, with thirty minutes. What is the agenda?
+:::
+::: solucao
+**D3** is the agenda: the two conditions cannot both hold, and the conversation may change the choice. **D1** stays out, with one line in the summary. **D4** moves to another table: write who decides and by when. **D2** depends: phone the person from security today. If they read it by tomorrow, it comes in; if not, it stays open, and the others go on.
+
+**Marking, from 0 to 5.** Takes D1 out of the room (1). Does not treat "not read" as accepted (2). Gives D4 a destination and a deadline (1). Brings the two D3 conditions in writing (1).
+:::
+
+## Next week, in 105 minutes
+Choose a meeting that is already booked.
+
+| when | what to do | minutes |
+|---|---|---|
+| three days before | number the decisions in the text; take out what is only information | 30 |
+| three days before | send it with the reading time and the deadline for positions | 5 |
+| the day before | put the board together; phone whoever wrote "not read" | 20 |
+| on the day | the conversation, only on the columns that remain | 30 |
+| within the hour | the summary, as proposed, with the supporting sentences | 15 |
+| two days later | phone whoever has a task and has not replied; change the state to "in force" | 5 |
+
+If you can do only one line, do the last. It is the one that turns what was said into an agreement.
+
 ## Exercises, from the invitation to the proof
 ::: exercicio 1. Subject, activity or question?
 Classify and repair: (a) "July holidays"; (b) "Review the cleaning contract"; (c) "Do we renew the cleaning contract for a year or ask for new quotes in May?"; (d) "Approve the cleaning contract".
@@ -773,6 +963,7 @@ Fill it in before you open the calendar. If you get stuck on the third row, do n
 | What sentence, spoken in the room, would change the choice? | |
 | Who needs to be there, and who can write beforehand? | |
 | What is read beforehand, and in how many minutes? | |
+| Which numbered decisions need a position, and by what time? | |
 | In what order, and why? | |
 | What happens if we do not decide? | |
 | Who will be affected and is not on the list? | |

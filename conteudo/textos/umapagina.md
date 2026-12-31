@@ -421,6 +421,70 @@ Tudo junto, em um memorando para Teresa. Os números são fictícios.
 
 Dá menos de 200 palavras. O pedido mudou de lugar no pensamento de Wagner também: ao escrever o risco, ele percebeu que a proposta sem multa merecia existir. Escrever a página melhorou a proposta. É o melhor argumento a favor do formato, e aparece antes de alguém ler.
 
+## A primeira linha pede, a última tem dono e data
+Uma página de decisão abre com o que se quer de quem lê e termina com quem faz o quê até quando. O meio sustenta a passagem de uma ponta à outra. É a prática da autora, vinda da experiência, e não de estudo.
+
+A página de Wagner já abria bem. Ela terminava em "se abrir um anexo só", e isso serve a quem ainda vai decidir. Falta o dia seguinte. Teresa escreve "sim" ao lado do pedido. E agora? Quem assina o contrato? Quem avisa o balcão? Se a página não diz, o sim fica parado até alguém marcar uma reunião.
+
+```svg alt="Página com cinco faixas: o pedido, o motivo, opções e preço, risco e o que falta, dono e data. O pedido abre e dono e data fecham" legenda="Leia de cima para baixo. O amarelo é o que se pede a quem decide; o verde é o que acontece no dia seguinte ao sim. As faixas azuis sustentam a passagem de um para o outro."
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><path d="M70 12H362L392 42V400H70z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><path d="M362 12V42H392" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="82" y="24" width="272" height="56" rx="7" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(94 39)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="130" y="48" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">O pedido</text><text x="130" y="69" font-size="15" text-anchor="start" fill="#e6edf3">sim ou não, ao lado</text><rect x="82" y="88" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 103)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="130" y="112" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">O motivo</text><text x="130" y="133" font-size="15" text-anchor="start" fill="#e6edf3">um fato, com a fonte</text><rect x="82" y="152" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 167)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="130" y="176" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Opções e preço</text><text x="130" y="197" font-size="15" text-anchor="start" fill="#e6edf3">o lado bom de cada uma</text><rect x="82" y="216" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 231)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="130" y="240" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Risco e o que falta</text><text x="130" y="261" font-size="15" text-anchor="start" fill="#e6edf3">o que não foi avaliado</text><rect x="82" y="280" width="272" height="108" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(94 295)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="130" y="304" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Dono e data</text><text x="130" y="325" font-size="15" text-anchor="start" fill="#e6edf3">quem, o quê, até quando,</text><text x="130" y="346" font-size="15" text-anchor="start" fill="#e6edf3">depende de quem, e a</text><text x="130" y="367" font-size="15" text-anchor="start" fill="#e6edf3">quem nada se pede</text><text x="35" y="58" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">abre</text><text x="35" y="338" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">fecha</text><path d="M35 70L35 310" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M35 318L29 309L41 309z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M35 70L35 316"/></circle></svg>
+```
+
+O fecho é uma tabela curta. A de Wagner ficaria assim, com nomes e datas inventados.
+
+| Quem | O quê | Até | Depende de |
+|---|---|---|---|
+| Teresa | assinar o contrato | 20 de março | nada |
+| Wagner | passar os dados para o sistema novo | 10 de abril | a assinatura |
+| sem dono até 25 de março | treinar o balcão | 17 de abril | a escolha, na reunião do balcão |
+
+Três regras fazem essa tabela trabalhar.
+
+**Uma pessoa por linha.** "Wagner e a equipe" é meio dono.
+
+**A data anda com a condição.** "10 de abril" sozinho vira promessa. "10 de abril, se a assinatura sair até o dia 20" continua sendo previsão. Quando a condição muda, todos sabem que linha mexe.
+
+**O vazio aparece.** "Sem dono até 25 de março" é honesto e tem prazo. O nome de quem ainda não foi consultado não é.
+
+**O preço.** O fecho obriga a conversar com as pessoas **antes** de mandar a página, porque não se escreve o nome de alguém em uma tarefa sem o sim dela. São os vinte minutos que mais atrasam o envio, e os que mais evitam reabrir a decisão. **Quando não usar:** em nota de informação, que não pede nada, ou quando a própria escolha define quem fará. Nesse caso, escreva a data em que os nomes saem.
+
+**Em uma frase:** o pedido diz o que acontece com quem lê; o fecho diz o que acontece com todo mundo depois.
+
+### A quem nada se pede
+Há uma linha que quase ninguém escreve: "**Nada se pede a:** cobrança e portaria. O trabalho delas não muda". Ela libera quem está mais ocupada e mostra que alguém pensou nela. Sem a linha, a gerente da cobrança lê a página inteira à procura da sua parte.
+
+A frase é também uma suposição, e costuma ser a menos conferida da página. O caso da parte "Agora você" gira em torno de uma delas. Antes de escrever "nada muda para você", pergunte à pessoa.
+
+### Duas frases que carregam o resto
+Entre o pedido e o fecho, a autora procura **os dois fatos dos quais o resto decorre**, e os escreve logo depois do pedido. No caso da biblioteca: "O sistema caiu nove vezes em um trimestre, e consertá-lo não garante o fim das quedas. O contrato novo prende por doze meses." Da primeira saem o motivo, a urgência e a recusa do conserto. Da segunda saem o preço, o risco e a data.
+
+Não é um resumo. O resumo encurta tudo por igual. Um fato-raiz explica: quem esquecer os detalhes consegue deduzi-los. Teresa, na reunião do conselho, não terá a página na mão. Se lembrar das duas frases, responde a três perguntas de quatro.
+
+O teste é cobrir a frase e ler o resto. Se nenhuma linha fica sem apoio, a frase não era raiz; era enfeite. **O preço** é descobrir que a página trata de dois assuntos, porque as raízes não se encontram. Aí são duas páginas. **Quando não usar:** quando o assunto é mesmo uma lista de casos sem causa comum. Inventar uma raiz para eles é a versão elegante de um erro.
+
+### Medido, projetado ou meta
+Todo número da página leva um de três selos. **Medido** foi visto, com lugar e período. **Projetado** saiu de uma conta. **Meta** é o que se quer. "Hoje a retirada leva 6 minutos (medido em janeiro, no balcão do centro). Com o sistema, 4 (projetado). Queremos 3 (meta)." São números inventados.
+
+Sem os selos, os três parecem fatos, e a meta é a que mais circula. O preço é uma palavra por número. O ganho aparece na conversa: Teresa pergunta "o que trocaria o projetado por medido?", e a resposta costuma ser um teste de duas semanas.
+
+## A página sai de um documento, e nunca o contrário
+Uma página curta que traz um fato novo cria uma segunda verdade. Na prática da autora, ela é um **recorte**: copia do documento completo, diz de que versão saiu e avisa qual dos dois vale se houver diferença. "Recorte da versão 3, de 5 de março. Se divergir, vale o documento."
+
+```svg alt="Um documento completo, versão 3, com duas saídas: a página para decidir e o roteiro para fazer. A seta de volta, da página para o documento, está cortada" legenda="Siga as setas para baixo. A página copia do documento, e nunca o contrário. O traço vermelho é o conserto apressado que deixa os dois diferentes."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="110" y="14" width="180" height="74" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(122 38)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="214" y="44" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">Documento</text><text x="214" y="66" font-size="15" text-anchor="middle" fill="#e6edf3">versão 3</text><rect x="12" y="184" width="170" height="74" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(22 208)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="114" y="214" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">Página</text><text x="112" y="236" font-size="15" text-anchor="middle" fill="#e6edf3">para decidir</text><rect x="218" y="184" width="170" height="74" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(228 208)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="320" y="214" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">Roteiro</text><text x="318" y="236" font-size="15" text-anchor="middle" fill="#e6edf3">para fazer</text><path d="M150 88L150 120L70 120L70 174" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M70 182L64 173L76 173z" fill="#94a3b8"/><path d="M250 88L250 120L330 120L330 174" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M330 182L324 173L336 173z" fill="#94a3b8"/><path d="M128 184L128 154" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M128 146L134 155L122 155z" fill="#fb8b8b"/><path d="M118 132l20 20M138 132l-20 20" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="152" y="150" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">corrigir só aqui</text><text x="152" y="170" font-size="15" text-anchor="start" fill="#fb8b8b">cria duas verdades</text><text x="200" y="288" font-size="15" text-anchor="middle" fill="#a9b7c6">Mudou o número? Mude em cima e refaça embaixo.</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" begin="0s" repeatCount="indefinite" path="M150 88L150 120L70 120L70 182"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" begin="-1.7s" repeatCount="indefinite" path="M250 88L250 120L330 120L330 182"/></circle></svg>
+```
+
+O erro começa com boa vontade. Alguém descobre, na véspera, que o preço mudou, e corrige na página, que é o que a diretora vai ler. O documento fica com o número velho. Três semanas depois, quem executa segue o documento.
+
+A mesma fonte dá outra saída além da página: o roteiro de quem vai fazer. As duas têm leitoras diferentes e os mesmos números. Isso resolve um incômodo real: a página deixa de carregar detalhes "para o caso de o time precisar".
+
+**O preço** é refazer a página sempre que a fonte muda. **Quando não usar:** se a decisão cabe inteira em uma página e nada mais será construído, a página **é** o documento. Diga isso no rodapé.
+
+### Depois do sim, a mesma página vira um retrato com data
+O trabalho começou, e Teresa quer saber como está. Não escreva outra página do zero. Troque o pedido por três listas curtas, com a data no título: **pronto**, **esperando outra pessoa** e **próximo passo**. "Retrato de 2 de abril. Pronto: contrato. Esperando: a lista de leitores, com a informática, até o dia 6. Próximo: teste em uma unidade, dia 10."
+
+A lista do meio é a que mais ajuda, porque é a única em que Teresa pode agir. "Em andamento" esconde que a bola está com outra equipe. O retrato vence: se um fato mudou e a data não, ele engana. Por isso não serve onde ninguém tem a tarefa de refazê-lo. A cor e o critério de cada situação estão em [aula:status].
+
 ## Uma leitura de fora, em cinco perguntas
 Antes de mandar, peça a alguém que não participou para ler uma vez, virar a folha e responder. As perguntas são da aula.
 
@@ -492,6 +556,45 @@ O efeito é pequeno, com intervalo de 0,07 a 1,35. O que chama a atenção é em
 
 O mesmo estudo traz um detalhe útil. Quem leu a versão enfeitada ficou **mais** interessado em abrir o texto completo [@boutron2014]. O enfeite chama para a leitura e distorce a avaliação de quem não vai. Como a maioria não vai, a conta fecha mal.
 
+## A IA corta bem e alarga o que foi dito
+Um assistente de inteligência artificial faz uma página a partir de doze em segundos. O risco mais comum não é a frase inventada. É a frase verdadeira que perdeu o limite.
+
+Uwe Peters e Benjamin Chin-Yee compararam 4.900 resumos, feitos por dez modelos, com os textos científicos de origem. Procuraram três saltos: a quantidade que some, o passado que vira presente e o resultado que vira recomendação. Em seis dos dez modelos, os resumos tiveram mais chance de trazer conclusões alargadas do que os originais. Em textos que também tinham resumo escrito por gente especializada, os resumos dos modelos testados tiveram quase cinco vezes mais chance de trazer uma conclusão alargada, em razão de chances: 4,85, com intervalo de 3,06 a 7,70 [@peters2025].
+
+```svg alt="Três faixas cada vez mais largas. Verde: no teste, em dois campings, caiu de 9 para 2; o que foi visto. Amarela: nos campings, a mudança reduz reservas em dobro; sumiram o lugar e o prazo. Vermelha: toda a rede deve adotar a mudança já; virou ordem" legenda="A largura mostra o tamanho da promessa. De uma linha para a outra, nenhum fato novo entrou: só saíram os limites. Frases inventadas; os três tipos de salto são os de Peters e Chin-Yee (2025)."
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="96.0" y="12" width="208" height="58" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="37" font-size="15" text-anchor="middle" fill="#e6edf3">No teste, em dois campings,</text><text x="200" y="58" font-size="15" text-anchor="middle" fill="#e6edf3">caiu de 9 para 2</text><text x="200" y="90" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">o que foi visto</text><rect class="move" x="96.0" y="12" width="208" height="58" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.283;0.333;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="54.0" y="114" width="292" height="58" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="200" y="139" font-size="15" text-anchor="middle" fill="#e6edf3">Nos campings, a mudança</text><text x="200" y="160" font-size="15" text-anchor="middle" fill="#e6edf3">reduz reservas em dobro</text><text x="200" y="192" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">sumiram o lugar e o prazo</text><rect class="move" x="54.0" y="114" width="292" height="58" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.333;0.393;0.617;0.667;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="12.0" y="216" width="376" height="58" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="241" font-size="15" text-anchor="middle" fill="#e6edf3">Toda a rede deve adotar</text><text x="200" y="262" font-size="15" text-anchor="middle" fill="#e6edf3">a mudança já</text><text x="200" y="294" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">virou ordem</text><rect class="move" x="12.0" y="216" width="376" height="58" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.667;0.727;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect></svg>
+```
+
+O achado mais útil para quem escreve é outro. Pedir ao modelo que **evitasse imprecisões** não ajudou. Os resumos com esse pedido tiveram cerca do dobro da chance de alargar [@peters2025]. A instrução parece um controle e não é.
+
+::: limite O que o estudo não mediu
+São resumos de textos científicos, com modelos testados entre 2024 e 2025, e não memorandos. Quatro dos dez, incluindo os três de uma mesma família, não diferiram de modo significativo dos originais. Os autores também não julgaram se a frase alargada era falsa: mediram se dizia mais do que a fonte.
+:::
+
+Então, que trabalho dar à máquina? A autora divide assim.
+
+| a IA | a pessoa |
+|---|---|
+| **rascunha** três versões do pedido | escolhe uma, e responde por ela |
+| **compara** cada número da página com o documento | decide qual vale, se divergirem |
+| **acha** o fato das doze páginas que mais ameaça o pedido | decide se ele sobe para a página |
+| **aponta** onde sumiram lugar, prazo ou "talvez" | devolve o limite à frase |
+
+Dois jeitos de conferir cabem em quinze minutos. O primeiro é pedir a prova, e não a garantia: "para cada frase, copie ao lado o trecho de origem". Frase sem trecho sai. O segundo é ler só os verbos e os sujeitos. "Caiu, nas três unidades" virou "cai, nas bibliotecas"? A página alargou.
+
+A autora acrescenta uma marca às afirmações que pesam na escolha: **conferido por**, com o nome de quem abriu a origem e a data. Não é preciso em todas. Três ou quatro são suficientes, e são as que Teresa vai repetir em voz alta. O preço é tempo, e uma situação incômoda: às vezes o prazo chega antes da conferência. Mande então a página menor, só com o que foi conferido, e a lista do que ficou de fora.
+
+**Em uma frase:** a máquina propõe o corte; quem assina confere se o limite sobreviveu.
+
+::: exercicio Ache o limite que sumiu
+O documento diz: "Em fevereiro, no posto do centro, 14 de 20 pessoas concluíram o agendamento sem ajuda." O assistente propôs três frases: (a) "A maioria das pessoas consegue agendar sozinha"; (b) "14 de 20 pessoas concluíram o agendamento"; (c) "Recomenda-se retirar o atendimento por telefone". O que cada uma perdeu ou inventou? Escreva a sua.
+:::
+::: solucao
+(a) perdeu o lugar, o mês e a quantidade, e passou do passado para o presente. (b) guarda o número e perde "sem ajuda", que era o achado. (c) virou uma ordem, e esquece as seis pessoas que não conseguiram.
+
+Uma boa versão: "No teste de fevereiro, em um posto, 14 de 20 pessoas agendaram sem ajuda; seis precisaram de alguém." **Correção, de 0 a 5:** um ponto por limite devolvido (lugar, período, quantidade, "sem ajuda") e um por lembrar as seis.
+:::
+
 ## O memorando que já é uma ordem
 Alguns memorandos têm a forma de um pedido e a função de um aviso. Nutt observou como as decisões eram postas em prática. Em 40% dos casos, por decreto: escreve-se um memorando, anuncia-se a mudança e espera-se obediência. Foi o jeito com pior resultado. Dois anos depois, 35% dessas decisões estavam plenamente em uso [@nutt1999, p. 86]. Quando as pessoas afetadas participavam, eram 73% [@nutt1999, p. 85].
 
@@ -525,6 +628,102 @@ Se isso melhora as decisões, é outra pergunta. Uma revisão liderada por Jorge
 - **É urgente e reversível.** Ligue, decida e registre depois em três linhas.
 
 # agora
+## Um caso inteiro: doze dias de calendário fechado
+A rede de campings Três Cachoeiras, as pessoas e os números são inventados. São nove campings. Quatro ainda anotam reservas em um programa antigo, na portaria, e os outros cinco usam o do site, que também vende vagas daqueles quatro. Na última temporada, 23 famílias chegaram e encontraram a vaga ocupada.
+
+```svg alt="Três versões da página. A primeira, de três páginas, volta sem leitura. A segunda abre com o pedido e volta com uma pergunta. A terceira, com linhas numeradas, conta aberta, dono e data, recebe sim a duas linhas e meia" legenda="Leia de cima para baixo; à direita, o que voltou de cada versão. O meio sim da última só foi possível porque as linhas tinham número. Caso inventado."
+<svg viewBox="0 0 400 398" font-family="system-ui"><rect width="400" height="398" fill="#0f1419"/><rect x="12" y="12" width="262" height="96" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 26)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="58" y="44" font-size="16" text-anchor="start" fill="#a9b7c6" font-weight="700">Versão 1, de Felício</text><text x="58" y="69" font-size="15" text-anchor="start" fill="#e6edf3">três páginas; o pedido</text><text x="58" y="91" font-size="15" text-anchor="start" fill="#e6edf3">está na terceira</text><path d="M143 108L143 132" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M143 140L137 131L149 131z" fill="#94a3b8"/><text x="288" y="44" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">volta</text><text x="288" y="65" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">sem</text><text x="288" y="86" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">leitura</text><rect x="12" y="142" width="262" height="96" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 156)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="58" y="174" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Versão 2, de Damiana</text><text x="58" y="199" font-size="15" text-anchor="start" fill="#e6edf3">o pedido abre a página;</text><text x="58" y="221" font-size="15" text-anchor="start" fill="#e6edf3">“impacto pequeno”</text><path d="M143 238L143 262" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M143 270L137 261L149 261z" fill="#94a3b8"/><text x="288" y="182" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">volta com</text><text x="288" y="203" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">uma pergunta</text><rect x="12" y="272" width="262" height="96" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 286)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="58" y="304" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Versão 3, das duas mãos</text><text x="58" y="329" font-size="15" text-anchor="start" fill="#e6edf3">três linhas numeradas, conta</text><text x="58" y="351" font-size="15" text-anchor="start" fill="#e6edf3">aberta, dono e data</text><text x="288" y="304" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">sim a</text><text x="288" y="325" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">duas linhas</text><text x="288" y="346" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">e meia</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M143 108L143 140"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite" path="M143 238L143 270"/></circle></svg>
+```
+
+**Versão 1.** Felício, o principal, escreve três páginas sobre como juntar os dois calendários. São boas páginas. O pedido, parar a venda dos quatro campings no site por doze dias, está na terceira. Severina, a diretora, responde: "recebi, obrigada".
+
+**Versão 2.** Damiana, a gerente, põe o pedido na primeira linha e corta o resto. Para não assustar, escreve "o impacto é pequeno". Severina devolve com uma pergunta: "pequeno quanto?". Felício reclama que a página perdeu a verdade. Damiana responde que a versão dele tinha a verdade e nenhuma leitora. Os dois têm razão e passam uma hora na mesma mesa.
+
+**Versão 3.** O adjetivo vira conta, e o pedido vira três linhas numeradas.
+
+::: exemplo A página que foi lida (caso fictício)
+**Para:** Severina. **De:** Damiana e Felício. **Data:** 2 de julho. **Para decidir até 10 de julho.** Recorte da versão 3 do documento; se divergir, vale ele.
+
+**Pedimos o seu sim a três linhas.**
+**L1.** Juntar os dois calendários antes do feriado de setembro.
+**L2.** Parar a venda no site, de 3 a 14 de agosto, em quatro campings: Serra, Lago, Mata e Ponte.
+**L3.** Pagar R\$ 6 mil ao fornecedor.
+
+**Motivo.** Foram 23 reservas em dobro na última temporada (medido, pelos estornos), a R\$ 500 cada: R\$ 11.500.
+
+**Opções.** *Conferir à mão toda noite:* começa amanhã e custa R\$ 1.800 por mês. *Juntar sem parar a venda:* não perde reserva; o fornecedor avisa que pode duplicar, e não testamos.
+
+**Preço.** Os quatro vendem R\$ 2 mil por dia no site em agosto (medido no ano passado). São R\$ 24 mil de reservas afetadas. Achamos que um terço se perde (projetado): R\$ 8 mil. Com o fornecedor, R\$ 14 mil. São duas temporadas por ano: com as mesmas perdas, paga-se na segunda.
+
+**Risco.** Se perdermos dois terços, e não um, o total vai a R\$ 22 mil, e ainda se paga em duas temporadas.
+
+**Não avaliamos.** Como o hóspede habitual reage ao ver o site fechado.
+
+| Quem | O quê | Até | Depende de |
+|---|---|---|---|
+| Severina | sim ou não às três linhas | 10 de julho | nada |
+| Damiana | avisar os quatro campings | 15 de julho | L2 |
+| Felício | juntar e conferir os calendários | 14 de agosto | L2 e L3 |
+
+**Nada se pede a:** central de atendimento. Conferido por Felício, 1º de julho: estornos e venda diária.
+:::
+
+**Na sala, quinze minutos.** Severina lê a L2 em voz alta e para. "O Serra não pode. No dia 8 tem encontro de escoteiros, 200 barracas. Ninguém pôs isso no sistema, porque fui eu que combinei." Felício quer discutir a exceção. Damiana pergunta: "então Lago, Mata e Ponte agora, e o Serra em outubro?". "Isso."
+
+É um sim a duas linhas e meia. Só foi possível porque as linhas tinham número e os campings tinham nome. "Quatro campings" teria recebido um sim inteiro, ou um não.
+
+**O que ficou por escrito.** A própria página, com três anotações: L1 sim; L2 sim, menos o Serra, que para de 5 a 16 de outubro; L3 sim. Data e nome ao lado.
+
+**O que ninguém previu.** Nos doze dias, a central de atendimento recebeu 140 ligações de gente que não achava a data no site. Era o time a quem "nada se pedia". Isaura, que coordena a central, soube pelo telefone. Damiana ligou no mesmo dia, disse que o erro era da página e pôs duas pessoas do escritório para atender à tarde.
+
+**O resultado.** Três calendários juntos, e uma reserva em dobro no feriado, justamente no Serra. A perda de vendas ficou em R\$ 7 mil, perto da projeção, em uma conta que agora tinha três campings, e não quatro: a proporção perdida foi maior do que se achava.
+
+**Quem ganhou.** As famílias que não voltaram da portaria, e a equipe dos três campings. **Quem perdeu.** Isaura e a central, que pagaram a conta de um silêncio. A portaria do Serra, com mais dois meses de caderno. E Felício, que viu doze dias de cuidado técnico virarem meia linha. Damiana citou o nome dele quando contou o resultado, porque a página não tinha onde.
+
+### Três cargos diante da mesma página
+**Felício, principal,** garante que cada número tem origem e que a opção recusada era séria. Escreve o documento. Não enfeita a página para ganhar, nem decide se doze dias valem a pena.
+
+**Damiana, gerente,** é dona do pedido, da data e das pessoas que aparecem no fecho. Conversa com cada uma antes. Não corta uma ressalva de Felício sem lhe mostrar o corte, e não entrega à diretora um problema sem recomendação.
+
+**Severina, diretora,** diz sim, não ou "falta isto", e traz o fato que só ela tem. Não reescreve a página, nem pede "mais detalhes" sem dizer qual detalhe mudaria a resposta. Quando a L2 falhou por um combinado que estava só na cabeça dela, foi ela quem pediu que o encontro de escoteiros entrasse no sistema.
+
+## A página em branco
+| parte | escreva aqui |
+|---|---|
+| Para quem, de quem, data, decidir até | |
+| Recorte de que versão; qual vale se divergir | |
+| **Pedimos o seu sim a:** L1, L2, L3 | |
+| Motivo, com lugar, período e origem | |
+| Opções: o lado bom e o preço de cada uma | |
+| Preço total, com a conta à vista (medido, projetado ou meta) | |
+| Risco: em que número a resposta vira | |
+| Não avaliamos | |
+| **Quem / o quê / até / depende de** | |
+| Nada se pede a (perguntei a essa pessoa em...) | |
+| Conferido por, com data | |
+
+O parêntese da penúltima linha é o que o caso ensinou.
+
+::: exercicio Conserte o fecho
+Uma página termina assim: "Próximos passos: a equipe fará a migração em breve, com apoio da área de compras. O jurídico já está ciente." Reescreva o fecho e diga o que você precisa perguntar antes.
+:::
+::: solucao
+"**Renata** migra os dados até 12 de maio, se o contrato sair até o dia 5. **Compras, pessoa a definir até 28 de abril,** pede o contrato. **Jurídico:** precisamos de um parecer até o dia 3 ou nada se pede?" Os nomes e as datas são inventados.
+
+Antes, pergunte a Renata se ela aceita e se a data cabe; a compras, quem é a pessoa; ao jurídico, o que "ciente" quer dizer.
+
+**Correção, de 0 a 5.** Um nome por linha (1). Data com condição (1). Vazio escrito com prazo, em vez de nome chutado (1). Transforma "ciente" em pedido ou em nada (1). Conversa antes de escrever o nome (1).
+:::
+
+## A semana que vem, em 100 minutos
+Escolha uma decisão de verdade que está parada.
+
+- **Segunda, 15 minutos.** Escreva só a primeira e a última parte: o pedido em linhas numeradas e a tabela do fecho. Se não conseguir, a decisão ainda não está madura.
+- **Terça, 30 minutos.** Fale com cada pessoa do fecho, e com uma da lista "nada se pede". Pergunte: "o que muda no seu dia?".
+- **Quarta, 25 minutos.** Escreva o meio e ponha o selo em cada número. Se usar IA, peça o trecho de origem ao lado de cada frase.
+- **Quinta, 15 minutos.** Abra a origem dos três números que mais pesam e assine "conferido por".
+- **Sexta, 15 minutos.** Mande. Se a resposta for parcial, anote na própria página e devolva no mesmo dia.
+
 ## Exercícios, da classificação à demonstração
 ::: exercicio Página, anexo ou fora?
 Um memorando pede a troca do fornecedor de merenda. Decida o lugar de cada frase: página, anexo ou fora. Explique em meia linha.
@@ -653,7 +852,7 @@ O banco, as pessoas e os números são fictícios. Ravi, gerente de atendimento,
 
 **Quem decide deve ver a recomendação primeiro?** Um memorando de decisão entrega a resposta pronta. Para uma aprovação, é o que se quer. Para ouvir uma segunda opinião, atrapalha, como mostra [aula:piramide]. Alexander George propôs em 1972 outro caminho para decisões grandes: em vez de um texto único, várias pessoas defendendo opções diferentes, com alguém responsável por equilibrar as forças [@george1972]. Nem toda escolha merece essa despesa. As maiores merecem.
 
-**A inteligência artificial resume por nós?** Ela transforma doze páginas em uma em segundos, e a página sai bonita. O que ela não sabe é qual fato faria Teresa dizer não, porque isso está na cabeça de Teresa. Use o programa para achar o que você esqueceu: "que fato destas doze páginas mais ameaça o pedido?". E confira cada número da página no original, pelo motivo que o caso do Quênia mostrou. Esta parte é opinião da aula.
+**A inteligência artificial resume por nós?** Ela transforma doze páginas em uma em segundos, e a página sai bonita. O que ela não sabe é qual fato faria Teresa dizer não, porque isso está na cabeça de Teresa. Use o programa para achar o que você esqueceu: "que fato destas doze páginas mais ameaça o pedido?". E confira cada número da página no original, pelo motivo que o caso do Quênia mostrou. O que já se mediu desses resumos, e como conferi-los, está em "Quebre de propósito".
 
 **O formato é neutro?** Quem define o modelo define o que conta. Um modelo com linha para preço e sem linha para quem será afetado produz, ao longo dos anos, decisões que esquecem as mesmas pessoas. Mudar um campo do formulário pode ser a intervenção mais barata de uma arquiteta.
 
@@ -675,5 +874,6 @@ O banco, as pessoas e os números são fictícios. Ravi, gerente de atendimento,
 8. Nomeie quem discorda e o que essa pessoa sabe.
 9. Feche com "não avaliamos" e com o anexo que você abriria.
 10. Confira cada número da página no original, um por um, com o documento aberto.
+11. Termine com quem, o quê, até quando e de quem depende. Pergunte a quem "nada se pede" se é mesmo nada.
 
 **Se você é quem decide.** Peça a linha "não avaliamos". Abra um anexo diferente a cada vez. Pergunte de vez em quando: "que fato você deixou de fora e quase pôs?". A resposta a essa pergunta ensina à equipe, melhor do que qualquer modelo, que você quer saber.

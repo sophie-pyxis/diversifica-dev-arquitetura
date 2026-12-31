@@ -37,6 +37,26 @@ Outra lei, a de Introdução às Normas, resolve o que acontece no tempo. A norm
 
 Teste essa última no Alameda. A D-19 substituiu a D-12. Se amanhã alguém cancelar a D-19 sem pôr nada no lugar, a tela volta a mostrar "aberta"? Muita gente diria que sim. Pela lógica da lei, não: fica um buraco, e alguém precisa decidir. Já com a exceção E-03 é diferente. Quando ela acaba, o parceiro volta à regra geral, porque **a regra geral nunca deixou de valer**. Exceção suspende. Substituição encerra. Escreva qual das duas você está fazendo.
 
+## Quatro prateleiras, quatro promessas
+Quem abre um repositório não quer "documentos". Quer uma de quatro coisas, e cada uma pede um texto diferente. Na prática da autora, todo texto diz na primeira linha de que tipo é.
+
+| tipo | responde a | promete | envelhece quando |
+|---|---|---|---|
+| **guia** | por que é assim? | explicar | o motivo muda |
+| **referência** | o que vale hoje? | estar certa agora | a regra muda, no mesmo dia |
+| **roteiro** | o que eu faço, passo a passo? | funcionar às duas da manhã | a ferramenta muda |
+| **registro** | o que se decidiu, e quando? | nunca ser reescrito | não envelhece: é história |
+
+```svg alt="Quatro prateleiras com ícone: guia, por que é assim; referência, o que vale hoje; roteiro, o que eu faço; registro, o que se decidiu. Uma faixa lembra que, se dois discordam, a referência vence" legenda="Escolha a prateleira pela pergunta. O ponto amarelo mostra para onde vai o desempate: se dois textos discordam sobre hoje, vale a referência."
+<svg viewBox="0 0 400 328" font-family="system-ui"><rect width="400" height="328" fill="#0f1419"/><rect x="20" y="64" width="330" height="6" rx="3" fill="#c084fc"/><g transform="translate(28 22) scale(1.45)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="78" y="34" font-size="17" text-anchor="start" fill="#c084fc" font-weight="700">guia</text><text x="78" y="55" font-size="15" text-anchor="start" fill="#e6edf3">por que é assim?</text><rect x="20" y="128" width="330" height="6" rx="3" fill="#34d399"/><g transform="translate(28 86) scale(1.45)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="78" y="98" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">referência</text><text x="78" y="119" font-size="15" text-anchor="start" fill="#e6edf3">o que vale hoje?</text><rect x="20" y="192" width="330" height="6" rx="3" fill="#6aaeff"/><g transform="translate(28 150) scale(1.45)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="78" y="162" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">roteiro</text><text x="78" y="183" font-size="15" text-anchor="start" fill="#e6edf3">o que eu faço agora?</text><rect x="20" y="256" width="330" height="6" rx="3" fill="#f472b6"/><g transform="translate(28 214) scale(1.45)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" /></g><text x="78" y="226" font-size="17" text-anchor="start" fill="#f472b6" font-weight="700">registro</text><text x="78" y="247" font-size="15" text-anchor="start" fill="#e6edf3">o que se decidiu, e quando?</text><path d="M352 53H374V104H362" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M354 104l9.600000000000001 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M352 53H374V104H358"/></circle><text x="20" y="294" font-size="15" text-anchor="start" fill="#facc15">se dois discordam sobre hoje,</text><text x="20" y="314" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">vence a referência</text></svg>
+```
+
+O tipo resolve brigas antes que comecem. **Se dois textos discordam sobre hoje, a referência vence**, e isso está escrito na porta. Um guia bom pode envelhecer com dignidade, sem virar regra errada. O erro comum é o texto que quer ser os quatro e não serve bem a ninguém.
+
+Falta separar um vizinho: o que o mercado recomenda. "Todo mundo faz cópia diária" é conhecimento comum. Não é decisão desta casa, porque ninguém daqui concordou com ela. O adr_hub, projeto público da autora, guarda os dois em lugares separados: o conhecimento tem fonte, dia da conferência e dia de olhar de novo, e **nenhuma autoridade** [@adrhub, decisão 0015]. Se a prática deve obrigar, escreva a decisão.
+
+O preço é decidir onde cada coisa mora, e às vezes partir um texto ao meio. Com três páginas ao todo, dois tipos já servem.
+
 ## A regra que ninguém escreveu também manda
 Pergunte a quem trabalha há muito tempo em um lugar por que se faz algo de certo modo. Às vezes a resposta é um documento. Muitas vezes é "sempre foi assim", ou "o pessoal combinou". São decisões de verdade. Têm efeito todo dia, e custam caro a quem não as conhece.
 
@@ -91,6 +111,13 @@ Guarde a consequência para um conjunto pequeno. Com treze registros, ninguém p
 A segunda previsão é mais cara. A NASA mantinha desde 1994 um sistema com lições de projetos anteriores. As normas da agência mandavam os gerentes consultarem e contribuírem. O órgão de controle interno foi conferir. De 28 gerentes de projeto ouvidos, 16 disseram ter usado o sistema em algum momento, e 12 tinham contribuído [@nasa2012, p. iii]. Só 10 conheciam a obrigação [@nasa2012, p. 10].
 
 Os motivos soam familiares: desatualizado, difícil de usar, sem nada que servisse. Um gerente contou que não achou nada útil, mas pôde dizer que havia marcado a caixinha [@nasa2012, p. 11]. A parte "Quebre de propósito" volta a esse caso.
+
+## "Se o texto for bem organizado, quem chega aprende"
+Esta previsão agrada a quem escreve. Neil Ernst e Martin Robillard a testaram com 65 estudantes no fim do curso ou na pós. Cada um recebeu a descrição da arquitetura de um programa em um de dois formatos: uma narrativa corrida ou um documento estruturado em seções padronizadas. Depois respondeu a perguntas sobre o sistema [@ernst2023, p. 5 a 9].
+
+O formato não fez diferença clara; em uma das perguntas, o documento estruturado foi até pior [@ernst2023, p. 15]. O que mais pesou foi outra coisa: **já ter visto o código** do programa antes. Na análise de uma das perguntas, a chance de tirar a nota mais baixa era de quase 40% para quem nunca o tinha visto e de 12% para quem tinha [@ernst2023, p. 15]. E as respostas aproveitáveis às perguntas que pediam para aplicar ou criar algo recorriam muito mais ao código do que as da pergunta que só pedia para entender [@ernst2023, p. 17].
+
+São cerca de mil palavras de documento, um sistema pequeno e uma sessão de 75 minutos. Os autores avisam que um texto de centenas de páginas pode dar outro resultado [@ernst2023, p. 22]. Mesmo assim, o achado muda a ordem do trabalho de quem recebe gente: antes de reformar as páginas, **ponha a mão da pessoa no sistema**. O repositório explica o que ela já tocou.
 
 ## "O risco não aconteceu, então a decisão foi boa"
 A terceira previsão estraga a leitura do passado. Robin Dillon, Catherine Tinsley e Edward Rogers escreveram três versões da história de um gestor de missão espacial. Em todas, ele toma **as mesmas** decisões, inclusive a de não investigar um problema improvável e grave. Muda só o fim: sucesso, falha, ou um defeito que por sorte não foi fatal. Os textos foram dados a 24 gestores da NASA e 178 estudantes [@dillon2006, p. 12-13]. Em uma escala de 1 a 7, a capacidade de decidir recebeu 4,7 no sucesso, 4,4 no quase desastre e 3,8 na falha. As duas primeiras notas não se distinguem com segurança; a terceira, sim [@dillon2006, p. 16]. A sorte entrou na conta como competência.
@@ -234,6 +261,64 @@ Com isso na mão, ela corta. A regra da professora não vira registro dela: envo
 
 É a única folha que a maioria das pessoas vai abrir. Ela mostra as perguntas sem resposta com o mesmo destaque das respondidas. Os registros ficam por trás, para quem precisa do motivo ou da data. A história inteira continua lá, incluindo o caminhão do leite, com a data em que deixou de valer.
 
+## Um segundo caso: três pessoas novas e um cabo que não existia
+As Travessias mostraram como arrumar a pasta. Este caso mostra para que ela serve: ensinar a casa a quem chega. O que mais a chegada pede, além do repositório, está em [aula:integrar]. O caso é composto e fictício, com números inventados.
+
+**O pedido.** Os Bondes da Serra do Sino levam turistas morro acima. Uma equipe de 11 pessoas cuida de bilhetes, escala e oficina. Chegam três pessoas na mesma semana: Marisol, no primeiro emprego; Edite, que veio de outra equipe; e Clóvis, com quinze anos de ofício. O diretor, Gaspar, pede: "quero os três produzindo em trinta dias". O gerente, Custódio, encaminha a pasta: 96 páginas, 38 decisões e 17 desenhos, por ordem de data.
+
+Amparo, a principal, abre três caminhos.
+
+| caminho | melhora | piora |
+|---|---|---|
+| ler tudo na primeira semana | ninguém precisa parar para ensinar | as pessoas leem e não perguntam |
+| tarefa real no segundo dia | aprendem fazendo | aprendem com medo, na frente do passageiro |
+| porta de entrada, primeira volta e cinco decisões | tocam o sistema antes de ler sobre ele | 10 horas de Amparo, 6 de cada colega que acompanha, e alguém que mantenha a porta |
+
+Escolheram o terceiro. Custódio perguntou de onde sairiam as horas. Saíram da reforma visual da página inicial, que ele tinha prometido a Gaspar.
+
+**Dia 1: a porta.** Uma página, com promessa de vinte minutos. O que é, quem cuida de quê, o que nunca se faz, e uma tabela de **perguntas** com o texto que responde a cada uma.
+
+**Dias 2 e 3: a primeira volta.** Cada pessoa leva uma mudança inútil do próprio computador até o ensaio: troca uma palavra em um horário de mentira, vê aparecer e desfaz. O ensaio é reservado, porque o de uma apaga o da outra.
+
+```svg alt="Circuito com cinco paradas: pegar uma cópia, mudar uma palavra, conferir, ver no ensaio e desfazer. Uma placa no ensaio diz ocupado por Marisol, até as 11h. Um ponto percorre o circuito" legenda="O ponto faz a volta completa e termina onde começou, sem deixar marca. A placa no ensaio evita que uma pessoa apague o teste da outra."
+<svg viewBox="0 0 400 324" font-family="system-ui"><rect width="400" height="324" fill="#0f1419"/><path d="M66 68H334V190H120H66V68" fill="none" stroke="#475569" stroke-width="3"/><path d="M140 68l-9.600000000000001 -6v12z" fill="#a9b7c6"/><path d="M274 68l-9.600000000000001 -6v12z" fill="#a9b7c6"/><path d="M334 140l-6 -9.600000000000001h12z" fill="#a9b7c6"/><path d="M218 190l9.600000000000001 -6v12z" fill="#a9b7c6"/><path d="M66 122l-7 11h14z" fill="#a9b7c6"/><circle class="pulso" r="6" fill="#ffffff"><animateMotion dur="9s" begin="0s" repeatCount="indefinite" path="M66 68H334V190H120H66V68"/></circle><circle cx="66" cy="68" r="24" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(52 54) scale(1.15)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="66" y="28" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">1 copiar</text><circle cx="200" cy="68" r="24" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 54) scale(1.15)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="200" y="28" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">2 mudar</text><circle cx="334" cy="68" r="24" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(320 54) scale(1.15)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="334" y="28" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">3 conferir</text><circle cx="334" cy="190" r="24" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><g transform="translate(320 176) scale(1.15)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></g><text x="334" y="235" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">4 ver no ensaio</text><circle cx="120" cy="190" r="24" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><g transform="translate(106 176) scale(1.15)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="120" y="235" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">5 desfazer</text><g class="move"><rect x="206" y="260" width="178" height="52" rx="9" fill="#1d1a0c" stroke="#facc15" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/></g><g transform="translate(214 270) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="250" y="282" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">ocupado: Marisol</text><text x="250" y="302" font-size="15" text-anchor="start" fill="#e6edf3">até as 11h</text><path d="M334 242V258" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="3 3"/><text x="16" y="286" font-size="15" text-anchor="start" fill="#a9b7c6">termina onde</text><text x="16" y="306" font-size="15" text-anchor="start" fill="#a9b7c6">começou</text></svg>
+```
+
+Clóvis achou infantil e fez em quarenta minutos. Descobriu que o quarto passo pedia uma permissão que ninguém tinha escrito. Os antigos a tinham havia tanto tempo que não a viam mais.
+
+**Dias 4 e 5: cinco decisões, na ordem em que mudaram.** Amparo não entregou as 38. Escolheu cinco que contam uma história, incluindo uma que foi substituída:
+
+```svg alt="Linha com cinco decisões: 2019, bilhete de papel; 2021, cartão recarregável, riscada em parte; 2022, bilhete avulso para turista, que a substitui em parte; 2023, escala fecha às 18h; 2025, a oficina segura o bonde sem pedir licença" legenda="Leia de cima para baixo. A caixa tracejada perdeu uma parte, e a seta mostra para quem. O ponto branco é quem chega, andando pela história da casa."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><path d="M46 22V318" fill="none" stroke="#475569" stroke-width="3"/><circle cx="46" cy="38" r="7" fill="#6aaeff"/><rect x="70" y="14" width="246" height="48" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(80 23) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="120" y="34" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">2019</text><text x="120" y="54" font-size="15" text-anchor="start" fill="#e6edf3">bilhete de papel</text><circle cx="46" cy="100" r="7" fill="#facc15"/><rect x="70" y="76" width="246" height="48" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(80 85) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="120" y="96" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">2021</text><text x="120" y="116" font-size="15" text-anchor="start" fill="#e6edf3">cartão recarregável</text><circle cx="46" cy="162" r="7" fill="#34d399"/><rect x="70" y="138" width="246" height="48" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(80 147) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="120" y="158" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">2022</text><text x="120" y="178" font-size="15" text-anchor="start" fill="#e6edf3">avulso para turista</text><circle cx="46" cy="224" r="7" fill="#6aaeff"/><rect x="70" y="200" width="246" height="48" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(80 209) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="120" y="220" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">2023</text><text x="120" y="240" font-size="15" text-anchor="start" fill="#e6edf3">escala fecha às 18h</text><circle cx="46" cy="286" r="7" fill="#6aaeff"/><rect x="70" y="262" width="246" height="48" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(80 271) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="120" y="282" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">2025</text><text x="120" y="302" font-size="15" text-anchor="start" fill="#e6edf3">oficina segura o bonde</text><path d="M316 100H350V162H328" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M320 162l9.600000000000001 -6v12z" fill="#facc15"/><text x="326" y="188" font-size="15" text-anchor="start" fill="#facc15">em parte</text><circle class="pulso" r="5" fill="#ffffff"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M46 24V312"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M316 100H350V162H324"/></circle></svg>
+```
+
+A tarefa era uma página: o que se tentou, o que se aprendeu, o que ainda não entendi. A decisão abandonada é a que mais ensina. Ela explica por que a ideia óbvia não está lá, e poupa a pessoa nova de propô-la com entusiasmo na segunda semana.
+
+### A pergunta que Marisol quase não fez
+No quinto dia, ela comparou os desenhos com o que tinha visto na volta. O desenho 4 mostrava um cabo entre a oficina e a bilheteria. Nenhuma das 38 decisões falava dele. No rodapé: "atualizado em 2024".
+
+Ela escreveu na página: "não entendi o cabo". Quase apagou, por achar que todos sabiam. Ninguém sabia. Amparo foi à oficina com Valter, que tinha feito o desenho. Não havia cabo. Ele fora planejado em 2022, a obra nunca aconteceu, e a data de 2024 era de uma correção de cor.
+
+O desenho não estava parado na pasta. Alguém o tinha usado para contratar a **manutenção** da ligação: 1.900 reais por mês, havia 26 meses. São 49.400 reais para cuidar de um cabo que não existia.
+
+```svg alt="Dois quadros. No desenho, a oficina liga-se à bilheteria por um cabo, e há um contrato de 1.900 por mês. Na casa, os dois prédios existem e entre eles não há nada" legenda="À esquerda, o que o papel dizia. À direita, o que se viu no lugar. O traço tracejado é o cabo planejado, e o dinheiro saía de verdade."
+<svg viewBox="0 0 400 322" font-family="system-ui"><rect width="400" height="322" fill="#0f1419"/><rect x="10" y="10" width="184" height="250" rx="9" fill="#121a24" stroke="#6aaeff" stroke-width="2"/><text x="102" y="36" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">no desenho</text><rect x="32" y="52" width="140" height="46" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(40 61) scale(1.1)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="74" y="81" font-size="15" text-anchor="start" fill="#e6edf3">oficina</text><rect x="32" y="160" width="140" height="46" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(40 169) scale(1.1)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="74" y="189" font-size="15" text-anchor="start" fill="#e6edf3">bilheteria</text><rect x="206" y="10" width="184" height="250" rx="9" fill="#121a24" stroke="#34d399" stroke-width="2"/><text x="298" y="36" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">na serra</text><rect x="228" y="52" width="140" height="46" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(236 61) scale(1.1)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="270" y="81" font-size="15" text-anchor="start" fill="#e6edf3">oficina</text><rect x="228" y="160" width="140" height="46" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(236 169) scale(1.1)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="270" y="189" font-size="15" text-anchor="start" fill="#e6edf3">bilheteria</text><path d="M102 98V160" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M102 98V160"/></circle><text x="114" y="134" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">cabo</text><g transform="translate(284 106) scale(1.15)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="298" y="152" font-size="15" text-anchor="middle" fill="#34d399">nada aqui</text><text x="102" y="234" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">1.900 por mês</text><text x="102" y="252" font-size="15" text-anchor="middle" fill="#fb8b8b">de manutenção</text><text x="298" y="234" font-size="15" text-anchor="middle" fill="#e6edf3">conferido a pé</text><rect x="10" y="272" width="380" height="40" rx="9" fill="#2a1518" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(22 279) scale(1.05)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></g><text x="60" y="297" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">26 meses pagos: 49.400 reais</text></svg>
+```
+
+### O que foi dito na sala
+Valter estava pálido. Amparo falou primeiro: "O desenho estava certo no dia em que você o fez. Era o plano. Faltava uma linha dizendo contra o que ele foi conferido, e essa linha eu nunca pedi." Era verdade, e era dela.
+
+Custódio levou a conta a Gaspar no mesmo dia, antes que ela chegasse pelo financeiro. O diretor perguntou quem tinha errado. Custódio respondeu: "Vou lhe dizer quem achou." E disse o nome de Marisol, com ela na sala.
+
+### O que ficou por escrito
+"Todo desenho leva um selo: o que mostra, contra o que foi conferido, em que dia e por quem. Mudar a aparência não muda a data. Desenho sem selo não serve de base para compra." Em três tardes, a equipe olhou os 17: 9 conferiam, 5 foram corrigidos e 3 foram para o arquivo, com a palavra **plano** no alto.
+
+**Quem ganhou.** As três pessoas novas. A primeira mudança de verdade delas saiu em 4, 5 e 9 dias. As duas contratações anteriores tinham levado 19 e 23. Cinco pessoas não provam um método; o número só diz que não atrapalhou. **Quem perdeu.** Valter passou semanas ouvindo piada de cabo, até Amparo pedir que parassem. O fornecedor perdeu um contrato. Custódio ficou sem a página bonita. E dois colegas gastaram seis horas cada um, no mês da festa da serra.
+
+**O que ninguém previu.** A porta agradou tanto que cada área pediu uma seção. No quarto mês, tinha nove páginas e levava uma hora. A porta estava virando o prédio. A regra nova: entra uma pergunta, sai outra.
+
+**Em uma frase:** a melhor revisora de um repositório é quem ainda não sabe o que deveria estar nele.
+
 # linhas
 ## Quando um índice dá exatamente uma resposta por dia
 Volte às cinco linhas do índice do Alameda. Elas fazem uma promessa: para cada dia e cada canal, um registro só. Dá para dizer com precisão quando a promessa se cumpre.
@@ -309,6 +394,17 @@ A lista por data e o mapa por assunto guardam os mesmos papéis. Diferem no que 
 Na lista, o olho procura o último. No mapa, procura o vazio. "Quando sai?" tem três registros e nenhum fala de vento. Só se percebe isso com os três lado a lado.
 
 O mapa pede uma decisão que parece pequena: quais são os assuntos. Use as perguntas de quem trabalha, e não o organograma. "Quem embarca primeiro?" é uma pergunta. "Assuntos da Gerência de Operações" é um endereço, e muda na próxima reforma. Se um registro responde a duas perguntas, provavelmente tem duas decisões dentro.
+
+## O selo de um desenho: o quê, contra o quê, quando
+Decisão velha é história. Desenho velho é um engano, porque se lê como retrato de hoje. Por isso o selo tem três campos, e o do meio faz quase todo o trabalho.
+
+- **O quê.** "Como está", "como vai ficar" ou "como foi decidido". O cabo da serra era o segundo, lido como o primeiro.
+- **Contra o quê.** O sistema em funcionamento, o arquivo de configuração, uma pessoa que cuida, a lembrança de quem desenhou. Do mais forte para o mais fraco.
+- **Quando, e por quem.** O dia da **conferência**, e não o da última edição.
+
+Os quatro "contra o quê" não autorizam a mesma frase. O adr_hub leva isso para as checagens automáticas: a resposta pode ser quebrada, vale, **vale como declarado** ou não se sabe, e nunca é mais certa do que o que foi visto [@adrhub, decisão 0014]. Um desenho conferido contra um arquivo de configuração "vale como declarado". O arquivo diz o que alguém pediu. Só quem foi até a oficina pôde dizer que o cabo não estava lá.
+
+O selo custa pouco para escrever e muito para manter: três tardes na Serra do Sino, e o trabalho volta. Nem todo desenho merece. O que serviu a uma reunião vai para o registro dela, com data, e ninguém o confere de novo. Reserve o selo para os que alguém usa para **comprar, desligar ou ensinar**.
 
 ## O índice aponta para fora, e o lado de fora se mexe
 A escolha do Alameda foi manter um índice que aponta para onde cada documento já mora. É sensata, e traz uma dívida: o índice depende de endereços que outras pessoas controlam.
@@ -400,6 +496,15 @@ O que não serve é descobrir a isenção e suspendê-la na segunda-feira, "até
 
 *Um degrau acima.* Uma diretora notaria que regra dita em almoço é um modo de governar. Rende gratidão a quem concede e deixa a conta para quem vem depois. A pergunta que ela faria ao assumir um cargo: "o que o meu antecessor prometeu de viva voz, e a quem?".
 
+## A página que termina em "não sabemos"
+Um repositório de decisões fica com cara de quem sabe tudo. As pessoas aprendem a esconder o que não entenderam, e a dúvida volta todo ano, com outro rosto.
+
+A autora guarda também a página do problema sem causa. Uma noite, o sistema de bilhetes da serra parou, e religar resolveu. A página diz: o **sintoma** exato, com a hora; o que **não é**, com a prova; as três explicações que ainda cabem; **que observação separaria uma da outra**; o que fazer se voltar. E termina com "causa desconhecida".
+
+Isso serve duas vezes. Na próxima parada, quem estiver de plantão descarta o que já foi descartado. E quem chega vê, no segundo dia, que ali se pode escrever "não sei". Marisol contou depois que foi essa página que a fez deixar a pergunta do cabo.
+
+Há um limite firme: falha de segurança não entra nela. Vai pelo canal próprio, com acesso restrito. E se a lista de causas desconhecidas só cresce, o defeito já não é da página.
+
 ## O custo que recai sobre quem não estava na sala
 - **Quem ganhava com a regra oral.** A professora da ilha não pagava. Assim que alguém escreve a pergunta, a gentileza vira despesa e precisa de dono. Ela pode perder algo que tinha por confiança. Fale com ela antes de decidir.
 - **Quem seguia a regra antiga.** Pedestres habituados a uma fila só. O papel mudou em 1º de setembro; o hábito leva mais tempo.
@@ -487,6 +592,101 @@ Entregue a duas pessoas que não participaram da revisão, uma nova e uma antiga
 | inventa resposta para a que não existe | a página não mostra os vazios |
 
 A última linha é a que mais importa. Uma página que não diz "não há decisão" convida cada pessoa a preencher o silêncio com o próprio palpite. E, na ficha do teste, não ponha o nome de quem errou: o teste é da página.
+
+## A porta de entrada, preenchida e em branco
+Cabe em uma folha e promete vinte minutos. Esta é a da Serra do Sino, encurtada.
+
+| parte | preenchida |
+|---|---|
+| o que é | três sistemas: bilhetes, escala e oficina; onze pessoas cuidam deles |
+| quem cuida | bilhetes, Edite; escala, Custódio; oficina, Valter |
+| nunca se faz | mudar à mão o que está em uso. Exceção: a oficina pode parar um bonde, sempre |
+| como uma mudança anda | cópia, mudança, conferência, ensaio, uma segunda pessoa, no ar |
+| primeira volta | troque uma palavra no horário de mentira; reserve o ensaio na lousa |
+| cinco decisões, nesta ordem | 2019, 2021, 2022, 2023, 2025 |
+| o que ninguém entende ainda | a parada de 3 de novembro |
+| conferida contra o sistema | 14 de agosto, por Marisol |
+
+E a tabela que mais se usa, por pergunta:
+
+| quero saber | abra |
+|---|---|
+| que regra vale hoje para o turista | referência dos bilhetes |
+| por que não há cartão para turista | decisão de 2022 |
+| o que fazer se a bilheteria parar | roteiro da bilheteria |
+| como as três partes se ligam | desenho 1, conferido em agosto |
+| a quem perguntar | a segunda linha desta folha |
+
+Para copiar, com os campos que fazem falta quando vazios:
+
+| parte | sua casa |
+|---|---|
+| o que é, em uma frase | |
+| quem cuida de cada parte (papel, e o nome de hoje) | |
+| o que nunca se faz, com a única exceção | |
+| como uma mudança anda, em até seis palavras | |
+| primeira volta: a mudança inútil e onde reservar | |
+| cinco decisões, na ordem do tempo, uma delas substituída | |
+| o que ninguém entende ainda | |
+| dez perguntas, e o texto que responde a cada uma | |
+| conferida contra o quê, em __/__, por quem **chegou por último** | |
+
+A última linha é o melhor truque da página. Quem acabou de chegar é a única pessoa que ainda tropeça nela.
+
+## Três cargos na semana em que chega gente
+**A principal** escolhe as cinco decisões, escreve a porta e lê as páginas de "o que não entendi". É dela o conjunto fazer sentido. Ela **não** vira o guia vivo da casa, respondendo de cabeça o que deveria estar escrito. E não dá nota às pessoas: o que está em prova é o repositório.
+
+**O gerente** arranja as horas de quem acompanha e as tira de algum lugar, dito em voz alta. Combina a primeira tarefa real no fim da semana, e não antes. Ele **não** encaminha a pasta e chama isso de chegada. Também não usa "dias até a primeira mudança" para comparar Marisol com Clóvis.
+
+**O diretor** pergunta uma coisa por trimestre: "o que quem chegou por último achou de errado?". Se a resposta é "nada", ou a casa é perfeita, ou ninguém se sentiu à vontade. Ele **não** pede a contagem de documentos. Uma meta de registros traz registros, e não decisões.
+
+Uma medida serve aos três, e vem do guia de revisão do adr_hub: peça a quem chegou agora que descubra **que regra valia em um certo dia**, e veja se ela encontra ou se precisa perguntar a alguém [@adrhub, guia da revisão]. Na serra, as três acharam em 3, 4 e 11 minutos. Valter respondeu de cabeça em dez segundos, e errou: lembrava da regra mais nova.
+
+## Trabalhar com IA: o que ela lê, arruma e não consegue ver
+A parte "Para lembrar" discute a máquina que responde no lugar da pasta. Aqui, o trabalho de manter a pasta. Há três usos, do mais ao menos seguro.
+
+**Rearrumar para quem chega.** Zixuan Feng e colegas fizeram uma ferramenta que corta documentos de chegada em tarefas, com um mapa visual. Testaram com 14 pessoas novas em um projeto aberto, sete em cada grupo. Com a versão rearrumada, completaram 20 de 21 tarefas. Com os documentos originais e um assistente de conversa ao lado, 13 de 21 [@feng2026, p. 26]. É um grupo pequeno, e quem mediu foi quem construiu. A pista é boa: **arrumar o texto antes ajudou mais do que pôr uma conversa em cima do texto bagunçado**.
+
+**Achar o que se contradiz.** Peça pares de textos que discordam, desenhos que mostram algo que nenhuma decisão menciona, registros que citam um número que envelheceu. O cabo da serra é uma pergunta desse tipo. A lista volta com alarmes falsos, e uma pessoa abre cada item.
+
+**Conferir se a casa obedece às decisões.** Aqui o cuidado cresce. Ruoyu Su e colegas deram a quatro modelos 980 registros de 109 projetos, com o código ao lado. O melhor acertou 91% de uma amostra conferida por pessoas [@su2026, p. 6 e 7]. Mas, quando o código não era suficiente para julgar, ele só reconheceu isso em 69% das vezes [@su2026, p. 8]. No resto, deu um veredito assim mesmo. E o maior grupo de erros, 39 de 92, estava em infraestrutura e publicação [@su2026, p. 8]. Um cabo é infraestrutura. Nenhum modelo, lendo a pasta inteira, veria que ele não existe.
+
+| a máquina | a pessoa | como se confere |
+|---|---|---|
+| rascunha a porta a partir dos registros | escolhe as cinco decisões e corta | alguém novo tenta usar, com relógio |
+| lista contradições | decide qual texto está certo | abre os dois, no trecho citado |
+| propõe o que cada desenho mostra | vai ao lugar e assina o selo | data e nome de quem foi |
+| responde com o número do registro | duvida quando não vem número | abre o registro |
+
+O que ela nunca faz: assinar uma conferência, ou transformar uma prática comum em regra da casa.
+
+## A semana seguinte, em minutos
+Cerca de cinco horas, por estimativa da aula. Se alguém chega neste mês, comece já.
+
+| dia | o que fazer | minutos |
+|---|---|---|
+| segunda | escrever na primeira linha de dez textos: guia, referência, roteiro ou registro | 40 |
+| terça | listar as dez perguntas que mais fazem a você, e o texto que responde a cada uma | 45 |
+| quarta | escolher cinco decisões que contam a história, com uma substituída | 40 |
+| quarta | pôr o selo em três desenhos, indo ver o que eles mostram | 75 |
+| quinta | fazer a primeira volta com as próprias mãos, anotando cada tropeço | 60 |
+| sexta | pedir a quem chegou por último que use a folha, e só observar | 30 |
+| sexta | cortar da folha o que ela não usou | 15 |
+
+Com uma hora só, faça a de quinta. Quem tem anos de casa descobre ali as permissões que esqueceu que tem.
+
+::: exercicio O selo que falta
+Um hospital veterinário tem quatro desenhos na página inicial. (a) "Rede das salas, atualizado em março", feito de memória por quem saiu. (b) "Fluxo do exame, conferido contra o sistema em 2 de maio, por Nara". (c) "Nova ala, versão final", sem data; a ala ainda está em obra. (d) "Backup dos exames", copiado do manual do fabricante. A diretora quer usar os quatro para comprar equipamento amanhã. O que você diz de cada um, e o que faz hoje?
+:::
+::: solucao
+(a) Conferido contra a lembrança, por alguém que não pode mais responder: não se sabe se vale. (b) É o único que sustenta uma compra, e só do que mudou pouco desde maio. (c) É um plano. Precisa da palavra "plano" no alto; quem comprar por ele compra para uma sala que não existe. (d) É conhecimento comum, e não decisão desta casa: diz como o produto pode funcionar, e não como foi ligado aqui.
+
+Hoje: ir a duas salas com o desenho (a) na mão, por uma hora, começando pelas que a compra afeta. À diretora: "com o (b) dá para comprar amanhã. Os outros três precisam de um dia. Se a data não pode mudar, compre só o que depende do (b)."
+
+**Correção, de 0 a 5.** Separa plano de retrato em (c) (1). Vê que (d) não é decisão da casa (1). Aponta a fonte fraca de (a) (1). Propõe uma conferência que cabe hoje (1). Dá à diretora uma saída parcial, e não um "não" (1).
+:::
+
+**Um degrau acima.** Uma diretora lê o caso do cabo e pergunta quanto se perdeu. A pergunta melhor é por que 26 pagamentos passaram por mesas que confiavam no desenho. A assinatura de cada uma estava certa. Ninguém tinha a tarefa de ir olhar.
 
 ## Exercícios
 ::: exercicio Básico: um veredito e um motivo

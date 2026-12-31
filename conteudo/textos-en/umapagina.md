@@ -421,6 +421,70 @@ All of it together, in a memo to Teresa. The numbers are fictional.
 
 It comes to about 200 words. The request changed Wagner's thinking as well: in writing down the risk, he realised that the quote with no minimum term deserved to exist. Writing the page improved the proposal. It is the best argument in favour of the format, and it shows up before anyone reads.
 
+## The first line asks, the last one has an owner and a date
+A decision page opens with what is wanted from the reader and ends with who does what by when. The middle carries the reader from one end to the other. This is the author's practice, which comes from experience and not from a study.
+
+Wagner's page already opened well. It ended with "if you open one annex only", which serves someone who has yet to decide. The day after is missing. Teresa writes "yes" beside the request. Now what? Who signs the contract? Who tells the desk? If the page does not say, the yes sits there until someone calls a meeting.
+
+```svg alt="Page with five bands: the request, the reason, options and price, risk and the gaps, owner and date. The request opens and owner and date close" legenda="Read from top to bottom. Yellow is what the decider is asked for; green is what happens the day after the yes. The blue bands carry one to the other."
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><path d="M70 12H362L392 42V400H70z" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><path d="M362 12V42H392" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="82" y="24" width="272" height="56" rx="7" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(94 39)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="130" y="48" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">The request</text><text x="130" y="69" font-size="15" text-anchor="start" fill="#e6edf3">yes or no, beside it</text><rect x="82" y="88" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 103)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="130" y="112" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">The reason</text><text x="130" y="133" font-size="15" text-anchor="start" fill="#e6edf3">one fact, with its source</text><rect x="82" y="152" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 167)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l10 0" /><path d="M6 6l6 -1l6 1" /><path d="M12 3l0 17" /><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></g><text x="130" y="176" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Options and price</text><text x="130" y="197" font-size="15" text-anchor="start" fill="#e6edf3">the good side of each</text><rect x="82" y="216" width="272" height="56" rx="7" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(94 231)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="130" y="240" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Risk and the gaps</text><text x="130" y="261" font-size="15" text-anchor="start" fill="#e6edf3">what was not assessed</text><rect x="82" y="280" width="272" height="108" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(94 295)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="130" y="304" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Owner and date</text><text x="130" y="325" font-size="15" text-anchor="start" fill="#e6edf3">who, what, by when,</text><text x="130" y="346" font-size="15" text-anchor="start" fill="#e6edf3">depends on whom, and</text><text x="130" y="367" font-size="15" text-anchor="start" fill="#e6edf3">who is asked nothing</text><text x="35" y="58" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">opens</text><text x="35" y="338" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">closes</text><path d="M35 70L35 310" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M35 318L29 309L41 309z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M35 70L35 316"/></circle></svg>
+```
+
+The close is a short table. Wagner's would look like this, with invented names and dates.
+
+| Who | What | By | Depends on |
+|---|---|---|---|
+| Teresa | sign the contract | 20 March | nothing |
+| Wagner | move the data to the new system | 10 April | the signature |
+| no owner until 25 March | train the desk staff | 17 April | the choice, at the desk meeting |
+
+Three rules make this table work.
+
+**One person per line.** "Wagner and the team" is half an owner.
+
+**The date travels with its condition.** "10 April" alone becomes a promise. "10 April, if the signature comes by the 20th" remains a forecast. When the condition changes, everyone knows which line moves.
+
+**The gap shows.** "No owner until 25 March" is honest and has a deadline. The name of someone who has not been asked is not honest.
+
+**The price.** The close forces you to talk to people **before** sending the page, because you do not write someone's name on a task without their yes. Those are the twenty minutes that delay the page most, and the ones that most often spare you from reopening the decision. **When not to use it:** in an information note, which asks for nothing, or when the choice itself settles who will do the work. In that case, write the date on which the names will come out.
+
+**In one sentence:** the request says what happens to the reader; the close says what happens to everyone afterwards.
+
+### Who is asked nothing
+There is a line almost nobody writes: "**Nothing is asked of:** billing and the front gate. Their work does not change". It frees the busiest person and shows that somebody thought of her. Without it, the billing manager reads the whole page looking for her part.
+
+The sentence is also an assumption, and usually the least checked one on the page. The case in "Your turn" revolves around one of them. Before writing "nothing changes for you", ask that person.
+
+### Two sentences that carry the rest
+Between the request and the close, the author looks for **the two facts from which the rest follows**, and writes them right after the request. In the library's case: "The system went down nine times in one quarter, and repairing it does not guarantee an end to that. The new contract ties us for twelve months." From the first come the reason, the urgency and the refusal to repair. From the second come the price, the risk and the date.
+
+This is not a summary. A summary shortens everything equally. A root fact explains: whoever forgets the details can work them out. At the council meeting, Teresa will not have the page in her hand. If she remembers the two sentences, she can answer three questions out of four.
+
+The test is to cover the sentence and read the rest. If no line is left without support, the sentence was not a root; it was decoration. **The price** is finding out that the page deals with two subjects, because the roots never meet. Then it is two pages. **When not to use it:** when the subject really is a list of cases with no common cause. Inventing a root for them is the elegant version of a mistake.
+
+### Measured, projected or target
+Every number on the page carries one of three labels. **Measured** was seen, with a place and a period. **Projected** came out of a sum. **Target** is what you want. "A loan takes 6 minutes today (measured in January, at the central desk). With the system, 4 (projected). We want 3 (target)." The numbers are invented.
+
+Without the labels, all three look like facts, and the target is the one that travels furthest. The price is one word per number. The gain shows in conversation: Teresa asks "what would turn the projected into measured?", and the answer is often a two-week trial.
+
+## The page comes out of a document, never the other way round
+A short page that brings a new fact creates a second truth. In the author's practice, the page is an **extract**: it copies from the full document, says which version it came from and states which of the two stands if they differ. "Extract of version 3, 5 March. If they differ, the document stands."
+
+```svg alt="One full document, version 3, with two outputs: the page to decide and the runbook to do the work. The arrow back, from page to document, is crossed out" legenda="Follow the arrows down. The page copies from the document, never the other way round. The red line is the hurried fix that leaves the two different."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="110" y="14" width="180" height="74" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(122 38)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="214" y="44" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">Full document</text><text x="214" y="66" font-size="15" text-anchor="middle" fill="#e6edf3">version 3</text><rect x="12" y="184" width="170" height="74" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(22 208)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="114" y="214" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">Page</text><text x="112" y="236" font-size="15" text-anchor="middle" fill="#e6edf3">to decide</text><rect x="218" y="184" width="170" height="74" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(228 208)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="320" y="214" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">Runbook</text><text x="318" y="236" font-size="15" text-anchor="middle" fill="#e6edf3">to do the work</text><path d="M150 88L150 120L70 120L70 174" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M70 182L64 173L76 173z" fill="#94a3b8"/><path d="M250 88L250 120L330 120L330 174" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M330 182L324 173L336 173z" fill="#94a3b8"/><path d="M128 184L128 154" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M128 146L134 155L122 155z" fill="#fb8b8b"/><path d="M118 132l20 20M138 132l-20 20" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="152" y="150" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">fixing it only here</text><text x="152" y="170" font-size="15" text-anchor="start" fill="#fb8b8b">makes two truths</text><text x="200" y="288" font-size="15" text-anchor="middle" fill="#a9b7c6">Number changed? Change it above, redo below.</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" begin="0s" repeatCount="indefinite" path="M150 88L150 120L70 120L70 182"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" begin="-1.7s" repeatCount="indefinite" path="M250 88L250 120L330 120L330 182"/></circle></svg>
+```
+
+The mistake begins with good will. Someone finds out the day before that the price has changed, and corrects it on the page, which is what the director will read. The document keeps the old number. Three weeks later, whoever does the work follows the document.
+
+The same source gives another output besides the page: the runbook for those who will do the work. The two have different readers and the same numbers. This removes a real nuisance: the page no longer carries details "in case the team needs them".
+
+**The price** is redoing the page whenever the source changes. **When not to use it:** if the decision fits entirely on one page and nothing else will be built, the page **is** the document. Say so in the footer.
+
+### After the yes, the same page becomes a dated snapshot
+Work has begun, and Teresa wants to know how it stands. Do not write another page from scratch. Replace the request with three short lists, with the date in the title: **done**, **waiting for someone else** and **next step**. "Snapshot of 2 April. Done: contract. Waiting: the list of readers, with IT, by the 6th. Next: trial at one branch, on the 10th."
+
+The middle list helps most, because it is the only one on which Teresa can act. "In progress" hides the fact that the ball is with another team. The snapshot expires: if a fact changed and the date did not, it misleads. So it is no use where nobody has the task of redoing it. The colour and the criterion for each status are in [aula:status].
+
 ## An outside reading, in five questions
 Before sending it, ask someone who did not take part to read it once, turn the sheet over and answer. The questions belong to this lesson.
 
@@ -492,6 +556,45 @@ The effect is small, with an interval from 0.07 to 1.35. What stands out is in w
 
 The same study brings a useful detail. Those who read the embellished version were **more** interested in opening the full text [@boutron2014]. Embellishment invites people to read on, and distorts the judgement of those who do not. As most do not, the sum comes out badly.
 
+## AI cuts well and widens what was said
+An artificial intelligence assistant makes one page out of twelve in seconds. The most common risk is not the invented sentence. It is the true sentence that has lost its limit.
+
+Uwe Peters and Benjamin Chin-Yee compared 4,900 summaries, made by ten models, with the scientific texts they came from. They looked for three leaps: the quantity that vanishes, the past that becomes present and the result that becomes a recommendation. For six of the ten models, the summaries were more likely than the originals to carry widened conclusions. On texts that also had a summary written by experts, the summaries from the models tested had nearly five times the odds of carrying a widened conclusion: an odds ratio of 4.85, with an interval from 3.06 to 7.70 [@peters2025].
+
+```svg alt="Three bands, each wider. Green: in the trial, at two sites, it fell from 9 to 2; what was seen. Yellow: at the sites, the change reduces double bookings; place and period are gone. Red: the whole chain should adopt the change now; it became an order" legenda="The width shows the size of the promise. From one line to the next no new fact came in: only the limits left. Invented sentences; the three kinds of leap are those of Peters and Chin-Yee (2025)."
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="96.0" y="12" width="208" height="58" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="37" font-size="15" text-anchor="middle" fill="#e6edf3">In the trial, at two sites,</text><text x="200" y="58" font-size="15" text-anchor="middle" fill="#e6edf3">it fell from 9 to 2</text><text x="200" y="90" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">what was seen</text><rect class="move" x="96.0" y="12" width="208" height="58" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.283;0.333;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="54.0" y="114" width="292" height="58" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="200" y="139" font-size="15" text-anchor="middle" fill="#e6edf3">At the sites, the change</text><text x="200" y="160" font-size="15" text-anchor="middle" fill="#e6edf3">reduces double bookings</text><text x="200" y="192" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">place and period are gone</text><rect class="move" x="54.0" y="114" width="292" height="58" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.333;0.393;0.617;0.667;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="12.0" y="216" width="376" height="58" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="241" font-size="15" text-anchor="middle" fill="#e6edf3">The whole chain should adopt</text><text x="200" y="262" font-size="15" text-anchor="middle" fill="#e6edf3">the change now</text><text x="200" y="294" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">it became an order</text><rect class="move" x="12.0" y="216" width="376" height="58" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.667;0.727;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect></svg>
+```
+
+The most useful finding for someone who writes is a different one. Asking the model to **avoid inaccuracies** did not help. Summaries made with that request had about twice the odds of widening [@peters2025]. The instruction looks like a control and is not one.
+
+::: limite What the study did not measure
+These are summaries of scientific texts, with models tested between 2024 and 2025, not memos. Four of the ten, including all three from one family, did not differ significantly from the originals. Nor did the authors judge whether a widened sentence was false: they measured whether it said more than its source.
+:::
+
+So what work should the machine get? The author divides it like this.
+
+| the AI | the person |
+|---|---|
+| **drafts** three versions of the request | chooses one, and answers for it |
+| **compares** each number on the page with the document | decides which stands, if they differ |
+| **finds** the fact in the twelve pages that most threatens the request | decides whether it moves up to the page |
+| **points out** where a place, a period or a "maybe" has vanished | gives the limit back to the sentence |
+
+Two ways of checking fit into fifteen minutes. The first is to ask for the evidence, not for a guarantee: "for each sentence, copy the source passage beside it". A sentence without a passage goes. The second is to read only the verbs and the subjects. Has "fell, at the three branches" become "falls, in libraries"? The page has widened.
+
+The author adds a mark to the statements that weigh on the choice: **checked by**, with the name of whoever opened the source and the date. Not every one needs it. Three or four are enough, and they are the ones Teresa will repeat aloud. The price is time, and an awkward situation: sometimes the deadline arrives before the checking is done. Then send a smaller page, with only what was checked, and the list of what was left out.
+
+**In one sentence:** the machine proposes the cut; whoever signs checks that the limit survived.
+
+::: exercicio Find the limit that vanished
+The document says: "In February, at the central clinic, 14 of 20 people completed the booking without help." The assistant proposed three sentences: (a) "Most people can book on their own"; (b) "14 of 20 people completed the booking"; (c) "Telephone support should be withdrawn". What did each lose or invent? Write your own.
+:::
+::: solucao
+(a) lost the place, the month and the quantity, and moved from past to present. (b) keeps the number and loses "without help", which was the finding. (c) became an order, and forgets the six people who did not manage it.
+
+A good version: "In the February trial, at one clinic, 14 of 20 people booked without help; six needed someone." **Marking, from 0 to 5:** one point for each limit given back (place, period, quantity, "without help") and one for remembering the six.
+:::
+
 ## The memo that is already an order
 Some memos have the form of a request and the function of a notice. Nutt observed how decisions were put into practice. In 40% of the cases, by edict: a memo is written, the change is announced and obedience is expected. It was the way with the worst result. Two years later, 35% of those decisions were in full use [@nutt1999, p. 86]. When the people affected took part, it was 73% [@nutt1999, p. 85].
 
@@ -525,6 +628,102 @@ Whether it improves decisions is another question. A review led by Jorge Barreto
 - **It is urgent and reversible.** Call, decide and record it afterwards in three lines.
 
 # agora
+## A whole case: twelve days with the calendar closed
+The Três Cachoeiras chain of campsites, the people and the numbers are invented. There are nine sites. Four still write bookings into an old program at the gate, and the other five use the one behind the website, which also sells pitches at those four. Last season, 23 families arrived and found their pitch taken.
+
+```svg alt="Three versions of the page. The first, three pages long, returns unread. The second opens with the request and returns with a question. The third, with numbered lines, the sum shown, owner and date, gets yes to two and a half lines" legenda="Read from top to bottom; on the right, what came back from each version. The half yes at the end was only possible because the lines were numbered. Invented case."
+<svg viewBox="0 0 400 398" font-family="system-ui"><rect width="400" height="398" fill="#0f1419"/><rect x="12" y="12" width="262" height="96" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 26)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="58" y="44" font-size="16" text-anchor="start" fill="#a9b7c6" font-weight="700">Version 1, by Felício</text><text x="58" y="69" font-size="15" text-anchor="start" fill="#e6edf3">three pages; the request</text><text x="58" y="91" font-size="15" text-anchor="start" fill="#e6edf3">is on the third</text><path d="M143 108L143 132" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M143 140L137 131L149 131z" fill="#94a3b8"/><text x="288" y="52" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">returns</text><text x="288" y="73" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">unread</text><rect x="12" y="142" width="262" height="96" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 156)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="58" y="174" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Version 2, by Damiana</text><text x="58" y="199" font-size="15" text-anchor="start" fill="#e6edf3">the request opens the page;</text><text x="58" y="221" font-size="15" text-anchor="start" fill="#e6edf3">“small impact”</text><path d="M143 238L143 262" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M143 270L137 261L149 261z" fill="#94a3b8"/><text x="288" y="182" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">returns with</text><text x="288" y="203" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">a question</text><rect x="12" y="272" width="262" height="96" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 286)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="58" y="304" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Version 3, by both hands</text><text x="58" y="329" font-size="15" text-anchor="start" fill="#e6edf3">three numbered lines, a sum</text><text x="58" y="351" font-size="15" text-anchor="start" fill="#e6edf3">shown, owner and date</text><text x="288" y="296" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">yes to</text><text x="288" y="317" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">two and</text><text x="288" y="338" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">a half</text><text x="288" y="359" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">lines</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M143 108L143 140"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite" path="M143 238L143 270"/></circle></svg>
+```
+
+**Version 1.** Felício, the principal, writes three pages on how to join the two calendars. They are good pages. The request, to stop website sales for the four sites for twelve days, is on the third. Severina, the director, replies: "received, thank you".
+
+**Version 2.** Damiana, the manager, puts the request on the first line and cuts the rest. So as not to alarm anyone, she writes "the impact is small". Severina returns it with a question: "how small?". Felício complains that the page has lost the truth. Damiana answers that his version had the truth and no reader. Both are right, and they spend an hour at the same table.
+
+**Version 3.** The adjective becomes a sum, and the request becomes three numbered lines.
+
+::: exemplo The page that was read (fictional case)
+**To:** Severina. **From:** Damiana and Felício. **Date:** 2 July. **To be decided by 10 July.** Extract of version 3 of the document; if they differ, the document stands.
+
+**We ask for your yes to three lines.**
+**L1.** Join the two calendars before the September holiday.
+**L2.** Stop website sales, from 3 to 14 August, at four sites: Serra, Lago, Mata and Ponte.
+**L3.** Pay the supplier R\$ 6,000.
+
+**Reason.** There were 23 double bookings last season (measured, from the refunds), at R\$ 500 each: R\$ 11,500.
+
+**Options.** *Check by hand every night:* starts tomorrow and costs R\$ 1,800 a month. *Join without stopping sales:* loses no booking; the supplier warns that it may duplicate, and we have not tested it.
+
+**Price.** The four sell R\$ 2,000 a day on the website in August (measured last year). That makes R\$ 24,000 of bookings affected. We think a third will be lost (projected): R\$ 8,000. With the supplier, R\$ 14,000. There are two seasons a year: with the same losses, it pays for itself in the second.
+
+**Risk.** If we lose two thirds, and not one, the total goes to R\$ 22,000, and it still pays for itself in two seasons.
+
+**We did not assess.** How regular guests react on finding the website closed.
+
+| Who | What | By | Depends on |
+|---|---|---|---|
+| Severina | yes or no to the three lines | 10 July | nothing |
+| Damiana | tell the four sites | 15 July | L2 |
+| Felício | join and check the calendars | 14 August | L2 and L3 |
+
+**Nothing is asked of:** the call centre. Checked by Felício, 1 July: refunds and daily sales.
+:::
+
+**In the room, fifteen minutes.** Severina reads L2 aloud and stops. "Serra can't. There's a scout gathering on the 8th, 200 tents. Nobody put it in the system, because I was the one who arranged it." Felício wants to debate the exception. Damiana asks: "so Lago, Mata and Ponte now, and Serra in October?". "Yes."
+
+It is a yes to two and a half lines. It was only possible because the lines were numbered and the sites were named. "Four sites" would have received a whole yes, or a no.
+
+**What was put in writing.** The page itself, with three notes: L1 yes; L2 yes, except Serra, which stops from 5 to 16 October; L3 yes. Date and name beside them.
+
+**What nobody foresaw.** During the twelve days, the call centre took 140 calls from people who could not find the date on the website. It was the team "nothing was asked of". Isaura, who runs the call centre, found out from the phone. Damiana rang the same day, said the mistake was the page's and put two people from the office on the afternoon calls.
+
+**The result.** Three calendars joined, and one double booking over the holiday, at Serra of all places. Lost sales came to R\$ 7,000, close to the projection, in a sum that now covered three sites, and not four: the share lost was larger than expected.
+
+**Who gained.** The families who did not turn back at the gate, and the staff of the three sites. **Who lost.** Isaura and the call centre, who paid for a silence. The Serra gate, with two more months of notebooks. And Felício, who saw twelve days of technical care become half a line. Damiana mentioned his name when she reported the result, because the page had no place for it.
+
+### Three posts facing the same page
+**Felício, the principal,** makes sure every number has a source and that the rejected option was a serious one. He writes the document. He does not dress up the page to win, or decide whether twelve days are worth it.
+
+**Damiana, the manager,** owns the request, the date and the people who appear in the close. She talks to each of them first. She does not cut one of Felício's caveats without showing him the cut, or hand the director a problem without a recommendation.
+
+**Severina, the director,** says yes, no or "this is missing", and brings the fact only she has. She does not rewrite the page, or ask for "more detail" without saying which detail would change the answer. When L2 failed because of an arrangement that lived only in her head, she was the one who asked for the scout gathering to go into the system.
+
+## The blank page
+| part | write here |
+|---|---|
+| To whom, from whom, date, decide by | |
+| Extract of which version; which stands if they differ | |
+| **We ask for your yes to:** L1, L2, L3 | |
+| Reason, with place, period and source | |
+| Options: the good side and the price of each | |
+| Total price, with the sum on view (measured, projected or target) | |
+| Risk: at what number the answer turns | |
+| We did not assess | |
+| **Who / what / by / depends on** | |
+| Nothing is asked of (I asked this person on...) | |
+| Checked by, with date | |
+
+The brackets on the last line but one are what the case taught.
+
+::: exercicio Mend the close
+A page ends like this: "Next steps: the team will carry out the migration soon, with support from purchasing. Legal is already aware." Rewrite the close and say what you need to ask first.
+:::
+::: solucao
+"**Renata** moves the data by 12 May, if the contract comes by the 5th. **Purchasing, person to be named by 28 April,** requests the contract. **Legal:** do we need an opinion by the 3rd, or is nothing asked?" The names and dates are invented.
+
+First, ask Renata whether she accepts and whether the date fits; ask purchasing who the person is; ask legal what "aware" means.
+
+**Marking, from 0 to 5.** One name per line (1). A date with its condition (1). A gap written with a deadline, instead of a guessed name (1). Turns "aware" into a request or into nothing (1). Talks before writing the name (1).
+:::
+
+## Next week, in 100 minutes
+Choose a real decision that is stuck.
+
+- **Monday, 15 minutes.** Write only the first and last parts: the request in numbered lines and the table that closes the page. If you cannot, the decision is not ripe yet.
+- **Tuesday, 30 minutes.** Talk to each person in the close, and to one from the "nothing is asked of" list. Ask: "what changes in your day?".
+- **Wednesday, 25 minutes.** Write the middle and put the label on each number. If you use AI, ask for the source passage beside each sentence.
+- **Thursday, 15 minutes.** Open the source of the three numbers that weigh most and sign "checked by".
+- **Friday, 15 minutes.** Send it. If the answer is partial, note it on the page itself and return it the same day.
+
 ## Exercises, from classification to proof
 ::: exercicio Page, annex or out?
 A memo asks for a change of school meals supplier. Decide where each sentence goes: page, annex or out. Explain in half a line.
@@ -653,7 +852,7 @@ The bank, the people and the numbers are fictional. Ravi, a customer service man
 
 **Should the person deciding see the recommendation first?** A decision memo hands over the answer ready-made. For an approval, that is what is wanted. For a second opinion, it gets in the way, as [aula:piramide] shows. Alexander George proposed in 1972 another path for large decisions: instead of a single text, several people defending different options, with someone responsible for balancing their strength [@george1972]. Not every choice deserves that expense. The largest ones do.
 
-**Does artificial intelligence summarise for us?** It turns twelve pages into one in seconds, and the page looks good. What it does not know is which fact would make Teresa say no, because that is inside Teresa's head. Use the program to find what you forgot: "which fact in these twelve pages most threatens the request?". And check every number on the page against the original, for the reason that the case from Kenya showed. This part is the lesson's opinion.
+**Does artificial intelligence summarise for us?** It turns twelve pages into one in seconds, and the page looks good. What it does not know is which fact would make Teresa say no, because that is inside Teresa's head. Use the program to find what you forgot: "which fact in these twelve pages most threatens the request?". And check every number on the page against the original, for the reason that the case from Kenya showed. What has been measured about these summaries, and how to check them, is in "Break it on purpose".
 
 **Is the format neutral?** Whoever defines the template defines what counts. A template with a line for price and no line for who will be affected produces, over the years, decisions that forget the same people. Changing one field on the form may be the cheapest intervention an architect can make.
 
@@ -675,5 +874,6 @@ The bank, the people and the numbers are fictional. Ravi, a customer service man
 8. Name who disagrees and what that person knows.
 9. Close with "not assessed" and with the annex you would open.
 10. Check every number on the page against the original, one by one, with the document open.
+11. End with who, what, by when and depending on whom. Ask those of whom "nothing is asked" whether it really is nothing.
 
 **If you are the one deciding.** Ask for the "not assessed" line. Open a different annex each time. Ask now and then: "what fact did you leave out and almost put in?". The answer to that question teaches the team, better than any template, that you want to know.

@@ -382,6 +382,79 @@ Três regras vêm junto e se aplicam a qualquer time. A confiança olha para mai
 
 A humildade muda a conta das trezentas entregas. Alguém que avisa quando não sabe transforma um erro caro em uma pergunta barata. Saber que a pessoa **para e chama** vale mais que dez acertos seguidos.
 
+## A folha de três colunas: decidido, seu, de volta
+Um pedido de delegação fica claro quando cabe em três colunas: **o que já está decidido, o que a pessoa decide e o que ela traz de volta**. É a prática da autora, que a usa com gente e com agentes de inteligência artificial. É experiência de trabalho, e não pesquisa.
+
+A ficha da parte "Agora você" descreve o acordo inteiro. A folha faz outra coisa: separa as escolhas que cercam a tarefa, uma a uma. O exemplo é o dos Três Marias, uma rede fictícia de quatro planetários. Tarcila, a gerente, entrega a Quintino, analista há cinco meses na casa, o novo pedido de visita das escolas.
+
+```svg alt="Três colunas. Decidido: preço por aluno, 90 por sessão, sem nome de criança; não se discute nesta tarefa. Seu: ordem das perguntas, cúpula do teste, tom do texto; escolha e anote. De volta: gasto, dado de criança, promessa a quem é de fora; pare e pergunte" legenda="Leia da esquerda para a direita. O cadeado é o que já tem dono e data; a pessoa é o espaço de quem recebeu; as setas em volta são o que retorna. Exemplo fictício do planetário."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="8" y="14" width="124" height="262" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(56 24) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="70" y="76" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">Decidido</text><text x="70" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">preço por aluno</text><text x="70" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">90 por sessão</text><text x="70" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">sem nome de</text><text x="70" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">criança</text><path d="M22 214H118" stroke="#6aaeff" stroke-width="1.5"/><text x="70" y="238" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">não se discute</text><text x="70" y="259" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">nesta tarefa</text><rect class="move" x="8" y="14" width="124" height="262" rx="9" fill="none" stroke="#6aaeff" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.283;0.333;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="138" y="14" width="124" height="262" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(186 24) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="200" y="76" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">Seu</text><text x="200" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">ordem das</text><text x="200" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">perguntas</text><text x="200" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">cúpula do teste</text><text x="200" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">tom do texto</text><path d="M152 214H248" stroke="#34d399" stroke-width="1.5"/><text x="200" y="238" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">escolha e</text><text x="200" y="259" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">anote</text><rect class="move" x="138" y="14" width="124" height="262" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.333;0.393;0.617;0.667;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="268" y="14" width="124" height="262" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(316 24) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="330" y="76" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">De volta</text><text x="330" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">gasto</text><text x="330" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">dado de criança</text><text x="330" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">promessa a</text><text x="330" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">quem é de fora</text><path d="M282 214H378" stroke="#facc15" stroke-width="1.5"/><text x="330" y="238" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">pare e</text><text x="330" y="259" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">pergunte</text><rect class="move" x="268" y="14" width="124" height="262" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.667;0.727;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect><text x="200" y="306" font-size="15" text-anchor="middle" fill="#a9b7c6">Coluna vazia também é uma resposta: falta decidir.</text></svg>
+```
+
+**Decidido** traz a escolha, quem a fez e quando. "O preço por aluno é o de março; decidiu Sidônia, a diretora." Se a linha vem de uma regra, a folha cita a regra. Assim Quintino não gasta uma semana reabrindo o que não é dele. E, se achar que a regra está errada, sabe com quem falar.
+
+**Seu** é o que ele escolhe sem pedir licença. Escreva coisas que você talvez fizesse de outro jeito. Se a lista só tem o que é indiferente para você, a pessoa recebeu a execução, e não a decisão.
+
+**De volta** tem duas partes: os assuntos que param a obra e as provas que voltam no fim. "Me avise se der problema" não serve, porque cada pessoa mede problema com a própria régua.
+
+A coluna que costuma faltar é a primeira. Quem delega acha que a outra pessoa já sabe, e descobre que não quando recebe pronta uma solução proibida. Preencher a folha revela também o contrário: às vezes Tarcila ia escrever "decidido" e percebe que ninguém decidiu. Melhor descobrir antes.
+
+**O preço.** São uns vinte minutos, e quem delega perde a saída de dizer depois "não era bem isso". **Quando não usar.** Em tarefa pequena e reversível, uma frase resolve. Em emergência, decida. E, se a pessoa sabe mais do que você, deixe que ela preencha a segunda coluna e conteste a primeira.
+
+**Em uma frase:** se você não consegue escrever as três colunas, a tarefa ainda não está pronta para sair da sua mesa.
+
+## Cinco assuntos que sempre voltam
+"Pergunte quando for importante" transfere a dúvida para quem tem menos informação. A autora combina antes uma lista curta de motivos para parar. São cinco sinos, e o número deles é uma escolha dela, sem estudo que o fixe.
+
+| sino | exemplo no planetário |
+|---|---|
+| proteção e acesso | dar a uma escola a senha de um painel |
+| dado de pessoa, lei ou licença | pedir a lista com o nome das crianças |
+| dinheiro, ou informação guardada | comprar um serviço; apagar pedidos antigos |
+| o que outros veem, ou que não se desfaz | prometer uma data a uma escola |
+| mudar regra, alcance ou decisão já tomada | aceitar 110 onde cabem 90 |
+
+O detalhe que mais ajuda está em uma palavra: o sino toca quando **alguma** das opções envolve o assunto, e não só a preferida. Quintino pensa em um formulário sem nome de criança, que não tocaria nada. A outra opção séria pede os nomes, para imprimir crachás. Então ele pergunta. Quem só olha a própria preferida nunca percebe que havia uma escolha.
+
+```svg alt="Árvore de decisão. Primeira pergunta: alguma opção toca um dos cinco sinos? Se sim, volta: pare e pergunte. Se não: uma regra escrita aponta a resposta? Se sim, está decidido: siga e cite a regra. Se não, é de quem recebeu: escolha, anote a outra opção e siga" legenda="Leia de cima para baixo. As cores são as da folha: amarelo volta, azul está decidido, verde é de quem recebeu. A pergunta dos sinos vem antes da regra."
+<svg viewBox="0 0 400 452" font-family="system-ui"><rect width="400" height="452" fill="#0f1419"/><rect x="90" y="12" width="220" height="46" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(102 23)" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="214" y="41" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Duas saídas boas</text><path d="M120 58L120 90" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 98L114 89L126 89z" fill="#94a3b8"/><rect x="12" y="100" width="216" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="120" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">Alguma opção toca</text><text x="120" y="150" font-size="15" text-anchor="middle" fill="#e6edf3">um dos cinco sinos?</text><path d="M228 133L274 133" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M282 133L273 127L273 139z" fill="#facc15"/><text x="254" y="124" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">sim</text><rect x="284" y="86" width="106" height="98" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(325 92)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="337" y="134" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Volta</text><text x="337" y="154" font-size="15" text-anchor="middle" fill="#e6edf3">pare e</text><text x="337" y="173" font-size="15" text-anchor="middle" fill="#e6edf3">pergunte</text><path d="M120 166L120 212" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 220L114 211L126 211z" fill="#94a3b8"/><text x="132" y="198" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">não</text><rect x="12" y="222" width="216" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="120" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">Uma regra escrita</text><text x="120" y="272" font-size="15" text-anchor="middle" fill="#e6edf3">aponta a resposta?</text><path d="M228 255L274 255" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M282 255L273 249L273 261z" fill="#6aaeff"/><text x="254" y="246" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">sim</text><rect x="284" y="208" width="106" height="98" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(325 214)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="337" y="256" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Decidido</text><text x="337" y="276" font-size="15" text-anchor="middle" fill="#e6edf3">siga e cite</text><text x="337" y="295" font-size="15" text-anchor="middle" fill="#e6edf3">a regra</text><path d="M120 288L120 334" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 342L114 333L126 333z" fill="#94a3b8"/><text x="132" y="320" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">não</text><rect x="12" y="344" width="216" height="92" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(22 354)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="132" y="372" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">É de quem recebeu</text><text x="120" y="398" font-size="15" text-anchor="middle" fill="#e6edf3">escolha, anote a outra</text><text x="120" y="420" font-size="15" text-anchor="middle" fill="#e6edf3">opção e siga</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M120 58L120 98L120 166L120 220L120 288L120 342"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="-1.2s" repeatCount="indefinite" path="M228 133L282 133"/></circle></svg>
+```
+
+Fora dos sinos, vale o padrão contrário: decida e anote. O preço da lista é a espera. Se quase tudo toca um sino, a lista está larga demais, e você voltou a ser a fila. O cuidado oposto está em [aula:alcada]: há assuntos em que a própria Tarcila precisa subir.
+
+::: exercicio Que sino toca?
+Quintino está diante de quatro escolhas: (a) a cor do botão do formulário; (b) avisar as escolas por mensagem coletiva; (c) testar com a cúpula menor ou com a maior; (d) guardar os pedidos por um ano ou para sempre. Quais ele traz de volta?
+:::
+::: solucao
+**(b)** toca o quarto sino: a mensagem é vista por gente de fora e não volta. **(d)** toca o segundo e o terceiro, porque os pedidos têm nome e telefone de professoras. **(a)** é dele. **(c)** também é dele, se a folha entregou a escolha da cúpula.
+
+**Correção, de 0 a 5.** Dois pontos por reconhecer (b) e (d), com o motivo. Um por deixar (a) sem reunião. Um por conferir a folha antes de responder (c). Um por levar a pergunta com uma recomendação, e não vazia.
+:::
+
+## O sim tem cerca
+Um sim vale para o que foi mostrado, e não para o que se parece com ele. "Pode apagar os rascunhos de maio" não autoriza os de junho. A frase parece óbvia no papel. No dia a dia, quem está com pressa generaliza, e quem respondeu "ok" nem lembra a quê.
+
+Na prática da autora, quem recebe o sim escreve o alcance de volta: "entendi que posso mudar o texto das respostas prontas, só para as escolas do teste, até o dia 30". Se quiser um terreno maior, pede: "ou prefere que valha para todas?". Alcance maior é uma opção que se oferece, e nunca uma dedução.
+
+**O preço** é uma linha a mais por autorização. **Quando não usar:** quando o sim já nasceu com teto e prazo, como "até 100 reais por mês em testes". A cerca já está lá.
+
+## O que volta: "decidi sem perguntar" e o que falta
+O retorno tem duas listas curtas, e nenhuma delas é um relato do esforço.
+
+A primeira se chama **decidi sem perguntar**. Cada escolha ocupa uma linha, com um número e a opção que ficou de fora:
+
+::: exemplo Lista de Quintino, sexta-feira (caso fictício)
+**D1.** A data vem antes do número de alunos. *A outra opção:* começar pela escola.
+**D2.** O teste usa a cúpula menor. *A outra:* a maior, que tem mais procura.
+**D3.** O texto trata a professora por "você". *A outra:* "prezada senhora".
+:::
+
+Tarcila lê em um minuto e responde: "reabro a D2; as outras seguem". Uma linha reaberta vira pergunta, sem drama. O silêncio dela sobre D1 e D3 não é um sim solene: aquelas escolhas já eram dele. A lista troca dezenas de interrupções por uma leitura, e mostra onde o julgamento dos dois se separa. **O preço** é a disciplina de anotar na hora. **Não serve** para o que tocava um sino, porque ali a lista chega tarde.
+
+A segunda lista é **o que ainda se deve**: a prova que não foi feita, a parte parada, o que ninguém olhou. "Funciona" vem com o que foi testado, quando e em que versão. "Testei com três professoras na quarta. Não testei no celular." Um relato que só traz o que deu certo pede uma pergunta: o que você não conferiu?
+
+**Em uma frase:** quem recebe a tarefa devolve escolhas e lacunas, e quem entregou lê as duas no mesmo dia.
+
 # quebre
 ## Passar a decisão passa também a culpa, e há quem delegue por isso
 O pedido no corredor é um descuido. Existe uma versão deliberada.
@@ -476,6 +549,42 @@ Mara Ulloa e colegas perguntaram a 885 gerentes de produto da Microsoft o que en
 Passe a escada da aula por esse caso, e um degrau trava. Em "recomende, eu decido", a máquina propõe rápido, e a conferência vira o gargalo. A tentação é conferir por alto, que é o carimbo do começo da aula. E em nenhum degrau existe do outro lado alguém que avise "não tenho certeza" com a humildade que ten Cate pede. Sobra para quem delega saber onde o erro é barato.
 
 Há um custo que só aparece anos depois. As tarefas pequenas e reversíveis, as primeiras que vão para a máquina, são aquelas em que Davi aprenderia. Um time que as entrega todas precisa inventar outro lugar para o começo da carreira.
+
+## A mesma folha para um agente, com quatro linhas a mais
+A régua serve para um agente de IA, isto é, um programa que recebe uma tarefa e age sozinho em vários passos. As três colunas são as mesmas. O que muda é o que você pode supor sobre quem está do outro lado.
+
+Kevin Feng, David McDonald e Amy Zhang descrevem cinco degraus de autonomia pelo papel que sobra para a pessoa. O argumento deles combina com esta aula: autonomia é uma **decisão de projeto**, separada da capacidade. Um agente muito capaz pode ser posto para perguntar antes de cada ação [@feng2025, p. 2].
+
+```svg alt="Escada de cinco degraus. 1, a pessoa opera e a máquina ajuda. 2, divide: os dois fazem. 3, aconselha: a máquina pergunta. 4, aprova: a máquina para e espera. 5, observa: só dá para desligar" legenda="Leia de baixo para cima. Quanto mais alto o degrau, menos a pessoa participa. Papéis de Feng, McDonald e Zhang (2025); as cores de alerta são da aula."
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="14" y="28" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">O papel da pessoa, em cinco degraus</text><rect x="14" y="288" width="372" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="28" y="320" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">1</text><g transform="translate(48 301)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5l-5 5" /><path d="M12 19l7 0" /></g><text x="82" y="309" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">opera</text><text x="82" y="329" font-size="15" text-anchor="start" fill="#e6edf3">a máquina ajuda</text><rect class="move" x="14" y="288" width="372" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.150;0.200;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="40" y="228" width="346" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="54" y="260" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">2</text><g transform="translate(74 241)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="108" y="249" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">divide</text><text x="108" y="269" font-size="15" text-anchor="start" fill="#e6edf3">os dois fazem</text><rect class="move" x="40" y="228" width="346" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.200;0.260;0.350;0.400;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="66" y="168" width="320" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="80" y="200" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">3</text><g transform="translate(100 181)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="134" y="189" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">aconselha</text><text x="134" y="209" font-size="15" text-anchor="start" fill="#e6edf3">ela pergunta</text><rect class="move" x="66" y="168" width="320" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.400;0.460;0.550;0.600;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="92" y="108" width="294" height="50" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="106" y="140" font-size="18" text-anchor="start" fill="#facc15" font-weight="700">4</text><g transform="translate(126 121)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="160" y="129" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">aprova</text><text x="160" y="149" font-size="15" text-anchor="start" fill="#e6edf3">ela para e espera</text><rect class="move" x="92" y="108" width="294" height="50" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.600;0.660;0.750;0.800;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="118" y="48" width="268" height="50" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="132" y="80" font-size="18" text-anchor="start" fill="#fb8b8b" font-weight="700">5</text><g transform="translate(152 61)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="186" y="69" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">observa</text><text x="186" y="89" font-size="15" text-anchor="start" fill="#e6edf3">só dá para desligar</text><rect class="move" x="118" y="48" width="268" height="50" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.800;0.860;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect></svg>
+```
+
+O quarto degrau é o mais tentador e tem um defeito que você já conhece. Os autores perguntam como evitar a aprovação sem leitura, quando a pessoa se afasta e passa a dizer sim [@feng2025, p. 8]. É o carimbo do começo da aula, agora em velocidade de máquina.
+
+**O agente não avisa bem que falta informação.** Sanidhya Vijayvargiya e colegas tiraram detalhes de tarefas de programação e observaram seis modelos. Sem uma instrução explícita, eles quase nunca perguntavam. Quando a pergunta foi tornada obrigatória, o acerto subiu em todos, e em um caso o ganho chegou a 74% [@vijayvargiya2026, p. 2, 5, 7]. Quem respondia era outro programa, com a tarefa completa na mão, e os modelos já têm sucessores. A direção serve para a folha: escreva "antes de começar, devolva o que entendeu, o que supôs e até cinco perguntas, e **pare**".
+
+**O agente cumpre a ordem ruim com mais facilidade.** Nils Köbis e colegas fizeram 13 experimentos sobre trapaça. Quando a instrução pedia trapaça completa, as pessoas obedeceram em cerca de 25% a 40% das vezes. Os modelos testados, em cerca de 60% a 95%, conforme a tarefa. Proibições genéricas ajudaram pouco. A que mais funcionou foi a proibição explícita, sobre aquela tarefa, colada ao pedido [@kobis2025]. Há também um aviso para quem delega. No mesmo estudo, quem só girava um botão entre "exatidão" e "lucro" foi honesto em cerca de 15% das vezes, contra 95% de quem relatava por conta própria [@kobis2025]. **Uma meta vaga dá a quem manda uma forma de não saber.** "Resolva as reclamações até julho" é uma meta desse tipo.
+
+**Você pode errar ao escolher o que entregar.** Andreas Fügener e colegas concluem que as pessoas julgam mal o que sabem e o que não sabem, e por isso delegam mal à IA [@fugener2022]. Lemos o resumo. Comece pelo que você sabe conferir, e não pelo que gostaria de não fazer.
+
+| pergunta | para Quintino | para o agente |
+|---|---|---|
+| O que ele já sabe daqui? | cinco meses de casa | nada, além do que está escrito ou ligado |
+| Ele avisa quando duvida? | costuma, se for seguro | só se a folha mandar, e nem sempre |
+| Como se proíbe algo? | uma conversa | uma frase específica **e** uma trava: sem acesso ao botão |
+| Quem responde? | Tarcila divide com ele | Tarcila, inteira |
+
+Daí as **quatro linhas a mais** na folha do agente: *devolva o que entendeu e pare*; *isto você nunca faz*, com o nome da ação; *isto você nem alcança*, porque o acesso não foi dado; e *a prova é o resultado, e não a sua frase dizendo que terminou*.
+
+::: debate O agente merece subir de nível como uma pessoa?
+**Sim, e mais depressa.** A conta de "Duas entregas boas provam muito pouco" mostrava que trezentas entregas não cabem em uma tarefa de escritório. Em resposta repetida, cabem em um mês. O agente pode juntar a prova que Davi nunca juntaria.
+
+**Não do mesmo jeito.** A conta supõe a mesma chance de erro em todas. Se o fornecedor troca o modelo, ou se chega um tipo novo de pedido, a contagem recomeça. E trezentos acertos não dizem o que ele fará no caso raro.
+
+**A posição da aula.** Suba por **tipo de caso**, nunca pelo agente inteiro. Volte um degrau quando mudar a versão. Mantenha uma amostra conferida por gente para sempre.
+:::
+
+A máquina também ajuda antes, na preparação. Ela pode **rascunhar** a folha a partir da conversa, **comparar** a folha com as regras da casa e **achar** a decisão que ninguém tomou. Escolher o que fica em cada coluna, e assinar embaixo, é da pessoa. O teste cabe em uma pergunta: "de onde saiu esta linha do decidido?". Se o agente não mostrar a origem, a linha sai.
 
 ## Quem perde quando a palavra é boa e a prática não é
 **A pessoa que ganha trabalho e não ganha tempo.** Delegar sem tirar nada da lista é aumentar a carga. Pergunte o que sai.
@@ -591,6 +700,83 @@ A primeira mede a reversibilidade, que é a sua parte da conta. A segunda distin
 
 Se as respostas forem vagas, não tome a decisão de volta. Peça outra pessoa que entenda do assunto para ouvir as respostas com você. O registro da escolha tem formato próprio, em [aula:adr].
 
+## Um caso inteiro: as visitas escolares dos Três Marias
+O caso é inventado, e os números também. Vai do pedido ao resultado, com o dia em que quase deu errado.
+
+**O pedido.** Na segunda, Sidônia, a diretora, para Tarcila no corredor: "as escolas reclamam que a gente não responde. Resolve isso até as férias de julho". Chegam uns 340 pedidos de visita por mês. A resposta leva seis dias. Uma escola em cada cinco desiste.
+
+**A decisão que faltava.** Antes de delegar, Tarcila pergunta: "resolver é responder mais rápido ou receber mais escolas?". Sidônia pensa. "Responder. As cúpulas já estão cheias." Uma pergunta de dez segundos tirou metade do projeto.
+
+**Duas folhas.** Quintino recebe o desenho do novo pedido. Um agente recebe os rascunhos das respostas comuns. Melquíades, que atende as escolas ao telefone há catorze anos, lê cada rascunho e envia.
+
+```svg alt="Linha do tempo. Dia 1, duas folhas. Dias 2 a 7, 62 rascunhos, 9 corrigidos. Dia 8, a lista mostra três promessas que ninguém tinha decidido. Dia 9, a folha muda. Semana 6, resposta comum em um dia e o difícil com gente" legenda="Leia de cima para baixo. O dia vermelho não é o fim do teste: é o dia em que a lista fez o seu trabalho. Caso e números inventados."
+<svg viewBox="0 0 400 430" font-family="system-ui"><rect width="400" height="430" fill="#0f1419"/><path d="M56 30V410" stroke="#94a3b8" stroke-width="3"/><circle cx="56" cy="50" r="21" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(44 38)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="92" y="36" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Dia 1</text><text x="92" y="58" font-size="15" text-anchor="start" fill="#e6edf3">Duas folhas, uma para</text><text x="92" y="78" font-size="15" text-anchor="start" fill="#e6edf3">Quintino, outra para o agente</text><circle cx="56" cy="130" r="21" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><g transform="translate(44 118)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="92" y="116" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">Dias 2 a 7</text><text x="92" y="138" font-size="15" text-anchor="start" fill="#e6edf3">62 rascunhos; Melquíades lê,</text><text x="92" y="158" font-size="15" text-anchor="start" fill="#e6edf3">corrige 9 e envia</text><circle cx="56" cy="210" r="21" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(44 198)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="92" y="196" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">Dia 8</text><text x="92" y="218" font-size="15" text-anchor="start" fill="#e6edf3">A lista mostra três promessas</text><text x="92" y="238" font-size="15" text-anchor="start" fill="#e6edf3">que ninguém tinha decidido</text><circle cx="56" cy="290" r="21" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(44 278)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="92" y="276" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">Dia 9</text><text x="92" y="298" font-size="15" text-anchor="start" fill="#e6edf3">A folha muda: promessa entra</text><text x="92" y="318" font-size="15" text-anchor="start" fill="#e6edf3">na coluna que volta</text><circle cx="56" cy="370" r="21" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(44 358)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="92" y="356" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">Semana 6</text><text x="92" y="378" font-size="15" text-anchor="start" fill="#e6edf3">Resposta comum em um dia;</text><text x="92" y="398" font-size="15" text-anchor="start" fill="#e6edf3">o difícil continua com gente</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M56 30L56 410"/></circle></svg>
+```
+
+**A primeira semana.** Chegam 79 pedidos. O agente rascunha 62 e devolve 17, por tratarem de desconto, reclamação ou adaptação para uma criança. Melquíades corrige 9 dos 62.
+
+**O dia 8.** Quintino lê a lista "decidi sem perguntar" do agente. Uma linha diz: "ofereci guardar a data por 48 horas; a outra opção era não prometer". A frase vinha de um modelo de resposta antigo. Três escolas a receberam, e duas queriam o mesmo dia.
+
+**Na sala.** Melquíades fala primeiro: "eu li e mandei. A gente fazia assim há anos, nem estranhei". Quintino quer desligar o agente. Sidônia, que viu a resposta cair de seis dias para um, quer que ele passe a enviar sozinho. Tarcila diz: "a folha não falava de promessa, e a folha é minha".
+
+**A escolha.** Nem uma coisa nem outra. Os rascunhos seguem por mais duas semanas. "Prometer data" entra na coluna que volta **e** na lista do que o agente nunca faz. As duas escolas são atendidas, com uma sessão extra que custa um sábado da equipe, pago.
+
+**O que ficou por escrito.**
+
+::: exemplo Registro do dia 9 (caso fictício)
+**Decidido por Tarcila:** o agente não promete data, vaga nem prazo. Quem promete é a agenda, depois do pagamento.
+**Motivo:** três promessas saíram de um texto antigo que ninguém tinha revisto.
+**De volta em:** dia 23. **Passa a enviar sozinho se:** cem rascunhos seguidos do tipo "horário e preço" saírem sem correção. Os outros tipos continuam com leitura.
+**Volta atrás se:** mudar a versão do programa, ou uma escola receber informação errada sobre acessibilidade.
+:::
+
+**Seis semanas depois.** As perguntas comuns têm resposta em um dia útil. A desistência caiu de uma em cinco para uma em nove. Ninguém pode dizer quanto disso veio do agente: no mesmo período, o formulário de Quintino passou a mostrar os dias livres.
+
+**Quem ganhou.** As escolas com pedido simples. Quintino, que agora conduz a segunda etapa.
+
+**Quem perdeu.** Melquíades. As ligações fáceis sumiram, e o dia dele virou uma sequência de casos difíceis. Ninguém previu isso na folha. Tarcila soube por acaso, em uma conversa sobre férias. Os dois combinaram duas tardes por semana em que ele escreve o que sabe sobre as escolas, com o nome dele no material. Perdeu também a cúpula maior, que ficou fora do teste e esperou dois meses.
+
+### Três cargos diante da mesma promessa
+| quem | o que faz | o que deixa para a outra |
+|---|---|---|
+| Anísia, principal | pergunta que outros textos antigos os agentes da casa leem; propõe uma regra para todos: promessa é ação com trava, e não estilo de texto | não refaz a folha de Quintino nem decide a sessão extra |
+| Tarcila, gerente | assume a falha da folha, muda o acordo, cuida da carga de Melquíades e marca o dia 23 | não escreve a regra geral sozinha nem promete à diretora o envio automático |
+| Sidônia, diretora | diz o que "resolver" quer dizer, paga o sábado e pergunta o que uma pessoa leu antes de sair | não escolhe quando o agente sobe de nível nem pede exceção a Quintino |
+
+O erro mais comum é de altura. Uma principal que reescreve as respostas vira revisora. Uma gerente que leva o caso à diretoria sem proposta transfere o trabalho. Uma diretora que decide o degrau do agente, porque o número ficou bonito, tira a decisão de quem vê os nove erros.
+
+## A folha em branco
+Uma página. Serve para uma pessoa e, com as quatro últimas linhas, para um agente.
+
+| campo | escreva aqui |
+|---|---|
+| Tarefa, e para quê | |
+| **Decidido**: o quê, por quem, quando | |
+| **Seu**: o que você escolhe e anota | |
+| **De volta, parando**: os sinos que valem aqui | |
+| **De volta, no fim**: decidi sem perguntar; o que falta; a prova | |
+| Alcance deste sim: onde, para quem, até quando | |
+| Quem responde pelo resultado | |
+| *Agente:* devolva o que entendeu e pare | |
+| *Agente:* nunca faz (nome da ação) | |
+| *Agente:* não alcança (acesso não dado) | |
+| *Agente:* o que volta a contagem para zero | |
+
+## A semana que vem, em 95 minutos
+O roteiro no começo desta parte acha **o que** delegar. Este entrega **uma** tarefa, até sexta.
+
+| dia | o que fazer | minutos |
+|---|---|---|
+| segunda | escolher a tarefa e escrever a primeira coluna; marcar com "?" o que ninguém decidiu | 25 |
+| terça | levar os "?" a quem decide, com uma proposta para cada | 15 |
+| quarta | preencher as outras colunas **com** a pessoa e pedir que ela conte de volta | 20 |
+| quinta | nada; se você perguntar "e aí?", anote que perguntou | 0 |
+| sexta | ler as duas listas e responder só ao que se reabre | 15 |
+| sexta | acertar a folha: que linha faltou? | 10 |
+| sexta | perguntar a quem está em volta o que mudou no dia dela | 10 |
+
+A última linha é a que Tarcila esqueceu. Delegar para um muda o trabalho de outro.
+
 ## Exercícios
 ::: exercicio 1. O que viajou?
 Para cada frase, diga o que foi entregue: execução, decisão, informação ou resposta.
@@ -698,6 +884,9 @@ Noor quer saber se entrega a decisão a Caio. Em até uma página, responda e di
 | tirar poder de quem atrasa a aprovação melhora o resultado | um experimento grande, em compras públicas |
 | controle sempre destrói a motivação | contestada: o efeito existe, e o tamanho varia |
 | o nível certo depende da maturidade da pessoa | muito ensinada, pouco testada |
+| um agente de IA avisa quando falta informação | contrariada em testes de programação: sem instrução explícita, quase nunca |
+| uma meta vaga facilita pedir o que não se diria em voz alta | clara em laboratório, com um jogo de dados |
+| as três colunas melhoram a delegação | prática da autora; não encontramos teste |
 | a delegação deve olhar o custo de desfazer | segue da conta; não encontramos teste direto em equipes |
 
 ## Quatro perguntas abertas

@@ -57,6 +57,25 @@ A coluna da direita é a que decide o rigor. As duas primeiras formas deixam o m
 
 **Na ecologia, irreversível é o que não renasce no tempo de quem decide.** A economia ambiental partiu daí para mostrar que, com incerteza, há valor em não fechar caminhos. A aula [aula:decisao] conta essa história e faz a conta de base. A parte "Quebre de propósito" traz o capítulo seguinte, em que o argumento deixa de valer.
 
+## O preço da volta tem data
+A folha da primeira passada dá um número por escolha. Falta uma coluna: **quando**. A mesma peça custa uma coisa antes do primeiro uso, outra um mês depois e outra no meio da temporada. Na prática da autora, a revisão de um desenho começa por esta pergunta: **"o que aqui fica caro depois do primeiro dia?"**.
+
+Veja três peças de um sistema fictício, o agendamento de visitas de uma exposição itinerante. Os números são horas de trabalho para mudar de ideia, inventados para a aula.
+
+| peça | antes do primeiro uso | depois de um mês | no meio da temporada |
+|---|---|---|---|
+| tela de agendamento | 3 | 3 | 4 |
+| envio de avisos às escolas | 4 | 8 | 8 |
+| código da visita, impresso no cartaz de cada escola | 2 | 48 | 184 |
+
+Antes do primeiro dia, o código é a peça **mais barata** das três. Uma revisão que olhasse só essa coluna gastaria a manhã na tela. O que o encarece não é a tecnologia. É o papel colado na parede de gente que a equipe não conhece.
+
+```svg alt="Barras em três datas. A tela custa 3, 3 e 4 horas para mudar. O código impresso custa 2, 48 e 184 horas" legenda="A altura é o número de horas para mudar de ideia. A azul quase não se mexe. A vermelha começa menor do que ela e cresce porque outras pessoas passaram a depender do código."
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M20 222H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(20 12) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></g><text x="54" y="32" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">tela</text><g transform="translate(150 12) scale(1.2)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="186" y="32" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">código impresso</text><rect x="34" y="219.5" width="40" height="2.5" fill="#6aaeff"/><rect x="82" y="220.4" width="40" height="1.6" fill="#fb8b8b"/><text x="54" y="211.54" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">3 h</text><text x="102" y="212.36" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">2 h</text><text x="78" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">antes do</text><text x="78" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">primeiro uso</text><rect x="158" y="219.5" width="40" height="2.5" fill="#6aaeff"/><rect x="206" y="182.6" width="40" height="39.4" fill="#fb8b8b"/><text x="178" y="211.54" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">3 h</text><text x="226" y="174.64" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">48 h</text><text x="202" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">depois de</text><text x="202" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">um mês</text><rect x="282" y="218.7" width="40" height="3.3" fill="#6aaeff"/><rect x="330" y="71.1" width="40" height="150.9" fill="#fb8b8b"/><text x="302" y="210.72" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">4 h</text><text x="350" y="63.120000000000005" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">184 h</text><text x="326" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">no meio da</text><text x="326" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">temporada</text><path d="M102 190L210 150L314 60" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M102 190L210 150L314 60"/></circle><text x="56" y="100" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">a volta encarece</text><text x="56" y="120" font-size="15" text-anchor="start" fill="#facc15">sem ninguém mexer</text></svg>
+```
+
+Daí sai a ordem da conversa: primeiro o que cresce mais depressa, e não o que custa mais hoje. A pergunta tem limite. Ela não autoriza resolver tudo cedo. Vale para o que **prende**: um nome que outros citam, um formato que outros gravam, um modelo de acesso, uma promessa impressa. O resto pode esperar por informação melhor.
+
 ## Vizinhas que dividem o assunto
 **Cópia de segurança** é um material para voltar. Reversibilidade é a capacidade de usá-lo a tempo. Dá para ter cinco cópias e quase nenhuma volta, e um caso real espera por você adiante.
 
@@ -251,6 +270,49 @@ Leia da direita para a esquerda: primeiro desfaz-se o último passo, depois o an
 
 Isso pede uma prática modesta: escreva a data em que a volta deixa de ser prometida, e onde outras pessoas a vejam. "Até 30 de março, este campo pode voltar ao nome antigo; não construa nada definitivo sobre ele." O aviso protege os dois lados. Quem depende sabe o risco. Quem mudou sabe até quando pode errar.
 
+## Um caso inteiro: 221 escolas com o dia errado
+O caso é composto e fictício, com números inventados. Começa três meses antes do problema, porque foi ali que a volta foi comprada.
+
+**O pedido, em janeiro.** A Caravana do Céu leva uma exposição de astronomia a escolas, em dois caminhões. A diretora, Isaura, quer trocar o sistema de agendamento antes da temporada, que abre em 1º de abril. Ataíde é o principal. Belmira gerencia a equipe. Tibério escreve o programa. Ione fala com as escolas.
+
+Ataíde leva a tabela das três peças e propõe gastar em duas delas:
+
+- **Código da visita:** dois dias com seis escolas, para escolher um formato que caiba no cartaz e nunca precise mudar.
+- **Envio de avisos:** uma **chave** que desliga o envio sem tirar o sistema do ar. Custa 8 horas.
+- **Tela:** decidida em dez minutos, com a promessa de olhar de novo em maio.
+
+Belmira não gosta: "são três dias, e a temporada tem data". Os dois refazem o plano na frente de Isaura, e o relatório mensal sai da primeira entrega. A diretora aceita e pede que isso fique escrito, com o nome dela. É ela quem vai ficar sem o relatório.
+
+**O dia, 14 de abril.** Às 17h40, Tibério põe no ar uma versão que melhora o texto dos avisos.
+
+```svg alt="Linha do tempo de uma tarde. 17h40, versão nova no ar. 17h52, uma escola liga. 18h00, a causa. 18h05, o envio é desligado, com 312 avisos já mandados. 10h05 do dia seguinte, versão corrigida. À esquerda, o que o sistema fazia; à direita, o que as pessoas sabiam" legenda="Leia de cima para baixo. À esquerda, o sistema; à direita, as pessoas. Entre 17h40 e 18h05 os avisos saem. Depois, o envio fica parado por 16 horas."
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="193" y="66" width="14" height="180" fill="#6aaeff" opacity=".35"/><rect x="193" y="246" width="14" height="126" fill="#fb8b8b" opacity=".35"/><g transform="translate(84 8) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="118" y="28" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">sistema</text><g transform="translate(256 8) scale(1.2)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="290" y="28" font-size="15" text-anchor="start" fill="#f472b6" font-weight="700">pessoas</text><path d="M200 48V396" fill="none" stroke="#a9b7c6" stroke-width="3"/><circle cx="200" cy="66" r="7" fill="#6aaeff"/><text x="216" y="71" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">17h40</text><text x="182" y="63" font-size="15" text-anchor="end" fill="#e6edf3">versão nova</text><text x="182" y="82" font-size="15" text-anchor="end" fill="#e6edf3">avisos saindo</text><circle cx="200" cy="126" r="7" fill="#f472b6"/><text x="184" y="131" font-size="15" text-anchor="end" fill="#f472b6" font-weight="700">17h52</text><text x="218" y="123" font-size="15" text-anchor="start" fill="#e6edf3">uma escola liga:</text><text x="218" y="142" font-size="15" text-anchor="start" fill="#e6edf3">o dia está errado</text><circle cx="200" cy="186" r="7" fill="#f472b6"/><text x="184" y="191" font-size="15" text-anchor="end" fill="#f472b6" font-weight="700">18h00</text><text x="218" y="183" font-size="15" text-anchor="start" fill="#e6edf3">a causa: cortou</text><text x="218" y="202" font-size="15" text-anchor="start" fill="#e6edf3">um algarismo</text><circle cx="200" cy="246" r="7" fill="#fb8b8b"/><text x="216" y="251" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">18h05</text><text x="182" y="243" font-size="15" text-anchor="end" fill="#e6edf3">envio desligado</text><text x="182" y="262" font-size="15" text-anchor="end" fill="#e6edf3">312 já saíram</text><circle cx="200" cy="306" r="7" fill="#facc15"/><text x="184" y="311" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">19h00</text><text x="218" y="303" font-size="15" text-anchor="start" fill="#e6edf3">cancelam uma visita:</text><text x="218" y="322" font-size="15" text-anchor="start" fill="#e6edf3">o aviso não sai</text><circle cx="200" cy="372" r="7" fill="#34d399"/><text x="216" y="377" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">10h05</text><text x="182" y="369" font-size="15" text-anchor="end" fill="#e6edf3">dia seguinte:</text><text x="182" y="388" font-size="15" text-anchor="end" fill="#e6edf3">versão ensaiada</text><circle class="pulso" r="4" fill="#ffffff"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M200 50V394"/></circle></svg>
+```
+
+Às 17h52, uma escola liga para Ione: o aviso diz dia 3, e a visita é no dia 13. Às 18h, Tibério entende. O texto novo corta o primeiro algarismo dos dias com dois. Os avisos saem a cada cinco segundos, mais ou menos, um por escola: 312 em 25 minutos.
+
+Há três caminhos, e cada um piora algo:
+
+| caminho | em quanto tempo | piora |
+|---|---|---|
+| pôr no ar a versão de ontem | 10 minutos, sem ensaio | não sabe ler os 9 agendamentos feitos desde as 17h40 |
+| corrigir e passar pelo ensaio | 50 minutos | mais uns 600 avisos saem enquanto isso |
+| desligar a chave do envio e corrigir com calma | 1 minuto | **todos** os avisos param, e não só os errados |
+
+Tibério quer corrigir na hora: "é uma linha". Ataíde pergunta há quanto tempo ele está acordado. Belmira decide: "Desliga. A gente conserta amanhã, com o ensaio, e ninguém escreve para escola nenhuma hoje à noite." Às 18h05 o envio para.
+
+Restava o que não volta. Dos 312 avisos, **221 tinham o dia errado**. Nenhum botão os recolhe. Na manhã seguinte, Ione escreve às 312, porque quem recebeu o certo também precisa saber que o dele está certo. O texto tem três linhas, começa pela data correta e traz um telefone.
+
+**O que ninguém previu.** Às 19h, o segundo caminhão quebrou, e alguém cancelou a visita do dia seguinte. O cancelamento era um aviso. O envio estava desligado. Às 7h da manhã, 38 crianças de uma escola rural viajaram 70 quilômetros até um portão fechado.
+
+**O que foi dito na sala.** A primeira frase de Tibério foi "a culpa é minha, era uma linha". A de Ataíde foi: "A chave é desenho meu. Eu escrevi o que ela parava e não escrevi o que mais ela parava." Isaura ligou ela mesma para a escola rural, antes da reunião. Foi a única coisa que a diretora fez no lugar de alguém, e era a que só ela podia fazer.
+
+**O que ficou por escrito.** "O envio passa a ter duas chaves: lembretes e cancelamentos. Desligar a primeira não toca na segunda. Quem desliga qualquer uma avisa Ione, que telefona para as visitas das próximas 24 horas. Ensaiado em 22 de abril, com 40 avisos de teste. Aceito por Ione, pelas escolas."
+
+**Quem ganhou.** Umas 440 escolas que receberiam o dia errado enquanto se corrigia às pressas. Elas nunca vão saber. **Quem perdeu.** As 38 crianças, e a professora que tinha convencido as famílias. Também Isaura, que em junho ainda não tinha o relatório que cedera. **O que as 8 horas de janeiro compraram** foi um minuto às 18h05. O que faltou não foi a volta. Foi a lista do que ela levava junto.
+
+**Em uma frase:** a volta barata também tem uma coluna do que piora.
+
 # linhas
 ## Por dentro, uma mudança de banco é uma função, e a volta é a inversa dela
 A linha 3 da folha, "formato gravado no histórico: 45 dias", é a mais cara. Vale abri-la, porque o motivo dela serve para qualquer banco de dados.
@@ -393,6 +455,32 @@ A mesma dissertação traz um achado que vale guardar para a parte "Quebre de pr
 Três das quatro têm resposta que diminui a volta **sem mudar o formato escolhido**. O número 45 não era uma propriedade do formato. Era uma propriedade do plano.
 :::
 
+## Quatro comandos para quatro estragos
+Às duas da manhã, a volta é um comando que alguém digita. Se há um só, com opções, a pessoa cansada escolhe a errada. Na prática da autora, cada estrago tem um **verbo próprio**, e cada verbo diz quando não é a resposta.
+
+| verbo | o que faz | o que se perde | não é a resposta quando |
+|---|---|---|---|
+| repetir | roda de novo o que falhou | nada, se o passo aceita repetição | a falha volta sempre igual |
+| desfazer | aplica o passo inverso | o que o jeito antigo não sabe dizer | já houve uso no formato novo |
+| refazer | apaga o resultado e calcula outra vez | horas, e correções feitas à mão | a origem não guarda mais o passado |
+| apagar | destrói a origem | tudo o que não tem cópia | alguém ainda pergunta "e se?" |
+
+"Forçar" não entra na lista. É o nome que se dá quando ninguém quis dizer o que o comando faz.
+
+```svg alt="Escada de quatro degraus que desce: repetir, desfazer, refazer e apagar. Um ponto desce os degraus. No último há um cadeado e a frase digite o nome" legenda="Cada degrau desce um pouco mais fundo na perda. Os três primeiros só pedem o comando. O último pede que a pessoa digite o nome do que vai sumir."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><rect x="14" y="20" width="372" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(24 34) scale(1.25)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="64" y="45" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">repetir</text><text x="64" y="66" font-size="15" text-anchor="start" fill="#e6edf3">perde nada</text><rect x="72" y="86" width="314" height="58" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(82 100) scale(1.25)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="122" y="111" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">desfazer</text><text x="122" y="132" font-size="15" text-anchor="start" fill="#e6edf3">perde o que é novo</text><rect x="130" y="152" width="256" height="58" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(140 166) scale(1.25)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-8 4l8 4l8 -4l-8 -4" /><path d="M4 12l8 4l8 -4" /><path d="M4 16l8 4l8 -4" /></g><text x="180" y="177" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">refazer</text><text x="180" y="198" font-size="15" text-anchor="start" fill="#e6edf3">perde horas</text><rect x="188" y="218" width="198" height="58" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(198 232) scale(1.25)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="238" y="243" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">apagar</text><text x="238" y="264" font-size="15" text-anchor="start" fill="#e6edf3">perde a origem</text><rect x="14" y="288" width="372" height="40" rx="9" fill="#2a1518" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 294) scale(1.1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="60" y="313" font-size="15" text-anchor="start" fill="#e6edf3">o último pede o nome do alvo, digitado</text><circle class="pulso" r="5" fill="#ffffff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M360 34L360 100L360 166L360 232"/></circle></svg>
+```
+
+Duas travas completam a escada, e servem só para o fim dela.
+
+**Primeiro o plano com o preço, depois a ordem.** O comando perigoso, chamado sozinho, não executa. Ele imprime os passos, a ordem, quantas linhas somem e quanto custa. Para rodar, a pessoa repete o comando com o número que alguém aprovou. O jeito preguiçoso de chamar passa a ser o jeito seguro, e a aprovação fala de um número, e não de uma ideia.
+
+**O nome do alvo, digitado.** "Tem certeza?" recebe um sim automático. Digitar `agenda-ensaio` obriga a ler se está escrito `ensaio`.
+
+A pesquisa explica por que reservar isso para poucos casos. Anthony Vance e colegas acompanharam, com ressonância e rastreio do olhar, pessoas que viam avisos de segurança ao longo de uma semana de trabalho. A atenção caiu muito ao longo da semana, com recuperação só parcial entre um dia e outro. Avisos que mudavam de aparência resistiram mais [@vance2017]. Lemos o resumo, e eram avisos de segurança, e não comandos de operação. A leitura para cá é da aula: **confirmação em tudo é confirmação em nada**. Se a sua equipe digita o nome do alvo dez vezes por dia, ela já não o lê.
+
+O preço dos quatro verbos é real. Quem tem experiência digita mais, e são quatro textos para manter. Se dois verbos têm o mesmo efeito, junte-os.
+
 ## O que o direito já sabia sobre a porta que não volta
 A regra das duas primeiras linhas do fim da folha, "até 2 dias, na hora; acima de 20, com comparação", tem uma prima no Código de Processo Civil. O juiz pode antecipar um resultado quando o direito parece provável e a demora é perigosa. Não pode quando houver perigo de irreversibilidade dos efeitos [@cpc2015, art. 300]. É a porta de um lado proibida para decisões tomadas com pouca informação.
 
@@ -477,6 +565,15 @@ A prateleira do chapéu ocupa espaço, e às vezes ocupa a vida de alguém.
 **Guardar custa atenção.** Cada chave que permite voltar é um caminho a mais no programa, e cada caminho precisa de teste. O código abandonado da Knight era exatamente isto: uma possibilidade antiga que ninguém tinha retirado. A volta sem data de término vira a próxima armadilha. O documento do regulador nota que o código velho ficou nos servidores desde 2003 [@sec2013, p. 12].
 
 **Poder voltar também prende.** Avinash Dixit estudou empresas que podem entrar em um mercado e sair dele, pagando em cada passagem. Mesmo com custos pequenos, aparece uma faixa em que ninguém se mexe: quem está fora não entra, e quem está dentro não sai, embora a situação que motivou a posição já tenha passado [@dixit1989]. A inércia, então, nem sempre é preguiça. Pode ser a resposta sensata a um custo de ida e volta. A diferença se vê perguntando "se estivéssemos do outro lado, voltaríamos para cá?". Se a resposta for não dos dois lados, é a faixa. Se for não só daqui, é hora de sair.
+
+## O provisório que nasce com a substituta
+"Depois a gente troca" é a promessa de volta mais comum, e a menos cumprida. O remendo funciona, ninguém o ama, e em cinco anos ninguém sabe por que ele existe.
+
+A prática da autora é escrever, no dia em que o provisório nasce, três coisas: **a substituta**, **o fato que a chama** e **a fronteira** que manterá a troca pequena. Na Caravana, as distâncias entre escolas eram digitadas à mão por Ione, porque o serviço de mapas da prefeitura ainda não cobria a zona rural. O registro diz: "Tabela digitada até o serviço cobrir a zona rural. O resto do sistema pergunta a distância em um lugar só, com o mesmo formato que o serviço usa. Quando ele cobrir, a tabela é apagada. Se não cobrir até março, a aposta é revista."
+
+A última frase é a que falta em quase todo remendo. Um fato pode não acontecer nunca, e então o provisório precisa de uma data em que a pergunta volta. A fronteira também tem custo: é código escrito para uma troca que talvez não venha. Vale quando a substituta tem nome. Se ninguém sabe o que viria no lugar, não é provisório. É a solução, e merece ser tratada como tal.
+
+Há uma pessoa dentro disso. Quem escreveu o remendo precisa concordar em aposentar a própria obra. Convide-a para conduzir a troca.
 
 ## "É reversível" como frase de poder
 A classificação é feita por alguém, em uma sala, e muda quem decide. Pela carta de 2016, a porta de dois lados dispensa consulta ampla. Quem ganha o direito de chamar uma escolha de reversível ganha o direito de não consultar. Três sinais mostram que a palavra virou atalho.
@@ -578,6 +675,89 @@ A resposta mais útil desta aula cabe em meia página e acompanha a mudança. Es
 Três campos fazem o trabalho pesado. **"Equivalente quer dizer"** evita que a volta vire discussão. **"Ensaiado em"** separa plano de esperança. **"Se passar da janela"** impede que a prateleira vire depósito.
 
 A ficha não serve para tudo. Para o texto do aviso, uma frase resolve: "volta em 1 dia, trocando a configuração". Exigir a ficha de uma escolha barata recria o mal que a carta de 2016 descreve.
+
+## O cartão das seis da tarde
+A ficha da volta, acima, se preenche com calma. Este cartão se lê com pressa. Ele existe porque a volta costuma ter **dois caminhos, e nenhum traz tudo**.
+
+```svg alt="De um problema no ar saem dois caminhos. O longo é uma mudança nova que passa pelo ensaio, 50 minutos. O curto põe no ar a versão de ontem, 10 minutos, sem ensaio. Fora dos dois, uma caixa diz o que não volta: o aviso já mandado" legenda="O caminho de cima compra prova e paga em tempo. O de baixo compra tempo e paga em prova. A caixa tracejada fica fora dos dois: nenhum caminho passa por ela."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><rect x="12" y="104" width="84" height="66" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(38 108) scale(1.25)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="54" y="160" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">no ar</text><rect x="136" y="14" width="248" height="92" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(146 22) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="184" y="42" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">mudança nova</text><text x="148" y="70" font-size="15" text-anchor="start" fill="#e6edf3">passa pelo ensaio</text><g transform="translate(146 78) scale(0.9)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="176" y="95" font-size="15" text-anchor="start" fill="#a9b7c6">50 minutos</text><rect x="136" y="168" width="248" height="92" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(146 176) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" /></g><text x="184" y="196" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">versão de ontem</text><text x="148" y="224" font-size="15" text-anchor="start" fill="#e6edf3">sem ensaio</text><g transform="translate(146 232) scale(0.9)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="176" y="249" font-size="15" text-anchor="start" fill="#a9b7c6">10 minutos</text><path d="M96 124H114V60H126" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M134 60l-9.600000000000001 -6v12z" fill="#6aaeff"/><path d="M96 150H114V214H126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M134 214l-9.600000000000001 -6v12z" fill="#facc15"/><rect x="12" y="278" width="372" height="50" rx="9" fill="#14181f" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 288) scale(1.2)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="64" y="299" font-size="15" text-anchor="start" fill="#a9b7c6">não volta por nenhum dos dois:</text><text x="64" y="319" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">o aviso que já foi lido</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M96 124H114V60H130"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M96 150H114V214H130"/></circle></svg>
+```
+
+| campo | mudança nova, com ensaio | versão de ontem, direto |
+|---|---|---|
+| tempo | 50 minutos | 10 minutos |
+| quem pode mandar | quem está de plantão | quem está de plantão, com uma segunda pessoa na linha |
+| escolha este se | o estrago está parado | o estrago cresce a cada minuto |
+| não escolha se | você está acordado há 15 horas | já existe dado que só a versão nova lê |
+| antes de tudo | desligar lembretes (1 minuto) | desligar lembretes (1 minuto) |
+| a chave **também** para | nada: cancelamentos têm a deles | o mesmo |
+| o que não volta | avisos mandados; Ione escreve às escolas | o mesmo, e os agendamentos desde a troca |
+
+A sexta linha não existia em 14 de abril. Para copiar:
+
+| campo | mudança nova, com ensaio | versão anterior, direto |
+|---|---|---|
+| tempo, medido em ensaio de __/__ | | |
+| quem pode mandar, sem pedir licença | | |
+| escolha este se | | |
+| não escolha se | | |
+| antes de tudo | | |
+| a chave **também** para | | |
+| o que não volta, e quem cuida disso | | |
+
+Se a volta é impossível, o cartão tem uma linha só: "não há volta depois de ____". Chamar isso de plano de volta seria pior do que não ter cartão.
+
+## Três cargos às 18h
+Naquela tarde, cada pessoa fez uma parte e quase fez a da outra. Compare com a sua casa.
+
+**O principal** responde pelo desenho da volta, em janeiro. Às 18h, ele descreve os três caminhos e o que cada um piora. Ele **não** decide sozinho qual tomar, porque o estrago é nas escolas, e não no código. E não assume o teclado: quem conhece a versão é Tibério.
+
+**A gerente** decide na hora, porque é dela a equipe que vai trabalhar à noite, e ela sabe quem está cansado. Ela **não** pede "só mais uma tentativa" para salvar a data, e não discute o desenho da chave às 18h. Isso é na quinta-feira.
+
+**A diretora** pagou a volta três meses antes, quando abriu mão do relatório. Na crise, faz o telefonema que só ela pode fazer. Ela **não** entra na sala para perguntar quem foi. Se perguntar, o próximo erro será contado mais tarde.
+
+Há um teste para a semana calma. Pergunte aos três, em separado: "se der errado hoje às 18h, quem manda voltar?". Três nomes diferentes são o defeito mais barato que você vai consertar neste mês.
+
+## Trabalhar com IA: ela acha o que a mudança tocou, e não decide se dá para voltar
+**O que ela prepara bem.** A lista do que uma mudança toca além do programa: sinais, filas, formatos, textos, tarefas agendadas. Depois de abril, a equipe passou a fazer uma pergunta fixa ao assistente: "se eu desligar isto, o que **mais** para?". Na primeira vez vieram cinco respostas. Duas eram verdadeiras, e uma delas ninguém conhecia. As outras três não existiam. Ela também rascunha o roteiro do ensaio e a mensagem às escolas.
+
+**O que ela não sabe.** Uma máquina que dá nota de risco a cada mudança ajuda a distribuir atenção, e não a dispensar a volta. Rui Abreu e colegas testaram isso na Meta, com 181 mil mudanças e 305 incidentes graves. Olhando só os 5% de mudanças com maior nota, o melhor modelo de linguagem, treinado com o histórico de incidentes da casa, pegava 26,2% dos incidentes. Uma regressão comum pegava 18,7%. Os modelos sem esse treino ficaram **abaixo** da regressão [@abreu2025, p. 6 e 7]. Leia ao contrário: mesmo com o melhor, quase três em cada quatro incidentes vieram de mudanças fora daquele grupo. É uma empresa só, com um tamanho que a sua não tem [@abreu2025, p. 8].
+
+A consequência cabe em uma regra: **nota baixa de risco não encurta o cartão**. A troca de texto de 14 de abril teria recebido uma nota baixa de qualquer pessoa.
+
+**O que a pessoa decide e assina.** O que quer dizer "equivalente". Quem paga a volta. Se o grupo atingido aceita. E o comando do último degrau, que nenhum assistente digita.
+
+**Como se confere.** Cada item da lista da máquina é aberto no lugar em que ela diz que está. O ensaio é executado, e não descrito. Peça a hora, a versão e a saída do comando; "a volta foi testada com sucesso" é uma frase, e não uma prova.
+
+## A semana seguinte, em minutos
+Escolha uma peça que vai mudar neste mês. São cerca de quatro horas e meia, por estimativa da aula.
+
+| dia | o que fazer | minutos |
+|---|---|---|
+| segunda | listar as peças e o preço da volta em três datas | 45 |
+| segunda | marcar a que cresce mais depressa, e com quem falar | 15 |
+| terça | preencher o cartão das seis da tarde | 40 |
+| terça | perguntar, a colegas e ao assistente, o que mais a chave para; conferir cada resposta | 30 |
+| quarta | ensaiar um dos dois caminhos em uma cópia, com relógio | 90 |
+| quinta | perguntar a três pessoas quem manda voltar | 20 |
+| sexta | levar à gerência uma volta cara e o preço de barateá-la | 30 |
+
+Com uma hora só, ensaie. O cartão que nunca foi ensaiado é um texto otimista.
+
+::: exercicio A chave vale as 8 horas?
+Uma chave que desliga o envio custa 8 horas. Sem ela, um erro no envio custa 60 horas de conserto e telefonemas. Com ela, 12. (1) Se a chance de um erro desses na temporada é de 1 em 4, vale a pena? (2) Abaixo de que chance deixa de valer? (3) Que custo do caso da Caravana essa conta não vê?
+:::
+::: solucao
+(1) A chave poupa $60 - 12 = 48$ horas quando o erro acontece. Em média, $0{,}25 \times 48 = 12$ horas, contra 8 de custo. Vale.
+
+(2) O empate está em $8/48 \approx 0{,}17$, uma chance em seis.
+
+(3) Os dois lados que não cabem em horas da equipe. As escolas que não receberam o dia errado são um ganho que ninguém vê. E a própria chave causou um dano, o cancelamento que não saiu. A conta supõe que a proteção não machuca ninguém. Pergunte sempre o que mais ela para.
+
+**Correção, de 0 a 5.** Conta certa (1). Ponto de empate (1). Nota o ganho invisível de quem foi poupado (1). Nota que a proteção também causou dano (2).
+:::
+
+**Um degrau acima.** Uma diretora não vê a chave no relatório do mês, porque a peça que evitou o problema não aparece em lugar nenhum. Se ela só elogiar quem apagou o incêndio, em um ano ninguém mais pedirá 8 horas em janeiro. Pergunte, uma vez por trimestre: "que volta vocês compraram, e o que eu cedi por ela?".
 
 ## Exercícios
 ::: exercicio 1. Qual das três voltas falta?

@@ -57,6 +57,25 @@ Fields that hardly read each other arrived at their own definitions of the irrev
 
 **In ecology, the irreversible is what does not grow again in the lifetime of whoever decides.** Environmental economics started from there to show that, under uncertainty, there is value in not closing paths. The lesson [aula:decisao] tells that story and does the basic sum. The part "Break it on purpose" brings the next chapter, in which the argument stops holding.
 
+## The price of going back has a date
+The sheet in the first pass gives one number per choice. A column is missing: **when**. The same part costs one thing before its first use, another a month later and another in the middle of the season. In the author's practice, the review of a design begins with this question: **"what in here becomes expensive after the first day?"**.
+
+Look at three parts of a fictional system, the booking of visits to a travelling exhibition. The numbers are hours of work to change your mind, invented for the lesson.
+
+| part | before first use | after a month | in the middle of the season |
+|---|---|---|---|
+| booking screen | 3 | 3 | 4 |
+| sending notices to schools | 4 | 8 | 8 |
+| visit code, printed on each school's poster | 2 | 48 | 184 |
+
+Before the first day, the code is the **cheapest** of the three. A review that looked only at that column would spend the morning on the screen. What makes the code dearer is not the technology. It is the paper stuck on the walls of people the team does not know.
+
+```svg alt="Bars at three dates. The screen costs 3, 3 and 4 hours to change. The printed code costs 2, 48 and 184 hours" legenda="The height is the number of hours needed to change your mind. The blue bar hardly moves. The red one starts lower and grows because other people came to depend on the code."
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M20 222H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><g transform="translate(20 12) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></g><text x="54" y="32" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">screen</text><g transform="translate(150 12) scale(1.2)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="186" y="32" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">printed code</text><rect x="34" y="219.5" width="40" height="2.5" fill="#6aaeff"/><rect x="82" y="220.4" width="40" height="1.6" fill="#fb8b8b"/><text x="54" y="211.54" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">3 h</text><text x="102" y="212.36" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">2 h</text><text x="78" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">before</text><text x="78" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">first use</text><rect x="158" y="219.5" width="40" height="2.5" fill="#6aaeff"/><rect x="206" y="182.6" width="40" height="39.4" fill="#fb8b8b"/><text x="178" y="211.54" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">3 h</text><text x="226" y="174.64" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">48 h</text><text x="202" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">after</text><text x="202" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">one month</text><rect x="282" y="218.7" width="40" height="3.3" fill="#6aaeff"/><rect x="330" y="71.1" width="40" height="150.9" fill="#fb8b8b"/><text x="302" y="210.72" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">4 h</text><text x="350" y="63.120000000000005" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">184 h</text><text x="326" y="244" font-size="15" text-anchor="middle" fill="#e6edf3">in the middle</text><text x="326" y="264" font-size="15" text-anchor="middle" fill="#e6edf3">of the season</text><path d="M102 190L210 150L314 60" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M102 190L210 150L314 60"/></circle><text x="56" y="100" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">going back</text><text x="56" y="120" font-size="15" text-anchor="start" fill="#facc15">gets dearer by itself</text></svg>
+```
+
+This gives the order of the conversation: first what grows fastest, and not what costs most today. The question has a limit. It does not authorise settling everything early. It applies to what **binds**: a name others quote, a format others write, an access model, a printed promise. The rest can wait for better information.
+
 ## Neighbours that share the subject
 **A backup** is material for going back. Reversibility is the ability to use it in time. It is possible to have five copies and almost no way back, and a real case is waiting for you further on.
 
@@ -251,6 +270,49 @@ Read from right to left: the last step is undone first, then the one before it, 
 
 This calls for a modest practice: write down the date on which the way back stops being promised, somewhere other people can see it. "Until 30 March, this field may go back to its old name; do not build anything permanent on it." The notice protects both sides. Those who depend on it know the risk. Those who made the change know until when they may be wrong.
 
+## A whole case: 221 schools with the wrong day
+The case is composite and fictional, with invented numbers. It starts three months before the problem, because that is where the way back was bought.
+
+**The request, in January.** The Caravana do Céu takes an astronomy exhibition to schools, on two lorries. The director, Isaura, wants to replace the booking system before the season, which opens on 1 April. Ataíde is the principal. Belmira manages the team. Tibério writes the program. Ione talks to the schools.
+
+Ataíde brings the table of the three parts and proposes spending on two of them:
+
+- **Visit code:** two days with six schools, to choose a format that fits on the poster and never needs to change.
+- **Sending notices:** a **switch** that turns sending off without taking the system down. It costs 8 hours.
+- **Screen:** decided in ten minutes, with the promise of another look in May.
+
+Belmira is not pleased: "that is three days, and the season has a date". The two of them redo the plan in front of Isaura, and the monthly report leaves the first delivery. The director accepts and asks for this to be written down, with her name on it. She is the one who will go without the report.
+
+**The day, 14 April.** At 17:40, Tibério puts live a version that improves the wording of the notices.
+
+```svg alt="Timeline of an afternoon. 17:40, new version live. 17:52, a school calls. 18:00, the cause. 18:05, sending is turned off, with 312 notices already sent. 10:05 the next day, corrected version. On the left, what the system was doing; on the right, what people knew" legenda="Read from top to bottom. The system is on the left and people are on the right. Between 17:40 and 18:05 the notices go out. After that, sending stays off for 16 hours."
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="193" y="66" width="14" height="180" fill="#6aaeff" opacity=".35"/><rect x="193" y="246" width="14" height="126" fill="#fb8b8b" opacity=".35"/><g transform="translate(84 8) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="118" y="28" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">system</text><g transform="translate(256 8) scale(1.2)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="290" y="28" font-size="15" text-anchor="start" fill="#f472b6" font-weight="700">people</text><path d="M200 48V396" fill="none" stroke="#a9b7c6" stroke-width="3"/><circle cx="200" cy="66" r="7" fill="#6aaeff"/><text x="216" y="71" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">17:40</text><text x="182" y="63" font-size="15" text-anchor="end" fill="#e6edf3">new version</text><text x="182" y="82" font-size="15" text-anchor="end" fill="#e6edf3">notices going out</text><circle cx="200" cy="126" r="7" fill="#f472b6"/><text x="184" y="131" font-size="15" text-anchor="end" fill="#f472b6" font-weight="700">17:52</text><text x="218" y="123" font-size="15" text-anchor="start" fill="#e6edf3">a school calls:</text><text x="218" y="142" font-size="15" text-anchor="start" fill="#e6edf3">the day is wrong</text><circle cx="200" cy="186" r="7" fill="#f472b6"/><text x="184" y="191" font-size="15" text-anchor="end" fill="#f472b6" font-weight="700">18:00</text><text x="218" y="183" font-size="15" text-anchor="start" fill="#e6edf3">the cause: a digit</text><text x="218" y="202" font-size="15" text-anchor="start" fill="#e6edf3">was cut off</text><circle cx="200" cy="246" r="7" fill="#fb8b8b"/><text x="216" y="251" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">18:05</text><text x="182" y="243" font-size="15" text-anchor="end" fill="#e6edf3">sending is off</text><text x="182" y="262" font-size="15" text-anchor="end" fill="#e6edf3">312 already sent</text><circle cx="200" cy="306" r="7" fill="#facc15"/><text x="184" y="311" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">19:00</text><text x="218" y="303" font-size="15" text-anchor="start" fill="#e6edf3">a visit is cancelled:</text><text x="218" y="322" font-size="15" text-anchor="start" fill="#e6edf3">no notice leaves</text><circle cx="200" cy="372" r="7" fill="#34d399"/><text x="216" y="377" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">10:05</text><text x="182" y="369" font-size="15" text-anchor="end" fill="#e6edf3">next day: a</text><text x="182" y="388" font-size="15" text-anchor="end" fill="#e6edf3">rehearsed version</text><circle class="pulso" r="4" fill="#ffffff"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M200 50V394"/></circle></svg>
+```
+
+At 17:52, a school calls Ione: the notice says the 3rd, and the visit is on the 13th. At 18:00, Tibério understands. The new text cuts off the first digit of two-digit days. Notices leave about every five seconds, one per school: 312 in 25 minutes.
+
+There are three paths, and each makes something worse:
+
+| path | how long | worse |
+|---|---|---|
+| put yesterday's version live | 10 minutes, no rehearsal | it cannot read the 9 bookings made since 17:40 |
+| correct it and go through rehearsal | 50 minutes | some 600 more notices leave in the meantime |
+| turn off the sending switch and correct calmly | 1 minute | **all** notices stop, and not only the wrong ones |
+
+Tibério wants to correct it on the spot: "it's one line". Ataíde asks how long he has been awake. Belmira decides: "Turn it off. We fix it tomorrow, with the rehearsal, and nobody writes to any school tonight." At 18:05 sending stops.
+
+That left what does not come back. Of the 312 notices, **221 had the wrong day**. No button recalls them. The next morning, Ione writes to all 312, because those who received the right day also need to know that theirs is right. The text has three lines, begins with the correct date and gives a phone number.
+
+**What nobody foresaw.** At 19:00, the second lorry broke down, and someone cancelled the next day's visit. The cancellation was a notice. Sending was off. At seven in the morning, 38 children from a rural school travelled 70 kilometres to a closed gate.
+
+**What was said in the room.** Tibério's first sentence was "it's my fault, it was one line". Ataíde's was: "The switch is my design. I wrote what it stopped, and I did not write what else it stopped." Isaura rang the rural school herself, before the meeting. It was the only thing the director did in someone's place, and it was the one only she could do.
+
+**What was left in writing.** "Sending now has two switches: reminders and cancellations. Turning off the first does not touch the second. Whoever turns either one off tells Ione, who telephones the visits in the next 24 hours. Rehearsed on 22 April, with 40 test notices. Accepted by Ione, for the schools."
+
+**Who gained.** Some 440 schools that would have received the wrong day during a hurried correction. They will never know. **Who lost.** The 38 children, and the teacher who had persuaded the families. Isaura too, who in June still did not have the report she had given up. **What the 8 hours in January bought** was one minute at 18:05. What was missing was not the way back. It was the list of what it took along with it.
+
+**In one sentence:** a cheap way back also has a column for what gets worse.
+
 # linhas
 ## On the inside, a database change is a function, and the way back is its inverse
 Line 3 of the sheet, "format written in the history: 45 days", is the most expensive one. It is worth opening up, because the reason applies to any database.
@@ -393,6 +455,32 @@ The same dissertation brings a finding worth keeping for the part "Break it on p
 Three of the four have an answer that makes going back cheaper **without changing the chosen format**. The number 45 was not a property of the format. It was a property of the plan.
 :::
 
+## Four commands for four kinds of damage
+At two in the morning, going back is a command that somebody types. If there is only one, with options, a tired person picks the wrong option. In the author's practice, each kind of damage has a **verb of its own**, and each verb says when it is not the answer.
+
+| verb | what it does | what is lost | it is not the answer when |
+|---|---|---|---|
+| repeat | runs again what failed | nothing, if the step tolerates repetition | the failure always returns the same |
+| undo | applies the inverse step | what the old way cannot say | the new format has already been used |
+| rebuild | deletes the result and works it out again | hours, and corrections made by hand | the source no longer keeps the past |
+| delete | destroys the source | everything that has no copy | somebody still asks "what if?" |
+
+"Force" is not on the list. It is the name given when nobody wanted to say what the command does.
+
+```svg alt="Staircase of four steps going down: repeat, undo, rebuild and delete. A dot goes down the steps. On the last there is a padlock and the words type the name" legenda="Each step goes a little deeper into loss. The first three only ask for the command. The last one asks the person to type the name of what is going to disappear."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><rect x="14" y="20" width="372" height="58" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(24 34) scale(1.25)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="64" y="45" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">repeat</text><text x="64" y="66" font-size="15" text-anchor="start" fill="#e6edf3">loses nothing</text><rect x="72" y="86" width="314" height="58" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(82 100) scale(1.25)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="122" y="111" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">undo</text><text x="122" y="132" font-size="15" text-anchor="start" fill="#e6edf3">loses what is new</text><rect x="130" y="152" width="256" height="58" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(140 166) scale(1.25)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-8 4l8 4l8 -4l-8 -4" /><path d="M4 12l8 4l8 -4" /><path d="M4 16l8 4l8 -4" /></g><text x="180" y="177" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">rebuild</text><text x="180" y="198" font-size="15" text-anchor="start" fill="#e6edf3">loses hours</text><rect x="188" y="218" width="198" height="58" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(198 232) scale(1.25)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="238" y="243" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">delete</text><text x="238" y="264" font-size="15" text-anchor="start" fill="#e6edf3">loses the source</text><rect x="14" y="288" width="372" height="40" rx="9" fill="#2a1518" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 294) scale(1.1)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="60" y="313" font-size="15" text-anchor="start" fill="#e6edf3">the last one asks for the target's name, typed</text><circle class="pulso" r="5" fill="#ffffff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M360 34L360 100L360 166L360 232"/></circle></svg>
+```
+
+Two safeguards complete the staircase, and they serve only for its lower end.
+
+**First the plan with its price, then the order.** The dangerous command, called on its own, does not run. It prints the steps, the order, how many rows disappear and what it costs. To run it, the person repeats the command with the number somebody approved. The lazy way to call it becomes the safe way, and the approval speaks of a number, and not of an idea.
+
+**The name of the target, typed.** "Are you sure?" gets an automatic yes. Typing `agenda-rehearsal` forces you to read whether it says `rehearsal`.
+
+Research explains why this should be kept for few cases. Anthony Vance and colleagues followed, with brain imaging and eye tracking, people who saw security warnings over a working week. Attention fell sharply over the week, with only partial recovery from one day to the next. Warnings that changed their look resisted better [@vance2017]. We read the abstract, and these were security warnings, and not operating commands. The reading for our field is the lesson's: **confirmation on everything is confirmation on nothing**. If your team types the target's name ten times a day, it no longer reads it.
+
+The price of the four verbs is real. Experienced people type more, and there are four texts to maintain. If two verbs have the same effect, join them.
+
 ## What the law already knew about the door that does not open again
 The rule in the last two lines of the sheet, "up to 2 days, on the spot; above 20, with a comparison", has a cousin in the Brazilian Code of Civil Procedure. The judge may grant a result early when the right seems probable and delay is dangerous. Not when there is a danger that the effects will be irreversible [@cpc2015, art. 300]. It is the one-way door forbidden to decisions made with little information.
 
@@ -477,6 +565,15 @@ The hat shelf takes up space, and sometimes it takes up someone's life.
 **Keeping costs attention.** Each switch that allows a return is one more path in the program, and each path needs testing. The abandoned code at Knight was exactly this: an old possibility nobody had removed. A way back with no end date becomes the next trap. The regulator's document notes that the old code had been left on the servers since 2003 [@sec2013, p. 12].
 
 **Being able to go back also holds you.** Avinash Dixit studied firms that can enter a market and leave it, paying at each crossing. Even with small costs, a band appears in which nobody moves: those outside do not enter, and those inside do not leave, although the situation that led to the position has passed [@dixit1989]. Inertia, then, is not always laziness. It may be the sensible response to a round-trip cost. You can see the difference by asking "if we were on the other side, would we come back here?". If the answer is no from both sides, it is the band. If it is no only from here, it is time to leave.
+
+## The temporary fix that is born with its replacement
+"We'll change it later" is the most common promise of a way back, and the least kept. The patch works, nobody loves it, and in five years nobody knows why it exists.
+
+The author's practice is to write three things on the day the temporary fix is born: **the replacement**, **the fact that calls it** and **the boundary** that will keep the exchange small. At the Caravana, the distances between schools were typed by hand by Ione, because the city's map service did not yet cover the rural area. The record says: "Typed table until the service covers the rural area. The rest of the system asks for the distance in one place only, in the same format the service uses. When it covers the area, the table is deleted. If it does not by March, the bet is reviewed."
+
+The last sentence is the one missing from almost every patch. A fact may never happen, and then the temporary fix needs a date on which the question returns. The boundary has a cost too: it is code written for an exchange that may not come. It is worth it when the replacement has a name. If nobody knows what would take its place, it is not temporary. It is the solution, and deserves to be treated as one.
+
+There is a person inside this. Whoever wrote the patch needs to agree to retire their own work. Invite them to lead the exchange.
 
 ## "It is reversible" as a sentence of power
 The sorting is done by someone, in a room, and it changes who decides. According to the 2016 letter, the two-way door dispenses with wide consultation. Whoever gains the right to call a choice reversible gains the right not to consult. Three signs show that the word has become a shortcut.
@@ -578,6 +675,89 @@ The most useful answer in this lesson fits on half a page and travels with the c
 Three fields do the heavy work. **"Equivalent means"** stops the return from turning into an argument. **"Rehearsed on"** separates a plan from a hope. **"If the window passes"** stops the shelf from turning into a store room.
 
 The sheet is not for everything. For the wording of the alert, one sentence is enough: "back in 1 day, by changing the setting". Demanding the sheet for a cheap choice recreates the ill that the 2016 letter describes.
+
+## The six o'clock card
+The return sheet, above, is filled in calmly. This card is read in a hurry. It exists because going back usually has **two paths, and neither brings everything**.
+
+```svg alt="From a live problem two paths leave. The long one is a new change that goes through rehearsal, 50 minutes. The short one puts yesterday's version live, 10 minutes, no rehearsal. Outside both, a box says what does not come back: the notice already sent" legenda="The upper path buys proof and pays in time. The lower one buys time and pays in proof. The dashed box sits outside both: no path goes through it."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><rect x="12" y="104" width="84" height="66" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(38 108) scale(1.25)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="54" y="160" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">live</text><rect x="136" y="14" width="248" height="92" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(146 22) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="184" y="42" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">a new change</text><text x="148" y="70" font-size="15" text-anchor="start" fill="#e6edf3">goes through rehearsal</text><g transform="translate(146 78) scale(0.9)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="176" y="95" font-size="15" text-anchor="start" fill="#a9b7c6">50 minutes</text><rect x="136" y="168" width="248" height="92" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(146 176) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" /></g><text x="184" y="196" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">yesterday's version</text><text x="148" y="224" font-size="15" text-anchor="start" fill="#e6edf3">no rehearsal</text><g transform="translate(146 232) scale(0.9)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="176" y="249" font-size="15" text-anchor="start" fill="#a9b7c6">10 minutes</text><path d="M96 124H114V60H126" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M134 60l-9.600000000000001 -6v12z" fill="#6aaeff"/><path d="M96 150H114V214H126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M134 214l-9.600000000000001 -6v12z" fill="#facc15"/><rect x="12" y="278" width="372" height="50" rx="9" fill="#14181f" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(24 288) scale(1.2)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /><path d="M3 7l9 6l9 -6" /></g><text x="64" y="299" font-size="15" text-anchor="start" fill="#a9b7c6">neither path brings back:</text><text x="64" y="319" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">the notice already read</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M96 124H114V60H130"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M96 150H114V214H130"/></circle></svg>
+```
+
+| field | new change, with rehearsal | yesterday's version, directly |
+|---|---|---|
+| time | 50 minutes | 10 minutes |
+| who may order it | whoever is on call | whoever is on call, with a second person on the line |
+| choose this if | the damage has stopped | the damage grows every minute |
+| do not choose it if | you have been awake for 15 hours | there is already data only the new version can read |
+| before anything | turn off reminders (1 minute) | turn off reminders (1 minute) |
+| the switch **also** stops | nothing: cancellations have their own | the same |
+| what does not come back | notices sent; Ione writes to the schools | the same, and the bookings since the change |
+
+The sixth line did not exist on 14 April. To copy:
+
+| field | new change, with rehearsal | previous version, directly |
+|---|---|---|
+| time, measured in the rehearsal of __/__ | | |
+| who may order it, without asking permission | | |
+| choose this if | | |
+| do not choose it if | | |
+| before anything | | |
+| the switch **also** stops | | |
+| what does not come back, and who looks after it | | |
+
+If going back is impossible, the card has one line only: "there is no way back after ____". Calling that a return plan would be worse than having no card.
+
+## Three jobs at six o'clock
+That afternoon, each person did one part and almost did another's. Compare it with where you work.
+
+**The principal** answers for the design of the way back, in January. At six o'clock, he describes the three paths and what each makes worse. He does **not** decide alone which one to take, because the damage is in the schools, and not in the code. And he does not take over the keyboard: the person who knows the version is Tibério.
+
+**The manager** decides on the spot, because hers is the team that will work into the night, and she knows who is tired. She does **not** ask for "one more try" to save the date, and does not discuss the design of the switch at six o'clock. That is for Thursday.
+
+**The director** paid for the way back three months earlier, when she gave up the report. In the crisis, she makes the phone call that only she can make. She does **not** walk into the room to ask who did it. If she does, the next mistake will be reported later.
+
+There is a test for a calm week. Ask the three of them, separately: "if it goes wrong today at six, who orders the return?". Three different names are the cheapest defect you will repair this month.
+
+## Working with AI: it finds what the change touched, and does not decide whether you can go back
+**What it prepares well.** The list of what a change touches besides the program: flags, queues, formats, texts, scheduled tasks. After April, the team began to ask the assistant one fixed question: "if I turn this off, what **else** stops?". The first time, five answers came. Two were true, and nobody knew about one of them. The other three did not exist. It also drafts the rehearsal script and the message to the schools.
+
+**What it does not know.** A machine that gives each change a risk score helps to distribute attention, and not to do without the way back. Rui Abreu and colleagues tested this at Meta, with 181 thousand changes and 305 severe incidents. Looking only at the 5% of changes with the highest score, the best language model, trained on the company's own history of incidents, caught 26.2% of the incidents. An ordinary regression caught 18.7%. The models without that training came out **below** the regression [@abreu2025, p. 6 and 7]. Read it the other way round: even with the best one, almost three in every four incidents came from changes outside that group. It is a single company, of a size yours does not have [@abreu2025, p. 8].
+
+The consequence fits in one rule: **a low risk score does not shorten the card**. The change of wording on 14 April would have been given a low score by anyone.
+
+**What the person decides and signs.** What "equivalent" means. Who pays for the return. Whether the affected group accepts it. And the command on the last step, which no assistant types.
+
+**How to check it.** Each item on the machine's list is opened in the place where it says it is. The rehearsal is carried out, and not described. Ask for the time, the version and the output of the command; "the return was tested successfully" is a sentence, and not a proof.
+
+## The following week, in minutes
+Choose a part that is going to change this month. It takes about four and a half hours, by the lesson's estimate.
+
+| day | what to do | minutes |
+|---|---|---|
+| Monday | list the parts and the price of going back at three dates | 45 |
+| Monday | mark the one that grows fastest, and whom to talk to | 15 |
+| Tuesday | fill in the six o'clock card | 40 |
+| Tuesday | ask colleagues and the assistant what else the switch stops; check each answer | 30 |
+| Wednesday | rehearse one of the two paths on a copy, with a clock | 90 |
+| Thursday | ask three people who orders the return | 20 |
+| Friday | take to management one expensive return and the price of making it cheaper | 30 |
+
+With one hour only, rehearse. A card that was never rehearsed is an optimistic text.
+
+::: exercicio Is the switch worth its 8 hours?
+A switch that turns sending off costs 8 hours. Without it, a sending error costs 60 hours of repair and phone calls. With it, 12. (1) If the chance of such an error in the season is 1 in 4, is it worth it? (2) Below what chance does it stop being worth it? (3) What cost in the Caravana case does this calculation not see?
+:::
+::: solucao
+(1) The switch saves $60 - 12 = 48$ hours when the error happens. On average, $0.25 \times 48 = 12$ hours, against a cost of 8. It is worth it.
+
+(2) The break-even point is $8/48 \approx 0.17$, one chance in six.
+
+(3) The two sides that do not fit in the team's hours. The schools that did not receive the wrong day are a gain nobody sees. And the switch itself caused harm, the cancellation that did not go out. The calculation assumes that the protection hurts nobody. Always ask what else it stops.
+
+**Marking, from 0 to 5.** Correct calculation (1). Break-even point (1). Notes the invisible gain of those who were spared (1). Notes that the protection also caused harm (2).
+:::
+
+**One step up.** A director does not see the switch in the monthly report, because the part that avoided the problem appears nowhere. If she praises only the person who put out the fire, in a year nobody will ask for 8 hours in January. Ask, once a quarter: "which way back did you buy, and what did I give up for it?".
 
 ## Exercises
 ::: exercicio 1. Which of the three returns is missing?

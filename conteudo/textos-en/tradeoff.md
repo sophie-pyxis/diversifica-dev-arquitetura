@@ -58,6 +58,23 @@ The other frequent confusion is between what will happen and what may happen. A 
 
 If you write down only the risks, you hide the certain price behind the possible one.
 
+## A well-written price answers three questions
+"Worse: more complex" is not a price. In the author's practice, the column of what gets worse is ready only when it answers three questions, for **every** option, including the preferred one.
+
+**Who feels it, and in what unit?** "It gets slower" becomes "the ticket seller waits 4 seconds per sale, about 200 times a day". Without a person and a unit, nobody can say whether they accept it.
+
+**Does the price come with the choice, or does it belong to today?** The theatre's own reservation will always ask for someone to look after it: that comes with the choice. "The team has never built a lock like this" is true this season, and stops being true after the first one. The second kind carries the date on which it was read. Mixing the two turns a passing defect into an eternal argument. The opposite mistake is worse: calling a price temporary when it will never go away.
+
+**What fact would bring the rejected option back?** Each rejected option gets a door. *Ajar*, when the refusal came from circumstances, with the fact that opens it. *Closed*, when it breaks the law or a principle, with the reason. "If the scenario changes" is not a fact. "If the hall goes from 300 to 900 seats" is. The full trigger, with an owner and a date, is in [aula:adrvivo].
+
+```svg alt="Four doors at the theatre. Own reservation, open: the one chosen. Queue, ajar: back with a larger hall. Service, ajar: back if the deadline shrinks. Selling without half-price tickets, closed: it breaks the law" legenda="One door per option. Open is the one chosen. Ajar comes back with a fact, written beside it. Closed does not come back, and the sheet says why."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="20" y="14" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path d="M20 14l-0 58l16 -8v-42z" fill="#34d399" opacity=".85"/><path d="M44 43H60" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M62 43l-8.0 -5v10z" fill="#34d399"/><g transform="translate(348 26) scale(1.35)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="82" y="39" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Own reservation</text><text x="82" y="61" font-size="15" text-anchor="start" fill="#34d399">open: the one chosen</text><rect x="20" y="86" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path class="move" d="M20 86v58l34 -5v-48z" fill="#facc15" opacity=".8"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M20 86v58l34 -5v-48z;M20 86v58l26 -7v-44z;M20 86v58l34 -5v-48z"/></path><g transform="translate(348 98) scale(1.35)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="82" y="111" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Queue, confirmed later</text><text x="82" y="133" font-size="15" text-anchor="start" fill="#facc15">back if the hall reaches 900</text><rect x="20" y="158" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path class="move" d="M20 158v58l34 -5v-48z" fill="#facc15" opacity=".8"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M20 158v58l34 -5v-48z;M20 158v58l26 -7v-44z;M20 158v58l34 -5v-48z"/></path><g transform="translate(348 170) scale(1.35)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054" /><path d="M4 20l3.5 -3.5" /><path d="M15 4l-3.5 3.5" /><path d="M20 9l-3.5 3.5" /></g><text x="82" y="183" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Hired service</text><text x="82" y="205" font-size="15" text-anchor="start" fill="#facc15">back if the deadline shrinks</text><rect x="20" y="230" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><rect x="20" y="230" width="44" height="58" fill="#fb8b8b" opacity=".75"/><g transform="translate(30 245) scale(1.05)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><g transform="translate(348 242) scale(1.35)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="82" y="255" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">No half-price tickets</text><text x="82" y="277" font-size="15" text-anchor="start" fill="#fb8b8b">no way back: breaks the law</text></svg>
+```
+
+There is a fourth kind of care, about living together. The review guide of [adr_hub](https://github.com/sophie-pyxis/adr_hub), a public project by the author, asks for the options to be written with the same care and for **whoever prefers the other one to check its text** [@adrhub, review guide]. Three lines for the rejected option and three paragraphs for the chosen one are already a vote.
+
+The price of this care is time: some twenty minutes per option in the author's experience, with no formal measurement. It is not worth it for something you can undo in a day. And if there is only one real option, write that down. A straw opponent misleads more than an empty line. How to record the refusal inside the document is covered in [aula:adr] and [aula:adrmodelo].
+
 ## A weight is an exchange rate
 Asked what a weight is, almost everyone answers "importance". That answer produces wrong tables, and it is worth the effort of replacing it.
 
@@ -242,6 +259,79 @@ The leader fell to fourth place. The third strategy, more modest and with no lis
 ```
 
 Notice two details of method. The team used votes in multiples of five, because it felt that more precision was not justified [@kazman2002, p. 11]. And it settled the weights by consensus, talking, instead of voting separately as the method asked [@kazman2002, p. 11]. The second choice has a price, which the part "Break it on purpose" discusses.
+
+## A whole case: the price of fish in real time
+Everything here is composite and fictional, with invented numbers. Follow it from the request to the result, and notice when the best option appears.
+
+**The request.** The Maré Cheia network has 26 fish markets. The price moves at the quayside auction, and the board in each market is updated once, at 4 a.m. At the members' meeting the director, Hermínio, promised "prices in real time". Cícera, the principal, receives the task in one sentence: "have it live by June".
+
+**The options at the first meeting.** Policarpo, who develops the board, brings three.
+
+| option | better | worse, and who feels it |
+|---|---|---|
+| A. update every 15 minutes | the board follows the quay | the service bill, paid by the network |
+| B. a program that is always on | a delay of seconds | someone on call on Sundays too |
+| C. twice a day, at 4 a.m. and 2 p.m. | almost nothing to maintain | whoever buys at 8 a.m. sees the 4 a.m. price |
+
+Policarpo defends A with a sensible principle: "we only pay for what we use". Each update works for 2 minutes, and the service costs 50 centavos a minute. That is 96 a day, 96 reais, 2,880 a month.
+
+### The calculation had another variable
+Cícera opens the service's price page. There is a **minimum of 10 minutes per run**. Each update costs 5 reais, and not 1.
+
+| option | runs per day | per day | per 30-day month |
+|---|---|---|---|
+| A, as Policarpo worked it out | 96 | R\$ 96 | R\$ 2,880 |
+| A, with the minimum charged | 96 | R\$ 480 | R\$ 14,400 |
+| B, always on | not applicable | R\$ 432 | R\$ 12,960 |
+| C, twice | 2 | R\$ 10 | R\$ 300 |
+
+The question the author asks before comparing costs is: **which variable rules the bill?** Here it is not the volume of data or the minutes of work. It is the number of times. With $n$ runs a day, the scheduled option costs $5n$ reais, and the one that is always on costs 432. They cross at $n = 432/5 = 86.4$. From 87 runs a day, staying on all day is cheaper than switching on from time to time.
+
+```svg alt="Chart of daily cost by number of runs. The scheduled line rises 5 reais with each run. The always-on line stays at 432 reais. They cross near 86 runs. With 96, scheduled costs 480; with 22, it costs 110" legenda="Runs per day are on the horizontal axis. The blue line charges per run; the purple one is fixed. To the right of the yellow point, switching on from time to time costs more than staying on."
+<svg viewBox="0 0 400 288" font-family="system-ui"><rect width="400" height="288" fill="#0f1419"/><rect x="280.6" y="26" width="87.4" height="210" fill="#fb8b8b" opacity=".13"/><path d="M56 22V236H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56.0 236.0L368.0 32.0" fill="none" stroke="#6aaeff" stroke-width="3.5"/><path d="M56 89.1H368.0" fill="none" stroke="#c084fc" stroke-width="3.5" stroke-dasharray="9 5"/><text x="50" y="173.0" font-size="15" text-anchor="end" fill="#a9b7c6">200</text><text x="50" y="105.0" font-size="15" text-anchor="end" fill="#a9b7c6">400</text><text x="50" y="37.0" font-size="15" text-anchor="end" fill="#a9b7c6">600</text><text x="56.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="113.2" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">22</text><text x="212.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">60</text><text x="305.6" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">96</text><text x="368.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">120</text><circle cx="280.6" cy="89.1" r="7" fill="#facc15"/><text x="270.6" y="75.1" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">they cross at 86</text><text x="66" y="111.1" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">always on: 432</text><circle cx="113.2" cy="198.6" r="6" fill="#34d399"/><text x="127.2" y="210.6" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">D: 22 runs, 110</text><circle cx="305.6" cy="72.8" r="6" fill="#fb8b8b"/><text x="362.8" y="113.1" font-size="15" text-anchor="end" fill="#fb8b8b" font-weight="700">A: 480</text><text x="384" y="278" font-size="15" text-anchor="end" fill="#a9b7c6">runs per day</text><text x="8" y="16" font-size="15" text-anchor="start" fill="#a9b7c6">reais per day</text><g transform="translate(200 155.3) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="230" y="173.3" font-size="15" text-anchor="start" fill="#6aaeff">5 per run</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M56.0 236.0L368.0 32.0"/></circle></svg>
+```
+
+The calculation was redone on the whiteboard, with Policarpo holding the pen. His principle was right, and his variable was wrong. Put that way, he found the crossing point himself.
+
+### Before the expensive choice, a cheap probe
+It remained to be seen whether a real-time price changed any purchase. Hermínio was certain. Lourival, who has sold fish in one of the markets for thirty years, was certain too, of the opposite: "after nine the quay goes to sleep".
+
+Building option B would take two people six weeks, 480 hours. Cícera proposes a **probe**: a short test, done before the work, that answers one question only. For six days, in five markets, someone notes the quay price and the board price every half hour. That is 40 minutes a day in each market, 20 hours in all, or 4% of the work.
+
+The probe sheet was written the day before:
+
+- **Question.** After 4 a.m., does the quay price move more than 5% away from the board, on at least half of the days?
+- **Yes** leads to a discussion of A or B. **No** leads to C.
+- **Could not decide**, if notes are missing on more than two of the six days.
+- **What it does not prove.** That customers would buy more. That it would hold at another time of year.
+
+The third answer is the one most often missing. Without it, a failure of the probe itself is read as a failure of what was being tested.
+
+```svg alt="Traffic light with three lamps and five markets: three answered yes, one no, and one stayed on the grey lamp, could not decide, because the quay was shut for four days. Below, what the probe does not prove: higher sales and other seasons" legenda="Each fish is a market. The grey lamp is counted apart: there the probe failed, and the market said neither yes nor no."
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="16" y="14" width="76" height="204" rx="20" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><circle cx="54" cy="48" r="26" fill="#34d399"/><text x="108" y="40" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">yes</text><text x="108" y="62" font-size="15" text-anchor="start" fill="#e6edf3">the price moves after 4</text><g class="move"><g transform="translate(250 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><g class="move"><g transform="translate(298 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.4s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><g class="move"><g transform="translate(346 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.8s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><circle cx="54" cy="116" r="26" fill="#fb8b8b"/><text x="108" y="108" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">no</text><text x="108" y="130" font-size="15" text-anchor="start" fill="#e6edf3">the 4 o'clock board will do</text><g class="move"><g transform="translate(250 103)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#fb8b8b"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><circle cx="54" cy="184" r="26" fill="#94a3b8"/><text x="108" y="176" font-size="16" text-anchor="start" fill="#94a3b8" font-weight="700">could not decide</text><text x="108" y="198" font-size="15" text-anchor="start" fill="#e6edf3">rain: quay shut for 4 days</text><g class="move"><g transform="translate(346 170)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#94a3b8"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><rect x="16" y="232" width="368" height="66" rx="9" fill="#1d1a0c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(28 249) scale(1.3)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="72" y="258" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">what the probe does not prove:</text><text x="72" y="281" font-size="15" text-anchor="start" fill="#e6edf3">higher sales; another season</text></svg>
+```
+
+**The result.** Three markets gave a yes. One gave a no. The fifth, Lourival's, stayed at "could not decide": rain shut the quay on four of the six days. With only two answers on the sheet, it would have gone in as a "no", and Lourival's story would have looked confirmed.
+
+And something turned up that nobody had asked about. In the three markets that said yes, **all** the large changes happened between 4 and 9 a.m. That gave birth to the option that was not on the table:
+
+**D. Every 15 minutes between 4 and 9 a.m., and twice more in the day.** That is 20 runs in the window, plus 2: 22 a day, 110 reais, 3,300 a month. A quarter of the price of B, with nobody on call on Sundays.
+
+### What was said in the room
+Hermínio was not pleased: "I promised real time." Cícera did not argue about the word. "You promised that customers would not pay an old price. With D, that holds from four to nine, which is when the price moves. In the afternoon, the board shows the time of the last update. What I cannot deliver in June is B: it would cost 9,660 reais more a month, and somebody working on Sundays."
+
+He asked who else knew about this. It was the right question. Inara, the manager, already had the answer: she had gone to see him the day before, alone, so that he would not hear in front of the others that the promise was going to change shape.
+
+Lourival asked about his market. "We don't know," said Cícera. "It goes into D like the others, and we measure again in July." That was the hardest answer to give.
+
+### What was left in writing
+"We update the board every 15 minutes between 4 and 9 a.m., and at 2 p.m. and 6 p.m. **Comes with the choice:** after 9 a.m., the price may be up to five hours old. **At this moment:** the service charges at least 10 minutes per run, read on 6 May. **What comes back:** B, if more than one decision per afternoon depends on the price in at least ten markets; A, if the minimum time falls below 2 minutes. **Not verified:** the fifth market."
+
+**Who gained.** Those who buy early, and the team, which did not gain an on-call rota. **Who lost.** Policarpo, who had option B half designed and wanted to build it. The restaurant that buys at 4 p.m. still sees the 2 p.m. price. And Hermínio, who went back to the members' meeting to explain the sentence.
+
+**What nobody foresaw.** In the first week, the board changed while a person was in the queue. She chose at one price and paid another. The new rule came out in a day: the price that counts is the one shown when you take your number. The trade-off between a fresh price and an agreed price was in no column. Notice that it was the same kind of gap as the theatre's queue: the line that is not in the table.
+
+**In one sentence:** the probe cost 20 hours, knocked out two options and invented the one that won.
 
 # linhas
 ## Inside the sum
@@ -481,6 +571,22 @@ Look at the theatre again. Suppose the hired service does not work with a screen
 1. Who pays for the winner's weak point? If it is not whoever decides, has that person been heard?
 2. Is the criterion a preference or a right? A right goes to the filter.
 
+## When the cheap probe misleads
+The idea has support, and the support has limits. Jakob Bardram, Henrik Christensen and Klaus Hansen used the name architectural prototype for an executable program made to learn how a design balances each party's concerns, and illustrated it with three cases of building systems [@bardram2004]. We read the abstract: they are the authors' own cases, with no comparison with people who made no prototype.
+
+Does probing more than one option at a time help? Steven Dow and colleagues tested it. Thirty-three people created advertisements. All made the same number of drafts, with the same amount of critique. Some received the critique one draft at a time; others, on three together. The second group's advertisements earned more clicks and better ratings, and the drafts were more different from one another [@dow2009, p. 3 to 6]. In the first group, 8 of 17 people spoke of the critique as something negative; in the second, nobody did [@dow2009, p. 6]. Whoever shows a single option hears critique as an attack.
+
+But the same report brings a second experiment, with 35 people and a package to protect an egg from a fall. There was no difference there: 5.4 against 5.5 feet of height [@dow2009, p. 7]. These are tasks of an hour or two, far from a system. Take the hypothesis, and not the certainty.
+
+Four mistakes appear in practice:
+
+- **The probe that tests five things** and returns "error". Nobody knows which of the five failed. One question per probe.
+- **"The road is open" read as "the key fits".** Reaching the neighbour's system does not prove that it accepts the request. That is why the sheet says what it does not prove.
+- **The probe that becomes the product.** The draft works, someone puts it live, and the choice has been made without anyone choosing. Set the date on which it will be deleted.
+- **The probe used to avoid deciding.** If none of the three answers would change the choice, it is a postponement with a spreadsheet. The order of the tests inside a plan is in [aula:partesplano].
+
+And do not probe another team's system without agreeing it first. The cost that looks like zero to you may be somebody's night.
+
 ## The trade-off that ages
 A right choice can stop being right. Ruoyu Su, Xiaozhou Li and Davide Taibi gathered public cases of companies that split a system into microservices and later put everything back together. They found four. The reasons reported were cost, complexity, performance, scale and organisation [@su2023, p. 2-3].
 
@@ -537,6 +643,99 @@ When **not** to use it: if the decision can be undone in a day, decide and watch
 | tipping point | deadline with a weight above 6.5, or a service with a much lower cost |
 
 The numbers are invented. The format is yours to copy.
+
+## The sheet of the choice, filled in and blank
+The theatre's sheet, above, shows criteria and weights. This one completes the other: it fits on one page, serves the conversation with whoever pays, and gives each option the same space.
+
+| field | option chosen: D, morning window | option rejected: B, always on |
+|---|---|---|
+| better | price up to 15 minutes old, from 4 to 9 a.m. | price seconds old, all day |
+| worse | in the afternoon, up to five hours of delay | R\$ 12,960 a month and on call on Sundays |
+| who feels it | a restaurant that buys in the afternoon | the network's cash; two people in the team |
+| comes with the choice | the afternoon delay | being on call |
+| today only, read on 6 May | minimum of 10 minutes per run | nobody in the team knows the tool |
+| door | open | ajar: ten markets with an afternoon decision |
+| who checked the text | Inara | Policarpo, who preferred it |
+
+To copy:
+
+| field | option chosen | rejected option 1 | rejected option 2 |
+|---|---|---|---|
+| better (with unit) | | | |
+| worse (with unit) | | | |
+| who feels it | | | |
+| comes with the choice | | | |
+| today only, read on __/__ | | | |
+| door: open, ajar (which fact?) or closed (why?) | | | |
+| who checked the text | | | |
+
+And the probe sheet, which goes with it when there is an expensive doubt:
+
+1. The question, only one: ____
+2. If it gives **yes**, we do ____. If it gives **no**, we do ____.
+3. It is **"could not decide"** when ____. Then ____.
+4. What it does not prove: ____
+5. It costs ____ hours; the choice costs ____ hours. It ends on __/__. The draft is deleted on __/__.
+
+## One choice, three jobs
+The same fish sheet, seen from three chairs. What spoils the decision most is one person doing, with good intentions, the part that belongs to another.
+
+| job | does | does not do for the other |
+|---|---|---|
+| **principal**, Cícera | finds the variable that rules the bill; designs the probe; writes what each option makes worse; recommends one | does not promise a date or assign people: that belongs to management |
+| **manager**, Inara | finds the 20 hours for the probe; protects the team from being on call; warns the director before the meeting | does not redo the technical calculation to fit the date, or hide that it changed |
+| **director**, Hermínio | says what a fresh afternoon price is worth; accepts the price in writing; corrects the promise he made | does not choose the tool, or ask for a table that confirms the promise |
+
+Each of the three has a temptation of their own. The principal likes to answer "what it is worth" on the director's behalf, because she has a number in her hand. The manager likes to take the price that will hurt off the sheet. The director likes to ask "which is the best?", and his question is another: **"what am I agreeing to lose?"**.
+
+## Working with AI: it widens the list, and the person sets the price
+An assistant is good at the start of the sheet and dangerous at the end. A small study shows both sides. Rafael Capilla and colleagues gave an assistant the work of seven groups of students who had applied ATAM. It pointed out more trade-offs between attributes than the seven groups did [@capilla2025, p. 5 and 6]. But some of the extra trade-offs involved cost and usability, which the students had been told to ignore for lack of data, and the severity of the extra risks was not assessed [@capilla2025, p. 7]. More items is not better analysis. These are students, one case and one assistant.
+
+In the author's practice, the split looks like this:
+
+- **The machine prepares.** It drafts the column of what gets worse for each option. It searches the documentation for the minimum charge, the limit, the exception. It redoes the sum with half the weight and with double. It criticises the preferred option.
+- **The machine designs blind.** A second assistant receives the problem, the constraints and the facts, **without seeing the proposal**. Where the two coincide, carry on. Where they really diverge, there is a question nobody asked. Naming the preferred option in the brief ruins everything: the second opinion becomes an echo.
+- **The person decides.** How much of this pays for how much of that. Who feels it. Which door stays ajar. And signs with their own name.
+
+```svg alt="The same problem follows two paths separated by a wall: the team's proposal and the proposal made blind by an assistant. Both reach a table, where a person compares and signs" legenda="The wall in the middle is the method. Without it, the second design copies the first. The dots move in parallel and meet only at the table."
+<svg viewBox="0 0 400 314" font-family="system-ui"><rect width="400" height="314" fill="#0f1419"/><rect x="110" y="12" width="180" height="44" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(120 20) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="160" y="40" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">the problem</text><path d="M110 34H96V80" fill="none" stroke="#6aaeff" stroke-width="2"/><path d="M290 34H304V80" fill="none" stroke="#c084fc" stroke-width="2"/><path d="M96 86l-6 -9.600000000000001h12z" fill="#6aaeff"/><path d="M304 86l-6 -9.600000000000001h12z" fill="#c084fc"/><rect x="16" y="88" width="160" height="70" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(26 96) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="62" y="115" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">the team</text><text x="26" y="145" font-size="15" text-anchor="start" fill="#e6edf3">makes its proposal</text><rect x="224" y="88" width="160" height="70" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(234 96) scale(1.2)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="270" y="115" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">blind</text><text x="234" y="145" font-size="15" text-anchor="start" fill="#e6edf3">never sees it</text><rect x="194" y="70" width="12" height="14" fill="#475569"/><rect x="194" y="88" width="12" height="14" fill="#475569"/><rect x="194" y="106" width="12" height="14" fill="#475569"/><rect x="194" y="124" width="12" height="14" fill="#475569"/><rect x="194" y="142" width="12" height="14" fill="#475569"/><rect x="194" y="160" width="12" height="14" fill="#475569"/><path d="M96 158V204H128" fill="none" stroke="#6aaeff" stroke-width="2"/><path d="M304 158V204H272" fill="none" stroke="#c084fc" stroke-width="2"/><path d="M134 204l-9.600000000000001 -6v12z" fill="#6aaeff"/><path d="M266 204l9.600000000000001 -6v12z" fill="#c084fc"/><rect x="136" y="184" width="128" height="44" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(146 192) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="182" y="211" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">compare</text><path d="M200 228V250" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 256l-6 -9.600000000000001h12z" fill="#a9b7c6"/><rect x="86" y="258" width="228" height="44" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(96 266) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="132" y="285" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">a person signs</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 158V204H132"/></circle><circle class="pulso" r="5" fill="#c084fc"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M304 158V204H268"/></circle></svg>
+```
+
+**How to check it.** Each number carries the page it came from and the day it was read, opened by a person. The 10-minute minimum in the case is exactly the kind of line a model forgets to mention or invents with confidence. The sum is redone in a spreadsheet. And agreement between two assistants is not proof: similar models can be wrong together.
+
+**When not to use it.** When the trade-off is between people, such as who loses their Sunday. There the machine helps with the list, and the conversation is yours.
+
+## The following week, in minutes
+Choose a decision that is already on your desk. The total is about four hours, and the times are the lesson's estimate.
+
+| day | what to do | minutes |
+|---|---|---|
+| Monday | write the question and three options, with what each makes worse and who feels it | 40 |
+| Monday | find the variable that rules the bill and open the price page | 30 |
+| Tuesday | ask whoever prefers the other option to check its text | 20 |
+| Tuesday | a blind second opinion, from a colleague or an assistant | 40 |
+| Wednesday | write the probe sheet, with the three answers | 25 |
+| Thursday | speak alone with whoever is going to lose something | 30 |
+| Friday | decide, or set the day of the probe; put the doors on the rejected options | 45 |
+
+If you have only half an hour, do the first line. It is the one that most changes the conversation.
+
+**A practice session for the month.** One hour, two groups, one invented case. Forty minutes to decide, twenty to compare. Nobody gives marks, and whoever has been there longest speaks last. Deciding is a skill that people practise almost only at real risk. Here the new person disagrees free of charge. Do not use a real problem in disguise: everyone notices, and the practice turns into a meeting.
+
+::: exercicio Find the variable and write the probe
+A publisher pays per notice sent: 2 reais per **batch**, with up to a thousand messages in each. Today it gathers everything and sends one batch a day. The director wants to notify each reader at once, and there are 300 notices a day, one batch for each. A fixed plan costs 240 reais a day. (1) Which variable rules the bill? (2) From how many batches a day does the fixed plan pay off? (3) Write a probe with the three answers.
+:::
+::: solucao
+(1) The number of batches, and not of messages. Three hundred notices in one batch cost 2 reais; one by one, 600.
+
+(2) $240/2 = 120$. From 121 batches a day, the fixed plan is cheaper. With 300, it saves 360 reais a day. But every fifteen minutes would mean 96 batches and 192 reais, below the plan. The comparison of two options was hiding a third.
+
+(3) An example: "For five days, 200 readers drawn at random receive the notice at once and another 200 at the end of the day. **Yes** if the first group opens at least 10 percentage points more. **No** if the difference stays below 3. **Could not decide** between 3 and 10, or if sending fails on more than one day. It does not prove that they would read the book."
+
+**Marking, from 0 to 5.** Names the variable (1). Finds the crossing point (1). Proposes the option in the middle (1). The probe has one question and limits written beforehand (1). It includes the third answer and what it does not prove (1).
+:::
+
+**One step up.** A director reads the fish sheet and asks where the words "real time" came from. They came from her, or from someone in her position, on a stage. The promise made before the comparison is the first option eliminated, and nobody sees it in the table.
 
 ## Exercises
 ::: exercicio Basic: find the dominated option and the tipping point

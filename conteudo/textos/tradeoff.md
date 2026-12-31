@@ -58,6 +58,23 @@ A outra confusão frequente é entre o que vai acontecer e o que pode acontecer.
 
 Quem escreve só os riscos esconde o preço certo atrás do preço possível.
 
+## Um preço bem escrito responde a três perguntas
+"Piora: mais complexo" não é um preço. Na prática da autora, a coluna do que piora só está pronta quando responde a três perguntas, para **todas** as opções, inclusive a preferida.
+
+**Quem sente, e em que unidade?** "Fica mais lento" vira "a bilheteira espera 4 segundos por venda, umas 200 vezes por dia". Sem pessoa e sem unidade, ninguém consegue dizer se aceita.
+
+**O preço vem com a escolha ou é só de hoje?** A reserva própria sempre vai pedir alguém que cuide dela: isso vem com a escolha. "A equipe nunca fez uma trava dessas" é verdade nesta temporada, e deixa de ser depois da primeira. O segundo tipo leva a data em que foi lido. Misturar os dois faz um defeito passageiro virar argumento eterno. O erro contrário é pior: chamar de passageiro um preço que nunca vai embora.
+
+**Que fato traria a opção recusada de volta?** Cada recusada ganha uma porta. *Encostada*, quando a recusa foi por circunstância, com o fato que a abre. *Fechada*, quando fere lei ou princípio, com o motivo. "Se o cenário mudar" não é fato. "Se a sala passar de 300 para 900 lugares" é. O gatilho completo, com dono e data, está em [aula:adrvivo].
+
+```svg alt="Quatro portas do teatro. Reserva própria, aberta: foi a escolhida. Fila, encostada: volta com sala maior. Serviço, encostada: volta se o prazo cair. Vender sem meia-entrada, fechada: fere a lei" legenda="Uma porta por opção. Aberta é a escolhida. Encostada volta com um fato, escrito ao lado. Fechada não volta, e a folha diz por quê."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="20" y="14" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path d="M20 14l-0 58l16 -8v-42z" fill="#34d399" opacity=".85"/><path d="M44 43H60" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M62 43l-8.0 -5v10z" fill="#34d399"/><g transform="translate(348 26) scale(1.35)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="82" y="39" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Reserva própria</text><text x="82" y="61" font-size="15" text-anchor="start" fill="#34d399">aberta: a escolhida</text><rect x="20" y="86" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path class="move" d="M20 86v58l34 -5v-48z" fill="#facc15" opacity=".8"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M20 86v58l34 -5v-48z;M20 86v58l26 -7v-44z;M20 86v58l34 -5v-48z"/></path><g transform="translate(348 98) scale(1.35)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="82" y="111" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Fila com confirmação</text><text x="82" y="133" font-size="15" text-anchor="start" fill="#facc15">volta se a sala chegar a 900</text><rect x="20" y="158" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><path class="move" d="M20 158v58l34 -5v-48z" fill="#facc15" opacity=".8"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M20 158v58l34 -5v-48z;M20 158v58l26 -7v-44z;M20 158v58l34 -5v-48z"/></path><g transform="translate(348 170) scale(1.35)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054" /><path d="M4 20l3.5 -3.5" /><path d="M15 4l-3.5 3.5" /><path d="M20 9l-3.5 3.5" /></g><text x="82" y="183" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Serviço contratado</text><text x="82" y="205" font-size="15" text-anchor="start" fill="#facc15">volta se o prazo encurtar</text><rect x="20" y="230" width="44" height="58" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><rect x="20" y="230" width="44" height="58" fill="#fb8b8b" opacity=".75"/><g transform="translate(30 245) scale(1.05)" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><g transform="translate(348 242) scale(1.35)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="82" y="255" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Vender sem meia-entrada</text><text x="82" y="277" font-size="15" text-anchor="start" fill="#fb8b8b">não volta: fere a lei</text></svg>
+```
+
+Há um quarto cuidado, de convivência. O guia de revisão do [adr_hub](https://github.com/sophie-pyxis/adr_hub), projeto público da autora, pede que as opções sejam escritas com o mesmo cuidado e que **quem prefere a outra confira o texto dela** [@adrhub, guia da revisão]. Três linhas para a recusada e três parágrafos para a escolhida já são um voto.
+
+O preço desse capricho é tempo: uns vinte minutos por opção, na experiência da autora, sem medida formal. Não vale para o que se desfaz em um dia. E se só existe uma opção real, escreva isso. Uma adversária de palha engana mais do que uma linha vazia. Como registrar a recusa dentro do documento está em [aula:adr] e [aula:adrmodelo].
+
 ## O peso é uma taxa de câmbio
 Quase toda pessoa responde "a importância" quando perguntam o que é o peso. A resposta produz tabelas erradas, e vale o esforço de trocá-la por outra.
 
@@ -242,6 +259,79 @@ A primeira colocada caiu para quarto lugar. A terceira estratégia, mais modesta
 ```
 
 Repare em dois detalhes de método. A equipe usou votos em múltiplos de cinco, porque achou que mais precisão não se justificava [@kazman2002, p. 11]. E decidiu os pesos por consenso, conversando, em vez de votar em separado como o método pedia [@kazman2002, p. 11]. A segunda escolha tem um preço, que a parte "Quebre" discute.
+
+## Um caso inteiro: o preço do peixe em tempo real
+Tudo aqui é composto e fictício, com números inventados. Acompanhe do pedido ao resultado, e repare em quando a melhor opção aparece.
+
+**O pedido.** A Rede Maré Cheia tem 26 mercados de peixe. O preço muda no leilão do cais, e o painel de cada mercado é atualizado uma vez, às 4h. Na assembleia dos sócios, o diretor, Hermínio, prometeu "preço em tempo real". Cícera, a principal, recebe a tarefa em uma frase: "põe no ar até junho".
+
+**As opções na primeira reunião.** Policarpo, que desenvolve o painel, traz três.
+
+| opção | melhora | piora, e quem sente |
+|---|---|---|
+| A. atualizar a cada 15 minutos | o painel acompanha o cais | a conta do serviço, paga pela rede |
+| B. programa sempre ligado | atraso de segundos | alguém de plantão também no domingo |
+| C. duas vezes por dia, 4h e 14h | quase nada a manter | quem compra às 8h vê o preço das 4h |
+
+Policarpo defende a A com um princípio sensato: "só pagamos pelo que usar". Cada atualização trabalha 2 minutos, e o serviço custa 50 centavos por minuto. São 96 por dia, 96 reais, 2.880 por mês.
+
+### A conta tinha outra variável
+Cícera abre a página de preços do serviço. Há um **tempo mínimo de 10 minutos por execução**. Cada atualização custa 5 reais, e não 1.
+
+| opção | execuções por dia | por dia | por mês de 30 dias |
+|---|---|---|---|
+| A, como Policarpo calculou | 96 | R\$ 96 | R\$ 2.880 |
+| A, com o mínimo cobrado | 96 | R\$ 480 | R\$ 14.400 |
+| B, sempre ligado | não se aplica | R\$ 432 | R\$ 12.960 |
+| C, duas vezes | 2 | R\$ 10 | R\$ 300 |
+
+A pergunta que a autora faz antes de comparar custos é: **que variável manda na conta?** Aqui não é o volume de dados nem os minutos de trabalho. É o número de vezes. Com $n$ execuções por dia, a opção por horário custa $5n$ reais, e a sempre ligada, 432. Elas se cruzam em $n = 432/5 = 86{,}4$. A partir de 87 execuções por dia, ficar ligado o dia inteiro sai mais barato do que ligar de vez em quando.
+
+```svg alt="Gráfico de custo diário por número de execuções. A linha por horário sobe 5 reais a cada execução. A linha sempre ligado fica em 432 reais. Elas se cruzam perto de 86 execuções. Com 96, por horário custa 480; com 22, custa 110" legenda="Na horizontal, execuções por dia. A linha azul cobra por vez; a roxa é fixa. À direita do ponto amarelo, ligar de vez em quando custa mais do que ficar ligado."
+<svg viewBox="0 0 400 288" font-family="system-ui"><rect width="400" height="288" fill="#0f1419"/><rect x="280.6" y="26" width="87.4" height="210" fill="#fb8b8b" opacity=".13"/><path d="M56 22V236H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M56.0 236.0L368.0 32.0" fill="none" stroke="#6aaeff" stroke-width="3.5"/><path d="M56 89.1H368.0" fill="none" stroke="#c084fc" stroke-width="3.5" stroke-dasharray="9 5"/><text x="50" y="173.0" font-size="15" text-anchor="end" fill="#a9b7c6">200</text><text x="50" y="105.0" font-size="15" text-anchor="end" fill="#a9b7c6">400</text><text x="50" y="37.0" font-size="15" text-anchor="end" fill="#a9b7c6">600</text><text x="56.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="113.2" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">22</text><text x="212.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">60</text><text x="305.6" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">96</text><text x="368.0" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">120</text><circle cx="280.6" cy="89.1" r="7" fill="#facc15"/><text x="270.6" y="75.1" font-size="15" text-anchor="end" fill="#facc15" font-weight="700">cruzam em 86</text><text x="66" y="111.1" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">sempre ligado: 432</text><circle cx="113.2" cy="198.6" r="6" fill="#34d399"/><text x="127.2" y="210.6" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">D: 22 vezes, 110</text><circle cx="305.6" cy="72.8" r="6" fill="#fb8b8b"/><text x="362.8" y="113.1" font-size="15" text-anchor="end" fill="#fb8b8b" font-weight="700">A: 480</text><text x="384" y="278" font-size="15" text-anchor="end" fill="#a9b7c6">execuções por dia</text><text x="8" y="16" font-size="15" text-anchor="start" fill="#a9b7c6">reais por dia</text><g transform="translate(200 155.3) scale(1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="230" y="173.3" font-size="15" text-anchor="start" fill="#6aaeff">5 por vez</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M56.0 236.0L368.0 32.0"/></circle></svg>
+```
+
+A conta foi refeita na lousa, com Policarpo segurando a caneta. O princípio dele estava certo, e a variável, errada. Dito assim, ele mesmo achou o cruzamento.
+
+### Antes da escolha cara, uma sonda barata
+Restava saber se o preço em tempo real mudava alguma compra. Hermínio tinha certeza. Lourival, que vende peixe há trinta anos em um dos mercados, também tinha, do lado oposto: "depois das nove o cais dorme".
+
+Construir a opção B levaria seis semanas de duas pessoas, 480 horas. Cícera propõe uma **sonda**: uma prova curta, feita antes da obra, que responde a uma pergunta só. Durante seis dias, em cinco mercados, alguém anota a cada meia hora o preço do cais e o do painel. São 40 minutos por dia em cada mercado, 20 horas ao todo, ou 4% da obra.
+
+A folha da sonda foi escrita na véspera:
+
+- **Pergunta.** Depois das 4h, o preço do cais se afasta mais de 5% do painel, em pelo menos metade dos dias?
+- **Sim** leva a discutir A ou B. **Não** leva a C.
+- **Não consegui decidir**, se faltar anotação em mais de dois dos seis dias.
+- **O que ela não prova.** Que o cliente compraria mais. Que valeria em outra época do ano.
+
+A terceira resposta é a que mais falta por aí. Sem ela, uma falha da própria sonda é lida como falha do que se testava.
+
+```svg alt="Semáforo de três luzes com cinco mercados: três responderam sim, um não, e um ficou na luz cinza, não consegui decidir, porque o cais fechou quatro dias. Embaixo, o que a sonda não prova: venda maior e outras épocas" legenda="Cada peixe é um mercado. A luz cinza conta à parte: ali a sonda falhou, e o mercado não disse nem sim nem não."
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="16" y="14" width="76" height="204" rx="20" fill="#0b0f14" stroke="#a9b7c6" stroke-width="2"/><circle cx="54" cy="48" r="26" fill="#34d399"/><text x="108" y="40" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">sim</text><text x="108" y="62" font-size="15" text-anchor="start" fill="#e6edf3">o preço anda depois das 4h</text><g class="move"><g transform="translate(250 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><g class="move"><g transform="translate(298 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.4s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><g class="move"><g transform="translate(346 35)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#34d399"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.8s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><circle cx="54" cy="116" r="26" fill="#fb8b8b"/><text x="108" y="108" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">não</text><text x="108" y="130" font-size="15" text-anchor="start" fill="#e6edf3">o painel das 4h serve</text><g class="move"><g transform="translate(250 103)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#fb8b8b"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><circle cx="54" cy="184" r="26" fill="#94a3b8"/><text x="108" y="176" font-size="16" text-anchor="start" fill="#94a3b8" font-weight="700">não consegui decidir</text><text x="108" y="198" font-size="15" text-anchor="start" fill="#e6edf3">chuva: cais fechado 4 dias</text><g class="move"><g transform="translate(346 170)"><path d="M0 0c8 -11 24 -11 32 0c-8 11 -24 11 -32 0zM32 0l11 -8v16z" fill="#94a3b8"/><circle cx="8" cy="-2" r="2" fill="#0f1419"/></g><animateTransform attributeName="transform" type="translate" dur="3s" begin="0.0s" values="0 0;4 0;0 0" repeatCount="indefinite"/></g><rect x="16" y="232" width="368" height="66" rx="9" fill="#1d1a0c" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(28 249) scale(1.3)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="72" y="258" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">o que a sonda não prova:</text><text x="72" y="281" font-size="15" text-anchor="start" fill="#e6edf3">venda maior; outra época do ano</text></svg>
+```
+
+**O resultado.** Três mercados deram sim. Um deu não. O quinto, o de Lourival, ficou em "não consegui decidir": a chuva fechou o cais em quatro dos seis dias. Com só duas respostas na folha, ele entraria como "não", e a história de Lourival pareceria confirmada.
+
+E apareceu algo que ninguém tinha perguntado. Nos três mercados do sim, **todas** as mudanças grandes aconteceram entre 4h e 9h. Dali nasceu a opção que não estava na mesa:
+
+**D. A cada 15 minutos entre 4h e 9h, e mais duas vezes no dia.** São 20 execuções na janela, mais 2: 22 por dia, 110 reais, 3.300 por mês. Um quarto do preço da B, sem plantão no domingo.
+
+### O que foi dito na sala
+Hermínio não gostou: "eu prometi tempo real". Cícera não discutiu a palavra. "O senhor prometeu que o cliente não pagaria preço velho. Com a D, isso vale das quatro às nove, que é quando o preço anda. À tarde, o painel mostra a hora da última atualização. O que eu não consigo entregar em junho é a B: custaria 9.660 reais a mais por mês, e alguém trabalhando no domingo."
+
+Ele perguntou quem mais sabia disso. Era a pergunta certa. Inara, a gerente, já tinha a resposta: ela o procurara na véspera, a sós, para que não ouvisse na frente dos outros que a promessa ia mudar de forma.
+
+Lourival perguntou pelo mercado dele. "Não sabemos", disse Cícera. "Entra na D como os outros, e a gente mede de novo em julho." Foi a resposta que mais custou a dar.
+
+### O que ficou por escrito
+"Atualizamos o painel a cada 15 minutos entre 4h e 9h, e às 14h e às 18h. **Vem com a escolha:** depois das 9h, o preço pode ter até cinco horas de idade. **Neste momento:** o serviço cobra no mínimo 10 minutos por vez, lido em 6 de maio. **Voltam:** a B, se mais de uma decisão por tarde depender do preço em pelo menos dez mercados; a A, se o tempo mínimo cair abaixo de 2 minutos. **Não verificado:** o quinto mercado."
+
+**Quem ganhou.** Quem compra cedo, e a equipe, que não ganhou um plantão. **Quem perdeu.** Policarpo, que tinha a opção B meio desenhada e queria construí-la. O restaurante que compra às 16h continua vendo o preço das 14h. E Hermínio, que voltou à assembleia para explicar a frase.
+
+**O que ninguém previu.** Na primeira semana, o painel mudou enquanto a pessoa estava na fila. Ela escolheu por um preço e pagou outro. A regra nova saiu em um dia: vale o preço da hora em que se retira a senha. A troca entre preço fresco e preço combinado não estava em nenhuma coluna. Repare que era o mesmo tipo de falta da fila do teatro: a linha que não está na tabela.
+
+**Em uma frase:** a sonda custou 20 horas, derrubou duas opções e inventou a que venceu.
 
 # linhas
 ## A conta por dentro
@@ -481,6 +571,22 @@ Olhe de novo o teatro. Suponha que o serviço contratado não funcione com leito
 1. Quem paga o ponto fraco da vencedora? Se não for quem decide, essa pessoa foi ouvida?
 2. O critério é uma preferência ou um direito? Direito vai para o filtro.
 
+## Quando a sonda barata engana
+A ideia tem apoio, e o apoio tem limites. Jakob Bardram, Henrik Christensen e Klaus Hansen chamaram de protótipo de arquitetura o programa executável feito para aprender como um desenho equilibra as preocupações de cada parte, e o ilustraram com três casos de construção de sistemas [@bardram2004]. Lemos o resumo: são casos dos próprios autores, sem comparação com quem não fez protótipo.
+
+Sondar mais de uma opção ao mesmo tempo ajuda? Steven Dow e colegas testaram. Trinta e três pessoas criaram anúncios. Todas fizeram o mesmo número de rascunhos, com a mesma quantidade de crítica. Umas recebiam a crítica de um rascunho por vez; outras, de três juntos. Os anúncios do segundo grupo renderam mais cliques e notas melhores, e os rascunhos foram mais diferentes entre si [@dow2009, p. 3 a 6]. No primeiro grupo, 8 de 17 pessoas falaram da crítica como algo negativo; no segundo, nenhuma [@dow2009, p. 6]. Quem mostra uma opção só ouve a crítica como ataque.
+
+Mas o mesmo relatório traz um segundo experimento, com 35 pessoas e uma embalagem para proteger um ovo da queda. Ali não houve diferença: 5,4 contra 5,5 pés de altura [@dow2009, p. 7]. São tarefas de uma ou duas horas, longe de um sistema. Leve a hipótese, e não a certeza.
+
+Quatro enganos aparecem na prática:
+
+- **A sonda que testa cinco coisas** e devolve "erro". Ninguém sabe qual das cinco falhou. Uma pergunta por sonda.
+- **"A estrada abre" lido como "a chave serve".** Chegar ao sistema do vizinho não prova que ele aceita o pedido. Por isso a folha diz o que ela não prova.
+- **A sonda que vira produto.** O rascunho funciona, alguém o põe no ar, e a escolha foi feita sem ninguém escolher. Marque a data em que ele será apagado.
+- **A sonda para não decidir.** Se nenhuma das três respostas mudaria a escolha, ela é um adiamento com planilha. A ordem das provas dentro de um plano está em [aula:partesplano].
+
+E não sonde o sistema de outra equipe sem combinar. O custo que parece zero para você pode ser a noite de alguém.
+
 ## A troca que envelhece
 Uma escolha certa pode deixar de ser. Ruoyu Su, Xiaozhou Li e Davide Taibi reuniram casos públicos de empresas que dividiram um sistema em microsserviços e depois juntaram tudo de volta. Encontraram quatro. Os motivos relatados foram custo, complexidade, desempenho, escala e organização [@su2023, p. 2-3].
 
@@ -537,6 +643,99 @@ Quando **não** usar: se a decisão se desfaz em um dia, decida e observe. Se um
 | virada | prazo com peso acima de 6,5, ou serviço com custo bem menor |
 
 Os números são inventados. O formato é seu para copiar.
+
+## A folha da escolha, preenchida e em branco
+A folha do teatro, acima, mostra critérios e pesos. Esta completa a outra: cabe em uma página, serve à conversa com quem paga, e cada opção ocupa o mesmo espaço.
+
+| campo | opção escolhida: D, janela da manhã | opção recusada: B, sempre ligado |
+|---|---|---|
+| melhora | preço com até 15 minutos, das 4h às 9h | preço com segundos, o dia todo |
+| piora | à tarde, até cinco horas de atraso | R\$ 12.960 por mês e plantão no domingo |
+| quem sente | restaurante que compra à tarde | caixa da rede; duas pessoas da equipe |
+| vem com a escolha | o atraso da tarde | o plantão |
+| só de hoje, lido em 6 de maio | mínimo de 10 minutos por execução | ninguém da equipe conhece a ferramenta |
+| porta | aberta | encostada: dez mercados com decisão à tarde |
+| quem conferiu o texto | Inara | Policarpo, que a preferia |
+
+Para copiar:
+
+| campo | opção escolhida | opção recusada 1 | opção recusada 2 |
+|---|---|---|---|
+| melhora (com unidade) | | | |
+| piora (com unidade) | | | |
+| quem sente | | | |
+| vem com a escolha | | | |
+| só de hoje, lido em __/__ | | | |
+| porta: aberta, encostada (que fato?) ou fechada (por quê?) | | | |
+| quem conferiu o texto | | | |
+
+E a folha da sonda, que vai junto quando houver dúvida cara:
+
+1. A pergunta, uma só: ____
+2. Se der **sim**, fazemos ____. Se der **não**, fazemos ____.
+3. É **"não consegui decidir"** quando ____. Então ____.
+4. O que ela não prova: ____
+5. Custa ____ horas; a escolha custa ____ horas. Acaba em __/__. O rascunho é apagado em __/__.
+
+## Uma escolha, três cargos
+A mesma folha do peixe, vista de três cadeiras. O que mais estraga a decisão é uma pessoa fazer, com boa intenção, a parte da outra.
+
+| cargo | faz | não faz pela outra |
+|---|---|---|
+| **principal**, Cícera | acha a variável que manda na conta; desenha a sonda; escreve o que cada opção piora; recomenda uma | não promete data nem escala gente: isso é da gerência |
+| **gerente**, Inara | arranja as 20 horas da sonda; protege a equipe do plantão; avisa o diretor antes da sala | não refaz a conta técnica para caber na data, nem esconde que ela mudou |
+| **diretor**, Hermínio | diz quanto vale o preço fresco à tarde; aceita o preço por escrito; corrige a promessa que fez | não escolhe a ferramenta, nem pede uma tabela que confirme a promessa |
+
+Os três têm uma tentação própria. A principal gosta de responder pelo diretor "quanto vale", porque tem um número na mão. A gerente gosta de tirar da folha o preço que vai doer. O diretor gosta de perguntar "qual é a melhor?", e a pergunta dele é outra: **"o que eu estou aceitando perder?"**.
+
+## Trabalhar com IA: ela alarga a lista, e a pessoa põe o preço
+Um assistente é bom no começo da folha e perigoso no fim. Há um estudo pequeno que mostra os dois lados. Rafael Capilla e colegas deram a um assistente os trabalhos de sete grupos de estudantes que tinham aplicado o ATAM. Ele apontou mais trocas entre atributos do que os sete grupos [@capilla2025, p. 5 e 6]. Só que parte das trocas a mais envolvia custo e facilidade de uso, que os estudantes tinham ordem de ignorar por falta de dados, e a gravidade dos riscos a mais não foi avaliada [@capilla2025, p. 7]. Mais itens não é melhor análise. São estudantes, um caso e um assistente.
+
+Na prática da autora, a divisão fica assim:
+
+- **A máquina prepara.** Rascunha a coluna do que piora para cada opção. Procura na documentação o mínimo cobrado, o limite, a exceção. Refaz a conta com o peso pela metade e pelo dobro. Critica a favorita.
+- **A máquina desenha às cegas.** Um segundo assistente recebe o problema, as restrições e os fatos, **sem ver a proposta**. Onde os dois coincidem, siga. Onde divergem de verdade, há uma pergunta que ninguém fez. Contar a preferida no enunciado estraga tudo: a segunda opinião vira eco.
+- **A pessoa decide.** Quanto deste paga quanto daquele. Quem sente. Que porta fica encostada. E assina com o próprio nome.
+
+```svg alt="O mesmo problema segue por dois caminhos separados por uma parede: a proposta da equipe e a proposta feita às cegas por um assistente. Os dois chegam a uma mesa, onde uma pessoa compara e assina" legenda="A parede do meio é o método. Sem ela, o segundo desenho copia o primeiro. Os pontos andam em paralelo e só se encontram na mesa."
+<svg viewBox="0 0 400 314" font-family="system-ui"><rect width="400" height="314" fill="#0f1419"/><rect x="110" y="12" width="180" height="44" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><g transform="translate(120 20) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="160" y="40" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">o problema</text><path d="M110 34H96V80" fill="none" stroke="#6aaeff" stroke-width="2"/><path d="M290 34H304V80" fill="none" stroke="#c084fc" stroke-width="2"/><path d="M96 86l-6 -9.600000000000001h12z" fill="#6aaeff"/><path d="M304 86l-6 -9.600000000000001h12z" fill="#c084fc"/><rect x="16" y="88" width="160" height="70" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><g transform="translate(26 96) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="62" y="115" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">a equipe</text><text x="26" y="145" font-size="15" text-anchor="start" fill="#e6edf3">faz a proposta</text><rect x="224" y="88" width="160" height="70" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><g transform="translate(234 96) scale(1.2)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="270" y="115" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">às cegas</text><text x="234" y="145" font-size="15" text-anchor="start" fill="#e6edf3">não vê a outra</text><rect x="194" y="70" width="12" height="14" fill="#475569"/><rect x="194" y="88" width="12" height="14" fill="#475569"/><rect x="194" y="106" width="12" height="14" fill="#475569"/><rect x="194" y="124" width="12" height="14" fill="#475569"/><rect x="194" y="142" width="12" height="14" fill="#475569"/><rect x="194" y="160" width="12" height="14" fill="#475569"/><path d="M96 158V204H128" fill="none" stroke="#6aaeff" stroke-width="2"/><path d="M304 158V204H272" fill="none" stroke="#c084fc" stroke-width="2"/><path d="M134 204l-9.600000000000001 -6v12z" fill="#6aaeff"/><path d="M266 204l9.600000000000001 -6v12z" fill="#c084fc"/><rect x="136" y="184" width="128" height="44" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><g transform="translate(146 192) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="182" y="211" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">comparar</text><path d="M200 228V250" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M200 256l-6 -9.600000000000001h12z" fill="#a9b7c6"/><rect x="86" y="258" width="228" height="44" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(96 266) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="132" y="285" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">uma pessoa assina</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 158V204H132"/></circle><circle class="pulso" r="5" fill="#c084fc"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M304 158V204H268"/></circle></svg>
+```
+
+**Como se confere.** Cada número leva a página de onde saiu e o dia da leitura, aberta por uma pessoa. O mínimo de 10 minutos do caso é exatamente o tipo de linha que um modelo esquece de citar ou inventa com segurança. A conta é refeita em planilha. E concordância entre dois assistentes não é prova: modelos parecidos podem errar juntos.
+
+**Quando não usar.** Quando a troca é entre pessoas, como quem perde o domingo. Ali a máquina ajuda a listar, e a conversa é sua.
+
+## A semana seguinte, em minutos
+Escolha uma decisão que já está na sua mesa. O total é de cerca de quatro horas, e os tempos são estimativa da aula.
+
+| dia | o que fazer | minutos |
+|---|---|---|
+| segunda | escrever a pergunta e três opções, com o que cada uma piora e quem sente | 40 |
+| segunda | achar a variável que manda na conta e abrir a página de preços | 30 |
+| terça | pedir a quem prefere a outra que confira o texto dela | 20 |
+| terça | segunda opinião às cegas, de colega ou de assistente | 40 |
+| quarta | escrever a folha da sonda, com as três respostas | 25 |
+| quinta | falar a sós com quem vai perder algo | 30 |
+| sexta | decidir ou marcar o dia da sonda; pôr as portas nas recusadas | 45 |
+
+Se houver só meia hora, faça a primeira linha. É a que mais muda a conversa.
+
+**Um treino para o mês.** Uma hora, dois grupos, um caso inventado. Quarenta minutos para decidir, vinte para comparar. Ninguém dá nota, e quem tem mais tempo de casa fala por último. Decidir é uma habilidade que quase só se pratica com risco de verdade. Aqui a pessoa nova discorda de graça. Não use um problema real disfarçado: todos percebem, e o treino vira reunião.
+
+::: exercicio Ache a variável e escreva a sonda
+Uma editora paga por envio de aviso: 2 reais por **lote**, com até mil mensagens cada. Hoje junta tudo e manda um lote por dia. A diretora quer avisar cada leitor na hora, e são 300 avisos por dia, um lote para cada um. Um plano fixo custa 240 reais por dia. (1) Que variável manda na conta? (2) A partir de quantos lotes por dia o plano fixo compensa? (3) Escreva uma sonda com as três respostas.
+:::
+::: solucao
+(1) O número de lotes, e não o de mensagens. Trezentos avisos em um lote custam 2 reais; um a um, 600.
+
+(2) $240/2 = 120$. A partir de 121 lotes por dia, o plano fixo sai mais barato. Com 300, ele economiza 360 reais por dia. Mas a cada quinze minutos seriam 96 lotes e 192 reais, abaixo do plano. A comparação de duas opções escondia uma terceira.
+
+(3) Um exemplo: "Durante cinco dias, 200 leitores sorteados recebem o aviso na hora e outros 200, no fim do dia. **Sim** se os primeiros abrirem pelo menos 10 pontos percentuais a mais. **Não** se a diferença ficar abaixo de 3. **Não consegui decidir** entre 3 e 10, ou se o envio falhar em mais de um dia. Não prova que leriam o livro."
+
+**Correção, de 0 a 5.** Nomeia a variável (1). Acha o cruzamento (1). Propõe a opção do meio (1). A sonda tem uma pergunta e limites escritos antes (1). Traz a terceira resposta e o que ela não prova (1).
+:::
+
+**Um degrau acima.** Uma diretora lê a folha do peixe e pergunta de onde veio a frase "tempo real". Veio dela, ou de alguém no lugar dela, em um palco. A promessa feita antes da comparação é a primeira opção eliminada, e ninguém a vê na tabela.
 
 ## Exercícios
 ::: exercicio Básico: achar a dominada e a virada

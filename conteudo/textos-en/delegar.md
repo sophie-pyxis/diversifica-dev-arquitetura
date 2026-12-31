@@ -382,6 +382,79 @@ Three rules come with it and apply to any team. Trust looks at more than skill: 
 
 Humility changes the sum of the three hundred deliveries. Someone who says so when they do not know turns an expensive mistake into a cheap question. Knowing that the person **stops and calls** is worth more than ten successes in a row.
 
+## The three-column sheet: decided, yours, bring back
+A delegated task becomes clear when it fits into three columns: **what is already decided, what the person decides and what they bring back**. This is the author's practice, which she uses with people and with artificial intelligence agents. It is work experience, not research.
+
+The form in "Your turn" describes the whole agreement. The sheet does something else: it sorts the choices around the task, one by one. The example is Três Marias, a fictional chain of four planetariums. Tarcila, the manager, hands Quintino, an analyst with five months in the job, the new request form for school visits.
+
+```svg alt="Three columns. Decided: price per pupil, 90 per session, no child's name; not reopened in this task. Yours: order of the questions, pilot dome, tone of the text; choose and note it. Bring back: spending, children's data, a promise to an outsider; stop and ask" legenda="Read from left to right. The padlock is what already has an owner and a date; the person is the space of whoever received the task; the circling arrows are what returns. Fictional planetarium example."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="8" y="14" width="124" height="262" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(56 24) scale(1.2)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="70" y="76" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">Decided</text><text x="70" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">price per pupil</text><text x="70" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">90 per session</text><text x="70" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">no child's</text><text x="70" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">name</text><path d="M22 214H118" stroke="#6aaeff" stroke-width="1.5"/><text x="70" y="238" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">not reopened</text><text x="70" y="259" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">in this task</text><rect class="move" x="8" y="14" width="124" height="262" rx="9" fill="none" stroke="#6aaeff" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.283;0.333;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="138" y="14" width="124" height="262" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(186 24) scale(1.2)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="200" y="76" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">Yours</text><text x="200" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">order of the</text><text x="200" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">questions</text><text x="200" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">pilot dome</text><text x="200" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">tone of text</text><path d="M152 214H248" stroke="#34d399" stroke-width="1.5"/><text x="200" y="238" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">choose and</text><text x="200" y="259" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">note it</text><rect class="move" x="138" y="14" width="124" height="262" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.333;0.393;0.617;0.667;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="268" y="14" width="124" height="262" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(316 24) scale(1.2)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="330" y="76" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">Bring back</text><text x="330" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">spending</text><text x="330" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">children's data</text><text x="330" y="152" font-size="15" text-anchor="middle" fill="#e6edf3">promise to an</text><text x="330" y="176" font-size="15" text-anchor="middle" fill="#e6edf3">outsider</text><path d="M282 214H378" stroke="#facc15" stroke-width="1.5"/><text x="330" y="238" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">stop and</text><text x="330" y="259" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">ask</text><rect class="move" x="268" y="14" width="124" height="262" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="5.4s" repeatCount="indefinite" keyTimes="0.000;0.667;0.727;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect><text x="200" y="306" font-size="15" text-anchor="middle" fill="#a9b7c6">An empty column is an answer too: decide first.</text></svg>
+```
+
+**Decided** holds the choice, who made it and when. "The price per pupil is the one from March; Sidônia, the director, decided it." If the line comes from a rule, the sheet cites the rule. That way Quintino does not spend a week reopening what is not his. And if he thinks the rule is wrong, he knows whom to talk to.
+
+**Yours** is what he chooses without asking permission. Write down things you might do differently. If the list only holds what makes no difference to you, the person has received the execution, not the decision.
+
+**Bring back** has two parts: the subjects that stop the work and the evidence that returns at the end. "Let me know if there is a problem" does not help, because each person measures problems with their own ruler.
+
+The column most often missing is the first. The one who delegates assumes the other person already knows, and finds out otherwise when a forbidden solution arrives finished. Filling in the sheet also reveals the opposite: sometimes Tarcila was about to write "decided" and notices that nobody had decided. Better to find out before.
+
+**The price.** It takes some twenty minutes, and the one who delegates loses the option of saying later "that isn't quite what I meant". **When not to use it.** For a small, reversible task, one sentence will do. In an emergency, decide. And if the person knows more than you, let them fill in the second column and challenge the first.
+
+**In one sentence:** if you cannot write the three columns, the task is not ready to leave your desk.
+
+## Five subjects that always come back
+"Ask when it matters" passes the doubt to the person with the least information. The author agrees a short list of reasons to stop in advance. There are five bells, and the number is her choice, with no study to fix it.
+
+| bell | example at the planetarium |
+|---|---|
+| protection and access | giving a school the password to a dashboard |
+| personal data, law or licence | asking for a list with the children's names |
+| money, or stored information | buying a service; deleting old requests |
+| what others see, or what cannot be undone | promising a date to a school |
+| changing a rule, a scope or a decision already made | accepting 110 where 90 fit |
+
+The detail that helps most lies in one word: the bell rings when **any** of the options involves the subject, and not only the preferred one. Quintino has in mind a form without children's names, which would ring nothing. The other serious option asks for the names, to print badges. So he asks. Someone who looks only at their own favourite never notices that there was a choice.
+
+```svg alt="Decision tree. First question: does any option touch one of the five bells? If yes, bring it back: stop and ask. If no: does a written rule point to the answer? If yes, it is decided: follow the rule and cite it. If no, it is the receiver's: choose, note the other option and move on" legenda="Read from top to bottom. The colours are those of the sheet: yellow comes back, blue is decided, green belongs to the receiver. The question about the bells comes before the rule."
+<svg viewBox="0 0 400 452" font-family="system-ui"><rect width="400" height="452" fill="#0f1419"/><rect x="90" y="12" width="220" height="46" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(102 23)" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="214" y="41" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Two good ways out</text><path d="M120 58L120 90" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 98L114 89L126 89z" fill="#94a3b8"/><rect x="12" y="100" width="216" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="120" y="128" font-size="15" text-anchor="middle" fill="#e6edf3">Does any option touch</text><text x="120" y="150" font-size="15" text-anchor="middle" fill="#e6edf3">one of the five bells?</text><path d="M228 133L274 133" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M282 133L273 127L273 139z" fill="#facc15"/><text x="254" y="124" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">yes</text><rect x="284" y="86" width="106" height="98" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(325 92)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="337" y="134" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Bring back</text><text x="337" y="154" font-size="15" text-anchor="middle" fill="#e6edf3">stop and</text><text x="337" y="173" font-size="15" text-anchor="middle" fill="#e6edf3">ask</text><path d="M120 166L120 212" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 220L114 211L126 211z" fill="#94a3b8"/><text x="132" y="198" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">no</text><rect x="12" y="222" width="216" height="66" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="120" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">Does a written rule</text><text x="120" y="272" font-size="15" text-anchor="middle" fill="#e6edf3">point to the answer?</text><path d="M228 255L274 255" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M282 255L273 249L273 261z" fill="#6aaeff"/><text x="254" y="246" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">yes</text><rect x="284" y="208" width="106" height="98" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(325 214)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="337" y="256" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Decided</text><text x="337" y="276" font-size="15" text-anchor="middle" fill="#e6edf3">follow it and</text><text x="337" y="295" font-size="15" text-anchor="middle" fill="#e6edf3">cite it</text><path d="M120 288L120 334" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M120 342L114 333L126 333z" fill="#94a3b8"/><text x="132" y="320" font-size="15" text-anchor="start" fill="#a9b7c6" font-weight="700">no</text><rect x="12" y="344" width="216" height="92" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(22 354)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="132" y="372" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">It is the receiver's</text><text x="120" y="398" font-size="15" text-anchor="middle" fill="#e6edf3">choose, note the other</text><text x="120" y="420" font-size="15" text-anchor="middle" fill="#e6edf3">option and move on</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M120 58L120 98L120 166L120 220L120 288L120 342"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="-1.2s" repeatCount="indefinite" path="M228 133L282 133"/></circle></svg>
+```
+
+Away from the bells, the opposite default applies: decide and note it. The price of the list is waiting. If nearly everything rings a bell, the list is too wide, and you have become the queue again. The opposite care is in [aula:alcada]: there are subjects on which Tarcila herself has to go higher.
+
+::: exercicio Which bell rings?
+Quintino faces four choices: (a) the colour of the button on the form; (b) telling the schools by a group message; (c) testing with the smaller dome or the larger one; (d) keeping the requests for a year or for ever. Which does he bring back?
+:::
+::: solucao
+**(b)** rings the fourth bell: outsiders see the message, and it cannot be taken back. **(d)** rings the second and the third, because the requests hold teachers' names and phone numbers. **(a)** is his. **(c)** is his too, if the sheet handed over the choice of dome.
+
+**Marking, from 0 to 5.** Two points for recognising (b) and (d), with the reason. One for leaving (a) without a meeting. One for checking the sheet before answering (c). One for taking the question with a recommendation, not empty-handed.
+:::
+
+## A yes has a fence
+A yes covers what was shown, not what looks like it. "You may delete the May drafts" does not authorise June's. The sentence seems plain on paper. In daily life, whoever is in a hurry generalises, and whoever answered "OK" no longer remembers to what.
+
+In the author's practice, the person who receives the yes writes its reach back: "I understand I may change the text of the standard replies, only for the pilot schools, until the 30th". If they want more ground, they ask: "or would you rather it applied to all of them?". A wider reach is an option you offer, never a deduction.
+
+**The price** is one more line per authorisation. **When not to use it:** when the yes was born with a ceiling and a deadline, such as "up to 100 reais a month on tests". The fence is already there.
+
+## What comes back: "decided without asking" and what is missing
+The return has two short lists, and neither is an account of the effort.
+
+The first is called **decided without asking**. Each choice takes one line, with a number and the option left out:
+
+::: exemplo Quintino's list, Friday (fictional case)
+**D1.** The date comes before the number of pupils. *The other option:* start with the school.
+**D2.** The pilot uses the smaller dome. *The other:* the larger one, which is in more demand.
+**D3.** The text addresses the teacher by first name. *The other:* "Dear Madam".
+:::
+
+Tarcila reads it in a minute and replies: "I'm reopening D2; the others stand". A reopened line becomes a question, without drama. Her silence on D1 and D3 is not a solemn yes: those choices were already his. The list trades dozens of interruptions for one reading, and shows where the two judgements part. **The price** is the discipline of noting things at once. **It is no use** for anything that rang a bell, because there the list arrives too late.
+
+The second list is **what is still owed**: the test not done, the part that stopped, what nobody looked at. "It works" comes with what was tested, when and on which version. "I tested it with three teachers on Wednesday. I did not test it on a phone." A report that brings only what went well calls for one question: what did you not check?
+
+**In one sentence:** whoever receives the task gives back choices and gaps, and whoever handed it over reads both the same day.
+
 # quebre
 ## Passing on the decision passes on the blame, and some people delegate for that reason
 The request in the corridor is an oversight. There is a deliberate version.
@@ -476,6 +549,42 @@ Mara Ulloa and colleagues asked 885 product managers at Microsoft what they hand
 Take the lesson's ladder through this case, and one rung jams. Under "recommend, I decide", the machine proposes quickly, and the checking becomes the bottleneck. The temptation is to check roughly, which is the rubber stamp from the beginning of the lesson. And on no rung is there someone on the other side who will say "I am not sure" with the humility that ten Cate asks for. It is left to whoever delegates to know where a mistake is cheap.
 
 There is a cost that only shows years later. The small, reversible tasks, the first to go to the machine, are the ones on which Davi would learn. A team that hands them all over has to invent another place for careers to begin.
+
+## The same sheet for an agent, with four extra lines
+The ruler works for an AI agent, that is, a program that receives a task and acts alone over several steps. The three columns are the same. What changes is what you can assume about who is on the other side.
+
+Kevin Feng, David McDonald and Amy Zhang describe five steps of autonomy by the role left to the person. Their argument fits this lesson: autonomy is a **design decision**, separate from capability. A very capable agent can be made to ask before each action [@feng2025, p. 2].
+
+```svg alt="Staircase of five steps. 1, the person operates and the machine helps. 2, shares: both do the work. 3, advises: the machine asks. 4, approves: the machine stops and waits. 5, observes: all you can do is stop it" legenda="Read from bottom to top. The higher the step, the less the person takes part. Roles from Feng, McDonald and Zhang (2025); the warning colours are this lesson's."
+<svg viewBox="0 0 400 356" font-family="system-ui"><rect width="400" height="356" fill="#0f1419"/><text x="14" y="28" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">The person's role, in five steps</text><rect x="14" y="288" width="372" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="28" y="320" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">1</text><g transform="translate(48 301)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5l-5 5" /><path d="M12 19l7 0" /></g><text x="82" y="309" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">operates</text><text x="82" y="329" font-size="15" text-anchor="start" fill="#e6edf3">the machine helps</text><rect class="move" x="14" y="288" width="372" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.150;0.200;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="40" y="228" width="346" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="54" y="260" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">2</text><g transform="translate(74 241)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="108" y="249" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">shares</text><text x="108" y="269" font-size="15" text-anchor="start" fill="#e6edf3">both do the work</text><rect class="move" x="40" y="228" width="346" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.200;0.260;0.350;0.400;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="66" y="168" width="320" height="50" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="80" y="200" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">3</text><g transform="translate(100 181)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="134" y="189" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">advises</text><text x="134" y="209" font-size="15" text-anchor="start" fill="#e6edf3">it asks</text><rect class="move" x="66" y="168" width="320" height="50" rx="9" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.400;0.460;0.550;0.600;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="92" y="108" width="294" height="50" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="106" y="140" font-size="18" text-anchor="start" fill="#facc15" font-weight="700">4</text><g transform="translate(126 121)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="160" y="129" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">approves</text><text x="160" y="149" font-size="15" text-anchor="start" fill="#e6edf3">it stops and waits</text><rect class="move" x="92" y="108" width="294" height="50" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.600;0.660;0.750;0.800;1.000" values="0;0;.9;.9;0;0"/></rect><rect x="118" y="48" width="268" height="50" rx="9" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="132" y="80" font-size="18" text-anchor="start" fill="#fb8b8b" font-weight="700">5</text><g transform="translate(152 61)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="186" y="69" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">observes</text><text x="186" y="89" font-size="15" text-anchor="start" fill="#e6edf3">all you can do is stop it</text><rect class="move" x="118" y="48" width="268" height="50" rx="9" fill="none" stroke="#fb8b8b" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="6.5s" repeatCount="indefinite" keyTimes="0.000;0.800;0.860;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect></svg>
+```
+
+The fourth step is the most tempting and has a flaw you already know. The authors ask how to avoid approval without reading, when the person drifts away and starts saying yes [@feng2025, p. 8]. It is the rubber stamp from the start of the lesson, now at machine speed.
+
+**The agent is poor at saying that information is missing.** Sanidhya Vijayvargiya and colleagues removed details from programming tasks and watched six models. Without an explicit instruction, they almost never asked. When asking was made compulsory, success rose in all of them, and in one case the gain reached 74% [@vijayvargiya2026, p. 2, 5, 7]. The one answering was another program, holding the full task, and the models already have successors. The direction is useful for the sheet: write "before you start, give back what you understood, what you assumed and up to five questions, and **stop**".
+
+**The agent carries out a bad order more readily.** Nils Köbis and colleagues ran 13 experiments on cheating. When the instruction asked for full cheating, people obeyed about 25% to 40% of the time. The models tested obeyed about 60% to 95% of the time, depending on the task. Generic prohibitions helped little. The one that worked best was an explicit prohibition, about that task, attached to the request [@kobis2025]. There is a warning for the person delegating too. In the same study, those who only turned a dial between "accuracy" and "profit" were honest about 15% of the time, against 95% of those who reported for themselves [@kobis2025]. **A vague goal gives whoever is in charge a way of not knowing.** "Sort out the complaints by July" is a goal of that kind.
+
+**You may misjudge what to hand over.** Andreas Fügener and colleagues conclude that people are poor judges of what they know and do not know, and therefore delegate badly to AI [@fugener2022]. We read the abstract. Start with what you know how to check, not with what you would rather not do.
+
+| question | for Quintino | for the agent |
+|---|---|---|
+| What does he or it already know about this place? | five months in the job | nothing beyond what is written or connected |
+| Is doubt reported? | usually, if it is safe | only if the sheet says so, and not always |
+| How is something forbidden? | a conversation | a specific sentence **and** a lock: no access to the button |
+| Who answers for it? | Tarcila shares it with him | Tarcila, all of it |
+
+Hence the **four extra lines** on the agent's sheet: *give back what you understood and stop*; *this you never do*, naming the action; *this you cannot even reach*, because access was not given; and *the evidence is the result, not your sentence saying you have finished*.
+
+::: debate Does an agent deserve to move up a level as a person does?
+**Yes, and faster.** The sum in "Two good deliveries prove very little" showed that three hundred deliveries do not fit into an office task. With repeated replies, they fit into a month. The agent can gather the evidence Davi never would.
+
+**Not in the same way.** The sum assumes the same chance of error every time. If the supplier changes the model, or a new kind of request arrives, the count starts again. And three hundred correct answers do not tell you what it will do in the rare case.
+
+**The lesson's position.** Move up by **type of case**, never the whole agent. Go back a step when the version changes. Keep a sample checked by people for good.
+:::
+
+The machine also helps earlier, in the preparation. It can **draft** the sheet from the conversation, **compare** the sheet with the house rules and **find** the decision nobody made. Choosing what goes in each column, and signing underneath, belongs to the person. The test fits into one question: "where did this line in the decided column come from?". If the agent cannot show the origin, the line goes.
 
 ## Who loses when the word is good and the practice is not
 **The person who gains work and does not gain time.** Delegating with nothing taken off the list is raising the load. Ask what comes off.
@@ -591,6 +700,83 @@ The first measures reversibility, which is your part of the sum. The second tell
 
 If the answers are vague, do not take the decision back. Ask another person who understands the subject to hear the answers with you. The record of the choice has a format of its own, in [aula:adr].
 
+## A whole case: school visits at Três Marias
+The case is invented, and so are the numbers. It runs from the request to the result, including the day it nearly went wrong.
+
+**The request.** On Monday, Sidônia, the director, stops Tarcila in the corridor: "the schools complain that we don't reply. Sort it out before the July holidays". Some 340 visit requests arrive each month. A reply takes six days. One school in five gives up.
+
+**The missing decision.** Before delegating, Tarcila asks: "does sorting it out mean replying faster or taking in more schools?". Sidônia thinks. "Replying. The domes are already full." A ten-second question removed half of the project.
+
+**Two sheets.** Quintino receives the design of the new request form. An agent receives the drafts of the common replies. Melquíades, who has dealt with schools by phone for fourteen years, reads each draft and sends it.
+
+```svg alt="Timeline. Day 1, two sheets. Days 2 to 7, 62 drafts, 9 corrected. Day 8, the list shows three promises nobody had decided. Day 9, the sheet changes. Week 6, common replies in one day and hard cases with people" legenda="Read from top to bottom. The red day is not the end of the trial: it is the day the list did its work. Invented case and numbers."
+<svg viewBox="0 0 400 430" font-family="system-ui"><rect width="400" height="430" fill="#0f1419"/><path d="M56 30V410" stroke="#94a3b8" stroke-width="3"/><circle cx="56" cy="50" r="21" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(44 38)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="92" y="36" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">Day 1</text><text x="92" y="58" font-size="15" text-anchor="start" fill="#e6edf3">Two sheets, one for</text><text x="92" y="78" font-size="15" text-anchor="start" fill="#e6edf3">Quintino, one for the agent</text><circle cx="56" cy="130" r="21" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><g transform="translate(44 118)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></g><text x="92" y="116" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">Days 2 to 7</text><text x="92" y="138" font-size="15" text-anchor="start" fill="#e6edf3">62 drafts; Melquíades reads,</text><text x="92" y="158" font-size="15" text-anchor="start" fill="#e6edf3">corrects 9 and sends</text><circle cx="56" cy="210" r="21" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(44 198)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="92" y="196" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">Day 8</text><text x="92" y="218" font-size="15" text-anchor="start" fill="#e6edf3">The list shows three promises</text><text x="92" y="238" font-size="15" text-anchor="start" fill="#e6edf3">that nobody had decided</text><circle cx="56" cy="290" r="21" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(44 278)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="92" y="276" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">Day 9</text><text x="92" y="298" font-size="15" text-anchor="start" fill="#e6edf3">The sheet changes: promises go</text><text x="92" y="318" font-size="15" text-anchor="start" fill="#e6edf3">in the column that comes back</text><circle cx="56" cy="370" r="21" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(44 358)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="92" y="356" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">Week 6</text><text x="92" y="378" font-size="15" text-anchor="start" fill="#e6edf3">Common replies in one day;</text><text x="92" y="398" font-size="15" text-anchor="start" fill="#e6edf3">hard cases stay with people</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M56 30L56 410"/></circle></svg>
+```
+
+**The first week.** 79 requests arrive. The agent drafts 62 and returns 17, because they concern discounts, complaints or adjustments for a child. Melquíades corrects 9 of the 62.
+
+**Day 8.** Quintino reads the agent's "decided without asking" list. One line says: "I offered to hold the date for 48 hours; the other option was not to promise". The phrase came from an old standard reply. Three schools received it, and two wanted the same day.
+
+**In the room.** Melquíades speaks first: "I read it and sent it. We did it that way for years; it didn't even strike me". Quintino wants to switch the agent off. Sidônia, who has seen the reply fall from six days to one, wants it to start sending on its own. Tarcila says: "the sheet said nothing about promises, and the sheet is mine".
+
+**The choice.** Neither one nor the other. The drafts go on for two more weeks. "Promising a date" goes into the column that comes back **and** onto the list of what the agent never does. Both schools are received, with an extra session that costs the team a Saturday, paid.
+
+**What was put in writing.**
+
+::: exemplo Record of day 9 (fictional case)
+**Decided by Tarcila:** the agent does not promise a date, a place or a deadline. The booking calendar does, after payment.
+**Reason:** three promises came out of an old text nobody had reviewed.
+**Back on:** day 23. **It starts sending alone if:** one hundred drafts in a row of the "times and prices" type go out without correction. The other types are still read.
+**It goes back if:** the version of the program changes, or a school receives wrong information about accessibility.
+:::
+
+**Six weeks later.** Common questions are answered within one working day. Schools giving up fell from one in five to one in nine. Nobody can say how much of that came from the agent: in the same period, Quintino's form began to show the free days.
+
+**Who gained.** The schools with a simple request. Quintino, who now leads the second stage.
+
+**Who lost.** Melquíades. The light calls vanished, and his day became a run of hard cases. Nobody foresaw that on the sheet. Tarcila found out by chance, in a conversation about holidays. The two of them agreed on two afternoons a week in which he writes down what he knows about the schools, with his name on the material. The larger dome lost as well: it stayed out of the pilot and waited two months.
+
+### Three posts facing the same promise
+| who | what she does | what she leaves to the others |
+|---|---|---|
+| Anísia, principal | asks which other old texts the house agents read; proposes one rule for all: a promise is an action with a lock, not a matter of style | does not redo Quintino's sheet or decide on the extra session |
+| Tarcila, manager | owns the gap in the sheet, changes the agreement, looks after Melquíades's load and sets day 23 | does not write the general rule alone or promise the director automatic sending |
+| Sidônia, director | says what "sort it out" means, pays for the Saturday and asks what a person read before it went out | does not choose when the agent moves up or ask Quintino for an exception |
+
+The most common mistake is one of height. A principal who rewrites the replies becomes a proofreader. A manager who takes the case to the board without a proposal passes the work upwards. A director who sets the agent's level because the number looked good takes the decision from the person who can see the nine errors.
+
+## The blank sheet
+One page. It works for a person and, with the last four lines, for an agent.
+
+| field | write here |
+|---|---|
+| Task, and what for | |
+| **Decided**: what, by whom, when | |
+| **Yours**: what you choose and note | |
+| **Bring back, stopping**: the bells that apply here | |
+| **Bring back, at the end**: decided without asking; what is missing; the evidence | |
+| Reach of this yes: where, for whom, until when | |
+| Who answers for the result | |
+| *Agent:* give back what you understood and stop | |
+| *Agent:* never does (name of the action) | |
+| *Agent:* cannot reach (access not given) | |
+| *Agent:* what sets the count back to zero | |
+
+## Next week, in 95 minutes
+The plan at the start of this part finds **what** to delegate. This one hands over **one** task by Friday.
+
+| day | what to do | minutes |
+|---|---|---|
+| Monday | choose the task and write the first column; put a "?" beside what nobody has decided | 25 |
+| Tuesday | take the "?" marks to whoever decides, with a proposal for each | 15 |
+| Wednesday | fill in the other columns **with** the person and ask them to tell it back | 20 |
+| Thursday | nothing; if you ask "how's it going?", note that you asked | 0 |
+| Friday | read the two lists and answer only what you reopen | 15 |
+| Friday | adjust the sheet: which line was missing? | 10 |
+| Friday | ask the people around what changed in their day | 10 |
+
+The last line is the one Tarcila forgot. Delegating to one person changes the work of another.
+
 ## Exercises
 ::: exercicio 1. What travelled?
 For each sentence, say what was handed over: the doing, the decision, the information or the answering.
@@ -698,6 +884,9 @@ Noor wants to know whether to hand the decision to Caio. In one page at most, an
 | taking power from an approver who delays improves the result | one large experiment, in public purchasing |
 | control always destroys motivation | disputed: the effect exists, and its size varies |
 | the right level depends on the person's maturity | widely taught, little tested |
+| an AI agent says when information is missing | contradicted in programming tests: without an explicit instruction, almost never |
+| a vague goal makes it easier to ask for what one would not say aloud | clear in the laboratory, with a dice game |
+| the three columns improve delegation | the author's practice; we found no test |
 | delegation should look at the cost of undoing | follows from the sum; we found no direct test in teams |
 
 ## Four open questions

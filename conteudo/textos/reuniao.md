@@ -159,7 +159,7 @@ Quatro ajustes tratam a causa.
 - **Diga o que fazer com o texto.** "Marque um risco que não está aqui" dá um motivo para abrir.
 - **Não repita o texto em voz alta.** Quem leu aprende que leu à toa.
 
-Se mesmo assim ninguém lê, talvez o texto esteja comprido, ou talvez o assunto não importe para aquelas pessoas. As duas coisas são informação sobre a lista de convidados.
+Se mesmo assim ninguém lê, talvez o texto esteja comprido, ou talvez o assunto não importe para aquelas pessoas. As duas coisas são informação sobre a lista de convidados. O que fazer na hora em que isso acontece está em "Linha a linha".
 
 ## E se chegar o minuto 20 sem escolha?
 Acontece, e o pior jeito de sair é o mais comum: "vamos amadurecer e voltar ao assunto". Dora combina antes três saídas, e só três.
@@ -508,6 +508,66 @@ A ata que Ivone leu em voz alta cabe em três frases, e cada uma impede um desen
 
 A segunda frase parece dispensável e é a que mais trabalha. Em outubro, alguém vai perguntar por que não ficaram com a mais barata. Com o motivo escrito, a resposta leva um minuto. E, se o motivo deixar de valer, por exemplo se a segunda empresa resolver os atrasos, todos sabem que a decisão pode ser reaberta. O formato do resumo que sai depois está em [aula:resumoreuniao].
 
+## A reunião começa antes: a leitura feita, decisão por decisão
+Uma reunião curta quase sempre é o fim de uma leitura que já produziu respostas. Dora pedia a cada pessoa um risco por escrito. Com um texto que traz várias escolhas, a autora pede mais: **uma posição para cada decisão numerada**. É prática dela, e não achado de pesquisa.
+
+O texto chega com as escolhas marcadas: D1, D2, D3. Cada pessoa responde até a véspera, com uma destas quatro respostas:
+
+- **aceito**;
+- **aceito com condição**, e escreve a condição;
+- **outra mesa decide**, porque o assunto é de outra alçada ou é regra geral;
+- **não li ainda**, com o dia em que vai ler.
+
+```svg alt="Quadro de quatro pessoas por cinco decisões. D1, D2 e D5 aceitas por todos. D4: o jurídico decide em outra mesa. D3: uma pessoa ainda não leu e outra aceita com condição" legenda="Escolha uma coluna e desça. Coluna toda verde não ocupa a reunião. A coluna tracejada vira pauta. São cinco das oito decisões; caso inventado."
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><text x="146" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D1</text><text x="200" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D2</text><text x="254" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D3</text><text x="308" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D4</text><text x="362" y="32" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D5</text><text x="8" y="66" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Belmiro</text><text x="8" y="85" font-size="15" text-anchor="start" fill="#a9b7c6">manutenção</text><rect x="122" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="46" width="48" height="44" rx="7" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="254" y="75" font-size="19" text-anchor="middle" fill="#94a3b8" font-weight="700">?</text><rect x="284" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="46" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="75" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="120" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Eulália</text><text x="8" y="139" font-size="15" text-anchor="start" fill="#a9b7c6">bilheteria</text><rect x="122" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="100" width="48" height="44" rx="7" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="254" y="129" font-size="19" text-anchor="middle" fill="#facc15" font-weight="700">!</text><rect x="284" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="100" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="129" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="174" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Petrônio</text><text x="8" y="193" font-size="15" text-anchor="start" fill="#a9b7c6">contratos</text><rect x="122" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="254" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="284" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="308" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="338" y="154" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="183" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="8" y="228" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Jurídico</text><text x="8" y="247" font-size="15" text-anchor="start" fill="#a9b7c6">por escrito</text><rect x="122" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="146" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="176" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="200" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="230" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="254" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="284" y="208" width="48" height="44" rx="7" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="308" y="237" font-size="19" text-anchor="middle" fill="#c084fc" font-weight="700">→</text><rect x="338" y="208" width="48" height="44" rx="7" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="362" y="237" font-size="19" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><rect x="226" y="12" width="56" height="256" rx="9" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 4"/><rect class="move" x="226" y="12" width="56" height="256" rx="9" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.450;0.500;1.000" values="0;0;.9;.9;0;0"/></rect><text x="17" y="298" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">✓</text><text x="34" y="298" font-size="15" text-anchor="start" fill="#e6edf3">aceito</text><text x="205" y="298" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">!</text><text x="222" y="298" font-size="15" text-anchor="start" fill="#e6edf3">aceito com condição</text><text x="17" y="326" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">→</text><text x="34" y="326" font-size="15" text-anchor="start" fill="#e6edf3">outra mesa decide</text><text x="205" y="326" font-size="17" text-anchor="middle" fill="#94a3b8" font-weight="700">?</text><text x="222" y="326" font-size="15" text-anchor="start" fill="#e6edf3">não li ainda</text><text x="200" y="358" font-size="15" text-anchor="middle" fill="#a9b7c6">D1, D2 e D5 saem da pauta. A D3 vai à sala.</text></svg>
+```
+
+Quem conduz lê o quadro por colunas. A coluna toda verde está resolvida, e gastar tempo com ela seria repetir o texto em voz alta. A que tem "outra mesa" muda de lugar. O que sobra é a pauta. O aprovador deixa de aprovar um pacote e passa a dizer sim a escolhas que ele leu.
+
+**O preço** é de quem escreve: numerar obriga a separar o que era um parágrafo confortável. E uma decisão ligada a outra precisa dizer isso, ou alguém aceita a D5 sem saber que ela depende da D3. **Quando não usar:** com uma pergunta só, o convite de Dora é suficiente. Quando a ideia ainda está nascendo, posição por escrito prende as pessoas cedo demais; converse primeiro.
+
+### "Não li" é uma resposta que ajuda
+A quarta opção parece uma falha premiada. É o contrário. Sem ela, quem não leu escreve "aceito", e o sim sobre três páginas vira, na memória de todos, um sim sobre doze. Com ela, sabe-se até onde vai cada parecer: "li as páginas 1 a 6; não abri a parte dos leitores".
+
+A resposta também traz notícia. Se a única pessoa que conhece a manutenção não leu a decisão sobre manutenção, essa coluna não está resolvida, mesmo que as outras estejam verdes.
+
+### Três saídas para quando ninguém leu
+Combine antes, para que a regra não pareça castigo.
+
+1. **O texto tem até duas páginas:** leiam em silêncio, ali, por dez minutos. Quem leu antes revisa a própria posição.
+2. **O texto é maior, e quem decide leu:** use o encontro só para as dúvidas que faltam, sem decidir. Marque a escolha para dois dias depois.
+3. **Quem decide não leu:** remarque. Uma apresentação às pressas transforma a pessoa que decide em plateia.
+
+O que a pesquisa diz sobre chegar preparada vem de outro lugar, a sala de aula. David van Alten e colegas reuniram 114 estudos de aula invertida, em que se estuda antes e se usa o encontro para aplicar. O ganho médio foi pequeno. Foi maior quando havia **perguntas curtas** sobre o material e quando o tempo do encontro **não** foi reduzido [@vanalten2019]. Lemos o resumo. São estudantes, e não equipes. As duas condições combinam com a prática: a posição por escrito faz o papel da pergunta curta, e a segunda é um aviso. Se você corta a reunião só porque mandou um texto, pode perder o ganho.
+
+Há um cuidado no sentido contrário. Joseph Allen e colegas perguntaram a 252 trabalhadores o que acontece logo antes das reuniões. A conversa solta da chegada previa a eficácia percebida, mesmo levando em conta os bons procedimentos [@allen2014pre]. É correlação, em um questionário, e lemos o resumo. Não encha os cinco minutos da porta com "alguém já leu?".
+
+**Em uma frase:** a leitura feita aparece em respostas, e não em caras de quem leu.
+
+## O resumo vira acordo em quatro estados
+Um resumo enviado ainda não é um acordo. Ele é a proposta de uma pessoa sobre o que todas combinaram. Como escrever cada linha está em [aula:resumoreuniao], e quanto vale cada tipo de sim, em [aula:acordoescrito]. Aqui interessa o caminho entre a sala e o que passa a valer.
+
+```svg alt="Quatro estados em coluna: dito na sala, proposto, conferido, vale. De conferido volta para proposto quando alguém corrige. De vale volta para proposto quando há fato novo" legenda="Leia de cima para baixo; as linhas tracejadas são as voltas permitidas. Silêncio não aparece em nenhuma seta. Modelo da aula."
+<svg viewBox="0 0 400 416" font-family="system-ui"><rect width="400" height="416" fill="#0f1419"/><rect x="12" y="12" width="252" height="62" rx="9" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 31)" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="60" y="38" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Dito na sala</text><text x="60" y="60" font-size="15" text-anchor="start" fill="#e6edf3">ainda pode ser mal ouvido</text><path d="M138 74L138 102" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 110L132 101L144 101z" fill="#94a3b8"/><rect x="12" y="112" width="252" height="62" rx="9" fill="#332c12" stroke="#facc15" stroke-width="2"/><g transform="translate(24 131)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="138" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">Proposto</text><text x="60" y="160" font-size="15" text-anchor="start" fill="#e6edf3">escrito em até uma hora</text><path d="M138 174L138 202" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 210L132 201L144 201z" fill="#94a3b8"/><rect x="12" y="212" width="252" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 231)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" /></g><text x="60" y="238" font-size="16" text-anchor="start" fill="#6aaeff" font-weight="700">Conferido</text><text x="60" y="260" font-size="15" text-anchor="start" fill="#e6edf3">quem tem tarefa respondeu</text><path d="M138 274L138 302" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M138 310L132 301L144 301z" fill="#94a3b8"/><rect x="12" y="312" width="252" height="62" rx="9" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 331)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="60" y="338" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">Vale</text><text x="60" y="360" font-size="15" text-anchor="start" fill="#e6edf3">tem dono, data e endereço</text><path d="M264 243L300 243L300 143L274 143" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M266 143L275 149L275 137z" fill="#fb8b8b"/><text x="308" y="172" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">corrigiu?</text><text x="308" y="193" font-size="15" text-anchor="start" fill="#fb8b8b">reescreva</text><text x="308" y="214" font-size="15" text-anchor="start" fill="#fb8b8b">a linha</text><path d="M264 343L390 343L390 128L274 128" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M266 128L275 134L275 122z" fill="#c084fc"/><text x="276" y="366" font-size="15" text-anchor="start" fill="#c084fc" font-weight="700">fato novo</text><text x="276" y="387" font-size="15" text-anchor="start" fill="#c084fc">reabre</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M138 74L138 110L138 174L138 210L138 274L138 310"/></circle></svg>
+```
+
+**Dito.** Alguém falou, e ninguém escreveu.
+
+**Proposto.** Quem conduz escreve em até uma hora: as decisões com o número que já tinham, o motivo, e as tarefas. Ao lado de cada tarefa vai **a frase em que ela se apoia**. "Eulália ensina a turma da manhã ('eu fico com a da manhã')." A frase protege quem falou de uma tarefa que cresceu no caminho.
+
+**Conferido.** Aqui o silêncio tem dois pesos. Para quem só acompanha, dois dias sem correção são suficientes, e o resumo diz isso. Para quem **recebeu uma tarefa ou perdeu algo**, silêncio não conta. Essa pessoa responde, ou alguém telefona.
+
+**Vale.** O texto ganha data, dona e um endereço em que será achado. A partir daí, só um fato novo reabre, e ele também entra por escrito.
+
+A saúde mede esse ciclo, em uma versão falada. Em 16 simulações de atendimento a trauma, na Suécia, houve 319 anúncios em voz alta. Só 45, ou 14%, fecharam a volta, com alguém repetindo e a primeira pessoa confirmando [@hargestam2013]. O ambiente é outro, e o estudo não mostra que fechar mais teria melhorado o atendimento. Mostra que "eu falei" e "ficou combinado" são eventos diferentes, e que o segundo é raro quando ninguém o provoca.
+
+**O preço** dos quatro estados é um dia de espera e uma ou duas ligações. **Quando não usar:** em escolha pequena, a frase lida em voz alta no fim resolve. Em emergência, valem as regras do comando.
+
+### Três linhas para ler a sala
+Depois de uma reunião difícil, a autora escreve para si três linhas: **o que foi dito**; **o que eu acho que quer dizer, e com quanta certeza**; **o que mostraria que errei**.
+
+"Belmiro disse 'vocês é que sabem'. Acho que ele discorda e desistiu, com pouca certeza. Errei se, amanhã, ele me mandar a lista de peças." A terceira linha obriga a procurar um fato e evita que a impressão da quinta vire certeza na sexta. Escreva só o que você mostraria a ele. E prefira perguntar.
+
 # quebre
 ## Uma reunião que respondeu à pergunta errada
 Em janeiro de 2003, o ônibus espacial Columbia foi atingido por um pedaço de espuma 82 segundos depois do lançamento. Durante a missão, engenheiros tentaram descobrir se havia dano. A equipe de gestão da missão tinha reuniões para tratar do voo. A nave se desintegrou na volta, em 1º de fevereiro, e as sete pessoas a bordo morreram. A comissão que investigou o acidente transcreveu trechos dessas reuniões, e eles são um material raro: uma reunião que decide, por dentro.
@@ -572,6 +632,37 @@ Ferramentas que gravam, transcrevem e resumem reuniões prometem acabar com a at
 
 Uma regra prudente: registre **decisões**, com motivo, e deixe a conversa passar.
 
+## A IA prepara a leitura, e não lê por ninguém
+Um assistente de inteligência artificial pode transformar doze páginas em cinco perguntas antes que a primeira pessoa abra o texto. O perigo é ele responder às cinco. Então o quadro fica verde, e ninguém leu.
+
+A autora separa o trabalho assim.
+
+| momento | a IA | a pessoa |
+|---|---|---|
+| antes | **rascunha** a lista de decisões do texto; **acha** a que está escondida em um parágrafo | confirma se é mesmo uma decisão, e de quem |
+| antes | **compara** a condição de uma pessoa com a de outra e mostra o choque | escreve a própria posição, com as próprias palavras |
+| durante | nada, ou anota | ouve, pergunta, muda de ideia |
+| depois | **rascunha** o resumo, com a frase de apoio ao lado de cada tarefa | corrige, telefona, assina |
+
+A segunda linha é a que mais se perde. Se três pessoas pedirem posição ao mesmo assistente, ele pode devolver três versões da mesma opinião. O quadro mostra concordância, e o que houve foi uma leitura só. Peça que a posição venha com um fato que só aquela pessoa conhece. O programa não tem de onde tirá-lo.
+
+O experimento com sorteio que você verá em "Para lembrar" dá a medida da esperança. Um assistente que faz perguntas antes do encontro deixou as pessoas mais preparadas e mais claras sobre o objetivo. O efeito no que veio depois foi misto ou nulo [@tankelevitchia2026, p. 1-3].
+
+**Como conferir o resumo da máquina**, em seis minutos: releia a pauta e procure o que **falta**; depois confira o nome em cada tarefa; por último, leia a frase de apoio. Se a frase é "alguém podia ver isso", a linha certa é "sem dono". Os erros conhecidos desses resumos estão em [aula:resumoreuniao].
+
+**Quando não usar:** em conversa sobre uma pessoa, em assunto sigiloso ou quando alguém do grupo não concordou com a gravação.
+
+## Treinar a decisão quando nada depende dela
+Quem decide pouco aprende a decidir devagar, porque só pratica quando o erro custa. Na prática da autora, uma hora por mês fica reservada para uma reunião de mentira. O caso é inventado. Dois grupos recebem a mesma página e têm quarenta minutos para decidir, com posições numeradas e tudo. Os vinte minutos finais comparam os dois acordos.
+
+Três regras protegem o exercício. **Ninguém dá nota.** **Quem conduz não mostra a resposta certa,** porque há mais de uma. **A pessoa mais experiente fala por último,** e às vezes só escuta.
+
+O ganho aparece na comparação. Um grupo pôs os leitores na porta; o outro, no vestiário. A pergunta útil não é quem acertou. É **que critério separou os dois**. Quase sempre o critério já existia na casa, e nunca tinha sido dito. Também é o lugar em que alguém com três meses de trabalho discorda de uma diretora sem pagar por isso.
+
+**O preço** é uma hora de várias pessoas, sem entrega nenhuma no fim. **Quando não usar:** com um problema real disfarçado. As pessoas percebem, e o treino vira uma reunião sem dono. Também não use para avaliar alguém: quem se sente medido para de arriscar.
+
+Não encontramos, nesta busca, um teste deste formato em empresas. Sobre rever decisões depois do fato, a base é melhor, e ela está na ficha de Rafaela, em "Linha a linha".
+
 ## A crítica mais forte ao que esta aula ensina
 Quem leva a sério a antropologia de Schwartzman pode dizer o seguinte. Vocês tratam a reunião como uma máquina de decidir, com entrada e saída. Medem o que cabe na ata. Quando cortam a conversa "que não muda a escolha", jogam fora aquilo de que a organização é feita: a piada que mostra que dá para discordar da chefe, o suspiro que avisa do cansaço, o caso antigo que ensina à pessoa nova como as coisas funcionam ali.
 
@@ -599,6 +690,105 @@ Ofereça os ajustes a **todos**, sem pedir que ninguém se explique: texto antes
 - **A lei manda reunir.** Assembleias, conselhos e comissões têm regra própria de convocação, mínimo de presença e ata. O roteiro de Dora entra por dentro da regra, nunca no lugar dela. Confira com quem cuida do jurídico.
 
 # agora
+## Um caso inteiro: a pulseira das Termas do Vale Morno
+Três balneários públicos, oito decisões, uma reunião de trinta minutos. Tudo inventado, inclusive os números.
+
+**O pedido.** As Termas querem trocar o bilhete de papel por uma pulseira com código, antes do inverno. Valentina, a diretora, pede "uma reunião para fechar isso". A última durou uma hora e meia, com slides, e terminou em "vamos amadurecer".
+
+**A página.** Lázaro, o principal, escreve seis páginas com oito decisões numeradas. Hermínia, a gerente, manda na terça, com o tempo de leitura e o prazo: posição até quinta ao meio-dia.
+
+```svg alt="Sequência entre principal, gerente e diretora. Terça, a página com D1 a D8. Quarta, só D3 e D7 são da diretora. Quinta, ela diz o que precisa ouvir. Sexta, trinta minutos e o resumo proposto. Segunda, ela confirma. Terça, vale e fica registrado" legenda="O tempo desce. A reunião é uma linha entre sete; as outras seis são o que a torna curta. Caso inventado."
+<svg viewBox="0 0 400 470" font-family="system-ui"><rect width="400" height="470" fill="#0f1419"/><g transform="translate(46 8)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="58" y="50" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">Lázaro</text><text x="58" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">principal</text><path d="M58 80V456" stroke="#6aaeff" stroke-width="2" stroke-dasharray="3 5"/><g transform="translate(188 8)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="200" y="50" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Hermínia</text><text x="200" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">gerente</text><path d="M200 80V456" stroke="#34d399" stroke-width="2" stroke-dasharray="3 5"/><g transform="translate(330 8)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="342" y="50" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Valentina</text><text x="342" y="69" font-size="15" text-anchor="middle" fill="#a9b7c6">diretora</text><path d="M342 80V456" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 5"/><rect x="43" y="100" width="171" height="19" fill="#0f1419"/><text x="129" y="115" font-size="15" text-anchor="middle" fill="#6aaeff">ter: página com D1 a D8</text><path d="M58 124L190 124" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M198 124L189 118L189 130z" fill="#6aaeff"/><rect x="174" y="152" width="193" height="19" fill="#0f1419"/><text x="271" y="167" font-size="15" text-anchor="middle" fill="#34d399">qua: “só D3 e D7 são suas”</text><path d="M200 176L332 176" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M340 176L331 170L331 182z" fill="#34d399"/><rect x="178" y="204" width="187" height="19" fill="#0f1419"/><text x="271" y="219" font-size="15" text-anchor="middle" fill="#f472b6">qui: o que ela precisa ouvir</text><path d="M342 228L210 228" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M202 228L211 234L211 222z" fill="#f472b6"/><rect x="54" y="256" width="150" height="19" fill="#0f1419"/><text x="129" y="271" font-size="15" text-anchor="middle" fill="#34d399">sex: 30 min, D3 e D7</text><path d="M200 280L68 280" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M60 280L69 286L69 274z" fill="#34d399"/><rect x="192" y="308" width="159" height="19" fill="#0f1419"/><text x="271" y="323" font-size="15" text-anchor="middle" fill="#34d399">sex: resumo, proposto</text><path d="M200 332L332 332" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M340 332L331 326L331 338z" fill="#34d399"/><rect x="180" y="360" width="182" height="19" fill="#0f1419"/><text x="271" y="375" font-size="15" text-anchor="middle" fill="#f472b6">seg: confirma a parte dela</text><path d="M342 384L210 384" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M202 384L211 390L211 378z" fill="#f472b6"/><rect x="57" y="412" width="143" height="19" fill="#0f1419"/><text x="129" y="427" font-size="15" text-anchor="middle" fill="#34d399">ter: vale; ele registra</text><path d="M200 436L68 436" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M60 436L69 442L69 430z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M58 124L200 124L200 176L342 176L342 228L200 228L200 280L58 280"/></circle></svg>
+```
+
+**As respostas.** Cinco decisões voltam aceitas por todos. A D4, por quanto tempo guardar os dados de entrada, vai para outra mesa: quem responde é o jurídico. Sobram a **D3**, o que fazer quando o leitor falha, e a **D7**, até quando aceitar papel.
+
+```svg alt="Cascata: oito decisões no texto; cinco aceitas por escrito; uma vai para outra mesa; duas chegam à sala" legenda="Leia da esquerda para a direita. Cada barra mostra o que saiu da pauta antes de a reunião começar. Caso inventado."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="24" y="36" width="62" height="192" rx="4" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><text x="55" y="28" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><text x="55" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">no</text><text x="55" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">texto</text><rect x="118" y="36" width="62" height="120" rx="4" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="149" y="28" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">−5</text><text x="149" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">aceitas</text><text x="149" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">por escrito</text><rect x="212" y="156" width="62" height="24" rx="4" fill="#2a2140" stroke="#c084fc" stroke-width="2"/><text x="243" y="148" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">−1</text><text x="243" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">outra</text><text x="243" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">mesa</text><rect x="306" y="180" width="62" height="48" rx="4" fill="#332c12" stroke="#facc15" stroke-width="2"/><text x="337" y="172" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">2</text><text x="337" y="250" font-size="15" text-anchor="middle" fill="#e6edf3">na</text><text x="337" y="270" font-size="15" text-anchor="middle" fill="#e6edf3">sala</text><path d="M12 228H388" stroke="#94a3b8" stroke-width="2"/><path d="M86 36H118" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M180 156H212" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M274 180H306" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><rect class="move" x="24" y="36" width="62" height="192" rx="4" fill="none" stroke="#e6edf3" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.001;0.060;0.200;0.250;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="118" y="36" width="62" height="120" rx="4" fill="none" stroke="#34d399" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.250;0.310;0.450;0.500;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="212" y="156" width="62" height="24" rx="4" fill="none" stroke="#c084fc" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.500;0.560;0.700;0.750;1.000" values="0;0;.9;.9;0;0"/></rect><rect class="move" x="306" y="180" width="62" height="48" rx="4" fill="none" stroke="#facc15" stroke-width="4.5" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" keyTimes="0.000;0.750;0.810;0.950;0.999;1.000" values="0;0;.9;.9;0;0"/></rect><text x="388" y="292" font-size="15" text-anchor="end" fill="#a9b7c6">decisões da página de Lázaro</text></svg>
+```
+
+Na D3, Eulália, da bilheteria, aceitou com uma condição: ninguém espera na chuva. Belmiro, da manutenção, escreveu: "não li ainda; leio amanhã cedo". Hermínia não cobrou. Avisou que a D3 não fecharia sem ele. Na sexta, às 8h, chegou a posição: "aceito com condição. Leitor perto da piscina quente morre em um mês. O vapor entra. Já aconteceu com o relógio de ponto". Não estava em nenhuma das seis páginas.
+
+**Na sala.** Hermínia abre: "cinco estão aceitas, uma mudou de mesa. Hoje são duas". Valentina, que preferia porta fechada quando o leitor falha, guarda a opinião. Belmiro repete a história do relógio. Eulália diz: "tem gente de oitenta anos que vem todo dia. Ela não vai aprender pulseira na fila". Lázaro percebe que o desenho dele põe quatro dos seis leitores no vapor. "Isso muda a planta. Eu errei o lugar." Valentina fala por último.
+
+**O que ficou decidido.** D3: se o leitor falha, a entrada continua, com contagem à mão, por até vinte minutos; depois, chama-se a manutenção. Os leitores ficam fora da área de vapor. D7: o papel vale até 31 de dezembro.
+
+**O resumo, cinquenta minutos depois.** O assistente rascunhou, e Hermínia corrigiu duas linhas. Saiu como **proposto**. Eulália respondeu na hora: "eu disse que ensino a turma da manhã no balneário do centro. Está escrito os três". A frase de apoio dava razão a ela. Petrônio, dos contratos, não respondeu. Na segunda, Hermínia ligou. Ele tinha ficado com "pedir a mudança ao fornecedor até quarta" e não se manifestou porque não via como: o aditivo leva cinco dias úteis. A data mudou. Se o silêncio dele contasse como sim, a quarta-feira teria trazido a notícia.
+
+::: exemplo O acordo, no estado "vale" (caso fictício)
+**Termas, pulseira. Vale desde terça, 9 de junho. Dona do texto: Hermínia. Reabre com fato novo, por escrito.**
+
+**D1, D2, D5, D6 e D8:** aceitas por escrito, como na página, versão 2.
+**D3:** leitor falhou, entrada segue com contagem à mão por até 20 minutos. *Motivo:* fila no frio é pior do que contagem imperfeita. *Condição de Belmiro:* nenhum leitor na área de vapor.
+**D4:** com o jurídico, resposta até 19 de junho. Até lá, nada é guardado.
+**D7:** papel até 31 de dezembro. *Motivo:* frequentadores antigos.
+
+| Quem | O quê | Até | Frase de apoio |
+|---|---|---|---|
+| Lázaro | nova planta dos leitores | 12 de junho | "isso muda a planta" |
+| Petrônio | aditivo com o fornecedor | 17 de junho | "consigo em cinco dias úteis" |
+| Eulália | ensinar a turma da manhã, centro | 26 de junho | "ensino a turma da manhã" |
+| sem dono até 15 de junho | ensinar os outros dois balneários | 26 de junho | ninguém aceitou |
+
+**Ficou de fora:** pulseira para crianças.
+:::
+
+**O resultado.** A estreia atrasou uma semana. Na prova com vapor, dois dos seis leitores falharam nos lugares antigos; nos novos, nenhum. A reunião levou 28 minutos.
+
+**Quem ganhou.** Belmiro, que era chamado depois do estrago. Eulália e quem chega cedo. **Quem perdeu.** Petrônio, que fechou o mês com um contrato a mais. Lázaro, que refez a planta. E Valentina perdeu uma posição, em silêncio. Hermínia só soube porque perguntou no corredor: "o que você teria escolhido?".
+
+### Três cargos diante da mesma mesa
+| quem | antes | durante | o que não faz pela outra |
+|---|---|---|---|
+| Lázaro, principal | escreve as decisões e o que cada uma piora | muda o desenho quando o fato muda | não conduz a defesa da própria proposta |
+| Hermínia, gerente | cuida da leitura, do quadro e do silêncio de cada um | guarda a pergunta e o tempo | não responde por quem não leu, nem decide no lugar de Valentina |
+| Valentina, diretora | lê as duas decisões que são dela | fala por último e diz o motivo | não reabre a D1 porque teve uma ideia no elevador |
+
+Quando Valentina pede "só uma apresentação rápida", Hermínia tem uma resposta pronta: "são duas perguntas, e a sua leitura leva quatro minutos. Prefere ler agora ou às 14h?".
+
+## O quadro de posições e o acordo, em branco
+**O quadro**, uma linha por decisão:
+
+| Decisão | Quem precisa ter posição | Posição (aceito, condição, outra mesa, não li) | Fato que só essa pessoa sabe |
+|---|---|---|---|
+| D1 | | | |
+| D2 | | | |
+
+**O acordo**, uma página:
+
+| campo | escreva aqui |
+|---|---|
+| Assunto; estado (proposto, conferido ou vale); data | |
+| Quem cuida do texto; como se reabre | |
+| Cada decisão: o que ficou, o motivo, a condição | |
+| O que foi para outra mesa, e até quando | |
+| Tarefa: quem, o quê, até, frase de apoio | |
+| Sem dono, até quando | |
+| Quem ainda não respondeu (ligar) | |
+
+::: exercicio Leia o quadro
+Uma página tem quatro decisões. Na D1, todos aceitam. Na D2, a pessoa da segurança escreveu "não li". Na D3, duas condições se contradizem. Na D4, alguém escreveu "isso é regra da casa inteira". A reunião é amanhã, com trinta minutos. Qual é a pauta?
+:::
+::: solucao
+A **D3** é a pauta: as duas condições não cabem juntas, e a conversa pode mudar a escolha. A **D1** fica fora, com uma linha no resumo. A **D4** muda de mesa: escreva quem decide e até quando. A **D2** depende: ligue hoje para a pessoa da segurança. Se ela ler até amanhã, entra; se não, fica aberta, e as outras seguem.
+
+**Correção, de 0 a 5.** Tira a D1 da sala (1). Não trata "não li" como aceito (2). Dá destino e prazo à D4 (1). Leva as duas condições da D3 por escrito (1).
+:::
+
+## A semana que vem, em 105 minutos
+Escolha uma reunião que já está marcada.
+
+| quando | o que fazer | minutos |
+|---|---|---|
+| três dias antes | numerar as decisões do texto; tirar o que é só informação | 30 |
+| três dias antes | mandar com o tempo de leitura e o prazo das posições | 5 |
+| véspera | montar o quadro; ligar para quem escreveu "não li" | 20 |
+| no dia | a conversa, só com as colunas que sobraram | 30 |
+| até uma hora depois | o resumo, como proposto, com as frases de apoio | 15 |
+| dois dias depois | ligar para quem tem tarefa e não respondeu; mudar o estado para "vale" | 5 |
+
+Se der para fazer só uma linha, faça a última. É a que transforma o que foi dito em acordo.
+
 ## Exercícios, do convite à prova
 ::: exercicio 1. Assunto, atividade ou pergunta?
 Classifique e conserte: (a) "Férias de julho"; (b) "Revisar o contrato de limpeza"; (c) "Renovamos o contrato de limpeza por um ano ou abrimos nova cotação em maio?"; (d) "Aprovar o contrato de limpeza".
@@ -773,6 +963,7 @@ Preencha antes de abrir o calendário. Se travar na terceira linha, não marque.
 | Que frase, dita na sala, mudaria a escolha? | |
 | Quem precisa estar, e quem pode escrever antes? | |
 | O que se lê antes, e em quantos minutos? | |
+| Que decisões numeradas pedem uma posição, e até que hora? | |
 | Em que ordem, e por quê? | |
 | O que acontece se não decidirmos? | |
 | Quem vai ser afetado e não está na lista? | |
