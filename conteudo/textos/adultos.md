@@ -363,7 +363,7 @@ Três consequências para a hora de aula:
 - **Leia a folha em voz alta** para todos, sempre, como parte da aula. Quem não lê bem é incluído sem ser apontado.
 - **Tenha uma saída privada.** "Quem quiser, fico aqui mais dez minutos" descobre o que o teste inicial não descobriu.
 
-A lei brasileira dá uma boa bússola, embora trate da escola e não da empresa. A Lei de Diretrizes e Bases manda oferecer a jovens e adultos oportunidades apropriadas às suas características, aos seus interesses e às suas condições de vida e de trabalho [@ldb1996, art. 37]. Condição de trabalho inclui a hora em que a aula acontece. Retorno marcado fora do expediente e sem pagamento é uma forma discreta de escolher quem aprende. Se a sua empresa pretende fazer isso, a conversa é com o RH e o jurídico.
+A lei brasileira dá uma boa orientação, embora trate da escola e não da empresa. A Lei de Diretrizes e Bases manda oferecer a jovens e adultos oportunidades apropriadas às suas características, aos seus interesses e às suas condições de vida e de trabalho [@ldb1996, art. 37]. Condição de trabalho inclui a hora em que a aula acontece. Retorno marcado fora do expediente e sem pagamento é uma forma discreta de escolher quem aprende. Se a sua empresa pretende fazer isso, a conversa é com o RH e o jurídico.
 
 ## A lista de conselhos que virou ritual
 Boas ideias também estragam. Cinco sinais de que a forma ficou e a função foi embora:

@@ -35,7 +35,7 @@ As quatro perguntas são técnicas. Quem as faz não é. O Banco Alameda é fict
 |---|---|---|---|
 | **Iná** | testa o pagamento | cada queda listada tem uma volta medida | assinar algo que não mediu |
 | **Valdir** | escreveu o publicador | o programa dele não perde aviso | virar o nome do incidente |
-| **Samanta** | cuida do produto e prometeu a data | segunda-feira, 8h, para todo mundo | explicar um atraso que não entende |
+| **Valdirene** | cuida do produto e prometeu a data | segunda-feira, 8h, para todo mundo | explicar um atraso que não entende |
 | **Otacílio** | dirige a área de pagamentos | ninguém vai me ligar | descobrir o problema pelo conselho |
 | **Zuleica** | faz a conferência diária | sou a última a olhar | deixar passar uma linha |
 | **Gisele** | cuida do sistema da outra instituição | se veio repetido, a culpa é de quem mandou | mudar algo que funciona há anos |
@@ -205,11 +205,11 @@ Leia por coluna. **Sem queda, as seis versões são iguais**: o teste do dia bom
 Repare também na mudança de método. A aula escolheu três pontos e deu nomes. Aqui a queda pode ser em *qualquer* passo, e ninguém precisou imaginar onde. Quando o número de passos é pequeno, enumerar é melhor do que ter bom gosto.
 
 ## Quinta-feira, 16h: um defeito que ninguém provou que existe
-O lançamento é na segunda. A sexta versão da tabela acaba de passar por todas as quedas simples. Iná mostra a tela a Samanta: "este recebedor credita em dobro na terceira entrega, e os nossos testes de quarta-feira teriam aprovado".
+O lançamento é na segunda. A sexta versão da tabela acaba de passar por todas as quedas simples. Iná mostra a tela a Valdirene: "este recebedor credita em dobro na terceira entrega, e os nossos testes de quarta-feira teriam aprovado".
 
-Samanta faz a pergunta certa: "o recebedor de verdade é assim?". Iná não sabe. O código é da instituição de Gisele, e o contrato diz só que ela "trata duplicidades".
+Valdirene faz a pergunta certa: "o recebedor de verdade é assim?". Iná não sabe. O código é da instituição de Gisele, e o contrato diz só que ela "trata duplicidades".
 
-"Então não achamos um defeito", diz Samanta. "Achamos uma dúvida."
+"Então não achamos um defeito", diz Valdirene. "Achamos uma dúvida."
 
 As duas estão certas. A dúvida tem um tamanho, e dá para calculá-lo. Suponha 900 mil pagamentos por mês, com uma entrega repetida a cada 2 mil. Quantos chegam à terceira?
 
@@ -220,7 +220,7 @@ for nome, de_novo in [("quedas independentes", 1 / 2000), ("quedas que vêm junt
     print(f"{nome:<22} {casos:5.1f} por mês, {casos * valor:6.0f} reais")
 ```
 
-A diferença entre um caso a cada quatro meses e vinte e dois por mês está em uma hipótese: se uma repetição torna a próxima mais provável. Quedas costumam vir juntas, porque a causa ainda está lá, como em [aula:catalogopadroes]. Samanta esperava ouvir "é raro". Ouviu "depende disto, e isto nós não medimos".
+A diferença entre um caso a cada quatro meses e vinte e dois por mês está em uma hipótese: se uma repetição torna a próxima mais provável. Quedas costumam vir juntas, porque a causa ainda está lá, como em [aula:catalogopadroes]. Valdirene esperava ouvir "é raro". Ouviu "depende disto, e isto nós não medimos".
 
 ### A mensagem de três semanas atrás
 Valdir, que estava quieto, abre o canal da equipe e lê o que escreveu no começo do mês: "acho que o parceiro esquece a chave depois de um tempo. Alguém sabe?". Sessenta pessoas no canal. Nenhuma resposta. Ele achou que, se fosse importante, alguém diria.
@@ -233,17 +233,17 @@ Um experimento ajuda a entender o silêncio, e a desconfiar da coragem repentina
 | Saída | O que ganha | O que custa, e a quem |
 |---|---|---|
 | Lançar como está | a data | se a dúvida for real, até uns 4 mil reais por mês saem em dobro, e parte não volta |
-| Adiar duas semanas | tempo para a resposta e o conserto | Samanta desmarca com o conselho; a equipe perde crédito por algo que talvez não exista |
+| Adiar duas semanas | tempo para a resposta e o conserto | Valdirene desmarca com o conselho; a equipe perde crédito por algo que talvez não exista |
 | Lançar para todos, com uma trava que segura a terceira entrega | a data, e nenhum crédito em dobro por esse caminho | a trava foi escrita ontem à noite, e ninguém a quebrou de propósito ainda |
 | Lançar para 5% das contas, até 200 reais por pagamento, com a trava | a data, menor; e o que der errado cabe na mão | um lançamento sem festa, e alguém para olhar cada pagamento segurado |
 
 A trava merece uma segunda leitura, porque ela é a primeira definição desta aula com gente dentro. Segurar a terceira entrega protege a **segurança**: ninguém recebe duas vezes. E ataca o **progresso**: aquele pagamento fica parado até uma pessoa consultar. Com 5% das contas, a conta pessimista dá cerca de um caso por mês. Alguém como Rosa vai esperar, e precisa ler na tela que o pagamento está em verificação, em vez de "erro".
 
-Iná não escolhe. Ela recomenda, e escreve a Samanta e a Otacílio, juntos, para que nenhum dos dois ouça a versão do outro:
+Iná não escolhe. Ela recomenda, e escreve a Valdirene e a Otacílio, juntos, para que nenhum dos dois ouça a versão do outro:
 
 "Recomendo lançar na segunda para 5% das contas, até 200 reais. Provamos todas as quedas simples do nosso lado. Não sabemos se o parceiro lembra da chave depois da primeira repetição. Se não lembrar, no pior cálculo seriam 22 pagamentos em dobro por mês com todas as contas, e um com 5%. A trava evita isso e segura o pagamento até alguém consultar. Perguntei a Gisele hoje. Amplio quando a resposta vier com teste. Preciso do sim dos dois até amanhã, ao meio-dia."
 
-Otacílio responde com uma linha: "por que só soube disso hoje?". É justo, e a resposta também foi: "porque só hoje fizemos o teste que mostra. A dúvida existia desde o dia 4 e não chegou a quem podia perguntar ao parceiro". Ele assina. Samanta também, sem esconder que preferia a festa.
+Otacílio responde com uma linha: "por que só soube disso hoje?". É justo, e a resposta também foi: "porque só hoje fizemos o teste que mostra. A dúvida existia desde o dia 4 e não chegou a quem podia perguntar ao parceiro". Ele assina. Valdirene também, sem esconder que preferia a festa.
 
 ### A sorte não pode virar método
 Na terça, Gisele responde. O sistema dela lembra da chave para sempre depois de uma repetição. O que ele esquece é qualquer chave com mais de 24 horas. **O defeito imaginado não existia, e outro, ao lado, sim.** Valdir tinha acertado quase palavra por palavra. O publicador ganhou um limite: aviso com mais de 20 horas não é reenviado, é consultado.

@@ -35,7 +35,7 @@ The four questions are technical. The people asking them are not. Banco Alameda 
 |---|---|---|---|
 | **Iná** | tests the payment | every crash on the list has a measured way back | signing something she has not measured |
 | **Valdir** | wrote the publisher | his program does not lose notices | becoming the name of the incident |
-| **Samanta** | looks after the product and promised the date | Monday, 8 am, for everybody | explaining a delay she does not understand |
+| **Valdirene** | looks after the product and promised the date | Monday, 8 am, for everybody | explaining a delay she does not understand |
 | **Otacílio** | is the director of payments | nobody is going to ring me | hearing about the problem from the board |
 | **Zuleica** | does the daily reconciliation | I am the last one to look | letting a row through |
 | **Gisele** | looks after the system at the other institution | if it came twice, the sender is to blame | changing something that has worked for years |
@@ -205,11 +205,11 @@ Read it by column. **With no crash, the six versions are identical**: the good-d
 Notice the change of method too. The lesson chose three points and named them. Here the crash may happen at *any* step, and nobody had to imagine where. When the number of steps is small, enumerating beats good taste.
 
 ## Thursday, 4 pm: a defect nobody has proved exists
-The launch is on Monday. The sixth version in the table has now passed every test with a single crash. Iná shows Samanta the screen: "this receiver credits twice on the third delivery, and our tests on Wednesday would have approved it".
+The launch is on Monday. The sixth version in the table has now passed every test with a single crash. Iná shows Valdirene the screen: "this receiver credits twice on the third delivery, and our tests on Wednesday would have approved it".
 
-Samanta asks the right question: "is the real receiver like that?". Iná does not know. The code belongs to Gisele's institution, and the contract says only that it "handles duplicates".
+Valdirene asks the right question: "is the real receiver like that?". Iná does not know. The code belongs to Gisele's institution, and the contract says only that it "handles duplicates".
 
-"Then we have not found a defect", says Samanta. "We have found a doubt."
+"Then we have not found a defect", says Valdirene. "We have found a doubt."
 
 Both are right. The doubt has a size, and it can be worked out. Suppose 900,000 payments a month, with one repeated delivery in every 2,000. How many reach a third?
 
@@ -220,7 +220,7 @@ for name, again in [("independent crashes", 1 / 2000), ("crashes that come toget
     print(f"{name:<27} {cases:5.1f} a month, {cases * value:6.0f} pounds")
 ```
 
-The difference between one case every four months and twenty-two a month lies in one assumption: whether a repetition makes the next more likely. Crashes tend to come together, because the cause is still there, as in [aula:catalogopadroes]. Samanta was hoping to hear "it is rare". She heard "it depends on this, and this we have not measured".
+The difference between one case every four months and twenty-two a month lies in one assumption: whether a repetition makes the next more likely. Crashes tend to come together, because the cause is still there, as in [aula:catalogopadroes]. Valdirene was hoping to hear "it is rare". She heard "it depends on this, and this we have not measured".
 
 ### The message from three weeks ago
 Valdir, who had been quiet, opens the team channel and reads out what he wrote at the start of the month: "I think the partner forgets the key after a while. Does anyone know?". Sixty people in the channel. No reply. He assumed that if it mattered, somebody would say so.
@@ -233,17 +233,17 @@ One experiment helps to understand the silence, and to be wary of sudden courage
 | Way out | What it gains | What it costs, and whom |
 |---|---|---|
 | Launch as it is | the date | if the doubt is real, up to about £4,000 a month goes out twice, and part of it does not come back |
-| Postpone for two weeks | time for the answer and the repair | Samanta cancels with the board; the team loses credit over something that may not exist |
+| Postpone for two weeks | time for the answer and the repair | Valdirene cancels with the board; the team loses credit over something that may not exist |
 | Launch for everybody, with a catch that holds the third delivery | the date, and no double credit by that route | the catch was written last night, and nobody has yet broken it on purpose |
 | Launch for 5% of accounts, up to £200 a payment, with the catch | the date, on a smaller scale; and whatever goes wrong can be handled | a launch with no party, and somebody to look at every payment held |
 
 The catch deserves a second reading, because it is this lesson's first definition with people inside it. Holding the third delivery protects **safety**: nobody receives twice. And it harms **progress**: that payment stands still until a person checks. With 5% of accounts, the pessimistic sum gives about one case a month. Someone like Rosa will wait, and needs to read on the screen that the payment is being checked, instead of "error".
 
-Iná does not choose. She recommends, and writes to Samanta and Otacílio together, so that neither hears the other's version:
+Iná does not choose. She recommends, and writes to Valdirene and Otacílio together, so that neither hears the other's version:
 
 "I recommend launching on Monday for 5% of accounts, up to £200. We have proved every case with one crash on our side. We do not know whether the partner remembers the key after the first repetition. If it does not, the worst sum gives 22 double payments a month with all the accounts, and one with 5%. The catch prevents that and holds the payment until somebody checks. I asked Gisele today. I will widen the launch when the answer comes with a test. I need a yes from both of you by noon tomorrow."
 
-Otacílio replies with one line: "why am I only hearing about this today?". It is a fair question, and the answer was fair too: "because we only ran the test that shows it today. The doubt had existed since the 4th and did not reach anyone who could ask the partner". He signs. So does Samanta, without hiding that she would have preferred the party.
+Otacílio replies with one line: "why am I only hearing about this today?". It is a fair question, and the answer was fair too: "because we only ran the test that shows it today. The doubt had existed since the 4th and did not reach anyone who could ask the partner". He signs. So does Valdirene, without hiding that she would have preferred the party.
 
 ### Luck cannot become a method
 On Tuesday, Gisele replies. Her system remembers the key for good after a repetition. What it forgets is any key more than 24 hours old. **The imagined defect did not exist, and another one, next to it, did.** Valdir had been right almost word for word. The publisher gained a limit: a notice more than 20 hours old is not sent again; it is queried.
