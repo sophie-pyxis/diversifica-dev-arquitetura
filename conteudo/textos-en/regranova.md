@@ -31,7 +31,7 @@ The question brings one date. The real text usually has several, and confusing t
 - **Adaptation:** how long those already operating have to adjust.
 - **Proof:** when somebody will ask to see it. It may be the next day, or a year later.
 
-CMN Resolution 5,274 (from Brazil's National Monetary Council), mentioned in the short lesson, serves as an example. It came out on 18 December 2025, entered into force on publication and gave those already operating until 1 March 2026 [@cmn5274, art. 2 and 3]. That is 73 days. Someone who read only "in force on publication" would panic. Someone who read only "1 March" would forget that a new institution had no time at all.
+CMN Resolution 5,274 (from Brazil's National Monetary Council), mentioned in the short lesson, serves as an example. It was approved on 18 December 2025, entered into force on publication, on the 22nd, and gave those already operating until 1 March 2026 [@cmn5274, art. 2 and 3]. That is 69 days from publication. Someone who read only "in force on publication" would panic. Someone who read only "1 March" would forget that a new institution had no time at all.
 
 In front of a panel, the question that shows preparation is short: "do the six months run to the entry into force or to the end of the adaptation?"
 

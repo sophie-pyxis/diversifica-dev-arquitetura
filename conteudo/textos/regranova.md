@@ -31,7 +31,7 @@ O enunciado traz uma data. O texto de verdade costuma ter várias, e confundi-la
 - **Adaptação:** até quando quem já opera pode se ajustar.
 - **Prova:** quando alguém vai pedir para ver. Pode ser no dia seguinte, ou um ano depois.
 
-A Resolução CMN 5.274, citada na aula curta, serve de exemplo. Ela saiu em 18 de dezembro de 2025, entrou em vigor na publicação e deu até 1º de março de 2026 para quem já funcionava [@cmn5274, art. 2º e 3º]. São 73 dias. Quem lesse só "em vigor na publicação" entraria em pânico. Quem lesse só "1º de março" esqueceria que uma instituição nova não tinha prazo nenhum.
+A Resolução CMN 5.274, citada na aula curta, serve de exemplo. Ela foi aprovada em 18 de dezembro de 2025, entrou em vigor na publicação, no dia 22, e deu até 1º de março de 2026 para quem já funcionava [@cmn5274, art. 2º e 3º]. São 69 dias desde a publicação. Quem lesse só "em vigor na publicação" entraria em pânico. Quem lesse só "1º de março" esqueceria que uma instituição nova não tinha prazo nenhum.
 
 Na banca, a pergunta que mostra preparo é curta: "os seis meses contam até a vigência ou até o fim da adaptação?".
 

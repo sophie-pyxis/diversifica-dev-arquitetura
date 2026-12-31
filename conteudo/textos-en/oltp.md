@@ -339,7 +339,7 @@ The model and the proof belong to this lesson, and they ignore that the merge gr
 ## The copy has three prices, and only one is on the invoice
 The lesson's decision was to keep two copies. The visible price is the extra machine. The other two are about correctness.
 
-**Delay.** This is the time between the sale being committed and its appearing in the copy. The survey by Zhang and colleagues calls it freshness and weighs it against **isolation**, the ability of one workload not to make the other worse. They compare two published cases. TiDB, with separate instances, lost 5% to 10% of performance and took up to 1,000 milliseconds to apply the changes to the replica. HyPer, with everything in one memory, created a fresh snapshot in microseconds but lost up to 40% of performance [@zhang2024, section 2.2].
+**Delay.** This is the time between the sale being committed and its appearing in the copy. The survey by Zhang and colleagues calls it freshness and weighs it against **isolation**, the ability of one workload not to make the other worse. They compare two published cases. TiDB, with separate instances, lost 5% to 10% of performance and took, according to the survey, up to 1,000 milliseconds to apply the changes to the replica. The original paper shows more: on the larger database, some of the changes took over 1 second, as the lesson [aula:htap] explains. HyPer, with everything in one memory, created a fresh snapshot in microseconds but lost up to 40% of performance [@zhang2024, section 2.2].
 
 **Divergence.** The copy can be wrong without having stopped: a deletion that never came, a conversion that flipped the sign, a load run twice. Only reconciliation finds it.
 

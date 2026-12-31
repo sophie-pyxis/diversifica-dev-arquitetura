@@ -339,7 +339,7 @@ O modelo e a prova são desta aula, e ignoram que a fusão cresce com o delta. S
 ## A cópia tem três preços, e só um aparece na fatura
 A decisão da aula foi manter duas cópias. O preço visível é a máquina extra. Os outros dois são de correção.
 
-**Atraso.** É o tempo entre a venda ser confirmada e aparecer na cópia. A revisão de Zhang e colegas chama isso de frescor e o põe em uma balança com o **isolamento**, a capacidade de uma carga não piorar a outra. Eles comparam dois casos publicados. O TiDB, com instâncias separadas, perdia de 5% a 10% de desempenho e levava até 1.000 milissegundos para aplicar as mudanças na réplica. O HyPer, com tudo em uma memória, criava uma foto fresca em microssegundos, mas perdia até 40% de desempenho [@zhang2024, seção 2.2].
+**Atraso.** É o tempo entre a venda ser confirmada e aparecer na cópia. A revisão de Zhang e colegas chama isso de frescor e o põe em uma balança com o **isolamento**, a capacidade de uma carga não piorar a outra. Eles comparam dois casos publicados. O TiDB, com instâncias separadas, perdia de 5% a 10% de desempenho e levava, segundo a revisão, até 1.000 milissegundos para aplicar as mudanças na réplica. O artigo original mostra mais: na base maior, uma parte das mudanças passou de 1 segundo, como conta a aula [aula:htap]. O HyPer, com tudo em uma memória, criava uma foto fresca em microssegundos, mas perdia até 40% de desempenho [@zhang2024, seção 2.2].
 
 **Divergência.** A cópia pode ficar errada sem ficar parada: uma exclusão que não veio, uma conversão que trocou o sinal, uma carga repetida. Só a conferência descobre.
 
