@@ -20,7 +20,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 <!-- niveis:top -->
-O curso tem 1.323 aulas em nove degraus de carreira, do estágio à diretoria, e 20 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
+O curso tem 1.323 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
 **709 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
@@ -28,29 +28,40 @@ O curso tem 1.323 aulas em nove degraus de carreira, do estágio à diretoria, e
 
 | Degrau | Módulo | O que você aprende a fazer | Aulas | Até a pesquisa |
 |---|---|---|---:|---:|
-| **Estágio** | [1. Primeiros passos em Python](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n1) | Sair do zero e escrever programas curtos que mostram, calculam, decidem e repetem. | 33 | 5 |
-|  | [2. Guardar e organizar](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n2) | Escolher a estrutura certa para cada dado e guardá-lo fora do programa. | 26 | 3 |
-| **Júnior** | [3. Funções, erros, testes e tipos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n3) | Dividir o programa em partes pequenas que podem ser testadas e confiadas. | 37 | 4 |
-|  | [4. Objetos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n4) | Representar ideias do problema com dados e comportamento no mesmo lugar. | 22 | 3 |
-| **Pleno** | [5. Ferramentas do ofício](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Trabalhar como em um time: histórico, ambiente, automação e registro. | 38 | 4 |
-|  | [6. Front-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Construir páginas acessíveis que conversam com um serviço. | 46 | 1 |
-|  | [7. Back-end](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Oferecer um serviço confiável, seguro e observável. | 56 | 4 |
-| **Sênior** | [8. Dados](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Transformar registros soltos em dados confiáveis, com dono e definição. | 117 | 49 |
-|  | [9. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Processar dados que não cabem em uma máquina e explicar cada segundo e cada real. | 51 | 1 |
-|  | [10. AWS, Azure e Google Cloud](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Entender os conceitos uma vez e reconhecê-los em três nuvens. | 79 | 1 |
-|  | [11. Kubernetes, IaC, CI/CD, observabilidade e SRE](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Levar mudança à produção com segurança e saber o que acontece lá. | 88 | 6 |
-| **Especialista** | [12. MLOps, LLMOps, RAG, MCP e agentes](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Colocar IA em produção com medida, limite e pessoa responsável. | 109 | 7 |
-|  | [13. Desenho de código](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Organizar o código para que a próxima mudança seja barata. | 33 | 33 |
-| **Staff** | [14. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 35 | 35 |
-|  | [15. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 34 | 34 |
-| **Principal** | [16. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Tomar decisões que outras pessoas conseguem entender, testar e rever. | 94 | 94 |
-|  | [17. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Ligar estratégia, capacidades, sistemas, risco e regulação. | 87 | 87 |
-| **Gerência** | [18. Processos e agilidade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Melhorar o fluxo de trabalho com medida e respeito às pessoas. | 55 | 55 |
-|  | [19. Negócio e liderança: gente e gasto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Liderar times, lidar com quem tem interesse e cuidar da conta. | 87 | 87 |
-| **Diretoria** | [19. Negócio e liderança: dinheiro, risco e rumo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19-2) | Investir, medir, responder por risco e mudar como a empresa usa dados. | 128 | 128 |
-| **Provar** | [20. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
+| **Estágio** | [1. Primeiros passos em Python](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n1) | Escrever e entender os seus primeiros programas. | 33 | 5 |
+|  | [2. Guardar, organizar e pedir ajuda](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n2) | Lidar com listas e arquivos, guardar o trabalho e pedir ajuda cedo. | 32 | 5 |
+| **Júnior** | [3. Funções, erros, testes e tipos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n3) | Entregar uma peça pequena que você consegue provar. | 37 | 4 |
+|  | [4. Objetos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n4) | Juntar dado e comportamento sem complicar. | 20 | 1 |
+|  | [5. Código com o time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Mudar o código que outras pessoas também mudam. | 23 | 1 |
+|  | [6. A primeira página e o ritmo do time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Pôr uma página no ar e trabalhar no compasso de um time. | 41 | 8 |
+| **Pleno** | [7. Interface de verdade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Responder pela tela que uma pessoa usa, do clique ao erro. | 16 | 4 |
+|  | [8. Serviço, banco e API](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Responder pelo serviço inteiro, com dado, acesso e falha. | 67 | 12 |
+|  | [9. Código que dura e trabalho combinado](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n9) | Deixar o código pronto para a próxima pessoa e cumprir o que combinou. | 29 | 24 |
+| **Sênior** | [10. Desenho de código](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n10) | Dar ao sistema uma estrutura que aguenta a próxima mudança. | 20 | 20 |
+|  | [11. Dados que outras pessoas usam](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Entregar dado em que alguém confia para decidir. | 66 | 33 |
+|  | [12. Nuvem e AWS](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Escolher rede, máquina e serviço sabendo o preço de cada um. | 32 | – |
+|  | [13. Do código ao ar, e de pé](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Publicar com segurança, manter o serviço de pé e decidir por escrito. | 85 | 16 |
+| **Especialista** | [14. Tech lead: liderar um time técnico](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Fazer cada pessoa crescer e o time decidir bem sem você. | 24 | 24 |
+|  | [15. Ser referência, e dados a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ir fundo em uma área e dizer onde o seu saber termina. | 41 | 6 |
+|  | [16. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Fazer o processamento grande funcionar e caber na conta. | 51 | 1 |
+|  | [17. Azure, Google Cloud e Kubernetes a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Dominar uma segunda nuvem e o que há dentro do cluster. | 33 | – |
+|  | [18. Inteligência artificial em produção](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n18) | Pôr modelo, busca e agente no ar com medida, limite e pessoa responsável. | 109 | 7 |
+| **Staff** | [19. Influência e times que dependem uns dos outros](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n19) | Mover vários times sem mandar em nenhum. | 22 | 22 |
+|  | [20. Sistemas distribuídos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n20) | Raciocinar sobre capacidade, falha e consistência quando há mais de uma máquina. | 32 | 32 |
+|  | [21. Desenhar, integrar e resistir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n21) | Ligar sistemas de vários times e aguentar a queda de um deles. | 54 | 28 |
+|  | [22. ERP e CRM](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n22) | Ligar e escolher os sistemas que quase toda empresa já tem: SAP, TOTVS e Salesforce. | 34 | 34 |
+| **Principal** | [23. Decidir e julgar desenhos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n23) | Decidir por escrito, julgar o desenho dos outros e transformar regra em conferência. | 18 | 18 |
+|  | [24. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n24) | Escolher o estilo, modernizar sem parar e proteger o que importa. | 51 | 51 |
+|  | [25. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n25) | Ligar a estratégia, a norma e os sistemas da empresa inteira. | 84 | 84 |
+| **Gerência** | [26. Gente](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n26) | Cuidar de quem trabalha com você, com critério e respeito. | 24 | 24 |
+|  | [27. Processo, plano e produto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n27) | Fazer o trabalho andar e prometer o que cabe. | 24 | 24 |
+|  | [28. Combinar, negociar e pagar a conta](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n28) | Fechar acordos, conduzir mudança e cuidar do dinheiro. | 28 | 28 |
+| **Diretoria** | [29. Dirigir, investir e medir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n29) | Escolher onde pôr o dinheiro e saber se valeu. | 53 | 53 |
+|  | [30. Fornecedores e risco](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n30) | Assinar contrato e responder pelo risco que aceitou. | 21 | 21 |
+|  | [31. Cultura de dados e prestação de contas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n31) | Mudar como a empresa decide e prestar contas do mandato. | 51 | 51 |
+| **Provar** | [32. Entrevistas e projeto final](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n32) | Mostrar o que você sabe com evidência e defender uma arquitetura. | 68 | 68 |
 
-Você não precisa fazer todas. Escolha o degrau que combina com o que você já sabe. Vai fazer uma entrevista? Vá para [provas e entrevistas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#provas) e para o módulo 20.
+Você não precisa fazer todas. Escolha o degrau que combina com o que você já sabe. Vai fazer uma entrevista? Vá para [provas e entrevistas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#provas) e para o módulo 32.
 
 **Sem certificado.** O curso é informativo. Ele se apoia em literatura acadêmica, artigos técnicos e na experiência da autora, e não substitui a formação formal, a consulta a profissionais nem as leis do lugar onde você está. [Ler o aviso completo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#aviso).
 <!-- /niveis -->

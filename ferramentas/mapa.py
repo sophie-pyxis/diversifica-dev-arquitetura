@@ -85,11 +85,11 @@ def carregar(idioma: str = "pt") -> list[Nivel]:
                 nivel.promessa = linha[2:].strip()
             elif linha.startswith("["):
                 chave, resto = re.match(r"\[(\S+?)\] (.*)", linha).groups()
-                titulo, objetivo, secoes, artigos = (p.strip() for p in resto.split("|"))
+                titulo, objetivo, secoes, artigos, *proprio = (p.strip() for p in resto.split("|"))
                 total += 1
                 aula = Aula(
                     chave, titulo, objetivo, _lista(secoes),
-                    [int(n) for n in _lista(artigos)], nivel.numero, bloco, total, tipo,
+                    [int(n) for n in _lista(artigos)], nivel.numero, bloco, total, proprio[0] if proprio else tipo,
                 )  # fmt: skip
                 if ultima:
                     anterior[chave] = ultima

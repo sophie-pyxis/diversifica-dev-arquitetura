@@ -17,10 +17,12 @@ from math import cos, pi, sin
 import mapa
 
 RAIZ = mapa.RAIZ
-# Uma imagem por nível. O 15 ainda não tem ilustração própria e usa a de outro assunto parecido.
+# Uma imagem por módulo.
 IMAGEM_DO_NIVEL = {
-    1: "66-4", 2: "15-4", 3: "23-5", 4: "73-1", 5: "37-1", 6: "14-0", 7: "84-3", 8: "46-1", 9: "89-5", 10: "41-0",
-    11: "61-1", 12: "75-3", 13: "39-1", 14: "02-0", 15: "84-1", 16: "96-1", 17: "00-0", 18: "22-4", 19: "88-1", 20: "35-1",
+    1: "66-4", 2: "15-4", 3: "23-5", 4: "73-1", 5: "37-1", 6: "14-0", 7: "02-4", 8: "84-3",
+    9: "05-0", 10: "39-1", 11: "46-1", 12: "41-0", 13: "61-1", 14: "65-0", 15: "49-1", 16: "89-5",
+    17: "00-5", 18: "75-3", 19: "73-0", 20: "02-0", 21: "07-0", 22: "01-0", 23: "00-2", 24: "96-1",
+    25: "00-0", 26: "55-0", 27: "22-4", 28: "13-2", 29: "88-1", 30: "45-0", 31: "13-4", 32: "35-1",
 }  # fmt: skip
 FRASES = {
     "sobre": {"en": "Nine steps, {aulas} lessons, one method", "pt": "Nove degraus, {aulas} aulas, um método"},
@@ -57,10 +59,6 @@ FRASES = {
     "subir_fim": {"en": "You are doing it well when", "pt": "Você está indo bem quando"},
     "estuda": {"en": "What you study here", "pt": "O que você estuda aqui"},
     "comecar_degrau": {"en": "See the lessons of this step", "pt": "Ver as aulas deste degrau"},
-    "parte19_7": {"en": "people and spending", "pt": "gente e gasto"},
-    "parte19_8": {"en": "money, risk and direction", "pt": "dinheiro, risco e rumo"},
-    "promessa19_7": {"en": "Lead teams, deal with whoever has a stake and look after the bill.", "pt": "Liderar times, lidar com quem tem interesse e cuidar da conta."},
-    "promessa19_8": {"en": "Invest, measure, answer for risk and change how a company uses data.", "pt": "Investir, medir, responder por risco e mudar como a empresa usa dados."},
     "faixa": {"en": "This subject, by step", "pt": "Este assunto, por degrau"},
     "dirige_pergunta": {"en": "A director asks", "pt": "Quem dirige pergunta"},
     "conselho": {"en": "The board asks", "pt": "O conselho pergunta"},
@@ -114,12 +112,13 @@ def provar() -> dict:
 
 @cache
 def degrau_da_aula() -> dict[str, int]:
-    """Degrau de cada aula. Muda na aula "chegar" + chave do degrau; o módulo 20 fica depois do último."""
+    """Degrau de cada aula. Muda na aula "chegar" + chave do degrau; o último módulo, Provar, fica depois de todos."""
     comeca = {f"chegar{d['chave']}": k for k, d in enumerate(escada())}
     k, saida = 0, {}
-    for n in mapa.carregar():
+    niveis = mapa.carregar()
+    for n in niveis:
         for a in n.aulas:
-            k = len(escada()) if n.numero == 20 else comeca.get(a.chave, k)
+            k = len(escada()) if n is niveis[-1] else comeca.get(a.chave, k)
             saida[a.chave] = k
     return saida
 
@@ -138,9 +137,7 @@ def modulos(niveis: list[mapa.Nivel]) -> list[tuple[int, mapa.Nivel, list[mapa.A
 
 
 def titulo_do_modulo(n: mapa.Nivel, k: int, idioma: str) -> tuple[str, str]:
-    """Título e promessa do módulo. O 19 atravessa dois degraus, e cada parte tem o seu."""
-    if n.numero == 19:
-        return f"{n.titulo}: {f(f'parte19_{k}', idioma)}", f(f"promessa19_{k}", idioma)
+    """Título e promessa do módulo."""
     return n.titulo, n.promessa
 
 
