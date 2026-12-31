@@ -20,9 +20,9 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 **[Abrir o curso](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/mapa.html)
 
 <!-- niveis:top -->
-O curso tem 1.337 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
+O curso tem 1.338 aulas em nove degraus de carreira, do estágio à diretoria, e 32 módulos. Cada aula abre com uma primeira passada de 10 a 20 minutos, e dá para começar hoje sem saber programar.
 
-**729 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
+**732 aulas já vão até a pesquisa atual.** Elas trazem estudos e os limites deles, demonstrações, casos reais com relatório oficial, lei brasileira com a data da leitura e exercícios na altura de doutorado. As outras estão sendo aprofundadas, degrau por degrau.
 
 **53 provas, com 1.407 questões,** testam decisão, e não memória, e explicam o motivo de cada resposta. Entre elas estão 20 provas técnicas e 20 entrevistas técnicas por módulo, na altura de principal e de doutorado.
 
@@ -30,9 +30,9 @@ O curso tem 1.337 aulas em nove degraus de carreira, do estágio à diretoria, e
 |---|---|---|---:|---:|
 | **[Estágio](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/estagio.html)** | [1. Primeiros passos em Python](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n1) | Escrever e entender os seus primeiros programas. | 33 | 8 |
 |  | [2. Guardar, organizar e pedir ajuda](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n2) | Lidar com listas e arquivos, guardar o trabalho e pedir ajuda cedo. | 32 | 7 |
-| **[Júnior](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/junior.html)** | [3. Funções, erros, testes e tipos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n3) | Entregar uma peça pequena que você consegue provar. | 37 | 5 |
+| **[Júnior](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/junior.html)** | [3. Funções, erros, testes e tipos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n3) | Entregar uma peça pequena que você consegue provar. | 37 | 6 |
 |  | [4. Objetos](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n4) | Juntar dado e comportamento sem complicar. | 20 | 1 |
-|  | [5. Código com o time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Mudar o código que outras pessoas também mudam. | 23 | 1 |
+|  | [5. Código com o time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n5) | Mudar o código que outras pessoas também mudam. | 23 | 2 |
 |  | [6. A primeira página e o ritmo do time](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n6) | Pôr uma página no ar e trabalhar no compasso de um time. | 41 | 8 |
 | **[Pleno](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/pleno.html)** | [7. Interface de verdade](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n7) | Responder pela tela que uma pessoa usa, do clique ao erro. | 16 | 4 |
 |  | [8. Serviço, banco e API](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n8) | Responder pelo serviço inteiro, com dado, acesso e falha. | 67 | 12 |
@@ -54,7 +54,7 @@ O curso tem 1.337 aulas em nove degraus de carreira, do estágio à diretoria, e
 |  | [24. Arquitetura de soluções](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n24) | Escolher o estilo, modernizar sem parar e proteger o que importa. | 51 | 51 |
 |  | [25. Arquitetura corporativa](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n25) | Ligar a estratégia, a norma e os sistemas da empresa inteira. | 84 | 84 |
 | **[Gerência](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/gerencia.html)** | [26. Gente](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n26) | Cuidar de quem trabalha com você, com critério e respeito. | 25 | 25 |
-|  | [27. Processo, plano e produto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n27) | Fazer o trabalho andar e prometer o que cabe. | 25 | 25 |
+|  | [27. Processo, plano e produto](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n27) | Fazer o trabalho andar e prometer o que cabe. | 26 | 26 |
 |  | [28. Combinar, negociar e pagar a conta](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n28) | Fechar acordos, conduzir mudança e cuidar do dinheiro. | 28 | 28 |
 | **[Diretoria](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/degraus/diretoria.html)** | [29. Dirigir, investir e medir](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n29) | Escolher onde pôr o dinheiro e saber se valeu. | 56 | 56 |
 |  | [30. Fornecedores e risco](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n30) | Assinar contrato e responder pelo risco que aceitou. | 21 | 21 |
