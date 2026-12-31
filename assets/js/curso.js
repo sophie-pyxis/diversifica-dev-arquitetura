@@ -289,6 +289,26 @@
     abrir();
   }
 
+  // Espelho do degrau: seis respostas viram o degrau do meio e o desenho dos seis eixos. Nada sai do aparelho.
+  const espelho = document.querySelector('[data-espelho]');
+  if (espelho) {
+    const fim = document.querySelector('.resultado'), forma = fim.querySelector('.sai'), radar = fim.querySelector('.radar');
+    const ponto = (i, v) => { const a = 2 * Math.PI * i / 6, r = 18 + 122 * v / 9; return `${(200 + r * Math.sin(a)).toFixed(1)},${(178 - r * Math.cos(a)).toFixed(1)}`; };
+    espelho.onsubmit = (ev) => {
+      ev.preventDefault();
+      const notas = [0, 1, 2, 3, 4, 5].map((i) => { const x = espelho.querySelector(`[name=e${i}]:checked`); return x ? +x.value : -1; });
+      if (notas.includes(-1)) { espelho.querySelector('[role=status]').textContent = espelho.dataset.falta; return; }
+      espelho.querySelector('[role=status]').textContent = '';
+      const k = Math.floor((([...notas].sort((a, b) => a - b))[2] + ([...notas].sort((a, b) => a - b))[3]) / 2);
+      forma.replaceChildren(); forma.setAttribute('points', notas.map((v, i) => ponto(i, v + 1)).join(' '));
+      fim.querySelectorAll('.radar circle').forEach((c, i) => { const [x, y] = ponto(i, notas[i] + 1).split(','); c.setAttribute('cx', x); c.setAttribute('cy', y); });
+      fim.querySelector('.chega').setAttribute('points', [0, 1, 2, 3, 4, 5].map((i) => ponto(i, k + 1)).join(' '));
+      radar.setAttribute('class', `radar d${k}`);
+      fim.querySelectorAll('[data-leitura-do]').forEach((x) => { x.hidden = +x.dataset.leituraDo !== k; });
+      fim.hidden = false; guarda.gravar('curso-degrau', k); fim.scrollIntoView({block: 'start'});
+    };
+  }
+
   // Aula: posição, partes lidas, quanto ler e volta ao ponto em que parou.
   if (aula) {
     const eu = aula.dataset.aula, partes = $$('.passo'), menu = Object.fromEntries($$('.trilho-aula .indice a').map((a) => [a.hash.slice(1), a]));

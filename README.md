@@ -41,7 +41,7 @@ The course has 1,323 lessons on nine career steps, from intern to director, in 3
 |  | [11. Data other people use](https://sophie-pyxis.github.io/sopa-architecture-formation/#n11) | Deliver data someone trusts for a decision. | 66 | 33 |
 |  | [12. Cloud and AWS](https://sophie-pyxis.github.io/sopa-architecture-formation/#n12) | Choose network, machine and service knowing the price of each. | 32 | – |
 |  | [13. From code to live, and kept running](https://sophie-pyxis.github.io/sopa-architecture-formation/#n13) | Ship safely, keep the service up and decide in writing. | 85 | 16 |
-| **Specialist** | [14. Tech lead: leading a technical team](https://sophie-pyxis.github.io/sopa-architecture-formation/#n14) | Help each person grow and the team decide well without you. | 24 | 24 |
+| **Specialist or Tech lead** | [14. Tech lead: leading a technical team](https://sophie-pyxis.github.io/sopa-architecture-formation/#n14) | Help each person grow and the team decide well without you. | 24 | 24 |
 |  | [15. Being the reference, and data in depth](https://sophie-pyxis.github.io/sopa-architecture-formation/#n15) | Go deep in one area and say where your knowledge ends. | 41 | 6 |
 |  | [16. Spark, Delta Lake and Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/#n16) | Make large-scale processing work and fit the bill. | 51 | 1 |
 |  | [17. Azure, Google Cloud and Kubernetes in depth](https://sophie-pyxis.github.io/sopa-architecture-formation/#n17) | Work with a second cloud and what lies inside the cluster. | 33 | – |

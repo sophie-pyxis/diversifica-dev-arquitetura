@@ -41,7 +41,7 @@ O curso tem 1.323 aulas em nove degraus de carreira, do estágio à diretoria, e
 |  | [11. Dados que outras pessoas usam](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n11) | Entregar dado em que alguém confia para decidir. | 66 | 33 |
 |  | [12. Nuvem e AWS](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n12) | Escolher rede, máquina e serviço sabendo o preço de cada um. | 32 | – |
 |  | [13. Do código ao ar, e de pé](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n13) | Publicar com segurança, manter o serviço de pé e decidir por escrito. | 85 | 16 |
-| **Especialista** | [14. Tech lead: liderar um time técnico](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Fazer cada pessoa crescer e o time decidir bem sem você. | 24 | 24 |
+| **Especialista ou Tech lead** | [14. Tech lead: liderar um time técnico](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n14) | Fazer cada pessoa crescer e o time decidir bem sem você. | 24 | 24 |
 |  | [15. Ser referência, e dados a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n15) | Ir fundo em uma área e dizer onde o seu saber termina. | 41 | 6 |
 |  | [16. Spark, Delta Lake e Databricks](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n16) | Fazer o processamento grande funcionar e caber na conta. | 51 | 1 |
 |  | [17. Azure, Google Cloud e Kubernetes a fundo](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#n17) | Dominar uma segunda nuvem e o que há dentro do cluster. | 33 | – |

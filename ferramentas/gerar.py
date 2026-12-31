@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
+import caminhos
 import desenhar
 import mapa
 import oficio
@@ -976,6 +977,7 @@ def paginas() -> dict[Path, str]:
             "" if idioma == "en" else "../", OUTRA["galeria"][idioma], "p-galeria",
         )  # fmt: skip
         saida[RAIZ / "assets" / f"busca-{idioma}.json"] = prancha.busca(prontas, idioma)
+        saida.update(caminhos.paginas(idioma, NIVEIS[idioma], prontas, casca))
         for prova in provas():
             saida[RAIZ / t("pasta_provas") / f"{prova[IDIOMA]['arquivo']}.html"] = pagina_prova(
                 prova, prontas
@@ -1004,7 +1006,11 @@ def main() -> None:
             p.name for p, x in novas.items() if not p.exists() or p.read_text(encoding="utf-8") != x
         ]
         sys.exit(f"Desatualizadas: {velhas}" if velhas else 0)
-    for pasta in (*TEXTOS["pasta_aulas"].values(), *TEXTOS["pasta_provas"].values()):
+    for pasta in (
+        *TEXTOS["pasta_aulas"].values(),
+        *TEXTOS["pasta_provas"].values(),
+        *caminhos.PASTA.values(),
+    ):
         for sobra in set((RAIZ / pasta).glob("*.html")) - set(novas):
             sobra.unlink()
     for caminho, texto in novas.items():

@@ -67,6 +67,8 @@ FRASES = {
     "ate_senior": {"en": "From intern to senior", "pt": "Do estágio ao sênior"},
     "ate_principal": {"en": "From specialist to principal", "pt": "De especialista a principal"},
     "quem_dirige": {"en": "Management and direction", "pt": "Gerência e diretoria"},
+    "ver_caminho": {"en": "Follow the path of this step", "pt": "Seguir o caminho deste degrau"},
+    "espelho": {"en": "Not sure? Find your step in six questions", "pt": "Em dúvida? Ache o seu degrau em seis perguntas"},
     "fazer_prova": {"en": "Take the interview", "pt": "Fazer a entrevista"},
     "fazer_projeto": {"en": "Do the project", "pt": "Fazer o projeto"},
     "trecho_r": {"en": "From inside a lesson", "pt": "De dentro de uma aula"},
@@ -92,6 +94,14 @@ FRASES = {
     "passada": {"en": "First pass", "pt": "Primeira passada"},
     "inteiro": {"en": "Full text", "pt": "Texto completo"},
 }  # fmt: skip
+
+
+# Páginas de ferramentas/caminhos.py, a partir da página inicial de cada língua.
+CAMINHO = {
+    "en": [f"steps/{x}.html" for x in ("intern", "junior", "mid-level", "senior", "tech-lead", "staff", "principal", "manager", "director")],
+    "pt": [f"degraus/{x}.html" for x in ("estagio", "junior", "pleno", "senior", "tech-lead", "staff", "principal", "gerencia", "diretoria")],
+}  # fmt: skip
+ESPELHO = {"en": "steps/find-your-step.html", "pt": "degraus/meu-degrau.html"}
 
 
 @cache
@@ -340,6 +350,8 @@ def degraus(niveis: list[mapa.Nivel], prontas: dict, idioma: str, pasta: str, pr
         )
         projeto, prova = prontas.get(d["projeto"]), provas.get(d["entrevista"])
         ligas = f'<a class="btn cheio" href="#passo-{k + 1}">{f("comecar_degrau", idioma)}</a>'
+        if (mapa.RAIZ / "conteudo" / "caminhos" / f"{d['chave']}.toml").exists():
+            ligas = f'<a class="btn cheio" href="{CAMINHO[idioma][k]}">{f("ver_caminho", idioma)}</a><a class="btn" href="#passo-{k + 1}">{f("comecar_degrau", idioma)}</a>'
         if prova:
             ligas += f'<a class="btn" href="{prova}">{f("fazer_prova", idioma)}</a>'
         if projeto:
@@ -352,7 +364,10 @@ def degraus(niveis: list[mapa.Nivel], prontas: dict, idioma: str, pasta: str, pr
             f'<div><h4>{f("subir_fim" if k == len(escada()) - 1 else "subir", idioma)}</h4><ul class="sinais">{"".join(f"<li>{e(i)}</li>" for i in x["subir"])}</ul>'
             f'<h4>{f("estuda", idioma)}</h4><ol>{lista}</ol></div><p class="acoes">{ligas}</p></article>'
         )
-    return f'<ol class="escada">{passos}</ol><div class="paineis">{paineis}</div>'
+    espelho = ""
+    if (mapa.RAIZ / "conteudo" / "caminhos" / "teste.toml").exists():
+        espelho = f'<p class="acoes"><a class="btn" href="{ESPELHO[idioma]}">{f("espelho", idioma)}</a></p>'
+    return f'{espelho}<ol class="escada">{passos}</ol><div class="paineis">{paineis}</div>'
 
 
 AVISO = {
