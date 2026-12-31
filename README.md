@@ -20,9 +20,9 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 **[Open the course](https://sophie-pyxis.github.io/sopa-architecture-formation/)** · [See the lesson map](https://sophie-pyxis.github.io/sopa-architecture-formation/map.html)
 
 <!-- niveis:top -->
-The course has 1,323 lessons on nine career steps, from intern to director, in 32 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
+The course has 1,324 lessons on nine career steps, from intern to director, in 32 modules. Each lesson opens with a first pass of 10 to 20 minutes, so you can start today without knowing how to program.
 
-**709 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
+**710 lessons already go up to current research.** They bring studies and their limits, worked proofs, real cases with official reports, Brazilian law with the date it was read, and exercises at doctoral level. The others are being deepened, step by step.
 
 **53 exams with 1,407 questions** test decisions, not memory, and give a reason for every answer. They include 20 technical exams and 20 technical interviews by module, at principal and doctoral depth.
 
@@ -56,7 +56,7 @@ The course has 1,323 lessons on nine career steps, from intern to director, in 3
 | **[Manager](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/manager.html)** | [26. People](https://sophie-pyxis.github.io/sopa-architecture-formation/#n26) | Look after the people who work with you, with fair criteria and respect. | 24 | 24 |
 |  | [27. Process, plan and product](https://sophie-pyxis.github.io/sopa-architecture-formation/#n27) | Keep work moving and promise what fits. | 24 | 24 |
 |  | [28. Agreeing, negotiating and paying the bill](https://sophie-pyxis.github.io/sopa-architecture-formation/#n28) | Close agreements, lead change and look after the money. | 28 | 28 |
-| **[Director](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/director.html)** | [29. Directing, investing and measuring](https://sophie-pyxis.github.io/sopa-architecture-formation/#n29) | Choose where the money goes and know whether it was worth it. | 53 | 53 |
+| **[Director](https://sophie-pyxis.github.io/sopa-architecture-formation/steps/director.html)** | [29. Directing, investing and measuring](https://sophie-pyxis.github.io/sopa-architecture-formation/#n29) | Choose where the money goes and know whether it was worth it. | 54 | 54 |
 |  | [30. Suppliers and risk](https://sophie-pyxis.github.io/sopa-architecture-formation/#n30) | Sign contracts and answer for the risk you accepted. | 21 | 21 |
 |  | [31. Data culture and accountability](https://sophie-pyxis.github.io/sopa-architecture-formation/#n31) | Change how the company decides and give an account of your term. | 51 | 51 |
 | **Prove it** | [32. Interviews and final project](https://sophie-pyxis.github.io/sopa-architecture-formation/#n32) | Show what you know with evidence and defend an architecture. | 68 | 68 |

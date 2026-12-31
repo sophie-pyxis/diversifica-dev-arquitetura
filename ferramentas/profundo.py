@@ -161,6 +161,10 @@ class Leitor:
 
     def ligar(self, chave: str) -> str:
         arquivo, titulo = self.aula(chave)
+        if (
+            not arquivo
+        ):  # aula ainda em escrita: o título aparece, e o link nasce quando ela entrar no ar
+            return f"<em>{html.escape(titulo)}</em>"
         return f'<a href="{arquivo}">{html.escape(titulo)}</a>'
 
     def linha(self, texto: str) -> str:

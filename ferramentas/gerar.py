@@ -477,7 +477,7 @@ def ler_fundo(chave: str) -> profundo.Leitor | None:
         return bloco_codigo(texto, "", "", lingua)
 
     return profundo.Leitor(chave, IDIOMA, lambda c, lingua: executar(c, lingua, "", IDIOMA),
-                          codigo, terminal, lambda c: (TODAS[IDIOMA][c].arquivo, TODAS[IDIOMA][c].titulo))  # fmt: skip
+                          codigo, terminal, lambda c: (TODAS[IDIOMA][c].arquivo if (RAIZ / "conteudo/aulas" / f"{c}.toml").exists() else "", TODAS[IDIOMA][c].titulo))  # fmt: skip
 
 
 def indice_completo(fundo: profundo.Leitor) -> str:
