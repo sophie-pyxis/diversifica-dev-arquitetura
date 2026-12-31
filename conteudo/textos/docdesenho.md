@@ -341,6 +341,108 @@ Uma resposta possível: "Obrigada por ler. Qual das escolhas você mudaria, pelo
 
 **Um degrau acima.** Quem é principal olha o conjunto: três objeções da mesma área, em números diferentes, costumam falar de uma perda só. Uma diretora perguntaria quem contou à portaria que o trabalho dela vai mudar, e se foi alguém com poder para negociar essa mudança.
 
+## Doze casas e um documento: o que muda quando quem escreve é principal
+O museu tinha uma portaria e uma autora. Agora o documento atravessa casas que não obedecem a quem escreve. O caso é fictício, com números inventados, e vai do pedido ao resultado nesta aula. Ele continua em [aula:visoesconjunto], com os desenhos, e em [aula:versaodesign], com as versões.
+
+A Rede Barro Bom tem doze laboratórios que analisam solo. A agricultora entrega um pacote de terra no balcão. A bancada mede. A casa emite um **laudo**, a folha assinada que diz o que falta naquela terra. Cada laboratório tem a sua planilha e recomeça a numeração do 1. O laudo leva 19 dias. Em um ano, sete saíram com a terra de outra pessoa.
+
+Cremilda, diretora de operações, pede a Otacília, principal: "quero as doze casas em um sistema só, e quero anunciar na feira". Otacília não manda em nenhuma casa. Odilon, gerente do programa, tem quatro pessoas para construir. Aparício cuida da bancada da casa 7, na serra, e ainda não foi ouvido.
+
+```svg alt="Fluxo de cima para baixo: balcão, registro da amostra, laudo e produtora; a bancada, ao lado, cria o código e envia a medida ao registro" legenda="O todo em uma página. Leia de cima para baixo. A caixa verde é a única peça nova; as outras já existem."
+<svg viewBox="0 0 400 374" font-family="system-ui"><rect width="400" height="374" fill="#0f1419"/><rect x="14" y="14" width="270" height="62" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(26 31.0) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="64" y="41.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Balcão</text><text x="64" y="61.0" font-size="15" text-anchor="start" fill="#d3dde8">recebe a terra, anota o nome</text><rect x="14" y="108" width="270" height="62" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(26 125.0) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="64" y="135.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Registro da amostra</text><text x="64" y="155.0" font-size="15" text-anchor="start" fill="#d3dde8">um só para as doze casas</text><rect x="14" y="202" width="270" height="62" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(26 219.0) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="64" y="229.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Laudo</text><text x="64" y="249.0" font-size="15" text-anchor="start" fill="#d3dde8">sai do registro, assinado</text><rect x="14" y="296" width="270" height="62" rx="10" fill="#3d2036" stroke="#f472b6" stroke-width="2"/><g transform="translate(26 313.0) scale(1.17)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="64" y="323.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Produtora</text><text x="64" y="343.0" font-size="15" text-anchor="start" fill="#d3dde8">decide o que plantar</text><path d="M150 76V98" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 108l-6 -11h12z" fill="#94a3b8"/><text x="164" y="97" font-size="15" text-anchor="start" fill="#a9b7c6">entrega</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M150 76V108"/></circle><path d="M150 170V192" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 202l-6 -11h12z" fill="#94a3b8"/><text x="164" y="191" font-size="15" text-anchor="start" fill="#a9b7c6">alimenta</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.5s" repeatCount="indefinite" path="M150 170V202"/></circle><path d="M150 264V286" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 296l-6 -11h12z" fill="#94a3b8"/><text x="164" y="285" font-size="15" text-anchor="start" fill="#a9b7c6">chega a</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.0s" repeatCount="indefinite" path="M150 264V296"/></circle><rect x="306" y="108" width="82" height="62" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(335 113) scale(1.05)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="347" y="160" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Bancada</text><path d="M306 139H295" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M284 139l11 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M306 139H284"/></circle><text x="347" y="190" font-size="15" text-anchor="middle" fill="#a9b7c6">cria código,</text><text x="347" y="208" font-size="15" text-anchor="middle" fill="#a9b7c6">envia medida</text></svg>
+```
+
+Repare no tamanho do pedido e no tamanho da novidade. "Um sistema só" soa como trocar tudo. O desenho mostra **uma** peça nova. Dizer isso cedo muda a conversa com quem tem medo de perder a bancada.
+
+**Em uma frase:** no degrau de principal, o documento precisa convencer gente que pode dizer não, e a primeira coisa que ele deve mostrar é o que continua igual.
+
+## A primeira tela libera quem não precisa ler
+Doze pessoas recebem o documento. Se todas acharem que precisam revisar tudo, onze farão uma leitura rasa, e a parte difícil ficará sem ninguém.
+
+Na prática da autora, a página abre com uma **ficha de leitura** de seis linhas: para que serve, quem escreveu, quem revisa **o quê**, em que estado está, onde se discorda e o que querem dizer as marcas. A linha que mais se esquece vem logo abaixo: **a quem nada se pede**.
+
+| papel | o que se pede | até |
+|---|---|---|
+| diretora de operações | escolher as quatro decisões da página 4 | 16 de março |
+| bancada da serra | dizer o que a página 2 conta errado | 13 de março |
+| dados pessoais | conferir quem vê o nome da agricultora | 13 de março |
+| compras, comunicação, outras dez casas | **nada agora**; comente só se a página 3 tocar o seu trabalho | sem prazo |
+
+**Por que funciona.** "Nada agora" é um presente para quem está ocupada. Também prova que alguém pensou nela. A norma internacional de descrição de arquitetura pede coisa parecida: identificar as pessoas interessadas e as preocupações de cada uma. Ela aparece como lista de conferência na dissertação de Ademir Costa Júnior [@costajunior2020, p. 50-51]. A linha do "nada" é acréscimo da autora.
+
+**O preço.** São linhas antes da novidade. Passou de uma tela, virou formulário.
+
+**Quando não usar.** Em um texto para três colegas da mesma mesa. Diga em voz alta.
+
+Um cuidado: "nada se pede" não é "não pode falar". Uma casa esquecida na última linha da tabela pode ser justamente a que sabe do problema. Por isso a frase termina com um convite, e não com um ponto final.
+
+A ficha fala em **papéis**. Uma linha só, no fim da página, diz quem ocupa cada papel hoje. Quando Odilon mudar de área, muda uma linha, e ninguém passa dois anos cobrando quem já saiu. A aula [aula:papeis] trata disso com calma.
+
+## Quatro pilhas, e a sala discute uma
+O rascunho de Otacília tem 18 escolhas numeradas. Se as 18 entrarem na reunião com o mesmo peso, a primeira meia hora vai para a cor do aplicativo.
+
+A prática é separar as escolhas em quatro pilhas antes de marcar a sala.
+
+```svg alt="Quatro pilhas: 5 escolhas já decididas, 6 por regra, 4 deste desenho e 3 postas de lado" legenda="Cada barrinha é uma escolha numerada do documento. Só a faixa amarela gasta o tempo da reunião."
+<svg viewBox="0 0 400 346" font-family="system-ui"><rect width="400" height="346" fill="#0f1419"/><rect x="12" y="12" width="376" height="66" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 31) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="64" y="40" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">já decidido</text><text x="64" y="61" font-size="15" text-anchor="start" fill="#d3dde8">por quem, em que dia</text><rect x="252" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="269" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="286" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="303" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="320" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><text x="378" y="52" font-size="20" text-anchor="end" fill="#94a3b8" font-weight="700">5</text><rect x="12" y="88" width="376" height="66" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 107) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="64" y="116" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">uma regra decide</text><text x="64" y="137" font-size="15" text-anchor="start" fill="#d3dde8">qual regra</text><rect x="252" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="269" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="286" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="303" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="320" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="337" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><text x="378" y="128" font-size="20" text-anchor="end" fill="#6aaeff" font-weight="700">6</text><rect x="12" y="164" width="376" height="66" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(24 183) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="64" y="192" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">este desenho decide</text><text x="64" y="213" font-size="15" text-anchor="start" fill="#d3dde8">a sala discute só isto</text><rect x="252" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="269" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="286" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="303" y="181" width="12" height="32" rx="3" fill="#facc15"/><text x="378" y="204" font-size="20" text-anchor="end" fill="#facc15" font-weight="700">4</text><rect x="12" y="240" width="376" height="66" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(24 259) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="64" y="268" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">posto de lado</text><text x="64" y="289" font-size="15" text-anchor="start" fill="#d3dde8">o que traria de volta</text><rect x="252" y="257" width="12" height="32" rx="3" fill="#c084fc"/><rect x="269" y="257" width="12" height="32" rx="3" fill="#c084fc"/><rect x="286" y="257" width="12" height="32" rx="3" fill="#c084fc"/><text x="378" y="280" font-size="20" text-anchor="end" fill="#c084fc" font-weight="700">3</text><rect class="move" x="8" y="160" width="384" height="74" rx="12" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="stroke-opacity" values="0.15;1;0.15" dur="4s" repeatCount="indefinite"/></rect><text x="200" y="334" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">18 escolhas, 4 em discussão</text></svg>
+```
+
+| pilha | exemplo na rede | o que precisa estar escrito |
+|---|---|---|
+| já decidido | cada casa mantém os aparelhos que tem | por quem e em que dia |
+| uma regra decide | só a pessoa habilitada assina o laudo | qual regra |
+| este desenho decide | o código da amostra nasce na bancada | as opções e o que cada uma piora |
+| posto de lado | recomendação automática de adubo | o que a traria de volta |
+
+**Por que funciona.** A pilha amarela diz onde a sala tem poder. A marca de origem que você viu no museu, *confirmado*, *deduzido* ou *decidido aqui*, fala de um **fato** por vez. A pilha fala da **reunião**: quais escolhas ainda podem mudar hoje.
+
+**O preço.** Dá trabalho achar a data e a autora das cinco já decididas. É também o ponto fraco da prática. Pôr algo na pilha cinza é dizer "isto não está em discussão", e quem monta as pilhas ganha esse poder. A cena da sala, na parte sobre o que dá errado, mostra o que acontece quando a pilha está errada.
+
+**Quando não usar.** Em um desenho com três escolhas. A lista numerada resolve.
+
+**Em uma frase:** se todas as escolhas parecem abertas, a sala reabre as erradas.
+
+## Vinte e três perguntas entraram, e vinte e três têm destino
+Entre o primeiro rascunho e a versão que vai à sala, as dúvidas somem. Algumas foram respondidas. Outras só foram apagadas junto com um parágrafo, e voltam na véspera da estreia.
+
+A autora fecha cada pergunta em um de quatro lugares.
+
+1. **O registro responde.** Já estava escrito em algum lugar. Cole a fonte ao lado.
+2. **Uma regra resolve.** A casa já decidiu para todo mundo. Diga qual regra.
+3. **Virou insumo.** Falta algo que outra pessoa entrega. Escreva quem, até quando e o que vale até chegar.
+4. **É de outro desenho.** Dê o endereço, e avise quem cuida dele.
+
+No fim, some os quatro e compare com o total. Otacília anotou 23 perguntas em duas semanas de conversa.
+
+```svg alt="Faixas que ligam a origem das 23 perguntas ao destino: 9 respondidas pelo registro, 6 por regra, 5 viraram insumo e 3 são de outro desenho" legenda="A largura é a quantidade. Repare na bancada: é dela que saem três dos cinco insumos e todas as perguntas de outro desenho."
+<svg viewBox="0 0 400 324" font-family="system-ui"><rect width="400" height="324" fill="#0f1419"/><path d="M96 44C160 44 160 44 214 44V80C160 80 160 80 96 80Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 80C160 80 160 143 214 143V161C160 161 160 98 96 98Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 98C160 98 160 215 214 215V224C160 224 160 107 96 107Z" fill="#fb8b8b" fill-opacity="0.34"/><path d="M96 125C160 125 160 80 214 80V107C160 107 160 152 96 152Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 152C160 152 160 161 214 161V170C160 170 160 161 96 161Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 161C160 161 160 224 214 224V251C160 251 160 188 96 188Z" fill="#fb8b8b" fill-opacity="0.34"/><path d="M96 188C160 188 160 278 214 278V305C160 305 160 215 96 215Z" fill="#94a3b8" fill-opacity="0.34"/><path d="M96 233C160 233 160 107 214 107V125C160 125 160 251 96 251Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 251C160 251 160 170 214 170V197C160 197 160 278 96 278Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 278C160 278 160 251 214 251V260C160 260 160 287 96 287Z" fill="#fb8b8b" fill-opacity="0.34"/><rect x="88" y="44" width="10" height="63" fill="#6aaeff"/><g transform="translate(14 49.5) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="4" y="91.5" font-size="15" text-anchor="start" fill="#e6edf3">balcão 7</text><rect x="88" y="125" width="10" height="90" fill="#c084fc"/><g transform="translate(14 144.0) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="4" y="186.0" font-size="15" text-anchor="start" fill="#e6edf3">bancada 10</text><rect x="88" y="233" width="10" height="54" fill="#facc15"/><g transform="translate(14 234.0) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="4" y="276.0" font-size="15" text-anchor="start" fill="#e6edf3">laudo 6</text><rect x="212" y="44" width="10" height="81" fill="#34d399"/><text x="230" y="83.5" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">9</text><text x="230" y="101.5" font-size="15" text-anchor="start" fill="#e6edf3">o registro responde</text><rect x="212" y="143" width="10" height="54" fill="#6aaeff"/><text x="230" y="169.0" font-size="18" text-anchor="start" fill="#6aaeff" font-weight="700">6</text><text x="230" y="187.0" font-size="15" text-anchor="start" fill="#e6edf3">uma regra resolve</text><rect x="212" y="215" width="10" height="45" fill="#fb8b8b"/><text x="230" y="236.5" font-size="18" text-anchor="start" fill="#fb8b8b" font-weight="700">5</text><text x="230" y="254.5" font-size="15" text-anchor="start" fill="#e6edf3">virou insumo</text><rect x="212" y="278" width="10" height="27" fill="#94a3b8"/><text x="230" y="290.5" font-size="18" text-anchor="start" fill="#94a3b8" font-weight="700">3</text><text x="230" y="308.5" font-size="15" text-anchor="start" fill="#e6edf3">é de outro desenho</text><text x="10" y="26" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">23 perguntas</text><text x="390" y="26" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">23 destinos</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 62C160 62 160 62 214 62"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M96 165C160 165 160 240 214 240"/></circle></svg>
+```
+
+A soma fecha: 9 mais 6 mais 5 mais 3. O desenho mostra outra coisa, que a lista não mostrava. A bancada responde por 10 das 23 perguntas e por 3 dos 5 insumos. O balcão, por um. **O assunto que falta conhecer mora na bancada**, e ninguém da bancada tinha sido chamado. Otacília foi à serra na mesma semana.
+
+**O limite.** Fechar no papel não é saber. O insumo continua faltando; ele só ganhou nome e data. Enquanto não chega, escolha um provisório que **proteja**, e não um que apresse: "sem a lista de aparelhos, a casa 7 não entra na primeira leva". O palpite que permite seguir é mais cômodo e, quando erra, cai em alguém.
+
+**Quando não usar.** Com menos de dez perguntas, uma tabela serve melhor do que a figura.
+
+A parte sobre as seis linhas de uma questão aberta, logo acima, diz como escrever cada uma. Aqui o assunto é a conta do conjunto. Dúvida sem dono é tema de [aula:resolvidorisco].
+
+## Um desenho bom pode ficar em espera
+Aparício mandou a Otacília um desenho dele: o sistema leria a medida e escreveria sozinho a recomendação de adubo. Eram duas páginas claras. O problema é que ninguém tinha pedido. A agrônoma de cada casa faz essa conta à mão, em minutos.
+
+Há duas respostas ruins. Aprovar por entusiasmo cria uma peça sem dono. Arquivar em silêncio ensina Aparício a não mandar o próximo. A terceira é escrever **em espera** na primeira linha, com a data, o motivo, **o fato que acorda o desenho** e o que será contado até lá.
+
+```svg alt="Barras de março a junho com 11, 9, 12 e 9 recomendações à mão, todas longe da linha de 30 que acorda o desenho" legenda="Quatro meses contados: 41 pedidos, nenhum mês perto do limite. A espera estava certa até aqui, e agora há prova."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="12" y="14" width="376" height="60" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(24 30.0) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="62" y="40.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Em espera desde 9 de março</text><text x="62" y="60.0" font-size="15" text-anchor="start" fill="#d3dde8">o desenho está bom; falta a necessidade</text><text x="12" y="104" font-size="15" text-anchor="start" fill="#a9b7c6">Recomendações feitas à mão, por mês</text><path d="M12 136.0H388" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="388" y="128.0" font-size="15" text-anchor="end" fill="#fb8b8b">30 em um mês acorda o desenho</text><rect x="34" y="215.8" width="52" height="46.2" rx="4" fill="#c084fc"/><text x="60" y="207.8" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">11</text><text x="60" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">mar</text><rect x="126" y="224.2" width="52" height="37.800000000000004" rx="4" fill="#c084fc"/><text x="152" y="216.2" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">9</text><text x="152" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">abr</text><rect x="218" y="211.6" width="52" height="50.400000000000006" rx="4" fill="#c084fc"/><text x="244" y="203.6" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">12</text><text x="244" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">mai</text><rect x="310" y="224.2" width="52" height="37.800000000000004" rx="4" fill="#c084fc"/><text x="336" y="216.2" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">9</text><text x="336" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">jun</text><path d="M12 262H388" stroke="#94a3b8" stroke-width="2"/><g transform="translate(12 294) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="44" y="312" font-size="15" text-anchor="start" fill="#facc15">ou um laudo errado por conta feita à mão</text><circle class="move" cx="24" cy="306" r="17" fill="none" stroke="#facc15" stroke-width="2"><animate attributeName="stroke-opacity" values="0;0.9;0" dur="4s" repeatCount="indefinite"/></circle></svg>
+```
+
+**Por que funciona.** Enquanto espera, o desenho junta prova. Se o caso aparecer, os números já estão ali. Se não aparecer, a espera estava certa e ninguém precisou vencer a discussão.
+
+**O preço.** Alguém precisa contar. Se ninguém contar, "em espera" é só um "não" sem coragem.
+
+**Quando não usar.** Quando a resposta honesta é não. Dizer "em espera" a uma ideia que fere uma regra dá esperança falsa.
+
+Otacília telefonou antes de escrever a frase. "O seu desenho está bom, e hoje não há necessidade que o pague. Quero que você cuide da contagem, porque você é quem vai perceber primeiro." Aparício não gostou. Aceitou contar.
+
 ## Que tamanho o texto deve ter
 O tamanho certo é o que a pessoa leitora consegue terminar com atenção. Três referências ajudam, e nenhuma é uma lei.
 
@@ -444,6 +546,33 @@ A própria lei ajuda a explicar. Ela lista treze elementos para o estudo. O quin
 
 Três rodadas em um governo não provam que o documento causou a melhora. A lei, a equipe e os sistemas também mudaram no período, e os contratos de 2024 mal tinham começado quando a pesquisa terminou [@negredo2025, p. 111-112]. O que o caso permite dizer é útil do mesmo jeito: **um modelo obrigatório melhora primeiro o que se confere de relance.** A frase é nossa. Se você criar um modelo na sua empresa, ponha as alternativas entre os campos que não podem faltar.
 
+## A sala em que uma das pilhas estava errada
+Dia 16 de março, quarenta minutos marcados. Na mesa, as sete páginas da rede. Cremilda abre: "li a folha, gostei, podemos aprovar?".
+
+Otacília pergunta: "quem abriu a página 4?". Três mãos em nove. Ela projeta as pilhas e propõe discutir só a amarela. Odilon concorda, aliviado.
+
+Aparício, por vídeo, interrompe. "O número 3 diz que está decidido: cada casa mantém os aparelhos que tem. Decidido por quem? O da serra não conversa com nada. Se eu ficar com ele, vou digitar tudo à mão."
+
+Silêncio. A escolha 3 tinha saído de uma reunião de diretoria. A serra soube agora.
+
+### O que estava em jogo
+**Cremilda** tinha prometido às casas que ninguém perderia aparelho. Reabrir parecia quebrar a palavra. **Odilon** via o prazo escorregar: ligar um aparelho antigo não estava na conta das quatro pessoas dele. **Aparício** queria uma coisa pequena e disse uma grande, "decidido por quem?", porque era a primeira vez que alguém o escutava. **Otacília** tinha posto na pilha cinza uma escolha que valia para onze casas e não para doze.
+
+### Três saídas, cada uma com um preço
+- **Aprovar as quatro e resolver a serra depois.** A feira ganha o anúncio. A casa 7 entra digitando à mão, que é como as trocas acontecem.
+- **Parar tudo até ver os aparelhos das doze casas.** É justo com a serra. Onze casas esperam por uma.
+- **Aprovar as quatro para onze casas e abrir uma pergunta sobre a sétima.** Ninguém para. A serra fica por último, e isso precisa ser dito em voz alta.
+
+Escolheram a terceira. O registro da reunião coube em quatro linhas:
+
+*Aprovadas as escolhas 7, 11, 12 e 15 para onze casas. A escolha 3 sai de "já decidido": não valia para a serra. Insumo 6: como ligar o aparelho da casa 7. Entrega: Aparício e Odilon, até 30 de março. Até lá, a casa 7 segue como hoje.*
+
+**Quem ganhou.** As agricultoras das onze casas, com laudo mais cedo. **Quem perdeu.** A serra, que espera, e as agricultoras dela, que não estavam na sala. Também perderam as casas que tinham numeração própria e a sabiam de cor. **O que ninguém previu.** Ao visitar a serra, Odilon viu que cinco das sete trocas do ano tinham acontecido **antes** da bancada, com o pacote ainda sem código. A escolha 7, aprovada naquela sala, estava errada. O que se fez com ela está em [aula:versaodesign].
+
+Repare no que a prática fez e no que não fez. As pilhas não impediram o erro. Elas o deixaram com número, à vista, e por isso Aparício conseguiu apontar para ele em uma frase. No rascunho em prosa, ele teria dito "não gostei".
+
+**Em uma frase:** a pilha não garante que você acertou; ela garante que alguém consegue dizer onde você errou.
+
 ## Comentário não é voto, e silêncio não é acordo
 Quando um documento fica aberto, quem aparece? A agência de vigilância sanitária brasileira abre suas propostas de norma a consulta pública há mais de vinte anos, e isso permite responder com dados.
 
@@ -524,6 +653,126 @@ Uma cultura de documentos distribui poder, e convém olhar para quem fica sem.
 **Em aberto.** (1) Quem pode cancelar um grupo? Rosa, até dia 20. Não impede nada. Sem resposta: só a coordenação. (2) As 10 vagas de reserva para falta de rede são suficientes? Marlene, até dia 30. Impede a estreia. Sem resposta: 15.
 
 São cerca de 370 palavras, com números inventados. Repare no que elas permitem: discordar de cada parágrafo sem precisar adivinhar o que a equipe pensou.
+
+## O documento da rede, página por página
+O documento do museu cabia em uma página. O da rede tem sete, e cada uma responde a uma pergunta. Leia só os títulos em negrito: eles contam o documento. Os números são inventados.
+
+**Página 1. Peço quatro decisões até 16 de março, e a feira pode anunciar o laudo novo.** Um registro único da amostra para a rede. Custa quatro pessoas por onze semanas. Piora: cada casa perde a numeração própria. Ficha de leitura: escreveu a principal; decide a diretora de operações; revisam a bancada da serra (página 2) e a pessoa de dados pessoais (página 5); estado: em discussão. Nada se pede às outras dez casas agora.
+
+**Página 2. O laudo leva 19 dias, e 11 deles são de espera entre mesas.** Medido em fevereiro, em 240 laudos das doze casas, pela equipe do programa. Sete trocas de amostra em doze meses, contadas nas reclamações. Trocas que ninguém percebeu não entram na conta.
+
+**Página 3. Uma peça nova entre quatro que já existem.** A figura do todo. Continua igual: o balcão, os aparelhos, a assinatura do laudo e o papel que a agricultora leva para casa.
+
+**Página 4. São 18 escolhas, e só quatro são deste desenho.** (7) O código da amostra nasce na bancada, com o número da casa na frente. (11) O laudo sai do registro, e não da planilha. (12) Laudos antigos ficam em papel, sem digitação. (15) As casas entram em duas levas. Cada uma traz a opção recusada e o que ela tinha de bom.
+
+**Página 5. Das 23 perguntas, cinco ainda dependem de alguém.** A tabela traz quem entrega, até quando e o que vale até chegar. Exemplo: lista de aparelhos; as casas, até 20 de março; sem ela, a casa não entra na primeira leva.
+
+**Página 6. Três coisas quebram, e cada uma tem quem aja.** Cai a rede; chega pacote sem nome; dois laudos saem para a mesma terra. Ao lado, a pessoa de cada casa que responde.
+
+**Página 7. Fica em espera a recomendação automática.** Desde 9 de março. Acorda com 30 pedidos à mão em um mês, ou com um laudo errado por conta feita à mão.
+
+*Quem ocupa cada papel hoje: principal, Otacília; diretora, Cremilda; gerente, Odilon; bancada da serra, Aparício; dados pessoais, Custódia.*
+
+Não há prazo de tarefa em página nenhuma. As datas são de decisões, de retratos e de insumos. O calendário da obra mora no plano, com um caminho para ele. Assim, o atraso da terceira semana não envelhece o desenho. O preço é que quem pergunta "quando?" abre outra página.
+
+Os títulos dizem o achado de propósito. Em aulas de geociências em que Michael Alley e colegas trocaram títulos curtos por frases completas, os acertos ficaram em 79%, contra 69% [@alley2006]. São slides de aula, e não documentos de arquitetura; as turmas comparadas eram de anos diferentes, e em duas das quinze perguntas a frase completa foi pior. O ganho que a autora vê é outro, e ela não o mediu: lidos em sequência, os títulos revelam quando duas páginas se contradizem.
+
+## A folha executiva sai do documento, e nunca o contrário
+Cremilda leva um celular para a feira. Ela precisa de uma folha. A tentação é escrever outra coisa, mais bonita. Em duas semanas haverá dois documentos.
+
+```svg alt="Sete páginas do documento à esquerda; quatro delas mandam uma linha para a folha executiva à direita" legenda="Quatro páginas alimentam a folha, e três não. Todas as setas saem do documento. Nenhuma volta."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="14" width="170" height="268" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 24) scale(1.1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="43" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Documento</text><text x="200" y="312" font-size="15" text-anchor="middle" fill="#6aaeff">corrija sempre aqui, à esquerda</text><rect x="262" y="58" width="126" height="204" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(272 66) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></g><text x="302" y="84" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Folha</text><rect x="24" y="62" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="80" font-size="15" text-anchor="start" fill="#e6edf3">1 pedido</text><path d="M170 74H232V112H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 112l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M170 74H232V112H252"/></circle><text x="270" y="117" font-size="15" text-anchor="start" fill="#e6edf3">o que peço</text><rect x="24" y="93" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="111" font-size="15" text-anchor="start" fill="#e6edf3">2 hoje</text><path d="M170 105H220V150H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 150l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.6s" repeatCount="indefinite" path="M170 105H220V150H252"/></circle><text x="270" y="155" font-size="15" text-anchor="start" fill="#e6edf3">19 dias</text><rect x="24" y="124" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="142" font-size="15" text-anchor="start" fill="#a9b7c6">3 o todo</text><rect x="24" y="155" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="173" font-size="15" text-anchor="start" fill="#e6edf3">4 escolhas</text><path d="M170 167H208V188H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 188l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M170 167H208V188H252"/></circle><text x="270" y="193" font-size="15" text-anchor="start" fill="#e6edf3">4 decisões</text><rect x="24" y="186" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="204" font-size="15" text-anchor="start" fill="#a9b7c6">5 perguntas</text><rect x="24" y="217" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="235" font-size="15" text-anchor="start" fill="#e6edf3">6 falhas</text><path d="M170 229H196V226H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 226l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M170 229H196V226H252"/></circle><text x="270" y="231" font-size="15" text-anchor="start" fill="#e6edf3">o que piora</text><rect x="24" y="248" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="266" font-size="15" text-anchor="start" fill="#a9b7c6">7 em espera</text></svg>
+```
+
+A folha é um **recorte**. Cada linha tem endereço no documento.
+
+| linha da folha | página |
+|---|---|
+| Peço quatro decisões até 16 de março. | 1 |
+| Hoje o laudo leva 19 dias; em um ano, sete saíram com a terra de outra pessoa. | 2 |
+| Decidir: código na bancada; laudo a partir do registro; antigos ficam em papel; duas levas. | 4 |
+| Piora: as casas perdem a numeração própria; se a rede cai, a bancada para. | 1 e 6 |
+| *Recorte da versão 1, de 9 de março. Se divergir, vale o documento.* | rodapé |
+
+São menos de cem palavras. O método tem três passos. **Marque** no documento, com um sinal, as frases que mudariam a decisão da diretora. **Copie** as marcadas, sem reescrever o número. **Leia** a folha a alguém de fora e veja se a pessoa sabe dizer o que se pede.
+
+O terceiro passo costuma mandar a autora de volta ao documento. Se a frase não funciona na folha, ela também não funcionava na página 2. **Conserte lá e copie de novo.** O que acontece quando alguém corrige só a folha está contado em [aula:doisdesenhos], com uma presidente que anunciou uma data errada.
+
+**Quando não usar.** Se quem decide vai mesmo ler as sete páginas, a folha é trabalho dobrado. Pergunte.
+
+## As mesmas sete páginas, em branco
+Copie, preencha e apague o que não servir. Uma página vazia, com o motivo, é melhor do que uma página enfeitada.
+
+```text
+PÁGINA 1. Peço ______ até ______ , e isso permite ______ .
+  Custa ______ . Piora ______ para ______ .
+  Escreveu (papel): ______   Decide: ______   Estado: ______
+  Revisa: ______ (página __ ), ______ (página __ )
+  Nada se pede agora a: ______
+
+PÁGINA 2. Hoje, ______ (número).
+  Medido em ______ , por ______ . Não entra na conta: ______
+
+PÁGINA 3. __ peças novas entre __ que já existem.
+  [figura do todo]   Continua igual: ______
+
+PÁGINA 4. São __ escolhas, e __ são deste desenho.
+  Já decidido (quem, quando): ______
+  Uma regra decide (qual): ______
+  Decide-se aqui: nº __ . Opção recusada: ______ . Tinha de bom: ______
+  Posto de lado: ______ . Voltaria se: ______
+
+PÁGINA 5. Das __ perguntas, __ ainda dependem de alguém.
+  Registro __ + regra __ + insumo __ + outro desenho __ = __
+  Insumo: ______ | entrega: ______ | até: ______ | até lá vale: ______
+
+PÁGINA 6. __ coisas quebram, e cada uma tem quem aja.
+  Acontece: ______ | resposta: ______ | quem age: ______
+
+PÁGINA 7. Em espera: ______ , desde ______ .
+  Acorda se: ______ (número e período). Quem conta: ______
+
+Papéis hoje: ______
+```
+
+## Três cadeiras diante da mesma página
+A página 5 diz que cinco respostas dependem de outras pessoas. As três cadeiras leem a mesma linha e fazem coisas diferentes.
+
+| cadeira | o que faz | o que não faz pela outra |
+|---|---|---|
+| **principal** (Otacília) | garante que a pergunta existe, tem dono e não some; vai ver a serra | não promete a data da obra, nem distribui as horas das pessoas de Odilon |
+| **gerente** (Odilon) | põe os insumos no plano, protege as quatro pessoas, avisa cedo se um não vem | não troca uma escolha do desenho para caber no prazo sem levá-la de volta |
+| **diretora** (Cremilda) | escolhe entre as opções, sustenta a perda diante das casas, cobra quem deve insumo | não reescreve a solução na sala, nem anuncia antes do sim |
+
+A confusão mais comum desce um degrau. A diretora desenha, a principal gerencia tarefas, e a gerente decide arquitetura por falta de alguém que decida. Cada uma faz isso por boa vontade. No fim, ninguém faz o trabalho da própria cadeira.
+
+**Um degrau acima.** Se a serra só soube da escolha 3 dentro da sala, o defeito não é da página. Uma diretora pergunta que caminho as decisões dela percorrem até a décima segunda casa.
+
+## O que a IA faz neste documento, e o que ela não assina
+Escreva você a primeira versão. A parte sobre a máquina que lê e escreve, mais acima, explica por quê. Depois disso, há quatro serviços bons.
+
+| serviço | o pedido | como se confere |
+|---|---|---|
+| achar | "liste toda frase com *a definir*, *em breve* ou número sem fonte" | abra três da lista e procure uma que ela perdeu |
+| comparar | "cada linha da folha existe no documento? mostre a frase dos dois lados" | leia os pares; o que não tem par sai da folha |
+| rascunhar | "transforme as 23 notas em pergunta, dono, prazo e efeito; deixe em branco o que não está escrito" | conte: entraram 23, saíram 23? |
+| contradizer | "aqui estão o problema, os limites e os fatos; desenhe do zero" | **não mostre a sua solução**; compare as duas depois |
+
+O último é o que a autora mais usa em decisão cara. Todo mundo que leu o rascunho já está preso a ele, inclusive quem escreveu. Steven Dow e colegas viram algo próximo com pessoas: quem criou vários anúncios em paralelo, antes de ouvir crítica, chegou a resultados melhores e mais variados do que quem refinou um por vez [@dow2010]. Eram iniciantes, fazendo anúncios. A passagem para arquitetura é nossa. E dois modelos iguais podem errar juntos: coincidência entre eles não é prova.
+
+Motivo escrito por máquina pede um cuidado próprio. Em cem problemas de arquitetura, cinco modelos geraram justificativas. A maior parte dos argumentos que especialistas não tinham citado era útil, e entre 1,6% e 3,2% podia enganar [@zhou2025]. É pouco, e vem com a mesma fluência do resto.
+
+**O que a pessoa decide e assina:** em que pilha cada escolha fica, o que piora e para quem, quem não foi ouvido, e a frase do pedido. Nenhuma máquina sabia que a serra tinha ficado de fora. Aparício sabia.
+
+## Um roteiro de quatro horas para a próxima semana
+1. **Segunda, 45 minutos.** Escolha um documento seu em andamento. Numere as escolhas e ponha cada uma em uma pilha. Marque as "já decididas" cuja data você não acha.
+2. **Terça, 60 minutos.** Junte as perguntas de mensagens e margens. Dê a cada uma um dos quatro destinos. Some.
+3. **Terça, 15 minutos.** Escreva a linha "nada se pede agora a". Mande a essas pessoas.
+4. **Quarta, 40 minutos.** Converse com quem mais aparece nas perguntas e ainda não foi chamado. Pergunte o que a página 2 conta errado.
+5. **Quinta, 45 minutos.** Reescreva os títulos como achados. Leia só os títulos em voz alta.
+6. **Sexta, 35 minutos.** Recorte a folha. Leia para alguém de fora e conserte **o documento**.
+
+São quatro horas. Se só houver uma, faça a segunda-feira e a linha do item 3.
 
 ## Duas semanas, do rascunho à decisão
 1. **Dia 1.** Escreva só as perguntas e o parágrafo "hoje". Se o "hoje" não sair, visite quem usa o sistema antes de propor qualquer coisa.
@@ -626,6 +875,20 @@ Escreva a resposta à secretária. Há mais de uma conclusão defensável.
 **Outra resposta defensável** é aprovar por etapas: autorizar já a construção para os 31 postos com conexão, com a condição de que o desenho para os outros 9 seja aprovado antes da estreia em qualquer lugar. Ela ganha tempo e corre um risco sério: o caso difícil vira exceção eterna, e os nove postos costumam ser os que atendem quem mora mais longe.
 
 **Correção, de 0 a 10.** Achar o comentário fechado sem resposta e pô-lo no centro (2). Não acusar as 26 pessoas nem o fornecedor sem prova (2). Notar que a medida vem de três postos (1). Exigir alternativas reais e citar ao menos uma (2). Reconhecer o que está bom e aproveitar o trabalho (1). Dar à secretária uma decisão, com prazo e condição (2). Quem escreve "o documento está fraco, refazer" acerta o diagnóstico e não ajuda ninguém a decidir.
+:::
+
+::: exercicio 6. Some os destinos
+Um documento começou com 17 perguntas. A versão nova diz: "7 respondidas pelo registro, 4 resolvidas por regra, 3 viraram insumo". A lista de escolhas traz "já decidido: todas as filiais usam o mesmo formulário", sem data. A diretora quer aprovar hoje. (a) O que falta na conta? (b) O que você faz com a escolha sem data? (c) Escreva a frase que diria à diretora.
+:::
+
+::: solucao
+(a) 7 + 4 + 3 = 14. Faltam três perguntas. Podem ser de outro desenho, e então precisam de endereço. Podem ter sido apagadas. Só a comparação com a lista antiga diz.
+
+(b) Sem autora e sem data, ela não está na pilha certa. Procure quem decidiu. Se não achar, ela passa para a pilha em discussão, ou vira pergunta às filiais. Escrever "decidido" por parecer combinado é o erro da escolha 3.
+
+(c) Uma versão: "Dá para aprovar hoje o que depende só desta mesa, que são as escolhas 2, 5 e 9. Três perguntas sumiram entre as versões, e uma decisão que chamamos de tomada não tem dono. Trago as quatro respostas na quinta. Se alguma mudar a 2, a 5 ou a 9, eu aviso no mesmo dia."
+
+**Correção, de 0 a 5.** Faz a soma e não inventa o destino das três (2). Não trata a escolha sem data como regra (1). Oferece algo que pode ser aprovado já (1). Diz o que faria reabrir (1).
 :::
 
 ## Um estudo pequeno que dá para fazer

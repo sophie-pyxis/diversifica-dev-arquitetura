@@ -392,6 +392,72 @@ One version: "Hello, Rui. The director asked me for ideas about the register, an
 
 **One step up.** A principal takes the request back to its source: "I can propose, and Caetano remains the owner; do you agree?". A director notices her own sentence. "Sort that out", said to the wrong person, took a piece of work away from its owner without anyone having decided to.
 
+## The history of the versions fits in one table: what changed, who asked, what stayed
+The orchestra's new version tells of **one** change. After the third, another question appears: how did we get here? Someone who joins the project in May reads version 4 and does not understand why it contains an odd rule about labels.
+
+The Barro Bom Network comes from [aula:docdesenho]: twelve soil laboratories, a shared sample record, a report for the farmer. The case is fictional, with invented numbers. Its design had four versions in two months.
+
+```svg alt="Four versions on a vertical line, each with date, number of pages, who asked and what changed" legenda="Read the yellow line of each card in sequence: it is the story of the design in four sentences. The icon is that of whoever asked."
+<svg viewBox="0 0 400 382" font-family="system-ui"><rect width="400" height="382" fill="#0f1419"/><path d="M34 40V316" stroke="#94a3b8" stroke-width="3"/><circle cx="34" cy="40" r="18" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="34" y="46" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><rect x="66" y="10" width="322" height="82" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(78 36) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="118" y="34" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">9 March, 7 pages</text><text x="118" y="56" font-size="15" text-anchor="start" fill="#d3dde8">asked by: the director</text><text x="118" y="78" font-size="15" text-anchor="start" fill="#facc15">code is born at the bench</text><circle cx="34" cy="132" r="18" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="34" y="138" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><rect x="66" y="102" width="322" height="82" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(78 128) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="118" y="126" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">2 April, 12 pages</text><text x="118" y="148" font-size="15" text-anchor="start" fill="#d3dde8">asked by: the hill lab bench</text><text x="118" y="170" font-size="15" text-anchor="start" fill="#facc15">code is born at the desk</text><circle cx="34" cy="224" r="18" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="34" y="230" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">3</text><rect x="66" y="194" width="322" height="82" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(78 220) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="118" y="218" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">24 April, 9 pages</text><text x="118" y="240" font-size="15" text-anchor="start" fill="#d3dde8">asked by: a new rule</text><text x="118" y="262" font-size="15" text-anchor="start" fill="#facc15">the name goes after 2 years</text><circle cx="34" cy="316" r="18" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="34" y="322" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><rect x="66" y="286" width="322" height="82" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(78 312) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="118" y="310" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">8 May, 9 pages</text><text x="118" y="332" font-size="15" text-anchor="start" fill="#d3dde8">asked by: the review</text><text x="118" y="354" font-size="15" text-anchor="start" fill="#facc15">a plan for days offline</text><circle class="pulso" r="23" fill="none" stroke="#facc15" stroke-width="3"><animateMotion dur="9s" repeatCount="indefinite" calcMode="discrete" path="M34 40V316" keyPoints="0;0.3333;0.6667;1" keyTimes="0;0.25;0.5;0.75"/></circle></svg>
+```
+
+In the author's practice, that history lives **on the first page**, in a table that only grows. Each row has five columns.
+
+| version | what changed | who asked, and why | what stayed | who said yes |
+|---|---|---|---|---|
+| 1, 9 March | first | the director: 19 days per report, seven swaps in the year | | Cremilda, 16 March, for eleven labs |
+| 2, 2 April | code: from "born at the bench" to "born at the desk" | the hill lab bench: five of the seven swaps happened before the bench | 16 of the 18 choices | nobody yet |
+| 3, 24 April | farmer's name: from "no time limit" to "leaves in 2 years" | a new rule of the network, of 15 April | the code at the desk | Custódia, with an exception |
+| 4, 8 May | day offline: from "code when the network returns" to "labels already numbered" | Adalgisa's review, page 7 | everything else | Adalgisa and Cremilda, 8 May |
+
+**Why it works.** The third column is the one that teaches. Read from top to bottom, it says where changes come from: from use, from a rule, from a reading. A table in which every row says "requested by the directors" tells another story about the organisation.
+
+The fourth column calms people down. Whoever approved the other 16 choices sees, in one second, that they did not move. The two that changed were number 7, on the code, and number 3, on the devices.
+
+**The price.** Writing the reason at the time. A week later nobody remembers. Yingchen Tian and colleagues read almost 1,600 messages that accompany changes in five open programs, and in about 44% of them the what or the why was missing [@tian2022]. That is code, and not architecture documents. The habit is similar: haste records that something changed and forgets why.
+
+**When not to use it.** In a draft, before the first yes. And, with ten versions or more, leave only the last three on the first page.
+
+**Who asked** is a role, and not a person to blame. "The hill lab bench" remains true when Aparício moves to another lab.
+
+## "Not yet" begins with what is good
+Version 2 went to Adalgisa, a principal on another programme, for a review. She had one day. The direction was right, and there was a hole.
+
+A dry "no" knocks both down together. Whoever made the design hears "redo it". A "yes, with reservations" does the opposite: the reservations vanish in the next message. The author splits the review into three parts, always in this order.
+
+```svg alt="Review in three bands: the direction is right; two items hold back the yes, with who closes them; one item is about wording only" legenda="The order matters: the reader meets the direction first. Only the middle band prevents approval."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="12" width="376" height="94" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(26 42) scale(1.4)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="76" y="40" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">1. The direction</text><text x="76" y="66" font-size="15" text-anchor="start" fill="#e6edf3">It is right: a single record,</text><text x="76" y="88" font-size="15" text-anchor="start" fill="#e6edf3">code created at the desk.</text><rect x="12" y="116" width="376" height="94" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(26 146) scale(1.4)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="76" y="144" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">2. What holds back the yes</text><text x="76" y="170" font-size="15" text-anchor="start" fill="#e6edf3">Days offline: Aparício closes it.</text><text x="76" y="192" font-size="15" text-anchor="start" fill="#e6edf3">Pages 6 to 8: I read them by the 5th.</text><rect x="12" y="220" width="376" height="94" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(26 250) scale(1.4)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="76" y="248" font-size="17" text-anchor="start" fill="#94a3b8" font-weight="700">3. Wording only</text><text x="76" y="274" font-size="15" text-anchor="start" fill="#e6edf3">Two names for the bench.</text><text x="76" y="296" font-size="15" text-anchor="start" fill="#e6edf3">Holds nothing back.</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M376 24V312"/></circle></svg>
+```
+
+1. **The direction.** It is good or it is not, in one sentence, with the reason.
+2. **What holds back the yes.** A short list. Each item with who closes it and by when. If there are more than five, the problem is the direction.
+3. **Wording only.** What grates and prevents nothing.
+
+Inside the second part, each decision receives **its own** answer, instead of one yes for the package: accepted; accepted with a condition; it is direction only, come back when it is about to start; it is a general rule, another table decides. Much of what people remember as "approved" was only direction. The four answers of someone approving a version, a few sections above, still hold. Here they are given choice by choice.
+
+**Why it works.** "Not yet, and the design is right" lets the team work on what does not depend on the hole. In the network, the building of the record went ahead.
+
+**The price.** It takes more work than one line. And whoever writes it needs the courage to put in the third part something that irritates them and does not matter.
+
+**When not to use it.** If the direction is wrong, say that first and on its own. Praising the layout before refusing the design is a kindness that confuses.
+
+## The review declares what it did not read
+Adalgisa opened five of the twelve pages. It was almost evening, and Cremilda wanted the answer for the fair. The review ended like this: *"I read pages 1, 2, 4, 5 and 9. I did not read the other seven. I tested nothing."*
+
+```svg alt="Twelve numbered pages: 1, 2, 4, 5 and 9 read; the other seven not" legenda="Open eye, read; crossed eye, not read. The outline that lights up is page 7, where the problem was."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><rect x="109" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(119 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="169" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><rect x="204" y="12" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 32) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="51" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><rect x="299" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(309 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="359" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><rect x="14" y="86" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 106) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="125" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><rect x="109" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(119 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="169" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">6</text><rect x="204" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">7</text><rect x="299" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(309 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="359" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">8</text><rect x="14" y="160" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 180) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="199" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">9</text><rect x="109" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(119 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="169" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">10</text><rect x="204" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">11</text><rect x="299" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(309 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="359" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">12</text><text x="200" y="260" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">read: 5 of 12, or 42%</text><text x="200" y="284" font-size="15" text-anchor="middle" fill="#e6edf3">the yes covers the five green pages</text><rect class="move" x="107" y="158" width="90" height="70" rx="12" fill="none" stroke="#fb8b8b" stroke-width="3" transform="translate(95 -74)"><animate attributeName="stroke-opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></rect></svg>
+```
+
+The sentence looks like a confession of carelessness. It is the opposite. Without it, a yes given on 42% of the document becomes, in everyone's memory, a yes on the whole of it. Two days later, Adalgisa read page 7. The hole was there, and she was able to say "I found it in the part I had warned you I had not read".
+
+Another profession turned this into a rule. Someone who audits a company's accounts in Brazil and cannot obtain the evidence needed may not stay silent. If what went unseen may be material, but is confined, the opinion comes out qualified. If it may be material and widespread, the auditor declines to give an opinion [@cfc705, p. 537]. The standard calls the lack of access a limitation on scope, and provides for explaining it in the report itself [@cfc705, p. 542, 543]. An architecture review does not carry that weight. The question serves all the same: **is what I did not see confined, or could it change everything?** The page on the day offline could change everything.
+
+Reading everything is no guarantee either. Sara Schroter and colleagues planted nine major errors in papers and sent them to reviewers of a medical journal. In the first round, each person found 2.58 on average [@schroter2008]. Those are medical papers, and not system designs. The message is modest and useful: "I read it" means "I read it", and not "it is right".
+
+**The price** is human. Admitting that you did not read costs something on the day. Being found out later costs far more.
+
+**When not to use it.** It is never too much, in a review. In a quick comment, "I only looked at the figure" is enough.
+
 ## When the person who approved is no longer there
 Hector approved the security and left in May. His part changes in July. There are three bad ways out and one reasonable one.
 
@@ -474,6 +540,74 @@ The FDA rule we saw applies to those who alter their own device. For a **new** d
 Charlotte Lefkovich and Sandra Rothenberg studied this drift in a surgical robot. Each clearance makes a comparison with a predecessor that is slightly different, in technology or in use, and the whole moves little by little away from the starting point. The authors propose a map that shows the points at which the accumulated distance calls for new evidence [@lefkovich2023].
 
 The study is honest about what it does not know: it identifies the drift and does not show that it caused harm. If the predecessors are safe and the small changes are looked after, the result may still be safe [@lefkovich2023]. It is the same position as our theorem. The theorem proves that the distance **can** grow without anyone being called. Whether it did grow, and whether it did harm, has to be measured.
+
+## From the fair to the yes: eight weeks in four versions
+**The request.** Cremilda, director of operations, wants to announce the new report at the fair on 20 April. On 16 March, she approves version 1 for eleven labs.
+
+**The discovery.** Odilon, the programme manager, goes up to the hills to see an old device. Aparício, from the bench, shows him something else: a shoebox full of packets. "They arrive with the name written by hand. They stay here for up to two days. The code is born when I open them." Together they counted the year's seven swaps. Five had happened **in the box**. Choice 7, approved, created the code after the damage.
+
+**The hard choice.** Otacília, a principal, wrote and defended version 1. She had three ways out.
+
+- **Correct the sentence and send a message.** Quick. Cremilda's yes now covers a text she did not see.
+- **Build it as approved and repair it after the fair.** The announcement goes out. The swaps continue, now with a handsome code.
+- **Open version 2, with the reason and the name of whoever found it.** Otacília says, in writing, that her decision was wrong.
+
+She opened version 2. The sentence was: *"Choice 7 was wrong. I wrote it without seeing the front desk. The hill lab bench showed me."*
+
+**In the room, on 3 April.** Adalgisa's review arrived at 6 pm. Cremilda read the first line aloud: "not yet". There was a bad silence. Adalgisa asked: "read the second". *"The direction is right: a single record, code created at the desk."* Odilon asked what could be done on Monday. The answer was on the paper: everything except the day offline.
+
+Cremilda said: "I have a fair". Otacília answered with what was true: "you can say that the new report starts this year, in eleven labs. You cannot say the month". Cremilda did not like it. She said that, and only that, at the fair.
+
+**Page 7.** On the 5th, Adalgisa read the rest. Version 2 said: "if the network goes down, the desk writes on paper, and the code is created when it returns". It was the shoebox all over again. The repair took four weeks of trials with Aparício: each lab received a roll of labels **already numbered**, reserved for it. With no network, the desk sticks on the label and types later. The code exists from the first minute.
+
+**Who gained.** The farmers. Aparício, with the name of his place in the history of the design. **Who lost.** Cremilda, an announcement with a date. The front desk, which received one more task at every delivery and was only consulted in version 4. Otacília did not enjoy writing that sentence either.
+
+**What nobody foresaw.** After it, three warnings arrived from other labs in one week. One was important. People had seen that pointing out a mistake did not cost much.
+
+**The sign that it is time to change again.** If a lab uses up its roll of labels in less than a month, its network goes down too often, and the subject is no longer the code.
+
+## What version 2 contradicted without touching
+The list of changes had one line. When the code began to be born at the desk, other texts became false, and none of them was in the document.
+
+```svg alt="Ripples from the change of code; around it, the sign, the label and the script became false, and the 2019 report stays" legenda="In the centre, the change. In red, texts it contradicted without touching them. In dashed grey, a historical record: it stays as it was."
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><circle cx="200" cy="150" r="62" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.9"/><circle cx="200" cy="150" r="104" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.55"/><circle cx="200" cy="150" r="142" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.3"/><circle class="move" cx="200" cy="150" r="62" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="r" values="40;142" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="5s" repeatCount="indefinite"/></circle><circle cx="200" cy="150" r="46" fill="#12302a" stroke="#34d399" stroke-width="2.5"/><text x="200" y="146" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">code</text><text x="200" y="166" font-size="15" text-anchor="middle" fill="#e6edf3">at the desk</text><rect x="8" y="14" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(18 30) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="50" y="48" font-size="15" text-anchor="start" fill="#e6edf3">wall sign</text><rect x="262" y="14" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(272 30) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="304" y="40" font-size="15" text-anchor="start" fill="#e6edf3">device</text><text x="304" y="59" font-size="15" text-anchor="start" fill="#e6edf3">label</text><rect x="8" y="230" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(18 246) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="50" y="256" font-size="15" text-anchor="start" fill="#e6edf3">training</text><text x="50" y="275" font-size="15" text-anchor="start" fill="#e6edf3">script</text><rect x="262" y="230" width="130" height="58" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(272 246) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="304" y="256" font-size="15" text-anchor="start" fill="#e6edf3">2019</text><text x="304" y="275" font-size="15" text-anchor="start" fill="#e6edf3">report</text><text x="200" y="320" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">three became false; one is history and stays</text></svg>
+```
+
+The sign at the entrance said "your number is ready the next day". The label stuck on the device ordered "create new code". The training script taught the desk to write the name in pencil. Nobody sees an old sentence in a comparison between versions, because it was not altered.
+
+The practice is one question, asked before and after building: **what does this change make false somewhere else?** Look in signs, screens, training, examples, names of things and contracts. Each finding becomes a line in the version, with an owner.
+
+**The price.** Half an hour per change, and a list that is sometimes alarming.
+
+**When not to use it.** On a historical record. The 2019 report uses the old numbering and is right: it tells how things were. To "correct" it would be to falsify it.
+
+This question completes the one this lesson has already asked. The line "I approved assuming that" finds **who** was affected inside the design. This one finds **what** became false outside it.
+
+## Version 3 barely touched the design: the yardstick changed
+On 15 April, the network published a rule: a client's name leaves the records within one year. Version 2 had no time limit for the name. On the 14th it met all fourteen house rules. On the 15th, thirteen.
+
+```svg alt="Two grids of fourteen rules: in version 2, all met; in version 3, thirteen met and one exception" legenda="The design did not get worse: the yardstick changed. The red square is the time-limit rule, with the exception written into version 3."
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="12" y="12" width="178" height="210" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101" y="38" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">Version 2</text><text x="101" y="58" font-size="15" text-anchor="middle" fill="#d3dde8">2 April</text><rect x="27" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="151" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="27" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="151" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="27" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="142" width="24" height="26" rx="5" fill="#34d399"/><text x="101" y="204" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">14 met</text><rect x="210" y="12" width="178" height="210" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="299" y="38" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">Version 3</text><text x="299" y="58" font-size="15" text-anchor="middle" fill="#d3dde8">24 April</text><rect x="225" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="349" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="225" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="349" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="225" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="142" width="24" height="26" rx="5" fill="#fb8b8b"/><text x="299" y="204" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">13 and one exception</text><rect class="move" x="315" y="139" width="30" height="32" rx="7" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="stroke-opacity" values="0.1;1;0.1" dur="3.5s" repeatCount="indefinite"/></rect><g transform="translate(14 238) scale(1.1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="48" y="250" font-size="15" text-anchor="start" fill="#e6edf3">Between the two, a rule began to require</text><text x="48" y="270" font-size="15" text-anchor="start" fill="#e6edf3">the name to leave the record after 1 year.</text></svg>
+```
+
+The temptation is to swap the compliance table in silence. The author does the opposite and writes the correction in plain sight: *"Version 2 said there was no exception. That reading is from before the rule of 15 April. Now there is one."* Correcting your own note increases trust in the other thirteen.
+
+The network chose two years, and not one. The farmer repeats the analysis every two harvests and wants to compare. The exception was written with the parts that are usually missing:
+
+| part | what was written |
+|---|---|
+| which rule | the name leaves in one year |
+| what is done instead | it leaves in two |
+| **what protects in the meantime** | after the first year, only the lab's own front desk sees the name |
+| why there is no other way today | the comparison between harvests is made by name |
+| the fact that ends it | the farmer having a code of her own, which makes the name unnecessary |
+| who accepted it | whoever answers for the rule in the network, on 23 April |
+
+The person who can accept an exception about personal data is the one who answers for it in the organisation, with the legal team. The design team proposes. The life of an exception, from entry to end, is in [aula:dividaregistro].
+
+**When not to use it.** If the change in the yardstick does not reach your design, one line with the date of the reading is enough.
+
+**In one sentence:** compliance has a version too, and the date of the yardstick is part of it.
 
 ## Nobody edited the approved design, and it became false all the same
 The previous cases have a change and a text. Day to day, the commoner thing is the change with no text. The team alters the system, says so in a chat and never goes back to the document.
@@ -602,6 +736,89 @@ That is a little over 200 words, with invented figures. Notice that the change o
 
 It gives the before and the after, the reason, the exact question, what is on hold and what happens if the date does not suit. It does **not** say "it is only a small change". The one who decides the size is Aisha.
 
+## Adalgisa's review, complete
+**Review of "Sample record", version 2, of 2 April. Given on 3 April.**
+
+**Answer: not yet. The direction is right.** A single record, with the code created at the desk, attacks the cause of five of the seven swaps. I see no reason for another path.
+
+**What holds back the yes.**
+
+| no. | finding | why it matters | change requested | who closes it |
+|---|---|---|---|---|
+| 1 | in the pages I read, I did not find what the desk does with no network | the packet is once again without a code, which is the cause of the swaps | say how the code is born with no network | Aparício, by 30 April |
+| 2 | I did not read pages 3, 6, 7, 8, 10, 11 and 12 | one of them may deal with item 1 | I read 6 to 8 by the 5th, and the others by the 9th | me |
+
+**Decision by decision.** Choice 7, code at the desk: accepted, with item 1 as the condition. Choice 11, report from the record: accepted. Choice 15, two waves: it is direction; bring it back when there is a list of devices. Time limit for the name: it is a general rule, and does not belong to this table.
+
+**Can go ahead now:** the record and the connection to the bench in the eleven labs.
+
+**Wording only.** The bench appears under two names, "bench" and "internal laboratory".
+
+**What I did and did not do.** I read five of twelve pages. I talked to Otacília for 20 minutes. I tested nothing and did not speak to the front desk.
+
+*Adalgisa, principal on another programme. I take no part in this project and neither gain nor lose by it.*
+
+The second finding is her own. Putting her own debt in the table, with a date, was what got page 7 read.
+
+## The review and the history, blank
+```text
+REVIEW of ______________ , version __ , of ______ .
+Answer: [ ] yes  [ ] yes, with a condition  [ ] not yet  [ ] no
+The direction: _________________ , because ______________
+
+WHAT HOLDS BACK THE YES (up to five)
+ no. | where | rule or fact | who suffers | change | who closes, by
+ 1   | _____ | ____________ | ___________ | ______ | ______________
+
+DECISION BY DECISION
+ no. __ : accepted | accepted if ____ | direction, back when ____ |
+          general rule, decided by ____
+
+CAN GO AHEAD NOW: ______________________________________
+WORDING ONLY: __________________________________________
+READ: __________   NOT READ: __________   NOT TESTED: ___
+Is what I did not see confined, or could it change it all? __
+My interest in this design: _____________________________
+
+HISTORY OF THE DESIGN (lives on page 1)
+ version, date | from "____" to "____" | who asked, and why |
+               | what stayed | who said yes, on what day
+ Became false somewhere else: ______ (owner: ____ )
+ Compliance read against the rules as of: ______ (date)
+```
+
+## Three chairs on the day of the "not yet"
+| chair | what it does | what it does not do for the others |
+|---|---|---|
+| **principal** who made it (Otacília) | writes her own mistake into the history; answers each item by number | does not negotiate the review in the corridor, nor ask for "a yes for now" |
+| **principal** who reviews (Adalgisa) | separates direction, block and wording; says what she did not read | does not redraw; if the author rewrites a suggestion, the decision becomes the author's |
+| **manager** (Odilon) | puts the team on what can go ahead; redoes the date and says so | does not treat the review as an opinion in order to win a week |
+| **director** (Cremilda) | stands by the "not yet" to the outside; announces only what has a yes | does not ask the reviewer "but is it really serious?" in front of everyone |
+
+**One step up.** Cremilda's sentence, "I have a fair", was in the air before the review. Adalgisa read five pages instead of twelve because she heard the haste. A director who wants whole reviews agrees the date of the review **before** agreeing the date of the announcement.
+
+## What AI does with the versions
+| service | the request | how to check it |
+|---|---|---|
+| compare | "list what came in, what went out and what changed, with the old sentence next to the new" | count the parts in both versions; look for a removal it did not mention |
+| find | "in these signs, screens and scripts, which sentences does the change make false?" | open each one; ask the front desk what else is stuck on the wall |
+| draft | "build the row of the history from what is written; where there is no reason, write *reason not recorded*" | did the reason come from the text, or was it deduced? |
+| review | "here are the design and the rules; what breaks?" | do not tell it what you think; ask it to say what it did **not** look at |
+
+The third request has the biggest trap. With no recorded reason, a model writes a plausible one. "To improve efficiency" fills the column, and nobody asks again. Ask for the gap by name.
+
+The fourth needs a sum. If the document has twelve pages and the answer mentions four, the rest was not "approved". The machine's silence is not a review, for the same reason that Adalgisa's was not.
+
+**What the person decides and signs:** the reason, who needs to be heard, the exception and the yes. Whoever signs has read. A "yes" copied from an automatic summary is the stamp on the walkway drawing, only faster.
+
+## A three-and-a-half-hour script for next week
+1. **Monday, 40 minutes.** Pick a design with more than one version. Build the history table. Mark every reason you cannot find.
+2. **Tuesday, 30 minutes.** Take the marks to someone who was there. Write "reason not recorded" for whatever is left.
+3. **Wednesday, 30 minutes.** Ask what the last change made false outside the document. Go and look at a real wall.
+4. **Thursday, 60 minutes.** Give a three-part review to someone who asked for one. Begin with the direction. End with what you did not read.
+5. **Thursday, 20 minutes.** Check which date of the rules your compliance table was read against.
+6. **Friday, 30 minutes.** Ask whoever received the review: "what did you do first after reading it?". If the answer is "I redid everything", your first sentence failed.
+
 ## Exercises
 ::: exercicio Basic: correct, amend or start another
 A cultural centre has an approved design for booking rooms. Classify: (a) "boooking" becomes "booking". (b) A booking, which used to be confirmed on the spot, now depends on the coordinator. (c) The system will also sell tickets. (d) The department's contact number changes. (e) The confirmation e-mail now includes the names of everyone in the group.
@@ -671,6 +888,17 @@ Write, in one page at most: what to do today, the text of version 2, who approve
 **What is not known:** whether a tablet has already been lost since June; whether there is old data on them; whether the clinic that lost the record told the person. These are three questions for today, before the text.
 
 **Marking, from 0 to 10.** Two points for linking the change to Hector's assumption. Two for not taking Nora's thumbs up as security approval. One for dealing with the vacant role. Two for recognising harm on both sides and choosing with a reason. One for recording both dates. One for splitting the launch. One for listing what is not known. Three points are lost by anyone who writes version 2 as if the change were still to come.
+:::
+
+::: exercicio Intermediate: the hurried review
+You received a ten-page design at 5 pm and read six. You found: (a) the retention period contradicts a house rule; (b) the figure on page 2 uses two colours for the same piece; (c) pages 7 to 10, which you did not read, are titled "When the system goes down". The director asks: "can I count on your yes?". Write the answer, in up to six sentences.
+:::
+::: solucao
+One version: "Not yet, and the direction is good. One point holds it back: the retention period contradicts the data rule, and whoever looks after that rule needs to say whether an exception fits. I read six of the ten pages. The four that are left deal with when the system goes down, and that could change my answer. I will read them by noon tomorrow. Until then, the team can carry on with the screens."
+
+The repeated colour goes in the "wording only" list, in the written review, and not in the message to the director.
+
+**Marking, from 0 to 5.** Opens with the direction and the "not yet" (1). States the point that holds it back and who closes it (1). Declares what was not read **and** why that matters (2). Says what can go ahead (1). Take one point off for mentioning the colour to the director: it hides what matters.
 :::
 
 ## A small study that can be done

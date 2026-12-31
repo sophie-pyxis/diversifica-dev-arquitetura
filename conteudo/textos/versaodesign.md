@@ -392,6 +392,72 @@ Uma versão: "Oi, Rui. A diretora me pediu ideias sobre o cadastro, e o desenho 
 
 **Um degrau acima.** Quem é principal devolve o pedido à origem: "posso propor, e o dono continua sendo Caetano; está de acordo?". Uma diretora repara na própria frase. "Dá um jeito nisso", dito à pessoa errada, tirou o dono de um trabalho sem que ninguém decidisse isso.
 
+## A história das versões cabe em uma tabela: o que mudou, quem pediu, o que ficou
+A versão nova da orquestra conta **uma** mudança. Depois da terceira, outra pergunta aparece: como chegamos aqui? Quem entra no projeto em maio lê a versão 4 e não entende por que ela traz uma regra estranha sobre etiquetas.
+
+A Rede Barro Bom vem de [aula:docdesenho]: doze laboratórios de solo, um registro comum da amostra, um laudo para a agricultora. O caso é fictício, com números inventados. O desenho dela teve quatro versões em dois meses.
+
+```svg alt="Quatro versões em linha vertical, cada uma com data, número de páginas, quem pediu e o que mudou" legenda="Leia a linha amarela de cada cartão em sequência: é a história do desenho em quatro frases. O ícone é de quem pediu."
+<svg viewBox="0 0 400 382" font-family="system-ui"><rect width="400" height="382" fill="#0f1419"/><path d="M34 40V316" stroke="#94a3b8" stroke-width="3"/><circle cx="34" cy="40" r="18" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="34" y="46" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><rect x="66" y="10" width="322" height="82" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(78 36) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="118" y="34" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">9 de março, 7 páginas</text><text x="118" y="56" font-size="15" text-anchor="start" fill="#d3dde8">pediu: a diretora</text><text x="118" y="78" font-size="15" text-anchor="start" fill="#facc15">código nasce na bancada</text><circle cx="34" cy="132" r="18" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="34" y="138" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><rect x="66" y="102" width="322" height="82" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(78 128) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="118" y="126" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">2 de abril, 12 páginas</text><text x="118" y="148" font-size="15" text-anchor="start" fill="#d3dde8">pediu: a bancada da serra</text><text x="118" y="170" font-size="15" text-anchor="start" fill="#facc15">código nasce no balcão</text><circle cx="34" cy="224" r="18" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="34" y="230" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">3</text><rect x="66" y="194" width="322" height="82" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(78 220) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="118" y="218" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">24 de abril, 9 páginas</text><text x="118" y="240" font-size="15" text-anchor="start" fill="#d3dde8">pediu: uma regra nova</text><text x="118" y="262" font-size="15" text-anchor="start" fill="#facc15">o nome some depois de 2 anos</text><circle cx="34" cy="316" r="18" fill="#12302a" stroke="#34d399" stroke-width="2"/><text x="34" y="322" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><rect x="66" y="286" width="322" height="82" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(78 312) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="118" y="310" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">8 de maio, 9 páginas</text><text x="118" y="332" font-size="15" text-anchor="start" fill="#d3dde8">pediu: o parecer</text><text x="118" y="354" font-size="15" text-anchor="start" fill="#facc15">plano para dia sem rede</text><circle class="pulso" r="23" fill="none" stroke="#facc15" stroke-width="3"><animateMotion dur="9s" repeatCount="indefinite" calcMode="discrete" path="M34 40V316" keyPoints="0;0.3333;0.6667;1" keyTimes="0;0.25;0.5;0.75"/></circle></svg>
+```
+
+Na prática da autora, essa história mora **na primeira página**, em uma tabela que só cresce. Cada linha tem cinco colunas.
+
+| versão | o que mudou | quem pediu, e por quê | o que ficou | quem disse sim |
+|---|---|---|---|---|
+| 1, 9 de março | primeira | a diretora: laudo em 19 dias, sete trocas no ano | | Cremilda, 16 de março, para onze casas |
+| 2, 2 de abril | código: de "nasce na bancada" para "nasce no balcão" | a bancada da serra: cinco das sete trocas aconteceram antes da bancada | 16 das 18 escolhas | ninguém ainda |
+| 3, 24 de abril | nome da agricultora: de "sem prazo" para "sai em 2 anos" | uma regra nova da rede, de 15 de abril | o código no balcão | Custódia, com exceção |
+| 4, 8 de maio | dia sem rede: de "código quando a rede volta" para "etiquetas já numeradas" | o parecer de Adalgisa, página 7 | todo o resto | Adalgisa e Cremilda, 8 de maio |
+
+**Por que funciona.** A terceira coluna é a que ensina. Lida de cima a baixo, ela diz de onde vêm as mudanças: do uso, de uma regra, de uma leitura. Uma tabela em que toda linha diz "pedido da diretoria" conta outra história sobre a casa.
+
+A quarta coluna acalma. Quem aprovou as outras 16 escolhas vê, em um segundo, que elas não se mexeram. As duas que mudaram foram a 7, do código, e a 3, dos aparelhos.
+
+**O preço.** Escrever o motivo na hora. Uma semana depois ninguém lembra. Yingchen Tian e colegas leram quase 1.600 mensagens que acompanham mudanças em cinco programas abertos, e em cerca de 44% faltava o quê ou o porquê [@tian2022]. É código, e não documento de arquitetura. O hábito é parecido: a pressa registra que mudou e esquece por quê.
+
+**Quando não usar.** No rascunho, antes do primeiro sim. E, com dez versões ou mais, deixe na primeira página só as três últimas.
+
+**Quem pediu** é um papel, e não uma pessoa a quem cobrar. "A bancada da serra" continua verdadeiro quando Aparício mudar de casa.
+
+## "Ainda não" começa pelo que está bom
+A versão 2 foi a Adalgisa, principal de outro programa, para um parecer. Ela tinha um dia. A direção estava certa, e havia um buraco.
+
+Um "não" seco derruba as duas coisas juntas. Quem fez o desenho escuta "refaça". Um "sim, com ressalvas" faz o contrário: as ressalvas somem na mensagem seguinte. A autora separa o parecer em três partes, sempre nesta ordem.
+
+```svg alt="Parecer em três faixas: a direção está certa; dois itens seguram o sim, com quem fecha; um item é só de texto" legenda="A ordem importa: quem lê encontra primeiro a direção. Só a faixa do meio impede a aprovação."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="12" width="376" height="94" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(26 42) scale(1.4)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="76" y="40" font-size="17" text-anchor="start" fill="#34d399" font-weight="700">1. A direção</text><text x="76" y="66" font-size="15" text-anchor="start" fill="#e6edf3">Está certa: um registro só,</text><text x="76" y="88" font-size="15" text-anchor="start" fill="#e6edf3">código criado no balcão.</text><rect x="12" y="116" width="376" height="94" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(26 146) scale(1.4)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="76" y="144" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">2. O que segura o sim</text><text x="76" y="170" font-size="15" text-anchor="start" fill="#e6edf3">Dia sem rede: Aparício fecha.</text><text x="76" y="192" font-size="15" text-anchor="start" fill="#e6edf3">Páginas 6 a 8: eu leio até dia 5.</text><rect x="12" y="220" width="376" height="94" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(26 250) scale(1.4)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="76" y="248" font-size="17" text-anchor="start" fill="#94a3b8" font-weight="700">3. Só texto</text><text x="76" y="274" font-size="15" text-anchor="start" fill="#e6edf3">Dois nomes para a bancada.</text><text x="76" y="296" font-size="15" text-anchor="start" fill="#e6edf3">Não segura nada.</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="6s" repeatCount="indefinite" path="M376 24V312"/></circle></svg>
+```
+
+1. **A direção.** Está boa ou não está, em uma frase, com o motivo.
+2. **O que segura o sim.** Lista curta. Cada item com quem fecha e até quando. Se passar de cinco, o problema é a direção.
+3. **Só texto.** O que incomoda e não impede nada.
+
+Dentro da segunda parte, cada decisão recebe a **sua** resposta, em vez de um sim ao pacote: aceita; aceita com condição; é só direção, volta quando for começar; é regra geral, decide outra mesa. Muito do que as pessoas lembram como "aprovado" era só direção. As quatro respostas de quem aprova uma versão, algumas seções acima, continuam valendo. Aqui elas são dadas escolha por escolha.
+
+**Por que funciona.** "Ainda não, e o desenho está certo" deixa a equipe trabalhar no que não depende do buraco. Na rede, a construção do registro seguiu.
+
+**O preço.** Dá mais trabalho do que uma linha. E quem escreve precisa ter coragem de pôr na terceira parte uma coisa que a irrita e não importa.
+
+**Quando não usar.** Se a direção está errada, diga isso primeiro e sozinho. Elogiar a diagramação antes de recusar o desenho é uma gentileza que confunde.
+
+## O parecer declara o que não leu
+Adalgisa abriu cinco das doze páginas. Era quase noite, e Cremilda queria a resposta para a feira. O parecer terminou assim: *"Li as páginas 1, 2, 4, 5 e 9. Não li as outras sete. Não testei nada."*
+
+```svg alt="Doze páginas numeradas: 1, 2, 4, 5 e 9 lidas; as outras sete não" legenda="Olho aberto, lida; olho riscado, não lida. O contorno que acende é a página 7, em que estava o problema."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">1</text><rect x="109" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(119 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="169" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">2</text><rect x="204" y="12" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 32) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="51" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><rect x="299" y="12" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(309 32) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="359" y="51" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><rect x="14" y="86" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 106) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="125" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><rect x="109" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(119 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="169" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">6</text><rect x="204" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">7</text><rect x="299" y="86" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(309 106) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="359" y="125" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">8</text><rect x="14" y="160" width="86" height="64" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(24 180) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="74" y="199" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">9</text><rect x="109" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(119 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="169" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">10</text><rect x="204" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(214 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="264" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">11</text><rect x="299" y="160" width="86" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(309 180) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="359" y="199" font-size="18" text-anchor="middle" fill="#a9b7c6" font-weight="700">12</text><text x="200" y="260" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">lidas: 5 de 12, ou 42%</text><text x="200" y="284" font-size="15" text-anchor="middle" fill="#e6edf3">o sim vale para as cinco páginas verdes</text><rect class="move" x="107" y="158" width="90" height="70" rx="12" fill="none" stroke="#fb8b8b" stroke-width="3" transform="translate(95 -74)"><animate attributeName="stroke-opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></rect></svg>
+```
+
+A frase parece confissão de descuido. É o contrário. Sem ela, um sim dado sobre 42% do documento vira, na memória de todos, um sim sobre ele inteiro. Dois dias depois, Adalgisa leu a página 7. Ali estava o buraco, e ela pôde dizer "achei na parte que eu tinha avisado que não li".
+
+Outra profissão transformou isso em regra. Quem audita as contas de uma empresa no Brasil e não consegue a prova de que precisa não pode ficar em silêncio. Se o que ficou sem ver pode ser relevante, mas é localizado, a opinião sai com ressalva. Se pode ser relevante e espalhado, a pessoa se abstém de dar opinião [@cfc705, p. 537]. A norma trata a falta de acesso pelo nome de limitação no alcance, e prevê explicá-la no próprio relatório [@cfc705, p. 542, 543]. Um parecer de arquitetura não tem esse peso. A pergunta serve igual: **o que não vi é localizado, ou pode mudar tudo?** A página do dia sem rede podia mudar tudo.
+
+Ler tudo também não é garantia. Sara Schroter e colegas puseram nove erros graves em artigos e os mandaram a revisores de uma revista médica. Na primeira rodada, cada pessoa achou em média 2,58 [@schroter2008]. São artigos de medicina, e não desenhos de sistema. O recado é modesto e útil: "li" quer dizer "li", e não "está certo".
+
+**O preço** é humano. Admitir que não leu custa no dia. Descobrirem depois custa muito mais.
+
+**Quando não usar.** Nunca é demais, em parecer. Em um comentário rápido, "olhei só a figura" resolve.
+
 ## Quando a pessoa que aprovou não está mais
 Heitor aprovou a segurança e saiu em maio. A parte dele muda em julho. Há três saídas ruins e uma razoável.
 
@@ -474,6 +540,74 @@ A regra da FDA que vimos vale para quem altera o próprio aparelho. Para um apar
 Charlotte Lefkovich e Sandra Rothenberg estudaram essa deriva em um robô cirúrgico. Cada autorização compara com um antecessor um pouco diferente, em tecnologia ou em uso, e o conjunto se afasta aos poucos do ponto de partida. As autoras propõem um mapa que mostre os pontos em que a distância acumulada pede prova nova [@lefkovich2023].
 
 O estudo é honesto sobre o que não sabe: identifica a deriva e não mostra que ela tenha causado dano. Se os antecessores são seguros e as pequenas mudanças são cuidadas, o resultado pode continuar seguro [@lefkovich2023]. É a mesma situação do nosso teorema. Ele prova que a distância **pode** crescer sem ninguém ser chamado. Se cresceu, e se fez mal, é preciso medir.
+
+## Da feira ao sim: oito semanas em quatro versões
+**O pedido.** Cremilda, diretora de operações, quer anunciar o laudo novo na feira de 20 de abril. No dia 16 de março, ela aprova a versão 1 para onze casas.
+
+**A descoberta.** Odilon, gerente do programa, vai à serra ver um aparelho antigo. Aparício, da bancada, mostra outra coisa: uma caixa de sapatos com pacotes. "Eles chegam com o nome escrito à mão. Ficam aqui até dois dias. O código nasce quando eu abro." Contaram juntos as sete trocas do ano. Cinco tinham acontecido **na caixa**. A escolha 7, aprovada, criava o código depois do estrago.
+
+**A escolha difícil.** Otacília, principal, escreveu e defendeu a versão 1. Tinha três saídas.
+
+- **Corrigir a frase e avisar por mensagem.** Rápido. O sim de Cremilda passa a cobrir um texto que ela não viu.
+- **Construir como aprovado e consertar depois da feira.** O anúncio sai. As trocas continuam, agora com código bonito.
+- **Abrir a versão 2, com o motivo e o nome de quem descobriu.** Otacília diz, por escrito, que a decisão dela estava errada.
+
+Ela abriu a versão 2. A frase foi: *"A escolha 7 estava errada. Eu a escrevi sem ver o balcão. Quem mostrou foi a bancada da serra."*
+
+**Na sala, em 3 de abril.** O parecer de Adalgisa chegou às 18h. Cremilda leu a primeira linha em voz alta: "ainda não". Houve um silêncio ruim. Adalgisa pediu: "leia a segunda". *"A direção está certa: um registro só, código criado no balcão."* Odilon perguntou o que dava para fazer na segunda-feira. A resposta estava no papel: tudo que não fosse o dia sem rede.
+
+Cremilda disse: "eu tenho uma feira". Otacília respondeu com o que era verdade: "a senhora pode dizer que o laudo novo começa neste ano, em onze casas. Não pode dizer o mês". Cremilda não gostou. Disse isso, e só isso, na feira.
+
+**A página 7.** No dia 5, Adalgisa leu o resto. A versão 2 dizia: "se a rede cair, o balcão anota no papel, e o código é criado quando ela volta". Era a caixa de sapatos outra vez. O conserto levou quatro semanas de tentativa com Aparício: cada casa ganhou um rolo de etiquetas **já numeradas**, reservadas para ela. Sem rede, o balcão cola a etiqueta e digita depois. O código existe desde o primeiro minuto.
+
+**Quem ganhou.** As agricultoras. Aparício, com o nome do lugar dele na história do desenho. **Quem perdeu.** Cremilda, um anúncio com data. O balcão, que recebeu uma tarefa em cada entrega e só foi consultado na versão 4. Otacília também não gostou de escrever aquela frase.
+
+**O que ninguém previu.** Depois dela, chegaram três avisos de outras casas em uma semana. Um era importante. As pessoas tinham visto que apontar um erro não custava caro.
+
+**O sinal de que é hora de mudar de novo.** Se uma casa gastar o rolo de etiquetas em menos de um mês, a rede dela cai demais, e o assunto deixou de ser o código.
+
+## O que a versão 2 desmentiu sem tocar
+A lista de mudanças tinha uma linha. Quando o código passou a nascer no balcão, outros textos ficaram falsos, e nenhum deles estava no documento.
+
+```svg alt="Ondas a partir da mudança do código; em volta, cartaz, etiqueta e roteiro ficaram falsos, e o laudo de 2019 permanece" legenda="No centro, a mudança. Em vermelho, textos que ela desmentiu sem tocar. Em cinza tracejado, um registro histórico: fica como estava."
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><circle cx="200" cy="150" r="62" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.9"/><circle cx="200" cy="150" r="104" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.55"/><circle cx="200" cy="150" r="142" fill="none" stroke="#6aaeff" stroke-width="2" opacity="0.3"/><circle class="move" cx="200" cy="150" r="62" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="r" values="40;142" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="5s" repeatCount="indefinite"/></circle><circle cx="200" cy="150" r="46" fill="#12302a" stroke="#34d399" stroke-width="2.5"/><text x="200" y="146" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">código</text><text x="200" y="166" font-size="15" text-anchor="middle" fill="#e6edf3">no balcão</text><rect x="8" y="14" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(18 30) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="50" y="40" font-size="15" text-anchor="start" fill="#e6edf3">cartaz da</text><text x="50" y="59" font-size="15" text-anchor="start" fill="#e6edf3">entrada</text><rect x="262" y="14" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(272 30) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="304" y="40" font-size="15" text-anchor="start" fill="#e6edf3">etiqueta do</text><text x="304" y="59" font-size="15" text-anchor="start" fill="#e6edf3">aparelho</text><rect x="8" y="230" width="130" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><g transform="translate(18 246) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></g><text x="50" y="256" font-size="15" text-anchor="start" fill="#e6edf3">roteiro de</text><text x="50" y="275" font-size="15" text-anchor="start" fill="#e6edf3">treino</text><rect x="262" y="230" width="130" height="58" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(272 246) scale(1.0)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="304" y="256" font-size="15" text-anchor="start" fill="#e6edf3">laudo</text><text x="304" y="275" font-size="15" text-anchor="start" fill="#e6edf3">de 2019</text><text x="200" y="320" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">três ficaram falsos; um é história e fica</text></svg>
+```
+
+O cartaz da entrada dizia "o seu número sai no dia seguinte". A etiqueta colada no aparelho mandava "criar código novo". O roteiro de treino ensinava o balcão a escrever o nome a lápis. Ninguém vê uma frase velha na comparação entre versões, porque ela não foi alterada.
+
+A prática é uma pergunta, feita antes e depois de construir: **o que esta mudança torna falso em outro lugar?** Procure em cartaz, tela, treino, exemplo, nome de coisa e contrato. Cada achado vira uma linha na versão, com dona.
+
+**O preço.** Meia hora por mudança, e uma lista que às vezes assusta.
+
+**Quando não usar.** Em registro histórico. O laudo de 2019 usa a numeração antiga e está certo: ele conta como era. "Corrigi-lo" seria falsificar.
+
+Esta pergunta completa a que esta aula já fez. A linha "aprovei supondo que" acha **quem** foi atingido dentro do design. Esta acha **o que** ficou falso fora dele.
+
+## A versão 3 quase não mexeu no desenho: a régua mudou
+Em 15 de abril, a rede publicou uma regra: nome de cliente sai dos registros em um ano. A versão 2 não tinha prazo para o nome. No dia 14 ela cumpria as catorze regras da casa. No dia 15, treze.
+
+```svg alt="Duas grades de catorze regras: na versão 2, todas cumpridas; na versão 3, treze cumpridas e uma exceção" legenda="O desenho não piorou: a régua mudou. O quadrado vermelho é a regra do prazo, com exceção escrita na versão 3."
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="12" y="12" width="178" height="210" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="101" y="38" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">Versão 2</text><text x="101" y="58" font-size="15" text-anchor="middle" fill="#d3dde8">2 de abril</text><rect x="27" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="151" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="27" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="151" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="27" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="58" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="89" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="120" y="142" width="24" height="26" rx="5" fill="#34d399"/><text x="101" y="204" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">14 cumpridas</text><rect x="210" y="12" width="178" height="210" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="299" y="38" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">Versão 3</text><text x="299" y="58" font-size="15" text-anchor="middle" fill="#d3dde8">24 de abril</text><rect x="225" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="349" y="74" width="24" height="26" rx="5" fill="#34d399"/><rect x="225" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="349" y="108" width="24" height="26" rx="5" fill="#34d399"/><rect x="225" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="256" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="287" y="142" width="24" height="26" rx="5" fill="#34d399"/><rect x="318" y="142" width="24" height="26" rx="5" fill="#fb8b8b"/><text x="299" y="204" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">13 e uma exceção</text><rect class="move" x="315" y="139" width="30" height="32" rx="7" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="stroke-opacity" values="0.1;1;0.1" dur="3.5s" repeatCount="indefinite"/></rect><g transform="translate(14 238) scale(1.1)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="48" y="250" font-size="15" text-anchor="start" fill="#e6edf3">Entre as duas, uma regra passou a pedir</text><text x="48" y="270" font-size="15" text-anchor="start" fill="#e6edf3">que o nome saia do registro em 1 ano.</text></svg>
+```
+
+A tentação é trocar a tabela de conformidade em silêncio. A autora faz o contrário e escreve a correção à vista: *"A versão 2 dizia que não havia exceção. A leitura é de antes da regra de 15 de abril. Agora há uma."* Corrigir a própria nota aumenta a confiança nas outras treze.
+
+A rede escolheu dois anos, e não um. A agricultora repete a análise a cada duas safras e quer comparar. A exceção foi escrita com as partes que costumam faltar:
+
+| parte | o que ficou escrito |
+|---|---|
+| qual regra | nome sai em um ano |
+| o que se faz no lugar | sai em dois |
+| **o que protege enquanto isso** | depois do primeiro ano, só o balcão da própria casa vê o nome |
+| por que não há outro jeito hoje | a comparação entre safras é feita pelo nome |
+| o fato que a encerra | a agricultora ter um código próprio, que dispense o nome |
+| quem aceitou | quem responde pela regra na rede, em 23 de abril |
+
+Quem pode aceitar uma exceção sobre dado de pessoa é quem responde por ele na organização, com o jurídico. A equipe do desenho propõe. A vida de uma exceção, da entrada ao fim, está em [aula:dividaregistro].
+
+**Quando não usar.** Se a mudança da régua não alcança o seu desenho, uma linha com a data da leitura é suficiente.
+
+**Em uma frase:** a conformidade também tem versão, e a data da régua faz parte dela.
 
 ## Ninguém editou o design aprovado, e ele ficou falso assim mesmo
 Os casos anteriores têm uma mudança e um texto. No dia a dia, o mais comum é a mudança sem texto. A equipe altera o sistema, avisa na conversa e nunca volta ao documento.
@@ -602,6 +736,89 @@ São pouco mais de 200 palavras, com números inventados. Repare que a mudança 
 
 Ela diz o antes e o depois, o motivo, a pergunta exata, o que está parado e o que acontece se a data não servir. Ela **não** diz "é só uma mudança pequena". Quem decide o tamanho é Aisha.
 
+## O parecer de Adalgisa, completo
+**Parecer sobre "Registro da amostra", versão 2, de 2 de abril. Dado em 3 de abril.**
+
+**Resposta: ainda não. A direção está certa.** Um registro só, com o código criado no balcão, ataca a causa de cinco das sete trocas. Não vejo motivo para outro caminho.
+
+**O que segura o sim.**
+
+| nº | achado | por que importa | mudança pedida | quem fecha |
+|---|---|---|---|---|
+| 1 | nas páginas que li, não achei o que o balcão faz sem rede | o pacote volta a ficar sem código, que é a causa das trocas | dizer como o código nasce sem rede | Aparício, até 30 de abril |
+| 2 | não li as páginas 3, 6, 7, 8, 10, 11 e 12 | uma delas pode tratar do item 1 | eu leio 6 a 8 até dia 5, e as outras até dia 9 | eu |
+
+**Decisão por decisão.** Escolha 7, código no balcão: aceita, com o item 1 como condição. Escolha 11, laudo a partir do registro: aceita. Escolha 15, duas levas: é direção; volta quando houver lista de aparelhos. Prazo do nome: é regra geral, e não é desta mesa.
+
+**Pode andar já:** o registro e a ligação com a bancada das onze casas.
+
+**Só texto.** A bancada aparece com dois nomes, "bancada" e "laboratório interno".
+
+**O que fiz e o que não fiz.** Li cinco de doze páginas. Conversei com Otacília por 20 minutos. Não testei nada nem falei com o balcão.
+
+*Adalgisa, principal de outro programa. Não participo deste projeto e não ganho nem perco com ele.*
+
+O segundo achado é dela mesma. Pôr a própria dívida na tabela, com data, foi o que fez a página 7 ser lida.
+
+## O parecer e a história, em branco
+```text
+PARECER sobre ______________ , versão __ , de ______ .
+Resposta: [ ] sim  [ ] sim, com condição  [ ] ainda não  [ ] não
+A direção: _____________________ , porque _______________
+
+O QUE SEGURA O SIM (até cinco)
+ nº | onde está | regra ou fato | quem sofre | mudança | quem fecha, até
+ 1  | _________ | _____________ | __________ | _______ | ______________
+
+DECISÃO POR DECISÃO
+ nº __ : aceita | aceita se ____ | é direção, volta quando ____ |
+         é regra geral, decide ____
+
+PODE ANDAR JÁ: _________________________________________
+SÓ TEXTO: ______________________________________________
+LI: ____________   NÃO LI: ____________   NÃO TESTEI: ___
+O que não vi é localizado ou pode mudar tudo? ___________
+Meu interesse neste desenho: ____________________________
+
+HISTÓRIA DO DESENHO (fica na página 1)
+ versão, data | de "____" para "____" | quem pediu, e por quê |
+              | o que ficou | quem disse sim, em que dia
+ Ficou falso em outro lugar: ______ (dona: ____ )
+ Conformidade lida contra as regras de: ______ (data)
+```
+
+## Três cadeiras no dia do "ainda não"
+| cadeira | o que faz | o que não faz pela outra |
+|---|---|---|
+| **principal** que fez (Otacília) | escreve o próprio erro na história; responde a cada item pelo número | não negocia o parecer no corredor, nem pede "um sim por enquanto" |
+| **principal** que revisa (Adalgisa) | separa direção, trava e texto; diz o que não leu | não redesenha; se a autora reescrever uma sugestão, a decisão passa a ser da autora |
+| **gerente** (Odilon) | põe a equipe no que pode andar; refaz a data e avisa | não trata o parecer como opinião para ganhar uma semana |
+| **diretora** (Cremilda) | sustenta o "ainda não" para fora; anuncia só o que tem sim | não pergunta a quem revisa "mas é grave mesmo?" na frente de todos |
+
+**Um degrau acima.** A frase de Cremilda, "eu tenho uma feira", estava no ar antes do parecer. Adalgisa leu cinco páginas em vez de doze porque ouviu a pressa. Uma diretora que quer pareceres inteiros combina a data do parecer **antes** de combinar a do anúncio.
+
+## O que a IA faz com as versões
+| serviço | o pedido | como se confere |
+|---|---|---|
+| comparar | "liste o que entrou, o que saiu e o que mudou, com a frase velha ao lado da nova" | conte as partes nas duas versões; procure uma retirada que ela não citou |
+| achar | "nestes cartazes, telas e roteiros, que frases a mudança torna falsas?" | abra cada uma; pergunte ao balcão o que mais está colado na parede |
+| rascunhar | "monte a linha da história com o que está escrito; onde não houver motivo, escreva *motivo não registrado*" | o motivo veio do texto, ou foi deduzido? |
+| revisar | "aqui estão o desenho e as regras; o que quebra?" | não conte a ela o que você acha; peça que diga o que **não** olhou |
+
+O terceiro pedido tem a armadilha maior. Sem motivo registrado, um modelo escreve um motivo plausível. "Para melhorar a eficiência" ocupa a coluna, e ninguém volta a perguntar. Peça a lacuna por nome.
+
+O quarto pede uma conta. Se o documento tem doze páginas e a resposta cita quatro, o resto não foi "aprovado". O silêncio da máquina não é parecer, pela mesma razão que o de Adalgisa não era.
+
+**O que a pessoa decide e assina:** o motivo, quem precisa ser ouvido, a exceção e o sim. Quem assina leu. Um "sim" copiado de um resumo automático é o carimbo do desenho das passarelas, mais rápido.
+
+## Um roteiro de três horas e meia para a próxima semana
+1. **Segunda, 40 minutos.** Escolha um design com mais de uma versão. Monte a tabela da história. Marque cada motivo que você não acha.
+2. **Terça, 30 minutos.** Leve as marcas a quem estava lá. Escreva "motivo não registrado" no que sobrar.
+3. **Quarta, 30 minutos.** Pergunte o que a última mudança tornou falso fora do documento. Vá olhar uma parede de verdade.
+4. **Quinta, 60 minutos.** Dê um parecer com as três partes a alguém que pediu. Comece pela direção. Termine com o que não leu.
+5. **Quinta, 20 minutos.** Confira contra que data de regra a sua tabela de conformidade foi lida.
+6. **Sexta, 30 minutos.** Pergunte a quem recebeu o parecer: "o que você fez primeiro depois de ler?". Se a resposta for "refiz tudo", a sua primeira frase falhou.
+
 ## Exercícios
 ::: exercicio Básico: corrigir, emendar ou começar outro
 Um centro cultural tem um design aprovado para reserva de salas. Classifique: (a) "agendamendo" vira "agendamento". (b) A reserva, que era confirmada na hora, passa a depender da coordenação. (c) O sistema passa também a vender ingressos. (d) O telefone de contato do setor muda. (e) O e-mail de confirmação passa a incluir o nome de todas as pessoas do grupo.
@@ -671,6 +888,17 @@ Escreva, em até uma página: o que fazer hoje, o texto da versão 2, quem aprov
 **O que não se sabe:** se algum tablet já foi perdido desde junho; se há dado antigo neles; se a clínica que perdeu a ficha avisou a pessoa. São três perguntas para hoje, antes do texto.
 
 **Correção, de 0 a 10.** Dois pontos por ligar a mudança à suposição de Heitor. Dois por não aceitar o polegar de Nair como aprovação de segurança. Um por tratar o papel vago. Dois por reconhecer dano nos dois lados e escolher com motivo. Um por registrar as duas datas. Um por dividir a estreia. Um por listar o que não sabe. Perde três pontos quem escreve a versão 2 como se a mudança ainda fosse acontecer.
+:::
+
+::: exercicio Intermediário: o parecer apressado
+Você recebeu um design de dez páginas às 17h e leu seis. Achou: (a) o prazo de guarda contradiz uma regra da casa; (b) a figura da página 2 usa duas cores para a mesma peça; (c) as páginas 7 a 10, que você não leu, têm o título "Quando o sistema cai". O diretor pergunta: "posso contar com o seu sim?". Escreva a resposta, em até seis frases.
+:::
+::: solucao
+Uma versão: "Ainda não, e a direção está boa. Um ponto segura: o prazo de guarda contradiz a regra de dados, e quem cuida dela precisa dizer se cabe exceção. Li seis das dez páginas. As quatro que faltam tratam de quando o sistema cai, e isso pode mudar a minha resposta. Leio amanhã até o meio-dia. Até lá, a equipe pode seguir com as telas."
+
+A cor repetida vai para a lista "só texto", no parecer escrito, e não para a mensagem ao diretor.
+
+**Correção, de 0 a 5.** Abre com a direção e o "ainda não" (1). Diz o ponto que segura e quem fecha (1). Declara o que não leu **e** por que isso pesa (2). Diz o que pode andar (1). Perde um ponto quem cita a cor ao diretor: ela esconde o que importa.
 :::
 
 ## Um estudo pequeno que dá para fazer

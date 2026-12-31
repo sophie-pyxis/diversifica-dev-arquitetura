@@ -341,6 +341,108 @@ One possible answer: "Thank you for reading it. Which of the choices would you c
 
 **One step up.** A principal looks at the whole: three objections from the same area, on different numbers, often speak of a single loss. A director would ask who told the door staff that their work is going to change, and whether it was someone with the power to negotiate that change.
 
+## Twelve labs and one document: what changes when a principal writes it
+The museum had one front desk and one author. Now the document crosses sites that do not take orders from its author. The case is fictional, with invented numbers, and in this lesson it runs from the request to the result. It continues in [aula:visoesconjunto], with the drawings, and in [aula:versaodesign], with the versions.
+
+The Barro Bom Network has twelve laboratories that analyse soil. A farmer hands over a packet of earth at the front desk. The bench measures it. The lab issues a **report**, the signed sheet that says what that soil lacks. Each laboratory has its own spreadsheet and starts its numbering again from 1. A report takes 19 days. In one year, seven went out describing someone else's soil.
+
+Cremilda, director of operations, asks Otacília, a principal: "I want all twelve labs in a single system, and I want to announce it at the fair". Otacília has no authority over any lab. Odilon, the programme manager, has four people to build it. Aparício looks after the bench at lab 7, in the hills, and nobody has listened to him yet.
+
+```svg alt="Flow from top to bottom: front desk, sample record, report and farmer; the bench, at the side, creates the code and sends the reading to the record" legenda="The whole on one page. Read from top to bottom. The green box is the only new piece; the others already exist."
+<svg viewBox="0 0 400 374" font-family="system-ui"><rect width="400" height="374" fill="#0f1419"/><rect x="14" y="14" width="270" height="62" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(26 31.0) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="64" y="41.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Front desk</text><text x="64" y="61.0" font-size="15" text-anchor="start" fill="#d3dde8">takes the soil, writes the name</text><rect x="14" y="108" width="270" height="62" rx="10" fill="#12302a" stroke="#34d399" stroke-width="2"/><g transform="translate(26 125.0) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="64" y="135.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Sample record</text><text x="64" y="155.0" font-size="15" text-anchor="start" fill="#d3dde8">a single one for all twelve labs</text><rect x="14" y="202" width="270" height="62" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(26 219.0) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="64" y="229.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Report</text><text x="64" y="249.0" font-size="15" text-anchor="start" fill="#d3dde8">comes from the record, signed</text><rect x="14" y="296" width="270" height="62" rx="10" fill="#3d2036" stroke="#f472b6" stroke-width="2"/><g transform="translate(26 313.0) scale(1.17)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="64" y="323.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Farmer</text><text x="64" y="343.0" font-size="15" text-anchor="start" fill="#d3dde8">decides what to plant</text><path d="M150 76V98" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 108l-6 -11h12z" fill="#94a3b8"/><text x="164" y="97" font-size="15" text-anchor="start" fill="#a9b7c6">hands over</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M150 76V108"/></circle><path d="M150 170V192" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 202l-6 -11h12z" fill="#94a3b8"/><text x="164" y="191" font-size="15" text-anchor="start" fill="#a9b7c6">feeds</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.5s" repeatCount="indefinite" path="M150 170V202"/></circle><path d="M150 264V286" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M150 296l-6 -11h12z" fill="#94a3b8"/><text x="164" y="285" font-size="15" text-anchor="start" fill="#a9b7c6">reaches</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.0s" repeatCount="indefinite" path="M150 264V296"/></circle><rect x="306" y="108" width="82" height="62" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(335 113) scale(1.05)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="347" y="160" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">Bench</text><path d="M306 139H295" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M284 139l11 -6v12z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M306 139H284"/></circle><text x="347" y="190" font-size="15" text-anchor="middle" fill="#a9b7c6">creates code,</text><text x="347" y="208" font-size="15" text-anchor="middle" fill="#a9b7c6">sends value</text></svg>
+```
+
+Notice the size of the request and the size of what is new. "A single system" sounds like replacing everything. The drawing shows **one** new piece. Saying so early changes the conversation with anyone who is afraid of losing their bench.
+
+**In one sentence:** at principal level, the document has to convince people who can say no, and the first thing it should show is what stays the same.
+
+## The first screen frees the people who need not read
+Twelve people receive the document. If they all think they must review everything, eleven will read it lightly, and the hard part will have no reader at all.
+
+In the author's practice, the page opens with a six-line **reading card**: what it is for, who wrote it, who reviews **what**, what state it is in, where to disagree and what the marks mean. The line most often forgotten comes right below: **from whom nothing is asked**.
+
+| role | what is asked | by |
+|---|---|---|
+| director of operations | choose on the four decisions on page 4 | 16 March |
+| hill lab bench | say what page 2 gets wrong | 13 March |
+| personal data | check who sees the farmer's name | 13 March |
+| purchasing, communications, the ten other labs | **nothing now**; comment only if page 3 touches your work | no deadline |
+
+**Why it works.** "Nothing now" is a gift to a busy person. It also proves that someone thought about them. The international standard for architecture description asks for something similar: identify the interested people and the concerns of each. It appears as a checklist in Ademir Costa Júnior's dissertation [@costajunior2020, p. 50-51]. The "nothing" line is the author's addition.
+
+**The price.** These are lines that come before the news. If they fill more than one screen, they have become a form.
+
+**When not to use it.** In a text for three colleagues at the same table. Say it aloud.
+
+One caution: "nothing is asked" does not mean "you may not speak". A lab forgotten on the last line of the table may be the very one that knows about the problem. That is why the sentence ends with an invitation, and not with a full stop.
+
+The card speaks of **roles**. A single line, at the end of the page, says who holds each role today. When Odilon moves to another area, one line changes, and nobody spends two years chasing a person who has left. The lesson [aula:papeis] takes this up at leisure.
+
+## Four piles, and the room debates one
+Otacília's draft has 18 numbered choices. If all 18 enter the meeting with the same weight, the first half hour goes on the colour of the app.
+
+The practice is to sort the choices into four piles before booking the room.
+
+```svg alt="Four piles: 5 choices already decided, 6 by rule, 4 made by this design and 3 set aside" legenda="Each small bar is a numbered choice in the document. Only the yellow band uses up meeting time."
+<svg viewBox="0 0 400 346" font-family="system-ui"><rect width="400" height="346" fill="#0f1419"/><rect x="12" y="12" width="376" height="66" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g transform="translate(24 31) scale(1.17)" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="64" y="40" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">already decided</text><text x="64" y="61" font-size="15" text-anchor="start" fill="#d3dde8">by whom, on what day</text><rect x="252" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="269" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="286" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="303" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><rect x="320" y="29" width="12" height="32" rx="3" fill="#94a3b8"/><text x="378" y="52" font-size="20" text-anchor="end" fill="#94a3b8" font-weight="700">5</text><rect x="12" y="88" width="376" height="66" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 107) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" /><path d="M9 7l4 0" /><path d="M9 11l4 0" /></g><text x="64" y="116" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">a rule decides</text><text x="64" y="137" font-size="15" text-anchor="start" fill="#d3dde8">which rule</text><rect x="252" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="269" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="286" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="303" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="320" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><rect x="337" y="105" width="12" height="32" rx="3" fill="#6aaeff"/><text x="378" y="128" font-size="20" text-anchor="end" fill="#6aaeff" font-weight="700">6</text><rect x="12" y="164" width="376" height="66" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(24 183) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></g><text x="64" y="192" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">this design decides</text><text x="64" y="213" font-size="15" text-anchor="start" fill="#d3dde8">the room debates this</text><rect x="252" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="269" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="286" y="181" width="12" height="32" rx="3" fill="#facc15"/><rect x="303" y="181" width="12" height="32" rx="3" fill="#facc15"/><text x="378" y="204" font-size="20" text-anchor="end" fill="#facc15" font-weight="700">4</text><rect x="12" y="240" width="376" height="66" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(24 259) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="64" y="268" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">set aside</text><text x="64" y="289" font-size="15" text-anchor="start" fill="#d3dde8">what would bring it back</text><rect x="252" y="257" width="12" height="32" rx="3" fill="#c084fc"/><rect x="269" y="257" width="12" height="32" rx="3" fill="#c084fc"/><rect x="286" y="257" width="12" height="32" rx="3" fill="#c084fc"/><text x="378" y="280" font-size="20" text-anchor="end" fill="#c084fc" font-weight="700">3</text><rect class="move" x="8" y="160" width="384" height="74" rx="12" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="stroke-opacity" values="0.15;1;0.15" dur="4s" repeatCount="indefinite"/></rect><text x="200" y="334" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">18 choices, 4 up for debate</text></svg>
+```
+
+| pile | example in the network | what must be written |
+|---|---|---|
+| already decided | each lab keeps the devices it has | by whom and on what day |
+| a rule decides | only the qualified person signs the report | which rule |
+| this design decides | the sample code is born at the bench | the options and what each makes worse |
+| set aside | automatic fertiliser advice | what would bring it back |
+
+**Why it works.** The yellow pile says where the room has power. The mark of origin you saw at the museum, *confirmed*, *deduced* or *decided here*, speaks of one **fact** at a time. The pile speaks of the **meeting**: which choices can still change today.
+
+**The price.** It takes work to find the date and the author of the five already decided. This is also the weak point of the practice. To put something on the grey pile is to say "this is not up for debate", and whoever builds the piles gains that power. The scene in the room, in the part about what goes wrong, shows what happens when the pile is wrong.
+
+**When not to use it.** In a design with three choices. The numbered list is enough.
+
+**In one sentence:** if every choice looks open, the room reopens the wrong ones.
+
+## Twenty-three questions went in, and twenty-three have a destination
+Between the first draft and the version that goes to the room, doubts vanish. Some were answered. Others were deleted along with a paragraph, and come back on the eve of the launch.
+
+The author closes each question in one of four places.
+
+1. **The record answers.** It was already written somewhere. Paste the source next to it.
+2. **A rule settles it.** The organisation has already decided for everyone. Say which rule.
+3. **It became an input.** Something is missing that another person delivers. Write who, by when and what holds until it arrives.
+4. **It belongs to another design.** Give the address, and tell whoever looks after it.
+
+At the end, add the four and compare with the total. Otacília noted 23 questions in two weeks of conversations.
+
+```svg alt="Bands linking the origin of the 23 questions to where they ended: 9 answered by the record, 6 by a rule, 5 became inputs and 3 belong to another design" legenda="Width is quantity. Look at the bench: it is the source of three of the five inputs and of all the questions that belong to another design."
+<svg viewBox="0 0 400 324" font-family="system-ui"><rect width="400" height="324" fill="#0f1419"/><path d="M96 44C160 44 160 44 214 44V80C160 80 160 80 96 80Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 80C160 80 160 143 214 143V161C160 161 160 98 96 98Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 98C160 98 160 215 214 215V224C160 224 160 107 96 107Z" fill="#fb8b8b" fill-opacity="0.34"/><path d="M96 125C160 125 160 80 214 80V107C160 107 160 152 96 152Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 152C160 152 160 161 214 161V170C160 170 160 161 96 161Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 161C160 161 160 224 214 224V251C160 251 160 188 96 188Z" fill="#fb8b8b" fill-opacity="0.34"/><path d="M96 188C160 188 160 278 214 278V305C160 305 160 215 96 215Z" fill="#94a3b8" fill-opacity="0.34"/><path d="M96 233C160 233 160 107 214 107V125C160 125 160 251 96 251Z" fill="#34d399" fill-opacity="0.34"/><path d="M96 251C160 251 160 170 214 170V197C160 197 160 278 96 278Z" fill="#6aaeff" fill-opacity="0.34"/><path d="M96 278C160 278 160 251 214 251V260C160 260 160 287 96 287Z" fill="#fb8b8b" fill-opacity="0.34"/><rect x="88" y="44" width="10" height="63" fill="#6aaeff"/><g transform="translate(14 49.5) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="4" y="91.5" font-size="15" text-anchor="start" fill="#e6edf3">desk 7</text><rect x="88" y="125" width="10" height="90" fill="#c084fc"/><g transform="translate(14 144.0) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="4" y="186.0" font-size="15" text-anchor="start" fill="#e6edf3">bench 10</text><rect x="88" y="233" width="10" height="54" fill="#facc15"/><g transform="translate(14 234.0) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></g><text x="4" y="276.0" font-size="15" text-anchor="start" fill="#e6edf3">report 6</text><rect x="212" y="44" width="10" height="81" fill="#34d399"/><text x="230" y="83.5" font-size="18" text-anchor="start" fill="#34d399" font-weight="700">9</text><text x="230" y="101.5" font-size="15" text-anchor="start" fill="#e6edf3">the record answers</text><rect x="212" y="143" width="10" height="54" fill="#6aaeff"/><text x="230" y="169.0" font-size="18" text-anchor="start" fill="#6aaeff" font-weight="700">6</text><text x="230" y="187.0" font-size="15" text-anchor="start" fill="#e6edf3">a rule settles it</text><rect x="212" y="215" width="10" height="45" fill="#fb8b8b"/><text x="230" y="236.5" font-size="18" text-anchor="start" fill="#fb8b8b" font-weight="700">5</text><text x="230" y="254.5" font-size="15" text-anchor="start" fill="#e6edf3">became an input</text><rect x="212" y="278" width="10" height="27" fill="#94a3b8"/><text x="230" y="290.5" font-size="18" text-anchor="start" fill="#94a3b8" font-weight="700">3</text><text x="230" y="308.5" font-size="15" text-anchor="start" fill="#e6edf3">another design's</text><text x="10" y="26" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">23 questions</text><text x="390" y="26" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">23 destinations</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M96 62C160 62 160 62 214 62"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M96 165C160 165 160 240 214 240"/></circle></svg>
+```
+
+The sum closes: 9 plus 6 plus 5 plus 3. The drawing shows something else, which the list did not. The bench accounts for 10 of the 23 questions and for 3 of the 5 inputs. The desk accounts for one. **What is still unknown lives at the bench**, and nobody from the bench had been called. Otacília went up to the hills that same week.
+
+**The limit.** Closing on paper is not knowing. The input is still missing; it has only gained a name and a date. Until it arrives, choose a stopgap that **protects**, and not one that hurries: "without the list of devices, lab 7 does not join the first wave". The guess that lets you carry on is more comfortable and, when it is wrong, it lands on somebody.
+
+**When not to use it.** With fewer than ten questions, a table serves better than the figure.
+
+The part about the six lines of an open question, above, says how to write each one. Here the subject is the sum of the whole set. A doubt with no owner is the subject of [aula:resolvidorisco].
+
+## A good design can be put on hold
+Aparício sent Otacília a design of his own: the system would read the measurement and write the fertiliser advice by itself. It was two clear pages. The trouble is that nobody had asked for it. The agronomist at each lab does that sum by hand, in minutes.
+
+There are two bad answers. Approving out of enthusiasm creates a piece with no owner. Filing it in silence teaches Aparício not to send the next one. The third is to write **on hold** on the first line, with the date, the reason, **the fact that wakes the design** and what will be counted until then.
+
+```svg alt="Bars from March to June with 11, 9, 12 and 9 recommendations by hand, all far from the line at 30 that wakes the design" legenda="Four months counted: 41 requests, no month near the limit. Waiting has been right so far, and now there is proof."
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="12" y="14" width="376" height="60" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g transform="translate(24 30.0) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></g><text x="62" y="40.0" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">On hold since 9 March</text><text x="62" y="60.0" font-size="15" text-anchor="start" fill="#d3dde8">the design is good; the need is missing</text><text x="12" y="104" font-size="15" text-anchor="start" fill="#a9b7c6">Recommendations made by hand, per month</text><path d="M12 136.0H388" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="388" y="128.0" font-size="15" text-anchor="end" fill="#fb8b8b">30 in one month wakes the design</text><rect x="34" y="215.8" width="52" height="46.2" rx="4" fill="#c084fc"/><text x="60" y="207.8" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">11</text><text x="60" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">Mar</text><rect x="126" y="224.2" width="52" height="37.800000000000004" rx="4" fill="#c084fc"/><text x="152" y="216.2" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">9</text><text x="152" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">Apr</text><rect x="218" y="211.6" width="52" height="50.400000000000006" rx="4" fill="#c084fc"/><text x="244" y="203.6" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">12</text><text x="244" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">May</text><rect x="310" y="224.2" width="52" height="37.800000000000004" rx="4" fill="#c084fc"/><text x="336" y="216.2" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">9</text><text x="336" y="283" font-size="15" text-anchor="middle" fill="#e6edf3">Jun</text><path d="M12 262H388" stroke="#94a3b8" stroke-width="2"/><g transform="translate(12 294) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="44" y="312" font-size="15" text-anchor="start" fill="#facc15">or one wrong report from a hand calculation</text><circle class="move" cx="24" cy="306" r="17" fill="none" stroke="#facc15" stroke-width="2"><animate attributeName="stroke-opacity" values="0;0.9;0" dur="4s" repeatCount="indefinite"/></circle></svg>
+```
+
+**Why it works.** While it waits, the design gathers evidence. If the need appears, the numbers are already there. If it does not, waiting was right and nobody had to win the argument.
+
+**The price.** Somebody has to count. If nobody does, "on hold" is only a "no" without courage.
+
+**When not to use it.** When the honest answer is no. Saying "on hold" to an idea that breaks a rule gives false hope.
+
+Otacília telephoned before writing the sentence. "Your design is good, and today there is no need that would pay for it. I want you to look after the count, because you are the one who will notice first." Aparício did not like it. He agreed to count.
+
 ## How long the text should be
 The right length is what the reader can finish with attention. Three references help, and none is a law.
 
@@ -444,6 +546,33 @@ The act itself helps to explain it. It lists thirteen elements for the study. Th
 
 Three rounds in one government do not prove that the document caused the improvement. The act, the team and the systems also changed over the period, and the 2024 contracts had barely begun when the research ended [@negredo2025, p. 111-112]. What the case lets us say is useful all the same: **a compulsory template improves first whatever can be checked at a glance.** The sentence is ours. If you create a template at your company, put the alternatives among the fields that cannot be missing.
 
+## The room in which one of the piles was wrong
+16 March, forty minutes booked. On the table, the network's seven pages. Cremilda opens: "I read the sheet, I liked it, can we approve?".
+
+Otacília asks: "who opened page 4?". Three hands out of nine. She projects the piles and proposes debating only the yellow one. Odilon agrees, relieved.
+
+Aparício, on video, interrupts. "Number 3 says it is decided: each lab keeps the devices it has. Decided by whom? The one in the hills talks to nothing. If I keep it, I will be typing everything by hand."
+
+Silence. Choice 3 had come out of a directors' meeting. The hill lab was hearing of it now.
+
+### What was at stake
+**Cremilda** had promised the labs that nobody would lose a device. Reopening looked like breaking her word. **Odilon** saw the deadline slipping: connecting an old device was not in the plan for his four people. **Aparício** wanted something small and said something large, "decided by whom?", because it was the first time anyone had listened to him. **Otacília** had placed on the grey pile a choice that held for eleven labs and not for twelve.
+
+### Three ways out, each with a price
+- **Approve all four and sort out the hill lab later.** The fair gets its announcement. Lab 7 joins by typing, which is how swaps happen.
+- **Stop everything until the devices of all twelve labs have been seen.** It is fair to the hill lab. Eleven labs wait for one.
+- **Approve all four for eleven labs and open a question about the seventh.** Nobody stops. The hill lab comes last, and that has to be said aloud.
+
+They chose the third. The record of the meeting fitted in four lines:
+
+*Choices 7, 11, 12 and 15 approved for eleven labs. Choice 3 leaves "already decided": it did not hold for the hill lab. Input 6: how to connect the device at lab 7. Delivered by: Aparício and Odilon, by 30 March. Until then, lab 7 carries on as today.*
+
+**Who gained.** The farmers of eleven labs, with an earlier report. **Who lost.** The hill lab, which waits, and its farmers, who were not in the room. So did the labs that had their own numbering and knew it by heart. **What nobody foresaw.** On visiting the hills, Odilon saw that five of the year's seven swaps had happened **before** the bench, while the packet still had no code. Choice 7, approved in that room, was wrong. What was done about it is in [aula:versaodesign].
+
+Notice what the practice did and what it did not do. The piles did not prevent the mistake. They left it with a number, in plain sight, and so Aparício was able to point at it in one sentence. In the prose draft, he would have said "I didn't like it".
+
+**In one sentence:** the pile does not guarantee that you got it right; it guarantees that someone can say where you got it wrong.
+
 ## A comment is not a vote, and silence is not agreement
 When a document stands open, who turns up? The Brazilian health regulator, Anvisa, has opened its draft rules to public consultation for more than twenty years, and that lets us answer with data.
 
@@ -524,6 +653,126 @@ A culture of documents distributes power, and it is as well to look at who goes 
 **Open.** (1) Who can cancel a group? Rosa, by the 20th. Blocks nothing. With no answer: only the coordinator. (2) Are the 10 places set aside for a network failure enough? Marlene, by the 30th. Blocks the launch. With no answer: 15.
 
 That is about 400 words, with invented numbers. Notice what they allow: disagreeing with each paragraph without having to guess what the team was thinking.
+
+## The network's document, page by page
+The museum's document fitted on one page. The network's has seven, and each answers one question. Read only the titles in bold: they tell the document. The numbers are invented.
+
+**Page 1. I ask for four decisions by 16 March, and the fair can announce the new report.** A single sample record for the network. It costs four people for eleven weeks. It makes worse: each lab loses its own numbering. Reading card: written by the principal; decided by the director of operations; reviewed by the hill lab bench (page 2) and the personal data lead (page 5); state: under discussion. Nothing is asked of the ten other labs now.
+
+**Page 2. A report takes 19 days, and 11 of them are waiting between desks.** Measured in February, on 240 reports from the twelve labs, by the programme team. Seven swapped samples in twelve months, counted from complaints. Swaps that nobody noticed are not in the count.
+
+**Page 3. One new piece among four that already exist.** The figure of the whole. What stays the same: the front desk, the devices, the signature on the report and the paper the farmer takes home.
+
+**Page 4. There are 18 choices, and only four belong to this design.** (7) The sample code is born at the bench, with the lab number in front. (11) The report comes out of the record, and not out of the spreadsheet. (12) Old reports stay on paper, with no typing in. (15) The labs join in two waves. Each brings the option refused and what was good about it.
+
+**Page 5. Of the 23 questions, five still depend on someone.** The table gives who delivers, by when and what holds until it arrives. Example: list of devices; the labs, by 20 March; without it, the lab does not join the first wave.
+
+**Page 6. Three things break, and each has someone to act.** The network goes down; a packet arrives with no name; two reports go out for the same soil. Next to each, the person at each lab who responds.
+
+**Page 7. Automatic advice stays on hold.** Since 9 March. It wakes with 30 requests by hand in one month, or with one wrong report from a hand calculation.
+
+*Who holds each role today: principal, Otacília; director, Cremilda; manager, Odilon; hill lab bench, Aparício; personal data, Custódia.*
+
+There is no task deadline on any page. The dates are those of decisions, snapshots and inputs. The building calendar lives in the plan, with a way to reach it. That way, the delay in week three does not age the design. The price is that whoever asks "when?" opens another page.
+
+The titles state the finding on purpose. In geoscience classes where Michael Alley and colleagues replaced short headings with full sentences, correct answers stood at 79%, against 69% [@alley2006]. Those are lecture slides, and not architecture documents; the classes compared were from different years, and on two of the fifteen questions the full sentence did worse. The gain the author sees is another one, and she has not measured it: read in sequence, the titles reveal when two pages contradict each other.
+
+## The executive sheet comes out of the document, and never the other way round
+Cremilda takes a phone to the fair. She needs a sheet. The temptation is to write something else, more polished. In two weeks there will be two documents.
+
+```svg alt="Seven pages of the document on the left; four of them send one line to the executive sheet on the right" legenda="Four pages feed the sheet, and three do not. All the arrows leave the document. None goes back."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="14" width="170" height="268" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><g transform="translate(24 24) scale(1.1)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></g><text x="60" y="43" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Document</text><text x="200" y="312" font-size="15" text-anchor="middle" fill="#6aaeff">always correct here, on the left</text><rect x="262" y="58" width="126" height="204" rx="10" fill="#3a3214" stroke="#facc15" stroke-width="2"/><g transform="translate(272 66) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h5.697" /><path d="M18 14v4h4" /><path d="M18 11v-4a2 2 0 0 0 -2 -2h-2" /><path d="M8 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M8 11h4" /><path d="M8 15h3" /></g><text x="302" y="84" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Sheet</text><rect x="24" y="62" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="80" font-size="15" text-anchor="start" fill="#e6edf3">1 the ask</text><path d="M170 74H232V112H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 112l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M170 74H232V112H252"/></circle><text x="270" y="117" font-size="15" text-anchor="start" fill="#e6edf3">what I ask</text><rect x="24" y="93" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="111" font-size="15" text-anchor="start" fill="#e6edf3">2 today</text><path d="M170 105H220V150H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 150l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.6s" repeatCount="indefinite" path="M170 105H220V150H252"/></circle><text x="270" y="155" font-size="15" text-anchor="start" fill="#e6edf3">19 days</text><rect x="24" y="124" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="142" font-size="15" text-anchor="start" fill="#a9b7c6">3 the whole</text><rect x="24" y="155" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="173" font-size="15" text-anchor="start" fill="#e6edf3">4 choices</text><path d="M170 167H208V188H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 188l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.2s" repeatCount="indefinite" path="M170 167H208V188H252"/></circle><text x="270" y="193" font-size="15" text-anchor="start" fill="#e6edf3">4 decisions</text><rect x="24" y="186" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="204" font-size="15" text-anchor="start" fill="#a9b7c6">5 questions</text><rect x="24" y="217" width="146" height="25" rx="5" fill="#24466f"/><text x="34" y="235" font-size="15" text-anchor="start" fill="#e6edf3">6 failures</text><path d="M170 229H196V226H252" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 226l-11 -6v12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M170 229H196V226H252"/></circle><text x="270" y="231" font-size="15" text-anchor="start" fill="#e6edf3">what gets worse</text><rect x="24" y="248" width="146" height="25" rx="5" fill="#22303f"/><text x="34" y="266" font-size="15" text-anchor="start" fill="#a9b7c6">7 on hold</text></svg>
+```
+
+The sheet is an **extract**. Each line has an address in the document.
+
+| line on the sheet | page |
+|---|---|
+| I ask for four decisions by 16 March. | 1 |
+| Today a report takes 19 days; in one year, seven described someone else's soil. | 2 |
+| To decide: code at the bench; report from the record; old ones stay on paper; two waves. | 4 |
+| It makes worse: labs lose their own numbering; if the network goes down, the bench stops. | 1 and 6 |
+| *Extract from version 1, of 9 March. If they differ, the document holds.* | footer |
+
+That is fewer than a hundred words. The method has three steps. **Mark** in the document the sentences that would change the director's decision. **Copy** the marked ones, without rewriting the number. **Read** the sheet to someone from outside and see whether they can say what is being asked.
+
+The third step usually sends the author back to the document. If the sentence does not work on the sheet, it did not work on page 2 either. **Repair it there and copy it again.** What happens when somebody corrects only the sheet is told in [aula:doisdesenhos], with a chair who announced a wrong date.
+
+**When not to use it.** If the person deciding really will read the seven pages, the sheet is double work. Ask.
+
+## The same seven pages, blank
+Copy, fill in and delete what does not serve. An empty page, with the reason, is better than a decorated one.
+
+```text
+PAGE 1. I ask for ______ by ______ , and this allows ______ .
+  It costs ______ . It makes ______ worse for ______ .
+  Written by (role): ______   Decides: ______   State: ______
+  Reviews: ______ (page __ ), ______ (page __ )
+  Nothing is asked now of: ______
+
+PAGE 2. Today, ______ (number).
+  Measured on ______ , by ______ . Not in the count: ______
+
+PAGE 3. __ new pieces among __ that already exist.
+  [figure of the whole]   What stays the same: ______
+
+PAGE 4. There are __ choices, and __ belong to this design.
+  Already decided (who, when): ______
+  A rule decides (which): ______
+  Decided here: no. __ . Option refused: ______ . Its merit: ______
+  Set aside: ______ . It would come back if: ______
+
+PAGE 5. Of the __ questions, __ still depend on someone.
+  Record __ + rule __ + input __ + other design __ = __
+  Input: ______ | from: ______ | by: ______ | until then: ______
+
+PAGE 6. __ things break, and each has someone to act.
+  It happens: ______ | response: ______ | who acts: ______
+
+PAGE 7. On hold: ______ , since ______ .
+  Wakes if: ______ (number and period). Who counts: ______
+
+Roles today: ______
+```
+
+## Three chairs in front of the same page
+Page 5 says that five answers depend on other people. The three chairs read the same line and do different things.
+
+| chair | what it does | what it does not do for the others |
+|---|---|---|
+| **principal** (Otacília) | makes sure the question exists, has an owner and does not vanish; goes to see the hill lab | does not promise the building date, nor hand out the hours of Odilon's people |
+| **manager** (Odilon) | puts the inputs in the plan, protects the four people, warns early if one is not coming | does not swap a design choice to fit the deadline without bringing it back |
+| **director** (Cremilda) | chooses between the options, stands by the loss in front of the labs, chases those who owe an input | does not redraw the solution in the room, nor announce before the yes |
+
+The most common confusion goes down one step. The director designs, the principal manages tasks, and the manager decides architecture because nobody else will. Each does it out of goodwill. In the end, no one does the work of their own chair.
+
+**One step up.** If the hill lab only learned of choice 3 inside the room, the defect is not in the page. A director asks what path her decisions travel to reach the twelfth lab.
+
+## What AI does in this document, and what it does not sign
+Write the first version yourself. The part about the machine that reads and writes, above, explains why. After that, there are four good services.
+
+| service | the request | how to check it |
+|---|---|---|
+| find | "list every sentence with *to be defined*, *soon* or a number with no source" | open three from the list and look for one it missed |
+| compare | "does each line of the sheet exist in the document? show the sentence on both sides" | read the pairs; what has no pair leaves the sheet |
+| draft | "turn the 23 notes into question, owner, deadline and effect; leave blank whatever is not written" | count: 23 went in, did 23 come out? |
+| contradict | "here are the problem, the limits and the facts; design from scratch" | **do not show your solution**; compare the two afterwards |
+
+The last one is what the author uses most in an expensive decision. Everyone who has read the draft is already attached to it, including the person who wrote it. Steven Dow and colleagues saw something close with people: those who created several adverts in parallel, before hearing criticism, reached better and more varied results than those who refined one at a time [@dow2010]. They were beginners, making adverts. The step to architecture is ours. And two similar models can be wrong together: agreement between them is not proof.
+
+Reasons written by a machine ask for a caution of their own. On a hundred architecture problems, five models generated justifications. Most of the arguments that specialists had not mentioned were helpful, and between 1.6% and 3.2% could mislead [@zhou2025]. That is little, and it comes with the same fluency as the rest.
+
+**What the person decides and signs:** which pile each choice goes on, what gets worse and for whom, who has not been heard, and the sentence that makes the request. No machine knew that the hill lab had been left out. Aparício knew.
+
+## A four-hour script for next week
+1. **Monday, 45 minutes.** Pick a document of yours in progress. Number the choices and put each on a pile. Mark the "already decided" ones whose date you cannot find.
+2. **Tuesday, 60 minutes.** Gather the questions from messages and margins. Give each one of the four destinations. Add them up.
+3. **Tuesday, 15 minutes.** Write the line "nothing is asked now of". Send it to those people.
+4. **Wednesday, 40 minutes.** Talk to whoever appears most in the questions and has not yet been called. Ask what page 2 gets wrong.
+5. **Thursday, 45 minutes.** Rewrite the titles as findings. Read only the titles aloud.
+6. **Friday, 35 minutes.** Cut the sheet out. Read it to someone from outside and repair **the document**.
+
+That is four hours. If you have only one, do Monday and the line in item 3.
 
 ## Two weeks, from draft to decision
 1. **Day 1.** Write only the questions and the "today" paragraph. If "today" will not come, visit the people who use the system before proposing anything.
@@ -626,6 +875,20 @@ Write the reply to the secretary. More than one conclusion can be defended.
 **Another defensible reply** is to approve in stages: authorise building now for the 31 centres with a connection, on condition that the design for the other 9 is approved before the launch anywhere. It gains time and runs a serious risk: the hard case becomes a permanent exception, and those nine are often the centres that serve the people who live furthest away.
 
 **Marking, from 0 to 10.** Finding the comment closed without an answer and putting it at the centre (2). Not accusing the 26 people or the supplier without proof (2). Noticing that the measurement comes from three centres (1). Demanding real alternatives and naming at least one (2). Recognising what is good and using the work (1). Giving the secretary a decision, with a deadline and a condition (2). Whoever writes "the document is weak, do it again" gets the diagnosis right and helps nobody to decide.
+:::
+
+::: exercicio 6. Add up the destinations
+A document began with 17 questions. The new version says: "7 answered by the record, 4 settled by a rule, 3 became inputs". The list of choices has "already decided: all branches use the same form", with no date. The director wants to approve today. (a) What is missing from the sum? (b) What do you do with the choice that has no date? (c) Write the sentence you would say to the director.
+:::
+
+::: solucao
+(a) 7 + 4 + 3 = 14. Three questions are missing. They may belong to another design, and then they need an address. They may have been deleted. Only a comparison with the old list can say.
+
+(b) With no author and no date, it is not on the right pile. Find out who decided. If you cannot, it moves to the pile under debate, or becomes a question to the branches. Writing "decided" because it seemed agreed is the mistake of choice 3.
+
+(c) One version: "We can approve today what depends only on this table, which is choices 2, 5 and 9. Three questions vanished between versions, and a decision we call made has no owner. I will bring all four answers on Thursday. If any of them changes 2, 5 or 9, I will tell you the same day."
+
+**Marking, from 0 to 5.** Does the sum and does not invent the destination of the three (2). Does not treat the undated choice as a rule (1). Offers something that can be approved now (1). Says what would reopen it (1).
 :::
 
 ## A small study you can actually do
