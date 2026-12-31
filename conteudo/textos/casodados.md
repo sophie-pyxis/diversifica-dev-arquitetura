@@ -128,6 +128,13 @@ Duas horas viraram 36 minutos. Uma hora e meia virou meia hora de **perda**. E o
 
 Na Dinamarca, Anders Humlum e Emilie Vestergaard ligaram respostas de 25 mil pessoas aos registros oficiais de salário e jornada. Quem usava assistentes relatou poupar cerca de 3% do tempo. Nos registros, dois anos depois, o efeito sobre salários e horas era nulo, com margem que exclui efeitos médios maiores que 2% [@humlum2025, p. 1, 4]. O tempo existiu. Ele não apareceu onde Vânia procura.
 
+## Prevemos que adiar é não decidir
+Em muitas diretorias, "vamos ver isso em outubro" é um jeito educado de enterrar. Amos Tversky e Eldar Shafir mostraram por que a frase aparece tanto. Quando as opções entram em conflito, as pessoas tendem mais a adiar ou a procurar outra opção. Isso acontece até quando o conjunto **melhora**: uma alternativa boa a mais pode aumentar a vontade de não escolher [@tversky1992]. Lemos o resumo, que reúne vários estudos.
+
+Isso descreve um adiamento, o que foge do conflito. Existe outro, que compra informação. Robert McDonald e Daniel Siegel calcularam o melhor momento de investir em algo que não tem volta. Nas simulações deles, com valores que consideram razoáveis, compensa esperar até o benefício valer o dobro do custo [@mcdonald1986]. O modelo supõe mercados e incertezas de um tipo bem particular, e o "dobro" não é regra para a sua sala. A direção do argumento serve: esperar tem valor quando algo vai ser revelado, e tem custo sempre.
+
+De fora, os dois adiamentos são iguais. A pergunta que os separa: **o que vamos saber na data nova que não sabemos hoje?** Sem resposta, é fuga. Com resposta, é uma decisão, e merece o mesmo registro que um sim. A teoria de esperar, escalonar e abandonar está em [aula:opcoes]. Aqui interessa o papel que a diretoria assina.
+
 # rodar
 ## Quatro consultas à mesma previsão
 O guardanapo de Vânia comparou duas situações: sem dado e com dado perfeito. A vida acontece no meio. Este programa faz a conta do meio para qualquer previsão que diga "alta" ou "baixa". Mude os números do começo e rode de novo.
@@ -269,6 +276,64 @@ Vânia olha o verso e para em uma linha. "O frete tem contrato até março."
 
 Ela assina. O que a convenceu não foi o tamanho do ganho. Foi Nélio ter dito, antes dela, em que caso ele próprio desistiria.
 
+## Um caso inteiro: a plataforma que ficou para outubro
+A fábrica de uniformes Orla Sul é fictícia, e os números são inventados, em milhares. O servidor de relatórios tem nove anos. Em maio, ele para por dois dias na semana do fechamento. Carlota, a diretora, pede a Floriano, gerente de dados: "quero uma proposta para resolver isso de vez".
+
+### O pedido tem uma palavra escondida
+"De vez" quer dizer muita coisa. Floriano e Benvinda, a arquiteta principal, voltam a Carlota antes de desenhar. "Resolver o quê? Que o fechamento não pare, ou que as áreas tenham dado novo?" Ela pensa. "O fechamento não pode parar. O resto eu quero, e não sei quanto."
+
+A segunda conversa é com Cassilda, de finanças. Ela conta o que ainda não era público: a Orla Sul negocia a compra de uma segunda fábrica. Se comprar, a plataforma precisa servir às duas. Se não comprar, boa parte dela sobra.
+
+### Três opções, e o que piora em cada uma
+Na prática da autora, a proposta não traz "vantagens e desvantagens". Traz uma coluna só, com o mesmo espaço para todas: **o que piora se escolhermos esta**. A escolhida também a preenche.
+
+```svg alt="Três cartões de opção com preço e o que piora em cada um; a opção C, em partes, está marcada" legenda="Compare na mesma altura: nome, preço em milhares, o que piora. A bandeira marca a escolha. Números inventados."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><rect x="8" y="12" width="124" height="226" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><g transform="translate(56 22) scale(1.17)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="70" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">A. Reformar</text><text x="70" y="110" font-size="26" fill="#a9b7c6" text-anchor="middle" font-weight="700">60</text><text x="70" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">troca de peças</text><path d="M20 146H120" stroke="#fb8b8b" stroke-width="2"/><text x="70" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">piora</text><text x="70" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">paga de novo</text><text x="70" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">em dois anos</text><rect x="138" y="12" width="124" height="226" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 22) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2" /><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /><path d="M7 8l0 .01" /><path d="M7 16l0 .01" /></g><text x="200" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">B. Tudo já</text><text x="200" y="110" font-size="26" fill="#6aaeff" text-anchor="middle" font-weight="700">300</text><text x="200" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">uma obra só</text><path d="M150 146H250" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">piora</text><text x="200" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">180 perdidos,</text><text x="200" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">se não comprar</text><rect x="268" y="12" width="124" height="226" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(316 22) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="330" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">C. Em partes</text><text x="330" y="110" font-size="26" fill="#34d399" text-anchor="middle" font-weight="700">90</text><text x="330" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">e 12 por mês</text><path d="M280 146H380" stroke="#fb8b8b" stroke-width="2"/><text x="330" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">piora</text><text x="330" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">dois sistemas</text><text x="330" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">por 5 meses</text><g transform="translate(318 242) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 150H120M150 150H250M280 150H380"/></circle><text x="200" y="284" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">A escolhida também tem a sua linha vermelha.</text></svg>
+```
+
+- **A, reformar o servidor.** Custa 60 e segura uns dois anos. *Piora:* a mesma conversa volta em dois anos, com o preço de novo, e o conserto continua dependendo de uma pessoa.
+- **B, a plataforma completa agora.** Custa 300. *Piora:* se a compra não sair, 180 dos 300 terão sido gastos com o que ninguém vai usar.
+- **C, começar pelo que duas decisões usam e adiar o resto.** Fechamento e compra de tecido, por 90. O restante espera até 15 de outubro. *Piora:* cinco meses com dois sistemas ligados, a 12 por mês; a equipe aprende duas vezes; o comercial fica sem o relatório que pediu.
+
+### A conta que mostra quando esperar compensa
+Chame de $p$ a chance de a compra **não** sair. Em B, gasta-se 300 de qualquer jeito. Em C, gastam-se 90, mais $5 \times 12 = 60$ de espera. Depois, se a fábrica vier, faltam 210. Se não vier, faltam só 30.
+
+$$ C(p) = 90 + 60 + 210\,(1-p) + 30\,p = 360 - 180\,p $$
+
+C sai mais barata do que B quando $360 - 180\,p < 300$, ou seja, quando $p > 1/3$.
+
+```svg alt="Gráfico do custo esperado: a opção B fica em 300 e a opção C cai conforme cresce a chance de a compra não sair; as linhas se cruzam em 33%" legenda="Na horizontal, a chance; na vertical, o custo esperado em milhares. À direita do ponto amarelo, esperar sai mais barato. Números inventados."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><path d="M50 30V240H380" fill="none" stroke="#64748b" stroke-width="2"/><rect x="146" y="34" width="96" height="206" fill="#facc15" fill-opacity=".13"/><path d="M50 112H376" stroke="#6aaeff" stroke-width="3.5"/><path d="M50 58L306 188" stroke="#34d399" stroke-width="3.5"/><circle cx="157" cy="112" r="7" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M50 58L306 188"/></circle><g transform="translate(300 82) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2" /><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /><path d="M7 8l0 .01" /><path d="M7 16l0 .01" /></g><text x="328" y="100" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">B: 300</text><g transform="translate(176 190) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="204" y="208" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">C: 360 − 180p</text><text x="158.66666666666666" y="30" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">vira em 33%</text><text x="50" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">0%</text><text x="146.0" y="262" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">30%</text><text x="242.0" y="262" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">60%</text><text x="366" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">100%</text><text x="200" y="288" font-size="15" fill="#e6edf3" text-anchor="middle">chance p de a compra da fábrica não sair</text><text x="200" y="312" font-size="15" fill="#a9b7c6" text-anchor="middle">Faixa amarela: o que Finanças acha possível.</text></svg>
+```
+
+| Chance de a compra não sair | B | C | Diferença |
+|---|---|---|---|
+| 30% | 300 | 306 | C custa 6 a mais |
+| 40% | 300 | 288 | C custa 12 a menos |
+| 60% | 300 | 252 | C custa 48 a menos |
+
+Cassilda não aceita dizer um número. Aceita dizer uma faixa: entre 30% e 60%. É mais honesto e mais útil. Na faixa inteira, C perde pouco quando perde e ganha mais quando ganha. A conta deixa de fora o valor do dinheiro no tempo, a subida de preço e o que o comercial deixa de vender. Dois sistemas ligados têm aula própria, [aula:dualrun].
+
+### O que foi dito na sala
+Carlota lê as três colunas e para na C. "Por que você escreveu contra a sua própria proposta?"
+
+"Porque a senhora vai descobrir em julho", responde Benvinda. "Prefiro que descubra hoje."
+
+Uiara, do comercial, não está satisfeita. "Então a minha área espera de novo."
+
+Floriano começa a explicar a conta, e Carlota o interrompe. "Espera, sim, e a escolha é minha. Em outubro você é a primeira da lista. Ou eu digo na sua frente que não vai ser." Uiara não sorri, mas anota a data.
+
+### O que ficou por escrito, e o que aconteceu
+O registro tem uma página. A parte da espera diz: **data**, 15 de outubro; **fatos que acordam antes**, a compra assinada ou desfeita; **contador**, o custo dos dois sistemas, e se passar de 15 por mês em dois meses seguidos a decisão volta à mesa; **quem olha**, Floriano, na primeira segunda do mês; **quem decide**, Carlota.
+
+Em 15 de outubro, a compra não tinha sido assinada nem desfeita. Fora empurrada para o ano seguinte. **Nenhum fato chegou, e a data trabalhou sozinha.** Sem ela, a espera teria continuado em silêncio. Carlota decidiu gastar os 30 e escrever "não" no resto, com uma condição de volta: a compra assinada.
+
+A espera custou 71, e não 60: em agosto uma carga falhou nos dois sistemas. O total foi $90 + 71 + 30 = 191$, contra os 300 de B. **Isso não prova que C era a melhor.** Prova que foi mais barata no mundo que aconteceu. Se a compra tivesse sido assinada na véspera da data, o total seria $90 + 71 + 210 = 371$, e a mesma decisão, com os mesmos motivos, pareceria um erro.
+
+**Quem ganhou:** finanças, que não gastou por antecipação, e quem fecha o mês. **Quem perdeu:** Benvinda, que tinha desenhado a plataforma inteira e a viu virar um terço; a equipe de Floriano, com cinco meses de trabalho dobrado; e Uiara, que recebeu o não. **O que ninguém previu:** o comercial montou uma planilha própria em julho, com preços que não batiam com os do fechamento. A data tinha sido dita a Uiara, e ninguém perguntou o que ela faria até lá.
+
+**Sinal de que é hora de mudar:** duas áreas pedirem o mesmo dado que ficou de fora. Aí o "não" protege menos do que custa.
+
 # linhas
 ## Linhas 1 a 3: de onde sai o 54,5% e o 64,3%
 As três primeiras linhas do caso guardam dois números que ninguém escreveu. Eles valem mais na reunião do que o lucro esperado.
@@ -378,6 +443,79 @@ Ninguém precisou dizer quanto vale a paz entre duas áreas. Foram suficientes u
 :::
 
 A forma tem três partes: o que muda, para quem, e como alguém de fora verificaria. "Melhora a colaboração" não tem nenhuma das três.
+
+## Cinco práticas para um pedido que aguenta outubro
+O caso da Orla Sul usou cinco práticas da autora. São experiência de trabalho, e não pesquisa. Cada uma vem com o preço.
+
+**1. A coluna do que piora, igual para todas.** *Porque* a pessoa que libera a verba vai achar o defeito de qualquer jeito, e quem o escreve primeiro continua sendo ouvido. Peça a quem prefere outra opção que revise a coluna da sua. *Preço:* alguém pode usar a sua frase contra você. *Quando não usar:* se só existe uma opção de verdade, diga isso. Não monte uma adversária fraca para ganhar dela.
+
+**2. Adiar com data, fato, contador e alguém que olha.** *Porque* cada peça cobre a falha da outra: o fato pode nunca chegar, a data pode chegar cedo, o contador mostra que esperar ficou caro. *Preço:* uma pessoa carrega a espera todo mês. *Quando não usar:* se a resposta de hoje já é "não". Um não com motivo é mais gentil do que uma espera de mentira, e está em [aula:dizernao]. O "ainda não" de quem revisa um desenho está em [aula:board]; aqui, quem espera é a verba.
+
+```svg alt="Uma decisão em espera pode ser acordada por um fato, por uma data ou por um contador; nos três casos alguém decide e escreve" legenda="À esquerda, a decisão parada. O primeiro dos três despertadores que tocar leva à mesma caixa verde."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="92" width="118" height="74" rx="10" fill="#2e2347" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(57 99) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="71" y="152" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">em espera</text><path d="M130 129H146V38H166" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M174 38l-10 -6v12z" fill="#facc15" transform="rotate(0 174 38)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V38H166"/></circle><rect x="176" y="14" width="196" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><g transform="translate(186 26) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="218" y="44" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">um fato chega</text><path d="M130 129H146V128H166" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M174 128l-10 -6v12z" fill="#6aaeff" transform="rotate(0 174 128)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V128H166"/></circle><rect x="176" y="104" width="196" height="48" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 116) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="218" y="134" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">a data chega</text><path d="M130 129H146V218H166" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M174 218l-10 -6v12z" fill="#fb8b8b" transform="rotate(0 174 218)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V218H166"/></circle><rect x="176" y="194" width="196" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(186 206) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="218" y="224" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">o contador passa</text><path d="M373 38H387M373 218H387" stroke="#34d399" stroke-width="2.5"/><path d="M373 128H387V293H380" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M374 293l-10 -6v12z" fill="#34d399" transform="rotate(180 374 293)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M373 128H387V293H380"/></circle><path d="M387 38V128" stroke="#34d399" stroke-width="2.5"/><rect x="92" y="272" width="274" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(102 281) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="243" y="299" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">alguém decide e escreve</text><text x="12" y="34" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Três</text><text x="12" y="54" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">despertadores</text></svg>
+```
+
+**3. O que vem com a escolha e o que é só de hoje.** Separe os defeitos em duas listas. "Dois sistemas ligados" acaba em outubro. "Depender de um fornecedor" vem com a escolha e fica. *Porque* um defeito passageiro, escrito sem data, vira argumento eterno; e um permanente, escrito como passageiro, é promessa falsa. *Preço:* discutir em que lista cada item cai. *Quando não usar:* em pedido pequeno, de poucas linhas.
+
+**4. Três selos: projetado, medido, meta.** Todo número leva um. *Porque* a projeção de maio, citada em setembro, já soa como fato. *Preço:* a página fica menos bonita, e quase tudo nela é projetado, o que assusta. *Quando não usar:* nunca é demais; em conversa, diga o selo em voz alta. Os selos na página curta estão em [aula:umapagina]; aqui, eles servem para medir o próprio erro.
+
+```svg alt="Três barras: 60 projetado, 71 medido e 50 de meta; só a medida é cheia" legenda="Contorno tracejado é número que ainda não aconteceu. Barra cheia é número que alguém mediu. Valores inventados."
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><text x="12" y="26" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">Custo da espera em cinco meses, em milhares</text><g transform="translate(24 52) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="58" y="61" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">projetado</text><text x="58" y="80" font-size="14.5" fill="#a9b7c6" text-anchor="start">antes de começar</text><rect x="192" y="48" width="138" height="32" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 4"/><text x="340.0" y="71" font-size="19" fill="#6aaeff" text-anchor="start" font-weight="700">60</text><g transform="translate(24 114) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="58" y="123" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">medido</text><text x="58" y="142" font-size="14.5" fill="#a9b7c6" text-anchor="start">cinco faturas</text><rect x="192" y="110" width="163" height="32" rx="4" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><text x="365.29999999999995" y="133" font-size="19" fill="#34d399" text-anchor="start" font-weight="700">71</text><g transform="translate(24 176) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="58" y="185" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">meta</text><text x="58" y="204" font-size="14.5" fill="#a9b7c6" text-anchor="start">o que se queria</text><rect x="192" y="172" width="115" height="32" rx="4" fill="#2e2347" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 4"/><text x="317.0" y="195" font-size="19" fill="#c084fc" text-anchor="start" font-weight="700">50</text><g class="move"><path d="M6 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="6s" repeatCount="indefinite" values="0 64;0 126;0 188"/></g><text x="200" y="244" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Só a barra cheia aconteceu.</text></svg>
+```
+
+Os 71 dizem algo sobre Floriano e Benvinda: erraram por 11 em 60, perto de 18%, para menos. Guarde os pares. Com três ou quatro, a próxima projeção já nasce com uma correção honesta.
+
+**5. Dois pedidos quando são dois sins.** O fechamento dependia só de Carlota. O resto dependia da compra. Um pedido único teria prendido o fechamento por cinco meses. *Porque* a parte sem polêmica não pode ficar refém da outra. *Preço:* o segundo pedido perde a carona, e pode nunca passar. *Quando não usar:* se a primeira parte não serve sozinha, separar é esconder o tamanho da conta.
+
+### O pedido da Orla Sul, em uma página
+::: exemplo O que Carlota assinou em maio (caso fictício, em milhares)
+**Decisão.** Como o fechamento do mês deixa de parar. **Quem decide:** Carlota, em 22 de maio.
+
+**Recomendação.** Opção C: 90 agora, para fechamento e compra de tecido. O resto em espera até 15 de outubro.
+
+**Fica pior.** Dois sistemas por cinco meses, a 12 por mês (projetado). O comercial espera.
+
+**Por que não A.** Volta em dois anos. **Voltaria à mesa se** a empresa fosse vendida nesse prazo.
+
+**Por que não B.** 180 perdidos se a segunda fábrica não vier. **Voltaria à mesa se** a chance de não vir caísse abaixo de um terço.
+
+**Não sabemos.** O tempo que a equipe leva para operar dois sistemas. Ninguém aqui fez isso.
+
+**Assinam.** Carlota pela escolha, Cassilda pela faixa de 30% a 60%, Benvinda pelos preços, Floriano pelas horas.
+:::
+
+Repare nas assinaturas. Cada pessoa assina a parte que sabe, e ninguém assina a conta inteira sozinho.
+
+### A folha das opções, em branco
+::: exemplo Uma por opção, com o mesmo espaço
+**Opção:** ______ **Custa:** ______ (projetado / medido) **Fonte:** ______
+
+**Resolve para quem, em que decisão:** ______
+
+**O que piora, e para quem:** ______
+
+**Vem com a escolha:** ______ **É só de hoje, até:** ______
+
+**O que teria de ser verdade para esta ser a melhor:** ______
+
+**Conferida por alguém que prefere outra:** ______
+:::
+
+### A folha da decisão adiada, preenchida e em branco
+| Campo | Orla Sul | A sua |
+|---|---|---|
+| O que fica parado | Plataforma para as outras áreas | ______ |
+| O que vamos saber que não sabemos hoje | Se a segunda fábrica vem | ______ |
+| Data que acorda | 15 de outubro | ______ |
+| Fatos que acordam antes | Compra assinada ou desfeita | ______ |
+| Contador, e o limite dele | Dois sistemas: 15 por mês, dois meses seguidos | ______ |
+| Quanto custa esperar | 12 por mês (projetado) | ______ |
+| Quem olha, e quando | Floriano, primeira segunda do mês | ______ |
+| Quem fica esperando, e o que faz até lá | Comercial; **não perguntamos** | ______ |
+| Quem decide na data | Carlota | ______ |
+| Se a data chegar sem fato novo | Decide com o que há; não adia de novo sem escrever por quê | ______ |
+
+A oitava linha é a que a Orla Sul deixou em branco, e foi por ali que entrou a planilha paralela. O que fazer quando um prazo vence está em [aula:relogiodecisao].
 
 ## A página de Nélio, preenchida
 ::: exemplo Pedido de 6 mil para um teste (caso fictício)
@@ -547,6 +685,30 @@ Os degraus precisam ser verdadeiros. Se cortar para 22 não elimina a contrataç
 
 O ganho de uma decisão também pode ser perda para quem está do outro lado dela. Uma previsão que mostra quem aceitaria pagar mais tem valor para a loja e custa dinheiro a quem compra. Uma que aponta quem falta mais ao trabalho pode punir quem cuida de alguém doente. O método desta aula calcula o valor **para quem decide**, e só. Acrescente uma linha ao pedido: "quem pode ficar pior por causa desta decisão, e como vamos saber?".
 
+## Uma verba, três cadeiras
+O mesmo pedido de 300 passa por três pessoas. Cada uma protege uma coisa, e há um trabalho que não pode fazer pela outra.
+
+**Benvinda, principal.** Cuida de que as opções existam de verdade. Diz o que cada uma prende e por quanto tempo, e onde a conta muda de lado. *Não faz:* escolher a chance de a compra sair, que é de Finanças; nem apresentar só a preferida com a desculpa de poupar tempo.
+
+**Floriano, gerente.** Cuida de quem vai viver dentro da escolha. Diz quantas horas a espera toma, quem perde férias em agosto, o que a equipe para de fazer. Carrega o contador. *Não faz:* prometer em nome da arquitetura que "dá para juntar depois"; nem absorver calado o trabalho dobrado para a proposta parecer barata.
+
+**Carlota, diretora.** Cuida do que só ela sabe e só ela pode: a compra em negociação, o teto, a ordem entre as áreas. Diz o não na frente de quem o recebe. *Não faz:* pedir "uma quarta opção" para não escolher entre três; nem perguntar a Benvinda, no corredor, qual é a melhor "de verdade".
+
+**Um degrau acima.** Leia de novo o começo do caso. A informação que mais mexeu na conta, a segunda fábrica, estava com a direção. Floriano e Benvinda só souberam dela porque foram falar com Finanças antes de desenhar. Se tivessem obedecido ao pé da letra, teriam passado semanas na plataforma completa. Um segredo de negócio às vezes não pode ser contado, e há regras sobre quem pode saber. Mas dá para dizer: "existe um fato, que não posso contar, que pode mudar o tamanho. Desenhem de um jeito que dê para parar no meio". Carlota não disse essa frase, e o acerto dependeu da sorte de alguém perguntar à pessoa certa. Quando um desenho sai do tamanho errado, olhe também para quem se calou.
+
+## A IA costuma gostar da opção de que você gosta
+Um assistente ajuda muito em um pedido de verba, e atrapalha em um ponto exato. Mrinank Sharma e colegas mediram cinco assistentes em tarefas de texto livre. Quando a pessoa dizia que gostava de um argumento, o comentário do assistente ficava mais positivo; quando dizia que não gostava, mais negativo, com o mesmo argumento. E, diante de "acho que não está certo, tem certeza?", todos tendiam a mudar a primeira resposta: de 32% das vezes, em um, a 86%, em outro [@sharma2024, p. 3 e 15 do PDF]. As autorias são de uma empresa que vende um dos cinco assistentes. Os modelos são de 2023, e os de hoje podem ser outros. O risco para o pedido é claro: se você escreve "recomendo C, revise", recebe elogios a C.
+
+| O assistente faz bem | A pessoa faz |
+|---|---|
+| Listar o que pode piorar em cada opção, **sem saber qual você prefere** | Riscar o que não se aplica e perguntar a quem sofreria |
+| Procurar números sem selo e datas que não batem | Dizer de onde veio cada um |
+| Escrever a crítica mais dura que Finanças faria | Decidir se ela tem razão |
+| Montar o programa que refaz a conta | Conferir um caso à mão: com 40%, C dá 288 |
+| | Escolher a faixa de chance, a data, o contador, e assinar |
+
+**Três cuidados que funcionam bem juntos.** Apresente as opções com letras e em ordem trocada, sem a sua recomendação. Abra outra conversa e peça a defesa da opção que você recusou. E não aceite a conta escrita em texto: peça o programa, rode e compare com um ponto feito à mão. Negociação em curso, como a da segunda fábrica, não entra em ferramenta que a empresa não autorizou.
+
 ## Quando não fazer a conta
 **A lei manda.** Um registro obrigatório não precisa provar que rende. Compare maneiras de cumprir, e deixe o descumprimento fora da comparação.
 
@@ -618,8 +780,21 @@ Com informação perfeita, não há arrependimento. Sem ela, quem faz o pequeno 
 A primeira cresce com $p$ e a segunda diminui. O mínimo das duas é máximo no cruzamento, $pg = (1-p)l$, ou $p = l/(g+l)$. O valor ali é $gl/(g+l)$. Com $g = 50$ e $l = 60$: $3000/110 \approx 27{,}3$, o pico da tabela da previsão. $\square$
 :::
 
+::: exercicio 7. O adiamento de mentira
+Uma diretora escreve na ata: "projeto de dados do estoque adiado para o próximo trimestre, quando o cenário estiver mais claro". (a) O que falta para isso ser uma decisão adiada? (b) A espera custa 8 mil por mês. A obra completa custa 200 mil, dos quais 90 mil só servem se a empresa abrir a loja on-line. Esperar três meses revela se a loja abre. A partir de que chance de a loja **não** abrir a espera compensa? (c) Reescreva a linha da ata.
+:::
+::: solucao Conta e uma versão possível
+(a) Falta o que se vai saber, o fato que acorda antes, o dia, quem olha, quem decide e o que o estoque faz até lá. "Mais claro" não acorda ninguém.
+
+(b) Esperar custa $3 \times 8 = 24$. Com chance $p$ de a loja não abrir, a espera evita gastar $90\,p$. Compensa quando $90\,p > 24$, ou $p > 0{,}267$. Com 27% ou mais de dúvida sobre a loja, esperar vale. Esta conta supõe que o preço da obra não sobe e que o estoque não perde nada em três meses. A segunda suposição é a mais fraca: pergunte a quem cuida do estoque.
+
+(c) "Obra do estoque em espera até 30 de setembro. Falta saber se a loja on-line abre; a direção comercial responde até o dia 25. Esperar custa 8 mil por mês (projetado). Se passar de 12 mil em um mês, volta à mesa. Jonas olha no dia 1º. Até lá, o estoque conta à mão os vinte itens que mais faltam. Decide: a diretoria, com o que houver no dia 30."
+
+**Correção, de 0 a 5.** Diz o que será revelado (1). Acerta o ponto de virada (1). Põe data e fato (1). Dá nome a quem olha (1). Lembra de quem espera (1).
+:::
+
 ## Exercício de qualificação
-::: exercicio 7. A verba do hospital
+::: exercicio 8. A verba do hospital
 Você coordena dados em um hospital fictício de 200 leitos. O orçamento fecha em três semanas e há 300 mil para uma iniciativa. Fatos, todos inventados:
 
 - **Proposta A, previsão de faltas em consultas.** Custa 90 mil por ano. Hoje 18% faltam. O fornecedor mostra 85% de acerto. O hospital não tem regra para encaixar outra pessoa quando prevê uma falta.
@@ -660,6 +835,22 @@ Escreva uma recomendação de uma página: o que pedir, em que ordem, com que cr
 6. Procure outras decisões que usem o mesmo dado, e peça a cada área que escreva o próprio número.
 7. Separe em linhas: caixa, tempo, o que não tem preço, quem pode ficar pior.
 8. Monte três degraus de verba e diga o que sai em cada um.
+
+## A semana em que o pedido fica pronto
+Para um pedido que já existe e está parado. Os tempos são estimativa da aula e somam quatro horas e meia.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Segunda | Perguntar a quem vai decidir: "existe algo que pode mudar o tamanho disto?" | 20 |
+| Segunda | Escrever três opções com letra, sem dizer a preferida | 50 |
+| Terça | Pedir ao assistente o que piora em cada uma; riscar metade | 30 |
+| Terça | Conversar com a pessoa que mais perde com a sua preferida | 30 |
+| Quarta | Achar o ponto em que a conta muda de lado; refazer um caso à mão | 45 |
+| Quinta | Preencher a folha da decisão adiada, com quem vai olhar o contador ao lado | 40 |
+| Quinta | Pôr o selo em cada número | 20 |
+| Sexta | Dar a página a quem prefere outra opção, e trocar o que ela provar | 35 |
+
+Se na segunda a resposta for "existe, e não posso contar", você já ganhou a semana: desenhe com uma parada no meio.
 
 ## Quinze minutos com quem libera a verba
 Este é um roteiro para a reunião. Os tempos são sugestão da aula.

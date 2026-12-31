@@ -58,6 +58,23 @@ São onze pessoas, ouvidas com um método interpretativo que inclui desenhos e s
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="12" width="376" height="54" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><ellipse cx="44" cy="39" rx="17" ry="11" fill="none" stroke="#34d399" stroke-width="2.5"/><circle cx="44" cy="39" r="5" fill="#34d399"/><text x="74" y="35" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">mudou a escolha</text><text x="74" y="56" font-size="15" text-anchor="start" fill="#34d399">a folha vê</text><rect x="12" y="76" width="376" height="54" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><ellipse cx="44" cy="103" rx="17" ry="11" fill="none" stroke="#6aaeff" stroke-width="2.5"/><circle cx="44" cy="103" r="5" fill="#6aaeff"/><text x="74" y="99" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">poderia ter mudado</text><text x="74" y="120" font-size="15" text-anchor="start" fill="#6aaeff">a folha vê, se há limite</text><rect x="12" y="140" width="376" height="54" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="7 5"/><ellipse cx="44" cy="167" rx="17" ry="11" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M28 183L60 151" stroke="#c084fc" stroke-width="2.5"/><text x="74" y="163" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">mudou o modo de pensar</text><text x="74" y="184" font-size="15" text-anchor="start" fill="#c084fc">a folha quase não vê</text><rect x="12" y="204" width="376" height="54" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><ellipse cx="44" cy="231" rx="17" ry="11" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M28 247L60 215" stroke="#fb8b8b" stroke-width="2.5"/><text x="74" y="227" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">estava na cabeça</text><text x="74" y="248" font-size="15" text-anchor="start" fill="#fb8b8b">a folha não vê</text><text x="200" y="288" font-size="15" text-anchor="middle" fill="#facc15">Olho cortado: o roteiro é cego ali.</text></svg>
 ```
 
+## A outra metade da pergunta: quem escolheu?
+Nilza descobre se o dado mudou a escolha. Falta uma coluna na folha, e ela aparece quando o assunto é a própria casa dos dados. **De quem foi a escolha?** Uma plataforma está cheia de decisões que ninguém lembra de ter tomado: de quanto em quanto tempo o dado chega, por quantos anos fica guardado, quem pode vê-lo, qual das duas contas é a oficial.
+
+Na prática da autora, cada escolha recebe um de três carimbos.
+
+- **Pessoa.** Alguém escolheu, com papel e data. "A gerente de lojas, em março."
+- **Regra.** Uma norma da casa ou uma lei respondeu. O carimbo diz qual, e alguém abre o texto para conferir se ela diz mesmo aquilo.
+- **Ninguém.** Veio marcado na ferramenta, ou quem construiu precisou seguir e seguiu. Não é acusação: quem construiu preencheu um vazio que outra pessoa deixou.
+
+```svg alt="Uma pergunta, quem escolheu, se abre em três respostas: uma pessoa, uma regra ou ninguém" legenda="Leia de cima para baixo e siga o ponto. Cada escolha recebe um dos três carimbos. A cor de cada um volta na figura seguinte."
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><g transform="translate(120 23) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="212" y="41" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quem escolheu?</text><path d="M200 58V80H72V104" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M72 112l-10 -6v12z" fill="#34d399" transform="rotate(90 72 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V80H72V104"/></circle><rect x="12" y="114" width="120" height="112" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(58 122) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="72" y="172" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">Pessoa</text><text x="72" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">papel e</text><text x="72" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">data</text><path d="M200 58V104" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 112l-10 -6v12z" fill="#6aaeff" transform="rotate(90 200 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V104"/></circle><rect x="140" y="114" width="120" height="112" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 122) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="200" y="172" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">Regra</text><text x="200" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">qual, e o que</text><text x="200" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">ela diz</text><path d="M200 58V80H328V104" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M328 112l-10 -6v12z" fill="#f472b6" transform="rotate(90 328 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V80H328V104"/></circle><rect x="268" y="114" width="120" height="112" rx="10" fill="#3d2036" stroke="#f472b6" stroke-width="2.5"/><g transform="translate(314 122) scale(1.17)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="328" y="172" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">Ninguém</text><text x="328" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">veio pronto</text><text x="328" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">na ferramenta</text><text x="200" y="256" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Escreva a origem ao lado da escolha.</text><text x="200" y="278" font-size="15" fill="#a9b7c6" text-anchor="middle">A terceira é a que ninguém defende.</text></svg>
+```
+
+**Por que funciona.** Quem dirige gasta a atenção no terceiro carimbo, onde moram as surpresas. **O preço** é uma linha a mais em cada registro, e uma conversa desconfortável na primeira vez. **Não use** em escolha que nasce e morre dentro de uma peça, como o nome de um arquivo. O carimbo na hora de decidir, com um assistente ao lado, está em [aula:resolvidorisco]; aqui ele serve para olhar para trás.
+
+O terceiro carimbo tem força própria. Jon Jachimowicz e colegas reuniram 58 estudos sobre opções que já vêm marcadas, com 73.675 participantes somados. As pessoas ficam mais com a opção marcada, com efeito médio de d = 0,68, e o tamanho varia muito: há estudos sem efeito e dois com efeito contrário [@jachimowicz2019]. São escolhas de consumo, saúde e meio ambiente, e não de plataforma. Levar isso para a tela de configuração é inferência da aula. A pergunta que ela deixa é boa mesmo assim: quem marcou a opção que estamos pagando?
+
 ## O que fica com as aulas vizinhas
 Por que um número que não pode mudar a escolha vale zero, com a prova, está em [aula:cultura]. O prazo e a qualidade do dado estão em [aula:metricadado]. Como desenhar o painel é assunto de [aula:execpainel]. O que fazer com o painel que ninguém usa fica para [aula:vaidade]. Esta aula cuida de uma tarefa só: **descobrir, com poucas conversas e sem se enganar, se o dado mudou alguma escolha.**
 
@@ -230,6 +247,58 @@ Nos tribunais da Virgínia, o peso da pontuação nas sentenças foi **caindo** 
 
 Uma repetição por semestre, com outras cinco decisões, custa as mesmas sete horas e responde a uma pergunta que a primeira rodada não alcança: o uso está crescendo ou virando costume? Guarde a folha antiga. Comparar duas folhas de cinco não prova tendência; mostra quais relatórios sumiram das respostas, e por eles começa a próxima conversa.
 
+## Um caso inteiro: a fatura que ninguém tinha escolhido
+A Casa Caravela vende material de construção em 26 lojas. É fictícia, e todos os números são inventados. Em março, Cordélia assume a diretoria de operações e dados. Na segunda semana recebe a fatura da plataforma: eram 40 mil por mês em setembro, são 64 mil agora.
+
+### O pedido
+Na primeira reunião ela pergunta: "quem escolheu isto?". Estevão, gerente de dados, olha para Feliciana, a arquiteta principal. Feliciana olha para Honorato, que construiu as cargas. Ninguém mente. Ninguém sabe.
+
+Cordélia tem três caminhos, e cada um piora alguma coisa.
+
+| Caminho | Ganha | Piora |
+|---|---|---|
+| Mandar cortar 30% até abril | Rapidez, e um número para mostrar | Corta às cegas; o que sustenta uma loja sai junto com o que ninguém usa |
+| Contratar uma auditoria | Olhar de fora | Dois meses, e a equipe aprende que é suspeita |
+| Rastrear as cinco escolhas que mais pesam | Mostra escolha e origem ao mesmo tempo | Seis horas de gente ocupada, e o risco de virar caçada |
+
+Ela fica com o terceiro e diz por que em voz alta: "quero saber como a gente decide. Quem decidiu mal comigo aqui na semana que vem sou eu". Aqui não houve sorteio. A pergunta era sobre uma fatura, e Estevão pegou os cinco maiores aumentos. Isso responde "de onde veio o dinheiro", e não "como a Casa Caravela decide em geral".
+
+### O que as cinco conversas mostraram
+```svg alt="Barras com cinco escolhas que somam 24 mil: estoque a cada hora 14, cliques 5, segunda ferramenta 3, previsão 2, duas definições zero" legenda="O comprimento é o aumento mensal, em milhares; a cor é o carimbo de origem. Números inventados."
+<svg viewBox="0 0 400 342" font-family="system-ui"><rect width="400" height="342" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">De 40 para 64 mil por mês: quem escolheu?</text><g transform="translate(24 48) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="56" y="65" font-size="15" fill="#e6edf3" text-anchor="start">Estoque a cada hora</text><rect x="222" y="48" width="126" height="24" rx="4" fill="#f472b6"/><text x="356" y="66" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">+14</text><g transform="translate(24 92) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="56" y="109" font-size="15" fill="#e6edf3" text-anchor="start">Oito anos de cliques</text><rect x="222" y="92" width="45" height="24" rx="4" fill="#6aaeff"/><text x="275" y="110" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">+5</text><g transform="translate(24 136) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="56" y="153" font-size="15" fill="#e6edf3" text-anchor="start">Segunda ferramenta</text><rect x="222" y="136" width="27" height="24" rx="4" fill="#34d399"/><text x="257" y="154" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">+3</text><g transform="translate(24 180) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></g><text x="56" y="197" font-size="15" fill="#e6edf3" text-anchor="start">Previsão de promoção</text><rect x="222" y="180" width="18" height="24" rx="4" fill="#34d399"/><text x="248" y="198" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">+2</text><g transform="translate(24 224) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="56" y="241" font-size="15" fill="#e6edf3" text-anchor="start">Duas “lojas ativas”</text><rect x="222" y="224" width="3" height="24" rx="4" fill="#f472b6"/><text x="233" y="242" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">0</text><g class="move"><path d="M6 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="7.5s" repeatCount="indefinite" values="0 60;0 104;0 148;0 192;0 236"/></g><g transform="translate(14 278) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="44" y="296" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">ninguém</text><g transform="translate(144 278) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="174" y="296" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">regra</text><g transform="translate(262 278) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="292" y="296" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">pessoa</text><text x="200" y="328" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">A maior fatia não tinha autora.</text></svg>
+```
+
+| Escolha | Aumento por mês | Dado na mesa? | Carimbo |
+|---|---|---|---|
+| Estoque atualizado a cada hora | 14 mil | Nenhum | Ninguém: era a opção marcada na ferramenta |
+| Oito anos de cliques do site | 5 mil | "A regra manda" | Regra, lida pela metade: ela falava das notas de venda |
+| Segunda ferramenta de relatórios | 3 mil | Duas semanas de reclamações | Pessoa: Estevão, para a região sul não parar |
+| Previsão de promoções | 2 mil | Teste em quatro lojas, com limite combinado antes | Pessoa: a diretora anterior, com registro |
+| Duas contas de "loja ativa" | zero | Cada equipe tinha a sua | Ninguém: duas analistas, sem saber uma da outra |
+
+A soma dá os 24 mil. Só a quarta linha tem o trio completo: dado, limite e pessoa. A quinta não custa nada na fatura e custou a pior meia hora do conselho, quando dois slides trouxeram 26 e 23 lojas ativas.
+
+### O que foi dito na sala
+Honorato fala primeiro. "A tela pedia um intervalo. Já vinha uma hora marcada. Perguntei no grupo, ninguém respondeu, e eu tinha outras nove cargas para entregar." Estevão se mexe na cadeira: a pergunta tinha sido para ele.
+
+Cordélia não procura a mensagem. Pergunta às lojas: "que escolha muda se o estoque chegar de hora em hora?". A resposta vem de quem repõe: uma só, o pedido das 14h ao depósito.
+
+Feliciana traz três preços em vez de uma recomendação. Uma vez por dia, como antes: aumento zero. Quatro vezes: 1,8 mil. Vinte e quatro: 14 mil. A conta supõe que cada execução custa o mesmo, e ela diz isso. São 23 execuções a mais por 14 mil, cerca de 0,61 mil cada, e três a mais custam 1,8.
+
+"Quatro", diz a gerente de reposição. "Com uma às 13h30."
+
+### O que ficou por escrito
+Cinco linhas, uma por escolha: o que vale, quem decidiu, com que dado, quando se olha de novo. A do estoque ficou assim: "Quatro cargas por dia, uma às 13h30. Decidiu: gerência de reposição, 20 de março. Motivo: pedido das 14h. Preço: 1,8 mil a mais que uma carga. Rever em setembro, ou se outra decisão do dia precisar do número".
+
+A economia foi de 12,2 mil por mês. O histórico de cliques foi para uma conversa com quem cuida da proteção de dados, porque guardar por engano também é guardar dado de gente.
+
+### Quem ganhou, quem perdeu, o que ninguém previu
+Ganhou a reposição, que passou a ter um horário feito para ela. Ganhou Honorato, que deixou de ser a única explicação. **Perdeu** a loja da serra: ela usava a carga das 10h para ligar a um fornecedor que fecha ao meio-dia. Ninguém a ouviu, porque a pergunta foi feita às gerências, e não às lojas. Ganhou uma carga extra, com data para rever. Perdeu também Estevão, que teve o silêncio dele contado na frente da chefe nova. Cordélia falou com ele no mesmo dia, a sós, sobre o canal de perguntas, e não sobre a mensagem.
+
+O que ninguém previu veio depois. Com a lista de quem decide na parede, onze pedidos subiram para Cordélia em uma semana. As pessoas tinham entendido que decidir ficou perigoso. Foi preciso escrever também **o que não sobe**.
+
+**Sinal de que é hora de mudar:** se mais de um terço das escolhas do mês subir, a lista está errada, e não as pessoas. O um terço é regra de bolso desta aula.
+
 # linhas
 ## O roteiro inteiro, na ordem em que protege
 A primeira passada mostrou as conversas prontas. Aqui está o roteiro com as razões. A ordem não é estética: cada passo evita que o anterior contamine o seguinte.
@@ -395,6 +464,75 @@ Para cinco decisões, calcule: uma hora para a lista e o sorteio, dez minutos de
 
 Pare antes se a primeira conversa mostrar um problema que alguém quer consertar. Foi o que aconteceu com Ivo. Um diagnóstico completo, entregue depois que a vontade passou, vale menos que um conserto feito com a pessoa ainda incomodada.
 
+## Quem decide o quê sobre dados e plataforma
+Depois do caso, a Casa Caravela precisava de uma folha para a escolha seguinte. Tom van Eijk e colegas mostram o tamanho do assunto. Eles leram 43 textos de praticantes sobre plataformas de dados de autosserviço, ouviram seis especialistas e catalogaram seis grandes decisões, com 55 opções [@vaneijk2024, p. 2]. O catálogo diz **o que** há para escolher. O nome de quem escolhe em cada casa fica por sua conta.
+
+```svg alt="Seis assuntos de dados e plataforma, cada um com um só papel que decide" legenda="Escolha o assunto à esquerda e ande para a direita. A mesma cor é o mesmo papel. Quem é ouvido e o que faz subir estão na tabela."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><text x="44" y="24" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="700">Assunto</text><text x="222" y="24" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="700">Quem decide</text><rect x="16" y="36" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="36" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 43) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /><path d="M3 10h18" /><path d="M10 3v18" /></g><text x="57" y="60" font-size="14.5" fill="#e6edf3" text-anchor="start">Sentido do número</text><text x="222" y="60" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">dona do dado</text><rect x="16" y="80" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="80" width="5" height="38" rx="2" fill="#34d399"/><g transform="translate(27 87) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="57" y="104" font-size="14.5" fill="#e6edf3" text-anchor="start">Ritmo de chegada</text><text x="222" y="104" font-size="14.5" fill="#34d399" text-anchor="start" font-weight="700">quem usa, com preço</text><rect x="16" y="124" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="124" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 131) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="57" y="148" font-size="14.5" fill="#e6edf3" text-anchor="start">Dado de pessoas</text><text x="222" y="148" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">dona do dado</text><rect x="16" y="168" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="168" width="5" height="38" rx="2" fill="#c084fc"/><g transform="translate(27 175) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054" /><path d="M4 20l3.5 -3.5" /><path d="M15 4l-3.5 3.5" /><path d="M20 9l-3.5 3.5" /></g><text x="57" y="192" font-size="14.5" fill="#e6edf3" text-anchor="start">Ferramenta nova</text><text x="222" y="192" font-size="14.5" fill="#c084fc" text-anchor="start" font-weight="700">principal</text><rect x="16" y="212" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="212" width="5" height="38" rx="2" fill="#facc15"/><g transform="translate(27 219) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="57" y="236" font-size="14.5" fill="#e6edf3" text-anchor="start">Gasto do mês</text><text x="222" y="236" font-size="14.5" fill="#facc15" text-anchor="start" font-weight="700">gerente, até o teto</text><rect x="16" y="256" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="256" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 263) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="57" y="280" font-size="14.5" fill="#e6edf3" text-anchor="start">O que se desliga</text><text x="222" y="280" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">dona do dado</text><g class="move"><path d="M2 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="9s" repeatCount="indefinite" values="0 55;0 99;0 143;0 187;0 231;0 275"/></g><text x="200" y="324" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Uma linha, uma pessoa que decide.</text></svg>
+```
+
+A folha preenchida tem quatro colunas. A última é a que evita a fila.
+
+| Assunto | Decide | É ouvido antes | Sobe quando |
+|---|---|---|---|
+| O que um número quer dizer | A dona do dado, na área | Quem usa o número | Duas áreas não concordam em dez dias úteis |
+| De quanto em quanto tempo o dado chega | Quem usa, com o preço à vista | Gerência da plataforma | O preço passa do teto do mês |
+| Quem vê dado de pessoas | A dona do dado | Quem cuida da proteção de dados | O uso é novo, ou o dado sai da empresa |
+| Que ferramenta entra | A principal | Equipes, segurança, compras | Prende por mais de um ano, ou repete algo que já existe |
+| Quanto se gasta por mês | A gerência, até o teto | Finanças | Passa do teto |
+| O que se desliga | A dona do dado | Quem leu nos últimos 90 dias | Não há cópia do que vai sumir |
+
+Prazos e tetos são da casa fictícia. Copie as colunas e troque os números. A diferença entre dona, quem guarda e quem cuida do produto está em [aula:papeldado]; as siglas para repartir decisões, em [aula:quemdecide]; quem pode aceitar um risco, em [aula:alcada].
+
+**Quatro práticas da autora sustentam essa folha.**
+
+**Procurar a regra que ninguém escreveu.** Toda casa obedece a regras sem registro: "relatório novo passa pela Feliciana". Pergunte a três pessoas "o que você nunca faria aqui sem avisar alguém?" e escreva o que se repetir. *Porque* a regra invisível é cobrada de quem acabou de chegar. *Preço:* parte do que aparece é costume ruim, e escrevê-lo dá a ele uma dignidade que não merecia. *Não use* em assunto que ainda está em disputa: aí é discussão, e não registro.
+
+**Dizer o que obriga a perguntar, em cinco motivos.** Dinheiro acima do teto, dado de gente, acesso, algo fora do time que não se desfaz, exceção a uma regra. O resto se decide e se anota. *Porque* a pergunta deixa de ser "é importante?", que sempre dá sim. *Preço:* de vez em quando alguém decide sozinho algo que você teria escolhido de outro jeito. *Não use* antes de existir um lugar para anotar.
+
+**Quem quer mais depressa traz a decisão.** O ritmo padrão é o mais lento que atende. Para acelerar, a área diz que escolha muda, em que horário, e aceita o preço. *Porque* "tempo real" soa bem e quase ninguém o contesta. *Preço:* uma área com motivo justo e pouca prática de escrever pode desistir. Ajude-a a escrever. *Não use* para alerta de segurança de pessoas.
+
+**Uma casa para cada pergunta.** As duas contas de "loja ativa" pedem uma quarta prática. Cada pergunta que a direção repete ganha um endereço: um lugar em que o número é calculado, e só ele. As outras telas leem o resultado publicado.
+
+| Pergunta | Onde se calcula | Quem lê dali |
+|---|---|---|
+| Quantas lojas estão ativas? | Cadastro de lojas; ativa é a que vendeu nos últimos 30 dias | Conselho, expansão, folha de pagamento |
+| Quanto custou a plataforma no mês? | Fatura já fechada, por carga | Gerência, finanças, painel da diretoria |
+
+*Porque* dois cálculos do mesmo nome sempre se separam, e isso costuma acontecer na frente de alguém importante. *Preço:* a expansão contava também as lojas em obra e perdeu essa conta; ganhou outra, com outro nome, "lojas em abertura". *Não use* para juntar perguntas que só se parecem. Como investigar qual das duas vale está em [aula:conflitonumero].
+
+### Quando a folha vira cerca
+A folha também dá poder. "Quem decide é a principal" pode querer dizer "pergunte a ela" ou "nem tente". Três sinais mostram que ela mudou de função: pedidos chegam prontos e voltam sem motivo; a coluna "é ouvido" é preenchida depois da decisão; o mesmo papel decide em mais da metade das linhas. Na folha da Casa Caravela, a dona do dado aparece em três das seis. É muito para uma pessoa e pouco para um papel que muda de área em área. Se for sempre a mesma pessoa, a folha criou um gargalo com moldura.
+
+### As duas folhas em branco
+Copie. A primeira serve para o passado, e a segunda, para o que vem.
+
+::: exemplo Folha das cinco escolhas
+**Escolha:** ______ **Quanto pesa por mês:** ______
+
+**O que se queria antes, e como sabemos:** ______
+
+**Dado na mesa:** ______ **Que valor teria mudado a escolha:** ______
+
+**Carimbo:** pessoa (papel e data) / regra (qual, conferida por quem) / ninguém
+
+**Quem sente se mudar, e já foi ouvido:** ______
+
+**O que vale a partir de hoje:** ______ **Rever em, ou se:** ______
+:::
+
+::: exemplo Folha de quem decide
+**Assunto:** ______ **Decide** (um papel só): ______
+
+**É ouvido antes:** ______ **É avisado depois:** ______
+
+**Sobe quando:** ______ **Para quem:** ______ **Responde em:** ______ dias
+
+**Não sobe:** ______
+
+**Conferido com quem executa em:** ______
+:::
+
 # quebre
 ## "Mudou depois de" não é "mudou por causa de"
 A primeira passada terminou com esse aviso, e a pesquisa médica mostra o tamanho dele. O registro do exame de memória é um dos maiores estudos desse tipo já feitos. Os próprios autores escreveram que a falta de grupo de comparação limita atribuir as mudanças ao exame [@rabinovici2019].
@@ -458,6 +596,40 @@ Quatro proteções, que são proposta desta aula:
 - **Relate decisões, e não pessoas.** Em uma empresa pequena, "a decisão do preço" já identifica Ivo. Combine com ele o texto.
 - **Comece por uma decisão da chefia.** Se a diretora abre a própria escolha primeiro, a pergunta deixa de ser fiscalização. Sorteie também entre as decisões dela.
 - **Aceite "não me lembro".** É a resposta mais honesta que alguém pode dar sobre uma intenção de três semanas atrás.
+
+## A mesma fatura, lida de três cadeiras
+Volte ao dia em que os 64 mil chegaram. Três pessoas olham o mesmo papel e devem a ele trabalhos diferentes.
+
+```svg alt="Sequência entre gerente, principal e diretora: a pergunta desce, os casos e os preços sobem, e a decisão volta com data" legenda="O tempo desce. Cada linha tracejada é um papel, e cada seta é uma mensagem. A principal entra com os preços; a gerência leva a proposta."
+<svg viewBox="0 0 400 328" font-family="system-ui"><rect width="400" height="328" fill="#0f1419"/><g transform="translate(52 10) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="66" y="58" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">gerente</text><path d="M66 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><g transform="translate(186 10) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="200" y="58" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">principal</text><path d="M200 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><g transform="translate(320 10) scale(1.17)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="334" y="58" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">diretora</text><path d="M334 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><path d="M334 96H70" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M70 96l-10 -6v12z" fill="#fb8b8b" transform="rotate(180 70 96)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 96H70"/></circle><rect x="110" y="73" width="180" height="18" fill="#0f1419"/><text x="200.0" y="88" font-size="15" fill="#e6edf3" text-anchor="middle">1. quem escolheu isto?</text><path d="M66 138H196" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M196 138l-10 -6v12z" fill="#facc15" transform="rotate(0 196 138)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 138H196"/></circle><rect x="76" y="115" width="115" height="18" fill="#0f1419"/><text x="133.0" y="130" font-size="15" fill="#e6edf3" text-anchor="middle">2. cinco casos</text><path d="M200 180H70" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M70 180l-10 -6v12z" fill="#c084fc" transform="rotate(180 70 180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 180H70"/></circle><rect x="76" y="157" width="115" height="18" fill="#0f1419"/><text x="133.0" y="172" font-size="15" fill="#e6edf3" text-anchor="middle">3. três preços</text><path d="M66 222H330" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M330 222l-10 -6v12z" fill="#facc15" transform="rotate(0 330 222)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 222H330"/></circle><rect x="114" y="199" width="172" height="18" fill="#0f1419"/><text x="200.0" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">4. teto e duas opções</text><path d="M334 264H70" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M70 264l-10 -6v12z" fill="#fb8b8b" transform="rotate(180 70 264)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 264H70"/></circle><rect x="122" y="241" width="156" height="18" fill="#0f1419"/><text x="200.0" y="256" font-size="15" fill="#e6edf3" text-anchor="middle">5. decido, com data</text><text x="200" y="314" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">A pergunta desce, e a escolha volta escrita.</text></svg>
+```
+
+| | Faz | Não faz pelas outras |
+|---|---|---|
+| **Principal** (Feliciana) | Mostra as opções com preço e o que cada uma prende. Procura a regra que falta | Não escolhe o ritmo no lugar de quem repõe. Não corta gasto da equipe de Estevão |
+| **Gerente** (Estevão) | Junta os casos, protege quem conta, fica dentro do teto, responde às perguntas do canal | Não responde pela arquitetura para encurtar a reunião. Não esconde da diretora o que não sabia |
+| **Diretora** (Cordélia) | Faz a pergunta, dá o teto, decide o que atravessa áreas, assina o que é dela | Não escolhe a frequência de uma carga. Não pede "o nome" de quem errou |
+
+A tentação de cada cadeira é o trabalho da vizinha. A principal quer resolver, porque sabe a resposta. O gerente quer poupar a chefe, e a poupa também da informação. A diretora quer mostrar serviço e escolhe um intervalo de carga na segunda semana de casa. Cada um desses gestos ajuda naquele dia e ensina às pessoas que a folha não vale.
+
+**O que a diretora causou.** Os onze pedidos que subiram não nasceram de covardia. Nasceram de uma pergunta feita em voz alta, "quem escolheu isto?", sem que alguém dissesse antes o que aconteceria com a resposta. Quem dirige ouve a própria pergunta como curiosidade. A sala ouve como busca de culpa. A frase que ela acrescentou na reunião seguinte foi: "se a resposta for ninguém, o problema é meu".
+
+## O que a IA acha na ata, e o que ela não tem como saber
+Um assistente encurta a parte cansativa. Na prática da autora, o trabalho se divide assim.
+
+| Etapa | O assistente | A pessoa |
+|---|---|---|
+| Achar candidatas | Lê três meses de atas e mensagens permitidas e lista escolhas, cada uma com a frase em que se apoia | Risca o que não era escolha e acrescenta as de corredor |
+| Carimbar | Sugere "pessoa", "regra" ou "ninguém", marcado como inferência | Confirma com quem estava lá |
+| Comparar | Põe a regra citada ao lado do texto da regra | Diz se ela se aplica |
+| Somar | Um programa soma a fatura; o modelo não faz a conta | Confere o total com Finanças |
+| Decidir | Nada | Escolhe, assina, põe a data |
+
+**O ponto fraco é justamente o "quem".** Sumit Asthana e colegas testaram um sistema que resume reuniões com sete pessoas, usando reuniões delas. Algumas procuraram no resumo quem tinha tomado a decisão e por quê, e o trecho curto que o sistema mostrava não foi suficiente para todas; três pediram a gravação ou a transcrição inteira [@asthana2025, p. 16]. São sete pessoas, em uma empresa só, com um sistema que já envelheceu. O cuidado continua: "decidiu-se" em um resumo não tem dono.
+
+**Como conferir em vinte minutos.** Abra o original de todas as linhas carimbadas "ninguém" e de duas sorteadas entre as outras. Se uma das sorteadas estiver errada, abra todas. E pergunte a uma pessoa da lista: "que escolha importante não está aqui?". O assistente não lê o corredor.
+
+**O que não vai para a ferramenta:** mensagem pessoal, avaliação de gente, dado de cliente. Quem prepara o material separa antes.
 
 ## O que o método não vê
 **A decisão que não foi tomada.** Ninguém escolheu manter o preço do frete; ele ficou. Inércia não tem ata. Peça uma lista curta de "coisas que não revisamos há um ano" e sorteie uma dela.
@@ -545,8 +717,20 @@ O valor de C não quer dizer nada: a sugestão estava tão perto da intenção q
 Para D, faltam três informações. A sugestão de 50 era boa? O que a loja vendeu depois? Seguir uma previsão ruim por inteiro também dá 1. A loja D sabia de algo e concordou, ou apertou "aceitar"? E houve direção no erro de B, que quase ignorou um **aumento**? Lojas costumam ter medos diferentes de sobrar e de faltar, e isso aparece na assimetria. Compare o quanto cada loja anda quando a sugestão sobe e quando desce. O exemplo a seguir é a loja que mais acertou com o produto, e não a que mais obedeceu.
 :::
 
+::: exercicio 7. Três carimbos em uma escola de música
+Uma escola fictícia paga por três coisas: (a) cópia das gravações das aulas por dez anos, "porque a lei exige"; (b) relatório de presença às 6h, "sempre foi assim"; (c) agenda nova, escolhida pela coordenadora depois de um mês de teste com limite combinado. Dê o carimbo de cada uma, diga que prova você pediria e escreva a frase que a diretora diria antes de perguntar.
+:::
+
+::: solucao
+(a) Regra, ainda sem conferir. Prova: o texto da lei e o tipo de documento a que se aplica. Gravação de aula tem voz e rosto de aluno, talvez criança, e guardar sem motivo é um risco. Até alguém ler, o carimbo é "regra, não verificada". (b) Ninguém. Prova: que escolha muda às 6h. Procure quem abre o relatório antes das 9h. (c) Pessoa. Prova: a mensagem com o limite.
+
+A frase: "quero entender como a gente escolhe. Se a resposta for ninguém, quem conserta sou eu".
+
+**Correção, de 0 a 5.** Carimba (b) como "ninguém" sem culpar (1). Não aceita "a lei exige" sem o texto (2). Vê o dado de aluno em (a) (1). A frase assume a parte de quem dirige (1).
+:::
+
 ## Um caso de qualificação: o painel da rede de creches
-::: exercicio 7. O secretário quer uma resposta até sexta
+::: exercicio 8. O secretário quer uma resposta até sexta
 Uma prefeitura fictícia gasta 240 mil reais por ano com um painel de frequência das creches. O secretário pergunta se vale a pena. Você tem três dias e fez o roteiro com 6 decisões sorteadas entre as 30 do semestre, mais 2 que a equipe do painel **indicou** como exemplos.
 
 Sorteadas. (1) Redistribuir monitoras: a coordenadora ia tirar da unidade Sul; o painel mostrou frequência alta, e ela tirou da Norte. (2) Comprar berços: decidido em janeiro; o painel foi citado na ata de março. (3) Ampliar o horário na unidade Leste: limite combinado de 90% de frequência; deu 93%; ampliaram. (4) Trocar a empresa de merenda: nenhum dado. (5) Fechar uma turma: a coordenadora diz que "o painel ajudou muito" e não lembra o que queria antes. (6) Reforma do parque: exigência do Ministério Público.
@@ -616,6 +800,21 @@ Escreva um parecer de uma página: o que o roteiro mostra, o que ele não mostra
 
 ## O que faria esta aula mudar de conselho
 Se a primeira pergunta mostrasse que as pessoas lembram bem o que queriam três semanas antes, a busca pelo papel antigo seria exagero, e a entrevista bastaria. Se a segunda mostrasse que o bilhete não muda resultado nenhum, ele continuaria útil para prestar contas e deixaria de ser recomendado como forma de decidir melhor.
+
+## A semana seguinte, com os minutos contados
+Este roteiro é para quem dirige ou assessora quem dirige. Os tempos são estimativa da aula e somam perto de quatro horas.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Segunda | Pegar a fatura ou a lista de cargas e marcar os cinco maiores aumentos | 40 |
+| Segunda | Escrever a frase que você vai dizer antes de perguntar | 10 |
+| Terça | Duas conversas de vinte minutos, com quem construiu e com quem usa | 40 |
+| Quarta | Mais três conversas curtas; procurar a prova de cada carimbo | 60 |
+| Quinta | Levar à principal só os carimbos "ninguém" e pedir três preços para o maior | 30 |
+| Sexta | Decidir **uma** escolha com quem a usa, escrever cinco linhas e marcar a data de rever | 45 |
+| Sexta | Mandar a página a quem foi ouvido, antes de mandar para cima | 15 |
+
+Uma escolha consertada na sexta vale mais do que cinco diagnosticadas. As outras quatro ficam na folha, com data.
 
 ## Para a segunda-feira
 Escolha **uma** decisão da semana passada. Só uma, e de preferência sua. Responda por escrito, em dez minutos:

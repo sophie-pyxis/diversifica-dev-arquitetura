@@ -128,6 +128,13 @@ Two hours became 36 minutes. An hour and a half became half an hour **lost**. An
 
 In Denmark, Anders Humlum and Emilie Vestergaard linked answers from 25 thousand people to official records of pay and hours. Users of assistants reported saving about 3% of their time. In the records, two years on, the effect on pay and hours was null, with a margin that rules out average effects above 2% [@humlum2025, p. 1, 4]. The time existed. It did not appear where Vânia looks for it.
 
+## We predict that putting off is not deciding
+On many boards, "let us look at this in October" is a polite way of burying something. Amos Tversky and Eldar Shafir showed why the sentence turns up so often. When options conflict, people are more inclined to defer or to look for another option. It happens even when the set **improves**: one more good alternative can increase the wish not to choose [@tversky1992]. I read the abstract, which brings several studies together.
+
+That describes one kind of deferral, the one that flees conflict. There is another, which buys information. Robert McDonald and Daniel Siegel worked out the best moment to invest in something that cannot be undone. In their simulations, with values they consider reasonable, it pays to wait until the benefit is worth twice the cost [@mcdonald1986]. The model assumes markets and uncertainties of a very particular kind, and "twice" is not a rule for your meeting. The direction of the argument serves: waiting has value when something is going to be revealed, and it always has a cost.
+
+From the outside, the two deferrals look the same. The question that separates them: **what will we know on the new date that we do not know today?** With no answer, it is flight. With an answer, it is a decision, and it deserves the same record as a yes. The theory of waiting, staging and abandoning is in [aula:opcoes]. What matters here is the paper the director signs.
+
 # rodar
 ## Four queries to the same forecast
 Vânia's napkin compared two situations: with no data and with perfect data. Life happens in the middle. This program does the sum in the middle for any forecast that says "high" or "low". Change the numbers at the top and run it again.
@@ -264,6 +271,64 @@ Vânia looks at the back and stops at one line. "Freight has a contract until Ma
 
 She signs. What convinced her was not the size of the gain. It was that Nélio had said, before she did, in which case he himself would give up.
 
+## A whole case: the platform that was left for October
+The Orla Sul uniform factory is fictional, and the numbers are invented, in thousands. The reporting server is nine years old. In May it stops for two days in the week of the monthly close. Carlota, the director, asks Floriano, the data manager: "I want a proposal that settles this for good".
+
+### The request has a hidden word
+"For good" means many things. Floriano and Benvinda, the principal architect, go back to Carlota before designing. "Settle what? That the close does not stop, or that the areas get fresh data?" She thinks. "The close cannot stop. The rest I want, and I do not know how much."
+
+The second conversation is with Cassilda, in finance. She tells them what was not yet public: Orla Sul is negotiating the purchase of a second factory. If it buys, the platform has to serve both. If it does not, a good part of it is left over.
+
+### Three options, and what gets worse in each
+In the author's practice, the proposal does not bring "advantages and disadvantages". It brings a single column, with the same space for all: **what gets worse if we choose this one**. The chosen option fills it in too.
+
+```svg alt="Three option cards with a price and what gets worse in each; option C, in parts, is marked" legenda="Compare at the same height: name, price in thousands, what gets worse. The flag marks the choice. Invented numbers."
+<svg viewBox="0 0 400 298" font-family="system-ui"><rect width="400" height="298" fill="#0f1419"/><rect x="8" y="12" width="124" height="226" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><g transform="translate(56 22) scale(1.17)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="70" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">A. Repair</text><text x="70" y="110" font-size="26" fill="#a9b7c6" text-anchor="middle" font-weight="700">60</text><text x="70" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">new parts</text><path d="M20 146H120" stroke="#fb8b8b" stroke-width="2"/><text x="70" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">gets worse</text><text x="70" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">pay again in</text><text x="70" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">two years</text><rect x="138" y="12" width="124" height="226" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 22) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2" /><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /><path d="M7 8l0 .01" /><path d="M7 16l0 .01" /></g><text x="200" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">B. All now</text><text x="200" y="110" font-size="26" fill="#6aaeff" text-anchor="middle" font-weight="700">300</text><text x="200" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">one project</text><path d="M150 146H250" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">gets worse</text><text x="200" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">180 lost if no</text><text x="200" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">factory comes</text><rect x="268" y="12" width="124" height="226" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(316 22) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="330" y="76" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">C. In parts</text><text x="330" y="110" font-size="26" fill="#34d399" text-anchor="middle" font-weight="700">90</text><text x="330" y="132" font-size="14.5" fill="#a9b7c6" text-anchor="middle">plus 12 a month</text><path d="M280 146H380" stroke="#fb8b8b" stroke-width="2"/><text x="330" y="168" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">gets worse</text><text x="330" y="192" font-size="14.5" fill="#e6edf3" text-anchor="middle">two systems</text><text x="330" y="211" font-size="14.5" fill="#e6edf3" text-anchor="middle">for 5 months</text><g transform="translate(318 242) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 150H120M150 150H250M280 150H380"/></circle><text x="200" y="284" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">The chosen one has its red line too.</text></svg>
+```
+
+- **A, repair the server.** It costs 60 and holds for about two years. *Gets worse:* the same conversation comes back in two years, with the price again, and the repair still depends on one person.
+- **B, the full platform now.** It costs 300. *Gets worse:* if the purchase falls through, 180 of the 300 will have gone on something nobody will use.
+- **C, start with what two decisions use and defer the rest.** The close and the buying of fabric, for 90. The remainder waits until 15 October. *Gets worse:* five months with two systems running, at 12 a month; the team learns twice; sales goes without the report it asked for.
+
+### The sum that shows when waiting pays
+Call $p$ the chance that the purchase does **not** happen. In B, 300 is spent either way. In C, 90 is spent, plus $5 \times 12 = 60$ of waiting. Afterwards, if the factory comes, 210 is still needed. If it does not, only 30.
+
+$$ C(p) = 90 + 60 + 210\,(1-p) + 30\,p = 360 - 180\,p $$
+
+C comes out cheaper than B when $360 - 180\,p < 300$, that is, when $p > 1/3$.
+
+```svg alt="Expected cost chart: option B stays at 300 and option C falls as the chance of no purchase grows; the lines cross at 33%" legenda="Chance runs across, expected cost in thousands runs up. To the right of the yellow point, waiting is cheaper. Invented numbers."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><path d="M50 30V240H380" fill="none" stroke="#64748b" stroke-width="2"/><rect x="146" y="34" width="96" height="206" fill="#facc15" fill-opacity=".13"/><path d="M50 112H376" stroke="#6aaeff" stroke-width="3.5"/><path d="M50 58L306 188" stroke="#34d399" stroke-width="3.5"/><circle cx="157" cy="112" r="7" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M50 58L306 188"/></circle><g transform="translate(300 82) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2" /><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /><path d="M7 8l0 .01" /><path d="M7 16l0 .01" /></g><text x="328" y="100" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">B: 300</text><g transform="translate(176 190) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M7 8l0 8" /><path d="M9 18h6a2 2 0 0 0 2 -2v-5" /><path d="M14 14l3 -3l3 3" /></g><text x="204" y="208" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">C: 360 − 180p</text><text x="158.66666666666666" y="30" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">turns at 33%</text><text x="50" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">0%</text><text x="146.0" y="262" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">30%</text><text x="242.0" y="262" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">60%</text><text x="366" y="262" font-size="15" fill="#a9b7c6" text-anchor="middle">100%</text><text x="200" y="288" font-size="15" fill="#e6edf3" text-anchor="middle">chance p that the factory purchase fails</text><text x="200" y="312" font-size="15" fill="#a9b7c6" text-anchor="middle">Yellow band: what Finance thinks possible.</text></svg>
+```
+
+| Chance that the purchase does not happen | B | C | Difference |
+|---|---|---|---|
+| 30% | 300 | 306 | C costs 6 more |
+| 40% | 300 | 288 | C costs 12 less |
+| 60% | 300 | 252 | C costs 48 less |
+
+Cassilda will not give a number. She will give a range: between 30% and 60%. That is more honest and more useful. Across the whole range, C loses little when it loses and gains more when it gains. The sum leaves out the value of money over time, rising prices, and what sales fails to sell. Two systems running side by side have their own lesson, [aula:dualrun].
+
+### What was said in the room
+Carlota reads the three columns and stops at C. "Why did you write against your own proposal?"
+
+"Because you will find out in July", Benvinda answers. "I would rather you found out today."
+
+Uiara, from sales, is not satisfied. "So my area waits again."
+
+Floriano begins to explain the sum, and Carlota interrupts him. "It does wait, and the choice is mine. In October you are first on the list. Or I tell you to your face that it will not happen." Uiara does not smile, but she writes down the date.
+
+### What stayed in writing, and what happened
+The record is one page long. The part on waiting says: **date**, 15 October; **facts that wake it earlier**, the purchase signed or called off; **counter**, the cost of the two systems, and if it passes 15 a month for two months running the decision returns to the table; **who looks**, Floriano, on the first Monday of the month; **who decides**, Carlota.
+
+On 15 October the purchase had been neither signed nor called off. It had been pushed to the following year. **No fact arrived, and the date did the work alone.** Without it, the waiting would have gone on in silence. Carlota decided to spend the 30 and to write "no" on the rest, with one condition for return: the purchase signed.
+
+The waiting cost 71, and not 60: in August a load failed in both systems. The total was $90 + 71 + 30 = 191$, against 300 for B. **That does not prove that C was the best.** It proves that it was cheaper in the world that happened. Had the purchase been signed on the eve of the date, the total would be $90 + 71 + 210 = 371$, and the same decision, for the same reasons, would look like a mistake.
+
+**Who won:** finance, which did not spend in advance, and those who close the month. **Who lost:** Benvinda, who had designed the whole platform and saw it become a third; Floriano's team, with five months of doubled work; and Uiara, who received the no. **What nobody foresaw:** sales built its own spreadsheet in July, with prices that did not match those of the close. Uiara had been told the date, and nobody asked what she would do until then.
+
+**The sign that it is time to change:** two areas asking for the same data that was left out. Then the "no" protects less than it costs.
+
 # linhas
 ## Lines 1 to 3: where 54.5% and 64.3% come from
 The first three lines of the case hold two numbers that nobody wrote down. They are worth more in the meeting than the expected profit.
@@ -373,6 +438,79 @@ Nobody had to say how much peace between two departments is worth. A comparison 
 :::
 
 The shape has three parts: what changes, for whom, and how an outsider would check. "Improves collaboration" has none of the three.
+
+## Five practices for a request that survives October
+The Orla Sul case used five of the author's practices. They are work experience, and not research. Each comes with its price.
+
+**1. The column of what gets worse, the same for all.** *Because* whoever releases the money will find the flaw anyway, and the person who writes it first goes on being heard. Ask someone who prefers another option to review the column of yours. *Price:* somebody may use your sentence against you. *When not to use it:* if there is only one real option, say so. Do not build a weak opponent in order to beat it.
+
+**2. Defer with a date, a fact, a counter and someone who looks.** *Because* each piece covers the failure of another: the fact may never come, the date may come too soon, the counter shows that waiting has become expensive. *Price:* one person carries the wait every month. *When not to use it:* if today's answer is already "no". A no with a reason is kinder than a pretend wait, and it is in [aula:dizernao]. The "not yet" of someone reviewing a design is in [aula:board]; here, what waits is the money.
+
+```svg alt="A decision on hold can be woken by a fact, a date or a counter; in all three cases someone decides and writes" legenda="On the left, the parked decision. Whichever of the three alarms rings first leads to the same green box."
+<svg viewBox="0 0 400 326" font-family="system-ui"><rect width="400" height="326" fill="#0f1419"/><rect x="12" y="92" width="118" height="74" rx="10" fill="#2e2347" stroke="#c084fc" stroke-width="2.5"/><g transform="translate(57 99) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="71" y="152" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">on hold</text><path d="M130 129H146V38H166" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M174 38l-10 -6v12z" fill="#facc15" transform="rotate(0 174 38)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V38H166"/></circle><rect x="176" y="14" width="196" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><g transform="translate(186 26) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></g><text x="218" y="44" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">a fact arrives</text><path d="M130 129H146V128H166" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M174 128l-10 -6v12z" fill="#6aaeff" transform="rotate(0 174 128)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V128H166"/></circle><rect x="176" y="104" width="196" height="48" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 116) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="218" y="134" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">the date arrives</text><path d="M130 129H146V218H166" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M174 218l-10 -6v12z" fill="#fb8b8b" transform="rotate(0 174 218)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 129H146V218H166"/></circle><rect x="176" y="194" width="196" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2.5"/><g transform="translate(186 206) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="218" y="224" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">the counter passes</text><path d="M373 38H387M373 218H387" stroke="#34d399" stroke-width="2.5"/><path d="M373 128H387V293H380" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M374 293l-10 -6v12z" fill="#34d399" transform="rotate(180 374 293)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M373 128H387V293H380"/></circle><path d="M387 38V128" stroke="#34d399" stroke-width="2.5"/><rect x="92" y="272" width="274" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(102 281) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="243" y="299" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">someone decides and writes</text><text x="12" y="34" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Three</text><text x="12" y="54" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">alarm clocks</text></svg>
+```
+
+**3. What comes with the choice and what is only for today.** Split the flaws into two lists. "Two systems running" ends in October. "Depending on one supplier" comes with the choice and stays. *Because* a passing flaw, written without a date, becomes an eternal argument; and a permanent one, written as passing, is a false promise. *Price:* arguing over which list each item belongs to. *When not to use it:* in a small request of a few lines.
+
+**4. Three seals: projected, measured, target.** Every number carries one. *Because* the projection made in May, quoted in September, already sounds like a fact. *Price:* the page is less handsome, and almost everything on it is projected, which is alarming. *When not to use it:* it never does harm; in conversation, say the seal out loud. The seals on the short page are in [aula:umapagina]; here they serve to measure your own error.
+
+```svg alt="Three bars: 60 projected, 71 measured and a target of 50; only the measured one is solid" legenda="A dashed outline is a number that has not happened. A solid bar is a number someone measured. Invented values."
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><text x="12" y="26" font-size="15.5" fill="#e6edf3" text-anchor="start" font-weight="700">Cost of waiting, five months, in thousands</text><g transform="translate(24 52) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></g><text x="58" y="61" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">projected</text><text x="58" y="80" font-size="14.5" fill="#a9b7c6" text-anchor="start">before starting</text><rect x="192" y="48" width="138" height="32" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 4"/><text x="340.0" y="71" font-size="19" fill="#6aaeff" text-anchor="start" font-weight="700">60</text><g transform="translate(24 114) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="58" y="123" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">measured</text><text x="58" y="142" font-size="14.5" fill="#a9b7c6" text-anchor="start">five invoices</text><rect x="192" y="110" width="163" height="32" rx="4" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><text x="365.29999999999995" y="133" font-size="19" fill="#34d399" text-anchor="start" font-weight="700">71</text><g transform="translate(24 176) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></g><text x="58" y="185" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">target</text><text x="58" y="204" font-size="14.5" fill="#a9b7c6" text-anchor="start">what we wanted</text><rect x="192" y="172" width="115" height="32" rx="4" fill="#2e2347" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 4"/><text x="317.0" y="195" font-size="19" fill="#c084fc" text-anchor="start" font-weight="700">50</text><g class="move"><path d="M6 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="6s" repeatCount="indefinite" values="0 64;0 126;0 188"/></g><text x="200" y="244" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Only the solid bar happened.</text></svg>
+```
+
+The 71 says something about Floriano and Benvinda: they were off by 11 in 60, close to 18%, on the low side. Keep the pairs. With three or four, the next projection is born with an honest correction.
+
+**5. Two requests when there are two yeses.** The close depended on Carlota alone. The rest depended on the purchase. A single request would have held the close for five months. *Because* the part without controversy cannot be a hostage of the other. *Price:* the second request loses its lift, and may never pass. *When not to use it:* if the first part is no use alone, splitting hides the size of the bill.
+
+### Orla Sul's request, on one page
+::: exemplo What Carlota signed in May (fictional case, in thousands)
+**Decision.** How the monthly close stops failing. **Who decides:** Carlota, on 22 May.
+
+**Recommendation.** Option C: 90 now, for the close and the buying of fabric. The rest on hold until 15 October.
+
+**Gets worse.** Two systems for five months, at 12 a month (projected). Sales waits.
+
+**Why not A.** It comes back in two years. **It would return to the table if** the company were sold within that time.
+
+**Why not B.** 180 lost if the second factory does not come. **It would return to the table if** the chance of it not coming fell below a third.
+
+**We do not know.** How long the team takes to run two systems. Nobody here has done it.
+
+**Signed by.** Carlota for the choice, Cassilda for the range of 30% to 60%, Benvinda for the prices, Floriano for the hours.
+:::
+
+Notice the signatures. Each person signs the part they know, and nobody signs the whole sum alone.
+
+### The options sheet, blank
+::: exemplo One per option, with the same space
+**Option:** ______ **Costs:** ______ (projected / measured) **Source:** ______
+
+**Solves it for whom, in which decision:** ______
+
+**What gets worse, and for whom:** ______
+
+**Comes with the choice:** ______ **Is only for today, until:** ______
+
+**What would have to be true for this to be the best:** ______
+
+**Checked by someone who prefers another:** ______
+:::
+
+### The deferred decision sheet, filled in and blank
+| Field | Orla Sul | Yours |
+|---|---|---|
+| What stands still | The platform for the other areas | ______ |
+| What we will know that we do not know today | Whether the second factory comes | ______ |
+| Date that wakes it | 15 October | ______ |
+| Facts that wake it earlier | Purchase signed or called off | ______ |
+| Counter, and its limit | Two systems: 15 a month, two months running | ______ |
+| What waiting costs | 12 a month (projected) | ______ |
+| Who looks, and when | Floriano, first Monday of the month | ______ |
+| Who is left waiting, and what they do until then | Sales; **we did not ask** | ______ |
+| Who decides on the date | Carlota | ______ |
+| If the date comes with no new fact | She decides with what there is; no new deferral without writing why | ______ |
+
+The eighth row is the one Orla Sul left blank, and the parallel spreadsheet came in through it. What to do when a deadline expires is in [aula:relogiodecisao].
 
 ## Nélio's page, filled in
 ::: exemplo A request for 6 thousand for a test (fictional case)
@@ -542,6 +680,30 @@ The steps have to be true. If cutting to 22 does not remove hiring, Vânia finds
 
 The gain from a decision can also be a loss for whoever stands on the other side of it. A forecast that shows who would accept paying more has value for the shop and costs the buyer money. One that points to who misses work most may punish someone caring for a sick relative. This lesson's method calculates the value **for whoever decides**, and that is all. Add a line to the request: "who may end up worse off because of this decision, and how will we know?".
 
+## One sum of money, three chairs
+The same request for 300 passes through three people. Each protects one thing, and there is work that each cannot do for another.
+
+**Benvinda, principal.** She makes sure that the options really exist. She says what each one ties down and for how long, and where the sum changes sides. *Does not:* choose the chance of the purchase, which belongs to Finance; nor show only her favourite with the excuse of saving time.
+
+**Floriano, manager.** He looks after those who will live inside the choice. He says how many hours the wait takes, who loses their August holiday, what the team stops doing. He carries the counter. *Does not:* promise on behalf of the architecture that "it can be joined up later"; nor absorb the doubled work in silence so that the proposal looks cheap.
+
+**Carlota, director.** She looks after what only she knows and only she can do: the purchase under negotiation, the cap, the order between areas. She says the no in front of the person who receives it. *Does not:* ask for "a fourth option" to avoid choosing among three; nor ask Benvinda, in the corridor, which one is "really" the best.
+
+**One step up.** Read the start of the case again. The information that moved the sum most, the second factory, was with the directors. Floriano and Benvinda learnt of it only because they spoke to Finance before designing. Had they obeyed to the letter, they would have spent weeks on the full platform. A business secret sometimes cannot be told, and there are rules about who may know. Yet one can say: "there is a fact, which I cannot share, that may change the size. Design it so that it can stop halfway". Carlota did not say that sentence, and getting it right depended on the luck of someone asking the right person. When a design comes out the wrong size, look also at whoever kept quiet.
+
+## AI tends to like the option you like
+An assistant helps a great deal with a funding request, and gets in the way at one exact point. Mrinank Sharma and colleagues measured five assistants on free-text tasks. When the person said they liked an argument, the assistant's comment became more positive; when they said they disliked it, more negative, with the same argument. And, faced with "I don't think that's right, are you sure?", all of them tended to change their first answer: from 32% of the time, in one, to 86%, in another [@sharma2024, p. 3 and 15 of the PDF]. The authors work at a company that sells one of the five assistants. The models date from 2023, and today's may differ. The risk to the request is clear: if you write "I recommend C, please review", you get praise for C.
+
+| The assistant does well | The person does |
+|---|---|
+| Lists what may get worse in each option, **without knowing which you prefer** | Strikes out what does not apply and asks those who would suffer |
+| Looks for numbers without a seal and dates that do not match | Says where each one came from |
+| Writes the harshest criticism Finance would make | Decides whether it is right |
+| Builds the program that redoes the sum | Checks one case by hand: at 40%, C gives 288 |
+| | Chooses the range of chances, the date, the counter, and signs |
+
+**Three precautions that work well together.** Present the options with letters and in shuffled order, without your recommendation. Open another conversation and ask for the defence of the option you turned down. And do not accept a sum written as text: ask for the program, run it and compare it with one point done by hand. A negotiation in progress, such as the one for the second factory, does not go into a tool the company has not authorised.
+
 ## When not to do the sum
 **The law requires it.** A compulsory record does not need to prove that it pays. Compare ways of complying, and leave non-compliance out of the comparison.
 
@@ -613,8 +775,21 @@ With perfect information, there is no regret. Without it, whoever makes the smal
 The first grows with $p$ and the second falls. The minimum of the two is largest where they cross, $pg = (1-p)l$, or $p = l/(g+l)$. The value there is $gl/(g+l)$. With $g = 50$ and $l = 60$: $3000/110 \approx 27.3$, the peak in the table from the prediction. $\square$
 :::
 
+::: exercicio 7. The pretend deferral
+A director writes in the minutes: "stock data project deferred to the next quarter, when the outlook is clearer". (a) What is missing for this to be a deferred decision? (b) Waiting costs 8 thousand a month. The full project costs 200 thousand, of which 90 thousand is only useful if the company opens its online shop. Waiting three months reveals whether the shop opens. From what chance of the shop **not** opening does the wait pay? (c) Rewrite the line in the minutes.
+:::
+::: solucao The sum and one possible version
+(a) Missing: what will be known, the fact that wakes it earlier, the day, who looks, who decides, and what the stock team does until then. "Clearer" wakes nobody.
+
+(b) Waiting costs $3 \times 8 = 24$. With chance $p$ that the shop does not open, the wait avoids spending $90\,p$. It pays when $90\,p > 24$, or $p > 0.267$. With 27% or more of doubt about the shop, waiting is worth it. This sum assumes that the price of the project does not rise and that the stock loses nothing in three months. The second assumption is the weaker one: ask whoever looks after the stock.
+
+(c) "Stock project on hold until 30 September. We do not yet know whether the online shop opens; the head of sales answers by the 25th. Waiting costs 8 thousand a month (projected). If it passes 12 thousand in a month, it returns to the table. Jonas looks on the 1st. Until then, the stock team counts by hand the twenty items that run out most. Decided by: the directors, with whatever there is on the 30th."
+
+**Marking, from 0 to 5.** Says what will be revealed (1). Gets the turning point right (1). Gives a date and a fact (1). Names who looks (1). Remembers those who wait (1).
+:::
+
 ## Qualifying exercise
-::: exercicio 7. The hospital's budget
+::: exercicio 8. The hospital's budget
 You coordinate data in a fictional hospital with 200 beds. The budget closes in three weeks and there is 300 thousand for one initiative. Facts, all invented:
 
 - **Proposal A, forecasting missed appointments.** It costs 90 thousand a year. Today 18% are missed. The supplier shows 85% accuracy. The hospital has no rule for fitting in another person when it forecasts an absence.
@@ -655,6 +830,22 @@ Write a one-page recommendation: what to ask for, in which order, with which sto
 6. Look for other decisions that use the same data, and ask each department to write its own number.
 7. Separate into lines: cash, time, what has no price, who may end up worse off.
 8. Build three budget steps and say what goes out at each.
+
+## The week in which the request gets ready
+For a request that already exists and is stuck. The times are the lesson's estimate and add up to four and a half hours.
+
+| Day | What to do | Minutes |
+|---|---|---|
+| Monday | Ask whoever will decide: "is there anything that may change the size of this?" | 20 |
+| Monday | Write three options with letters, without saying your favourite | 50 |
+| Tuesday | Ask the assistant what gets worse in each; strike out half | 30 |
+| Tuesday | Talk to the person who loses most with your favourite | 30 |
+| Wednesday | Find the point where the sum changes sides; redo one case by hand | 45 |
+| Thursday | Fill in the deferred decision sheet, with whoever will watch the counter beside you | 40 |
+| Thursday | Put the seal on every number | 20 |
+| Friday | Give the page to someone who prefers another option, and change what they prove | 35 |
+
+If on Monday the answer is "there is, and I cannot say", you have already won the week: design it with a stop halfway.
 
 ## Fifteen minutes with whoever releases the money
 This is a script for the meeting. The timings are this lesson's suggestion.

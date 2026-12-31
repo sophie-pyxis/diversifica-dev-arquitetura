@@ -244,6 +244,85 @@ The path is surprising too. The simplified dashboard did not make people log in 
 The abstract of the paper speaks of a gain of "about one" standard deviation in the clearance rate. The main table gives 0.36. We read the body of the text and did not find the sum that leads from one to the other. We use the table. There is a lesson here for dashboard makers: the sentence at the top and the number at the bottom need to be checked together, even in a good study. This is a working version, from February 2026, with 49 courts and five months of follow-up.
 :::
 
+## A whole case: the green that came from silence
+Vento Norte rents out bicycles at 120 stations. It is fictional, with invented numbers. The contract with the city asks for bikes to be available at least 92% of the time. The dashboard shows 96%, green, for the fourteenth month. On Friday, Amarília, the director, takes this sheet to the board.
+
+### Thursday, 5 pm
+Dorival, the principal architect, checks a sum and notices that it uses 111 stations. He asks Ivanilda, the operations manager, where the other nine are. She already knows: "they have sent no signal since Monday's storm. They are all in the same district".
+
+```svg alt="One hundred and twenty circles, one per station; nine neighbouring ones are empty and dashed" legenda="Each circle is a station. Notice that the silent ones are neighbours: the gap did not fall at random."
+<svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">120 stations: 111 report, 9 are silent</text><circle cx="22.0" cy="50" r="6.5" fill="#34d399"/><circle cx="40.8" cy="50" r="6.5" fill="#34d399"/><circle cx="59.6" cy="50" r="6.5" fill="#34d399"/><circle cx="78.4" cy="50" r="6.5" fill="#34d399"/><circle cx="97.2" cy="50" r="6.5" fill="#34d399"/><circle cx="116.0" cy="50" r="6.5" fill="#34d399"/><circle cx="134.8" cy="50" r="6.5" fill="#34d399"/><circle cx="153.6" cy="50" r="6.5" fill="#34d399"/><circle cx="172.4" cy="50" r="6.5" fill="#34d399"/><circle cx="191.2" cy="50" r="6.5" fill="#34d399"/><circle cx="210.0" cy="50" r="6.5" fill="#34d399"/><circle cx="228.8" cy="50" r="6.5" fill="#34d399"/><circle cx="247.6" cy="50" r="6.5" fill="#34d399"/><circle cx="266.4" cy="50" r="6.5" fill="#34d399"/><circle cx="285.2" cy="50" r="6.5" fill="#34d399"/><circle cx="304.0" cy="50" r="6.5" fill="#34d399"/><circle cx="322.8" cy="50" r="6.5" fill="#34d399"/><circle cx="341.6" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="22.0" cy="72" r="6.5" fill="#34d399"/><circle cx="40.8" cy="72" r="6.5" fill="#34d399"/><circle cx="59.6" cy="72" r="6.5" fill="#34d399"/><circle cx="78.4" cy="72" r="6.5" fill="#34d399"/><circle cx="97.2" cy="72" r="6.5" fill="#34d399"/><circle cx="116.0" cy="72" r="6.5" fill="#34d399"/><circle cx="134.8" cy="72" r="6.5" fill="#34d399"/><circle cx="153.6" cy="72" r="6.5" fill="#34d399"/><circle cx="172.4" cy="72" r="6.5" fill="#34d399"/><circle cx="191.2" cy="72" r="6.5" fill="#34d399"/><circle cx="210.0" cy="72" r="6.5" fill="#34d399"/><circle cx="228.8" cy="72" r="6.5" fill="#34d399"/><circle cx="247.6" cy="72" r="6.5" fill="#34d399"/><circle cx="266.4" cy="72" r="6.5" fill="#34d399"/><circle cx="285.2" cy="72" r="6.5" fill="#34d399"/><circle cx="304.0" cy="72" r="6.5" fill="#34d399"/><circle cx="322.8" cy="72" r="6.5" fill="#34d399"/><circle cx="341.6" cy="72" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="72" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="72" r="6.5" fill="#34d399"/><circle cx="22.0" cy="94" r="6.5" fill="#34d399"/><circle cx="40.8" cy="94" r="6.5" fill="#34d399"/><circle cx="59.6" cy="94" r="6.5" fill="#34d399"/><circle cx="78.4" cy="94" r="6.5" fill="#34d399"/><circle cx="97.2" cy="94" r="6.5" fill="#34d399"/><circle cx="116.0" cy="94" r="6.5" fill="#34d399"/><circle cx="134.8" cy="94" r="6.5" fill="#34d399"/><circle cx="153.6" cy="94" r="6.5" fill="#34d399"/><circle cx="172.4" cy="94" r="6.5" fill="#34d399"/><circle cx="191.2" cy="94" r="6.5" fill="#34d399"/><circle cx="210.0" cy="94" r="6.5" fill="#34d399"/><circle cx="228.8" cy="94" r="6.5" fill="#34d399"/><circle cx="247.6" cy="94" r="6.5" fill="#34d399"/><circle cx="266.4" cy="94" r="6.5" fill="#34d399"/><circle cx="285.2" cy="94" r="6.5" fill="#34d399"/><circle cx="304.0" cy="94" r="6.5" fill="#34d399"/><circle cx="322.8" cy="94" r="6.5" fill="#34d399"/><circle cx="341.6" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="22.0" cy="116" r="6.5" fill="#34d399"/><circle cx="40.8" cy="116" r="6.5" fill="#34d399"/><circle cx="59.6" cy="116" r="6.5" fill="#34d399"/><circle cx="78.4" cy="116" r="6.5" fill="#34d399"/><circle cx="97.2" cy="116" r="6.5" fill="#34d399"/><circle cx="116.0" cy="116" r="6.5" fill="#34d399"/><circle cx="134.8" cy="116" r="6.5" fill="#34d399"/><circle cx="153.6" cy="116" r="6.5" fill="#34d399"/><circle cx="172.4" cy="116" r="6.5" fill="#34d399"/><circle cx="191.2" cy="116" r="6.5" fill="#34d399"/><circle cx="210.0" cy="116" r="6.5" fill="#34d399"/><circle cx="228.8" cy="116" r="6.5" fill="#34d399"/><circle cx="247.6" cy="116" r="6.5" fill="#34d399"/><circle cx="266.4" cy="116" r="6.5" fill="#34d399"/><circle cx="285.2" cy="116" r="6.5" fill="#34d399"/><circle cx="304.0" cy="116" r="6.5" fill="#34d399"/><circle cx="322.8" cy="116" r="6.5" fill="#34d399"/><circle cx="341.6" cy="116" r="6.5" fill="#34d399"/><circle cx="360.4" cy="116" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="116" r="6.5" fill="#34d399"/><circle cx="22.0" cy="138" r="6.5" fill="#34d399"/><circle cx="40.8" cy="138" r="6.5" fill="#34d399"/><circle cx="59.6" cy="138" r="6.5" fill="#34d399"/><circle cx="78.4" cy="138" r="6.5" fill="#34d399"/><circle cx="97.2" cy="138" r="6.5" fill="#34d399"/><circle cx="116.0" cy="138" r="6.5" fill="#34d399"/><circle cx="134.8" cy="138" r="6.5" fill="#34d399"/><circle cx="153.6" cy="138" r="6.5" fill="#34d399"/><circle cx="172.4" cy="138" r="6.5" fill="#34d399"/><circle cx="191.2" cy="138" r="6.5" fill="#34d399"/><circle cx="210.0" cy="138" r="6.5" fill="#34d399"/><circle cx="228.8" cy="138" r="6.5" fill="#34d399"/><circle cx="247.6" cy="138" r="6.5" fill="#34d399"/><circle cx="266.4" cy="138" r="6.5" fill="#34d399"/><circle cx="285.2" cy="138" r="6.5" fill="#34d399"/><circle cx="304.0" cy="138" r="6.5" fill="#34d399"/><circle cx="322.8" cy="138" r="6.5" fill="#34d399"/><circle cx="341.6" cy="138" r="6.5" fill="#34d399"/><circle cx="360.4" cy="138" r="6.5" fill="#34d399"/><circle cx="379.2" cy="138" r="6.5" fill="#34d399"/><circle cx="22.0" cy="160" r="6.5" fill="#34d399"/><circle cx="40.8" cy="160" r="6.5" fill="#34d399"/><circle cx="59.6" cy="160" r="6.5" fill="#34d399"/><circle cx="78.4" cy="160" r="6.5" fill="#34d399"/><circle cx="97.2" cy="160" r="6.5" fill="#34d399"/><circle cx="116.0" cy="160" r="6.5" fill="#34d399"/><circle cx="134.8" cy="160" r="6.5" fill="#34d399"/><circle cx="153.6" cy="160" r="6.5" fill="#34d399"/><circle cx="172.4" cy="160" r="6.5" fill="#34d399"/><circle cx="191.2" cy="160" r="6.5" fill="#34d399"/><circle cx="210.0" cy="160" r="6.5" fill="#34d399"/><circle cx="228.8" cy="160" r="6.5" fill="#34d399"/><circle cx="247.6" cy="160" r="6.5" fill="#34d399"/><circle cx="266.4" cy="160" r="6.5" fill="#34d399"/><circle cx="285.2" cy="160" r="6.5" fill="#34d399"/><circle cx="304.0" cy="160" r="6.5" fill="#34d399"/><circle cx="322.8" cy="160" r="6.5" fill="#34d399"/><circle cx="341.6" cy="160" r="6.5" fill="#34d399"/><circle cx="360.4" cy="160" r="6.5" fill="#34d399"/><circle cx="379.2" cy="160" r="6.5" fill="#34d399"/><rect class="move" x="8" y="39" width="384" height="22" rx="8" fill="#facc15" fill-opacity=".16"><animate attributeName="y" calcMode="discrete" values="39;61;83;105;127;149" dur="6s" repeatCount="indefinite"/></rect><g transform="translate(14 184) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="46" y="202" font-size="15.5" fill="#34d399" text-anchor="start" font-weight="700">96% measured where they report</text><g transform="translate(14 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="46" y="234" font-size="15.5" fill="#a9b7c6" text-anchor="start" font-weight="700">in the silent ones, nobody knows</text><text x="200" y="268" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">The green spoke only for the green ones.</text></svg>
+```
+
+Nobody lied. The program averages those that answer, and those that do not answer drop out of the sum. Ivanilda had told the field team and had not told the dashboard. She says so before anyone asks.
+
+### What can be claimed with nine silent stations
+The 111 that report have 96%. The nine may be perfect or stopped. Do the two extreme sums, as if every station weighed the same.
+
+- **Worst case:** the nine at zero. $111 \times 96 / 120 = 88.8\%$.
+- **Best case:** the nine at a hundred. $(111 \times 96 + 9 \times 100)/120 = 96.3\%$.
+
+::: teorema The range that coverage allows
+If a fraction $c$ of the cases was measured, with average $x$, and every value lies between 0 and 1, then the average of all lies between $c\,x$ and $c\,x + (1-c)$. Knowing nothing more about those missing, the range does not shrink.
+:::
+
+::: demonstracao
+The average of all is $c\,x + (1-c)\,y$, where $y$ is the average of those not measured. Since $0 \le y \le 1$, the value lies between $c\,x$, with $y = 0$, and $c\,x + (1-c)$, with $y = 1$. Both extremes can happen, and so no smaller range is guaranteed.
+:::
+
+The width of the range is $1-c$, the part that did not speak. Joel Horowitz and Charles Manski dealt with a neighbouring problem, that of data contaminated by error. They showed that often the value cannot be known and can be fenced in, and argued that estimating the limits is more natural than insisting on a single number [@horowitz1995]. I read the abstract.
+
+With this, the colour gains a rule that fits in a program.
+
+```python rodar
+def colour(measured, report, total, minimum):
+    coverage = report / total
+    worst = measured * coverage
+    best = worst + (1 - coverage)
+    if worst >= minimum:
+        name = "green"
+    elif best < minimum:
+        name = "red"
+    else:
+        name = "grey"
+    return f"{worst:.1%} to {best:.1%}: {name}"
+
+
+for measured, report in [(0.96, 111), (0.96, 118), (0.90, 118)]:
+    print(report, "stations,", colour(measured, report, 120, 0.92))
+```
+
+```svg alt="Three possible ranges against the 92% minimum: the first crosses the line and is grey, the second is above and green, the third below and red" legenda="Each bar runs from the worst to the best possible value. Entirely right of the line: green. Entirely left: red."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M184 40V232" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 4"/><text x="184" y="28" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">agreed minimum: 92%</text><rect x="8" y="52" width="152" height="22" fill="#0f1419"/><g transform="translate(10 51) scale(0.92)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="38" y="68" font-size="15" fill="#e6edf3" text-anchor="start">111 of 120, 96%</text><text x="388" y="68" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">grey</text><rect x="107" y="80" width="180" height="20" rx="5" fill="#a9b7c6" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M112 90H282H112"/></circle><rect x="8" y="114" width="152" height="22" fill="#0f1419"/><g transform="translate(10 113) scale(0.92)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="38" y="130" font-size="15" fill="#e6edf3" text-anchor="start">118 of 120, 96%</text><text x="388" y="130" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">green</text><rect x="242" y="142" width="41" height="20" rx="5" fill="#34d399" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M247 152H277H247"/></circle><rect x="8" y="176" width="152" height="22" fill="#0f1419"/><g transform="translate(10 175) scale(0.92)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="38" y="192" font-size="15" fill="#e6edf3" text-anchor="start">118 of 120, 90%</text><text x="388" y="192" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">red</text><rect x="100" y="204" width="41" height="20" rx="5" fill="#fb8b8b" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M105 214H136H105"/></circle><path d="M30 238H384" stroke="#64748b" stroke-width="2"/><text x="88" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">88%</text><text x="184" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">92%</text><text x="280" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">96%</text><text x="200" y="286" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">A range that crosses the line has no colour.</text></svg>
+```
+
+**Green** only when even the worst case passes the minimum. **Red** only when not even the best case reaches it. In between, **grey**: we cannot say yet. With 96% measured, green requires $0.92/0.96 = 95.8\%$ coverage, or 115 of the 120 stations. That can be worked out beforehand and written next to the number.
+
+### Friday, 8 am: three possible sheets
+| What to take | Gains | Gets worse |
+|---|---|---|
+| Green, with a footnote | The meeting runs smoothly | If someone finds the note later, the other thirteen sheets fall under suspicion |
+| Remove the number this week | Nothing false on the screen | The board notices the hole and imagines the worst |
+| Grey, with the range, the reason and a date | Says what is known | Amarília takes an unanswered question to people who wanted an answer |
+
+Amarília chooses grey. She does not like it. "The board will ask me whether it is good or bad." Dorival answers: "you say that it is between 88.8 and 96.3, that the minimum is 92, and that on Wednesday we will know".
+
+In the room, one board member says he has never seen a grey dashboard. A second asks something else: "has this happened before, in any of the fourteen months?". Amarília does not know. She says that she does not know, and that she will bring the answer on Wednesday.
+
+### Wednesday
+Bráulio, from the field team, visited all nine. Seven had no power, with the bikes locked in. In two only the sensor had broken, and the station worked like the others. The sum redone: $(111 \times 96 + 2 \times 96)/120 = 90.4\%$. **Red.** A green on Friday, with a note underneath, would have been a mistake with a date on it.
+
+And the board member's question? Dorival redid the fourteen months with the new rule. Eleven stayed green. Three turned grey.
+
+### Who won, who lost, what stayed in writing
+The people of the storm district **won**: the repair moved to the front of the queue. The board won: it now knows what the colour means. Ivanilda **lost**: she saw fourteen months of green become eleven, through a flaw in a sum that was not hers. Amarília told the board so in these words: "the old rule counted only those that answered. Our own team found it". Amarília herself lost too, a week's peace.
+
+**What stayed in writing:** the rule of the three colours; the coverage next to the number; who changes the colour; and a deadline for grey, of ten working days.
+
+**What nobody foresaw:** the following month, three other numbers on the sheet turned grey, and the board complained about a "dashboard that says nothing". Grey had become a hiding place. The rule gained a line: once the deadline passes, the colour of the **worst case** applies. Two of the three were settled within a week.
+
+**The sign that it is time to change:** a quarter of the sheet in grey for two months. Then the problem is the collection, and not the rule. The quarter is this lesson's rule of thumb.
+
 # linhas
 ## The limit is a price disguised as a number
 Line 1 says "3% at most". Where does the 3 come from? Usually from a habit, a standard or a round number. There is a way to work it out, and it shows what the limit hides.
@@ -328,6 +407,75 @@ The sheet gains when it admits what it does not know. The difficulty is doing so
 The third row is the one most often missing from dashboards. A point that did not send its data disappears from the average, and the sheet improves. Silence from whoever is worst off is one of the most common ways for a number to turn green. Always write **how many** the number came from.
 
 The fifth row asks for courage from the person who writes and, even more, from the person who reads. If the answer to "we do not know" is a telling-off, next week there will be an invented cause. What to do about that fear is the subject of [aula:medonumero].
+
+## The passport: owner, date, colour rule, coverage and source
+A number travels. It leaves the sheet, enters an email, becomes someone else's slide. In the author's practice, it carries five lines with it, like a passport. If one is missing, it gets no colour.
+
+```svg alt="Card for a number with owner, date, colour rule, coverage and source" legenda="At the top, what the board sees. Below, the five lines that support the colour."
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><rect x="8" y="8" width="384" height="74" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><g transform="translate(20 24) scale(1.6)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="70" y="38" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Bikes available</text><text x="70" y="64" font-size="18" fill="#facc15" text-anchor="start" font-weight="700">between 88.8% and 96.3%</text><rect x="18" y="94" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 100) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="60" y="117" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">owner</text><text x="166" y="117" font-size="15" fill="#e6edf3" text-anchor="start">Ivanilda explains and acts</text><rect x="18" y="136" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 142) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="60" y="159" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">date</text><text x="166" y="159" font-size="15" fill="#e6edf3" text-anchor="start">Thursday, 6 am; full day</text><rect x="18" y="178" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 184) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="60" y="201" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">colour rule</text><text x="166" y="201" font-size="15" fill="#e6edf3" text-anchor="start">whole range above 92%</text><rect x="18" y="220" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 226) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="60" y="243" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">coverage</text><text x="166" y="243" font-size="15" fill="#e6edf3" text-anchor="start">111 of 120 stations</text><rect x="18" y="262" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 268) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="60" y="285" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">source</text><text x="166" y="285" font-size="15" fill="#e6edf3" text-anchor="start">only one, with its address</text><g class="move"><path d="M3 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="7.5s" repeatCount="indefinite" values="0 112;0 154;0 196;0 238;0 280"/></g><text x="200" y="326" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">A line missing? No colour yet.</text></svg>
+```
+
+**1. Owner.** Whoever explains it and asks for help, as the earlier section showed. Write the role; the name of the person in it sits in a single list, to be changed in one place.
+
+**2. Two dates.** That of the data ("day closed on 11 June") and that of the check ("compared with the field count on 2 June"). *Because* "updated today" may be a program that ran today over Tuesday's data. *Price:* the second date is embarrassing. There are numbers that nobody has checked for two years.
+
+**3. The colour rule, and who may change it.** The rule is written before the value. The person who changes it is not the owner of the number, and the change appears on the sheet with its date. *Because* whoever is held to the colour should not choose the limit alone. *Price:* one more conversation when the rule really is wrong.
+
+**4. Coverage.** How many it came from, out of how many it should have come from.
+
+**5. A single source, with an address.** Every screen reads from there.
+
+The British government's guide for producers of statistics points the same way. It asks for commentary to give measures of coverage and completeness where they exist, and for a number based on data still incomplete to carry the word "provisional" in its title and text [@gaf2018]. The page warns that it is under review; I read the version online in December 2026. It speaks to producers of official statistics, and not to boards. It serves as a model, and not as an obligation.
+
+**When not to use the whole passport.** For a reference number that nobody takes to a decision. And in minute-by-minute operation, where filling in five lines costs more than looking again.
+
+### The day that is not over yet
+At 3 pm, Vento Norte's dashboard shows 2,100 trips today, against 5,300 yesterday. It looks like a fall. It is half a day. The author's practice separates two uses. **A monitoring sheet ends on the last complete day.** A work list shows the present, and says that it is the present. *Price:* the board sees today's problem only tomorrow. That is why the alert exists, and it is another tool. *When not to use it:* on the day of a crisis, when the present is the subject. Reading incomplete periods is in [aula:lermetrica].
+
+Hayeong Song and Danielle Szafir tested line and bar charts with missing data, and measured the impression of quality and the confidence in the conclusion according to how the gap was filled and shown [@song2019]. Going by the abstract, which is what I read, the outcome is preliminary guidance, and not a recipe. It already serves as a warning: hiding the hole is a design choice too, and somebody makes it.
+
+### The cause is calculated; the coincidence is listed
+Maintenance spending rose from 80 to 98 thousand in one month. In the same week, the workshop moved to a new address. The ready-made sentence is "it was the move". Before that, do the sum.
+
+```svg alt="Waterfall from 80 to 98 thousand: more repairs add 8, price 4.4 and a new item 5.6; beside it, in a dashed frame, the workshop move" legenda="The coloured bars add up to the difference. The axis starts at 70, to fit. The dashed frame is not in the sum. Invented numbers."
+<svg viewBox="0 0 400 342" font-family="system-ui"><rect width="400" height="342" fill="#0f1419"/><path d="M14 210H386" stroke="#64748b" stroke-width="2"/><rect x="20" y="156.0" width="56" height="54.0" rx="3" fill="#a9b7c6"/><text x="48" y="148.0" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">80</text><g transform="translate(36 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="48" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">Feb</text><path d="M76 156.0H94" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="94" y="112.8" width="56" height="43.2" rx="3" fill="#6aaeff"/><text x="122" y="104.8" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">+8</text><g transform="translate(110 216) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="122" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">repairs</text><path d="M150 112.8H168" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="168" y="89.0" width="56" height="23.8" rx="3" fill="#c084fc"/><text x="196" y="81.03999999999996" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">+4.4</text><g transform="translate(184 216) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="196" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">price</text><path d="M224 89.0H242" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="242" y="58.8" width="56" height="30.2" rx="3" fill="#fb8b8b"/><text x="270" y="50.79999999999998" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">+5.6</text><g transform="translate(258 216) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="270" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">new</text><path d="M298 58.8H316" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="316" y="58.8" width="56" height="151.2" rx="3" fill="#a9b7c6"/><text x="344" y="50.79999999999998" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">98</text><g transform="translate(332 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="344" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">Mar</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M48 156H122V113H196V89H270V59H372"/></circle><rect x="12" y="272" width="376" height="58" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><g transform="translate(24 289) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="58" y="296" font-size="15" fill="#e6edf3" text-anchor="start">Same week: the workshop moved.</text><text x="58" y="318" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">A coincidence, until someone proves it.</text></svg>
+```
+
+In February there were 400 repairs at 200 each. In March, 440 at 210, plus 5.6 thousand for a new item, the locks. Quantity explains $40 \times 200 = 8$ thousand. Price explains $10 \times 440 = 4.4$ thousand. The new item, 5.6. The sum is 18, and it closes the difference. The split between quantity and price follows a convention: here, the price applies to the new quantity. Choose one and keep it.
+
+The workshop move goes on another line, under another title: **"in the same week"**. It may have caused the 40 extra repairs. It may have nothing to do with them. The people who can say are those who work there, and the sheet asks instead of concluding. *Because* a coincidence with a date is the most convincing explanation and the least checked. *Price:* the board leaves the room without a culprit. *When not to use it:* if the variation fits the usual swing, explain nothing. Cause and coincidence have their own lesson, [aula:causa].
+
+### The day the money runs out, at this pace
+The maintenance budget is 1,080 thousand a year. At the end of June, 570 had been spent. The sheet said "53% used at mid-year", and nobody reacted. The same information in another form: 510 is left. The cheapest month of the half-year cost 80, and the dearest, 98. So $510/98 = 5.2$ months and $510/80 = 6.4$. **At this pace, the money runs out between the first week of December and the second of January.**
+
+*Because* a date starts the conversation that a percentage does not: December falls before the end of the year, and someone has to choose now what changes. *Price:* the date is alarming, and sometimes for nothing, if spending has a season. *When not to use it:* for spending that comes all at once, such as an annual licence. Always write "at this pace" beside it, or the date becomes a promise. Real forecasting, with seasons and anomalies, is in [aula:preverc].
+
+Notice that this line needs a passport too. Whose is it? Ivanilda's. What is the date of the data? 30 June, month closed. What colour is it? Red if the nearest date falls before 31 December **and** the farthest does too. Here only the nearest does. By the three-colour rule it is grey, and the deadline for settling it is the next bill.
+
+### The blank card
+::: exemplo Passport for a number
+**Number, in the reader's words:** ______
+
+**Decision it supports:** ______
+
+**Owner:** ______ **Needs whom:** ______
+
+**Data from:** ______ (day closed? yes / no) **Checked on:** ______ **against:** ______
+
+**Green when:** ______ **Red when:** ______ **Grey for up to:** ______ days; after that, ______
+
+**Who may change this rule:** ______ **Last change:** ______
+
+**Coverage:** ______ of ______ **Do those missing have something in common?** ______
+
+**Single source:** ______
+
+**Variation, by calculation:** quantity ______ price ______ new item ______ item gone ______
+
+**In the same week, without proof:** ______
+:::
+
+The question "do those missing have something in common?" is worth more than it seems. The nine stations were neighbours. When a gap has an address, it is not chance, and the worst case becomes more likely.
 
 ## An average of four protects little; an average of twenty protects nothing
 In the lesson, four points averaging 95% hid one at 84%. How much can an average hide? There is an exact limit.
@@ -494,6 +642,33 @@ And the decisions? In 13 meetings, six were directly linked to a number on the d
 One of the authors worked in the training team during the research and collected the data alone. The hospitals were advanced users, and the meetings were public, which may inhibit challenge. A detail of arithmetic: the paper gives the 72% an interval from 62% to 88%. We redid the sum and got 62% to 80%, which is also what you obtain by turning the published interval for the 28% inside out.
 :::
 
+## The same green, three chairs
+Thursday, 5 pm, nine silent stations. The sheet goes out early tomorrow.
+
+**Dorival, principal,** answers for the rule. He shows the range, writes the three colours, redoes the old months. *What he does not do:* decide alone that the sheet goes out in grey. Nor does he tell Amarília, without Ivanilda knowing, that "operations did not let us know".
+
+**Ivanilda, manager,** answers for the stations and for the people in them. She sends Bráulio, says when she will know, tells what the team needs. *What she does not do:* mend the number for Friday with a good estimate. Nor does she ask Dorival to "wait until Monday" to find the problem.
+
+**Amarília, director,** answers for what is said to the board. She chooses the sheet, takes on the unanswered question, protects those who brought the bad news. *What she does not do:* ask "can we not leave it green, this once?". That sentence, said one time, teaches the whole team not to ring at 5 pm.
+
+The test of the three chairs is the phone call. If the manager is slow to ring, ask what happened the last time somebody rang. The answer tends to be higher up, and [aula:mamensageiro] deals with it.
+
+**One step up.** Whoever chairs the board would look at the contract. It fines Vento Norte when availability falls below 92%, and says nothing about a silent station. As it stands, **losing the signal pays better than showing the failure**. Nobody had to be dishonest for the dashboard to learn to keep quiet. The missing change is one line in the contract: no signal for more than two days counts as stopped.
+
+## AI writes the sentence, and the sum checks the sentence
+An assistant is good at turning a table into three sentences for someone who reads standing up. The risk lives in the same sentences: it writes "availability remains stable at 96%" with the confidence of someone who visited the stations.
+
+| Step | The assistant | The program | The person |
+|---|---|---|---|
+| Find holes | Looks for numbers without a date, an owner or coverage | Counts how many answered | Asks why the others did not |
+| Give the colour | Nothing | Applies the rule | Writes the rule and answers for it |
+| Write the sentence | Proposes two versions | Compares every number in the sentence with the table | Chooses, cuts the adjective, signs |
+| Explain the variation | Lists what changed in the same week | Does the sum of quantity and price | Asks those who work there |
+
+**The check has three steps.** First, the program: every number in the sentence exists in the table, with the same date. Second, the word: "stable", "improved" and "because of" stay only if there is a sum behind them. Third, a person who did not write it reads the sentence and says how many stations it speaks for. If they cannot tell, the coverage is missing.
+
+The last line belongs to the director. When the board asks "where did this come from?", the answer cannot be the name of a tool.
+
 ## When whoever controls the dashboard changes what it shows
 In June 2020, Brazil's Ministry of Health stopped publishing the cumulative count of Covid-19 cases and deaths as it had been doing. Political parties and the Brazilian Bar Association went to the Supreme Court.
 
@@ -600,6 +775,16 @@ Let $X_k$ be the count of exceptions among the first $k$ numbers and $B$ the ind
 The difference between the two is $\Pr[X_k = m,\ B = 1]$. It is zero when the new number never leaves its limit in the weeks when the meeting is already full. This happens, for example, if it is only ever red together with another that already counts and the group treats the two as one item. It also happens if $k < m$, because there is still room. The question asks for "increases"; what is proved is "does not decrease", and equality has these cases.
 :::
 
+::: exercicio What colour is this nursery?
+A network has 40 nurseries. The agreed minimum is 85% attendance. This week, 36 sent their data, with an average of 91%. Treat the nurseries as the same size. (a) Calculate the range and the colour. (b) How many would have to report, with the same average, for the colour to be green? (c) The four missing are on the same avenue, which is being dug up. What do you write on the sheet?
+:::
+
+::: solucao
+(a) Coverage is $36/40 = 0.9$. The worst case is $0.9 \times 91 = 81.9\%$, and the best, $91.9\%$. The minimum of 85% sits in the middle: grey. (b) It takes $c \ge 0.85/0.91 = 0.934$, or 37.4 nurseries. That is 38. (c) "Attendance between 81.9% and 91.9%, for a minimum of 85%. Four nurseries are missing, all on the avenue being dug up. It may be worse than the average. The coordinator phones them by Thursday."
+
+**Marking, from 0 to 5.** Right range (1). Right colour (1). Rounds 37.4 up (1). Notices that the gap has an address (1). Gives a person and a date (1).
+:::
+
 ## A qualifying case: the green sheet at St Edwiges hospital
 The hospital and all the numbers are invented. The board meets once a month. You have been asked to say whether the current dashboard serves, on one page, with a recommendation.
 
@@ -667,6 +852,21 @@ Fact 7 is the strongest against the current dashboard. Twenty-six numbers and tw
 **How long does the gain from simplifying last?** The paper on Chile proposes investigating persistence and the use of artificial intelligence to build dashboards [@carrillo2026, p. 24]. *Method:* follow the courts for two years. *Threat:* the Chilean judiciary redesigned the platform after the experiment, and the comparison group came to an end.
 
 **How can the sheet be evaluated without waiting a year?** Marco Tulio Nogueira Silva proposed, in a master's dissertation at the Federal University of Minas Gerais, a checklist for visualisation in executive systems and applied it with users of two commercial products [@silva2011]. A checklist finds defects on the screen. *Still unknown:* whether the score on that list predicts better decisions. *Method:* give the same situation on two sheets, one with a high score and one with a low score, and measure accuracy and time. *Threat:* deciding in a test is different from deciding with real money.
+
+## A week to give five numbers a passport
+The times are the lesson's estimate and add up to four hours and twenty minutes.
+
+| Day | What to do | Minutes |
+|---|---|---|
+| Monday | Choose the five numbers that appear most in the minutes | 30 |
+| Monday | Write, for each, how many it comes from and how many it should come from | 40 |
+| Tuesday | Work out the range and the colour of each with the worst-case rule | 40 |
+| Tuesday | Ring the owner of every number that changed colour, **before** showing anyone | 50 |
+| Wednesday | Agree who may change the rule and how many days grey lasts | 30 |
+| Thursday | Separate calculated cause and coincidence in the month's largest variation | 40 |
+| Friday | Tell the board what changed on the sheet, with the old value beside it | 30 |
+
+Tuesday's call is the step that decides whether there will be a second week. Someone who finds out in the meeting that their green has turned grey does not send the next incomplete number. They send one that is too complete.
 
 ## A sheet for Monday
 1. Take the current dashboard and the last three sets of minutes. Cross out every number that appears in no decision. Do not delete it yet: ask whom it protects.

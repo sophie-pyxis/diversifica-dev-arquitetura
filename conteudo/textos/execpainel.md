@@ -244,6 +244,85 @@ O caminho também surpreende. O painel simplificado não fez as pessoas entrarem
 O resumo do artigo fala em ganho de "cerca de um" desvio padrão na taxa de conclusão. A tabela principal traz 0,36. Lemos o corpo do texto e não encontramos a conta que leva de um ao outro. Usamos a tabela. Fica a lição para quem monta painel: a frase de cima e o número de baixo precisam ser conferidos juntos, até em um bom estudo. É uma versão de trabalho, de fevereiro de 2026, com 49 varas e cinco meses de acompanhamento.
 :::
 
+## Um caso inteiro: o verde que vinha do silêncio
+A Vento Norte aluga bicicletas em 120 estações. É fictícia, com números inventados. O contrato com a prefeitura pede que as bicicletas estejam disponíveis em pelo menos 92% do tempo. O painel mostra 96%, verde, pelo décimo quarto mês. Na sexta, a diretora Amarília leva essa folha ao conselho.
+
+### Quinta-feira, 17h
+Dorival, o arquiteto principal, confere uma soma e nota que ela usa 111 estações. Ele pergunta a Ivanilda, a gerente de operações, onde estão as outras nove. Ela já sabe: "não mandam sinal desde a tempestade de segunda. São todas do mesmo bairro".
+
+```svg alt="Cento e vinte círculos, um por estação; nove, vizinhos entre si, estão vazios e tracejados" legenda="Cada círculo é uma estação. Repare que as mudas são vizinhas: a falta não caiu ao acaso."
+<svg viewBox="0 0 400 282" font-family="system-ui"><rect width="400" height="282" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">120 estações: 111 falam, 9 estão mudas</text><circle cx="22.0" cy="50" r="6.5" fill="#34d399"/><circle cx="40.8" cy="50" r="6.5" fill="#34d399"/><circle cx="59.6" cy="50" r="6.5" fill="#34d399"/><circle cx="78.4" cy="50" r="6.5" fill="#34d399"/><circle cx="97.2" cy="50" r="6.5" fill="#34d399"/><circle cx="116.0" cy="50" r="6.5" fill="#34d399"/><circle cx="134.8" cy="50" r="6.5" fill="#34d399"/><circle cx="153.6" cy="50" r="6.5" fill="#34d399"/><circle cx="172.4" cy="50" r="6.5" fill="#34d399"/><circle cx="191.2" cy="50" r="6.5" fill="#34d399"/><circle cx="210.0" cy="50" r="6.5" fill="#34d399"/><circle cx="228.8" cy="50" r="6.5" fill="#34d399"/><circle cx="247.6" cy="50" r="6.5" fill="#34d399"/><circle cx="266.4" cy="50" r="6.5" fill="#34d399"/><circle cx="285.2" cy="50" r="6.5" fill="#34d399"/><circle cx="304.0" cy="50" r="6.5" fill="#34d399"/><circle cx="322.8" cy="50" r="6.5" fill="#34d399"/><circle cx="341.6" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="50" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="22.0" cy="72" r="6.5" fill="#34d399"/><circle cx="40.8" cy="72" r="6.5" fill="#34d399"/><circle cx="59.6" cy="72" r="6.5" fill="#34d399"/><circle cx="78.4" cy="72" r="6.5" fill="#34d399"/><circle cx="97.2" cy="72" r="6.5" fill="#34d399"/><circle cx="116.0" cy="72" r="6.5" fill="#34d399"/><circle cx="134.8" cy="72" r="6.5" fill="#34d399"/><circle cx="153.6" cy="72" r="6.5" fill="#34d399"/><circle cx="172.4" cy="72" r="6.5" fill="#34d399"/><circle cx="191.2" cy="72" r="6.5" fill="#34d399"/><circle cx="210.0" cy="72" r="6.5" fill="#34d399"/><circle cx="228.8" cy="72" r="6.5" fill="#34d399"/><circle cx="247.6" cy="72" r="6.5" fill="#34d399"/><circle cx="266.4" cy="72" r="6.5" fill="#34d399"/><circle cx="285.2" cy="72" r="6.5" fill="#34d399"/><circle cx="304.0" cy="72" r="6.5" fill="#34d399"/><circle cx="322.8" cy="72" r="6.5" fill="#34d399"/><circle cx="341.6" cy="72" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="72" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="72" r="6.5" fill="#34d399"/><circle cx="22.0" cy="94" r="6.5" fill="#34d399"/><circle cx="40.8" cy="94" r="6.5" fill="#34d399"/><circle cx="59.6" cy="94" r="6.5" fill="#34d399"/><circle cx="78.4" cy="94" r="6.5" fill="#34d399"/><circle cx="97.2" cy="94" r="6.5" fill="#34d399"/><circle cx="116.0" cy="94" r="6.5" fill="#34d399"/><circle cx="134.8" cy="94" r="6.5" fill="#34d399"/><circle cx="153.6" cy="94" r="6.5" fill="#34d399"/><circle cx="172.4" cy="94" r="6.5" fill="#34d399"/><circle cx="191.2" cy="94" r="6.5" fill="#34d399"/><circle cx="210.0" cy="94" r="6.5" fill="#34d399"/><circle cx="228.8" cy="94" r="6.5" fill="#34d399"/><circle cx="247.6" cy="94" r="6.5" fill="#34d399"/><circle cx="266.4" cy="94" r="6.5" fill="#34d399"/><circle cx="285.2" cy="94" r="6.5" fill="#34d399"/><circle cx="304.0" cy="94" r="6.5" fill="#34d399"/><circle cx="322.8" cy="94" r="6.5" fill="#34d399"/><circle cx="341.6" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="360.4" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="94" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="22.0" cy="116" r="6.5" fill="#34d399"/><circle cx="40.8" cy="116" r="6.5" fill="#34d399"/><circle cx="59.6" cy="116" r="6.5" fill="#34d399"/><circle cx="78.4" cy="116" r="6.5" fill="#34d399"/><circle cx="97.2" cy="116" r="6.5" fill="#34d399"/><circle cx="116.0" cy="116" r="6.5" fill="#34d399"/><circle cx="134.8" cy="116" r="6.5" fill="#34d399"/><circle cx="153.6" cy="116" r="6.5" fill="#34d399"/><circle cx="172.4" cy="116" r="6.5" fill="#34d399"/><circle cx="191.2" cy="116" r="6.5" fill="#34d399"/><circle cx="210.0" cy="116" r="6.5" fill="#34d399"/><circle cx="228.8" cy="116" r="6.5" fill="#34d399"/><circle cx="247.6" cy="116" r="6.5" fill="#34d399"/><circle cx="266.4" cy="116" r="6.5" fill="#34d399"/><circle cx="285.2" cy="116" r="6.5" fill="#34d399"/><circle cx="304.0" cy="116" r="6.5" fill="#34d399"/><circle cx="322.8" cy="116" r="6.5" fill="#34d399"/><circle cx="341.6" cy="116" r="6.5" fill="#34d399"/><circle cx="360.4" cy="116" r="6" fill="#0f1419" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="3 2.5"/><circle cx="379.2" cy="116" r="6.5" fill="#34d399"/><circle cx="22.0" cy="138" r="6.5" fill="#34d399"/><circle cx="40.8" cy="138" r="6.5" fill="#34d399"/><circle cx="59.6" cy="138" r="6.5" fill="#34d399"/><circle cx="78.4" cy="138" r="6.5" fill="#34d399"/><circle cx="97.2" cy="138" r="6.5" fill="#34d399"/><circle cx="116.0" cy="138" r="6.5" fill="#34d399"/><circle cx="134.8" cy="138" r="6.5" fill="#34d399"/><circle cx="153.6" cy="138" r="6.5" fill="#34d399"/><circle cx="172.4" cy="138" r="6.5" fill="#34d399"/><circle cx="191.2" cy="138" r="6.5" fill="#34d399"/><circle cx="210.0" cy="138" r="6.5" fill="#34d399"/><circle cx="228.8" cy="138" r="6.5" fill="#34d399"/><circle cx="247.6" cy="138" r="6.5" fill="#34d399"/><circle cx="266.4" cy="138" r="6.5" fill="#34d399"/><circle cx="285.2" cy="138" r="6.5" fill="#34d399"/><circle cx="304.0" cy="138" r="6.5" fill="#34d399"/><circle cx="322.8" cy="138" r="6.5" fill="#34d399"/><circle cx="341.6" cy="138" r="6.5" fill="#34d399"/><circle cx="360.4" cy="138" r="6.5" fill="#34d399"/><circle cx="379.2" cy="138" r="6.5" fill="#34d399"/><circle cx="22.0" cy="160" r="6.5" fill="#34d399"/><circle cx="40.8" cy="160" r="6.5" fill="#34d399"/><circle cx="59.6" cy="160" r="6.5" fill="#34d399"/><circle cx="78.4" cy="160" r="6.5" fill="#34d399"/><circle cx="97.2" cy="160" r="6.5" fill="#34d399"/><circle cx="116.0" cy="160" r="6.5" fill="#34d399"/><circle cx="134.8" cy="160" r="6.5" fill="#34d399"/><circle cx="153.6" cy="160" r="6.5" fill="#34d399"/><circle cx="172.4" cy="160" r="6.5" fill="#34d399"/><circle cx="191.2" cy="160" r="6.5" fill="#34d399"/><circle cx="210.0" cy="160" r="6.5" fill="#34d399"/><circle cx="228.8" cy="160" r="6.5" fill="#34d399"/><circle cx="247.6" cy="160" r="6.5" fill="#34d399"/><circle cx="266.4" cy="160" r="6.5" fill="#34d399"/><circle cx="285.2" cy="160" r="6.5" fill="#34d399"/><circle cx="304.0" cy="160" r="6.5" fill="#34d399"/><circle cx="322.8" cy="160" r="6.5" fill="#34d399"/><circle cx="341.6" cy="160" r="6.5" fill="#34d399"/><circle cx="360.4" cy="160" r="6.5" fill="#34d399"/><circle cx="379.2" cy="160" r="6.5" fill="#34d399"/><rect class="move" x="8" y="39" width="384" height="22" rx="8" fill="#facc15" fill-opacity=".16"><animate attributeName="y" calcMode="discrete" values="39;61;83;105;127;149" dur="6s" repeatCount="indefinite"/></rect><g transform="translate(14 184) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></g><text x="46" y="202" font-size="15.5" fill="#34d399" text-anchor="start" font-weight="700">96% medidos nas que falam</text><g transform="translate(14 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="46" y="234" font-size="15.5" fill="#a9b7c6" text-anchor="start" font-weight="700">nas mudas, ninguém sabe</text><text x="200" y="268" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">O verde falava só pelas verdes.</text></svg>
+```
+
+Ninguém mentiu. O programa calcula a média de quem responde, e quem não responde sai da conta. Ivanilda tinha avisado a equipe de campo e não tinha avisado o painel. Ela diz isso antes que alguém pergunte.
+
+### O que dá para afirmar com nove estações mudas
+As 111 que falam têm 96%. As nove podem estar perfeitas ou paradas. Faça as duas contas extremas, como se cada estação pesasse o mesmo.
+
+- **Pior caso:** as nove em zero. $111 \times 96 / 120 = 88{,}8\%$.
+- **Melhor caso:** as nove em cem. $(111 \times 96 + 9 \times 100)/120 = 96{,}3\%$.
+
+::: teorema A faixa que a cobertura permite
+Se uma fração $c$ dos casos foi medida, com média $x$, e cada valor fica entre 0 e 1, então a média de todos está entre $c\,x$ e $c\,x + (1-c)$. Sem saber mais nada sobre quem faltou, a faixa não encolhe.
+:::
+
+::: demonstracao
+A média de todos é $c\,x + (1-c)\,y$, em que $y$ é a média de quem não foi medido. Como $0 \le y \le 1$, o valor fica entre $c\,x$, com $y = 0$, e $c\,x + (1-c)$, com $y = 1$. Os dois extremos podem acontecer, e por isso nenhuma faixa menor é garantida.
+:::
+
+A largura da faixa é $1-c$, a parte que não falou. Joel Horowitz e Charles Manski trataram um problema vizinho, o dos dados contaminados por erro. Mostraram que muitas vezes não dá para saber o valor e dá para cercá-lo, e defenderam que estimar os limites é mais natural do que insistir em um número só [@horowitz1995]. Lemos o resumo.
+
+Com isso, a cor ganha uma regra que cabe em um programa.
+
+```python rodar
+def cor(medida, falam, total, minimo):
+    cobertura = falam / total
+    pior = medida * cobertura
+    melhor = pior + (1 - cobertura)
+    if pior >= minimo:
+        nome = "verde"
+    elif melhor < minimo:
+        nome = "vermelho"
+    else:
+        nome = "cinza"
+    return f"{pior:.1%} a {melhor:.1%}: {nome}"
+
+
+for medida, falam in [(0.96, 111), (0.96, 118), (0.90, 118)]:
+    print(falam, "estações,", cor(medida, falam, 120, 0.92))
+```
+
+```svg alt="Três faixas possíveis comparadas ao mínimo de 92%: a primeira cruza a linha e fica cinza, a segunda fica acima e é verde, a terceira fica abaixo e é vermelha" legenda="Cada barra vai do pior ao melhor valor possível. Inteira à direita da linha: verde. Inteira à esquerda: vermelho."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M184 40V232" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 4"/><text x="184" y="28" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">mínimo combinado: 92%</text><rect x="8" y="52" width="152" height="22" fill="#0f1419"/><g transform="translate(10 51) scale(0.92)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="38" y="68" font-size="15" fill="#e6edf3" text-anchor="start">111 de 120, 96%</text><text x="388" y="68" font-size="16" fill="#a9b7c6" text-anchor="end" font-weight="700">cinza</text><rect x="107" y="80" width="180" height="20" rx="5" fill="#a9b7c6" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M112 90H282H112"/></circle><rect x="8" y="114" width="152" height="22" fill="#0f1419"/><g transform="translate(10 113) scale(0.92)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /><path d="M15 19l2 2l4 -4" /></g><text x="38" y="130" font-size="15" fill="#e6edf3" text-anchor="start">118 de 120, 96%</text><text x="388" y="130" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">verde</text><rect x="242" y="142" width="41" height="20" rx="5" fill="#34d399" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M247 152H277H247"/></circle><rect x="8" y="176" width="152" height="22" fill="#0f1419"/><g transform="translate(10 175) scale(0.92)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></g><text x="38" y="192" font-size="15" fill="#e6edf3" text-anchor="start">118 de 120, 90%</text><text x="388" y="192" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">vermelho</text><rect x="100" y="204" width="41" height="20" rx="5" fill="#fb8b8b" fill-opacity=".85"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M105 214H136H105"/></circle><path d="M30 238H384" stroke="#64748b" stroke-width="2"/><text x="88" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">88%</text><text x="184" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">92%</text><text x="280" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">96%</text><text x="200" y="286" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Faixa que cruza a linha não tem cor.</text></svg>
+```
+
+**Verde** só quando até o pior caso passa do mínimo. **Vermelho** só quando nem o melhor caso alcança. No meio, **cinza**: ainda não dá para dizer. Com 96% medidos, o verde exige $0{,}92/0{,}96 = 95{,}8\%$ de cobertura, ou 115 estações das 120. Isso se calcula antes, e pode ir escrito ao lado do número.
+
+### Sexta, 8h: três folhas possíveis
+| O que levar | Ganha | Piora |
+|---|---|---|
+| Verde, com uma nota de rodapé | A reunião corre bem | Se alguém achar a nota depois, as outras treze folhas ficam sob suspeita |
+| Tirar o número esta semana | Nada falso na tela | O conselho nota o buraco e imagina o pior |
+| Cinza, com a faixa, o motivo e uma data | Diz o que se sabe | Amarília leva uma pergunta sem resposta a quem queria uma resposta |
+
+Amarília escolhe o cinza. Não gosta dele. "O conselho vai me perguntar se está bom ou ruim." Dorival responde: "a senhora diz que está entre 88,8 e 96,3, que o mínimo é 92, e que na quarta a gente sabe".
+
+Na sala, um conselheiro diz que nunca viu painel cinza. A segunda conselheira pergunta outra coisa: "isso já aconteceu antes, em algum dos catorze meses?". Amarília não sabe. Diz que não sabe, e que traz a resposta na quarta.
+
+### Quarta-feira
+Bráulio, da equipe de campo, visitou as nove. Sete estavam sem energia, com as bicicletas trancadas. Em duas só o sensor tinha quebrado, e a estação funcionava como as outras. A conta refeita: $(111 \times 96 + 2 \times 96)/120 = 90{,}4\%$. **Vermelho.** O verde na sexta, com uma nota embaixo, teria sido um erro com data marcada.
+
+E a pergunta da conselheira? Dorival refez os catorze meses com a regra nova. Onze continuaram verdes. Três ficaram cinza.
+
+### Quem ganhou, quem perdeu, o que ficou por escrito
+**Ganhou** quem mora no bairro da tempestade: o conserto passou à frente da fila. Ganhou o conselho, que agora sabe o que a cor quer dizer. **Perdeu** Ivanilda, que viu catorze meses de verde virarem onze, por um defeito de conta que não era dela. Amarília disse isso ao conselho com estas palavras: "a regra antiga contava só quem respondia. Quem descobriu foi a nossa equipe". Perdeu também a própria Amarília, uma semana de sossego.
+
+**Ficou escrito:** a regra das três cores; a cobertura ao lado do número; quem muda a cor; e um prazo para o cinza, de dez dias úteis.
+
+**O que ninguém previu:** no mês seguinte, outros três números da folha ficaram cinza, e o conselho reclamou de um "painel que não diz nada". O cinza tinha virado esconderijo. A regra ganhou uma linha: passado o prazo, vale a cor do **pior caso**. Dois dos três se resolveram em uma semana.
+
+**Sinal de que é hora de mudar:** um quarto da folha em cinza por dois meses. Aí o problema é a coleta, e não a regra. O um quarto é regra de bolso da aula.
+
 # linhas
 ## O limite é um preço disfarçado de número
 A linha 1 diz "no máximo 3%". De onde vem o 3? Em geral, de um hábito, de uma norma ou de um número redondo. Existe um modo de deduzi-lo, e ele mostra o que o limite esconde.
@@ -328,6 +407,75 @@ A folha ganha quando admite o que não sabe. O difícil é fazer isso sem virar 
 A terceira linha é a que mais falta nos painéis. Um posto que não mandou o dado some da média, e a folha melhora. O silêncio de quem está pior é um dos modos mais comuns de um número ficar verde. Escreva sempre **de quantos** o número veio.
 
 A quinta linha pede coragem de quem escreve e, mais ainda, de quem lê. Se a resposta à frase "não sabemos" for uma bronca, na semana seguinte haverá uma causa inventada. O que fazer com esse medo é assunto de [aula:medonumero].
+
+## O passaporte: dona, data, regra da cor, cobertura e fonte
+Um número viaja. Sai da folha, entra em um e-mail, vira slide de outra pessoa. Na prática da autora, ele leva consigo cinco linhas, como um passaporte. Se faltar uma, ele não ganha cor.
+
+```svg alt="Cartão de um número com dona, data, regra da cor, cobertura e fonte" legenda="Em cima, o que a diretoria vê. Embaixo, as cinco linhas que sustentam a cor."
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><rect x="8" y="8" width="384" height="74" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><g transform="translate(20 24) scale(1.6)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /><path d="M3 3l18 18" /></g><text x="70" y="38" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Bicicletas disponíveis</text><text x="70" y="64" font-size="18" fill="#facc15" text-anchor="start" font-weight="700">entre 88,8% e 96,3%</text><rect x="18" y="94" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 100) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="60" y="117" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">dona</text><text x="166" y="117" font-size="15" fill="#e6edf3" text-anchor="start">Ivanilda explica e age</text><rect x="18" y="136" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 142) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="60" y="159" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">data</text><text x="166" y="159" font-size="15" fill="#e6edf3" text-anchor="start">quinta, 6h; dia fechado</text><rect x="18" y="178" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 184) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="60" y="201" font-size="15" fill="#c084fc" text-anchor="start" font-weight="700">regra da cor</text><text x="166" y="201" font-size="15" fill="#e6edf3" text-anchor="start">a faixa inteira passa de 92%</text><rect x="18" y="220" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 226) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></g><text x="60" y="243" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">cobertura</text><text x="166" y="243" font-size="15" fill="#e6edf3" text-anchor="start">111 de 120 estações</text><rect x="18" y="262" width="374" height="36" rx="8" fill="#17202c"/><g transform="translate(28 268) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="60" y="285" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">fonte</text><text x="166" y="285" font-size="15" fill="#e6edf3" text-anchor="start">uma só, com endereço</text><g class="move"><path d="M3 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="7.5s" repeatCount="indefinite" values="0 112;0 154;0 196;0 238;0 280"/></g><text x="200" y="326" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Faltou uma linha? Ainda não tem cor.</text></svg>
+```
+
+**1. Dona.** Quem explica e pede ajuda, como a parte anterior mostrou. Escreva o papel; o nome de quem ocupa fica em uma lista só, para trocar em um lugar.
+
+**2. Duas datas.** A do dado ("dia fechado em 11 de junho") e a da conferência ("comparado com a contagem de campo em 2 de junho"). *Porque* "atualizado hoje" pode ser um programa que rodou hoje sobre um dado de terça. *Preço:* a segunda data envergonha. Há números que ninguém confere há dois anos.
+
+**3. Regra da cor, e quem pode mudá-la.** A regra fica escrita antes do valor. Quem a muda não é a dona do número, e a troca aparece na folha com a data. *Porque* quem é cobrado pela cor não deveria escolher o limite sozinho. *Preço:* uma conversa a mais quando a regra está errada de verdade.
+
+**4. Cobertura.** De quantos veio, sobre quantos deveriam vir.
+
+**5. Uma fonte só, com endereço.** Todas as telas leem dali.
+
+O guia do governo britânico para quem produz estatísticas vai na mesma direção. Pede que o comentário traga medidas de cobertura e de completude quando existirem, e que o número baseado em dado ainda incompleto leve a palavra "provisório" no título e no texto [@gaf2018]. A página avisa que está em revisão; lemos a versão no ar em dezembro de 2026. Ele fala a produtores de estatística oficial, e não a diretorias. Serve de modelo, e não de obrigação.
+
+**Quando não usar o passaporte inteiro.** Em número de consulta, que ninguém leva a uma decisão. E em operação de minuto a minuto, em que preencher cinco linhas custa mais do que olhar de novo.
+
+### O dia que ainda não acabou
+Às 15h, o painel da Vento Norte mostra 2.100 viagens hoje, contra 5.300 ontem. Parece uma queda. É um dia pela metade. A prática da autora separa dois usos. **Folha de acompanhamento termina no último dia completo.** Lista de trabalho mostra o agora, e diz que é agora. *Preço:* a diretoria vê o problema de hoje só amanhã. Por isso existe o alerta, que é outra ferramenta. *Quando não usar:* no dia de uma crise, quando o agora é o assunto. A leitura de períodos incompletos está em [aula:lermetrica].
+
+Hayeong Song e Danielle Szafir testaram gráficos de linhas e de barras com dados faltando, e mediram a impressão de qualidade e a confiança na conclusão conforme o jeito de preencher e de mostrar a falta [@song2019]. Pelo resumo, que foi o que lemos, a saída são orientações preliminares, e não uma receita. Já serve de aviso: esconder o buraco também é uma escolha de desenho, e alguém a faz.
+
+### A causa se calcula; a coincidência se lista
+O gasto com manutenção subiu de 80 para 98 mil em um mês. Na mesma semana, a oficina mudou de endereço. A frase pronta é "foi a mudança". Antes dela, faça a conta.
+
+```svg alt="Cascata de 80 para 98 mil: mais reparos somam 8, preço 4,4 e item novo 5,6; ao lado, em moldura tracejada, a mudança da oficina" legenda="As barras coloridas somam a diferença. O eixo começa em 70, para caber. A moldura tracejada não entra na conta. Números inventados."
+<svg viewBox="0 0 400 342" font-family="system-ui"><rect width="400" height="342" fill="#0f1419"/><path d="M14 210H386" stroke="#64748b" stroke-width="2"/><rect x="20" y="156.0" width="56" height="54.0" rx="3" fill="#a9b7c6"/><text x="48" y="148.0" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">80</text><g transform="translate(36 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="48" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">fev</text><path d="M76 156.0H94" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="94" y="112.8" width="56" height="43.2" rx="3" fill="#6aaeff"/><text x="122" y="104.8" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">+8</text><g transform="translate(110 216) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></g><text x="122" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">reparos</text><path d="M150 112.8H168" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="168" y="89.0" width="56" height="23.8" rx="3" fill="#c084fc"/><text x="196" y="81.03999999999996" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">+4,4</text><g transform="translate(184 216) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="196" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">preço</text><path d="M224 89.0H242" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="242" y="58.8" width="56" height="30.2" rx="3" fill="#fb8b8b"/><text x="270" y="50.79999999999998" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">+5,6</text><g transform="translate(258 216) scale(1.0)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="270" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">novo</text><path d="M298 58.8H316" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="3 3"/><rect x="316" y="58.8" width="56" height="151.2" rx="3" fill="#a9b7c6"/><text x="344" y="50.79999999999998" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">98</text><g transform="translate(332 216) scale(1.0)" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /></g><text x="344" y="258" font-size="15" fill="#e6edf3" text-anchor="middle">mar</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M48 156H122V113H196V89H270V59H372"/></circle><rect x="12" y="272" width="376" height="58" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><g transform="translate(24 289) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></g><text x="58" y="296" font-size="15" fill="#e6edf3" text-anchor="start">Na mesma semana: a oficina mudou.</text><text x="58" y="318" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Coincidência, até alguém provar.</text></svg>
+```
+
+Em fevereiro foram 400 reparos a 200 reais. Em março, 440 a 210, mais 5,6 mil de um item novo, as travas. A quantidade explica $40 \times 200 = 8$ mil. O preço explica $10 \times 440 = 4{,}4$ mil. O item novo, 5,6. A soma é 18, e fecha com a diferença. A repartição entre quantidade e preço segue uma convenção: aqui, o preço incide sobre a quantidade nova. Escolha uma e mantenha.
+
+A mudança da oficina vai em outra linha, com outro título: **"na mesma semana"**. Pode ter causado os 40 reparos a mais. Pode não ter nada com isso. Quem sabe dizer é quem trabalha lá, e a folha pergunta em vez de concluir. *Porque* a coincidência com data é a explicação mais convincente e a menos conferida. *Preço:* a diretoria sai da sala sem um culpado. *Quando não usar:* se a variação cabe no vaivém comum, não explique nada. Causa e coincidência têm aula própria, [aula:causa].
+
+### O dia em que o dinheiro acaba, neste ritmo
+A verba de manutenção é de 1.080 mil por ano. No fim de junho, foram gastos 570. A folha dizia "53% usados na metade do ano", e ninguém reagia. A mesma informação, em outra forma: faltam 510. No mês mais barato do semestre gastaram-se 80, e no mais caro, 98. Então $510/98 = 5{,}2$ meses e $510/80 = 6{,}4$. **Neste ritmo, o dinheiro acaba entre a primeira semana de dezembro e a segunda de janeiro.**
+
+*Porque* uma data provoca a conversa que a porcentagem não provoca: dezembro cai antes do fim do ano, e alguém precisa escolher agora o que muda. *Preço:* a data assusta, e às vezes à toa, se o gasto tem época. *Quando não usar:* em gasto que vem de uma vez só, como uma licença anual. Escreva sempre "neste ritmo" ao lado, ou a data vira promessa. A previsão de verdade, com época do ano e anomalia, está em [aula:preverc].
+
+Repare que essa linha também precisa de passaporte. De quem é? Ivanilda. Qual é a data do dado? 30 de junho, mês fechado. Que cor tem? Vermelho se a data mais próxima cair antes de 31 de dezembro **e** a mais distante também. Aqui só a mais próxima cai. Pela regra das três cores, é cinza, e o prazo para resolver é a próxima fatura.
+
+### A ficha em branco
+::: exemplo Passaporte de um número
+**Número, em palavras de quem lê:** ______
+
+**Decisão que ele apoia:** ______
+
+**Dona:** ______ **Precisa de quem:** ______
+
+**Dado de:** ______ (dia fechado? sim / não) **Conferido em:** ______ **contra:** ______
+
+**Verde quando:** ______ **Vermelho quando:** ______ **Cinza até:** ______ dias; depois, ______
+
+**Quem pode mudar esta regra:** ______ **Última mudança:** ______
+
+**Cobertura:** ______ de ______ **Quem faltou tem algo em comum?** ______
+
+**Fonte única:** ______
+
+**Variação, por conta:** quantidade ______ preço ______ item novo ______ item que saiu ______
+
+**Na mesma semana, sem prova:** ______
+:::
+
+A pergunta "quem faltou tem algo em comum?" vale mais do que parece. As nove estações eram vizinhas. Quando a falta tem endereço, ela não é acaso, e o pior caso fica mais provável.
 
 ## Uma média de quatro protege pouco; uma média de vinte não protege nada
 Na aula, quatro postos com média de 95% escondiam um em 84%. Quanto uma média pode esconder? Há um limite exato.
@@ -494,6 +642,33 @@ E as decisões? Em 13 reuniões, foram seis as ligadas diretamente a um número 
 Um dos autores trabalhava na equipe do treinamento durante a pesquisa e coletou os dados sozinho. Os hospitais eram usuários avançados, e as reuniões eram públicas, o que pode inibir a contestação. Um detalhe de conta: o artigo dá a 72% um intervalo de 62% a 88%. Refizemos a conta e chegamos a 62% a 80%, que é também o que se obtém virando do avesso o intervalo publicado para os 28%.
 :::
 
+## O mesmo verde, três cadeiras
+Quinta-feira, 17h, nove estações mudas. A folha sai amanhã cedo.
+
+**Dorival, principal,** responde pela regra. Mostra a faixa, escreve as três cores, refaz os meses antigos. *O que não faz:* decidir sozinho que a folha vai em cinza. Também não conta a Amarília, sem que Ivanilda saiba, que "a operação não avisou".
+
+**Ivanilda, gerente,** responde pelas estações e por quem está nelas. Manda Bráulio, diz quando saberá, conta o que a equipe precisa. *O que não faz:* consertar o número para a sexta com uma estimativa boa. Também não pede a Dorival que "espere até segunda" para achar o problema.
+
+**Amarília, diretora,** responde pelo que é dito ao conselho. Escolhe a folha, assume a pergunta sem resposta, protege quem trouxe a má notícia. *O que não faz:* perguntar "não dá para deixar verde só desta vez?". Essa frase, dita uma vez, ensina a equipe inteira a não ligar às 17h.
+
+O teste das três cadeiras é o telefonema. Se a gerente demora a ligar, pergunte o que aconteceu na última vez em que alguém ligou. A resposta costuma estar em cima, e [aula:mamensageiro] trata dela.
+
+**Um degrau acima.** Quem preside o conselho olharia para o contrato. Ele multa a Vento Norte quando a disponibilidade cai abaixo de 92%, e não diz nada sobre estação muda. Do jeito que está, **perder o sinal vale mais do que mostrar a falha**. Ninguém precisou ser desonesto para que o painel aprendesse a ficar quieto. A mudança que falta é uma linha no contrato: sem sinal por mais de dois dias conta como parada.
+
+## A IA escreve a frase, e a conta confere a frase
+Um assistente é bom em transformar uma tabela em três frases para quem lê em pé. O risco mora nas mesmas frases: ele escreve "a disponibilidade segue estável em 96%" com a segurança de quem visitou as estações.
+
+| Etapa | O assistente | O programa | A pessoa |
+|---|---|---|---|
+| Achar buracos | Procura números sem data, sem dona ou sem cobertura | Conta quantos responderam | Pergunta por que os outros não |
+| Dar a cor | Nada | Aplica a regra | Escreve a regra e responde por ela |
+| Escrever a frase | Propõe duas versões | Compara cada número da frase com a tabela | Escolhe, corta o adjetivo, assina |
+| Explicar a variação | Lista o que mudou na mesma semana | Faz a conta de quantidade e preço | Pergunta a quem trabalha lá |
+
+**A conferência tem três passos.** Primeiro, o programa: todo número da frase existe na tabela, com a mesma data. Segundo, a palavra: "estável", "melhorou" e "por causa de" só ficam se houver conta por trás. Terceiro, uma pessoa que não escreveu lê a frase e diz de quantas estações ela fala. Se não souber dizer, falta a cobertura.
+
+A última linha é da diretora. Quando o conselho perguntar "de onde veio isto?", a resposta não pode ser o nome de uma ferramenta.
+
 ## Quando quem controla o painel muda o que ele mostra
 Em junho de 2020, o Ministério da Saúde do Brasil deixou de divulgar o acumulado de casos e mortes por Covid-19 como vinha fazendo. Partidos e a Ordem dos Advogados do Brasil foram ao Supremo Tribunal Federal.
 
@@ -600,6 +775,16 @@ Seja $X_k$ a quantidade de exceções entre os primeiros $k$ números e $B$ a in
 A diferença entre as duas é $\Pr[X_k = m,\ B = 1]$. Ela é zero quando o número novo nunca sai do limite nas semanas em que a reunião já está cheia. Isso acontece, por exemplo, se ele só for vermelho junto com outro que já conta e o grupo tratar os dois como um assunto. Também acontece se $k < m$, porque ainda sobra lugar. O enunciado pede "cresce"; o que se prova é "não diminui", e a igualdade tem esses casos.
 :::
 
+::: exercicio De que cor é esta creche?
+Uma rede tem 40 creches. O mínimo combinado é 85% de presença. Nesta semana, 36 mandaram o dado, com média de 91%. Trate as creches como do mesmo tamanho. (a) Calcule a faixa e a cor. (b) Quantas precisariam mandar, com a mesma média, para a cor ser verde? (c) As quatro que faltaram ficam na mesma avenida, em obras. O que você escreve na folha?
+:::
+
+::: solucao
+(a) A cobertura é $36/40 = 0{,}9$. O pior caso é $0{,}9 \times 91 = 81{,}9\%$, e o melhor, $91{,}9\%$. O mínimo de 85% está no meio: cinza. (b) É preciso $c \ge 0{,}85/0{,}91 = 0{,}934$, ou 37,4 creches. São 38. (c) "Presença entre 81,9% e 91,9%, para um mínimo de 85%. Faltam quatro creches, todas na avenida em obras. Pode ser pior do que a média. A coordenação telefona até quinta."
+
+**Correção, de 0 a 5.** Faixa certa (1). Cor certa (1). Arredonda 37,4 para cima (1). Nota que a falta tem endereço (1). Põe pessoa e data (1).
+:::
+
 ## Um caso de qualificação: a folha verde do hospital Santa Edwiges
 O hospital e todos os números são inventados. A diretoria se reúne uma vez por mês. Você foi chamada para dizer se o painel atual serve, em uma página, com recomendação.
 
@@ -667,6 +852,21 @@ O fato 7 é o mais forte contra o painel atual. Vinte e seis números e doze reu
 **Quanto dura o ganho de simplificar?** O artigo do Chile propõe investigar a persistência e o uso de inteligência artificial para montar os painéis [@carrillo2026, p. 24]. *Método:* acompanhar as varas por dois anos. *Ameaça:* a Justiça chilena redesenhou a plataforma depois do experimento, e o grupo de comparação acabou.
 
 **Como avaliar a folha sem esperar um ano?** Marco Tulio Nogueira Silva propôs, em dissertação na UFMG, uma lista de verificação para a visualização em sistemas executivos e a aplicou com usuários de dois sistemas comerciais [@silva2011]. Lista de verificação encontra defeito de tela. *Falta saber:* se a nota nessa lista prevê decisões melhores. *Método:* dar a mesma situação em duas folhas, uma com nota alta e outra com nota baixa, e medir acerto e tempo. *Ameaça:* decidir em um teste é diferente de decidir com dinheiro real.
+
+## Uma semana para dar passaporte a cinco números
+Os tempos são estimativa da aula e somam quatro horas e vinte.
+
+| Dia | O que fazer | Minutos |
+|---|---|---|
+| Segunda | Escolher os cinco números que mais aparecem nas atas | 30 |
+| Segunda | Escrever, para cada um, de quantos ele vem e de quantos deveria vir | 40 |
+| Terça | Calcular a faixa e a cor de cada um com a regra do pior caso | 40 |
+| Terça | Ligar para a dona de cada número que mudou de cor, **antes** de mostrar a alguém | 50 |
+| Quarta | Combinar quem pode mudar a regra e quantos dias dura o cinza | 30 |
+| Quinta | Separar causa calculada e coincidência na maior variação do mês | 40 |
+| Sexta | Contar à diretoria o que mudou na folha, com o valor antigo ao lado | 30 |
+
+A ligação de terça é o passo que decide se haverá uma segunda semana. Quem descobre na reunião que o seu verde virou cinza não manda o próximo dado incompleto. Manda um completo demais.
 
 ## Uma folha para a segunda-feira
 1. Pegue o painel atual e as três últimas atas. Risque todo número que não aparece em nenhuma decisão. Não apague ainda: pergunte a quem ele protege.

@@ -58,6 +58,23 @@ These are eleven people, heard with an interpretive method that includes drawing
 <svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="12" width="376" height="54" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><ellipse cx="44" cy="39" rx="17" ry="11" fill="none" stroke="#34d399" stroke-width="2.5"/><circle cx="44" cy="39" r="5" fill="#34d399"/><text x="74" y="35" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">changed the choice</text><text x="74" y="56" font-size="15" text-anchor="start" fill="#34d399">the sheet sees it</text><rect x="12" y="76" width="376" height="54" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><ellipse cx="44" cy="103" rx="17" ry="11" fill="none" stroke="#6aaeff" stroke-width="2.5"/><circle cx="44" cy="103" r="5" fill="#6aaeff"/><text x="74" y="99" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">could have changed it</text><text x="74" y="120" font-size="15" text-anchor="start" fill="#6aaeff">seen, if a limit exists</text><rect x="12" y="140" width="376" height="54" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="7 5"/><ellipse cx="44" cy="167" rx="17" ry="11" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M28 183L60 151" stroke="#c084fc" stroke-width="2.5"/><text x="74" y="163" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">changed the thinking</text><text x="74" y="184" font-size="15" text-anchor="start" fill="#c084fc">hardly seen</text><rect x="12" y="204" width="376" height="54" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><ellipse cx="44" cy="231" rx="17" ry="11" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M28 247L60 215" stroke="#fb8b8b" stroke-width="2.5"/><text x="74" y="227" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">was in someone's head</text><text x="74" y="248" font-size="15" text-anchor="start" fill="#fb8b8b">not seen</text><text x="200" y="288" font-size="15" text-anchor="middle" fill="#facc15">Crossed eye: the script is blind there.</text></svg>
 ```
 
+## The other half of the question: who chose?
+Nilza finds out whether the data changed the choice. One column is missing from the sheet, and it shows up when the subject is the data house itself. **Whose choice was it?** A platform is full of decisions that nobody remembers making: how often the data arrives, for how many years it is kept, who may see it, which of two sums is the official one.
+
+In the author's practice, every choice gets one of three stamps.
+
+- **Person.** Someone chose, with a role and a date. "The store manager, in March."
+- **Rule.** A house rule or a law gave the answer. The stamp says which, and someone opens the text to check that it does say so.
+- **Nobody.** It came preset in the tool, or the builder needed to move on and did. This is no accusation: the builder filled a gap that someone else had left.
+
+```svg alt="One question, who chose, opens into three answers: a person, a rule or nobody" legenda="Read from top to bottom and follow the dot. Every choice gets one of the three stamps. Each colour comes back in the next figure."
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="110" y="12" width="180" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2.5"/><g transform="translate(120 23) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></g><text x="212" y="41" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Who chose?</text><path d="M200 58V80H72V104" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M72 112l-10 -6v12z" fill="#34d399" transform="rotate(90 72 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V80H72V104"/></circle><rect x="12" y="114" width="120" height="112" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g transform="translate(58 122) scale(1.17)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="72" y="172" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">Person</text><text x="72" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">role and</text><text x="72" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">date</text><path d="M200 58V104" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 112l-10 -6v12z" fill="#6aaeff" transform="rotate(90 200 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V104"/></circle><rect x="140" y="114" width="120" height="112" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g transform="translate(186 122) scale(1.17)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="200" y="172" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">Rule</text><text x="200" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">which, and</text><text x="200" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">what it says</text><path d="M200 58V80H328V104" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M328 112l-10 -6v12z" fill="#f472b6" transform="rotate(90 328 112)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 58V80H328V104"/></circle><rect x="268" y="114" width="120" height="112" rx="10" fill="#3d2036" stroke="#f472b6" stroke-width="2.5"/><g transform="translate(314 122) scale(1.17)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="328" y="172" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">Nobody</text><text x="328" y="195" font-size="15" fill="#e6edf3" text-anchor="middle">came preset</text><text x="328" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">in the tool</text><text x="200" y="256" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">Write the origin next to the choice.</text><text x="200" y="278" font-size="15" fill="#a9b7c6" text-anchor="middle">The third is the one nobody defends.</text></svg>
+```
+
+**Why it works.** Whoever is in charge spends attention on the third stamp, where the surprises live. **The price** is one more line in each record, and an awkward conversation the first time. **Do not use it** for a choice that is born and dies inside one component, such as a file name. The stamp at the moment of deciding, with an assistant at your side, is in [aula:resolvidorisco]; here it serves to look back.
+
+The third stamp has a force of its own. Jon Jachimowicz and colleagues gathered 58 studies on options that come preselected, with 73,675 participants in total. People stay with the preselected option more often, with an average effect of d = 0.68, and the size varies a great deal: some studies found no effect and two found the opposite one [@jachimowicz2019]. These are choices about consumption, health and the environment, and not about platforms. Carrying this over to the settings screen is this lesson's inference. The question it leaves is a good one all the same: who ticked the option we are paying for?
+
 ## What belongs to the neighbouring lessons
 Why a number that cannot change the choice is worth zero, with the proof, is in [aula:cultura]. The timeliness and quality of data are in [aula:metricadado]. How to design the dashboard is the subject of [aula:execpainel]. What to do with the dashboard nobody uses is for [aula:vaidade]. This lesson takes care of one task: **finding out, with few conversations and without fooling yourself, whether data changed any choice.**
 
@@ -230,6 +247,58 @@ In the Virginia courts, the weight of the score in sentences **fell** over time 
 
 One repetition every six months, with another five decisions, costs the same seven hours and answers a question that the first round cannot reach: is use growing or turning into habit? Keep the old sheet. Comparing two sheets of five does not prove a trend; it shows which reports have vanished from the answers, and the next conversation starts with those.
 
+## A whole case: the bill nobody had chosen
+Casa Caravela sells building materials in 26 stores. It is fictional, and all the numbers are invented. In March, Cordélia takes over as director of operations and data. In her second week she receives the platform bill: it was 40 thousand a month in September, and it is 64 thousand now.
+
+### The request
+At the first meeting she asks: "who chose this?". Estevão, the data manager, looks at Feliciana, the principal architect. Feliciana looks at Honorato, who built the loads. Nobody lies. Nobody knows.
+
+Cordélia has three paths, and each makes something worse.
+
+| Path | Gains | Gets worse |
+|---|---|---|
+| Order a 30% cut by April | Speed, and a number to show | It cuts blind; what holds up a store goes out with what nobody uses |
+| Hire an audit | Outside eyes | Two months, and the team learns that it is under suspicion |
+| Trace the five choices that weigh most | Shows the choice and its origin together | Six hours of busy people, and the risk of a hunt |
+
+She takes the third and says why out loud: "I want to know how we decide. Next week the person deciding badly in this room will be me". There was no draw here. The question was about a bill, and Estevão took the five largest increases. That answers "where did the money come from", and not "how does Casa Caravela decide in general".
+
+### What the five conversations showed
+```svg alt="Bars for five choices adding up to 24 thousand: hourly stock 14, clicks 5, second tool 3, forecast 2, two definitions zero" legenda="Length is the monthly increase, in thousands; colour is the stamp of origin. Invented numbers."
+<svg viewBox="0 0 400 342" font-family="system-ui"><rect width="400" height="342" fill="#0f1419"/><text x="12" y="26" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">From 40 to 64 thousand a month: who chose?</text><g transform="translate(24 48) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="56" y="65" font-size="15" fill="#e6edf3" text-anchor="start">Stock every hour</text><rect x="222" y="48" width="126" height="24" rx="4" fill="#f472b6"/><text x="356" y="66" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">+14</text><g transform="translate(24 92) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g><text x="56" y="109" font-size="15" fill="#e6edf3" text-anchor="start">Eight years of clicks</text><rect x="222" y="92" width="45" height="24" rx="4" fill="#6aaeff"/><text x="275" y="110" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">+5</text><g transform="translate(24 136) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></g><text x="56" y="153" font-size="15" fill="#e6edf3" text-anchor="start">Second reporting tool</text><rect x="222" y="136" width="27" height="24" rx="4" fill="#34d399"/><text x="257" y="154" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">+3</text><g transform="translate(24 180) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></g><text x="56" y="197" font-size="15" fill="#e6edf3" text-anchor="start">Promotion forecast</text><rect x="222" y="180" width="18" height="24" rx="4" fill="#34d399"/><text x="248" y="198" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">+2</text><g transform="translate(24 224) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M17 10h2a2 2 0 0 1 2 2v1" /><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></g><text x="56" y="241" font-size="15" fill="#e6edf3" text-anchor="start">Two “active stores”</text><rect x="222" y="224" width="3" height="24" rx="4" fill="#f472b6"/><text x="233" y="242" font-size="17" fill="#f472b6" text-anchor="start" font-weight="700">0</text><g class="move"><path d="M6 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="7.5s" repeatCount="indefinite" values="0 60;0 104;0 148;0 192;0 236"/></g><g transform="translate(14 278) scale(1.0)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></g><text x="44" y="296" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">nobody</text><g transform="translate(144 278) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385" /><path d="M6 9l4 4" /><path d="M13 10l-4 -4" /><path d="M3 21h7" /><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0" /></g><text x="174" y="296" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">rule</text><g transform="translate(262 278) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></g><text x="292" y="296" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">person</text><text x="200" y="328" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">The largest slice had no author.</text></svg>
+```
+
+| Choice | Increase per month | Data on the table? | Stamp |
+|---|---|---|---|
+| Stock updated every hour | 14 thousand | None | Nobody: it was the preset option in the tool |
+| Eight years of website clicks | 5 thousand | "The rule says so" | Rule, half read: it was about sales invoices |
+| A second reporting tool | 3 thousand | Two weeks of complaints | Person: Estevão, to keep the southern region working |
+| Promotion forecast | 2 thousand | A test in four stores, with a limit agreed beforehand | Person: the previous director, on record |
+| Two sums for "active store" | zero | Each team had its own | Nobody: two analysts, unaware of each other |
+
+The sum gives the 24 thousand. Only the fourth row has the full trio: data, limit and person. The fifth costs nothing on the bill, and it cost the board its worst half hour, when two slides showed 26 and 23 active stores.
+
+### What was said in the room
+Honorato speaks first. "The screen asked for an interval. One hour was already ticked. I asked in the group, nobody answered, and I had nine other loads to deliver." Estevão shifts in his chair: the question had been for him.
+
+Cordélia does not go looking for the message. She asks the stores: "which choice changes if the stock arrives every hour?". The answer comes from the people who restock: one only, the 2 pm order to the depot.
+
+Feliciana brings three prices instead of a recommendation. Once a day, as before: no increase. Four times: 1.8 thousand. Twenty-four: 14 thousand. The sum assumes that every run costs the same, and she says so. It is 23 extra runs for 14 thousand, about 0.61 thousand each, and three extra cost 1.8.
+
+"Four", says the restocking manager. "With one at 1.30 pm."
+
+### What stayed in writing
+Five lines, one per choice: what holds, who decided, with which data, when to look again. The one on stock read: "Four loads a day, one at 1.30 pm. Decided by: restocking management, 20 March. Reason: the 2 pm order. Price: 1.8 thousand more than one load. Review in September, or if another decision of the day needs the number".
+
+The saving was 12.2 thousand a month. The click history went to a conversation with the person who looks after data protection, because keeping by mistake is also keeping people's data.
+
+### Who won, who lost, what nobody foresaw
+Restocking won: it now has a time made for it. Honorato won: he stopped being the only explanation. The mountain store **lost**: it used the 10 am load to phone a supplier who closes at noon. Nobody heard from it, because the question went to the managers and not to the stores. It was given an extra load, with a date for review. Estevão lost too: his silence was told in front of his new boss. Cordélia spoke to him the same day, alone, about the channel for questions and not about the message.
+
+What nobody foresaw came later. With the list of who decides on the wall, eleven requests went up to Cordélia in one week. People had understood that deciding had become dangerous. **What does not go up** had to be written too.
+
+**The sign that it is time to change:** if more than a third of the month's choices go up, the list is wrong, and not the people. The third is this lesson's rule of thumb.
+
 # linhas
 ## The whole script, in the order that protects it
 The first pass showed the finished conversations. Here is the script with its reasons. The order is not cosmetic: each step stops the previous one from contaminating the next.
@@ -395,6 +464,75 @@ For five decisions, count: an hour for the list and the draw, ten minutes of sea
 
 Stop earlier if the first conversation shows a problem that someone wants to fix. That is what happened with Ivo. A complete diagnosis, delivered once the will has passed, is worth less than a repair made while the person is still bothered.
 
+## Who decides what about data and platform
+After the case, Casa Caravela needed a sheet for the next choice. Tom van Eijk and colleagues show the size of the subject. They read 43 practitioner texts on self-serve data platforms, heard six experts, and catalogued six main decisions with 55 options [@vaneijk2024, p. 2]. The catalogue says **what** there is to choose. The name of whoever chooses in each house is up to you.
+
+```svg alt="Six subjects of data and platform, each with a single role that decides" legenda="Pick the subject on the left and move right. The same colour is the same role. Who is heard and what sends it up are in the table."
+<svg viewBox="0 0 400 338" font-family="system-ui"><rect width="400" height="338" fill="#0f1419"/><text x="44" y="24" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="700">Subject</text><text x="222" y="24" font-size="15" fill="#a9b7c6" text-anchor="start" font-weight="700">Who decides</text><rect x="16" y="36" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="36" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 43) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /><path d="M3 10h18" /><path d="M10 3v18" /></g><text x="57" y="60" font-size="14.5" fill="#e6edf3" text-anchor="start">Meaning of a number</text><text x="222" y="60" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">data owner</text><rect x="16" y="80" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="80" width="5" height="38" rx="2" fill="#34d399"/><g transform="translate(27 87) scale(1.0)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></g><text x="57" y="104" font-size="14.5" fill="#e6edf3" text-anchor="start">How often it arrives</text><text x="222" y="104" font-size="14.5" fill="#34d399" text-anchor="start" font-weight="700">the user, at a price</text><rect x="16" y="124" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="124" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 131) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></g><text x="57" y="148" font-size="14.5" fill="#e6edf3" text-anchor="start">Personal data</text><text x="222" y="148" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">data owner</text><rect x="16" y="168" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="168" width="5" height="38" rx="2" fill="#c084fc"/><g transform="translate(27 175) scale(1.0)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054" /><path d="M4 20l3.5 -3.5" /><path d="M15 4l-3.5 3.5" /><path d="M20 9l-3.5 3.5" /></g><text x="57" y="192" font-size="14.5" fill="#e6edf3" text-anchor="start">A new tool</text><text x="222" y="192" font-size="14.5" fill="#c084fc" text-anchor="start" font-weight="700">principal</text><rect x="16" y="212" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="212" width="5" height="38" rx="2" fill="#facc15"/><g transform="translate(27 219) scale(1.0)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /><path d="M3 10l18 0" /><path d="M7 15l.01 0" /><path d="M11 15l2 0" /></g><text x="57" y="236" font-size="14.5" fill="#e6edf3" text-anchor="start">Monthly spend</text><text x="222" y="236" font-size="14.5" fill="#facc15" text-anchor="start" font-weight="700">manager, up to a cap</text><rect x="16" y="256" width="372" height="38" rx="8" fill="#17202c"/><rect x="16" y="256" width="5" height="38" rx="2" fill="#6aaeff"/><g transform="translate(27 263) scale(1.0)" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /><path d="M16 5.25l-8 4.5" /></g><text x="57" y="280" font-size="14.5" fill="#e6edf3" text-anchor="start">What is switched off</text><text x="222" y="280" font-size="14.5" fill="#6aaeff" text-anchor="start" font-weight="700">data owner</text><g class="move"><path d="M2 -6l9 6l-9 6z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="9s" repeatCount="indefinite" values="0 55;0 99;0 143;0 187;0 231;0 275"/></g><text x="200" y="324" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">One row, one person who decides.</text></svg>
+```
+
+The filled sheet has four columns. The last one prevents the queue.
+
+| Subject | Decides | Is heard first | Goes up when |
+|---|---|---|---|
+| What a number means | The data owner, in the area | Those who use the number | Two areas do not agree within ten working days |
+| How often the data arrives | The user, with the price in view | Platform management | The price passes the monthly cap |
+| Who sees personal data | The data owner | Whoever looks after data protection | The use is new, or the data leaves the company |
+| Which tool comes in | The principal | Teams, security, purchasing | It ties you in for over a year, or repeats something you have |
+| How much is spent per month | The manager, up to the cap | Finance | It passes the cap |
+| What is switched off | The data owner | Those who read it in the last 90 days | There is no copy of what will disappear |
+
+Deadlines and caps belong to the fictional house. Copy the columns and change the numbers. The difference between the owner, the keeper and the product role is in [aula:papeldado]; the acronyms for sharing out decisions, in [aula:quemdecide]; who may accept a risk, in [aula:alcada].
+
+**Four of the author's practices hold this sheet up.**
+
+**Look for the rule nobody wrote.** Every house obeys rules with no record: "new reports go through Feliciana". Ask three people "what would you never do here without telling someone?" and write down what repeats. *Because* the invisible rule is held against whoever has arrived last. *Price:* part of what turns up is bad habit, and writing it down gives it a dignity it did not deserve. *Do not use it* on a subject still in dispute: that is a discussion, and not a record.
+
+**Say what forces a question, in five reasons.** Money above the cap, people's data, access, something outside the team that cannot be undone, an exception to a rule. The rest is decided and noted. *Because* the question is no longer "is it important?", which always gets a yes. *Price:* now and then someone alone decides something you would have chosen differently. *Do not use it* before there is a place to take notes.
+
+**Whoever wants it faster brings the decision.** The default pace is the slowest one that serves. To speed up, the area says which choice changes, at what time, and accepts the price. *Because* "real time" sounds good and hardly anyone contests it. *Price:* an area with a fair reason and little practice in writing may give up. Help it write. *Do not use it* for alerts about people's safety.
+
+**One home for each question.** The two sums for "active store" call for a fourth practice. Each question that the directors repeat gets an address: one place where the number is calculated, and no other. The other screens read the published result.
+
+| Question | Where it is calculated | Who reads from there |
+|---|---|---|
+| How many stores are active? | Store register; active means it sold in the last 30 days | Board, expansion, payroll |
+| What did the platform cost this month? | The closed bill, by load | Management, finance, the directors' dashboard |
+
+*Because* two sums with the same name always drift apart, and it tends to happen in front of someone important. *Price:* expansion also counted stores under construction and lost that sum; it gained another, with another name, "stores opening". *Do not use it* to merge questions that only look alike. How to investigate which of the two holds is in [aula:conflitonumero].
+
+### When the sheet becomes a fence
+The sheet also gives power. "The principal decides" may mean "ask her" or "do not even try". Three signs show that it has changed function: requests arrive finished and come back without a reason; the "is heard" column is filled in after the decision; the same role decides in more than half the rows. On Casa Caravela's sheet, the data owner appears in three of the six. That is a lot for one person, and little for a role that changes from area to area. If it is always the same person, the sheet has created a bottleneck with a frame.
+
+### The two blank sheets
+Copy them. The first serves the past, and the second what comes next.
+
+::: exemplo The five-choices sheet
+**Choice:** ______ **Weight per month:** ______
+
+**What was wanted before, and how we know:** ______
+
+**Data on the table:** ______ **Which value would have changed the choice:** ______
+
+**Stamp:** person (role and date) / rule (which, checked by whom) / nobody
+
+**Who feels it if this changes, and has been heard:** ______
+
+**What holds from today:** ______ **Review on, or if:** ______
+:::
+
+::: exemplo The who-decides sheet
+**Subject:** ______ **Decides** (one role only): ______
+
+**Is heard first:** ______ **Is told afterwards:** ______
+
+**Goes up when:** ______ **To whom:** ______ **Answer within:** ______ days
+
+**Does not go up:** ______
+
+**Checked with those who carry it out on:** ______
+:::
+
 # quebre
 ## "Changed after" is not "changed because of"
 The first pass ended with this warning, and medical research shows how large it is. The registry of the memory test is one of the largest studies of its kind. Its own authors wrote that the lack of a comparison group limits attributing the changes to the test [@rabinovici2019].
@@ -458,6 +596,40 @@ Four protections, which are this lesson's proposal:
 - **Report decisions, not people.** In a small company, "the price decision" already identifies Ivo. Agree the wording with him.
 - **Start with a decision by those at the top.** If the director opens up her own choice first, the question stops being an inspection. Draw from her decisions too.
 - **Accept "I don't remember".** It is the most honest answer anyone can give about an intention from three weeks ago.
+
+## The same bill, read from three chairs
+Go back to the day the 64 thousand arrived. Three people look at the same paper and owe it different work.
+
+```svg alt="Sequence between manager, principal and director: the question goes down, cases and prices come up, the decision returns dated" legenda="Time runs down. Each dashed line is a role and each arrow a message. The principal brings the prices; the manager carries the proposal."
+<svg viewBox="0 0 400 328" font-family="system-ui"><rect width="400" height="328" fill="#0f1419"/><g transform="translate(52 10) scale(1.17)" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></g><text x="66" y="58" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">manager</text><path d="M66 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><g transform="translate(186 10) scale(1.17)" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M15 17a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2l0 -2" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></g><text x="200" y="58" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">principal</text><path d="M200 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><g transform="translate(320 10) scale(1.17)" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0" /><path d="M9 8l1 0" /><path d="M9 12l1 0" /><path d="M9 16l1 0" /><path d="M14 8l1 0" /><path d="M14 12l1 0" /><path d="M14 16l1 0" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></g><text x="334" y="58" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">director</text><path d="M334 68V288" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/><path d="M334 96H70" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M70 96l-10 -6v12z" fill="#fb8b8b" transform="rotate(180 70 96)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 96H70"/></circle><rect x="126" y="73" width="148" height="18" fill="#0f1419"/><text x="200.0" y="88" font-size="15" fill="#e6edf3" text-anchor="middle">1. who chose this?</text><path d="M66 138H196" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M196 138l-10 -6v12z" fill="#facc15" transform="rotate(0 196 138)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 138H196"/></circle><rect x="80" y="115" width="107" height="18" fill="#0f1419"/><text x="133.0" y="130" font-size="15" fill="#e6edf3" text-anchor="middle">2. five cases</text><path d="M200 180H70" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M70 180l-10 -6v12z" fill="#c084fc" transform="rotate(180 70 180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 180H70"/></circle><rect x="72" y="157" width="123" height="18" fill="#0f1419"/><text x="133.0" y="172" font-size="15" fill="#e6edf3" text-anchor="middle">3. three prices</text><path d="M66 222H330" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M330 222l-10 -6v12z" fill="#facc15" transform="rotate(0 330 222)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M66 222H330"/></circle><rect x="102" y="199" width="197" height="18" fill="#0f1419"/><text x="200.0" y="214" font-size="15" fill="#e6edf3" text-anchor="middle">4. a cap and two options</text><path d="M334 264H70" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M70 264l-10 -6v12z" fill="#fb8b8b" transform="rotate(180 70 264)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M334 264H70"/></circle><rect x="126" y="241" width="148" height="18" fill="#0f1419"/><text x="200.0" y="256" font-size="15" fill="#e6edf3" text-anchor="middle">5. I decide, dated</text><text x="200" y="314" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">The question goes down; the choice returns.</text></svg>
+```
+
+| | Does | Does not do for the others |
+|---|---|---|
+| **Principal** (Feliciana) | Shows the options with a price and what each one ties down. Looks for the missing rule | Does not choose the pace in place of the restockers. Does not cut the spending of Estevão's team |
+| **Manager** (Estevão) | Gathers the cases, protects those who tell them, stays within the cap, answers the questions in the channel | Does not answer for the architecture to shorten the meeting. Does not hide from the director what he did not know |
+| **Director** (Cordélia) | Asks the question, sets the cap, decides what crosses areas, signs what is hers | Does not choose how often a load runs. Does not ask for "the name" of whoever was wrong |
+
+The temptation in each chair is the neighbour's work. The principal wants to solve it, because she knows the answer. The manager wants to spare his boss, and spares her the information too. The director wants to show results and picks a load interval in her second week. Each of these gestures helps on the day, and teaches people that the sheet does not count.
+
+**What the director caused.** The eleven requests that went up were not born of cowardice. They were born of a question asked out loud, "who chose this?", before anyone had said what would happen with the answer. Whoever is in charge hears her own question as curiosity. The room hears a search for blame. The sentence she added at the next meeting was: "if the answer is nobody, the problem is mine".
+
+## What AI finds in the minutes, and what it has no way of knowing
+An assistant shortens the tiring part. In the author's practice, the work is divided like this.
+
+| Step | The assistant | The person |
+|---|---|---|
+| Find candidates | Reads three months of permitted minutes and messages and lists choices, each with the sentence it rests on | Strikes out what was not a choice and adds the corridor ones |
+| Stamp | Suggests "person", "rule" or "nobody", marked as an inference | Confirms with someone who was there |
+| Compare | Puts the quoted rule next to the text of the rule | Says whether it applies |
+| Add up | A program adds the bill; the model does not do the sum | Checks the total with Finance |
+| Decide | Nothing | Chooses, signs, sets the date |
+
+**The weak point is precisely the "who".** Sumit Asthana and colleagues tested a system that summarises meetings with seven people, using their own meetings. Some looked in the summary for who had made the decision and why, and the short excerpt the system showed was not enough for all of them; three asked for the recording or the full transcript [@asthana2025, p. 16]. That is seven people, in one company, with a system that has already aged. The care still holds: "it was decided" in a summary has no owner.
+
+**How to check in twenty minutes.** Open the original of every row stamped "nobody" and of two drawn from the others. If one of those drawn is wrong, open them all. And ask one person on the list: "which important choice is missing here?". The assistant does not read the corridor.
+
+**What does not go into the tool:** personal messages, appraisals of people, customer data. Whoever prepares the material takes them out first.
 
 ## What the method does not see
 **The decision that was not made.** Nobody chose to keep the freight price; it stayed. Inertia has no minutes. Ask for a short list of "things we have not reviewed for a year" and draw one of them.
@@ -545,8 +717,20 @@ C's value means nothing: the suggestion was so close to the intention that any c
 For D, three pieces of information are missing. Was the suggestion of 50 good? What did the shop sell afterwards? Following a bad forecast to the letter also gives 1. Did shop D know something and agree, or did it press "accept"? And was there a direction in B's mistake, which almost ignored an **increase**? Shops tend to have different fears of having too much and of running out, and that shows in the asymmetry. Compare how far each shop moves when the suggestion goes up and when it goes down. The example to follow is the shop that was most often right about the product, not the one that obeyed most.
 :::
 
+::: exercicio 7. Three stamps in a music school
+A fictional school pays for three things: (a) copies of lesson recordings for ten years, "because the law requires it"; (b) an attendance report at 6 am, "it was always like that"; (c) a new diary, chosen by the coordinator after a month's test with an agreed limit. Give each one its stamp, say what proof you would ask for, and write the sentence the director would say before asking.
+:::
+
+::: solucao
+(a) Rule, not yet checked. Proof: the text of the law and the kind of document it covers. A lesson recording holds a pupil's voice and face, perhaps a child's, and keeping it without a reason is a risk. Until someone reads the text, the stamp is "rule, unverified". (b) Nobody. Proof: which choice changes at 6 am. Look for who opens the report before 9. (c) Person. Proof: the message with the limit.
+
+The sentence: "I want to understand how we choose. If the answer is nobody, the one who mends it is me".
+
+**Marking, from 0 to 5.** Stamps (b) as "nobody" without blame (1). Does not accept "the law requires it" without the text (2). Sees the pupils' data in (a) (1). The sentence takes on the share of whoever is in charge (1).
+:::
+
 ## A qualifying case: the nursery network's dashboard
-::: exercicio 7. The secretary wants an answer by Friday
+::: exercicio 8. The secretary wants an answer by Friday
 A fictional city hall spends £240,000 a year on a dashboard of nursery attendance. The secretary asks whether it is worth it. You have three days and ran the script with 6 decisions drawn from the 30 of the half-year, plus 2 that the dashboard team **nominated** as examples.
 
 Drawn. (1) Reassigning assistants: the coordinator was going to take them from the South unit; the dashboard showed high attendance, and she took them from the North. (2) Buying cots: decided in January; the dashboard was quoted in the March minutes. (3) Extending the hours at the East unit: an agreed limit of 90% attendance; it gave 93%; they extended. (4) Changing the catering company: no data. (5) Closing a class: the coordinator says that "the dashboard helped a lot" and does not remember what she wanted before. (6) Refurbishing the playground: required by the public prosecutor.
@@ -616,6 +800,21 @@ Write a one-page opinion: what the script shows, what it does not show, what to 
 
 ## What would make this lesson change its advice
 If the first question showed that people remember well what they wanted three weeks earlier, the search for the old piece of paper would be excessive, and the interview would be enough. If the second showed that the note changes no result, it would still be useful for accountability and would no longer be recommended as a way of deciding better.
+
+## The following week, with the minutes counted
+This script is for whoever directs, or advises someone who does. The times are the lesson's estimate and add up to about four hours.
+
+| Day | What to do | Minutes |
+|---|---|---|
+| Monday | Take the bill or the list of loads and mark the five largest increases | 40 |
+| Monday | Write the sentence you will say before asking | 10 |
+| Tuesday | Two conversations of twenty minutes, with a builder and with a user | 40 |
+| Wednesday | Three more short conversations; look for the proof behind each stamp | 60 |
+| Thursday | Take only the "nobody" stamps to the principal and ask for three prices for the largest | 30 |
+| Friday | Decide **one** choice with whoever uses it, write five lines and set the review date | 45 |
+| Friday | Send the page to those who were heard, before sending it up | 15 |
+
+One choice mended on Friday is worth more than five diagnosed. The other four stay on the sheet, with a date.
 
 ## For Monday
 Choose **one** decision from last week. Only one, and preferably yours. Answer in writing, in ten minutes:
