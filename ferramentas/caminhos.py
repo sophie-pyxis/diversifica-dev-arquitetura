@@ -192,6 +192,12 @@ def pagina(k: int, idioma: str, niveis: list, prontas: dict, casca) -> str:
     )
 
 
+def embaralhar(respostas: list, i: int) -> list:
+    """Tira as respostas da ordem dos degraus, igual nas duas línguas e em toda geração."""
+    pares = list(enumerate(respostas))
+    return [pares[(4 * n + 2 * i + 1) % len(pares)] for n in range(len(pares))]
+
+
 def espelho(idioma: str, prontas: dict, casca) -> str:
     """Seis perguntas, uma por eixo. Mostra o degrau do meio e o desenho dos seis eixos; nada sai do aparelho."""
     e, x = prancha.e, dados("teste")[idioma]
@@ -202,7 +208,7 @@ def espelho(idioma: str, prontas: dict, casca) -> str:
         f'<fieldset><legend><span class="rotulo-m">{e(p["eixo"])}</span>{e(p["pergunta"])}</legend>'
         + "".join(
             f'<label><input type="radio" name="e{i}" value="{n}"><span>{e(r)}</span></label>'
-            for n, r in enumerate(p["respostas"])
+            for n, r in embaralhar(p["respostas"], i)
         )
         + "</fieldset>"
         for i, p in enumerate(x["perguntas"])
@@ -219,9 +225,9 @@ def espelho(idioma: str, prontas: dict, casca) -> str:
         for k, r in enumerate(x["leituras"])
     )
     nomes = [p["eixo"] for p in x["perguntas"]]
-    miolo = f"""<section class="virada"><p class="rotulo-m">{D("eixos")}</p><h1>{D("espelho")}</h1><p class="objetivo">{e(x["aviso"])}</p></section>
+    miolo = f"""<section class="virada"><p class="rotulo-m">{D("eixos")}</p><h1>{D("espelho")}</h1><p class="objetivo">{e(x["como_responder"])}</p><p class="nota">{e(x["aviso"])}</p></section>
 <form class="espelho" data-espelho data-falta="{D("espelho_falta")}">{perguntas}<p class="acoes"><button class="btn cheio" type="submit">{D("espelho_ver")}</button></p><p class="nota" role="status"></p></form>
-<section class="resultado" hidden><figure><figcaption class="rotulo-m">{D("espelho_eixos")}</figcaption>{radar(nomes, 4, ", ".join(nomes))}</figure><div>{leituras}</div></section>"""
+<section class="resultado" hidden><figure><figcaption class="rotulo-m">{D("espelho_eixos")}</figcaption>{radar(nomes, 4, ", ".join(nomes))}</figure><div>{leituras}<p class="nota">{e(x["como_ler"])}</p></div></section>"""
     outra = "pt" if idioma == "en" else "en"
     return casca(
         diz("espelho", idioma),
