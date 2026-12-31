@@ -415,6 +415,46 @@ Isso oferece um teste para cada item da plataforma: **dá para escrever em uma p
 
 O custo de sair também entra na conta. Leite registra que várias pessoas citaram o gasto alto com nuvem pública entre as consequências do arranjo com plataforma [@leitetese, p. 78]. Quando a plataforma embrulha um único fornecedor, ela pode esconder dos times a conta e a dependência. A comparação completa de custos é assunto de [aula:tco].
 
+## O time que virou "habilitador" em uma terça-feira
+Há onze anos, a porta da sala diz *Qualidade*. São quatro pessoas, chefiadas por Ondina. Nada vai ao ar na clínica Vale Azul sem a assinatura delas. Em 2019, elas seguraram uma versão que trocava o lado do corpo no laudo.
+
+Na terça, um quadro com quatro cores apareceu no canal geral. Qualidade está em amarelo: *time habilitador, com data de saída*. Vai ensinar os três times a testar e deixar de aprovar. Ninguém perdeu o emprego nem o salário. Ondina escreveu uma linha a Helena, a diretora: "Li pelo canal que agora eu ensino".
+
+O desenho é bom. A aprovação segurava 60 versões por mês para barrar uma ou duas, e os times nunca aprendiam a achar o próprio erro. **O quadro acertou a função e tratou um rebaixamento como se fosse uma legenda.** Quem assinava e deixa de assinar perdeu algo, mesmo que o crachá diga o mesmo.
+
+### Dois estudos sobre o que se perde e o que se escolhe
+Jennifer Carson Marr e Stefan Thau perguntaram quem piora mais depois de perder posição. Em jogadores profissionais de beisebol, o desempenho caiu entre os que tinham **status alto** antes da perda, e não entre os de status baixo. Um experimento em grupo achou o mesmo. Em outro, quando as pessoas de status alto puderam reafirmar algo que valorizavam em si, a qualidade voltou [@marr2014]. A leitura dos autores é que a perda ameaça a ideia que a pessoa tem de si.
+
+Adam Grant, Justin Berg e Daniel Cable estudaram nomes de cargo. Em um sistema de saúde, quem **criou o próprio título**, um que dissesse o que a pessoa traz de seu, relatou menos esgotamento emocional cinco semanas depois. Nos dois grupos de comparação, isso não aconteceu [@grant2014].
+
+Lemos os resumos. Beisebol não é sala de testes, e um título não paga a perda de um poder. Os dois trabalhos apontam para um cuidado que o quadro de quatro cores não tem: o nome de um time é uma ferramenta para quem desenha, e uma parte de si para quem está dentro.
+
+### O que cada pessoa defende
+Helena precisa das versões mais rápidas até setembro, e tem medo de que consultar vire vetar. Omar, de Exames, gosta de Ondina e está cansado de esperar por ela. Jussara, da Agenda, lembra de 2019 e dorme melhor com a assinatura. Raul, da plataforma, acha que teste automático resolve quase tudo, e o "quase" é de Ondina. Ela própria sabe que carimba coisas sem ler às sextas, e nunca contou isso a ninguém.
+
+Você, no lugar de quem é principal, tem uma conversa marcada com ela às 16h. Três maneiras de entrar na sala:
+
+**Convencer.** Explicar a carga cognitiva e o gargalo. Ondina concordará com tudo e fará o mínimo.
+
+**Recuar.** Devolver a aprovação "por enquanto". Exames continua esperando, e o próximo desenho nascerá sem ninguém acreditar nele.
+
+**Conversar sobre o que fica.** Foi a escolhida, e começou por um pedido de desculpas: "Você deveria ter ouvido de mim, na segunda. A aprovação geral acaba, e isso não está em discussão. Quero discutir três coisas: o que só vocês conseguem ver, o que continua sendo decisão de vocês e como vocês querem ser chamadas".
+
+Saíram três respostas. Fica com o time a decisão sobre versões que mudam o que aparece em um laudo, cerca de quatro por mês. O ensino começa por Exames, com data. E o nome não será "habilitador". Elas escolheram *Segundo Olhar*.
+
+**O preço.** As versões de laudo continuam com fila, e Omar reclamou na mesma tarde. O nome novo não cabe nos quatro tipos, e quem conhece o livro vai corrigir. Uma das quatro pessoas pediu para ir para a plataforma, porque gosta de testar e não de ensinar. Helena precisou defender a exceção diante dos outros times, que também queriam uma.
+
+::: exercicio Contar a alguém que o papel mudou
+Um time que aprovava passa a aconselhar. Escreva a abertura da conversa com quem o chefia, em até seis frases. Diga o que acaba, o que fica e o que está em aberto. Depois, escreva o anúncio de duas linhas para os outros times.
+:::
+::: solucao
+Abertura: "Vim antes do anúncio porque ele muda o seu trabalho. A partir de maio, os contratos abaixo de 50 mil não passam mais pela assinatura de vocês. Isso está decidido, e é uma perda, eu sei. Continua de vocês a palavra final em contrato com dado de paciente. Está em aberto como vocês querem ensinar os outros times e com que nome. O que eu não estou vendo?". Anúncio: "Contratos abaixo de 50 mil passam a ser decididos em cada time. O grupo de Tereza, que barrou o contrato irregular de 2022, ensina como ler cláusulas e decide os que envolvem dado de paciente".
+
+**Correção, de 0 a 5.** A pessoa ouve antes do grupo (1). O que acaba é dito sem enfeite e sem fingir que está aberto (1). A perda é reconhecida como perda (1). Fica com o time ao menos uma decisão de verdade (1). O anúncio diz o que o grupo sabe fazer, com um fato (1).
+:::
+
+**Um degrau acima.** Quem é principal procura, em todo desenho de times, a coluna que falta: que poder cada pessoa tinha na segunda e não terá na terça. Helena, como diretora, precisa lembrar de uma história que é dela. Depois de 2019, foi ela quem mandou que tudo passasse por Ondina, e a elogiou por oito anos a cada versão barrada. O gargalo que o quadro corrigiu foi construído com esses elogios. Dizer isso em voz alta, na reunião em que a regra muda, custa um minuto e devolve a Ondina a parte da história que não é falha dela.
+
 ## Quem perde a cadeira
 Os desenhos mostram times. Uma mudança de times mexe também com chefias. Na tese de Leite, uma das razões para preferir a plataforma a espalhar especialistas pelos times é que ela **não ameaça** quem chefia a infraestrutura: o departamento continua de pé. Espalhar as pessoas faria alguém perder a posição, e isso apareceu como freio a mudanças mais radicais [@leitetese, p. 78 e 80-81].
 

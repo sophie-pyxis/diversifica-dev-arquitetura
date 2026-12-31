@@ -517,6 +517,50 @@ If the organisation imposes the design, an attractive way out is not to impose: 
 
 Add this to the section on open projects and the conclusion becomes less romantic. Copying the way an open community works without having a system that is divisible, public and cheap to undo is copying the effect without the cause.
 
+## A drawing ordered in secret
+Marina coordinates Girassol's three teams, and she is the one who drew the map of who talks to whom. On Monday, Augusto, the chief executive, closes the door of the room.
+
+"That number of yours, the 33% that turns into 100%. I need it on a slide by Friday. I'm going to move transport to Kitchen, merge the managers and give back two posts. And please, not a word to anybody yet."
+
+The number exists. It is in this lesson's table. Moving transport to Kitchen takes congruence to 100%. What Augusto is asking for isn't a lie, and that is what makes the request hard.
+
+On Tuesday, over coffee, Dalva, from Fleet, asks: "Marina, is somebody doing something to our team? I saw Augusto ask for the pay spreadsheet."
+
+### What Marina knows and what she can't say
+Augusto has a real reason for silence. A post given back has a name, a contract and rules, and human resources and legal haven't finished. Speaking early could frighten people who won't even be affected. He also has a board demanding a ten per cent cut, and thinks architecture makes the news less cruel.
+
+Dalva wants to decide whether to take another offer, which expires on Friday. Tomé, from Kitchen, is about to receive a module and two managers without knowing it. Marina wants the boundary to improve, and is one slide away from seeing it happen.
+
+Nicholas DiFonzo and Prashant Bordia interviewed fifteen people in management and public relations at multinationals, and contrasted two cases of restructuring, one that succeeded and one that failed. What separated them was how uncertainty was handled: successful campaigns **revealed more than they concealed** and planned collectively [@difonzo1998]. Bordia and colleagues later collected the rumours of a large public hospital going through change. Negative ones were more common than positive ones, and the people who passed them on reported more stress. Their proposal is to read a rumour as the expression of a worry [@bordia2006].
+
+We read both abstracts. They are interviews and associations, in large organisations, and neither study says what a coordinator should do with a secret. What can be taken from them is Dalva's question: she already is the rumour. Silence didn't stop it from being born.
+
+### Three answers to the chief executive
+Handing over the slide is the shortest. Marina would get the improvement, and her own name on a cut that the number doesn't explain. Refusing clears her conscience, and somebody else will make the slide, with no reservation at all. She asked for half an hour and brought a page.
+
+"The number is mine, and this is how I defend it. It compares three arrangements. A weekly meeting between Teaching and Fleet takes it to 67% and moves nobody. Moving transport takes it to 100%. **Neither says anything about two posts.** You may have a good reason for the cut, and it has to appear under its own name. I'll sign the page with the three rows. I won't sign the sentence 'the architecture requires it'.
+
+"About the secret: I won't tell. I also won't say there is nothing. If I'm asked, I'll say that a decision is being studied, that I can't talk about it, and on what day there will be an answer. I need you to give me the day."
+
+Augusto was silent for a while. He gave her the day: Thursday of the following week, with Fleet and Kitchen heard before the board. He kept the cut.
+
+To Dalva, Marina said: "A decision is being studied and I can't talk about it. The answer comes out on Thursday the 14th. If you have something that expires before that, don't wait for me."
+
+**The price.** Dalva understood the last sentence, took the other offer, and Fleet lost the person who knew about the boarding point. Augusto thought Marina had said too much. Tomé, when he found out, asked why she hadn't warned him. All three reactions are fair.
+
+::: exercicio The question over coffee
+You know about a reorganisation you can't talk about yet. A colleague asks whether her team is going to change. Write your answer, in up to four sentences, without lying and without revealing it. Then write what you ask for, the same day, from the person who trusted you with the secret.
+:::
+::: solucao
+To the colleague: "There is a conversation about teams, and I can't talk about it. I won't tell you it's nothing. What I can promise is the date: by the 20th you will hear from management. If you need to decide something before that, decide with what you have." To the person who confided: "People are already asking. I need you to confirm the 20th in writing, and both teams to know before the general announcement. If the date moves, tell me, so that I can correct what I said."
+
+**Marking, from 0 to 5.** Doesn't lie or pretend to be surprised (1). Doesn't reveal it, or leave a clue about who will be affected (1). Gives a date that somebody has confirmed (1). Recognises that the person may have a decision of their own to take (1). Takes the question back to someone who can answer it (1).
+:::
+
+If the request involves dismissals, choosing names or anything that looks unlawful, it stops being a conversation with your manager alone: go to human resources, legal or the reporting channel.
+
+**One step up.** A principal agrees, before measuring, what the number will be used for. A map of conversations made with the teams' trust can't become a list of cuts without their knowing. Whoever is in charge looks at the order of their own steps. Augusto decided on the cut in January, looked for the reason in March and called architecture in April. Had he brought Marina in during January, with the size of the cut on the table, there might have been a design for sixteen people. What he got was a design for eighteen, with two crossed out.
+
 ## Who pays for the manoeuvre
 Reorganising teams because of a design moves people. Someone loses the module on which they are the reference. Someone starts answering to another manager. A team disappears. The sentence "it is Conway's law" sounds like physics, and so closes a discussion that ought to happen: why this boundary, at whose request, and what will be done for those who lose.
 

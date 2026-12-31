@@ -415,6 +415,46 @@ This offers a test for each item of the platform: **can you write on one page wh
 
 The cost of leaving also enters the sum. Leite records that several people mentioned high spending on public cloud among the consequences of the arrangement with a platform [@leitetese, p. 78]. When the platform wraps a single supplier, it may hide from the teams both the bill and the dependency. The full comparison of costs is the subject of [aula:tco].
 
+## The team that became "enabling" on a Tuesday
+For eleven years, the door of the room has said *Quality*. There are four people, led by Ondina. Nothing goes live at the Vale Azul clinic without their signature. In 2019, they stopped a version that swapped the side of the body on a report.
+
+On Tuesday, a chart in four colours appeared in the general channel. Quality is in yellow: *enabling team, with an exit date*. It will teach the three teams to test, and will stop approving. Nobody lost a job or a salary. Ondina wrote one line to Helena, the director: "I read in the channel that I teach now."
+
+The design is good. The approval held up 60 versions a month to stop one or two, and the teams never learned to find their own mistakes. **The chart got the function right and treated a demotion as if it were a caption.** Whoever used to sign and no longer signs has lost something, even if the badge says the same.
+
+### Two studies on what is lost and what is chosen
+Jennifer Carson Marr and Stefan Thau asked who does worse after losing position. Among professional baseball players, performance fell in those who had **high status** before the loss, and not in those of low status. A group experiment found the same. In another, when high-status people could reaffirm something they valued in themselves, the quality came back [@marr2014]. The authors' reading is that the loss threatens a person's idea of who they are.
+
+Adam Grant, Justin Berg and Daniel Cable studied job titles. In a health system, people who **created their own title**, one that said what they in particular bring, reported less emotional exhaustion five weeks later. In the two comparison groups, that didn't happen [@grant2014].
+
+We read the abstracts. Baseball isn't a test room, and a title doesn't pay for the loss of a power. Both papers point to a care that the four-colour chart lacks: a team's name is a tool for whoever draws it, and part of themselves for the people inside.
+
+### What each person is defending
+Helena needs versions out faster by September, and is afraid that consulting will turn into a veto. Omar, from Tests, likes Ondina and is tired of waiting for her. Jussara, from Appointments, remembers 2019 and sleeps better with the signature. Raul, from the platform, thinks automatic testing solves almost everything, and the "almost" belongs to Ondina. She herself knows that on Fridays she stamps things without reading them, and has never told anybody.
+
+You, in the principal's place, have a conversation booked with her at four. There are three ways into the room:
+
+**Persuade.** Explain cognitive load and the bottleneck. Ondina will agree with everything and do the minimum.
+
+**Retreat.** Give the approval back "for now". Tests goes on waiting, and the next design will be born with nobody believing in it.
+
+**Talk about what stays.** This was the one chosen, and it began with an apology: "You should have heard it from me, on Monday. The general approval is ending, and that is not under discussion. I want to discuss three things: what only you can see, what remains your decision and what you want to be called."
+
+Three answers came out. The team keeps the decision on versions that change what appears on a report, about four a month. Teaching starts with Tests, with a date. And the name won't be "enabling". They chose *Second Look*.
+
+**The price.** Versions that touch reports still have a queue, and Omar complained the same afternoon. The new name doesn't fit the four types, and people who know the book will correct it. One of the four asked to move to the platform, because she likes testing and doesn't like teaching. Helena had to defend the exception before the other teams, who wanted one too.
+
+::: exercicio Tell somebody that their role has changed
+A team that used to approve will now advise. Write the opening of the conversation with the person who leads it, in up to six sentences. Say what ends, what stays and what is open. Then write the two-line announcement for the other teams.
+:::
+::: solucao
+The opening: "I've come before the announcement because it changes your work. From May, contracts below 50 thousand no longer need your team's signature. That is decided, and it is a loss, I know. The final word on contracts with patient data is still yours. How you want to teach the other teams, and under what name, is open. What am I not seeing?" The announcement: "Contracts below 50 thousand are now decided in each team. Tereza's group, which stopped the irregular contract in 2022, teaches how to read clauses and decides on those involving patient data."
+
+**Marking, from 0 to 5.** The person hears it before the group does (1). What ends is said without decoration and without pretending it is open (1). The loss is recognised as a loss (1). The team keeps at least one real decision (1). The announcement says what the group is good at, with a fact (1).
+:::
+
+**One step up.** A principal looks, in every design of teams, for the missing column: what power each person had on Monday and will not have on Tuesday. Helena, as director, needs to remember a story that is hers. After 2019, she was the one who ordered everything to go through Ondina, and praised her for eight years for each version stopped. The bottleneck that the chart corrected was built with that praise. Saying so aloud, in the meeting where the rule changes, costs a minute and gives Ondina back the part of the story that isn't her failing.
+
 ## Who loses their chair
 The diagrams show teams. A change of teams also touches managers. In Leite's thesis, one of the reasons for preferring the platform to spreading specialists across the teams is that it **does not threaten** whoever heads infrastructure: the department stays standing. Spreading the people would make someone lose their position, and that appeared as a brake on more radical changes [@leitetese, p. 78 and 80-81].
 

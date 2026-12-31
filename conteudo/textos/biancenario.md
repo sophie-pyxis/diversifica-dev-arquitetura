@@ -465,6 +465,47 @@ Três cuidados ao trazer isso para um banco. O estudo comparou antes e depois, e
 
 O que se aproveita é a forma: quem entrega diz o que falta fazer e o que pode dar errado, e quem recebe **repete o que entendeu**. Nas trocas entre sistemas, isso vira três campos: próximo passo, prazo e condição de alarme. Na linha 12 da folha refeita, é exatamente o que faltava.
 
+## Quem achou a falta ficou com ela
+Releia a linha 12 da folha refeita: *Pedir a devolução. Prazo: 72 horas. Dona: Dalva.* E lembre por que ela está ali. Dalva cobriu as colunas, viu que ninguém olhava o fim da análise e perguntou em voz alta. A sala agradeceu e escreveu o nome dela.
+
+A agenda de Dalva, quatro meses depois, na Cooperativa Ipê:
+
+- a devolução do Pix, com o plantão de sobreaviso;
+- o holerite de Mário, porque foi ela quem notou que ele ia para uma caixa sem dono;
+- o segundo cenário, "chegou um alerta externo";
+- o trabalho para o qual ela foi contratada, que é cuidar de pagamentos.
+
+Na última sessão de cenários, Dalva leu a folha inteira e disse: "Para mim está tudo certo". Bento, do atendimento, achou estranho. No corredor, ela explicou: "Vi duas faltas. Não tenho mais braço para ver falta."
+
+**A técnica desta aula continua boa. O que falhou foi o que a casa faz com quem a usa bem.** Quem enxerga o passo sem dono vira o dono, e a sala aprende a não enxergar.
+
+### Ninguém fez isso por maldade
+A equipe pôs o nome de Dalva porque confiava nela, e porque uma linha vazia é incômoda. Caetano, do aplicativo, calou-se por medo de sobrar para ele, e sentiu alívio. Ivana, a superintendente, gosta de gente que "pega e resolve", e disse isso na festa de fim de ano olhando para Dalva. A própria Dalva aceitou. Era o dinheiro de alguém como Joana.
+
+Dois estudos ajudam a ver a conta. Mark Bolino e William Turnley ouviram 98 casais. Quanto mais iniciativa individual a pessoa tinha no trabalho, na avaliação de quem vivia com ela, maiores eram a sobrecarga, o estresse e o conflito entre trabalho e família [@bolino2005]. Diane Bergeron e colegas examinaram registros de 3.680 pessoas de uma empresa de serviços profissionais, que avaliava por resultado. Entre quem dedicava o mesmo tempo às próprias tarefas, quem gastava **mais** tempo ajudando a casa teve aumentos menores e subiu mais devagar [@bergeron2011].
+
+Lemos os dois resumos. São associações: quem toma mais iniciativa pode ser diferente em muitas outras coisas. E a empresa do segundo estudo media resultado individual; onde a ajuda conta na avaliação, o retrato pode mudar. O recado para a folha é modesto. Uma linha com o nome de alguém é também um pedaço da carreira dessa pessoa.
+
+### Achar e carregar são duas decisões
+Rui, que conduz as sessões, levou a Ivana uma mudança na folha. São duas colunas onde havia uma: **quem viu** e **quem responde**. A segunda nunca se preenche na mesma reunião. A linha fica com "sem dono até sexta", e Ivana decide, com uma pergunta obrigatória: *o que sai da mesa dessa pessoa?*
+
+Havia alternativas. Um rodízio de donos divide o peso e põe um prazo de 72 horas na mão de quem nunca viu o caso. Criar um time só para faltas alivia todo mundo e ensina as áreas a empurrar. A Ipê ficou com a decisão da chefia.
+
+A devolução do Pix foi para a tesouraria, que tinha plantão. O holerite ficou com crédito. Dalva manteve o segundo cenário, porque quis.
+
+**O preço.** Entre a reunião e a sexta, a linha fica mesmo sem dono, e um caso real pode cair no buraco. Por isso, para as faltas com dinheiro de cliente correndo, Ivana responde pessoalmente até lá. Ela foi chamada em um domingo. E a tesouraria levou seis semanas para fazer bem o que Dalva fazia em duas horas.
+
+::: exercicio Devolver o que caiu no seu colo
+Você apontou um problema e saiu da reunião responsável por ele, sem nada sair da sua mesa. Escreva a mensagem que manda, em até seis frases, a quem distribui o trabalho. Depois escreva a frase que quem conduz a reunião deveria ter dito quando você apontou a falta.
+:::
+::: solucao
+Mensagem: "Na quinta apontei que ninguém avisa a família quando o exame é remarcado, e a linha ficou no meu nome. O problema é sério e quero que alguém cuide dele bem. Hoje isso toma quatro horas por semana e sai do fechamento do mês. Vejo duas saídas: passar à central, que já telefona às famílias, ou ficar comigo, e o relatório de custos vai para o Nilo. Preciso da escolha até terça. Até lá, eu faço as ligações dos casos desta semana". Quem conduz: "Obrigada por ver isso. Quem responde nós decidimos depois, e não precisa ser você".
+
+**Correção, de 0 a 5.** Mantém o problema importante, sem se arrepender de tê-lo apontado (1). Diz o custo em horas e o que deixa de ser feito (1). Dá opções que protegem quem é atendido (1). Pede uma escolha com data e cobre o intervalo (1). A frase de quem conduz separa ver de carregar (1).
+:::
+
+**Um degrau acima.** Quem é principal conta, a cada trimestre, quantas linhas cada nome carrega, e desconfia da folha em que só uma pessoa acha faltas. Uma superintendente escuta o próprio elogio. "Pega e resolve" foi dito com carinho, e a sala entendeu a regra: ver custa. No ano em que Dalva parou de falar, a lista de faltas encolheu, e Ivana a mostrou ao conselho como sinal de melhora.
+
 ## O exame que protege pode esvaziar quem protegia
 Cook, Render e Woods trazem um alerta contra a pressa de consertar. Quem está na ponta cria pontes sobre as lacunas, e a mudança organizacional pode destruí-las sem perceber, além de criar lacunas novas [@cook2000].
 

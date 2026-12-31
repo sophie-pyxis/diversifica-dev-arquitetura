@@ -517,6 +517,50 @@ Se a organização impõe o desenho, uma saída atraente é não impor: cada pes
 
 Junte isso à seção sobre projetos abertos e a conclusão fica menos romântica. Copiar o jeito de trabalhar de uma comunidade aberta sem ter um sistema divisível, público e fácil de desfazer é copiar o efeito sem a causa.
 
+## Um desenho encomendado em segredo
+Marina coordena os três times da Girassol, e foi ela quem desenhou o mapa de quem fala com quem. Na segunda, o superintendente Augusto fecha a porta da sala.
+
+"Aquele seu número, dos 33% que viram 100%. Preciso dele em um slide até sexta. Vou passar o transporte para a Cozinha, juntar as chefias e devolver duas vagas. E, por favor, ainda não comente com ninguém."
+
+O número existe. Está na tabela desta aula. Passar o transporte para a Cozinha leva a congruência a 100%. O que Augusto pede não é uma mentira, e é isso que torna o pedido difícil.
+
+Na terça, no café, Dalva, da Frota, pergunta: "Marina, estão mexendo no nosso time? Vi o Augusto pedir a planilha de salários".
+
+### O que Marina sabe e o que ela não pode dizer
+Augusto tem uma razão real para o silêncio. Vaga que se devolve tem nome, contrato e regra, e recursos humanos e jurídico ainda não terminaram. Falar antes poderia assustar gente que nem será atingida. Ele também tem um conselho que cobra dez por cento de corte, e acha que a arquitetura torna a notícia menos cruel.
+
+Dalva quer decidir se aceita outra proposta, que vence na sexta. Tomé, da Cozinha, vai receber um módulo e duas chefias sem saber. Marina quer que a fronteira melhore, e está a um slide de ver isso acontecer.
+
+Nicholas DiFonzo e Prashant Bordia entrevistaram quinze pessoas de gestão e de relações públicas em multinacionais e contrastaram dois casos de reestruturação, um que deu certo e um que não deu. O que separava os dois era como se tratava a incerteza: os que iam bem **revelavam mais do que escondiam** e planejavam em conjunto [@difonzo1998]. Bordia e colegas recolheram depois os boatos de um grande hospital público em mudança. Os negativos eram mais comuns do que os positivos, e quem os contava relatava mais estresse. A proposta deles é ler o boato como expressão de uma preocupação [@bordia2006].
+
+Lemos os dois resumos. São entrevistas e associações, em organizações grandes, e nenhum dos estudos diz o que uma coordenadora deve fazer com um segredo. O que se pode levar é a pergunta de Dalva: ela já é o boato. O silêncio não a impediu de nascer.
+
+### Três respostas ao superintendente
+Entregar o slide é a mais curta. Marina ficaria com a melhoria e com o próprio nome em um corte que o número não explica. Recusar limpa a consciência dela, e o slide será feito por outra pessoa, sem ressalva nenhuma. Ela pediu meia hora e levou uma página.
+
+"O número é meu, e eu o defendo assim. Ele compara três arranjos. Uma reunião semanal entre Ensino e Frota leva a 67% e não mexe em ninguém. Passar o transporte leva a 100%. **Nenhum dos dois fala de duas vagas.** O senhor pode ter um bom motivo para o corte, e ele precisa aparecer com o nome dele. Assino a página com as três linhas. Não assino a frase 'a arquitetura exige'.
+
+"Sobre o segredo: não vou contar. Também não vou dizer que não há nada. Se me perguntarem, digo que há uma decisão em estudo, que não posso falar dela e em que dia haverá resposta. Preciso que o senhor me dê o dia."
+
+Augusto ficou em silêncio por um tempo. Deu o dia: quinta da semana seguinte, com a frota e a cozinha ouvidas antes do conselho. Manteve o corte.
+
+A Dalva, Marina disse: "Há uma decisão em estudo e não posso falar dela. A resposta sai na quinta, dia 14. Se você tem algo que vence antes, não espere por mim".
+
+**O preço.** Dalva entendeu a última frase, aceitou a outra proposta, e a Frota perdeu quem conhecia o ponto de embarque. Augusto achou que Marina tinha falado demais. Tomé, ao saber, perguntou por que ela não o avisou. As três reações são justas.
+
+::: exercicio A pergunta no café
+Você sabe de uma reorganização que ainda não pode contar. Uma colega pergunta se o time dela vai mudar. Escreva sua resposta, em até quatro frases, sem mentir e sem revelar. Depois escreva o que pede, no mesmo dia, a quem lhe confiou o segredo.
+:::
+::: solucao
+À colega: "Existe uma conversa sobre times, e eu não posso falar dela. Não vou dizer que não é nada. O que consigo prometer é a data: até o dia 20 vocês ouvem da direção. Se você precisar decidir algo antes, decida com o que tem". A quem confiou: "Já estão perguntando. Preciso que você confirme o dia 20 por escrito e que as duas equipes saibam antes do anúncio geral. Se a data mudar, me avise para eu poder corrigir o que disse".
+
+**Correção, de 0 a 5.** Não mente nem finge surpresa (1). Não revela, nem deixa pista de quem será atingido (1). Dá uma data que alguém confirmou (1). Reconhece que a pessoa pode ter uma decisão própria a tomar (1). Leva a pergunta de volta a quem pode responder (1).
+:::
+
+Se o pedido envolver demissão, seleção de nomes ou algo que pareça ilegal, a conversa deixa de ser com a chefia sozinha: procure recursos humanos, o jurídico ou o canal de denúncia.
+
+**Um degrau acima.** Quem é principal combina, antes de medir, para que o número servirá. Um mapa de conversas feito com a confiança dos times não pode virar lista de corte sem que eles saibam. Quem dirige olha para a ordem dos próprios passos. Augusto decidiu o corte em janeiro, procurou o motivo em março e chamou a arquitetura em abril. Se tivesse trazido Marina em janeiro, com o tamanho do corte na mesa, talvez existisse um desenho para dezesseis pessoas. O que ele recebeu foi um desenho para dezoito, com duas riscadas.
+
 ## Quem paga pela manobra
 Reorganizar times por causa de um desenho move pessoas. Alguém perde o módulo em que é referência. Alguém passa a responder a outra chefia. Um time some. A frase "é a lei de Conway" soa como física, e com isso encerra uma discussão que deveria acontecer: por que esta fronteira, a pedido de quem, e o que se fará por quem perde.
 

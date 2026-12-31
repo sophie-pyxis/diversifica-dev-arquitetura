@@ -348,6 +348,49 @@ Há maneiras de tornar a promessa mais firme. Nenhuma é perfeita.
 
 A lista é desta aula. A pesquisa sobre obras em Gana aponta a mesma direção: o que elevou a taxa de conclusão foram regras que reduzem o efeito prático das mudanças de escolha, e não pedidos de boa vontade [@williams2017].
 
+## A frase que mudou entre a assinatura e a véspera
+Volte à ordem de saída da Águas de Serra Clara. Cinco áreas assinaram uma frase que custou uma tarde: **D não sai para salvar B.** O atendimento no balcão não seria sacrificado pela leitura no celular.
+
+Três semanas depois, finanças avisa que a verba do segundo ano pode cair de 900 para 630 mil. Na véspera do conselho, Célia, a presidente, manda uma mensagem a Tainá, do planejamento, que guarda o plano: "Troque B e D na linha 8. Falei com o Norberto, faz mais sentido. Não precisa reunir ninguém."
+
+Norberto chefia o campo. É antigo na casa, atende o telefone às cinco da manhã e almoça com Célia às quintas. Rosa, do atendimento, não almoça com ninguém: às quintas o balcão lota.
+
+### Primeiro, a conta, porque Norberto pode ter razão
+Tainá refaz o plano com o corte, um caminho de cada vez. O programa procura a melhor ordem que resta em cada um.
+
+| No ano 2, com 630 mil | O que fica para depois | Benefício em sete anos |
+|---|---|---|
+| Fazer D, o balcão | B espera até o ano 5 ou C atrasa um ano | 4.330 |
+| Fazer B, a leitura | O balcão espera até o ano 5 | 4.560 |
+| Começar C, a cobrança | B e D, juntos, no ano 4 | 4.810 |
+
+Norberto tem razão contra Rosa: B antes rende 230 mil a mais. E os dois perdem para uma saída que ninguém pediu, porque ela não tem padrinho. Tainá ficou incomodada com as duas descobertas. A linha assinada não era a melhor, e a troca pedida também não.
+
+O número muda a conversa, e não a encerra. **Rosa assinou uma promessa. Se a promessa cai, ela precisa saber por Célia, e não pela ata.**
+
+### O que se sabe de quem está perto
+Markus Glaser, Florencio Lopez-de-Silanes e Zacharias Sautner abriram os registros internos de um conglomerado: cinco anos de verba planejada e verba realizada em vinte unidades. Em perto de 85% das vezes, a unidade acabava investindo menos do que tinha orçado: havia gordura no pedido. Quando entrava dinheiro inesperado, as unidades de chefias mais poderosas ou mais ligadas à direção aumentavam o investimento cerca de 40% mais do que as outras. Na versão de trabalho, os autores observam que a fase de orçar era longa e formal, e que a de executar era mais curta, menos formal e deixava mais espaço para favores [@glaser2013, p. 6 e 7 da versão de 2011]. O artigo publicado acrescenta que essas unidades depois renderam menos.
+
+É uma empresa, e o caso medido é o de dinheiro que **sobra**. O nosso é de corte. A lição que atravessa é o lugar do risco: o plano se defende na reunião e se perde depois dela.
+
+### O que Tainá responde às 21h
+Ela pode trocar a linha, que é uma ordem de quem manda. Pode recusar e levar o documento antigo, o que deixa Célia exposta no conselho com um plano pior. Escolheu escrever:
+
+"Célia, fiz a conta. Norberto está certo contra a linha que assinamos, e há uma terceira saída melhor que as duas. Não consigo mudar o texto sozinha, porque são cinco assinaturas. Proponho 20 minutos amanhã, às 8h, com Rosa e Norberto. Se você decidir trocar mesmo assim, a decisão é sua, e eu escrevo na folha: alterado por Célia em 14 de maio, motivo, e o que o balcão perde."
+
+**O preço.** Célia chegou irritada, e a reunião levou 45 minutos. Rosa ouviu que o balcão novo sairia do segundo para o quarto ano, dois anos de fila com gente idosa em pé. Pediu quatro cadeiras e uma pessoa às quintas, e levou. Norberto perdeu a vez. E Tainá não foi chamada para a conversa seguinte sobre verba.
+
+::: exercicio Mudar um acordo assinado
+Quem preside a sua organização pede, de madrugada, que você altere uma linha acertada entre cinco áreas. A mudança talvez seja boa. Escreva a resposta em até cinco frases e a linha que ficaria no documento se a mudança for feita.
+:::
+::: solucao
+Uma versão: "Vi o pedido. A mudança poupa dinheiro, e tira das filiais o que prometemos para julho. Não posso alterar em silêncio, porque há cinco assinaturas. Consigo reunir quem perde às 9h, por vinte minutos. Se preferir decidir já, registro como decisão sua e aviso as filiais antes da reunião". No documento: "Linha 8 alterada em 12/08 por decisão da presidência; motivo: corte de 270 mil; efeito: filiais adiadas para março; avisadas em 12/08".
+
+**Correção, de 0 a 5.** Trata o mérito com número, mesmo quando ele favorece quem pediu (1). Não muda o texto em silêncio (1). Reconhece o direito de decidir de quem preside (1). Garante que quem perde saiba antes do público (1). Deixa autoria, motivo e efeito na linha (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve, no dia da assinatura, como a ordem de saída se muda: quem pode pedir, quem precisa ouvir e em quanto tempo. Quem dirige tem uma tarefa mais desconfortável. Célia gosta de resolver andando, e isso já salvou a autarquia em duas enchentes. O mesmo hábito ensinou às chefias que a assinatura vale até o próximo almoço. Se ela quer áreas que cedam no segundo ano em troca do quarto, precisa ser a primeira pessoa que a folha consegue segurar.
+
 ## No setor público, o calendário é lei
 Tudo o que foi dito vale para uma empresa. Em um órgão público brasileiro, parte da folha é preenchida pela Constituição. Lemos os textos atualizados publicados pela Câmara dos Deputados em 30 de dezembro de 2026. **Isto explica a estrutura e não substitui o parecer da área jurídica e da contabilidade do seu órgão.**
 

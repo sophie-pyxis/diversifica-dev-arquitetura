@@ -336,6 +336,45 @@ The strongest signal in the case was not on the dashboard. It was in an inbox. T
 
 A dashboard never replaces the news that arrives in writing, and the reverse holds too. The difference is that almost every organisation has somebody who looks after the dashboard, and almost none has somebody who looks after the news.
 
+## The rule that teaches people not to call it a cycle
+The table of four reactions, in the "Idea" part, has a defect that shows only when real people use it. Read the middle column again. The one who **corrects** is the team. The one who **reassesses** is somebody else. For the team, saying "the assumption has fallen" is the same as saying "take this out of my hands".
+
+Look at Nádia's record, at Banco Alameda, a year after the supplier case. The assumption is a different one now: one person analyses twenty cases a day.
+
+| Month | Average per person | What Nádia wrote |
+|---|---|---|
+| March | 17 | Correction: screen rearranged |
+| May | 15 | Correction: new filter |
+| July | 14 | Correction: training |
+| September | 13 | Correction: keyboard shortcuts |
+
+Four corrections in seven months, and the average only went down. Iara, the architect, asks why nobody opened a cycle. Nádia answers without raising her voice: "Because the last time I said an assumption had fallen, you set up a charter, a committee and a first slice. I heard about the meetings from other people's calendars. My team found the problem and became a visitor."
+
+### A real bank had seen this already
+Gerry McNamara, Henry Moon and Philip Bromiley examined commercial lending decisions. The bank had a defence against people who persist with a bad loan: more monitoring, and a change of the person responsible. The defence worked, and persistence fell. It also produced something nobody wanted. Some people **resisted downgrading the risk** of a borrower, because the downgrade was what brought the intervention, and stayed committed to that borrower [@mcnamara2002]. We read the abstract, and the step from credit to architecture is the lesson's.
+
+Notice how alike the two cases are. The rule is sensible. The signal depends on someone who loses something by switching it on. So the signal is late, and the dashboard shows "being corrected".
+
+### What is right in each chair
+Nádia knows the system better than any committee, and four honest adjustments are not bad faith. Davi, who covers the queue with overtime, wants somebody to decide something this month. Iara created the division of owners to protect the customer: a team shouldn't review alone the promise it broke itself. Marta follows the number, and the number has been asking for a two-day investigation since May.
+
+Iara had two ways out to hand. She could take the power to classify away from Nádia, with an automatic rule: three corrections in a row on the same assumption open a cycle. She could leave everything with the team, and accept that it judges its own design. The first catches the case and confirms the fear. The second ends the fear and the protection with it.
+
+She used the first and changed what comes after. Three corrections in a row open an **investigation**, with no blame and no permission needed. And the cycle's charter gained a line: *whoever raised it chooses the place they take.* Nádia may lead the first slice, take part or step out. The decision about the promise stays with whoever answers for it.
+
+**The price.** Nádia chose to lead, and now somebody attached to the old design is at the centre of the review. So Marta took over writing the stopping criteria, which Nádia found uncomfortable. The rule of three will also go off for small things, and each time costs somebody two days.
+
+::: exercicio Who loses by switching on the light
+Think of a warning that arrives late in your organisation. Write who gives it, what that person loses on the day they give it, and a change in the rule that reduces the loss without letting them judge alone.
+:::
+::: solucao
+An example: project leads are slow to declare "red". They lose their autonomy the same day, because red brings a weekly meeting with three directors. The change: the first week of red brings help chosen by whoever raised it, and the meeting starts only in the second, with that person chairing. Another department judges whether the project is back to green.
+
+**Marking, from 0 to 5.** Names a concrete loss, with a date (1). Explains the delay by that loss, without talking of cowardice or carelessness (1). The change reduces the loss of whoever warns (1). Keeps the final judgement with somebody else (1). Says how the new rule could be abused (1).
+:::
+
+**One step up.** A principal tests every alarm rule with one question: what happens, on the same day, to the person who sounds it? A director needs to hear what he himself celebrates. Alameda's opened the year praising "the departments that sort things out without noise" and, in the supplier's cycle, thanked the committee and forgot the team that had followed the ten requests. He taught both halves of the lesson. To undo it, he can begin at the next open meeting, with the name of whoever warned first.
+
 ## The quarterly review fits in half an hour and on one page
 Thresholds look after what somebody imagined. A scheduled review looks after the rest. The model below is the lesson's own, filled in with invented data.
 

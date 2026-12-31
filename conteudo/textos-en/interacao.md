@@ -295,6 +295,42 @@ The plan below applies the three ideas. It is the lesson's suggestion, for the c
 
 The first row tends to cause surprise: starting by letting people get it wrong. Without it, the facilitator teaches what they like teaching.
 
+## The person on loan whom nobody returned
+The collaboration between Works and Maps ended in week 20, as the card said it would. The contract came out, and the service for slopes is live. One thing remains that the card hadn't foreseen: **Ciro**.
+
+He belongs to Maps and spent six weeks in the Works room. In week 26, he is still there. Davi, from Works, explains that it is "because of a few last cases". Zuleica, who leads Maps, raises tickets for her own member of staff.
+
+Somebody asked Ciro. His answer is the best description of the problem:
+
+"In Works, I sort out a slope and see the school standing. In Maps, I go back to the queue of flat plots. Davi calls me 'our Ciro'. Zuleica calls me 'the Ciro who is with Works'. On Tuesdays I have both team meetings. My appraisal is Zuleica's, and she doesn't see what I do; the one who sees it is Davi, who doesn't appraise me. If I say I want to go back, Works thinks I've deserted. If I say I want to stay, Maps thinks I've already gone."
+
+### Everybody has a good reason not to speak
+Davi gained an excellent person without asking for a post, and the school on the hill opens in August. Zuleica has four people for the work of five. She said nothing because "Ciro was happy", and because asking for him back seems petty between colleagues in the same city council. Nádia, who coordinates the teams, took the relationship off the register when the mode ended, and the person came off with it. No board shows Ciro.
+
+Research looks at people who live on the boundary. Andreas Richter and colleagues studied 53 work groups in five health care organisations. When the people who acted as bridges identified strongly with their own group **and** with the whole organisation, relations between the groups were more productive; the first tie without the second didn't have the same effect [@richter2006]. Jennifer Marrone, Paul Tesluk and Jay Carson found the other side: crossing boundaries increased role overload for the **person** who crossed. At the level of the team, where many people shared that task, overload was lower [@marrone2007].
+
+We read the abstracts. The groups aren't technology teams, and these are associations. Together, they suggest two things for the card: a bridge needs a reason larger than either bank, and a bridge made of one person gets tired.
+
+### Who decides about Ciro?
+Davi and Zuleica can settle it between them, and will probably settle it in silence, again. Ciro can choose alone, and his choice will look like a betrayal of one of the two. Management can send him back tomorrow, and the school loses a month.
+
+Nádia called the three together for half an hour and put the question in the right order. First, the work: what does Works still need from Ciro? Seven cases, until 15 August. Then, the bill: Maps has been 40 hours a week short for six weeks. Only then, the person: "Ciro, what do you want to do after August? You don't have to answer here."
+
+They agreed three lines. Ciro stays until 15 August, and that date is on the register. On Fridays, someone from Works solves a slope case with him alongside, so that the room no longer needs a Ciro. By then, Davi writes the part of the appraisal that only he saw.
+
+**The price.** Works paid with half a day a week of an engineer. Zuleica discovered that part of Maps's queue existed because she had avoided a conversation. And Ciro answered two days later that he would like to move to Works. It became a transfer request, with a post and rules, and Maps may lose him for good. That was what Zuleica feared when she decided not to ask.
+
+::: exercicio Return, transfer or renew
+Someone from your team has been on loan for four months, with no date. Write the message to the other team's manager, in up to five sentences, and the question you ask the person, in private. Neither may sound like calling in a debt.
+:::
+::: solucao
+To the manager: "Inara is good for your team, and I left the date blank in March. That one is mine. Today our queue has 60 requests, and half of them were hers. What do you still need from her, with a name and a deadline? I suggest we fix a date by Friday and choose who will learn what she does." To Inara: "You don't have to pick a side for my sake. What do you want to be doing a year from now, and what has the loan given you that doesn't exist here?"
+
+**Marking, from 0 to 5.** Starts with the work still to be done, and not with who owns the person (1). Admits their own part in the silence (1). Shows the cost with a number (1). Asks the person in private, without demanding loyalty (1). Settles a date and who learns the work (1).
+:::
+
+**One step up.** A principal adds a line to the collaboration card: "who goes back, when, and who appraises them meanwhile". A director looks at what made the loan so comfortable. Asking for a post at the council takes five months and three signatures. Asking for "Ciro for a few weeks" takes a phone call. While the honest path is the most expensive one, departments will hire through the corridor, and the most generous people will be the currency.
+
 ## Ending is a handover, and handovers have a technique
 At the last meeting of a collaboration, someone says "so that's that", and the knowledge leaves with the people. Hospitals face this moment every day, when one shift hands its patients over to the next, and they have studied how to do it better.
 

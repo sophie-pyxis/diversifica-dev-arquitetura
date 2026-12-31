@@ -518,6 +518,40 @@ As duas posições têm condições. A base antes compensa quando ela é **bem c
 
 O outro risco é político. "Uma parada em que se aceitaria ficar" é lida por algumas pessoas como convite para cortar o resto. Pode ser mesmo. Uma equipe que esconde da diretoria que dá para parar no segundo pacote protege o próprio programa e tira de quem paga uma decisão que era dela. Mostre a parada, mostre o vale, e defenda o que vem depois com número.
 
+## O chefe que saiu da parede sem projeto
+Iraci é a arquiteta principal da Rede Jatobá. Na segunda-feira ela refez a parede, das quatro caixas por área para os quatro pacotes por resultado. Na terça, encontrou Wagner parado diante dos cartões. Ele chefia o laboratório há catorze anos.
+
+"Procurei o Laboratório Digital", disse ele. "A assinatura foi para o laudo. Os aparelhos e o painel estão no pacote 3, que a senhora chama de vale. Eu tinha um projeto. Agora tenho três cartões na festa dos outros."
+
+O agrupamento está certo, e as provas desta aula o sustentam. Wagner também está certo. **Quem desenha pacotes por resultado redistribui verba, equipe e assunto na reunião de diretoria.** A parede não dizia isso, e Iraci só tinha pensado nas setas.
+
+### O que cada pessoa tem a perder
+Wagner prometeu à equipe dele uma obra com nome. Duas analistas recusaram outra vaga por causa dela. Lúcia, das operações, ganhou as paradas sem ter pedido, e herdou a conta de quem digita. Otávio, do jurídico, passou a depender de um pacote que não é o seu para cumprir a data do certificado. Bruna, a diretora, aprovou o corte novo em dez minutos, porque a conta era boa. Ninguém ali age por vaidade. Um projeto com nome é o que, em muitas casas, permite contratar, falar e ser lembrado.
+
+Charles Galunic e Kathleen Eisenhardt acompanharam por dezoito meses dez divisões de uma grande empresa de tecnologia, com mais de oitenta pessoas ouvidas. A pergunta era como uma divisão **perde** uma área que era sua. Acharam três caminhos. Quem começava um negócio novo o perdia por falhar nele e por disputa com outra divisão. Quem crescia depressa soltava o que era lateral para cuidar do centro. E divisões maduras perdiam o próprio centro, quando a maneira de trabalhar delas deixava de combinar com o mercado. Para a corporação, essas trocas eram um modo de se adaptar [@galunic1996]. Lemos o resumo. São divisões de negócio, e não pacotes de arquitetura, e o estudo olha a empresa mais do que a pessoa que ficou sem o território.
+
+Iraci tira daí uma pergunta para fazer a Wagner sem rodeio: o que ele perdeu era o **centro** do laboratório ou uma parte lateral? Assinar laudo é lateral. Saber se um resultado pode ser liberado é o centro.
+
+### Três arranjos, e o que cada um cobra
+O primeiro seria devolver a caixa "Laboratório". Wagner sai satisfeito, e volta o círculo entre as áreas. O segundo é manter tudo e pedir maturidade. Custa zero na planilha e aparece em março, quando os aparelhos atrasarem e ninguém do laboratório se surpreender.
+
+Ficou o terceiro. Os pacotes não mudam. Muda quem responde. Wagner passa a dono da **decisão** dos pacotes 3 e 4 juntos: ele leva à diretoria a pergunta dos 1.150 mil, com direito de recomendar que não se faça. E a regra de liberar um resultado fora da faixa, em qualquer pacote, é do laboratório, por escrito.
+
+**O preço.** O chefe da recepção, que esperava o pacote 4, terá o horário das agendas decidido por outra área, e reclamou com razão. Uma das duas analistas saiu assim mesmo. E Wagner pode recomendar contra um pacote de que Iraci gosta. Ela aceitou esse risco: dono que só pode dizer sim é enfeite.
+
+Ela também disse a ele o que tinha feito errado: "Eu mudei a sua área de lugar em uma parede e deixei que o senhor descobrisse sozinho. O corte eu mantenho. O modo, não repito."
+
+::: exercicio A conversa antes da parede
+Você redesenhou os pacotes de um programa, e a área de cadastro perdeu o projeto que levava o nome dela. Escreva, em até seis frases, o que diz à chefe dessa área **antes** de mostrar o desenho novo. Depois escreva a linha que entra na ficha do pacote.
+:::
+::: solucao
+Uma versão: "Quero mostrar uma coisa antes da reunião. No desenho novo, não existe mais um projeto de cadastro. As lacunas continuam, dentro do pacote 'sou reconhecida em qualquer posto', porque sozinhas elas não mudavam a vida de ninguém. Isso tira de você um nome e uma verba própria. O que é o centro do seu trabalho e não pode ser decidido por outra área? Se eu tiver cortado errado, é hoje que consigo mudar". Na ficha: "Regra de unir dois cadastros: decide a área de cadastro, em todos os pacotes".
+
+**Correção, de 0 a 5.** Conversa antes de o desenho ficar público (1). Diz com clareza o que a área perde (1). Explica o corte pelo resultado, e não pela opinião da arquiteta (1). Pergunta pelo centro do trabalho e admite mudar (1). Deixa uma decisão real por escrito, e não um título (1).
+:::
+
+**Um degrau acima.** Quem é principal faz uma segunda lista ao lado das lacunas: quem tinha um projeto e deixa de ter, e procura essas pessoas primeiro. Bruna, a diretora, precisa olhar para mais longe. Há três anos ela só abre vaga e só chama à mesa quem "tem projeto". Foi ela quem transformou uma caixa na parede em condição para existir. Enquanto a regra for essa, toda proposta de cortar por resultado encontrará um Wagner, e ele terá motivo.
+
 ## Quem mora no estado intermediário
 O desenho pergunta quem ganha com cada parada. Falta perguntar quem a sustenta. Na Rede Jatobá, a parada com dois pacotes existe porque duas pessoas digitam. O cartão diz "processo manual provisório". Para elas, é o emprego, com prazo indefinido e nenhum treinamento, porque "vai acabar logo".
 

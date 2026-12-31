@@ -480,6 +480,42 @@ As seis cadeiras são fixas. O resto muda com a pauta, e o convite diz que pergu
 
 Quem conduz não defende a própria proposta. A pesquisa ajuda a dizer por quê, e põe um freio na regra. Randall Peterson separou duas coisas que cabem na palavra "conduzir": defender a solução preferida e cuidar do caminho até a decisão. Cuidar do caminho previu bem a qualidade do processo e do resultado. Defender a solução se ligou a bem menos resultados, e de modo menos coerente. O autor acha que se exagera o mal que isso pode fazer [@peterson1997]. Lemos o resumo. A regra da Tamborim se apoia, então, mais em um conflito do que em um dano medido. Quem conduz controla o tempo e a ordem, e a parte "Linha a linha" mostrou que a ordem pode escolher o resultado.
 
+### Quando quem criou o fórum pede uma exceção
+Ata do fórum da Tamborim, 9 de junho, item incluído na hora. O texto é fictício.
+
+*Pedido:* contrato de três anos com um assistente de atendimento por IA. *Quem traz:* Estela, diretora de tecnologia. *Página do pedido:* não há. *Observação:* anunciado ontem em um evento do fornecedor.
+
+Foi Estela quem criou o fórum. Ela defendeu a carta quando ninguém queria mais uma reunião, e cedeu a própria sala. Agora está em pé, com pressa: "Gente, só desta vez. O desconto vence na sexta. Vocês sabem que eu não peço".
+
+É verdade, ela nunca pediu. As seis cadeiras olham para Lia, que preside. Pela carta, contrato acima de um ano pede a página, os pareceres e cinco votos de seis. Pela carta também, quem discorda do fórum recorre à diretoria de tecnologia. **O recurso contra Estela é Estela.** Ninguém tinha notado esse buraco, porque ninguém imaginou essa cena.
+
+**Por que o sim está na ponta da língua.** Dominic Abrams, Georgina Randsley de Moura e Giovanni Travaglino chamaram de **crédito de transgressão** um padrão visto em cinco experimentos com 623 pessoas: o grupo perdoa mais uma falta grave da própria liderança do que a mesma falta de outro membro ou da liderança rival. O crédito só aparece quando a pessoa parece agir pelo interesse do grupo [@abrams2013]. Um estudo seguinte achou um limite: ele some quando a falta traz conotação racista [@abrams2014]. São times esportivos, grupos de laboratório e estudantes, e lemos o primeiro só no resumo.
+
+Estela se encaixa no caso perdoável. Não ganha nada com o contrato, e acredita que ele alivia o atendimento. É por isso que a sala quer ajudar. E é por isso que o precedente pesa mais: a próxima pessoa vai lembrar que a regra cedeu, e não que o motivo era bom.
+
+**O que Lia poderia fazer às 10h12.** Votar já agrada, e troca cinco pareceres por uma impressão. Recusar por falta de página é correto, e a transforma em porteira diante de quem sustenta o fórum. Fingir que não era assunto do fórum seria a pior: a carta passaria a valer só para quem tem menos cargo.
+
+Lia passou a condução a Noor e falou como quem preside a regra:
+
+"Estela, este é o tipo de pedido para o qual você nos pediu esta sala. Consigo o prazo mais curto que a carta permite. Se a página chegar hoje até as 17h, jurídico, dados e atendimento respondem até quinta ao meio-dia, e votamos às 14h. Isso cabe antes de sexta. O que não consigo é votar sem ler. E proponho uma linha nova: quando o pedido for da diretoria de tecnologia, o recurso vai para a de finanças."
+
+Estela não gostou da segunda parte. Pensou, e disse que a linha era justa.
+
+Na quinta, o parecer do atendimento trouxe algo que o evento não mostrou: o assistente não sabia passar uma conversa para uma pessoa. O fórum aprovou por cinco a um, por **um** ano, com essa passagem como condição.
+
+**O preço.** O desconto era para três anos, e metade dele se perdeu. Estela teve de corrigir em público o anúncio. O voto contrário foi de Davi, que achou o prazo de dois dias curto demais para dado de cliente, e tinha razão em parte. E Lia passou duas semanas sem saber se ainda contava com o apoio da pessoa que mais a protegia.
+
+::: exercicio O pedido que vem de cima
+Quem patrocina o seu fórum pede, em plena reunião, para pular uma regra. Escreva o que você diz ali, em até cinco frases. Depois escreva a linha que acrescentaria à carta para que a cena não dependa da coragem de quem preside.
+:::
+::: solucao
+Na hora: "Entendo a urgência e quero que isso ande. A regra que você está pedindo para pular é a que ouve quem vai operar. O prazo mais curto que temos é de 48 horas, e começo hoje. Se em 48 horas não der, você pode decidir fora do fórum, com o seu nome, e nós registramos que não avaliamos. Qual dos dois você prefere?". Na carta: "Pedido urgente: resposta em dois dias úteis, com os mesmos pareceres. Vale para qualquer cargo. Quem trouxe o pedido não julga o recurso dele".
+
+**Correção, de 0 a 5.** Trata a urgência como real (1). Diz para que a regra existe, e não só que ela existe (1). Oferece um caminho rápido que mantém a proteção (1). Se houver decisão por fora, ela fica com nome e registro (1). A linha da carta vale igual para todos e resolve o recurso (1).
+:::
+
+**Um degrau acima.** Quem é principal escreve o caminho urgente em um mês calmo, e testa a carta com a pergunta "e se for a pessoa que nos criou?". Uma diretora presta atenção no próprio "só desta vez". Estela tinha montado o fórum para as decisões dos outros, e a escolha que a levou ao palco foi tomada em um jantar, sem que ela a chamasse de decisão. O apoio que mais ajuda um fórum é ser vista perdendo uma votação nele.
+
 ### O que nunca chega à sala
 A carta diz o que entra. Para dizer o que fica fora, o curso usa os cinco níveis de decisão, **modelo original de Sophie Pyxis**, autora do curso, publicado no projeto [adr_hub](https://github.com/sophie-pyxis/adr_hub). O alcance dá o nível, e um desfazer caro o sobe um degrau. A tabela inteira está em [aula:adr]. Vista da porta da sala, ela fica assim:
 

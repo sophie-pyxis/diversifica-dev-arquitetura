@@ -336,6 +336,45 @@ O sinal mais forte do caso não estava no painel. Estava em uma caixa de entrada
 
 Um painel nunca substitui as notícias que chegam por escrito, e o contrário também vale. A diferença é que quase toda organização tem quem cuide do painel, e quase nenhuma tem quem cuide das notícias.
 
+## A regra que ensina a não chamar de ciclo
+O quadro das quatro reações, na parte "Ideia", tem um defeito que só aparece quando gente de verdade o usa. Leia a coluna do meio de novo. Quem **corrige** é a equipe. Quem **reavalia** é outra pessoa. Dizer "a suposição caiu" é, para a equipe, o mesmo que dizer "tirem isto da minha mão".
+
+Veja o registro de Nádia, no Banco Alameda, um ano depois do caso do fornecedor. A suposição agora é outra: uma pessoa analisa vinte casos por dia.
+
+| Mês | Média por pessoa | O que Nádia escreveu |
+|---|---|---|
+| Março | 17 | Correção: tela reorganizada |
+| Maio | 15 | Correção: filtro novo |
+| Julho | 14 | Correção: treinamento |
+| Setembro | 13 | Correção: atalhos no teclado |
+
+Quatro correções em sete meses, e a média só desceu. Iara, a arquiteta, pergunta por que ninguém abriu um ciclo. Nádia responde sem levantar a voz: "Porque da última vez que eu disse que uma suposição tinha caído, vocês fizeram uma carta, um comitê e uma primeira fatia. Eu soube das reuniões pela agenda dos outros. A minha equipe descobriu o problema e virou visita."
+
+### Um banco de verdade já tinha visto isso
+Gerry McNamara, Henry Moon e Philip Bromiley examinaram decisões de crédito comercial. O banco tinha uma defesa contra quem insiste em um empréstimo ruim: mais acompanhamento e troca da pessoa responsável. A defesa funcionou, e a insistência caiu. Ela também produziu o que ninguém queria. Parte das pessoas **resistia a rebaixar a nota de risco** do cliente, porque era o rebaixamento que trazia a intervenção, e continuava comprometida com ele [@mcnamara2002]. Lemos o resumo, e a passagem de crédito para arquitetura é da aula.
+
+Repare em como os dois casos se parecem. A regra é sensata. O sinal depende de alguém que perde alguma coisa ao acendê-lo. Então o sinal atrasa, e o painel mostra "em correção".
+
+### O que está certo em cada cadeira
+Nádia conhece o sistema melhor do que qualquer comitê, e quatro ajustes honestos não são má-fé. Davi, que cobre a fila com horas extras, quer que alguém decida algo este mês. Iara criou a divisão de donas para proteger a cliente: uma equipe não deveria rever sozinha a promessa que ela mesma quebrou. Marta acompanha o número, e o número pede uma investigação de dois dias desde maio.
+
+Iara tinha duas saídas à mão. Poderia tirar de Nádia o poder de classificar, com uma regra automática: três correções seguidas na mesma suposição abrem um ciclo. Poderia deixar tudo com a equipe, e aceitar que ela julgue o próprio desenho. A primeira pega o caso e confirma o medo. A segunda acaba com o medo e com a proteção.
+
+Ela usou a primeira e mudou o que vem depois. Três correções seguidas abrem uma **investigação**, sem culpa e sem pedido de licença. E a carta do ciclo ganhou uma linha: *quem avisou escolhe o lugar que ocupa.* Nádia pode conduzir a primeira fatia, participar ou sair. A decisão sobre a promessa continua com quem responde por ela.
+
+**O preço.** Nádia escolheu conduzir, e agora há alguém apegado ao desenho antigo no centro da revisão. Por isso Marta passou a escrever os critérios de parada, o que Nádia achou desconfortável. A regra das três também vai disparar por coisas pequenas, e cada disparo custa dois dias de alguém.
+
+::: exercicio Quem perde ao acender a luz
+Pense em um aviso que chega tarde na sua organização. Escreva quem o dá, o que essa pessoa perde no dia em que avisa e uma mudança na regra que diminua a perda sem deixá-la julgar sozinha.
+:::
+::: solucao
+Exemplo: líderes de projeto demoram a declarar "vermelho". Perdem no mesmo dia a autonomia, porque o vermelho traz uma reunião semanal com três diretorias. Mudança: a primeira semana de vermelho traz ajuda escolhida por quem avisou, e a reunião só começa na segunda, com a pessoa na condução. Quem julga se o projeto voltou ao verde é outra área.
+
+**Correção, de 0 a 5.** Nomeia uma perda concreta, com data (1). Explica o atraso por essa perda, sem falar em covardia ou descuido (1). A mudança reduz a perda de quem avisa (1). Mantém o julgamento final com outra pessoa (1). Diz como a regra nova poderia ser abusada (1).
+:::
+
+**Um degrau acima.** Quem é principal testa toda regra de alarme com uma pergunta: o que acontece, no mesmo dia, com a pessoa que o toca? Um diretor precisa ouvir o que ele próprio comemora. O do Alameda abriu o ano elogiando "as áreas que resolvem sem barulho" e, no ciclo do fornecedor, agradeceu ao comitê e esqueceu a equipe que seguiu os dez pedidos. Ele ensinou as duas metades da lição. Para desfazê-la, pode começar pela próxima reunião aberta, com o nome de quem avisou primeiro.
+
 ## A revisão trimestral cabe em meia hora e numa página
 Os limiares cuidam do que se imaginou. Uma revisão marcada cuida do resto. O modelo abaixo é da aula, preenchido com dados inventados.
 

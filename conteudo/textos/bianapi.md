@@ -176,6 +176,44 @@ A tabela final ficou com a contestação geral em CustomerCase e uma observaçã
 
 Foi a linha mais demorada e a mais útil. Ela não achou um verbo. Achou uma ação que eram duas e uma decisão sem dono. O próximo passo natural, seguir a jornada inteira entre domínios, é a aula [aula:biancenario].
 
+## Duas áreas, o mesmo guia, e cada uma com uma página
+A linha da contestação ficou pronta na tabela de Samira. Na semana seguinte, ela virou assunto de duas diretorias. Samira recebeu duas mensagens com quarenta minutos de diferença.
+
+*Renan, de cartões:* "Vi que vocês puseram a contestação em CustomerCase. O BIAN tem CardCase, com estorno e arbitragem. O padrão é claro. A porta de entrada é nossa."
+
+*Glória, do atendimento:* "Que bom que ficou em CustomerCase. O padrão é claro. A contestação é um caso de cliente, e a porta de entrada é nossa. Pode confirmar por escrito?"
+
+Os dois leram o arquivo, e os dois acertaram a citação. **Os dois domínios existem, e nenhum deles sabe quem deve atender o telefone no Banco Alameda.** Renan e Glória não estão discutindo um verbo. Discutem quem contrata as oito pessoas da nova equipe de contestação.
+
+### O que está por baixo da citação
+Renan responde por um prazo da rede de cartões. Se o estorno atrasar, quem explica é ele, e na última reforma uma porta única perdeu 300 casos no caminho. Glória ouve a cliente que já contou a história duas vezes, e a meta dela é resolver no primeiro contato. Noemi, de produto, quer a tela pronta em junho e assina o que sair. Samira gosta do padrão. Percebeu, com desconforto, que gostaria também de ser quem decide.
+
+O convite é tentador. Cada área lhe oferece um papel: juíza, com o guia na mão.
+
+James Backhouse, Carol Hsu e Leiser Silva contaram como nasceu a primeira norma de gestão de segurança da informação. Começou com um grupo informal de chefes de segurança no Reino Unido, virou norma britânica e depois internacional. O caso mostra **interesses diferentes, recursos e poder** moldando o texto, em conjunto com pressões de fora [@backhouse2006]. Lemos o resumo, sobre uma norma de segurança, e não sobre o BIAN. Ele ajuda a tirar da frase "o padrão manda" o tom de lei da natureza. Um padrão é o acordo de um grupo, em uma data. Aqui, o grupo nem estava pensando no Alameda.
+
+### A resposta que não agrada a ninguém no primeiro dia
+Samira poderia escolher a leitura mais forte, e ela tem uma opinião. Poderia responder "depende" e perder a confiança dos dois. Escreveu uma mensagem só, para ambos, com cópia para Noemi:
+
+"O guia sustenta os dois nomes. Ele separa os trabalhos, e não diz quem atende primeiro. Sobre o nome, decido eu até sexta. Sobre a porta e as oito vagas, não tenho alçada, e o BIAN também não. Sugiro levar à diretora de operações três fatos: quantas contestações são de cartão, quantas a cliente não sabe classificar e quantos casos se perderam na passagem anterior. Eu junto os números com uma pessoa de cada área. Não levo recomendação minha sobre a equipe."
+
+Os números vieram em nove dias. De cada cem contestações, 71 eram de cartão. Em 38, a cliente apontava o tipo errado. O primeiro dado ajudava Renan. O segundo ajudava Glória. A diretora pôs a porta no atendimento, com duas pessoas de cartões sentadas ali e um relógio visível para o prazo da rede.
+
+**O preço.** Nove dias de espera e uma tela que saiu em julho. Renan passou a mandar as dúvidas de padrão para outra pessoa. E Samira abriu mão de dizer o que pensava sobre a equipe, embora tivesse visto o trabalho mais de perto do que a diretora.
+
+Essa última parte se discute. Há quem diga que a arquiteta deve opinar. Pode, com duas condições: dizer que ali fala como colega, e não em nome do padrão, e dizer o que a faria mudar de ideia.
+
+::: exercicio Tirar o padrão da briga
+Duas áreas citam a mesma norma, o mesmo guia ou o mesmo modelo a favor de conclusões opostas. Escreva uma mensagem única para as duas, em até sete frases. Diga o que o texto sustenta, o que ele não diz, o que você decide e o que precisa de outra pessoa.
+:::
+::: solucao
+Exemplo, com a palavra "cliente" em um guia de dados. "Vendas e Cobrança estão certas sobre o que o guia traz: ele aceita as duas definições, em contextos diferentes. Ele não diz qual das áreas aprova um cadastro novo. O nome dos campos eu resolvo até quarta. Quem aprova o cadastro é decisão da gerência comercial, porque muda a fila de vocês. Para ela, sugiro contar quantos cadastros voltaram por erro em cada área no último trimestre. Mostro a conta às duas antes de enviar".
+
+**Correção, de 0 a 5.** Usa uma mensagem só, igual para os dois lados (1). Reconhece o que cada leitura tem de certo (1). Separa a questão de nome da disputa de verba, gente ou controle (1). Diz com clareza onde acaba a própria alçada (1). Propõe um fato que pode contrariar qualquer uma das duas (1).
+:::
+
+**Um degrau acima.** Quem é principal guarda o padrão para as perguntas que ele responde, porque a autoridade emprestada se gasta. Uma diretora pergunta por que duas áreas competentes precisaram de um guia estrangeiro para falar de oito vagas. No Alameda, a diretora de operações tinha anunciado a equipe nova sem dizer onde ela ficaria, "para ver quem se apresentava". As duas se apresentaram. A disputa que chegou a Samira vestida de semântica tinha nascido naquele anúncio.
+
 ## As operações do Open Finance, lidas com os verbos do BIAN
 Mapear também funciona no outro sentido, para entender uma API que já existe. Tomamos as 11 operações de duas especificações brasileiras, a de Pagamentos 4.0.0 e a de Consentimentos 3.3.1 [@pagamentos; @consentimentos], e procuramos o verbo mais próximo. A leitura é da aula, e uma colega sua pode discordar de algumas linhas com bons motivos.
 

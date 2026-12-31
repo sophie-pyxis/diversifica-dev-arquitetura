@@ -474,6 +474,49 @@ For Alameda, the question that remains is one of timing. On the eve of a launch 
 
 **Whoever is outside.** In most exceptions, the person who signs is not the person who suffers. The customer whose request was refused without explanation was not in the meeting.
 
+## The person who checks also wants it to pass
+Three messages reached Rita on the same afternoon, at Banco Alameda. Version 2.5 is a day away.
+
+*From Bartira, director of channels:* "I'm counting on you. The campaign is already paid for."
+
+*From Nádia, the team's lead:* "I've sent the sheet. Feel free to press hard."
+
+*From the targets system:* "Launch of digital account opening by the 30th: 30% of your annual appraisal."
+
+The third message is the one that matters, and it was automatic. When the target was created, in January, someone wanted risk and channels to "row together". It was a good intention. The result is that the "who judged" column on the sheet will be filled in by a person who loses money if she writes "non-compliant".
+
+### Rita doesn't have to be dishonest to get it wrong
+Don Moore, Philip Tetlock, Lloyd Tanlu and Max Bazerman wrote about auditing after a series of scandals in the United States. They call the mechanism **moral seduction**: professionals are often unaware of how far a conflict of interest has already changed their judgement [@moore2006]. It is a theory, resting on earlier research. The article doesn't measure a compliance sheet.
+
+The most common way out is to declare it: "please note that I have a target on this launch". Daylian Cain, George Loewenstein and Don Moore showed that the warning can fail on both sides. People who hear the advice discount it less than they should. And the adviser, having given the warning, may feel free to exaggerate more [@cain2005]. We read the abstracts of both papers. In the experiment, people advised strangers. Rita and Nádia have known each other for six years, and the effect could be larger or smaller.
+
+A narrow rule is left for this lesson: **declaring the conflict is the start of the remedy.** What remains is to change who judges, or to change what that person gains.
+
+### Who could sign in her place?
+The list is short, and every name has a defect.
+
+- **Iara**, the architect, spent two afternoons designing with the team. She would be judging her own design.
+- **Sônia**, from audit, has no target on the launch. But she will audit this process in March, and whoever decides now cannot examine it later.
+- **Otto**, from credit risk, has no interest in it, and no knowledge of account opening. He would need a day.
+- **Rita** knows everything and has the target.
+
+She proposed splitting in two the work that the sheet had joined. Rita gathers the evidence and tries to bring it down, because she knows where to look. Otto reads the claim, the evidence and the counter-evidence, and writes the state of each row alone. If the two disagree, the row goes up with both opinions, and the person who answers for the risk decides.
+
+**The price.** The version went out a day and a half late. The campaign ran for a morning with a "coming soon" notice. Otto let through a row that Rita would have found odd, and she pointed it out under her own name, as information, without changing the state. Bartira asked, in front of others, whether risk "no longer trusted anybody".
+
+Rita answered: "I trust Nádia. I'm the one who gains if it passes. Your launch is better protected today than it was yesterday, because nobody will be able to say I closed my eyes."
+
+::: exercicio Who can't sign
+Choose a check, real or fictional. For three people who could judge, write what each one knows, what each one gains if the result is positive and what each one will have to examine later. Then divide the work, and write the sentence with which you ask to step out of one of the parts.
+:::
+::: solucao
+An example with a cloud supplier. Lena, who chose it, knows the contract and will be praised if it goes well: she gathers the evidence. Ravi, from another department, knows little and gains nothing: he writes the state. Aldo audits in six months: he stays out. The sentence: "I'm the one who recommended this supplier, and its success counts in my appraisal. I'll show everything I know, including what worries me. The verdict has to come from someone else."
+
+**Marking, from 0 to 5.** Treats the gain as a fact of the post, without accusing anyone's character (1). Finds at least one gain that isn't money (1). Sees the conflict of whoever will audit later (1). Separates gathering evidence from giving the state, without losing the knowledge (1). Says what the division costs (1).
+:::
+
+**One step up.** A principal puts a row on the sheet before there is a quarrel: "who judges, and what they gain if it passes". A director looks at the table of targets. Bartira asked for shared targets in the name of partnership, the director of risk agreed, and neither asked who would be left to say no. A shared target suits the people who build. For the people who check, the right target is another one, and the two of them can still write it in this cycle: the defects found before customers find them.
+
 ## When not to check
 Do not check what can be undone in minutes and does not touch people outside. Do not check a second time with the same method and the same person. Do not create a check for a rule nobody can justify: mend the rule. And do not ask for evidence that you are not going to read. The fourth is the hardest to keep, and the most respectful to whoever produces the proof.
 

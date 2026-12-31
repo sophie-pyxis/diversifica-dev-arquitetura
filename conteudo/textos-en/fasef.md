@@ -348,6 +348,49 @@ There are ways of making the promise firmer. None is perfect.
 
 The list is this lesson's. The research on works in Ghana points the same way: what raised the completion rate was rules that reduce the practical effect of changing choices, and not appeals to goodwill [@williams2017].
 
+## The sentence that changed between the signature and the eve
+Go back to the order of exit at Águas de Serra Clara. Five departments signed a sentence that had cost an afternoon: **D does not leave to save B.** Service at the counter would not be sacrificed for meter reading on a phone.
+
+Three weeks later, finance warns that the budget for the second year may fall from 900 to 630 thousand. On the eve of the council meeting, Célia, the chief executive, sends a message to Tainá, from planning, who keeps the plan: "Swap B and D on line 8. I've spoken to Norberto, it makes more sense. No need to get anyone together."
+
+Norberto runs the field teams. He has been there for years, answers the phone at five in the morning and has lunch with Célia on Thursdays. Rosa, from customer service, has lunch with nobody: on Thursdays the counter is packed.
+
+### First the sums, because Norberto may be right
+Tainá reworks the plan with the cut, one path at a time. The program looks for the best order left in each.
+
+| In year 2, with 630 thousand | What is left for later | Benefit over seven years |
+|---|---|---|
+| Do D, the counter | B waits until year 5, or C starts a year late | 4,330 |
+| Do B, the reading | The counter waits until year 5 | 4,560 |
+| Start C, the billing | B and D, together, in year 4 | 4,810 |
+
+Norberto is right against Rosa: B first yields 230 thousand more. And both lose to a way out that nobody asked for, because it has no patron. Tainá was uncomfortable with both findings. The line they had signed was not the best, and neither was the swap she had been asked for.
+
+The number changes the conversation, and doesn't end it. **Rosa signed a promise. If the promise falls, she needs to hear it from Célia, and not from the minutes.**
+
+### What is known about being close
+Markus Glaser, Florencio Lopez-de-Silanes and Zacharias Sautner opened the internal records of a conglomerate: five years of planned and actual budgets in twenty units. Close to 85% of the time, a unit ended up investing less than it had budgeted: there was padding in the request. When unexpected money came in, units run by managers with more power or closer ties to the top raised their investment by about 40% more than the others. In the working version, the authors note that the budgeting stage was long and formal, and that the execution stage was shorter, less formal and left more room for favours [@glaser2013, p. 6 and 7 of the 2011 version]. The published article adds that these units performed worse afterwards.
+
+It is one company, and the case measured is money left **over**. Ours is a cut. The lesson that carries across is where the risk sits: the plan is defended in the meeting and lost after it.
+
+### What Tainá answers at nine in the evening
+She can swap the line, which is an order from the person in charge. She can refuse and take the old document, which leaves Célia exposed before the council with a worse plan. She chose to write:
+
+"Célia, I've done the sums. Norberto is right against the line we signed, and there is a third way out better than both. I can't change the text alone, because there are five signatures on it. I suggest 20 minutes tomorrow, at eight, with Rosa and Norberto. If you decide to swap it anyway, the decision is yours, and I'll write on the sheet: changed by Célia on 14 May, the reason, and what the counter loses."
+
+**The price.** Célia arrived annoyed, and the meeting took 45 minutes. Rosa heard that the new counter would move from the second year to the fourth, two years of queues with elderly people on their feet. She asked for four chairs and one more person on Thursdays, and got them. Norberto lost his turn. And Tainá was not invited to the next conversation about money.
+
+::: exercicio Changing a signed agreement
+The person who runs your organisation asks you, late at night, to alter a line agreed between five departments. The change may well be good. Write the reply in up to five sentences, and the line that would stay in the document if the change is made.
+:::
+::: solucao
+One version: "I've seen the request. The change saves money, and it takes from the branches what we promised them for July. I can't alter it silently, because there are five signatures. I can get the people who lose together at nine, for twenty minutes. If you prefer to decide now, I'll record it as your decision and tell the branches before the meeting." In the document: "Line 8 changed on 12 August by decision of the chief executive; reason: a cut of 270 thousand; effect: branches postponed to March; told on 12 August."
+
+**Marking, from 0 to 5.** Deals with the merits in numbers, even when they favour the person asking (1). Doesn't change the text silently (1). Recognises the chief executive's right to decide (1). Makes sure those who lose know before the public does (1). Leaves author, reason and effect on the line (1).
+:::
+
+**One step up.** A principal writes down, on the day of signing, how the order of exit can be changed: who may ask, who must be heard and how quickly. Whoever is in charge has a less comfortable task. Célia likes to settle things on the move, and that has saved the company in two floods. The same habit taught her managers that a signature holds until the next lunch. If she wants departments to give way in the second year in exchange for the fourth, she has to be the first person the sheet can hold.
+
 ## In the public sector, the calendar is law
 Everything said so far applies to a company. In a Brazilian public body, part of the sheet is filled in by the Constitution. We read the updated texts published by the Chamber of Deputies on 30 December 2026. **This explains the structure and does not replace the opinion of your body's legal and accounting teams.**
 

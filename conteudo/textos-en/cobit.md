@@ -239,6 +239,43 @@ The fragile assumption is independence. Suppose that half the time the second pe
 
 That suggests a cheap design: ask for the second assessment **before** showing the first. The order of the signatures can stay the same. What changes is what each person already knows when she judges.
 
+## The first mistake inside the ceiling
+A ceiling is put to the test only on the day a permitted decision goes wrong. At Santa Aurora Hospital, that day was a Wednesday.
+
+Davi, from technology, had bought tablets for the bedside: 240 thousand reais, risk 2. It fitted both limits, and he decided alone, as the charter says. The devices didn't survive the cleaning alcohol. The loss was 144 thousand. At the next meeting, board member Anselmo, a retired doctor who helped to found the hospital, went straight to it: "We gave them rope. I propose going back to a ceiling of 100 thousand until further notice."
+
+### The sum that was ready before the mistake
+Use the model of the ceiling, with the same numbers. At risk 2, the chance of going wrong is 15%. Davi had already taken eight decisions like this one. The chance that at least one would fail was $1 - 0.85^8 \approx 73\%$. **The mistake was foreseen in the ceiling. It had not been foreseen in the conversation.**
+
+And what would the board buy with 100 thousand? A request for 240 thousand at risk 2 costs $20 + 0.02 \cdot 240 = 24.8$ thousand to go up, with a meeting every two months. The review prevents, on average, $0.045 \cdot 240 = 10.8$ thousand. That is 14 thousand lost on each request. With 14 such requests a year, 196 thousand: more than the tablets.
+
+Neide, from risk, brought the sum. Anselmo listened and answered with something she wrote down: "You've convinced me about the money. I'm talking about opening the newspaper and not knowing how to explain it." The day before, he had taken a call from a nurse who was wiping dead tablets. The board hadn't lost only 144 thousand. It had lost the feeling of knowing.
+
+### Delegated authority is on loan
+George Baker, Robert Gibbons and Kevin Murphy start from a hard statement: inside an organisation, the person above can **always** undo the decision of the person below. So delegated authority isn't a contract that anyone can enforce. It rests on a repeated promise, the promise not to interfere, and the promise holds while it pays more to keep it than to break it [@baker1999]. It is an economic model, and we read the abstract.
+
+The model explains what Marta, the director, saw the following week. The ceiling was still 500, and three small requests went up "to be on the safe side". Nobody changed the charter. **Anselmo's proposal was enough for the charter to change by itself.** People who delegate lose the delegation at the first fright, and sometimes through a question asked in the wrong tone.
+
+That doesn't give Davi the right not to be held to account. The cleaning report was on page eleven of the supplier's proposal, and nobody read it. There are two different questions. Was the decision his? It was. Did he take the care he should have? In part.
+
+### What stayed in the minutes
+The board had three paths. Lowering the ceiling for everybody would give Anselmo something to tell the newspaper, and the bill of 196 thousand. Keeping everything and not mentioning it would protect Davi and leave the board more frightened next time. Marta proposed a third, and it passed by five votes to two.
+
+The ceiling stays. A purchase that touches patient care now needs a week's test in real use, whatever its value. That is an observable fact, and not a rating. Davi tells the board about the mistake in ten minutes, including what he didn't read. And the board writes, in the same minutes, how many wrong decisions a year it expects to see inside the ceiling: two.
+
+**The price.** Anselmo voted against and asked for it to be recorded. The sentence "we expect two" was read out of context by a member of staff and went round as a joke. And the week's test delayed the replacement of the infusion pumps, which was urgent.
+
+::: exercicio After the first mistake
+Somebody you delegated to has made a mistake inside the limit. The person above you wants to take the authority back. Write, in up to six sentences, what you say to your manager and, in up to three, what you say to the person who made the mistake.
+:::
+::: solucao
+To the manager: "The decision was Beto's, and the limit allowed for this too: in ten purchases of this kind, we expected one or two losses. Lowering the limit would cost six weeks per request. What failed was not testing with the drivers. I propose requiring the test and keeping the limit. If there is another loss for the same reason by June, I'll bring you the reduction myself." To Beto: "The decision was yours and still is. The missing test was your duty. I want you to tell them that on Thursday, and I'll be beside you."
+
+**Marking, from 0 to 5.** Separates the bad result from the quality of the decision (1). Brings a sum or an expected frequency (1). Takes seriously what the manager fears, beyond the money (1). Holds someone to a concrete failure of care (1). Says what would lead to taking the authority back, with a date (1).
+:::
+
+**One step up.** A principal asks, on the day the authority is given, for the sentence missing from almost every charter: "what we will do at the first mistake inside the limit". A director, or a board, looks at its own surprise. Nobody told the board of Santa Aurora that 15% was the chance of going wrong, and nobody there asked. They approved a ceiling the way people approve a wall. Marta could have said the number in January, and preferred not to spoil the approval.
+
 ## A ceiling in money shrinks by itself
 There is one last movement that nobody decides. A ceiling of 500 thousand set today, with inflation of 5% a year, is worth 307 thousand ten years from now ($500 / 1.05^{10}$). Without the board changing a line, the agenda grows and it turns into a manager.
 

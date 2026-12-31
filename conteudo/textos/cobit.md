@@ -239,6 +239,43 @@ A hipótese frágil é a independência. Suponha que a segunda pessoa, em metade
 
 Isso sugere um desenho barato: peça a segunda avaliação **antes** de mostrar a primeira. A ordem das assinaturas pode ser a mesma. O que muda é o que cada pessoa já sabe quando julga.
 
+## O primeiro erro dentro do teto
+Um teto só é posto à prova no dia em que uma decisão permitida dá errado. No Hospital Santa Aurora, esse dia foi uma quarta-feira.
+
+Davi, da tecnologia, tinha comprado tablets para a beira do leito: 240 mil reais, risco 2. Cabia nas duas balizas, e ele decidiu sozinho, como a carta manda. Os aparelhos não resistiram ao álcool da limpeza. Perderam-se 144 mil. Na reunião seguinte, o conselheiro Anselmo, médico aposentado que ajudou a fundar o hospital, foi direto: "Demos corda. Proponho voltar o teto para 100 mil até segunda ordem."
+
+### A conta que estava pronta antes do erro
+Use o modelo do teto, com os mesmos números. No risco 2, a chance de dar errado é 15%. Davi já tinha tomado oito decisões parecidas. A chance de pelo menos uma falhar era $1 - 0{,}85^8 \approx 73\%$. **O erro estava previsto no teto. Faltava estar previsto na conversa.**
+
+E o que o conselho compraria com 100 mil? Um pedido de 240 mil com risco 2 custa $20 + 0{,}02 \cdot 240 = 24{,}8$ mil para subir, na reunião a cada dois meses. A conferência evita, em média, $0{,}045 \cdot 240 = 10{,}8$ mil. São 14 mil perdidos em cada pedido. Com 14 pedidos assim por ano, 196 mil: mais do que os tablets.
+
+Neide, de riscos, levou a conta. Anselmo ouviu e respondeu algo que ela anotou: "A senhora me convenceu do dinheiro. Eu estou falando de abrir o jornal e não saber explicar." Ele tinha recebido, na véspera, a ligação de uma enfermeira que limpava tablets mortos. O conselho não perdera só 144 mil. Perdera a sensação de saber.
+
+### Uma alçada é emprestada
+George Baker, Robert Gibbons e Kevin Murphy partem de uma frase dura: dentro de uma organização, quem está em cima **sempre** pode desfazer a decisão de quem está embaixo. Por isso a autoridade delegada não é um contrato que alguém possa cobrar. Ela se sustenta em uma promessa repetida, a de não interferir, e a promessa vale enquanto compensa mais cumpri-la do que quebrá-la [@baker1999]. É um modelo de economia, e lemos o resumo.
+
+O modelo explica o que Marta, a diretora, viu na semana seguinte. O teto ainda era 500, e três pedidos pequenos subiram "por cautela". Ninguém mudou a carta. **A proposta de Anselmo bastou para a carta mudar sozinha.** Quem delega perde a delegação no primeiro susto, e às vezes por uma pergunta feita no tom errado.
+
+Isso não dá a Davi o direito de não ser cobrado. O laudo da limpeza estava na página onze da proposta do fornecedor, e ninguém o leu. Há duas perguntas diferentes: a decisão era dele? Era. Ele cuidou do que devia? Em parte.
+
+### O que ficou na ata
+O conselho tinha três caminhos. Baixar o teto para todos daria a Anselmo o que contar ao jornal, e a conta de 196 mil. Manter tudo e não falar do assunto protegeria Davi e deixaria o conselho mais assustado na próxima vez. Marta propôs um terceiro, e ele passou por cinco votos a dois.
+
+O teto fica. Compra que toca o cuidado com pacientes passa a exigir um teste de uma semana em uso real, por qualquer valor. É um fato observável, e não uma nota. Davi conta o erro ao conselho em dez minutos, com o que não leu. E o conselho escreve, na mesma ata, quantas decisões erradas por ano espera ver dentro do teto: duas.
+
+**O preço.** Anselmo votou contra e pediu que constasse. A frase "esperamos duas" foi lida fora do contexto por um funcionário e circulou como piada. E o teste de uma semana atrasou a troca das bombas de infusão, que era urgente.
+
+::: exercicio Depois do primeiro erro
+Alguém a quem você delegou errou dentro do limite. Quem está acima de você quer recolher a autorização. Escreva, em até seis frases, o que diz à sua chefia, e em até três, o que diz a quem errou.
+:::
+::: solucao
+À chefia: "A decisão era do Beto, e o limite também previa isto: em dez compras desse tipo, esperávamos uma ou duas perdas. Baixar o limite custaria seis semanas por pedido. O que falhou foi não testar com os motoristas. Proponho exigir o teste e manter o limite. Se houver outra perda pelo mesmo motivo até junho, eu mesmo trago a redução". A Beto: "A decisão era sua e continua sendo. O teste que faltou era sua obrigação. Quero que você conte isso na quinta, e eu estarei ao lado".
+
+**Correção, de 0 a 5.** Separa o resultado ruim da qualidade da decisão (1). Traz uma conta ou uma frequência esperada (1). Leva a sério o que a chefia teme, além do dinheiro (1). Cobra uma falha de cuidado concreta (1). Diz o que faria recolher a autorização, com prazo (1).
+:::
+
+**Um degrau acima.** Quem é principal pede, no dia em que a alçada é dada, a frase que falta em quase toda carta: "o que faremos no primeiro erro dentro do limite". Uma diretora, ou um conselho, olha para o próprio espanto. Ninguém contou ao conselho do Santa Aurora que 15% era a chance de dar errado, e ninguém ali perguntou. Eles aprovaram um teto como quem aprova um muro. Marta poderia ter dito o número em janeiro, e preferiu não estragar a aprovação.
+
 ## Um teto em reais encolhe sozinho
 Há um último movimento que ninguém decide. Um teto de 500 mil fixado hoje, com inflação de 5% ao ano, equivale a 307 mil daqui a dez anos ($500 / 1{,}05^{10}$). Sem que o conselho mude uma linha, a pauta cresce e ele vira gerente.
 

@@ -465,6 +465,47 @@ Three cautions when bringing this to a bank. The study compared before and after
 
 What we can use is the form: whoever hands over says what is left to do and what may go wrong, and whoever receives **repeats what they understood**. In exchanges between systems, that becomes three fields: next step, deadline and alarm condition. In row 12 of the rewritten sheet, that is exactly what had been missing.
 
+## Whoever found the gap was left holding it
+Read row 12 of the rewritten sheet again: *Ask for the return. Deadline: 72 hours. Owner: Dalva.* And remember why it is there. Dalva covered the columns, saw that nobody was watching for the end of the analysis and asked aloud. The room thanked her and wrote down her name.
+
+Dalva's diary, four months later, at Cooperativa Ipê:
+
+- the return of the Pix, with on-call duty;
+- Mário's payslip, because she was the one who noticed it went to a mailbox without an owner;
+- the second scenario, "an outside alert has arrived";
+- the work she was hired for, which is looking after payments.
+
+At the last scenario session, Dalva read the whole sheet and said: "It all looks right to me." Bento, from customer service, thought it odd. In the corridor, she explained: "I saw two gaps. I have no arms left for seeing gaps."
+
+**This lesson's technique is still good. What failed is what the organisation does to people who use it well.** Whoever sees the step without an owner becomes the owner, and the room learns not to see.
+
+### Nobody did this out of malice
+The team wrote Dalva's name because they trusted her, and because an empty row is uncomfortable. Caetano, from the app, kept quiet for fear that it would fall to him, and felt relieved. Ivana, the general manager, likes people who "pick it up and sort it out", and said so at the end-of-year party while looking at Dalva. Dalva herself accepted. It was the money of someone like Joana.
+
+Two studies help to see the bill. Mark Bolino and William Turnley surveyed 98 couples. The more individual initiative a person showed at work, as rated by the partner who lived with them, the higher the overload, the stress and the conflict between work and family [@bolino2005]. Diane Bergeron and colleagues examined records of 3,680 people at a professional services firm that appraised by results. Among those who gave the same time to their own tasks, the ones who spent **more** time helping the organisation had smaller pay rises and advanced more slowly [@bergeron2011].
+
+We read both abstracts. These are associations: people who take more initiative may differ in many other ways. And the firm in the second study measured individual results; where help counts in the appraisal, the picture may change. The message for the sheet is modest. A row with somebody's name on it is also a piece of that person's career.
+
+### Finding and carrying are two decisions
+Rui, who runs the sessions, took a change in the sheet to Ivana. There are two columns where there was one: **who saw it** and **who answers for it**. The second is never filled in at the same meeting. The row stays as "no owner until Friday", and Ivana decides, with one compulsory question: *what comes off that person's desk?*
+
+There were alternatives. A rota of owners shares the weight, and puts a 72-hour deadline in the hands of someone who has never seen the case. A team set up only for gaps relieves everybody and teaches departments to push things away. Ipê kept the manager's decision.
+
+The return of the Pix went to the treasury, which had an on-call rota. The payslip went to credit. Dalva kept the second scenario, because she wanted to.
+
+**The price.** Between the meeting and Friday, the row really has no owner, and a live case may fall into the hole. So, for gaps where a customer's money is running out, Ivana answers in person until then. She was called on a Sunday. And the treasury took six weeks to do well what Dalva used to do in two hours.
+
+::: exercicio Hand back what fell into your lap
+You pointed out a problem and left the meeting responsible for it, with nothing taken off your desk. Write the message you send, in up to six sentences, to whoever distributes the work. Then write the sentence that the person running the meeting should have said when you pointed out the gap.
+:::
+::: solucao
+The message: "On Thursday I pointed out that nobody tells the family when a test is rescheduled, and the row was left in my name. The problem is serious and I want somebody to look after it well. Today it takes four hours a week, out of the monthly close. I see two ways: hand it to the call centre, which already phones families, or leave it with me, and the cost report goes to Nilo. I need the choice by Tuesday. Until then, I'll make the calls for this week's cases." The person running it: "Thank you for seeing that. We'll decide later who answers for it, and it doesn't have to be you."
+
+**Marking, from 0 to 5.** Keeps the problem important, without regretting having raised it (1). States the cost in hours and what goes undone (1). Offers options that protect the people being served (1). Asks for a choice by a date and covers the interval (1). The sentence for whoever runs the meeting separates seeing from carrying (1).
+:::
+
+**One step up.** A principal counts, each quarter, how many rows each name carries, and distrusts a sheet on which only one person finds gaps. A general manager listens to her own praise. "Pick it up and sort it out" was said with affection, and the room understood the rule: seeing costs. In the year Dalva stopped speaking, the list of gaps got shorter, and Ivana showed it to the board as a sign of improvement.
+
 ## The examination that protects may empty the hands that protected
 Cook, Render and Woods bring a warning against the rush to repair. The people at the sharp end build bridges over the gaps, and organisational change can destroy them unnoticed, besides creating new gaps [@cook2000].
 

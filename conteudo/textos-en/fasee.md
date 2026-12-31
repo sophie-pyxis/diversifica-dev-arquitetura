@@ -518,6 +518,40 @@ Both positions have conditions. The base first pays off when it is **well unders
 
 The other risk is political. "A stop in which you would accept staying" is read by some people as an invitation to cut the rest. It may well be one. A team that hides from the board that it is possible to stop at the second package protects its own programme and takes from whoever pays a decision that was theirs. Show the stop, show the dip, and defend what comes after with numbers.
 
+## The manager who left the wall without a project
+Iraci is the principal architect at the Jatobá Network. On Monday she redrew the wall, from the four boxes by department to the four packages by result. On Tuesday she found Wagner standing in front of the cards. He has run the laboratory for fourteen years.
+
+"I was looking for Digital Laboratory," he said. "The signature went to the report. The machines and the dashboard are in package 3, which you call a dip. I had a project. Now I have three cards at other people's party."
+
+The grouping is right, and this lesson's proofs support it. Wagner is right too. **Whoever draws packages by result redistributes budget, team and standing in the management meeting.** The wall didn't say so, and Iraci had thought only of the arrows.
+
+### What each person stands to lose
+Wagner promised his team a piece of work with a name. Two analysts turned down another post because of it. Lúcia, from operations, was given the stops without asking, and inherited the bill for the people who type. Otávio, from legal, now depends on a package that isn't his to meet the date for the certificate. Bruna, the director, approved the new cut in ten minutes, because the sums were good. Nobody there is acting out of vanity. In many organisations a named project is what allows you to hire, to speak and to be remembered.
+
+Charles Galunic and Kathleen Eisenhardt followed ten divisions of a large technology company for eighteen months, with more than eighty people interviewed. The question was how a division **loses** an area that was its own. They found three paths. Divisions starting a new business lost it by failing at it and by competing with another division. Divisions growing fast let go of what was peripheral to look after the core. And mature divisions lost the core itself, when their way of working stopped fitting the market. For the corporation, these exchanges were a way of adapting [@galunic1996]. We read the abstract. These are business divisions, not architecture packages, and the study looks at the company more than at the person left without territory.
+
+Iraci takes from it a question to put to Wagner plainly: was what he lost the **core** of the laboratory, or something at its edge? Signing a report is at the edge. Knowing whether a result can be released is the core.
+
+### Three arrangements, and what each one charges
+The first would be to give back the "Laboratory" box. Wagner leaves satisfied, and the circle between departments returns. The second is to keep everything and ask for maturity. It costs nothing on the spreadsheet and shows up in March, when the machines run late and nobody in the laboratory is surprised.
+
+The third won. The packages don't change. Who answers for them does. Wagner becomes the owner of the **decision** on packages 3 and 4 together: he takes the 1,150 thousand question to the directors, with the right to recommend against it. And the rule for releasing a result outside the normal range, in any package, belongs to the laboratory, in writing.
+
+**The price.** The head of reception, who was waiting for package 4, will have the diary's timing decided by another department, and complained with reason. One of the two analysts left all the same. And Wagner may recommend against a package Iraci likes. She accepted that risk: an owner who can only say yes is an ornament.
+
+She also told him what she had done wrong: "I moved your department on a wall and let you find out alone. The cut I'm keeping. The way I did it, I won't repeat."
+
+::: exercicio The conversation before the wall
+You have redrawn a programme's packages, and the records department has lost the project that carried its name. Write, in up to six sentences, what you say to the head of that department **before** showing the new design. Then write the line that goes on the package's sheet.
+:::
+::: solucao
+One version: "I want to show you something before the meeting. In the new design there is no longer a records project. The gaps are still there, inside the package 'I am recognised at any site', because on their own they didn't change anyone's life. That takes a name and a budget of your own away from you. What is the core of your work, the part no other department can decide? If I've cut it wrongly, today is when I can change it." On the sheet: "Rule for merging two records: decided by the records department, in every package."
+
+**Marking, from 0 to 5.** Has the conversation before the design is public (1). Says clearly what the department loses (1). Explains the cut by the result, and not by the architect's opinion (1). Asks about the core of the work and is willing to change (1). Leaves a real decision in writing, and not a title (1).
+:::
+
+**One step up.** A principal keeps a second list beside the gaps: who had a project and will no longer have one, and goes to those people first. Bruna, the director, needs to look further back. For three years she has opened posts, and offered seats at the table, only to those who "have a project". She is the one who turned a box on the wall into a condition for existing. While that is the rule, every proposal to cut by result will meet a Wagner, and he will have a reason.
+
 ## Who lives in the intermediate state
 The drawing asks who gains from each stop. It remains to ask who holds it up. In the Jatobá Network, the stop with two packages exists because two people type. The card says "temporary manual process". For them it is their job, with an indefinite end and no training, because "it will be over soon".
 

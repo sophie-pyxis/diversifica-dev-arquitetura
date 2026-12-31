@@ -480,6 +480,42 @@ The six seats are fixed. The rest changes with the agenda, and the invitation sa
 
 Whoever chairs does not defend their own proposal. Research helps to say why, and puts a brake on the rule. Randall Peterson separated two things that fit inside the word "directing": arguing for a favourite solution, and looking after the path to the decision. Looking after the path was a strong predictor of the quality of the process and of the outcome. Arguing for the solution was linked to far fewer outcomes, and less coherently. The author thinks the harm it may do is overstated [@peterson1997]. We read the abstract. So Tamborim's rule rests more on a conflict than on a measured harm. Whoever chairs controls the time and the order, and the "Line by line" part showed that the order can choose the result.
 
+### When the person who created the forum asks for an exception
+Minutes of Tamborim's forum, 9 June, item added on the spot. The text is fictional.
+
+*Request:* a three-year contract with an AI customer service assistant. *Brought by:* Estela, technology director. *Request page:* none. *Note:* announced yesterday at an event run by the supplier.
+
+It was Estela who created the forum. She defended the charter when nobody wanted another meeting, and gave up her own room for it. Now she is on her feet, in a hurry: "Everyone, only this once. The discount expires on Friday. You know I never ask."
+
+It's true, she never has. The six seats look at Lia, who chairs. By the charter, a contract of more than a year needs the page, the opinions and five votes out of six. By the charter, too, anyone who disagrees with the forum appeals to the technology director. **The appeal against Estela is Estela.** Nobody had noticed the hole, because nobody had imagined this scene.
+
+**Why yes is on the tip of everyone's tongue.** Dominic Abrams, Georgina Randsley de Moura and Giovanni Travaglino gave the name **transgression credit** to a pattern seen in five experiments with 623 people: a group forgives a serious breach by its own leader more readily than the same breach by another member or by a rival leader. The credit appears only when the person seems to act in the group's interest [@abrams2013]. A later study found a limit: it disappears when the breach has a racist connotation [@abrams2014]. These are sports teams, laboratory groups and students, and we read the first in its abstract only.
+
+Estela fits the forgivable case. She gains nothing from the contract, and believes it will relieve customer service. That is why the room wants to help. And it is why the precedent weighs more: the next person will remember that the rule bent, and not that the reason was good.
+
+**What Lia could do at 10.12.** Voting now pleases, and swaps five opinions for an impression. Refusing for lack of a page is correct, and turns her into a gatekeeper in front of the person who holds the forum up. Pretending it wasn't a matter for the forum would be the worst: the charter would then apply only to people of lower rank.
+
+Lia handed the chair to Noor and spoke as the person who looks after the rule:
+
+"Estela, this is the kind of request you asked us for this room to handle. I can give you the shortest deadline the charter allows. If the page arrives today by five, legal, data and customer service will answer by noon on Thursday, and we vote at two. That fits before Friday. What I can't do is vote without reading. And I propose a new line: when the request comes from the technology director, the appeal goes to the finance director."
+
+Estela didn't like the second part. She thought about it, and said the line was fair.
+
+On Thursday, customer service's opinion brought something the event hadn't shown: the assistant couldn't pass a conversation on to a person. The forum approved it by five to one, for **one** year, with that handover as a condition.
+
+**The price.** The discount was for three years, and half of it was lost. Estela had to correct the announcement in public. The vote against was Davi's, who thought two days too short for customer data, and was partly right. And Lia spent two weeks not knowing whether she still had the support of the person who protected her most.
+
+::: exercicio The request that comes from above
+The person who sponsors your forum asks, in the middle of a meeting, to skip a rule. Write what you say there, in up to five sentences. Then write the line you would add to the charter so that the scene doesn't depend on the courage of whoever chairs.
+:::
+::: solucao
+On the spot: "I understand the urgency and I want this to move. The rule you're asking to skip is the one that hears the people who will run it. The shortest deadline we have is 48 hours, and I'll start today. If 48 hours won't do, you can decide outside the forum, under your own name, and we'll record that we didn't assess it. Which of the two do you prefer?" In the charter: "Urgent request: an answer in two working days, with the same opinions. It applies to every rank. Whoever brought the request doesn't judge its appeal."
+
+**Marking, from 0 to 5.** Treats the urgency as real (1). Says what the rule is for, and not only that it exists (1). Offers a fast path that keeps the protection (1). If there is a decision outside, it carries a name and a record (1). The line in the charter is the same for everyone and settles the appeal (1).
+:::
+
+**One step up.** A principal writes the urgent path in a calm month, and tests the charter with the question "and if it is the person who created us?". A director pays attention to her own "only this once". Estela had set up the forum for other people's decisions, and the choice that took her on stage was made over dinner, without her calling it a decision. The support that helps a forum most is being seen to lose a vote in it.
+
 ### What never reaches the room
 The charter says what comes in. To say what stays out, the course uses the five levels of decision, an **original model by Sophie Pyxis**, the author of the course, published in the [adr_hub](https://github.com/sophie-pyxis/adr_hub) project. Reach gives the level, and a costly undoing moves it up one step. The whole table is in [aula:adr]. Seen from the door of the room, it looks like this:
 

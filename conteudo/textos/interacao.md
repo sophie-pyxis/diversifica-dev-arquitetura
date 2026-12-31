@@ -295,6 +295,42 @@ O roteiro abaixo aplica as três ideias. É uma sugestão da aula, no caso de Ac
 
 A primeira linha costuma causar estranhamento: começar deixando errar. Sem ela, quem facilita ensina o que gosta de ensinar.
 
+## A pessoa emprestada que ninguém devolveu
+A colaboração entre Obras e Mapas terminou na semana 20, como o cartão mandava. O contrato saiu, e o serviço de encostas está no ar. Falta uma coisa que o cartão não previa: **Ciro**.
+
+Ele é de Mapas e passou seis semanas na sala de Obras. Na 26, ainda está lá. Davi, de Obras, explica que é "por causa de uns casos finais". Zuleica, que chefia Mapas, abre chamados para o próprio funcionário.
+
+Perguntaram a Ciro. A resposta dele é a melhor descrição do problema:
+
+"Em Obras, eu resolvo encosta e vejo a escola ficar de pé. Em Mapas, volto para a fila de lote plano. O Davi me chama de 'nosso Ciro'. A Zuleica me chama de 'o Ciro que está em Obras'. Às terças tenho a reunião de equipe dos dois. Minha avaliação é da Zuleica, que não vê o que eu faço, e quem vê é o Davi, que não avalia. Se eu disser que quero voltar, Obras acha que abandonei. Se eu disser que quero ficar, Mapas acha que eu já fui."
+
+### Todo mundo tem um bom motivo para não falar
+Davi ganhou uma pessoa ótima sem pedir vaga, e a escola do morro abre em agosto. Zuleica está com quatro pessoas para o trabalho de cinco. Ela não cobrou, porque "Ciro estava feliz" e porque cobrar parece mesquinho entre colegas da mesma prefeitura. Nádia, que coordena os times, tirou a relação do registro quando o modo terminou, e a pessoa saiu junto. Nenhum quadro mostra Ciro.
+
+A pesquisa olha para pessoas que vivem na fronteira. Andreas Richter e colegas estudaram 53 grupos de trabalho em cinco organizações de saúde. Quando quem fazia a ponte se identificava muito com o próprio grupo **e** com a organização inteira, a relação entre os grupos era mais produtiva; a primeira ligação sem a segunda não tinha o mesmo efeito [@richter2006]. Jennifer Marrone, Paul Tesluk e Jay Carson acharam o outro lado: atravessar fronteiras aumentava a sobrecarga de papel da **pessoa** que atravessava. No nível do time, onde muita gente dividia essa tarefa, a sobrecarga era menor [@marrone2007].
+
+Lemos os resumos. Os grupos não são times de tecnologia, e são associações. Juntos, eles sugerem duas coisas para o cartão: a ponte precisa de um motivo maior do que uma das margens, e uma ponte de uma pessoa só cansa.
+
+### Quem decide sobre Ciro?
+Davi e Zuleica podem acertar entre eles, e provavelmente acertarão em silêncio, de novo. Ciro pode escolher sozinho, e a escolha dele vai parecer traição a um dos dois. A chefia pode mandá-lo de volta amanhã, e a escola perde um mês.
+
+Nádia chamou os três para meia hora e pôs a pergunta na ordem certa. Primeiro, o trabalho: o que ainda precisa de Ciro em Obras? Sete casos, até 15 de agosto. Depois, a conta: Mapas está sem 40 horas por semana há seis semanas. Só então, a pessoa: "Ciro, o que você quer fazer depois de agosto? Não precisa responder aqui".
+
+Combinaram três linhas. Ciro fica até 15 de agosto, e essa data está no registro. Nas sextas, alguém de Obras resolve um caso de encosta com ele ao lado, para que a sala não precise mais de um Ciro. Davi escreve, até lá, a parte da avaliação que só ele viu.
+
+**O preço.** Obras pagou com meio dia por semana de uma engenheira. Zuleica descobriu que parte da fila de Mapas existia porque ela tinha evitado uma conversa. E Ciro respondeu dois dias depois que gostaria de mudar para Obras. Virou um pedido de transferência, com vaga e regra, e Mapas pode perdê-lo de vez. Era o que Zuleica temia quando decidiu não perguntar.
+
+::: exercicio Devolver, transferir ou renovar
+Uma pessoa do seu time está emprestada há quatro meses, sem data. Escreva a mensagem para a chefia do outro time, em até cinco frases, e a pergunta que faz à pessoa, em particular. Nenhuma das duas pode parecer cobrança de dívida.
+:::
+::: solucao
+À chefia: "A Inara faz bem ao seu time, e eu deixei a data em branco em março. Isso é meu. Hoje a nossa fila tem 60 pedidos, e metade era dela. O que você ainda precisa dela, com nome e prazo? Proponho fechar uma data até sexta e escolher quem aprende o que ela faz". À Inara: "Você não precisa escolher um lado para mim. O que você quer estar fazendo daqui a um ano, e o que o empréstimo lhe deu que aqui não existe?".
+
+**Correção, de 0 a 5.** Começa pelo trabalho que falta, e não pela posse da pessoa (1). Assume a parte própria no silêncio (1). Mostra o custo com número (1). Pergunta à pessoa em particular, sem pedir lealdade (1). Fecha data e quem aprende o trabalho (1).
+:::
+
+**Um degrau acima.** Quem é principal acrescenta uma linha ao cartão de colaboração: "quem volta, quando, e quem avalia enquanto isso". Uma diretora olha para o que tornou o empréstimo tão confortável. Pedir uma vaga na prefeitura leva cinco meses e três assinaturas. Pedir "o Ciro por umas semanas" leva um telefonema. Enquanto o caminho honesto for o mais caro, as áreas vão contratar pelo corredor, e as pessoas mais generosas serão a moeda.
+
 ## Encerrar é uma passagem, e passagens têm técnica
 Na última reunião de uma colaboração, alguém diz "então é isso", e o conhecimento vai embora com as pessoas. Hospitais enfrentam esse momento todos os dias, quando um plantão entrega os pacientes ao outro, e estudaram como fazê-lo melhor.
 

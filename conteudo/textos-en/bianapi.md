@@ -176,6 +176,44 @@ The final table had the general dispute under CustomerCase and a note: "if it is
 
 It was the slowest row and the most useful one. It did not find a verb. It found one action that was two, and a decision with no owner. The natural next step, following the whole journey across domains, is the lesson [aula:biancenario].
 
+## Two departments, the same guide, and a page each
+The row for disputes was ready in Samira's table. The following week, it became a matter for two directors. Samira received two messages forty minutes apart.
+
+*Renan, from cards:* "I see you've put disputes under CustomerCase. BIAN has CardCase, with chargeback and arbitration. The standard is clear. The front door is ours."
+
+*Glória, from customer service:* "So glad it went under CustomerCase. The standard is clear. A dispute is a customer case, and the front door is ours. Can you confirm in writing?"
+
+Both had read the file, and both quoted it correctly. **Both domains exist, and neither knows who should answer the phone at Banco Alameda.** Renan and Glória are not arguing about a verb. They are arguing about who hires the eight people in the new disputes team.
+
+### What lies under the quotation
+Renan answers for a deadline set by the card network. If a chargeback is late, he is the one who explains, and in the last reform a single front door lost 300 cases along the way. Glória listens to the customer who has told her story twice already, and her target is to solve things at the first contact. Noemi, from product, wants the screen ready in June and will sign whatever comes out. Samira likes the standard. She noticed, with some discomfort, that she would also like to be the one who decides.
+
+The invitation is tempting. Each department offers her a role: the judge, guide in hand.
+
+James Backhouse, Carol Hsu and Leiser Silva told the story of how the first information security management standard was born. It began with an informal group of security chiefs in the United Kingdom, became a British standard and then an international one. The case shows **different interests, resources and power** shaping the text, together with outside pressures [@backhouse2006]. We read the abstract, about a security standard and not about BIAN. It helps to take the ring of natural law out of the sentence "the standard says so". A standard is an agreement by one group, on one date. Here, the group wasn't even thinking about Alameda.
+
+### The answer that pleases nobody on the first day
+Samira could choose the stronger reading, and she has an opinion. She could answer "it depends" and lose the trust of both. She wrote a single message, to the two of them, copied to Noemi:
+
+"The guide supports both names. It separates the pieces of work, and doesn't say who answers first. On the name, I'll decide by Friday. On the front door and the eight posts, I have no authority, and neither has BIAN. I suggest taking three facts to the director of operations: how many disputes are about cards, how many the customer can't classify, and how many cases were lost in the earlier handover. I'll put the numbers together with one person from each department. I won't bring a recommendation of mine about the team."
+
+The numbers came in nine days. Of every hundred disputes, 71 were about cards. In 38, the customer pointed to the wrong type. The first figure helped Renan. The second helped Glória. The director put the front door in customer service, with two people from cards sitting there and a visible clock for the network's deadline.
+
+**The price.** Nine days of waiting and a screen that came out in July. Renan began to send his questions about the standard to somebody else. And Samira gave up saying what she thought about the team, although she had seen the work from closer than the director had.
+
+That last part is open to argument. Some would say an architect should give her opinion. She may, on two conditions: she says that she is speaking as a colleague there, and not on behalf of the standard, and she says what would change her mind.
+
+::: exercicio Take the standard out of the quarrel
+Two departments quote the same rule, the same guide or the same model in support of opposite conclusions. Write a single message to both, in up to seven sentences. Say what the text supports, what it doesn't say, what you decide and what needs somebody else.
+:::
+::: solucao
+An example, with the word "customer" in a data guide. "Sales and Collections are both right about what the guide contains: it accepts the two definitions, in different contexts. It doesn't say which department approves a new record. I'll settle the names of the fields by Wednesday. Who approves the record is for the commercial manager to decide, because it changes your queues. For that, I suggest counting how many records came back with errors in each department last quarter. I'll show you both the figures before sending them."
+
+**Marking, from 0 to 5.** Uses one message only, the same for both sides (1). Recognises what is right in each reading (1). Separates the question of names from the dispute over budget, people or control (1). Says clearly where their own authority ends (1). Proposes a fact that could go against either of the two (1).
+:::
+
+**One step up.** A principal saves the standard for the questions it answers, because borrowed authority wears out. A director asks why two competent departments needed a foreign guide to talk about eight posts. At Alameda, the director of operations had announced the new team without saying where it would sit, "to see who stepped forward". Both did. The dispute that reached Samira dressed up as semantics had been born in that announcement.
+
 ## The operations of Open Finance, read with BIAN's verbs
 Mapping also works in the other direction, to understand an API that already exists. We took the 11 operations of two Brazilian specifications, Payments 4.0.0 and Consents 3.3.1 [@pagamentos; @consentimentos], and looked for the closest verb. The reading is this lesson's, and a colleague of yours may disagree with some rows for good reasons.
 

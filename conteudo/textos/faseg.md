@@ -474,6 +474,49 @@ Para o Alameda, a pergunta que fica é de época. Na véspera de um lançamento 
 
 **Quem está do lado de fora.** Na maior parte das exceções, quem assina não é quem sofre. A cliente que teve o pedido recusado sem explicação não estava na reunião.
 
+## A pessoa que confere também quer que passe
+Três mensagens chegaram a Rita na mesma tarde, no Banco Alameda. Falta um dia para a versão 2.5.
+
+*De Bartira, diretora de canais:* "Conto com você. A campanha já está paga."
+
+*De Nádia, líder da equipe:* "Mandei a folha. Fique à vontade para apertar."
+
+*Do sistema de metas:* "Lançamento da abertura digital até dia 30: 30% da sua avaliação anual."
+
+A terceira mensagem é a que importa, e foi automática. Quando a meta foi criada, em janeiro, alguém quis que riscos e canais "remassem juntos". Era uma boa intenção. O resultado é que a coluna "quem julgou" da folha será preenchida por uma pessoa que perde dinheiro se escrever "não conforme".
+
+### Rita não precisa ser desonesta para errar
+Don Moore, Philip Tetlock, Lloyd Tanlu e Max Bazerman escreveram sobre auditoria depois de uma série de escândalos nos Estados Unidos. Eles chamam o mecanismo de **sedução moral**: profissionais muitas vezes não percebem o quanto o conflito de interesses já mudou o seu juízo [@moore2006]. É uma teoria, apoiada em pesquisa anterior. O artigo não mede uma folha de conformidade.
+
+A saída mais comum é declarar: "aviso que tenho meta no lançamento". Daylian Cain, George Loewenstein e Don Moore mostraram que o aviso pode falhar dos dois lados. Quem ouve o conselho desconta menos do que deveria. E quem aconselha, depois de avisar, pode se sentir liberado para exagerar mais [@cain2005]. Dos dois trabalhos lemos o resumo. No experimento, pessoas aconselhavam desconhecidos. Rita e Nádia se conhecem há seis anos, e o efeito pode ser maior ou menor.
+
+Para esta aula sobra uma regra estreita: **declarar o conflito é o começo do remédio.** Falta mudar quem julga ou mudar o que essa pessoa ganha.
+
+### Quem poderia assinar no lugar dela?
+A lista é curta, e cada nome tem um defeito.
+
+- **Iara**, a arquiteta, passou duas tardes desenhando com a equipe. Julgaria o próprio desenho.
+- **Sônia**, da auditoria, não tem meta no lançamento. Só que ela vai auditar este processo em março, e quem decide agora não pode examinar depois.
+- **Otto**, de riscos de crédito, não tem interesse nem conhece a abertura de contas. Precisaria de um dia.
+- **Rita** conhece tudo e tem a meta.
+
+Ela propôs separar em dois o trabalho que a folha juntava. Rita reúne as provas e tenta derrubá-las, porque sabe onde olhar. Otto lê a afirmação, a prova e a contraprova, e escreve sozinho o estado de cada linha. Se os dois discordarem, a linha sobe com as duas opiniões, e quem responde pelo risco decide.
+
+**O preço.** A versão saiu um dia e meio depois. A campanha rodou uma manhã com o aviso "em breve". Otto deixou passar uma linha que Rita teria estranhado, e ela a apontou com o próprio nome, como informação, sem mudar o estado. Bartira perguntou, na frente de outras pessoas, se riscos "não confiava mais em ninguém".
+
+Rita respondeu: "Confio na Nádia. Eu é que ganho se passar. Hoje o seu lançamento está mais protegido do que ontem, porque ninguém vai poder dizer que eu fechei os olhos."
+
+::: exercicio Quem não pode assinar
+Escolha uma conferência real ou fictícia. Para três pessoas que poderiam julgar, escreva o que cada uma sabe, o que cada uma ganha se o resultado for positivo e o que terá de examinar mais tarde. Depois divida o trabalho e escreva a frase com que você pede para sair de uma das partes.
+:::
+::: solucao
+Exemplo com um fornecedor de nuvem. Lena, que o escolheu, conhece o contrato e será elogiada se ele for bem: reúne as provas. Ravi, de outra área, conhece pouco e nada ganha: escreve o estado. Aldo audita em seis meses: não entra. A frase: "Fui eu que recomendei esse fornecedor, e o sucesso dele conta na minha avaliação. Mostro tudo o que sei, inclusive o que me preocupa. O veredito precisa ser de outra pessoa".
+
+**Correção, de 0 a 5.** Trata o ganho como fato do cargo, sem acusar o caráter (1). Encontra ao menos um ganho que não é dinheiro (1). Vê o conflito de quem vai auditar depois (1). Separa juntar provas de dar o estado, sem perder o conhecimento (1). Diz o que a divisão custa (1).
+:::
+
+**Um degrau acima.** Quem é principal põe uma linha na folha antes de haver briga: "quem julga, e o que ganha se passar". Uma diretora olha para a tabela de metas. Bartira pediu metas comuns em nome da parceria, a diretora de riscos concordou, e nenhuma das duas perguntou quem sobraria para dizer não. A meta comum serve para quem constrói. Para quem confere, a meta certa é outra, e as duas podem escrevê-la ainda neste ciclo: os defeitos achados antes que os clientes os achem.
+
 ## Quando não conferir
 Não confira o que se desfaz em minutos e não toca pessoas de fora. Não confira pela segunda vez com o mesmo método e a mesma pessoa. Não crie a verificação de uma regra que ninguém consegue justificar: conserte a regra. E não peça evidência que você não vai ler. A quarta é a mais difícil de cumprir, e a mais respeitosa com quem produz a prova.
 
