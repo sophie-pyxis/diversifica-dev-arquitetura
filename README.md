@@ -1,4 +1,4 @@
-![The course path, from first print to architecture](assets/img/trilha.svg)
+![A coloured ring with one arc for each of nine career steps, and a staircase from Intern to Director](assets/img/trilha.svg)
 
 [Ler em português](README.pt-BR.md)
 
@@ -7,10 +7,12 @@
 **From first print to architecture**
 
 <!-- portfolio:top -->
-[![Open the course](https://img.shields.io/badge/Open%20the%20course-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/sopa-architecture-formation/)
-[![Em português](https://img.shields.io/badge/Em%20portugu%C3%AAs-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)
-[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/sopa-architecture-formation/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=14181b)](https://github.com/sophie-pyxis/sopa-architecture-formation/actions/workflows/ci.yml)
-[![Free to study](https://img.shields.io/badge/Free%20to%20study-14181b?style=for-the-badge)](LICENSE)
+[![Open the course](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/open-the-course.svg)](https://sophie-pyxis.github.io/sopa-architecture-formation/)
+[![Em português](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/em-portugues.svg)](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/sopa-architecture-formation/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=0b0a09)](https://github.com/sophie-pyxis/sopa-architecture-formation/actions/workflows/ci.yml)
+[![Free to study](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/free-to-study.svg)](LICENSE)
+
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
 <!-- /portfolio:top -->
 
 A free course, in British English and Brazilian Portuguese, for people who have never programmed. It starts with one line of Python and ends with defending an enterprise architecture.
@@ -91,6 +93,8 @@ The course links to [100 articles by Sophie Pyxis](https://sophie-pyxis.github.i
 Four short notebooks in [`cadernos/en`](cadernos/en) go from the first line to functions and classes, with exercises and answers.
 
 <!-- portfolio:bottom -->
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
+
 ## More from this portfolio
 
 <table><tr>

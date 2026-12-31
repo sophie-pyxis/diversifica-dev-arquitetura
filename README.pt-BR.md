@@ -1,4 +1,4 @@
-![A trilha do curso, do primeiro print à arquitetura](assets/img/trilha.svg)
+![Um anel colorido com um arco para cada um dos nove degraus de carreira, e uma escada do Estágio à Diretoria](assets/img/trilha-pt.svg)
 
 [Read in English](README.md)
 
@@ -7,10 +7,12 @@
 **Do primeiro print à arquitetura**
 
 <!-- portfolio:top -->
-[![Abrir o curso](https://img.shields.io/badge/Abrir%20o%20curso-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)
-[![In English](https://img.shields.io/badge/In%20English-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/sopa-architecture-formation/)
-[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/sopa-architecture-formation/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=14181b)](https://github.com/sophie-pyxis/sopa-architecture-formation/actions/workflows/ci.yml)
-[![Livre para estudar](https://img.shields.io/badge/Livre%20para%20estudar-14181b?style=for-the-badge)](LICENSE)
+[![Abrir o curso](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/abrir-o-curso.svg)](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/)
+[![In English](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/in-english.svg)](https://sophie-pyxis.github.io/sopa-architecture-formation/)
+[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/sopa-architecture-formation/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=0b0a09)](https://github.com/sophie-pyxis/sopa-architecture-formation/actions/workflows/ci.yml)
+[![Livre para estudar](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/livre-para-estudar.svg)](LICENSE)
+
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
 <!-- /portfolio:top -->
 
 Curso gratuito, em português e em inglês britânico, para quem nunca programou. Começa em uma linha de Python e termina na defesa de uma arquitetura corporativa.
@@ -91,6 +93,8 @@ O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/sopa
 Quatro cadernos curtos em [`cadernos/pt`](cadernos/pt) vão da primeira linha a funções e classes, com exercícios e respostas.
 
 <!-- portfolio:bottom -->
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
+
 ## Mais deste portfólio
 
 <table><tr>
